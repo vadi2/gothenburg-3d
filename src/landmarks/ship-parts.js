@@ -25,7 +25,7 @@ export function axis(ring) {
   return { e: u * c - v * k, n: u * k + v * c, angle, half: (u1 - u0) / 2, beam: (v1 - v0) / 2 };
 }
 
-const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+export const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
 /** Lofted hull with deck. Returns helpers: deck height and half beam at u. */
 export function hull(s, L, B, { deck, bow, stern, hull: paint, boot, floor, transom = 0.4, bulwark = 0, fine = 2.3, raised = null, coat = null }) {
   // `raised` = [t, height]: forward of t the deck lies that much higher, behind a short curved step. `coat(row, column)`: camouflage.

@@ -1,4 +1,4 @@
-"""Moored boats along Gullbergskajen ("Drömmarnas kaj"): about fifty old and small boats lie there one behind the other,
+"""Moored boats along Gullbergskajen ("Drömmarnas kaj"): in reality about fifty old and small boats lie there one behind the other,
 where build_boats.py leaves the wide gaps it has along every quay. Run after build_boats.py; running it again changes nothing.
     python pipeline/gullberg_quay.py
 """

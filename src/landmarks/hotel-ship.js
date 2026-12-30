@@ -2,14 +2,13 @@
 // Read off the city's aerial photos of 2023 and 2025 and off press photos: docs/reference/gullbergskajen.md. Heights are estimates; no name, sign or mark is drawn.
 //
 // Same local frame as the other river models: u points to the bow, v to port (the river), y up from the water. No three.js or ctx here.
-import { BLACK, CREAM, ensign, gangway, mast, rails } from './ship-parts.js';
+import { BLACK, CREAM, ensign, gangway, mast, rails, smooth } from './ship-parts.js';
 
 const L = 50, B = 5.85, DECK = 5.4, UP = 8.4, ROOF = 11.4, HOUSE = 13.4, FRONT = 14.2; // m: half length, half beam; deck of the hull, two storeys on it, the houses on the roof
 const AFT = -41, FORE = 36, WALL = 38.3; // m along: where the round stern and the bow begin, front of the white decks
 const WHITE = '#eef0ee', HULL = '#23272b', BOOT = '#6b4238', GREEN = '#3f7b6c', FELT = '#8b7d67', BAND = '#c9402f', BOARDS = '#4a3b31', TIMBER = '#9a7f5a', MAST = '#cda98c', SEAMS = ['#dfe2e0', '#33383c'], PORT = '#7db7bb', STEEL = '#1f2224';
 export const HOTEL_PAINT = [WHITE, HULL, BOOT, GREEN, BAND, STEEL];
 const both = [-1, 1];
-const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
 
 /** Half beam of the deck at u: round at the stern, straight sides, a bow with a sharp stem. */
 const beam = (u) => (u < AFT ? B * Math.sqrt(Math.max(0, 1 - ((AFT - u) / (L + AFT)) ** 2)) : u > FORE ? B * (1 - ((u - FORE) / (L - FORE)) ** 1.8) : B);
@@ -23,9 +22,9 @@ function hull(s) {
   const P = (u, y, d, w = 0) => { const f = 1 - Math.max(0, Math.min(1, y / top(u))); return [u < AFT ? AFT + (u - AFT) * (1 - 0.22 * f) : u, d * Math.max(0, beam(u) * (u > FORE ? 1 - 0.3 * f * ((u - FORE) / (L - FORE)) : 1) - w), y]; };
   for (const d of both) {
     s.grid(rows.map((y) => T.map((u) => P(u, y(u), d))), (r) => (r ? HULL : BOOT), d < 0);
-    const F = T.filter((u) => u > 42.5); s.grid([() => DECK, top].map((y) => F.map((u) => P(u, y(u), d, 0.12))), () => HULL, d > 0);
+    const F = T.filter((u) => u > WALL); s.grid([() => DECK, top].map((y) => F.map((u) => P(u, y(u), d, 0.12))), () => HULL, d > 0);
   }
-  const floor = (us) => { for (let i = 1; i < us.length; i++) { const [a, b] = [us[i - 1], us[i]]; s.quad([a, -beam(a), DECK - 0.02], [b, -beam(b), DECK - 0.02], [b, beam(b), DECK - 0.02], [a, beam(a), DECK - 0.02], GREEN); } };
+  const floor = (us) => { for (let i = 1; i < us.length; i++) { const [a, b] = [us[i - 1], us[i]]; s.quad(P(a, DECK - 0.02, -1), P(b, DECK - 0.02, -1), P(b, DECK - 0.02, 1), P(a, DECK - 0.02, 1), GREEN); } };
   floor(T.filter((u) => u <= AFT)); floor([WALL, ...T.filter((u) => u > WALL)]);
 }
 
@@ -103,7 +102,7 @@ export function hotelShip({ s, glass }) {
 }
 
 const QUAY = 1.6, FLOOR = QUAY + 0.7; // m over the water: the quay, and the timber deck in front of the door
-/** On the quay: a timber deck with a ramp at each end under a bent roof on leaning black posts, a covered way over to the door; two gangways, mooring lines. Returns what stops the bike. */
+/** On the quay: a timber deck with a ramp at each end under a bent roof on leaning black posts, a covered way over to the door; two gangways, mooring lines. Returns what stops the bike: the landing with its ramps, too narrow to ride, and the feet of the gangways. */
 function landing(s, glass) {
   const u0 = -2.5, u1 = 10.5, v0 = -13, v1 = -9.6, MID = (v0 + v1) / 2;
   s.box(u0, u1, v0, v1, QUAY - 0.3, FLOOR, TIMBER);
@@ -117,7 +116,8 @@ function landing(s, glass) {
   fence(u0, u1, FLOOR, FLOOR, v0); fence(u0, 0.6, FLOOR, FLOOR, v1); fence(3.4, u1, FLOOR, FLOOR, v1);
   // The roof is a barrel along the quay: boards below, sheet above.
   const arc = Array.from({ length: 9 }, (_, i) => { const a = (Math.PI * (i + 1)) / 10; return [MID - Math.cos(a) * 2.7, FLOOR + 2.5 + Math.sin(a) * 1.5]; });
-  for (let i = 0; i < 8; i++) { const [[v, y], [w, z]] = [arc[i], arc[i + 1]]; s.quad([u0, v, y + 0.1], [u1, v, y + 0.1], [u1, w, z + 0.1], [u0, w, z + 0.1], '#6d7376'); s.quad([u0, w, z], [u1, w, z], [u1, v, y], [u0, v, y], TIMBER); }
+  for (let i = 0; i < 8; i++) { const [[v, y], [w, z]] = [arc[i], arc[i + 1]]; s.quad([u0, v, y + 0.1], [u1, v, y + 0.1], [u1, w, z + 0.1], [u0, w, z + 0.1], '#6d7376'); s.quad([u0, w, z], [u1, w, z], [u1, v, y], [u0, v, y], TIMBER); for (const u of [u0, u1]) s.quad([u, v, y], [u, w, z], [u, w, z + 0.1], [u, v, y + 0.1], '#6d7376', true); }
+  for (const [v, y] of [arc[0], arc[8]]) s.quad([u0, v, y], [u1, v, y], [u1, v, y + 0.1], [u0, v, y + 0.1], '#6d7376', true);
   for (const u of [u0 + 0.6, (u0 + u1) / 2, u1 - 0.6]) { for (const d of both) s.beam([u, MID + d * 1.5, FLOOR], [u, MID + d * 2.5, FLOOR + 3], 0.11, 0.11, STEEL, 8, true); for (let i = 0; i < 8; i++) s.beam([u, arc[i][0], arc[i][1] - 0.06], [u, arc[i + 1][0], arc[i + 1][1] - 0.06], 0.08, 0.08, STEEL, 4); }
   // Over the gap to the door.
   s.box(0.6, 3.4, v1, -B, FLOOR - 0.15, FLOOR, STEEL); for (const u of [0.6, 3.4]) { s.railing([[u, v1], [u, -B]], FLOOR, 1, STEEL, 1.2, true); for (const v of [v1, -B - 0.3]) s.beam([u, v, FLOOR], [u, v, FLOOR + 2.35], 0.06, 0.06, STEEL, 4); }
@@ -125,7 +125,11 @@ function landing(s, glass) {
   s.quad([1, -B - 0.04, FLOOR], [3, -B - 0.04, FLOOR], [3, -B - 0.04, FLOOR + 2.1], [1, -B - 0.04, FLOOR + 2.1], TIMBER);
   for (const u of [1.15, 2.1]) s.quad([u, -B - 0.06, FLOOR + 0.3], [u + 0.75, -B - 0.06, FLOOR + 0.3], [u + 0.75, -B - 0.06, FLOOR + 1.95], [u, -B - 0.06, FLOOR + 1.95], glass);
   // Emergency gangways at both ends of the white decks, and lines to bollards.
-  gangway(s, [35, -B, 3.2], [33.4, -10.6, QUAY + 0.15], 0.55); gangway(s, [-39, -B, 3.2], [-37.4, -10.6, QUAY + 0.15], 0.55);
-  for (const [u, v, to] of [[47, -1.6, 53], [46, -2.3, 39], [-47, -4, -54], [-45, -5, -36]]) { s.beam([to, -10, QUAY - 0.1], [to, -10, QUAY + 0.55], 0.16, 0.2, BLACK, 8, true); s.rope([u, v, DECK], [to, -10, QUAY + 0.45]); }
-  return [[[u0 - 5, v0], [u1 + 5, v0], [u1 + 5, v1], [3.4, v1], [3.4, -B], [0.6, -B], [0.6, v1], [u0 - 5, v1]]];
+  const WAYS = [[35, 33.4], [-39, -37.4]], WIDE = 0.55;
+  for (const [a, b] of WAYS) gangway(s, [a, -B, 3.2], [b, -10.6, QUAY + 0.15], WIDE);
+  for (const [u, v, to] of [[47, -beam(47), 53], [46, -beam(46), 39], [-47, -4, -54], [-45, -5, -36]]) { s.beam([to, -10, QUAY - 0.1], [to, -10, QUAY + 0.55], 0.16, 0.2, BLACK, 8, true); s.rope([u, v, top(u) + 0.03], [to, -10, QUAY + 0.45]); }
+  return [
+    [[u0 - 5, v0], [u1 + 5, v0], [u1 + 5, v1], [3.4, v1], [3.4, -B], [0.6, -B], [0.6, v1], [u0 - 5, v1]],
+    ...WAYS.map(([a, b]) => [[b - WIDE, -10.6], [b + WIDE, -10.6], [a + WIDE, -B], [a - WIDE, -B]]),
+  ];
 }
