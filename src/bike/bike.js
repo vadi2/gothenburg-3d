@@ -99,13 +99,15 @@ export function createBike(ctx) {
         const from = facing !== null && !outside && !here ? player.position.y : undefined; // starting over while riding: not up on the bridge above you
         const level = ctx.heightAt(x, z, from), ring = Array.from({ length: 8 }, (_, i) => [Math.sin(i * Math.PI / 4) * RADIUS, Math.cos(i * Math.PI / 4) * RADIUS]); // a thin wall slips between the points of clear()
         const free = (px, pz) => {
-          player.spawn(px, pz, px === x && pz === z ? facing ?? 0 : Math.atan2(x - px, z - pz), ctx.heightAt(px, pz, from)); chase.view(eye, aim);
-          const { y } = player.position;
-          const h = player.heading, car = (d) => ctx.parkedAt?.(px + Math.sin(h) * d, pz + Math.cos(h) * d, y, 1); // not in an empty bay or across an aisle, a car before you and one behind
+          const y = ctx.heightAt(px, pz, from), h = px === x && pz === z ? facing ?? 0 : Math.atan2(x - px, z - pz);
+          player.position.set(px, y, pz); player.heading = h; // the walls ask how high the rider is
+          const car = (d) => ctx.parkedAt?.(px + Math.sin(h) * d, pz + Math.cos(h) * d, y, 1); // not in an empty bay or across an aisle, a car before you and one behind
           if ([2, 4, 5.5].some(car) && [-2, -4, -5.5].some(car)) return false;
-          return !(Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 1) || eyeInCar()
+          if (Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 1)
             || ctx.penAt?.(px, pz) || ctx.roofAt(px, pz) || ctx.postAt?.(px, pz, RADIUS)
-            || ctx.nearestRoad(px, pz, 12, (s) => ['motorway', 'trunk'].includes(s.cls))); // Älvsborgsbron
+            || ctx.nearestRoad(px, pz, 12, (s) => ['motorway', 'trunk'].includes(s.cls))) return false; // Älvsborgsbron
+          player.spawn(px, pz, h, y); chase.view(eye, aim); // last: the camera costs more than all of the rest
+          return !eyeInCar();
         };
         if (free(x, z)) return true;
         for (const [ways, near, far] of [[12, 3, 90], [48, 3, 90], [12, 93, 150], [48, 93, 150]]) for (let d = near; d <= far; d += 3) for (let a = 0; a < ways; a++) { // on a steep slope the ground on the same level is a narrow strip: then in finer steps

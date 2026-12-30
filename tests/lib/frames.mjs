@@ -30,6 +30,35 @@ export const paceFrames = (page) => page.addInitScript(() => {
   };
 });
 
+/** Plays these seconds of the game at once: its own loop, 20 frames a second, on a clock put forward to the next one each time. That takes as
+ *  long as the frames need, not as long as the seconds last. Timers, CSS and the time that events say go by the real clock all the same. */
+export const play = (page, seconds) => page.evaluate(async (s) => {
+  if (!window.__ahead) {
+    const now = performance.now.bind(performance);
+    window.__ahead = { ms: 0 };
+    performance.now = () => now() + window.__ahead.ms;
+  }
+  const real = window.requestAnimationFrame, held = [], { port1, port2 } = new MessageChannel();
+  const pause = () => new Promise((r) => { port1.onmessage = r; port2.postMessage(0); }); // for whatever a frame has set off
+  window.requestAnimationFrame = (fn) => { held.push(fn); return 0; };
+  try {
+    while (!held.length) await new Promise((r) => { real.call(window, r); }); // the frame that was asked for before still comes by itself, and asks for the next one here
+    let last = performance.now();
+    for (let left = s * 1000 - 0.001; left > 0;) {
+      await pause();
+      window.__ahead.ms += Math.max(0, 50 - (performance.now() - last));
+      const now = performance.now();
+      left -= Math.min(now - last, 100); // what a slow frame takes counts too, up to the longest step that main.js makes
+      last = now;
+      for (const fn of held.splice(0)) fn(now);
+    }
+  } finally {
+    window.requestAnimationFrame = real;
+    held.forEach((fn) => real.call(window, fn));
+    port1.close();
+  }
+}, seconds);
+
 /** page.screenshot of a page with paceFrames, with no new frames meanwhile. */
 export async function screenshot(page, options) {
   await page.evaluate(() => window.__holdFrames(true));

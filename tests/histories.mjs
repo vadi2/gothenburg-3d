@@ -5,7 +5,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { gameReady, paceFrames, startUndrawn } from './lib/frames.mjs';
+import { gameReady, paceFrames, play as played, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -55,7 +55,6 @@ async function visit({ status = 200, ...options } = {}) {
 }
 const mode = (page) => page.evaluate(() => window.__game.ctx.mode);
 const heading = (page) => page.evaluate(() => document.querySelector('#histories .card:not([hidden]) h2')?.textContent ?? null);
-const played = (page, s) => page.evaluate((end) => new Promise((r) => { let t = 0, done = false; window.__game.ctx.onUpdate((dt) => { t += dt; if (t > end && !done) { done = true; r(); } }); }), s);
 /** The camera above a place; where that place is on the screen, once the signs have followed. */
 const above = async (page, [x, z], up = 2) => {
   const spot = await page.evaluate(([px, pz, h]) => {

@@ -5,7 +5,7 @@ import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { featuresFor } from './lib/features.mjs';
-import { drawOnce, gameReady, paceFrames, screenshot, startUndrawn } from './lib/frames.mjs';
+import { drawOnce, gameReady, paceFrames, play, screenshot, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -34,14 +34,15 @@ async function open(query) {
   await startUndrawn(page);
   await page.goto(`http://localhost:${PORT}/${query}`, { waitUntil: 'commit' });
   await gameReady(page);
-  // Game time, not wall time or frames: rendering speed must not decide the outcome.
-  await page.evaluate(() => { window.__t = 0; window.__game.ctx.onUpdate((dt) => { window.__t += dt; }); });
   const cdp = await context.newCDPSession(page);
   const { width: W, height: H } = page.viewportSize();
   return {
     page, errors, W, H, cdp, stick: [96, H - 156],
-    touch: (type, ...pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) }),
-    play: (s) => page.evaluate((d) => { const end = window.__t + d; return new Promise((r) => { const f = () => (window.__t < end ? requestAnimationFrame(f) : r()); f(); }); }, s),
+    touch: async (type, ...pts) => {
+      if (type === 'touchEnd') await page.waitForTimeout(150); // the finger rests first: lifted while it moves, it flings the map, and Chrome swallows the next tap. Both go by the real clock
+      return cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+    },
+    play: (s) => play(page, s),
     state: () => page.evaluate(() => {
       const { ctx, player: p } = window.__game, c = ctx.camera.position;
       return { mode: ctx.mode, speed: p.speed, heading: p.heading, auto: !!p.autopilot, cam: [c.x, c.y, c.z] };

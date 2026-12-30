@@ -1,10 +1,10 @@
 // On foot: walks, stands still at once, looks round and stays so, goes along walls, up and down steps, not into the water, off the bike and
 // on it again; with keys, mouse, touch and gamepad. Build first (npm run build).
 // Usage: node tests/walk.mjs [outDir]
-// run-all: 130 s, 2 GB
+// run-all: 80 s, 2 GB
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { gameReady, hurry, startUndrawn } from './lib/frames.mjs';
+import { gameReady, hurry, play as playOn, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -37,10 +37,9 @@ async function open(query, options) {
   const load = async (q) => {
     await page.goto(`http://localhost:${PORT}/?t=12&only=${ONLY}${q}`, { waitUntil: 'commit' });
     await gameReady(page);
-    await page.evaluate(() => { const { ctx } = window.__game; window.__t = 0; ctx.onUpdate((dt) => { window.__t += dt; }); }); // game time: how fast this machine draws must not decide the outcome
   };
   await load(query);
-  const play = (s) => page.evaluate((d) => { const end = window.__t + d; return new Promise((r) => { const f = () => (window.__t < end ? requestAnimationFrame(f) : r()); f(); }); }, s);
+  const play = (s) => playOn(page, s);
   const now = () => page.evaluate(() => {
     const { ctx, player: p } = window.__game, c = ctx.camera, d = c.getWorldDirection(new ctx.THREE.Vector3());
     return { x: p.position.x, y: p.position.y, z: p.position.z, heading: p.heading, speed: p.speed, walking: p.walking, mode: ctx.mode, bike: p.model.visible,
