@@ -7,7 +7,7 @@ height, the other the colour of its roof). An item is known by its outline or it
 another number. A piece this branch cut belongs to the house it lies on: the first takes its place, the others go behind it, marked "new"
 (see pack.py). Works with the old form of the files, one line each, as well. If both sides cut or took away the same house, or gave one field two
 values, main's stays. The script lists every change that got
-lost and ends with an error then (the files are merged all the same): run your own script again for those. The packed .bin files are taken out of git, except those pack.py still keeps there.
+lost and ends with an error then (the files are merged all the same): run your own script again for those. The packed .bin files are taken out of git.
 """
 import collections, json, pathlib, subprocess, sys
 
@@ -196,9 +196,8 @@ def main():
         if str(p.parent) != DATA:
             continue
         if p.suffix == ".bin" and p.stem in pack.SPEC:
-            if p.stem not in pack.IN_GIT:
-                git("rm", "-q", "--cached", path, check=False)
-                pathlib.Path(path).unlink(missing_ok=True)
+            git("rm", "-q", "--cached", path, check=False)
+            pathlib.Path(path).unlink(missing_ok=True)
         elif p.name == "meta.json":
             pathlib.Path(path).write_bytes(git("show", f":3:{path}"))
             git("add", path)
@@ -209,8 +208,6 @@ def main():
             merged = merge_layer(p.stem, base, ours, theirs, notes)
             pack.write_layer(path, merged)
             git("add", path)
-            if p.stem in pack.IN_GIT:
-                git("add", str(p.with_suffix(".bin")))
             count = lambda o: sum(len(v) for v in o.values())
             print(f"{p.name}: {count(base)} items before, {count(ours)} here, {count(theirs)} on main, {count(merged)} together")
             kinds = collections.defaultdict(list)
