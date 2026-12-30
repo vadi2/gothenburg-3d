@@ -1,4 +1,4 @@
-# Two new houses that won prizes: Merkurhuset's new part and Ekmansgatan 5
+# Merkurhuset, old and new, and Ekmansgatan 5
 
 **Seen** = in a photo, (w) = written by the architect or the city, (a) = assumed, (air) = in the city's aerial photo of 2025, (d) = measured on the architect's drawing with the front in the map's data (55.1 m) as the scale.
 Photo names: [photos.md](photos.md). Colours are the middle pixel of a patch, edited by the photographers. Compared in Standard on 720b25240 at 13:00, not in Cinematic.
@@ -7,7 +7,7 @@ Photo names: [photos.md](photos.md). Colours are the middle pixel of a patch, ed
 
 Olsson Lyckefors, 2022 (w), Kasper Salin prize. A sober grid of brick; the first large house beside the trams on the way from Järntorget to the river.
 **In the game** it is built by hand since December (T23, `merkurhuset.js`), from the drawings and photos on the architect's page: rows every 3.25 m, windows 1.94 m high, piers 1.2 m wide every 5.4 m, slanting glass 3 m deep.
-Guesses: which panes of the ground floor are doors, and the windows to the yard (only in the plan). The eight street trees are left out: in the city's aerial photo of 2025 the first four pits lie 3 m from the front, 6.2 m apart, from (-681.8,426.2) to (-671.6,410.7), and the map's path for walking and cycling, 4.6 m wide, runs right over them. The old part behind it, pink plaster with a tower at the corner, is still an ordinary house.
+Guesses: which panes of the ground floor are doors, and the windows to the yard (only in the plan). The eight street trees are left out: in the city's aerial photo of 2025 the first four pits lie 3 m from the front, 6.2 m apart, from (-681.8,426.2) to (-671.6,410.7), and the map's path for walking and cycling, 4.6 m wide, runs right over them.
 
 - **Brick**: long, thin and rough, grey-beige: `#aaa395` under cloud, `#86827b` in shade, `#c3b7a2` in evening sun. No plaster, no frames, no cornice.
 - **The front to the street**: ten piers with nine equal bays between them, every 5.4 m, and a narrower bay at each end, whose glass goes **round the corner**. Piers 1.2 to 1.5 m wide, each window about 4 m wide and 2 m high in two or three panes, thin black frames. Bands of brick between the rows stand out a little from the piers.
@@ -17,7 +17,18 @@ Guesses: which panes of the ground floor are doors, and the windows to the yard 
 - Roof of green and yellow stonecrop behind the slanting glass (air).
 - In front pale slabs, a row of eight slender young street trees in squares of red-brown setts (a), lamps on slim poles.
 
-The old Merkurhuset behind it is pink-beige plaster with a dark roof here (seen at the edge of [merkur-corner]).
+## Merkurhuset, the old part (-701,404), Skeppsbron, Surbrunnsgatan and Bryggaregatan (seen, d)
+
+By Ernst Krüger, 1898 to 1899, offices for shipping companies; repaired 2021 to 2023 (w) [merkur-river, merkur-dreem].
+**In the game** it is built by hand since December (T23, `merkurhuset-old.js`): both gables measured on the elevations [olssonlyckefors.se], the river front read off [merkur-river], the roof off [merkur-dreem], the yard off the plan of the new part.
+Guesses: the walls to the yard, the depth of the square tower, and what stands in the openings of the ground floor, which were boarded up in the photos. Left out: the lamps on the walls, the carving in the panel over the door and in the shield above it.
+
+- **58 m long, 20 m deep, a U round a yard** that the new part closes. Five rows of windows, 3.65 m from floor to floor, eaves at 19 m, ridge at 24 m (d).
+- **River front**: pink plaster in the three upper rows, buff stone below and round every window. On each side of the middle eight windows in the rhythm two, one, two, one, two, then one more in the stone bay by the corner; rough blocks between those of the second row.
+- **Square tower in the middle**, 6.3 m wide, a little in front of the wall: round granite arch with an oak door, three windows in every row, the name MERKUR in dark letters at the height of the eaves, an eight-sided turret with a small cone at each corner, a steep dark roof with a bell cote.
+- **A round turret on each corner to the river**, hung from the second floor on a stepped foot over a corner cut off with a door; its cone ends at 29 m. Beside it on both sides a narrow bay of stone, over its eaves a wall with three small windows and a round post with a lead cap.
+- **Gables**: pink, the two lowest rows darker red with rough red panels; the gateway to the yard is the opening next to the new part.
+- **Roof**: slate to the river, dark sheet metal elsewhere, wide low dormers, black square chimneys along the ridge.
 
 ## Ekmansgatan 5 (721,1264) (seen, air)
 

@@ -342,8 +342,5 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-2375, 3870) 25 x 90 m: in the game narrow kerbed streets with lawn between them on the west side of the loop; in the photo a wide asphalt street with a cycle path and bus stop, up to 22 m across.
 - (-2297, 3733) 10 x 75 m: in the game a kerbed street with pavements and driving cars runs down into the courtyard; in the photo only a narrow paved path along the house.
 
-## T48: Eriksberg, Sannegården, Hisingen in the west (1)
-- **(-2606, 512)** in the photo a footbridge runs from the roof of the glass-fronted building to the lookout on the rock; in the game the lookout has none.
-
 ## T55: its houses and yards, more than fit in docs/found (1)
 - (3721, 1788) 90 x 100 m: in the game a mown lawn with single small trees; in the photo a wet meadow of tall pale reed-like grass beside the golf course, with a ditch line.
