@@ -90,7 +90,7 @@ const offsetRect = (f, d) => rect(f.l + d, f.w + d);
  */
 export function rodaSten(s, ring, ground, extra = []) {
   if (!ring) return;
-  const BRICK = '#886b59', BLACK = '#3b3b3c', TAR = '#262527', ROOF = '#4b4a49', FRAME = '#26282a', PALE = '#c4c2ba', BLIND = '#d8d6cf', BARE = '#a58a6e', GREY = '#3b3a3b', STEEL = '#8b9094', CAN = '#4f6f86', H = 15.6, FOOT = 4.7;
+  const BRICK = '#886b59', BLACK = '#3b3b3c', TAR = '#262527', ROOF = '#7b8187', FRAME = '#26282a', PALE = '#c4c2ba', BLIND = '#d8d6cf', BARE = '#a58a6e', GREY = '#3b3a3b', STEEL = '#8b9094', CAN = '#4f6f86', H = 15.6, FOOT = 4.7;
   s.photo([BRICK, BLACK], 'brick-red', 0.85); // black paint on the bricks
   s.finish([TAR, FRAME, PALE, CAN], 0.5); s.finish([STEEL], 0.45, true);
   const wall = (u0, u1, y0, y1, out, k) => s.quad([u0, -out, y0], [u1, -out, y0], [u1, -out, y1], [u0, -out, y1], k);
@@ -117,6 +117,8 @@ export function rodaSten(s, ring, ground, extra = []) {
   s.at(0, 0, 0);
   const slab = (r, y, d) => { const e = s.offset(r, d); s.skin(e, () => y, e, () => y + 0.45, TAR); s.cap(e, y, FRAME, true); s.cap(e, y + 0.45, ROOF); };
   slab(ring, H, 0.35);
+  // The large pale triangle painted on the roof, its corners off the air photo of 2025.
+  s.cap([[-3877.5, -1999], [-3885.8, -2012.3], [-3870.6, -2013]], H + 0.47, '#e3d795');
 
   // River front: nine windows, three of them short over the black box that carries the name.
   s.along(...north);

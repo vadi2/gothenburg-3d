@@ -2,13 +2,13 @@
 // forward under an attic with a gilded lyre, and a second storey with corner pavilions and a glazed gable set back above it.
 // The plan follows the map. Heights, window rows and mouldings are measured in the elevations of the building's conservation
 // report (Higab, 2013), scaled to the width on the map; colours, canopy and lyre are read off two photos of the city's guides.
-// Assumed: the second statue on the front (the photos show one), and the colour of the roofs.
+// The roofs are pale grey on the city's aerial photo of 2025, nearly white where the sun meets them. Assumed: the second statue on the front (the photos show one).
 import { C, paint } from '../../core/landmark-kit.js';
 import { capitals } from './stroke-letters.js';
 import { edges, rect } from './facade.js';
 
 const WALL = paint('#d9d8d3', 'ochre'), LOW = paint('#cbc9c2', 'ochre'), JOINT = paint('#85827a', 'ochre'), SHADE = paint('#b3b1a9', 'ochre'), PLINTH = paint('#b4b1a9', 'ochre'), TRIM = paint('#e2e0da', 'ochre');
-const SASH = paint('#4a2a24', 0), DOOR = paint('#47261d', 'wood'), SHEET = paint('#6f7674', 'copper'), FLAT = paint('#6b6d6c', 'roofing'), GLASS = paint('#46565c', 'pane');
+const SASH = paint('#4a2a24', 0), DOOR = paint('#47261d', 'wood'), SHEET = paint('#d3d6d0', 'roofing'), FLAT = paint('#c8cbc5', 'roofing'), GLASS = paint('#46565c', 'pane');
 const WHITE = paint('#eceae5', 0), INK = paint('#2b2c30', 0), POSTER = [paint('#4d6f69', 0), paint('#5d4652', 0), paint('#3d4650', 0), paint('#8b8272', 0)], FIGURE = paint('#cfccc3', 'step');
 
 // Pale posts with a blue band along the street, in the photo of May 2025; how many and where is read off roughly.
