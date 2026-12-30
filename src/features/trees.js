@@ -791,7 +791,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
       .replace('#include <color_fragment>', `
         ${shadow ? '' : BARK_STEPS}
         if (vClose < 1.0 && (vLeaf.w > 0.5 ? piece(vLeaf.xyz) : 0.5) >= vClose) discard;
-        ${shadow ? '' : PART('vLeaf.w > 0.5 || length(vLeaf.xz) > 0.5')}
+        ${shadow ? '' : PART('vLeaf.w > 0.5 || length(vLeaf.xz) > 0.5', `(vLeaf.w > 0.5 ? 1.0 : ${BOUGH})`)}
         if (vLeaf.w > 0.5) {
           vec4 leaf = texture2D(uLeaves, vCard);
           if (covered(leaf.a) < 0.5) discard;
@@ -1023,15 +1023,16 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
 }
 
 /** What hangs between the chase camera and the rider, or right at the camera, parts: a low crown would fill the picture with dark leaves.
- *  Boughs go with them; trunks stay, and so does the shade. It goes piece by piece, each always at the same distance: no grain, nothing flickers. */
+ *  Boughs go with them where they are closer still; trunks stay, and so does the shade. It goes piece by piece, each always at the same distance: no grain, nothing flickers. */
 const PARTED = 2.2, BEYOND = 1.6; // m, radius round the line of sight; that line goes on past the rider, to this many times their distance
-const ON_FOOT = 0.5;              // m, for somebody's own eyes: only what one stands in
+const ON_FOOT = 1.8;              // m, round somebody's own eyes: nobody walks with their face in the leaves
+const BOUGH = 0.4;                // for boughs this share of the radius: they hide little, and one that is cut off beside the trunk looks sawn
 const HEAD = 1.4;                 // m above the ground, the rider
-/** GLSL. uWay: where the line of sight ends, in the world, and the radius that opens round it. leaf: whether this is a part that goes. */
-const PART = (leaf) => `if (${leaf}) {
+/** GLSL. uWay: where the line of sight ends, in the world, and the radius that opens round it. leaf: whether this is a part that goes. share: of the radius. */
+const PART = (leaf, share = '1.0') => `if (${leaf}) {
           vec3 way = mat3(viewMatrix) * (uWay.xyz - uEye), at = -vViewPosition - (viewMatrix * vec4(uEye, 1.0)).xyz; // from the rider's camera, in a mirror too
           vec3 off = at - way * clamp(dot(at, way) / max(dot(way, way), 1e-4), 0.0, 1.0);
-          float wide = dot(off, off) / (uWay.w * uWay.w);
+          float open = uWay.w * ${share}, wide = dot(off, off) / (open * open);
           if (wide < 1.0 && (wide < 0.45 || piece(vLeaf.xyz) > (wide - 0.45) / 0.55)) discard;
         }`;
 
