@@ -4,6 +4,7 @@ import { wallOpenings, passageHeight } from '../features/passages.js';
 import {
   TILE, STONE, LAMELLA, INDUSTRY, WOOD, LANDSHOVDING, ROOF_FLAT, CHURCH, MODERN, FRESH, ROOF_METAL, ROOF_TILE, PLAIN, SMOOTH, FLOOR, BAY, baysOf, F_BRICK,
   TIGHT, TIGHT_BAY, SOBER, WALL, F_RAISED, GARAGE_DOORS, SHED_DOOR, DOOR_SHIFT, ENTRANCES, ROOF_GLASS, DORMER, DORMER_FRONT,
+  wornSeed,
 } from './styles.js';
 import {
   orient, clearOf, insetRing, insetFree, wholeWalls, longerWalls, insetPastBays, insetPlain, withoutJogs, signedArea, perimeter, inside, toSegment, NO_RINGS, NO_GATES, NO_CUTS, outsideCorner, clipToPlane,
@@ -58,6 +59,8 @@ import { EARTH, LEVEL, houseDoors, groundBends, farBelow, atStreet, stairsDown, 
 
 const LOW_ROW = 1.05; // m, a storey of cellar windows
 const ROUND = 116; // the seed that rounds windows in facade-shader.js (districts/farjenas.js); a landshövdingehus that draws it by lot gets the next one
+const KNOWN = 2000; // m round Gustaf Adolfs torg, as far as Haga, Linnéstaden and Avenyn reach: only works are worn there
+const WORN_WORKS = 0.15; // share of the works that are worn besides those that drew it
 const SMALLEST_VILLA = 45, LARGEST_VILLA = 300; // m² of a house that gets windows in its gables though nobody has looked at it
 const ROUGH = 0.5; // m that the ground may stray from a straight line before the wall follows it
 const WIDEST = 13, HIGHEST = 5, HIGHEST_TOP = 2.6; // m from a wall to its ridge; of a roof, and of its upper part on a stone house
@@ -223,7 +226,15 @@ export const extruder = {
       // Churches get a single row of tall windows (two in towers).
       const floors = (look?.hall ? look.hall : style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : storeys(b, roof.eaves, style, seen || look, look?.set?.[0])) + Math.round(deeper / FLOOR);
       const seeds = look?.seeds ?? quarter?.seeds;
-      const seed = seen?.seed ?? look?.seed ?? seeds?.[Math.floor(j3 * seeds.length)] ?? Math.floor(j3 * 255) + (style === LANDSHOVDING && Math.floor(j3 * 255) === ROUND ? 1 : 0);
+      let seed = seen?.seed ?? look?.seed ?? seeds?.[Math.floor(j3 * seeds.length)];
+      if (seed === undefined) {
+        const but = style === LANDSHOVDING ? ROUND : -1;
+        seed = Math.floor(j3 * 255);
+        if (seed === but) seed++;
+        // Works look worn more often than houses, and in the streets people know no house does.
+        if (style === INDUSTRY && (j * 7877) % 1 < WORN_WORKS) seed = wornSeed(seed, true);
+        else if (style !== INDUSTRY && Math.hypot(x0, y0n) < KNOWN) seed = wornSeed(seed, false, but);
+      }
 
       const ov = roof.kind !== 'flat' && area > 40 && !look?.trim && (look?.eaves ?? EAVES[style]) || 0;
       const over = ov ? rings.map((r) => (roof.joined ? insetFree(r, -ov, roof.joined) : shrunk(r, -ov, r === outer && roof.party))) : NO_RINGS;
