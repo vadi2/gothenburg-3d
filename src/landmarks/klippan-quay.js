@@ -171,8 +171,8 @@ function tower(s, ring) {
     const x = d < 0 ? u0 : u1, y = 2.4 + i * H, a = Math.min(x, x + d * 1.7), b = Math.max(x, x + d * 1.7), m = mid + e * ((v1 - v0) / 2 - 3.4);
     s.box(a, b, m - 2, m + 2, y - 0.18, y, STEEL); s.railing([[x, m - 2], [x + d * 1.65, m - 2], [x + d * 1.65, m + 2], [x, m + 2]], y, 1.05, STEEL, 2, true);
   }
-  // Glazed dormers through the north and south slopes
-  for (const [d, y0] of [[-1, v0], [1, v1]]) for (const x of [-4.5, 4]) { const f = y0 - d * 0.4, a = Math.min(f, f - d * 6), b = Math.max(f, f - d * 6); s.box(x - 2.7, x + 2.7, a, b, EAVES - 0.4, EAVES + 5.2, BRICK, UMBER); for (const y of [EAVES, EAVES + 2.6]) for (let j = 0; j < 3; j++) { const l = x - 2.4 + j * 1.62, r = l + 1.5, o = f + d * 0.05; if (d < 0) s.quad([l, o, y], [r, o, y], [r, o, y + 2.3], [l, o, y + 2.3], BLUE); else s.quad([r, o, y], [l, o, y], [l, o, y + 2.3], [r, o, y + 2.3], BLUE); } }
+  // One broad glazed dormer through each of the two slopes, west of the middle (aerial photo of 2025)
+  for (const [d, y0] of [[-1, v0], [1, v1]]) { const x = -1.8, f = y0 - d * 0.4, a = Math.min(f, f - d * 6), b = Math.max(f, f - d * 6); s.box(x - 3.25, x + 3.25, a, b, EAVES - 0.4, EAVES + 5.2, BRICK, UMBER); for (const y of [EAVES, EAVES + 2.6]) for (let j = 0; j < 4; j++) { const l = x - 3.18 + j * 1.62, r = l + 1.5, o = f + d * 0.05; if (d < 0) s.quad([l, o, y], [r, o, y], [r, o, y + 2.3], [l, o, y + 2.3], BLUE); else s.quad([r, o, y], [l, o, y], [l, o, y + 2.3], [r, o, y + 2.3], BLUE); } }
   return [ring];
 }
 
