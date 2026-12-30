@@ -8,7 +8,7 @@ then the game has bikes and walkers share what is meant for bikes alone: 1.8 m a
 - the city has measured a third edge beside the two. The path goes from the first to the last, and the one between is the line;
 - the two edges are less than 3 m apart. No divided path is that narrow: people walk beside it, as far as there is room.
 - the two edges are both of the path and more than half a metre farther apart than it is drawn: the whole path is as wide as that.
-A long path is cut where this changes. build_city.py calls fix().
+A long path is cut where this changes for good. build_city.py calls fix().
 """
 import json, pathlib, statistics, sys
 
@@ -30,12 +30,15 @@ NARROW = 3.0             # m: less than this is the side for bikes alone
 NEAR = 4.0               # m: a cut goes to a point of the path that is so near, and leaves no short bend beside it
 LEAST = 30               # m from a cut to the end of a path or the next cut
 SHORT = LEAST - NEAR     # m that a path must be long: a cut may have gone that much nearer to its end
+LONG = 10                # places before and after one that say whether the whole path is wider there: it does not change with every gap in the measured edges
 MOST = 0.5               # of the places along a part that must have the same edges
 # x, z of places where the city's aerial photo of 2025 shows grass, planting or a crossing between the edges, or where trees and shadow leave it open: these stay as they are
 NOT = [Point(x, -z) for x, z in [
     (-3765, -45), (-3891, -1), (-152, 2603), (1387, -93), (2256, 1987), (3669, -420), (3532, -422), (3491, -423), (1523, -272), (1910, 890), (1428, -683),
     (-2883, 164), (-2775, 119), (-2946, 571), (-3352, 678), (2387, -1071), (2354, 266),
-    (230, 1619), (1704, 1043), (313, -661), (275, -636), (628, -112), (600, -126), (544, -153), (-1585, -392), (-1132, -676), (-1331, -1518)]]
+    (230, 1619), (1704, 1043), (313, -661), (275, -636), (628, -112), (600, -126), (544, -153), (-1585, -392), (-1132, -676), (-1331, -1518),
+    (-1827, 1437), (-1507, -274), (-1540, -243), (-1474, -309), (-2026, 1172), (2264, 423), (1672, 1042), (2505, -2329)]]
+BY_HAND = {(11596, -7924, 11014, -3364)}  # Skånegatan, from end to end in dm as in roads.json: seen_streets.py has it
 
 
 def edges_at(place, edges, tree, to):
@@ -64,8 +67,13 @@ def sides_at(found):
     return (a, b, None) if (own or too) and RIDE[0] <= b - a < NARROW else own and too and (a, None, b)
 
 
-def kind(at):
-    return at and ("bikes" if at[2] is None else "whole" if at[1] is None else "third")
+def kind(at, w):
+    """w: how wide the path is drawn, in dm. "drawn": the two edges of the whole path are about as far apart as that."""
+    return at and ("bikes" if at[2] is None else "third" if at[1] is not None else "whole" if (at[2] - at[0]) * 10 >= w + MORE else "drawn")
+
+
+def mostly(what, kinds):
+    return what if kinds.count(what) * 2 > len(kinds) else None
 
 
 def looked_at(s, edges, tree):
@@ -75,16 +83,16 @@ def looked_at(s, edges, tree):
 
 
 def cut(segs, edges, tree):
-    """Cuts the paths where a third edge begins or ends. Returns [(part, the next, is the point between them one of the path's own)]."""
+    """Cuts the paths where a third edge begins or ends, and where the whole path becomes wider than it is drawn. Returns [(part, the next, is the point between them one of the path's own)]."""
     k, pairs = 0, []
     while k < len(segs):
         s = segs[k]
         if wanted(s):
             line, at, rows, found = looked_at(s, edges, tree)
-            third = [kind(f) == "third" for f in found]
-            third = [sum(near := third[max(0, i - 3):i + 4]) * 2 > len(near) for i in range(len(third))]
+            kinds = [kind(f, s.get("w", 0)) for f in found]
+            signs = [mostly("third", kinds[max(0, i - 3):i + 4]) or mostly("whole", [q for q in kinds[max(0, i - LONG):i + LONG + 1] if q]) for i in range(len(kinds))]
             for i in range(1, len(at)):
-                if third[i] != third[i - 1] and at[i - 1] >= LEAST and line.length - at[i] >= LEAST:
+                if signs[i] != signs[i - 1] and at[i - 1] >= LEAST and line.length - at[i] >= LEAST:
                     d, flat = (at[i] + at[i - 1]) / 2, s["p"]
                     along = [line.project(Point(x / 10, y / 10)) for x, y in zip(flat[2:-2:2], flat[3:-2:2])]
                     near = [j for j, a in enumerate(along) if abs(a - d) < NEAR and SHORT <= a <= line.length - SHORT]
@@ -114,7 +122,7 @@ def join(segs, pairs, changed):
 
 def wanted(s):
     return s["t"] == "road" and s["c"] == "cycleway" and s.get("f", 0) > 1 and s.get("w", WIDE) < WIDE and path_room.ground(s) and line_of(s["p"], 0.1).length >= SHORT and (
-        tuple(s["p"][:2] + s["p"][-2:]) not in path_room.WIDTHS)
+        tuple(s["p"][:2] + s["p"][-2:]) not in (*path_room.WIDTHS, *BY_HAND))
 
 
 def fix(segs, kerbs, buildings, slid=None):
@@ -130,16 +138,16 @@ def fix(segs, kerbs, buildings, slid=None):
         line, at, rows, found = looked_at(s, edges, tree)
         if any(line.distance(p) < REACH and 0 < line.project(p) < line.length for p in NOT):
             continue
-        kinds, to = [kind(f) for f in found], side(s)
+        kinds, to = [kind(f, s.get("w", 0)) for f in found], side(s)
         known = [q for q in kinds if q is not None]
-        what = max(("third", "bikes", "whole"), key=kinds.count)
-        if len(known) < 4 or kinds.count(what) < MOST * len(known) or kinds.count(what) < MOST / 2 * len(kinds):
+        what = max(("third", "bikes", "whole", "drawn"), key=kinds.count)
+        if what == "drawn" or len(known) < 4 or kinds.count(what) < MOST * len(known) or kinds.count(what) < MOST / 2 * len(kinds):
             continue
         found = [f if q == what else None for f, q in zip(found, kinds)]
         have = [f for f in found if f]
         if what == "whole":
             wide = statistics.median(c - a for a, _, c in have)
-            if not s.get("w", 0) + MORE <= wide * 10 <= MOST_WIDE:
+            if wide * 10 > MOST_WIDE:
                 continue
             walk = None  # as wide as dividedPath in src/core/road-width.js has it
             middle = [f and (f[0] + f[2]) / 2 for f in found]
