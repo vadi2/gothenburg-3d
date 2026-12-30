@@ -16,7 +16,8 @@ export const LOOKS = {
   portOffice: { ...PORT, hall: 3 }, portDock: { ...PORT, hall: 1 },
   fisketsHus: { style: LAMELLA, plain: 1, hall: 3, walls: ['#d3d5d2'], roof: 'gabled', felt: '#c96f45', tiles: 1, cap: '#5f8a74' },
   harbourPlain: { style: LAMELLA, plain: 1, walls: ['#c9c8c1'], roof: 'flat', cap: '#6b6d6c', felt: '#6a6b6a' },
-  fishHall: { style: INDUSTRY, walls: ['#e4e4df'], roof: 'gabled', pitch: 0.2, sheet: '#c9cac6', cap: '#e4e4df' },
+  fishHall: { style: INDUSTRY, walls: ['#e4e4df'], roof: 'gabled', pitch: 0.2, sheet: '#6b7278', cap: '#e4e4df', // by the city's aerial photo of 2025, with a band of glass on the side to the water
+    cells: [{ at: [[-2618, 993.9], [-2703.4, 1016], [-2702.4, 1019.9], [-2617, 997.8]], rows: 1, cols: 22, fill: [1, 0.94], col: '#2f4654' }] },
 };
 
 // Middle of each house on the map (x east, z south, metres).
