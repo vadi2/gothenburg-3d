@@ -368,7 +368,7 @@ try {
         }
       }
     };
-    const SURFACES = ['roads', 'paths', 'landuse', 'passage-floors', 'bridge-surface', 'bridge-structure', 'sunk-roads', 'Götaplatsen', 'Jubileumsbadet', 'flume-bridge', 'gnistang'], RAILS = ['rails', 'sunk-rails', 'tram-link-rails', 'bridge-surface', 'bridge-structure', 'bridge-bars', 'bridge-lines'];
+    const SURFACES = ['roads', 'paths', 'landuse', 'passage-floors', 'bridge-surface', 'bridge-structure', 'sunk-roads', 'Götaplatsen', 'Jubileumsbadet', 'flume-bridge', 'gnistang', 'park-brook-slabs'], RAILS = ['rails', 'sunk-rails', 'tram-link-rails', 'bridge-surface', 'bridge-structure', 'bridge-bars', 'bridge-lines'];
     if (!ctx.scene.getObjectByName('Lookout on Sörhallsberget') || !ctx.terraceAt(-2606, 512)) list.push(['lookout not joined up', -2606, 512, 'its model in landmarks-river.js, its floor in the terraceAt of landmarks-buildings.js: without that, the survey walls stand in it too']);
     ctx.scene.updateMatrixWorld(true);
     ctx.scene.traverse((m) => {
