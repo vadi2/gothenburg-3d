@@ -8,10 +8,12 @@ import { cityPage } from './lib/city-page.mjs';
 import { pathRise } from '../src/core/path-rise.js';
 import { KERBED } from '../src/core/road-width.js';
 import { near } from './lib/near.mjs';
+import { underStreets } from './lib/under-streets.mjs';
 
 // Over all routes together: metres for what goes on for a while, places for the rest. The limits are what is left today and some room; a fix lowers them.
 const LIMITS = { missing: 290, narrow: 50, step: 20, wall: 12, post: 16 };
 const IN_WALLS = 850; // m, see edges
+const UNDER_STREETS = 13800; // m of cycle path in the whole city that a street beside it covers: 11.4 km on 30 December, 18.5 before pipeline/streets_off_paths.py
 const IN_METRES = new Set(['missing', 'narrow']);
 const SAYS = {
   missing: 'no path or lane within 5 m of the real one', narrow: 'path narrower than 2 m, or 1.5 m where nobody comes the other way', step: 'a step of over 6 cm across the way',
@@ -192,6 +194,11 @@ PAINT.forEach(([x, z, want], i) => {
   if (painted[i] !== want) bad++;
   console.log(`${painted[i] === want ? 'ok  ' : 'FAIL'} the crossing at ${x},${z} is painted ${painted[i]}, in reality ${want}`);
 });
+const { found: under, metres: covered } = underStreets(JSON.parse(readFileSync(new URL('../public/data/roads.json', import.meta.url), 'utf8')).segments);
+if (covered > UNDER_STREETS) bad++;
+near('m of cycle path under a street beside it', covered, UNDER_STREETS);
+console.log(`${covered <= UNDER_STREETS ? 'ok  ' : 'FAIL'} streets cover the cycle path beside them for ${covered} m in the whole city (at most ${UNDER_STREETS} m)`);
+if (list) for (const q of under.filter((r) => r.over > 1)) console.log(`       ${q.x},${q.z}  ${q.over.toFixed(1)} m  ${q.street}`);
 // Between a kerb and the path close beside it no grass is left: a path 2 m wide north of a street 6 m wide, `gap` m from it.
 const beside6 = (gap, c = 'residential', more = []) => pathRise([{ t: 'road', c, w: 60, p: [0, 0, 1000, 0] }, ...more]).strips(Float64Array.of(10, -4 - gap, 90, -4 - gap), 2)
   .map(({ xz, halves }) => [xz[0], xz.at(-2), -xz[1] - halves[0], -xz[1] + halves[0]].map((v) => +v.toFixed(2)).join());
