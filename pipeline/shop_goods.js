@@ -1,4 +1,4 @@
-// What greengrocers, bakeries, bookshops, florists, toy shops, electronics shops, pharmacies, opticians, hardware, music and pet shops have in the window, for pipeline/shop_stands.mjs: three places of 1.3 m each, and the tables of restaurants and cafés: two of 1.95 m,
+// What greengrocers, bakeries, bookshops, florists, toy shops, electronics shops, pharmacies, opticians, hardware, music, pet and furniture shops have in the window, for pipeline/shop_stands.mjs: three places of 1.3 m each, and the tables of restaurants and cafés: two of 1.95 m,
 // on stands and shelves made here. The goods are CC0 models from Poly Haven, or made here too (books, cartons, screens, bottles, most glasses, paint tins, instruments, all for pets, most of what is on the tables). Every function returns the things to photograph; x = 0 is the middle.
 export const MODELS = ['croissant', 'hamburger_buns', 'carrot_cake', 'strawberry_chocolate_cake', 'food_apple_01', 'food_avocado_01', 'food_kiwi_01', 'food_lime_01',
   'food_pears_asian_01', 'food_pomegranate_01', 'lemon', 'bananas', 'sweet_potato', 'yellow_onion', 'wicker_basket_01', 'book_encyclopedia_set_01',
@@ -8,7 +8,8 @@ export const MODELS = ['croissant', 'hamburger_buns', 'carrot_cake', 'strawberry
   'Drill_01', 'cross_pein_hammer', 'wooden_hammer_01', 'handsaw_wood', 'pipe_wrench', 'adjustable_wrench', 'combination_wrench', 'pliers', 'tongue_groove_pliers', 'metal_toolbox', 'watering_can_metal_01',
   'wooden_bucket_01', 'hatchet', 'garden_gnome', 'vintage_oil_lamp', 'hand_plane_no4', 'pastic_torch_6v', 'bolt_cutters_01',
   'dining_chair_02', 'painted_wooden_chair_01', 'round_wooden_table_01', 'brass_candleholders', 'desk_lamp_arm_01', 'steel_frame_shelves_01',
-  'modern_arm_chair_01', 'modern_coffee_table_01', 'pachira_aquatica_01'];
+  'modern_arm_chair_01', 'modern_coffee_table_01', 'pachira_aquatica_01',
+  'mid_century_lounge_chair', 'modern_ceiling_lamp_01', 'side_table_tall_01', 'ornate_mirror_01', 'ceramic_vase_01', 'ceramic_vase_02', 'ceramic_vase_04', 'throw_pillows_01'];
 const PLACE = 1.3, WIDTH = 1.18;
 
 export function createGoods(THREE, models, timber) {
@@ -486,6 +487,56 @@ export function createGoods(THREE, models, timber) {
         return group(chair(-0.52, 0.2), chair(0.52, -0.2), at(group(table, at(group(issue('#4e7280', 0.2, 0), issue('#b8694a', -0.15, 1), issue('#d8c9a4', 0.45, 2)), 0, top, 0)), 0, 0, 0.3), at(group(pot, at(plant, 0, 0.27, 0)), 0, 0, -0.42));
       };
       return [desk, seats].map((make, i) => at(make(), (i - 0.5) * 1.95, 0, 0));
+    },
+
+    /** For shops with furniture, lamps and carpets: an armchair under a lamp, a sideboard with a mirror over it, and rugs, hung, rolled and folded. */
+    interior() {
+      const steel = paint('#2b2c2e', 0.4, 0.6), linen = paint('#e9dfc8', 0.9), cord = (x, from, to, z) => at(cylinder(0.003, to - from, 8, steel), x, (from + to) / 2, z);
+      const WOOL = [['#9c4a34', '#e3d3b2', '#2f4250', '#c78d3c'], ['#d9cdb4', '#4d5f5a', '#a8563a', '#2d2f33'], ['#33475a', '#d8c6a0', '#8c3b32', '#7f9390'], ['#6d7a5c', '#e6dcc4', '#b9793a', '#3b3a35']];
+      /** Woven in bands: plain ones, rows of diamonds and zigzags, all of it the same on both sides of the middle. */
+      const weave = ([ground, ...hues], high = 1024) => new THREE.MeshStandardMaterial({ roughness: 1, map: drawn(512, high, (g) => {
+        g.fillStyle = ground; g.fillRect(0, 0, 512, high);
+        for (let y = 18, k = 0, h; y + (h = [14, 74, 10, 46][k % 4]) < high / 2; k++) {
+          const hue = hues[k % 3], other = hues[(k + 1) % 3];
+          for (const from of [y, high - y - h]) {
+            g.fillStyle = hue;
+            if (k % 4 === 1) for (let x = 0; x < 512; x += 64) for (const [size, fill] of [[1, hue], [0.55, other]]) { g.fillStyle = fill; g.beginPath(); g.moveTo(x + 32, from + h / 2 - size * h / 2); g.lineTo(x + 32 + size * 30, from + h / 2); g.lineTo(x + 32, from + h / 2 + size * h / 2); g.lineTo(x + 32 - size * 30, from + h / 2); g.fill(); }
+            else if (k % 4 === 3) { g.strokeStyle = hue; g.lineWidth = 11; g.beginPath(); for (let x = -32; x <= 544; x += 32) g.lineTo(x, from + (x / 32 % 2 ? 8 : h - 8)); g.stroke(); }
+            else g.fillRect(0, from, 512, h);
+          }
+          y += h + 16;
+        }
+        for (let y = 0; y < high; y += 4) { g.fillStyle = `rgba(20,12,6,${0.05 + 0.1 * random()})`; g.fillRect(0, y, 512, 2); } // the threads
+      }) });
+      const roll = (hues, r, high, x, z, lean) => {
+        const wool = weave(hues), end = new THREE.MeshStandardMaterial({ roughness: 1, map: drawn(256, 256, (g) => { g.fillStyle = '#cbb994'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#6b4c38'; g.lineWidth = 5; g.beginPath(); for (let a = 0; a < 50; a += 0.1) g.lineTo(128 + a * 2.5 * Math.cos(a), 128 + a * 2.5 * Math.sin(a)); g.stroke(); }) });
+        const g = group(at(new THREE.Mesh(new THREE.CylinderGeometry(r, r, high, 40), [wool, end, end]), 0, high / 2, 0), ...[0.25, 0.75].map((k) => at(cylinder(r + 0.003, 0.018, 40, linen, true), 0, high * k, 0)));
+        g.rotation.set(-0.07, 0, lean); return at(g, x, 0, z);
+      };
+      const vase = (n, scale, tint) => thing(`ceramic_vase_0${n}`, '', scale, tint);
+      const chair = () => {
+        const seat = thing('mid_century_lounge_chair', '', 0.88), rug = cylinder(0.57, 0.012, 64, weave(WOOL[1], 512)), table = thing('side_table_tall_01', '', 0.72); seat.rotation.y = 0.35;
+        return group(at(rug, 0, 0.006, 0), at(seat, -0.1, 0.012, 0), at(group(table, at(vase(2, 0.62, '#c9d3cb'), 0, table.userData.size.y, 0)), 0.42, 0.012, 0.22), at(thing('modern_ceiling_lamp_01'), 0.3, 1.45, -0.05));
+      };
+      const sideboard = () => {
+        const W = 1.1, D = 0.4, top = 0.66, front = paint('#d3cab6', 0.6), doors = [-1, 0, 1].flatMap((k) => [board(0.345, 0.4, 0.016, front, k * 0.355, 0.41, D / 2), at(cylinder(0.011, 0.02, 20, steel), k * 0.355 + 0.13, 0.5, D / 2 + 0.015).rotateX(Math.PI / 2)]);
+        const lamp = group(lathe([[0, 0], [0.07, 0], [0.085, 0.06], [0.05, 0.15], [0.018, 0.2], [0.014, 0.26]], 40, paint('#45625f', 0.25)), at(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.15, 0.19, 48, 1, true), new THREE.MeshStandardMaterial({ color: '#f1e3c4', roughness: 0.9, side: THREE.DoubleSide, emissive: '#ffcf8a', emissiveIntensity: 0.35 })), 0, 0.31, 0));
+        const mirror = thing('ornate_mirror_01', '', 0.95), low = 1.24, tall = mirror.userData.size.y, arch = new THREE.Shape().moveTo(-0.2, 0.03).lineTo(0.2, 0.03).lineTo(0.2, 0.5).absellipse(0, 0.5, 0.2, 0.155, 0, Math.PI);
+        const sees = new THREE.Mesh(new THREE.ShapeGeometry(arch, 40), new THREE.MeshBasicMaterial({ vertexColors: true })), { position: q } = sees.geometry.attributes; // the street, pale: there is none in the studio
+        sees.geometry.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: q.count }, (_, i) => { const k = q.getY(i) / 0.66; return [0.2 + 0.3 * k, 0.21 + 0.33 * k, 0.21 + 0.37 * k]; }).flat(), 3));
+        return group(board(W, 0.45, D - 0.02, dark, 0, 0.41, -0.01), board(W + 0.03, 0.024, D + 0.03, pale, 0, top - 0.012, 0), ...doors, ...[-1, 1].flatMap((s) => [-1, 1].map((e) => at(cylinder(0.014, 0.19, 16, steel), s * 0.5, 0.095, e * 0.15))),
+          at(lamp, -0.36, top, 0), at(vase(1, 0.85, '#e6e1d6'), 0.12, top, -0.02), at(vase(4, 0.75, '#c08a5c'), 0.29, top, 0.04), at(vase(2, 0.55, '#8fa3a8'), 0.44, top, -0.02), at(group(mirror, at(sees, 0, 0, mirror.userData.size.z / 2 + 0.002)), 0, low, -0.15), cord(-0.12, low + tall * 0.9, 2.5, -0.17), cord(0.12, low + tall * 0.9, 2.5, -0.17));
+      };
+      const rugs = () => {
+        const folded = (hues, k) => { const wool = weave(hues, 512); return group(...[0, 1].map((i) => at(new THREE.Mesh(new THREE.CapsuleGeometry(0.019, 0.27, 6, 16).rotateX(Math.PI / 2), wool), -0.24, 0.02 + k * 0.08 + i * 0.036, 0)), at(solid(0.48, 0.074, 0.31, wool), 0, k * 0.08, 0)); };
+        const pillows = thing('throw_pillows_01', '', 0.52), rail = at(cylinder(0.014, 1.16, 16, steel), 0, 2.08, -0.36).rotateZ(Math.PI / 2);
+        const hung = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 1.72, 60, 1), weave(WOOL[0], 1400)), p = hung.geometry.attributes.position;
+        for (let i = 0; i < p.count; i++) p.setZ(i, 0.02 + 0.012 * Math.sin(p.getX(i) * 19)); // it falls in soft folds
+        hung.geometry.computeVertexNormals();
+        return group(rail, ...[-1, 1].map((s) => at(cylinder(0.014, 2.08, 16, steel), s * 0.57, 1.04, -0.36)), at(hung, 0, 1.22, -0.34),
+          roll(WOOL[2], 0.085, 1.28, -0.43, 0, -0.03), roll(WOOL[3], 0.075, 1.02, -0.26, 0.1, 0.03), roll(WOOL[1], 0.08, 0.84, -0.42, 0.24, -0.02), ...[2, 3, 1, 0].map((k, i) => at(folded(WOOL[k], i), 0.24, 0, 0.12)), at(pillows, 0.24, 0.32, 0.1));
+      };
+      return [chair, sideboard, rugs].map((make, i) => at(make(), (i - 1) * PLACE, 0, 0));
     },
   };
 }

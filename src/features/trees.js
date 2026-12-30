@@ -19,6 +19,7 @@ import { Grid } from '../core/spatial.js';
 import { overGround } from '../core/sun-shadow.js';
 import { CLEAR } from '../core/tall-fog.js';
 import { groundSink } from '../core/terrain-mesh.js';
+import { lighten } from '../core/light-rows.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
 import { BIRCH, BIRCHES, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, IS_STEMLESS, LEAF, NAMES, OVAL, PINE, PINE_STEM, shapeOf, SPECIES, STEMLESS, WOODLAND, WOODLAND_STEM } from './trees/close-up.js';
@@ -83,7 +84,7 @@ const LETTERS = [0, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 25], SQUARE = 
 const WOOD = 1;          // raster: a wood
 const PER_HA = 135;      // trees filled in there
 // A low wood closes its roof too: its trees stand closer and spread wider, the more so the lower it is than this (m). At most so much.
-const CLOSES = 13, CLOSER = 1.7, WIDER = 1.4;
+const CLOSES = 13, CLOSER = 2.2, WIDER = 1.5;
 // A crown is as wide as its neighbours leave it. The widest are fitted to the canopy seen from space in six parks: with these, crowns cover
 // about two thirds of it, and little of the open ground. Along streets crowns are cut back; in a closed belt they spread.
 const REACH = [3.7, 2.4, 2.4], WIDEST = [1.1, 1.6, 1], NARROWEST = 0.55, CUT_BACK = 0.8, SPREADING = 1.25; // m at size 1, and times that: linden, birch, spruce
@@ -91,7 +92,7 @@ const ROOMY = [0.6, 1.6]; // outside and in a wood: how near neighbours may be, 
 const FORK_REACH = 1.3;  // a forked linden's crown is up to this much wider
 const LOW_CROWN = 0.2;   // of what a tree is taller than TALL: so much of its stem is sunk, for the crowns of old trees begin at 4 or 5 m
 const TALL = 10;         // m
-const LOW_PINE = 10;     // m, see lowPine()
+const UNDERRATED = 10;   // m, see lift()
 const PATIENCE = 600;    // frames to wait for the tram masts, and for the pavements, at most
 const NO_TREES = new Set(['pitch', 'playground', 'gravel', 'track', 'tee', 'green', 'bunker', 'sand', 'fairway', 'flowerbed', 'plaza',
   'pedestrian', 'stadium', 'railway', 'construction', 'bare', 'marina', 'plant_nursery']);
@@ -107,7 +108,7 @@ export default {
     const load = () => Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture', 'trees', 'canopy'].map((n) => ctx.load(n)).concat(ctx.load('beyond-rails').catch(() => ({ tracks: [] })))).then((d) => { data = d; }, (e) => { ctx.treesComing = false; throw e; });
     singleTrees(); // those beyond the map: outskirts.js hands them over
     ctx.treesComing = true; // until they stand, or it is certain that they won't: shops.js sets its tables out round them
-    const job = (function* () {
+    let job = (function* () {
       const [meta, { landuse }, { buildings }, { water }, { segments }, { points }, mapped, canopy, { tracks }] = data;
       const mask = yield* paintMask(withStrips(meta.extent_m), { landuse, woods: [...mapped.woods, ...mapped.groves], buildings: [...buildings, ...(ctx.modelled ?? [])], water, segments, points, farTracks: tracks });
       const planted = yield* plant(mask, mapped.trees, ctx, segments, heights(canopy), meta.extent_m);
@@ -132,7 +133,7 @@ export default {
       yield;
       const list = trees.filter((t) => t.form !== STEMLESS); // for the others a tree is a trunk
       ctx.stats.trees = list.length;
-      ctx.trees = { list };
+      ctx.trees = { list: yield* lighten(list, ['next', 'room', 'row']) }; // `next`: the one beside it in the lists of plant()
       ctx.mark('treesPlanted');
     })();
     let done = false, spent = 0; // ms
@@ -141,7 +142,7 @@ export default {
       if (done || !data) return;
       const t = performance.now();
       ctx.spare(() => { const step = job.next(); done = !!step.done; return done || step.value; }, 4); // a city without trees looks bare: these first
-      if (done) { ctx.treesComing = false; data = null; }
+      if (done) { ctx.treesComing = false; data = job = null; }
       ctx.stats.treesMs = Math.round(spent += performance.now() - t);
     });
   },
@@ -340,11 +341,15 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     const low = mask.at(t.x, t.z) === WOOD ? Math.min(WIDER, Math.max(1, CLOSES / t.high)) : 1;
     t.wide = Math.max(NARROWEST, Math.min(WIDEST[t.sp] * (t.street ? CUT_BACK : t.closed ? SPREADING : low), t.room));
   }
-  /** The heights worked out from space are too small for low pines: in the city's photo their crowns are 4 to 6 m wide where there is room, and their shadows longer than such a tree's. */
+  /** The heights worked out from space are too small for low trees in woods: in the city's photos their shadows are longer than such a tree's (6 to 9 m high above Per Dubbsgatan, where 4 to 6 were measured). */
+  function lift(t) {
+    t.high += (UNDERRATED - t.high) * 0.3;
+    t.s = t.high / TOP[t.sp];
+  }
+  /** Low pines: in the photo their crowns are 4 to 6 m wide where there is room. */
   function lowPine(t) {
-    if (t.high >= LOW_PINE) return;
-    t.high += (LOW_PINE - t.high) * 0.3;
-    t.s = t.high / TOP[LINDEN];
+    if (t.high >= UNDERRATED) return;
+    lift(t);
     const own = REACH[LINDEN] * t.s;
     t.wide = Math.max(t.wide, Math.min(1.15, (2.1 + t.tint * 0.8) / own, (0.65 * third(t, 6)) / own));
   }
@@ -565,7 +570,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
       }
     }
   }
-  for (const t of trees) if (t.pine && t.high) { lowPine(t); if (++n % 1000 === 0) yield; } else if (t.high && t.sp !== SPRUCE) { spread(t); shape(t); if (++n % 1000 === 0) yield; }
+  for (const t of trees) if (t.pine && t.high) { lowPine(t); if (++n % 1000 === 0) yield; } else if (t.high && t.sp !== SPRUCE) { if (t.high < UNDERRATED && inWood(t.x, t.z)) lift(t); spread(t); shape(t); if (++n % 1000 === 0) yield; }
   const before = trees.length;
   yield* plantVerges({
     segments, ctx, noise, free: (x, z) => mask.at(x, z) < WOOD && !crowded(x, z, 1.5) && !ctx.terraceAt?.(x, z),

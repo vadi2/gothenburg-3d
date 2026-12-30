@@ -12,6 +12,7 @@ import { far, YARD } from '../yards/far.js';
 import { FERRY_LORRIES, FERRY_TRACTORS } from '../yards/majorna-ferry.js';
 import { FREIGHT_LORRIES, FREIGHT_TRAILERS } from '../yards/majorna-freight.js';
 import * as RAILWAY from '../yards/railway-works-north.js';
+import { SANDARNA_CARS } from '../yards/sandarna-yards.js';
 import { COUPLED } from './cars/trailer.js';
 
 const WHITE = '#e2e3e1', GREY = '#8f9598', YELLOW = '#d3a62c', SAND = '#cfc6b2', RED = '#8e1b1f', BLUE = '#1f3f6e', GREEN = '#24443f';
@@ -62,7 +63,8 @@ export default {
         + fillBays(ctx, { bays: bays(DEPOTS.VANS, VAN), full: 1, on: () => false }, cars, (r) => pick(r, 'van'), found, random).cars
         + fillBays(ctx, { bays: bays(TERMINAL.CARS, CAR), full: 1, on: () => false }, cars, pick, found, random).cars
         + fillBays(ctx, { bays: bays(INNER_CARS, CAR), full: 1, on: () => false }, cars, pick, found, random).cars
-        + fillBays(ctx, { bays: bays(INNER_VANS, VAN), full: 1, on: () => false }, cars, (r) => pick(r, 'van'), found, random).cars;
+        + fillBays(ctx, { bays: bays(INNER_VANS, VAN), full: 1, on: () => false }, cars, (r) => pick(r, 'van'), found, random).cars
+        + fillBays(ctx, { bays: bays(SANDARNA_CARS, CAR), full: 1, on: () => false }, cars, pick, found, random).cars;
       yield;
       const standing = groups.filter((group) => group.every((c) => free(ctx, c) && (c.always || Math.hypot(c.x - me.x, c.z - me.z) > 10))), all = standing.flat(); // not on top of the rider, but `always` where brunnsbo-loading.js draws a body
       const others = cars.filter((c) => !all.some((b) => Math.hypot(c.x - b.x, c.z - b.z) < 12 && touching(b, c))); // no cars where they stand

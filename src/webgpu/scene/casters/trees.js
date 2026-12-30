@@ -21,7 +21,7 @@ const SHELL = 1 / 255; // rays from inside come out (docs/webgpu/rays.md): the d
 
 /** Trunk and clumps of one shape: detail 0 beside the rider to 3 far off. */
 function crown(THREE, { crown: [cy, rx, ry], trunk, lean = 0, leaf, bark, cone }, detail, seed) {
-  const clumps = CLUMPS[detail], size = Math.sqrt(1.25 * Math.PI * rx * ry / clumps * 2); // together they cover the crown's outline 1.25 times
+  const clumps = CLUMPS[detail], size = Math.sqrt(2.5 * Math.PI * rx * ry / clumps * 2); // together 2.5 times the crown's outline (a spruce, a cone in it, 4 times); leaning every way, they show half of that
   const positions = [], colours = [], srgb = (hex, clear) => ((hex >> 16 & 255) | (hex & 0xff00) | (hex & 255) << 16 | Math.round(clear * 255) << 24) >>> 0;
   let s = seed; const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const sides = detail > 2 ? 3 : 6, high = cone ? cy : cy - ry * 0.2;
