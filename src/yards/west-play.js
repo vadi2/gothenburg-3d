@@ -93,7 +93,7 @@ export const WEST_GROUND = [
   ['sand', [[-3819.3, -432.5], [-3811.8, -433.6], [-3810.7, -422.9], [-3818.9, -421.1]]],
 ];
 
-const PLACES = [
+export const PLACES = [
   { things: [['tower', -2316, 271.3, 0.2, 0.4, 'blue']], edge: [] }, // on the beach in Sannegårdshamnen
   { things: [['tower', -3889.0, 1021.8, 0.3, 0.4, 1], ['pyramid', -3881.1, 1030.4, 0, 0.5, 0], ['rocker', -3880.5, 1018.4, 0.4, 0.4, 2], ['nest', -3873.2, 1017.5, 1.2, 0.5, 1], ['swings', -3870.5, 1026.9, 1.1, 0.3, 3], ['logs', -3872.8, 1033.8, 0.6, 0.5, 3], ['tower', -3851.0, 1012.8, -0.4, 0.6, 2], ['rocker', -3854.0, 1017.5, 0.5, 0.7, 0]], edge: [] }, // between Salterigatan and Pölsebogatan, Eriksberg
   { things: [['tower', -3598.7, 1043.4, 0.2, 0.4, 1], ['swings', -3576.4, 1037.4, 1.5, 0.3, 3], ['rocker', -3592.6, 1038.9, 0.4, 0.5, 0], ['rocker', -3592.6, 1043.4, 1, 0.6, 2], ['nest', -3582.5, 1050.9, 0.2, 0.4, 2]], edge: [] }, // behind Astris Gata, Eriksberg

@@ -13,9 +13,16 @@ export const BEACH_FIELDS = [
   { bare: true, gap: 0.55, size: [0.05, 0.14], high: 0, pale: 1.35, rows: strip(0, BEACH_ENDS, SHINGLE_WIDE) },
   { gap: 0.62, size: [0.2, 0.28], high: 0, pale: 1.1, rows: strip(BEACH_ENDS, EDGE.length - 1, 1.9) },
 ];
-/** The gravel these small stones lie on, x, z. */
-export const BEACH_GRAVEL = [[-2343.1, 252.6], ...EDGE.slice(0, BEACH_ENDS + 1), ...EDGE.slice(0, BEACH_ENDS + 1).map(([x, z]) => [x + SHINGLE_WIDE, z]).reverse()];
+const BEACH = EDGE.slice(0, BEACH_ENDS + 1);
+/** The gravel these small stones lie on, x, z; it goes on for a bit under the sand. */
+export const BEACH_GRAVEL = [...BEACH, ...BEACH.map(([x, z], i) => [x + SHINGLE_WIDE + (i ? 0.9 : 0), z]).reverse()];
 /** The sand behind the shingle, up to the birches, x, z. */
 export const BEACH_SAND = [[-2334.5, 256.8], [-2331.5, 257.3], [-2328.1, 259.4], [-2324.4, 263.1], [-2320.4, 265.6], [-2316.1, 266.9], [-2314.1, 270.9], [-2314.3, 277.6], [-2315.1, 283.5], [-2316.3, 288.5], [-2318.0, 292.0], [-2320.0, 294.0], [-2321.8, 294.0], [-2323.6, 292.0], [-2325.4, 288.0], [-2327.5, 282.0], [-2329.5, 274.5], [-2331.4, 265.5], [-2333.3, 259.9], [-2335.1, 257.7]];
 /** Nobody moors here. */
 export const byBeach = (x, z) => x > -2346 && x < -2312 && z > 255 && z < 430;
+const northward = (points) => points.flatMap(([x, z]) => [x, -z]);
+/** The same edge for STRETCHES in far-shores.js, x and north: the beach, then the stones and the last corners by the deck. */
+export const BEACH_STRETCHES = [
+  ['shingle', ...northward(BEACH)],
+  ['stones', ...northward(EDGE.slice(BEACH_ENDS)), -2323.1, -429.5, -2320.4, -430.5],
+];
