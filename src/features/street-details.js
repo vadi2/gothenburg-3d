@@ -638,6 +638,9 @@ function slopedRuns(ctx, streets, crossings, p, side) {
   return out;
 }
 
+/** One stretch of a pavement, which its street remembers. Not written inside kerbSide(): `top` would hold on to all that is known there, also the long lists of the whole tile, 1.5 MB for each one ridden past. */
+const walkOf = (shape, t0, t1, a, b, back) => ({ t0, t1, back, width: shape.width, top: (d, t) => topAt(shape, between(a, b, (t - t0) / (t1 - t0)), d) });
+
 function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
   const frame = framesOf(p, side), walks = ((p.walks ??= {})[side] = []);
   let start = 0; // of the run that the sloping parts belong to
@@ -681,7 +684,7 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
     if (p.setts) strip(hw, ky, back, ky, UP, stone, l0, l0 + KERB_W); // three straight rows of setts as a gutter
     else strip(hw, ky, back, ky, UP, stone, k0, k1);               // kerbstones, 1 m each
     if (st === KERB_ONLY) { strip(back, ky, back, low, [nx, 0, nz], GRANITE, k0, k1); return; }
-    walks.push({ t0, t1, back, width, top: (d, t) => topAt(shape, between(a, b, (t - t0) / (t1 - t0)), d) });
+    walks.push(walkOf(shape, t0, t1, a, b, back));
     // Strips of stone side by side, d metres from the kerb.
     const lay = (kind, from, to, tint = p.setts ? SIDES[p.setts] : PAVING) => {
       const [u0, u1] = PAVE[kind], w = u1 - u0;
