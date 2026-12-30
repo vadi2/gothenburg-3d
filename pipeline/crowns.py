@@ -41,7 +41,7 @@ CELL = 4                           # m
 SIDE = KM * 1000 // CELL
 FAR = 14                           # m from any mapped tree: a lawn there is open for certain
 SAME = 3.0                         # m between a surveyed tree and a mapped one that are the same tree
-IN_ROW, BESIDE = 4.5, 3            # m: the same in one of the ROWS, where trees stand 7 m apart; and a crown's top this near to a row is the top of one in it
+IN_ROW, BESIDE = 4.5, 3            # m: the same in one of the ROWS, whose trees stand farther apart than that; and a crown's top this near to a row is the top of one in it
 WALL = 1.5                         # m from a house: nearer, a surveyed tree is taken for gone
 # m, y north up: trees that the photo of 2025 no longer shows: a pit in a playground's paving; before the gate of Trädgårdsföreningen; three where houses and their car park
 # were built at Kålltorp; and two trunks of the old willow at the mosque, which stands in WILLOWS (build_trees.py)

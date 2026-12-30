@@ -39,7 +39,7 @@ const EVERGREEN = new Set(['needle', 'cityneedle', 'scotspine', 'pine']);
 
 // Size, m below the ground and width of each crown. The hornbeam is an egg: a slim, high crown over a wide middle one and a slightly narrower low one. The maples are low domes, the poplar a column some 20 m high and 5 m wide.
 const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]], maple: [[0.85, 3, 1.5]], lowmaple: [[0.55, 2.1, 1.5]], poplar: [[1.9, 2, 0.36], [1.5, 1.6, 0.5], [1, 0.8, 0.6]] };
-// Trees in rows that are kept alike, and two old willows: size, m below the ground, width, forked or not. willow: some 13 m high and 16 wide, its thick limbs part right above the ground. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter. gean: a cherry some 9 m high and 7 to 8 wide. lime: 14 m high, some 10 wide. avenue: old limes of 15 m, bare up to 4 or 5, whose crowns meet over the walk between two rows. Without the last number about half of them fork.
+// Trees in rows that are kept alike, and two old willows: size, m below the ground, width, forked or not. willow: some 13 m high and 16 wide, its thick limbs part right above the ground. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter. gean: a cherry some 9 m high and 7 to 8 wide. lime: 14 m high, some 10 wide. avenue: old limes of 15 m, bare up to 4 or 5, whose crowns meet over the walk between two rows, wider than the 7 to 8 m of the real ones, for the rows stand 9 to 10 m apart here. Without the last number about half of them fork.
 const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false], gean: [0.95, 0.5, 1.0], lime: [1.48, 0.9, 0.85], willow: [1.66, 3.1, 0.98, true], avenue: [1.52, 0.4, 0.86] };
 const PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const BAYS = 8;          // m from the middle of a car park's lane to the back of its bays (parked.js)
@@ -89,7 +89,7 @@ const ROOMY = [0.6, 1.6]; // outside and in a wood: how near neighbours may be, 
 const FORK_REACH = 1.3;  // a forked linden's crown is up to this much wider
 const LOW_CROWN = 0.2;   // of what a tree is taller than TALL: so much of its stem is sunk, for the crowns of old trees begin at 4 or 5 m
 const TALL = 10;         // m
-const PATIENCE = 600;    // frames to wait for the tram masts, at most
+const PATIENCE = 600;    // frames to wait for the tram masts, and for the pavements, at most
 const NO_TREES = new Set(['pitch', 'playground', 'gravel', 'track', 'tee', 'green', 'bunker', 'sand', 'fairway', 'flowerbed', 'plaza',
   'pedestrian', 'stadium', 'railway', 'construction', 'bare', 'marina', 'plant_nursery']);
 
@@ -112,9 +112,9 @@ export default {
       // Nor on the road in a cutting, which is dug wider than the road on the map.
       // Nor inside a house just beyond the map: those came while the trees were being planted, which waited for them.
       while (ctx.furniture && !ctx.furniture.done) yield true; // ends the turn
-      for (let i = 0; i < PATIENCE && ctx.streetDetails && !ctx.streetDetails.pavedAt; i++) yield true;
+      for (let i = 0; i < PATIENCE && ctx.streetDetails && !ctx.streetDetails.pavedAt && !ctx.streetDetails.done; i++) yield true;
       const { room, placed } = ctx.furniture ?? {}, trees = [], pavedAt = ctx.streetDetails?.pavedAt;
-      if (pavedAt) for (const t of planted) if (t.onStrip) { onStrip(t, pavedAt); yield; }
+      if (pavedAt) for (const t of planted) if (t.onStrip) { onStrip(ctx, t, pavedAt); yield; }
       for (const [i, t] of planted.entries()) {
         if (i % 500 === 499) yield;
         if (ctx.besideHedges && !ctx.besideHedges(t)) continue; // those just beyond the map: outskirts.js
@@ -479,7 +479,8 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     if (ROW[kind]) { // kept alike, so the lot has little to say
       const [size, sunk, wide, fork] = ROW[kind], stood = trees.length;
       add(spot[0], spot[1], LINDEN, size * (0.96 + rand() * 0.08));
-      if (trees.length > stood) Object.assign(trees[stood], { sunk, wide, fork, tint: rand() * 0.45, onStrip: kind === 'avenue' });
+      if (trees.length > stood) Object.assign(trees[stood], { sunk, wide, fork, tint: rand() * 0.45 });
+      if (trees.length > stood && kind === 'avenue') trees[stood].onStrip = true;
       continue;
     }
     if (kind === 'belt' && !tall(mx, mz)) continue; // added between the mapped ones: only where crowns were measured
@@ -603,13 +604,18 @@ function valueNoise(rand) {
 // ---------- Drawing ----------
 
 /** Moves a tree at the edge of a raised strip onto it, by at most a metre: its trunk stood half over the edge, on the lower asphalt beside its own pit. */
-function onStrip(t, pavedAt) {
-  const r = STEM[LINDEN] * t.s + 0.15;
+function onStrip(ctx, t, pavedAt) {
+  const stem = STEM[LINDEN] * t.s, r = stem + 0.15, masts = ctx.posts.find((p) => p.kind === 'mast')?.items ?? [];
+  const path = (x, z) => ctx.nearestRoad(x, z, 6, (s) => !kerbed(s)), before = path(t.x, t.z)?.dist ?? 6;
+  const free = (x, z) => { // no nearer to where people ride, and clear of the masts, as in plant()
+    const p = path(x, z);
+    return (!p || p.dist >= Math.min(before, p.seg.width / 2 + 0.25 + stem)) && masts.every((m) => Math.hypot(m.x - x, m.z - z) >= Math.max(0.6, stem + 0.35));
+  };
   const on = (x, z) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].filter(([i, j]) => pavedAt(x + i, z + j) > 0).length;
   if (on(t.x, t.z) % 5 === 0) return; // wholly on it or wholly beside it
   for (let d = 0.2; d < 1.1; d += 0.2) for (let a = 0; a < 6.2; a += Math.PI / 6) {
     const x = t.x + Math.sin(a) * d, z = t.z + Math.cos(a) * d;
-    if (on(x, z) === 5) { t.x = x; t.z = z; return; }
+    if (on(x, z) === 5 && free(x, z)) { t.x = x; t.z = z; return; }
   }
 }
 
