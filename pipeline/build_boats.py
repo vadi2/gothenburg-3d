@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/build_boats.py [DATA_DIR]     (default public/data; n
 
 Input is the already built water/buildings/roads layers. Everything here is checked with the real hull
 outline against water minus buildings, so "boats move on water only" holds by construction:
-  loop    closed sightseeing route Vallgraven -> river -> Stora Hamnkanalen, points at equal spacing
+  loop    closed sightseeing route Vallgraven -> river -> Stora Hamnkanalen, points about 4 m apart
   under   [from, to] metres along the loop that are beneath a bridge
   ferries the ferry lines Overture maps from Stenpiren, trimmed so the hull stops at the pier
   moored  flat [type, x, y, heading in 1/100 rad, ...] berths alongside quays; type + 4 = quay to starboard. Take those out again that
@@ -119,6 +119,21 @@ def make_loop(water):
     return LineString(resample(LineString(np.vstack([p, p[:1]])), 4) + [tuple(p[0])])
 
 
+def through_trough(loop):
+    """Stora Hamnkanalen is dammed by Residenset: the boats keep to the north side there, through the trough and under the working bridge of
+    src/landmarks/canal-dam.js. u runs along the canal from the road bridge, v from its north quay to the south, as over there (which has v to the north)."""
+    c, s, middle = math.cos(math.radians(16)), math.sin(math.radians(16)), 8
+    ease = lambda t: (lambda k: k * k * (3 - 2 * k))(min(max(t, 0), 1))
+    out = []
+    for x, y in loop.coords:
+        u, v = (x + 415.4) * c - (y + 78.3) * s, -(x + 415.4) * s - (y + 78.3) * c
+        if -52 < u < 95 and -5 < v < 38:
+            v += (middle - v) * ease((u + 52) / 50) * ease((95 - u) / 48)
+            x, y = -415.4 + u * c - v * s, -78.3 - u * s - v * c
+        out.append((x, y))
+    return LineString(out)
+
+
 def ferry_at(f, t):
     """Metres along the line at time t: there and back within PERIOD, easing in and out of the piers."""
     t = (t + f.get("offset", 0)) % PERIOD
@@ -212,7 +227,7 @@ def main(data):
     m = FERRY[0] * .35
     berths = unary_union([hull(*pose(f["line"], e, FERRY[0]), FERRY).buffer(8)
                           for f in ferries for e in (m, f["line"].length - m)])
-    loop = make_loop(biggest(water.difference(berths)))
+    loop = through_trough(make_loop(biggest(water.difference(berths))))
     for s in np.arange(0, loop.length, 1.0):
         assert water.contains(hull(*pose(loop, s, TOUR[0], True), TOUR)), f"tour boat aground at {loop.interpolate(s)}"
     print(f"loop {loop.length:.0f} m, speed {loop.length / PERIOD / LOOP_PERIODS:.2f} m/s")
@@ -313,9 +328,10 @@ def main(data):
                 s += size[0] + rnd.uniform(*gap)
     # Sannegårdshamnen has pontoons with boats of its own (src/bridges/pontoons.js)
     dock = Polygon([(-2475, -240), (-2466, -100), (-2436, 60), (-2388, 170), (-2296, 170), (-2296, -60), (-2340, -240)])
+    dam = Polygon([(-418, -76.5), (-370.9, -90), (-380.7, -124.1), (-427.8, -110.6)])  # Stora Hamnkanalen by Residenset: src/landmarks/canal-dam.js
     # None lies in Fattighusån between the lock and Dämmet, nor in Mölndalsån and Gullbergsån (aerial photo of 2025)
     bare = unary_union([box(480, 10, 1345, 60), box(1335, -940, 1660, 640)])
-    keep = [i for i, g in enumerate(placed) if not dock.intersects(g) and not bare.intersects(g)]
+    keep = [i for i, g in enumerate(placed) if not any(p.intersects(g) for p in (dock, dam, bare))]
     placed, moored = [placed[i] for i in keep], [v for i in keep for v in moored[4 * i:4 * i + 4]]
     print("at piers, about:", len(placed) - quays)
     print("moored:", len(placed), [sum(t % 4 == k for t in moored[::4]) for k in range(len(MOORED))])
