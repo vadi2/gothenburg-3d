@@ -103,5 +103,5 @@ let holes = 0;
 for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols - 1; c++) if (Math.abs(area[r * cols + c] - cell * cell) > 0.01) holes++;
 check('every cell is covered once, seen from above', !holes, `${holes} of ${(cols - 1) * (rows - 1)} are not`);
 check('it is always at least 9 cm below the true ground', above < -0.09, `${(-above * 100).toFixed(1)} cm`);
-check('groundSink() knows how deep', wrong < 0.05, `at most ${(wrong * 100).toFixed(1)} cm off; ${fine.d.length / (fine.N + 1) ** 2} cells with corrections`);
+check('groundSink() knows how deep', wrong < 0.05, `at most ${(wrong * 100).toFixed(1)} cm off; ${fine.at.filter(Boolean).length} cells with corrections`);
 process.exit(failed ? 1 : 0);

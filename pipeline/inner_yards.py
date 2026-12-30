@@ -150,14 +150,12 @@ def shut_in(walls, streets):
 
 
 def fine_beds(data):
-    """What terrain-fine.bin adds to the heights: at(points), in m. Its format is told in level_streets.py."""
-    head, buf = json.loads((data / "terrain.json").read_text()), gzip.decompress((data / "terrain-fine.bin").read_bytes())
-    count, n = (int(v) for v in np.frombuffer(buf, "<u4", 2))
+    """What terrain-fine.bin adds to the heights: at(points), in m, without the steps of 1 m of sharp_steps.py."""
+    from fine_change import read
+    head, (patches, n) = json.loads((data / "terrain.json").read_text()), read(data / "terrain-fine.bin")
     patch = np.full(head["cols"] * head["rows"], -1)
-    patch[np.cumsum(np.frombuffer(buf, "<u4", count, 8))] = np.arange(count)
-    z = np.frombuffer(buf, np.uint8, offset=8 + 4 * count).astype(np.int32)
-    z = z[:len(z) // 2] | z[len(z) // 2:] << 8
-    fine = np.cumsum(np.cumsum(((z >> 1) ^ -(z & 1)).reshape(count, n + 1, n + 1), 1), 2) / 100
+    patch[list(patches)] = np.arange(len(patches))
+    fine = np.array(list(patches.values())) / 100
 
     def at(p):
         u, v = (p[:, 0] - head["x0"]) / head["cell"], (-p[:, 1] - head["z0"]) / head["cell"]
