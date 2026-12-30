@@ -115,7 +115,7 @@ export default {
       const on = deckUnder(x, z, y);
       if (on?.piece.overTram) return on.y + riseOver(on.piece.d, x, z, on.y, deckAt);
       if (on) return on.piece.d.land || on.cap ? Math.max(on.y, ground(x, z)) : on.y; // a ramp along a slope, or past the end of a bridge: the hill can be higher
-      const pool = inPool(x, z), floor = floorAt(x, z, y), g = floor ?? platforms.at(x, z) ?? holeAt(x, z, y) ?? ground(x, z, y);
+      const pool = inPool(x, z), floor = pool ? floorAt(x, z, y) : towers.floorAt(x, z, y), g = floor ?? platforms.at(x, z) ?? holeAt(x, z, y) ?? ground(x, z, y);
       return pool && floor === null && g > y ? y : g; // beside the low boards lies water, not a bank for a wheel to climb
     };
     const elsewhere = (y) => ctx.mode === 'ride' && ctx.player && Math.abs(ctx.player.position.y - y) > HEADROOM;
@@ -147,7 +147,7 @@ export default {
       const p = !hit && ctx.mode === 'ride' && ctx.player?.position;
       if (!p || Math.abs(p.x - x) > 3 || Math.abs(p.z - z) > 3) return hit;
       if (inPool(x, z)) return own.shutAt(x, z, p.y) ? SHUT : null;
-      if (towers.shutAt(x, z, p.y, ctx.heightAt(x, z, p.y))) return SHUT;
+      if (towers.shutAt(x, z, p.y, ctx.heightAt)) return SHUT;
       if (p.y - ground(p.x, p.z) < 1) return hit;
       const on = deckAt(p.x, p.z, p.y)?.piece.d;
       return (on?.land || on?.raised) && p.y - (deckAt(x, z, p.y)?.y ?? ground(x, z)) > STEP_DOWN ? SHUT : null;

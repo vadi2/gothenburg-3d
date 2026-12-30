@@ -7,19 +7,20 @@ import { pointInRing } from '../core/geo.js';
 const N = [-0.555, -0.832];                              // world x, z: north along the bridge
 const WIDE = 2.9, STAIR = 2.2, SHAFT = 2.8, WALL = 0.25; // m: the passage and the stair with their parapets, the lift, a parapet
 const PARAPET = 1.15, SLAB = 0.35, ROOF = 3;             // m: a parapet above the floor, a floor's thickness, the lift above the deck
-const TREAD = 0.3, RISE = 0.165, FEW = 3;                // m, m, and how many steps there are down to the balcony
-const BEFORE = 20, REST = 1.3;                           // steps from the balcony to the landing in the stair, m of that landing
+const TREAD = 0.36, SHORT = 0.3, RISE = 0.165, FEW = 3;  // m, m where the stair must get low before the edge of the bridge, m, and how many steps there are down to the balcony
+const BEFORE = 20, REST = 2;                             // steps from the balcony to the landing in the stair, m of that landing
 const UP = 1.2, STEP = 0.7, FALL = 1, HEAD = 2.1;        // m: what is higher above you is a ceiling; the most a bike goes up, and down, at once; room for a rider
 const LAP = -0.4;                                       // m: the floor begins that far inside the edge of the deck, a finger's breadth below it
 const DOORSTEP = 0.25, RAMP = 4;                         // m: the lift's floor above the ground, the ramp before it
 
 // at: x, z where the south parapet leaves the edge of the deck. In metres out from there and north along the bridge: `end` of the passage, `tip`: the balcony's corners
-// between its south parapet and the stair, `head` of the stair, `lift`: from and to.
+// between its south parapet and the stair, `head` of the stair, `lift`: from and to, `path`: where the map's way on the ground ends before the stair,
+// `legs`: v, v, u, u of what holds up the balcony, clear of the ways below it.
 const TOWERS = [
-  { name: 'south-west', at: [107.4, -752.7], side: -1, end: 7.1, tip: [[14.3, 5.2], [9, 7.9]], head: 7, lift: [1.5, 5.7] },
-  { name: 'north-west', at: [-28.9, -960.1], side: -1, end: 8.1, tip: [[16.3, 0], [10.2, 7.9]], head: 8.4, lift: [3.6, 7.8] },
-  { name: 'north-east', at: [0.4, -982.4], side: 1, end: 5.6, tip: [[9, 1], [7, 5.1]], head: 5.6 },
-  { name: 'south-east', at: [141.9, -776.05], side: 1, end: 7.4, tip: [[8.5, 0], [12.2, 4.6], [8.9, 5.1]], head: 7.4 },
+  { name: 'south-west', at: [107.4, -752.7], side: -1, end: 7.1, tip: [[14.3, 5.2], [9, 7.9]], head: 7, lift: [1.5, 5.7], path: [-8.1, 5.5], legs: [] },
+  { name: 'north-west', at: [-28.9, -960.1], side: -1, end: 8.1, tip: [[16.3, 0], [10.2, 7.9]], head: 8.4, lift: [3.6, 7.8], path: [-7.4, 7.5], legs: [] },
+  { name: 'north-east', at: [0.4, -982.4], side: 1, end: 5.6, tip: [[9, 1], [7, 5.1]], head: 5.6, tread: SHORT, path: [-7.3, 6.5], legs: [[5.2, 5.6, 0.4, 4.8]] },
+  { name: 'south-east', at: [141.9, -776.05], side: 1, end: 7.4, tip: [[8.5, 0], [12.2, 4.6], [8.9, 5.1]], head: 7.4, path: [-7.9, 4.9], legs: [[9.3, 9.7, 1.8, 2.2], [3.8, 4.2, 3.8, 4.2]] },
 ];
 const REACH = 17; // m from `at` within which all of a tower lies
 
@@ -34,9 +35,9 @@ const leaning = ({ top, grade, first }, v, u) => top + grade * (u - WIDE / 2) * 
 
 /** One tower on a deck at height `top`, which climbs `grade` to the north, and ground at `low`: its floors, parapets and places, in metres out and north. */
 function build(t, top, grade, low) {
-  const { end, tip, head, lift } = t, from = lift ? WIDE + SHAFT : WIDE, to = from + STAIR, level = top - FEW * RISE, floors = [];
+  const { end, tip, head, lift, tread = TREAD } = t, from = lift ? WIDE + SHAFT : WIDE, to = from + STAIR, level = top - FEW * RISE, floors = [];
   const box = (v0, v1, u0, u1, y0, y1 = y0, leans = false) => floors.push({ v0, v1, u0, u1, y0, y1, leans }); // y0 at v0, y1 at v1
-  const first = end - FEW * TREAD, n = Math.round((level - low) / RISE), rise = (level - low) / n, turn = head - BEFORE * TREAD, landing = level - BEFORE * rise, foot = turn - REST - (n - BEFORE) * TREAD;
+  const first = end - FEW * SHORT, n = Math.round((level - low) / RISE), rise = (level - low) / n, turn = head - BEFORE * tread, landing = level - BEFORE * rise, foot = turn - REST - (n - BEFORE) * tread;
   const inner = [WALL, WIDE - WALL];
   box(-0.6, first, ...inner, top, top, true);
   box(first, end, ...inner, top, level);
@@ -46,7 +47,7 @@ function build(t, top, grade, low) {
   box(foot, turn - REST, from + WALL, to - WALL, low, landing);
   if (lift) box(lift[1], lift[1] + RAMP, WIDE + 0.6, from - 0.6, low + DOORSTEP, low);
   const ring = [[end, 0], ...tip, [head, to], [head, from], ...(lift ? [[lift[1], from], [lift[1], WIDE]] : []), [end, WIDE]];
-  return { ...t, top, grade, low, level, from, to, first, n, rise, turn, landing, foot, floors, ring, flat: ring.flat() };
+  return { ...t, tread, top, grade, low, level, from, to, first, n, rise, turn, landing, foot, floors, ring, flat: ring.flat() };
 }
 
 /** The towers on the bridge as it is: deckAt and ground as in features/bridges.js. */
@@ -75,11 +76,11 @@ export function planTowers(deckAt, ground) {
     list, floorAt,
     /** Is the deck open to a tower here? */
     mouth: (x, z) => { const t = near(x, z); if (!t) return false; const [v, u] = t.local(x, z); return Math.abs(v) < 1.5 && u > WALL / 2 && u < (t.lift ? t.from : WIDE) - WALL / 2; },
-    /** From height y to x, z, where the floor for that height is at `h`: is there a step, an edge, a parapet or a stair too low to pass under? */
-    shutAt(x, z, y, h) {
+    /** From height y to x, z: is there a step, an edge, a parapet or a stair too low to pass under? */
+    shutAt(x, z, y, heightAt) {
       const t = near(x, z);
       if (!t) return false;
-      const [v, u] = t.local(x, z);
+      const [v, u] = t.local(x, z), h = heightAt(x, z, y);
       if (y - h > FALL || h - y > STEP) return true;
       if (u < t.from || u > t.to || v < t.foot || v > t.head) return false;
       const stair = stairAt(t, v), wall = u < t.from + WALL || u > t.to - WALL;
@@ -92,7 +93,7 @@ const toLine = (x, y, [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay,
 /** The sides of the balcony with a parapet: from the passage round to the head of the stair. */
 const edges = ({ end, tip, head, to }) => { const line = [[end, 0], ...tip, [head, to]]; return line.slice(1).map((b, i) => [line[i], b]); };
 /** Height of the stair v out, along the noses of its steps. */
-const stairAt = (t, v) => (v >= t.turn ? t.level - ((t.head - v) / (t.head - t.turn)) * (t.level - t.landing) : v >= t.turn - REST ? t.landing : Math.max(t.low, t.landing - ((t.turn - REST - v) / TREAD) * t.rise));
+const stairAt = (t, v) => (v >= t.turn ? t.level - ((t.head - v) / (t.head - t.turn)) * (t.level - t.landing) : v >= t.turn - REST ? t.landing : Math.max(t.low, t.landing - ((t.turn - REST - v) / t.tread) * t.rise));
 
 /** Draws them into the soups of features/bridges.js. triangles(ring): its corners three by three. solid(ring, y): something that stops whoever is near height y, or anybody if y is null. */
 export function drawTowers({ list }, structure, triangles, solid) {
@@ -123,11 +124,12 @@ export function drawTowers({ list }, structure, triangles, solid) {
       quad('concrete', ...[[v0, u0], [v1, u0], [v1, u1], [v0, u1]].map(([v, u]) => [v, u, deck(v, u)]));
       quad('fresh', ...[[v0, u0], [v1, u0], [v1, u1], [v0, u1]].map(([v, u]) => [v, u, deck(v, u) - SLAB]));
     };
-    floor(LAP, 0, WALL, lift ? from : WIDE - WALL);
-    floor(0, first, WALL, WIDE - WALL);
-    steps(first, end, WALL, WIDE - WALL, top, level, FEW);
+    const north = lift ? WIDE : WIDE - WALL; // up to the lift, or the parapet
+    floor(LAP, 0, WALL, lift ? from : north);
+    floor(0, first, WALL, north);
+    steps(first, end, WALL, north, top, level, FEW);
     quad('fresh', [first, 0, top - SLAB], [end, 0, level - SLAB], [end, WIDE, level - SLAB], [first, WIDE, top - SLAB]);
-    if (lift) floor(0, lift[0], WIDE - WALL, from);
+    if (lift) floor(0, lift[0], WIDE, from);
     for (const [a, b, c] of triangles(t.ring)) { quad('concrete', [...a, level], [...b, level], [...c, level], [...c, level]); quad('fresh', [...a, level - SLAB], [...b, level - SLAB], [...c, level - SLAB], [...c, level - SLAB]); }
     const up = (y) => [y + PARAPET, y + PARAPET], down = (y) => [y - SLAB, y - SLAB];
     wall([LAP, 0], [first, 0], [deck(0, 0) - SLAB, top - SLAB], [deck(0, 0) + PARAPET, top + PARAPET]);
@@ -148,13 +150,16 @@ export function drawTowers({ list }, structure, triangles, solid) {
       quad('fresh', [v0, from, below[0]], [v0, to, below[0]], [v1, to, below[1]], [v1, from, below[1]]);
       for (const u of [from + WALL, to]) wall([v0, u], [v1, u], below, [y0 + PARAPET - 0.1, y1 + PARAPET - 0.1]); // drawn inwards, so its slab lies to the south
     }
+    const [pv, pu] = t.path;
+    if (foot > pv) quad('paving', [foot, from, low + 0.03], [foot, to, low + 0.03], [pv, pu + STAIR / 2, low + 0.03], [pv, pu - STAIR / 2, low + 0.03]);
     // ---------- What it stands on.
     const pier = (v0, v1, u0, u1, y) => {
       box(v0, v1, u0, u1, low - 0.3, y, 'fresh');
       solid([[v0, u0], [v1, u0], [v1, u1], [v0, u1]].flatMap(([v, u]) => world(v, u)), low);
     };
     pier(turn - REST / 2 - 0.2, turn - REST / 2 + 0.2, from + 0.3, to - 0.3, landing - SLAB);
-    if (!lift) { pier(end - 0.4, end, 0.4, to - 0.3, level - SLAB); continue; }
+    for (const [v0, v1, u0, u1] of t.legs) pier(v0, v1, u0, u1, (u0 > from && v0 < head ? stairAt(t, v0) : level) - SLAB);
+    if (!lift) continue;
     // ---------- The lift: concrete walls to the passage and the stair, glass towards the quay and the bridge, a door on every floor.
     const [v0, v1] = lift, roof = top + ROOF, FIN = 0.4;
     for (const u of [WIDE, from - FIN]) box(v0, v1, u, u + FIN, low - 0.3, roof, 'fresh');

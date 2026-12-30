@@ -148,6 +148,10 @@ try {
     check(`From the bridge down the ${name} stair and back up`, ride.reached === route.length, `${ride.reached} of ${route.length} places${ride.stuck ? `, stuck: ${ride.stuck}` : ''}`);
     check('At each place on the right level', ride.levels.every((v) => v < 0.5), `at most ${Math.max(...ride.levels).toFixed(2)} m off`); // reached within 0.75 m, on a stair that climbs 0.55 m a metre
   }
+  // The cycle path below the south-east tower goes on between its legs. Metres out and north from the tower, off the map (Hamntorgsgatan).
+  const under = await page.evaluate(() => { const { world, low } = window.__game.ctx.bridges.stairTowers.find((t) => t.name === 'south-east'); return [[13, 9.3], [9, 5], [6, 2.5], [2.3, 0.9], [-8, -0.3]].map(([v, u]) => { const [x, z] = world(v, u); return [x, -z, low]; }); });
+  const below = await follow([under[0][0], under[0][1], Math.atan2(under[1][0] - under[0][0], under[0][1] - under[1][1])], under);
+  check('One rides below the south-east tower along the cycle path', below.reached === under.length, `${below.reached} of ${under.length} places${below.stuck ? `, stuck: ${below.stuck}` : ''}`);
   const off = await page.evaluate((starts) => {
     const { ctx, player: p } = window.__game, res = { rides: 0, fell: 0, first: null };
     for (const [e, n, y] of starts) for (let k = 0; k < 8; k++) {

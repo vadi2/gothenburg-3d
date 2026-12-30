@@ -1,4 +1,5 @@
-// Footbridges of the map that run inside a house, above its ground floor: nobody rides there, so they get no deck, no gateway below them and no people.
+// Ways of the map above the ground that get no deck, no gateway below them and no people: footbridges inside a house, where nobody rides, and the stair
+// towers of Hisingsbron, which have floors of their own (hisingsbron-stairs.js).
 import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
 import { isTowerStair } from './hisingsbron-stairs.js';
 
