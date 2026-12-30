@@ -30,7 +30,9 @@ Game: 262,1108 from 18 m up facing yaw 20; 240,1060 facing yaw 20. The paths, th
 - **More trees**: the bare crowns meet over most of the park west of the path from (227,1090) to (255,1030) and round the crossing at (245,1020). In the game trees stand singly or in threes, with sunny lawn between them.
 - **The university's roof** is pale weathered copper, `#c3d2bb` in sun, `#9fbeb1` in shade. On the western wing it has **some twenty small roof windows and vents** in rows, about half of them on the two slopes towards the park. **Two eight-sided corner towers with green caps** stand where the south-east wing ends in its half circle, about (280,991) and (292,982); the map's outline has a small bulge for each. In the game (`landmarks/parks.js`) an even, stronger mint with brick chimneys, neither windows nor turrets. The whole house, with sizes: [The university's main building](university-main-building.md), row 216.
 
-## The yard of Burgårdens gymnasium (row 192)
+## The yard of Burgårdens gymnasium (was row 192)
+**Built since #2626**, looked at on 479e4324b: slabs, lines and hexagon. "In the game" below is the state before.
+
 Game: 1206,752 from 20 m up facing yaw 0. The houses: [Skånegatan](skanegatan.md).
 
 - **One floor** from wall to wall: pinkish slabs, `#a09794`, and on them **a net of pale lines, `#aaaca7`, about 0.6 m wide, that form triangles with sides of about 7 m**. In the game asphalt, with wedges of pale slabs in the east.
