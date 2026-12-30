@@ -18,7 +18,11 @@ import pack
 OFF = 0.8  # m: smaller differences are left alone, as they come from the ground
 SHED = 40  # m2: the ground at one corner decides about a smaller one
 MOST = 5  # m: a greater difference may be another house than the one on the map
-NEWER = {(-4628, 37), (-4626, 68)}  # workshops built after the map, which has only a slab there: the hall is 6.5 m high by its shadow in the photo of 2025
+LEAVE = {  # where the map is no help, by the middle of the house (x, z)
+    (-4628, 37), (-4626, 68),  # workshops built after the map, which has only a slab there: the hall is 6.5 m high by its shadow in the photo of 2025
+    (-4474, -2079),  # Sjumilaskolan's arcade: the map has the roof of what stands over it
+    (-2984, -2433), (-3749, 618),  # end homes 1.5 and 2 m off their row, whose roof goes straight on over them in the photo
+}
 LEAST = 22  # dm: less has no room for a door
 
 
@@ -44,16 +48,19 @@ def main(raw, data):
     real = measure_heights.measure(houses, pathlib.Path(raw), above_sea=True, spread=spread)
     table = pathlib.Path(__file__).with_name("heights.json")
     rows = json.loads(table.read_text())
-    changed, stuck = {}, {}
+    changed, stuck, uneven = {}, {}, {}
     for _ in range(4):  # a lower wall may begin at another height, see lift() in measure_heights.py
         again = False
         for i, (x, y, top, h, district, look, higher) in enumerate(in_game(data)):
             b = houses[i]
-            if i not in real or (round(x / 10), round(-y / 10)) in NEWER or b.get("mh") or not ours(x / 10, y / 10, district, look) or measure_heights.outline(b).area < SHED:
+            if i not in real or (round(x / 10), round(-y / 10)) in LEAVE or b.get("mh") or not ours(x / 10, y / 10, district, look) or measure_heights.outline(b).area < SHED:
                 continue
             off = real[i] - top / 10
             to = max(LEAST, b["h"] + round(off * 10))
-            if abs(off) < (0.2 if i in changed else max(OFF, spread[i])) or to == b["h"]:
+            if abs(off) < (0.2 if i in changed else OFF) or to == b["h"]:
+                continue
+            if i not in changed and abs(off) < spread[i]:
+                uneven[i] = f"{x / 10:.0f},{-y / 10:.0f}: {off:+.1f} m {look}"
                 continue
             if h != b["h"] or "s" in b or higher or abs(off) > MOST:
                 stuck[i] = f"{x / 10:.0f},{-y / 10:.0f}: {off:+.1f} m {look}"
@@ -71,6 +78,7 @@ def main(raw, data):
         x, y = pack.middle(houses[i])
         print(f"{x / 10:.0f},{-y / 10:.0f}: {h / 10} to {houses[i]['h'] / 10} m, {houses[i].get('c')}")
     print(f"{len(changed)} changed. Left alone (set in src/buildings, cut in levels, with parts above the eaves, or more than {MOST} m): {'; '.join(stuck.values()) or 'none'}")
+    print(f"Left alone, with a roof of different heights on the map: {'; '.join(uneven.values()) or 'none'}")
 
 
 if __name__ == "__main__":
