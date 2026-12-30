@@ -607,20 +607,20 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
     follow(t0, t1, st);
   }
 
-  /** Split a run until its straight edge stays within 2 cm of the ground. */
-  function follow(t0, t1, st) {
+  /** Split a run until its straight edge stays within 2 cm of the ground. Only its own two ends are closed: `ends`, the start and the end of this part. */
+  function follow(t0, t1, st, ends = [true, true]) {
     if (st === NONE) return;
     const len = (t1 - t0) * p.len, tm = (t0 + t1) / 2;
     if (len > 3 && (len > 16 || Math.abs(ground(tm) - (ground(t0) + ground(t1)) / 2) > 0.02)) {
-      follow(t0, tm, st); follow(tm, t1, st);
-    } else emitRun(t0, t1, st);
+      follow(t0, tm, st, [ends[0], false]); follow(tm, t1, st, [false, ends[1]]);
+    } else emitRun(t0, t1, st, ends);
   }
   function ground(t) {
     const f = frame(t);
     return streetY(ctx, f[0] + f[2] * p.hw, f[1] + f[3] * p.hw);
   }
 
-  function emitRun(t0, t1, st) {
+  function emitRun(t0, t1, st, ends) {
     const A = frame(t0), B = frame(t1), va = (p.from + t0 * p.len) / PAVE.size, vb = (p.from + t1 * p.len) / PAVE.size;
     const { ky, py, width, from, fall, top } = profile(p, st, A[2], A[3]), hw = p.hw, back = hw + KERB_W, edge = back + width;
     const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, paveAt(ctx, ...F, hw, d) + y, z]; };
@@ -672,10 +672,14 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
       } else lay('slabs', 0, width);
     }
     strip(edge, top(width), edge, 0, [nx, 0, nz], PAVING, l0, l0 + 0.2);
-    // Close both ends, so steps to a dropped kerb or a junction are not see-through.
-    for (const [F, dir] of [[A, -1], [B, 1]])
-      for (const [d0, d1] of [[0, from + fall], [from + fall, width]]) if (d1 - d0 > 0.01)
-        quad(out, pt(F, d0 ? back + d0 : hw, top(d0)), pt(F, back + d1, top(d1)), pt(F, back + d1, 0), pt(F, d0 ? back + d0 : hw, 0), [p.ux * dir, 0, p.uz * dir], GRANITE, MID_UV);
+    // Close both ends, so steps to a dropped kerb or a junction are not see-through. A closed end stays within 2 cm of the paving, or it stands above it like a plank where the ground bends.
+    const close = (F, dir, d0, d1) => {
+      const at = (d) => pt(F, d ? back + d : hw, top(d)), dm = (d0 + d1) / 2;
+      if (d1 - d0 > 0.2 && Math.abs(at(dm)[1] - (at(d0)[1] + at(d1)[1]) / 2) > 0.02) { close(F, dir, d0, dm); close(F, dir, dm, d1); return; }
+      quad(out, at(d0), at(d1), pt(F, back + d1, 0), pt(F, d0 ? back + d0 : hw, 0), [p.ux * dir, 0, p.uz * dir], GRANITE, MID_UV);
+    };
+    for (const [F, dir, open] of [[A, -1, ends[0]], [B, 1, ends[1]]]) if (open)
+      for (const [d0, d1] of [[0, from + fall], [from + fall, width]]) if (d1 - d0 > 0.01) close(F, dir, d0, d1);
   }
 }
 
