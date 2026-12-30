@@ -403,7 +403,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Näckrosen | 960,1120 | The library and the former court have their roofs, the trees stand close; the music school is a plain block, real broken up by raised strips and a passage under glass; it is being extended ([building sites](building-sites-2026.md)) | chalmers |
 | Näckrosen from the lawn: former court of appeal, library | 1020,1292; 1052,1345 | Both red brick since #1538 | liseberg-inside |
 | Guldheden, Landala | 30,3010; 800,3130 | Fixed in #550 and #574 | chalmers |
-| Linnéplatsen, Slottsskogen's entrance | -845,1885; -938,1935; -895,2130 | The 1985 house, Malmgården and the kiosk are built since #1345; the museum has its dome and spire since #1461; the paved place and the pale walk since #2704, with fewer pines than in the photo | linneplatsen, busy-places-from-above |
+| Linnéplatsen, Slottsskogen's entrance | -845,1885; -938,1935; -895,2130 | The 1985 house, Malmgården and the kiosk are built since #1345; the museum has its dome and spire since #1461; the paved place and the pale walk since #2704, a lane of asphalt still before it | linneplatsen, busy-places-from-above |
 | Lindholmshamnen | -1380,60, 110 m up; -1475,-60 | Right since #634; no planks round the dock | lindholmshamnen |
 | Sannegårdshamnen | -2400,256; -2428,-40; -2318,-85 | Houses and quays right since #653 and #744; the east shore south of the bridge has its beach and loose stones since #2607, the hill a clearing (row 170) | sannegardshamnen, backa-teater-lattice-shore |
 | Gamlestads torg, the mill, SKF | 2271,-2307; 2386,-2007; 2783,-2324 | Right since #623, #628 and #642 | gamlestaden |
@@ -425,7 +425,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Kvillebäcken's market hall | -1300,-1500, 7 m up | Right since #846, stalls and parasols are there now; in reality its roof is planted and the ground south of it paved (row 264) | hisingen-compared, vagmastareplatsen-wieselgrensplatsen |
 | Wieselgrensplatsen's tram loop | -1893,-1505 | A meadow; real a paved square with curved hedges (row 265) | vagmastareplatsen-wieselgrensplatsen |
 | Slottsskogen's big pond | -1235,2574 | Flat grey-green water in Standard; alders since #1136, the restaurant right since #833 | parks-and-liseberg |
-| Liseberg's gate and round hall | 1446,1112; 1440,1205 | Hall right since #876, gate since #1010; trees frame both; the booths' planted roofs and the floor behind are there since #2717 | parks-and-liseberg, busy-places-from-above |
+| Liseberg's gate and round hall | 1446,1112; 1440,1205 | Hall right since #876, gate since #1010; trees frame both; the booths have their planted roofs since #2717; the floor behind lacks its arcs and its pink-red band (row 182) | parks-and-liseberg, busy-places-from-above |
 | Putsegården, Lundby | -3245,-605 | Right since #978 | parks-and-liseberg |
 | Plikta playground, Slottsskogen | -1196,1964 | The plank whale is there, trees on the slope since #1012, the floor's beds and winding paths since #2671 | playgrounds-and-small-places |
 | Plaskis, Älvsborgsplan | -2784,2415 | Pool right since #864, limes since #1012; the school behind is yellow brick since | playgrounds-and-small-places |
@@ -436,7 +436,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Scandinavium's entrance | 1198,772 | Fixed (T16 round 28): open floor of slabs, no spruces at the doors; the low steps and a real pine model are missing | gotaplatsen-pier-scandinavium |
 | Gustaf Adolfs torg, north side | 8,43 | The houses right since #883, the statue since #1058; the roofs since #2678 | torget-library-kuggen, lejonet-universeum-roofs |
 | Skansen Lejonet | 1268,-790, 14 m up | Right since #2678 | lejonet-universeum-roofs |
-| The cathedral, central station, Ostindiska huset from above | -35,345, 32 m up; 375,-85, 42 m up; -205,135, 48 m up | Fronts right; roofs, the ground south of the cathedral and the museum's court wrong (rows 199 to 201) | cathedral-station-museum-from-above, landmarks-compared |
+| The cathedral, central station, Ostindiska huset from above | -35,345, 32 m up; 375,-85, 42 m up; -205,135, 48 m up | Fronts right; roofs and the museum's court since #2678; left: the gravel south of the cathedral (row 199) | cathedral-station-museum-from-above, landmarks-compared |
 | Köpmansgatan, the German church's garden | -137,18.5 facing 72 | Setts and brick right; the offices right since #2619; the wall, the fence, the gate and the trees since 30 December | kopmansgatan-residenset |
 | Residenset's court | -407,176, 12 m up | Right: fronts, garden, and the court's windows since #2717 | kopmansgatan-residenset |
 | Universeum | 1300,1395, 35 m up; 1286,1372 | The dome and wing of 2023 are missing, the glass hall is in the wrong place (row 196) | lejonet-universeum-roofs |
