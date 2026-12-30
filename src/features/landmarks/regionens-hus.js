@@ -13,7 +13,7 @@ import { flatRoof, onWall, rod } from './on-wall.js';
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0];
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 const FRAME = flat('#20292a'), SEAM = flat('#3d4a49'), RIM = flat('#c9cbc4'), DECK = paint('#50585e', 'roofing'), PLANT = flat('#7d8486'), EARTH = paint('#6a5c40', 'roofing');
-const MESH = ['#69492f', '#73502f', '#614030', '#6b5138'].map((hex) => paint(hex, 'enamel')), RIB = flat('#4a3324'), PALE = flat('#8a6b4e'), DOOR = flat('#a06a4c');
+const MESH = ['#57412f', '#604732', '#4f392b', '#5a4838'].map((hex) => paint(hex, 'enamel')), RIB = flat('#4a3324'), PALE = flat('#7c644c'), DOOR = flat('#a06a4c');
 
 // ---------- The offices
 /** The colour of the glass bands at height y: three stops from the foot of the tower to its top. */
@@ -96,7 +96,7 @@ function yard(p, f) {
 }
 
 // ---------- The station
-const WALL = paint('#d6d7d0', 'ochre'), TRIM = paint('#e2e3dd', 'ochre'), JOINT = flat('#aeb0aa'), FOOT = paint('#bdbdb5', 'granite'), SASH = flat('#23302f'), LEAF = paint('#8a5a33', 'wood');
+const WALL = paint('#d6d7d0', 'ochre'), TRIM = paint('#e2e3dd', 'ochre'), JOINT = flat('#aeb0aa'), FOOT = paint('#bdbdb5', 'granite'), SASH = flat('#23302f'), LEAF = paint('#6a4a30', 'wood');
 const GREEN = paint('#8fae9b', 'copper'), GREEN2 = paint('#7d9d8b', 'copper'), IRON = flat('#25292b'), PIPE = flat('#c6c8c2'), FACE = flat('#343c42');
 const SILL = 1.95, COURSE = 6.1, GLASS = { frame: SASH, bar: SASH, fw: 0.07, out: 0.01, thick: 0.03, depth: 0.24, lit: 0.35 };
 // Its parts: [x0, x1, z0, z1, eaves, walls that show (0 back, 1 right, 2 street, 3 left), axes on the long and on the short side]
