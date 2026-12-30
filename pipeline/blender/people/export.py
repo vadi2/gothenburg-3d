@@ -94,8 +94,36 @@ def features(spot, P):
     return F
 
 posed = {} # where the parts are while standing, for the shade
+# ---------- A bob of MakeHuman stands off the head like a helmet, and its picture is one sheet with a band of light painted across it.
+def locks(u, v):
+    """How high a lock stands (-1 to 1) at a place in the picture of a bob, which runs from the roots (v 0) to the ends (1): locks of about 3 and 1 cm that wander a little and part towards the ends."""
+    rng = np.random.default_rng(9); high = 0
+    for wide, much in ((26, .6), (70, .4)):
+        n = rng.random((7, wide + 1)); x = np.clip(u, 0, .9999) * wide; y = np.clip(v, 0, .9999) * 5; i, j = x.astype(int), y.astype(int); f, g = x - i, y - j; f, g = f * f * (3 - 2 * f), g * g * (3 - 2 * g)
+        high = high + much * ((n[j, i] * (1 - f) + n[j, i + 1] * f) * (1 - g) + (n[j + 1, i] * (1 - f) + n[j + 1, i + 1] * f) * g)
+    return (high - .5) * 2.6 * (.45 + .55 * np.clip(v * 1.6, 0, 1))
+def fit(P, uv, E):
+    """The bob closer to the head, and in locks."""
+    skull = BVHTree.FromPolygons(np.concatenate([posed['face'], posed['neck']]).tolist(), [t for k, n in (('face', 0), ('neck', len(posed['face']))) for p in parts if p[0] == k for t in (p[3] + n).tolist()])
+    count = np.maximum(np.bincount(E.ravel(), minlength=len(P)), 1)[:, None]
+    def even(a, rounds): # each point goes towards the middle of its neighbours
+        for _ in range(rounds):
+            near = np.zeros_like(a)
+            for i, j in (E.T, E.T[::-1]): np.add.at(near, i, a[j])
+            a = a + (near / count - a) * .5
+        return a
+    at = [skull.find_nearest(Vector(p)) for p in P]; on = np.array([a[0][:] for a in at]); d = np.array([a[3] for a in at])
+    out_ = (P - on) / np.maximum(d, 1e-6)[:, None]; near = np.minimum(d, .008 + np.maximum(d - .008, 0) * more['bob']); print('bob', 'off the head (mm)', np.percentile(d * 1000, (5, 50, 95)).round(1), 'now', np.percentile(near * 1000, (5, 50, 95)).round(1))
+    way = even(out_ * (near - d)[:, None], 12); inner = (count[:, 0] > 3)[:, None] # smooth, or the hairs bend where the way changes; the ends stay as they are
+    Q = P + way; Q = np.where(inner, even(Q, 6), Q) + out_ * (locks(*uv.T) * np.clip(near / .012, 0, 1) * .003)[:, None]
+    z = posed['face'][next(p[3] for p in parts if p[0] == 'face')][..., 2]; crown = z.min() + .72 * np.ptp(z); print('crown', z.min().round(3), crown.round(3), z.max().round(3))
+    for i, q in enumerate(Q): # the head nowhere shows through the crown; the hair goes over the ears as it was
+        p, n, _, _ = skull.find_nearest(Vector(q)); short = np.clip(d[i], .003, .006) - (Vector(q) - p).dot(n)
+        if short > 0 and q[2] > crown: Q[i] += np.array(n) * short
+    return Q
 def add(o, spot, faces=None, window=None):
     """window: the part of the texture (u0, v0, u1, v1) that is used."""
+    if spot == 'hair' and 'bob' in more: o.modifiers.new('finer', 'SUBSURF').levels = 1 # round, not cornered, and fine enough for locks
     dg = bpy.context.evaluated_depsgraph_get()
     e = o.evaluated_get(dg); me = bpy.data.meshes.new_from_object(e); me.calc_loop_triangles()
     P = np.array([(o.matrix_world @ v.co)[:] for v in me.vertices]); group = {g.index: names.index(g.name) for g in o.vertex_groups if g.name in names}
@@ -123,6 +151,8 @@ def add(o, spot, faces=None, window=None):
             up, fore, hand = (np.array(rig.pose.bones['mixamorig:' + side + n].head) for n in ('Arm', 'ForeArm', 'Hand')); way = (fore - up) / np.linalg.norm(fore - up) + (hand - fore) / np.linalg.norm(hand - fore)
             a, b = (names.index('mixamorig:' + side + n) for n in ('Arm', 'ForeArm')); both = S[:, a] + S[:, b]; q = np.clip((P - fore) @ way / np.linalg.norm(way) / .16 + .5, 0, 1); q = q * q * (3 - 2 * q); on = both > .5
             S[on, b] = both[on] * q[on]; S[on, a] = both[on] * (1 - q[on])
+    if spot == 'hair' and 'bob' in more:
+        l = np.array([l.vertex_index for l in me.loops]); q = np.array([d.uv[:] for d in me.uv_layers.active.data]); at = np.zeros((len(P), 2)); at[l] = q % 1; P = fit(P, np.stack([at[:, 0], 1 - at[:, 1]], 1), np.array([e.vertices[:] for e in me.edges]))
     posed[spot] = P
     if rig.data.pose_position == 'POSE':
         M = np.array([np.array(rig.matrix_world @ rig.pose.bones[n].matrix @ rig.data.bones[n].matrix_local.inverted() @ rig.matrix_world.inverted()) for n in names])
@@ -161,6 +191,12 @@ def cloth(o, spot):
         q = np.asarray(p.resize((w // 8, h // 8), Image.BOX).resize((w, h), Image.BICUBIC)).astype(f); rough = np.asarray(Image.fromarray(np.uint8(np.clip(np.abs(a.astype(f) - q).max(2), 0, 255))).resize((w // 16, h // 16), Image.BOX).resize((w, h), Image.BICUBIC)) > 25
         a[rough] = np.median(a[~rough], 0) * .85; p = Image.fromarray(a); print('thread', round(float(rough.mean()), 4))
     return p, n
+def comb(img):
+    """The picture of a bob without the band of light that is painted across it (the game puts light there), with the light and dark of its locks and of single hairs."""
+    a = np.asarray(img).astype(np.float32).copy(); h, w = a.shape[:2]; on = a[..., 3] > 127; g = a[..., :3].mean(2); rows = np.array([np.median(r[o]) if o.sum() > 9 else np.nan for r, o in zip(g, on)]); ok = ~np.isnan(rows); rows = np.interp(np.arange(h), np.flatnonzero(ok), rows[ok])
+    k = h // 20 * 2 + 1; rows = np.convolve(np.pad(rows, k // 2, 'edge'), np.ones(k) / k, 'valid'); v, u = np.mgrid[:h, :w]; v, u = v / h, u / w; rng = np.random.default_rng(11); deep = 2.5 if np.median(g[on]) < 60 else 1 # black hair shows its locks by their shine alone
+    hairs = sum(np.asarray(Image.fromarray(np.uint8(rng.random((5, w // n)) * 255)).resize((w, h), Image.BICUBIC)).astype(np.float32) / 255 - .5 for n in (2, 5))
+    light = np.median(g[on]) / rows[:, None] * (1 + deep * .14 * locks(u, v)) * (1 + deep * .3 * hairs) * (.85 + .15 * np.clip(v * 1.5, 0, 1)); a[..., :3] *= light[..., None]; a[..., :3] *= np.minimum(1, 235 / np.maximum(a[..., :3].max(2, keepdims=True), 1)); return Image.fromarray(np.uint8(a))
 def curls(img):
     """Tight curls: small bright rings on dark, whatever the picture was."""
     rng = np.random.default_rng(2); w, h = img.size; c = np.array(rgb(more['hair']), np.float32)
@@ -361,7 +397,7 @@ for o in O:
         for x, y in ((.702, .293), (.293, .702)):
             on = np.clip((.125 - np.hypot(X / w - x, Y / h - y)) / .012, 0, 1); light = q[on == 1][:, :3].mean(); q[..., :3] *= (1 + on * (min(1, 78 / light) - 1))[..., None]
         p = Image.fromarray(np.uint8(q * (.84, .84, .84, 1)))
-    if spot == 'hair' and 'hair' in more: a = p.getchannel('A'); p = curls(p) if 'curls' in more else dye(p, 'hair').convert('RGBA'); p.putalpha(a)
+    if spot == 'hair' and 'hair' in more: a = p.getchannel('A'); p = curls(p) if 'curls' in more else dye(p, 'hair').convert('RGBA'); p.putalpha(a); p = comb(p.resize((1024, 1024), Image.LANCZOS)) if 'bob' in more else p
     paste(p, spot)
     if nn and spot in ('shoes', 'hair'): paste(picture(nn, 'RGB'), spot, on=normal)
     elif spot == 'hair': paste(bumps(p.convert('RGB'), .03), spot, on=normal)
@@ -412,6 +448,7 @@ def strands(combed, count=1500, loose=110, seed=4):
         # five corners: two at the root, two in the middle, the tip
         side = np.cross(n[i], way); side /= np.linalg.norm(side) + 1e-9; bent = side * rng.normal(0, .25) * long; root = at[i] - way * .005 + n[i] * .0006
         mid = root + way * long * .55 + bent * .4 + n[i] * lift; tip = root + way * long + bent + n[i] * lift * .4 + np.array([0, 0, -1]) * sag * long
+        if combed: mid, tip = mid - n[i] * (long * .55) ** 2 * 5, tip - n[i] * long ** 2 * 5 # round the head, or they stand up from the crown
         pts = np.array([root - side * wide / 2, root + side * wide / 2, mid - side * wide * .33, mid + side * wide * .33, tip]); faces = np.array([[0, 1, 2], [2, 1, 3], [2, 3, 4]])
         if np.cross(pts[1] - pts[0], pts[2] - pts[0]) @ n[i] < 0: faces = faces[:, ::-1]
         near = uv[inside] if np.abs(uv[inside] - uv[i]).max() < .02 else uv[i]; u = np.array([near, near, (near + uv[i]) / 2, (near + uv[i]) / 2, uv[i]])
@@ -457,6 +494,7 @@ a = np.asarray(a.filter(ImageFilter.GaussianBlur(1)).resize((W, H), Image.BICUBI
 x, y, w, h = SPOT['top']; a[y:y + h, x:x + w] = np.maximum(a[y:y + h, x:x + w], .5) # who sits lifts the arms: no black stain beside the chest then
 for spot in SPOT: # light goes through skin: its shade is red and weak
     x, y, w, h = SPOT[spot]; k[y:y + h, x:x + w] = (.35, .55, .6) if spot in SKIN or spot == 'vest' and bare else (.5, .5, .5) if spot in ('hair', 'eyes') else 0 if spot in ('lashes', 'brows') else (.7, .7, .7)
+if 'bob' in more: x, y, w, h = SPOT['hair']; a[y:y + h, x:x + w] = 1 # its layers share one place in the picture: the shade of one would be a stain on another
 c = np.asarray(colour).astype(np.float32).copy(); c[..., :3] *= 1 - k * (1 - a)
 if 'curls' not in more: # the scalp takes the colour of the hair over it: no dark crack in a parting
     x, y, w, h = SPOT['hair']; q = c[y:y + h, x:x + w]; tint = np.median(q[q[..., 3] > 200][:, :3], 0) * 1.1; on = Image.new('L', (W, H)); d = ImageDraw.Draw(on); brow = posed['brows'][:, 2].max() + .02

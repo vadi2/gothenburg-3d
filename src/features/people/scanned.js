@@ -123,7 +123,6 @@ const AROUND = /* glsl */`
 
 // What hair, skin and cloth do with light besides, which the plain materials do not know. Not for the people built in Blender: see FINE.
 const BODY_LIGHT = (rich) => /* glsl */`
-  float hairy = kit || eyeball || vMapUv.x < 0.6667 ? 0.0 : vMapUv.y > 0.5 ? 1.0 : 1.0 - bareSkin; // the scalp under it and beards too
   ${rich ? `vec3 strands = mix(vec3(1.0), min(vec3(1.0), 0.08 + diffuseColor.rgb), hairy); // they do not mirror the sky or the sun as one sheet
   reflectedLight.indirectSpecular *= strands; reflectedLight.directSpecular *= strands;` : `
   #if NUM_HEMI_LIGHTS > 0
@@ -141,11 +140,31 @@ const BODY_LIGHT = (rich) => /* glsl */`
     reflectedLight.directDiffuse += sheen;
   #endif`}`;
 
+// The sky lights hair in a wide band too: without it, black hair in the shade is one flat shape.
+const SKY_ON_HAIR = /* glsl */`
+  if (hairy > 0.0) {
+    vec3 toEye = normalize(vViewPosition), up_ = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), thread_ = normalize(up_ - normal * dot(up_, normal) + 1e-4);
+    reflectedLight.indirectSpecular *= mix(0.3, 3.0, strandBand(thread_, up_, toEye, strandShift, 6.0));
+  }`;
+
 // The people built in Blender (`fine` in people.json, see pipeline/blender/people/) say with their place in the picture what a surface is.
 // Eyes are wet, foreheads and noses shine more than cheeks.
 const FINE = `const vec4 fineFace = vec4(0.6667, 0.0, 1.0, 0.5), fineShirt = vec4(0.9141, 0.342, 1.0, 0.5), fineHands = vec4(0.25, 0.625, 0.6667, 1.0), fineEyes = vec4(0.896, 0.8438, 1.0, 1.0);
       bool fineIn(vec4 r) { return vMapUv.x > r.x && vMapUv.y > r.y && vMapUv.x < r.z && vMapUv.y < r.w; }`;
 // Skin lets light through: towards the edge of the shadow it turns red. For each light by itself, a street lamp as well as the sun.
+// Hair is a bundle of threads: light falls across it in a band, whitish where it mirrors, and in the colour of the hair a little lower where it went through (Kajiya and Kay).
+const STRANDS = /* glsl */`
+float strandBand(vec3 thread, vec3 toLight, vec3 toEye, float shift, float sharp) {
+  float along = dot(thread, normalize(toLight + toEye)) + shift;
+  return pow(max(1.0 - along * along, 0.0), sharp);
+}
+vec3 strandLight(vec3 normal, vec3 toLight, vec3 toEye, vec3 colour) {
+  vec3 up = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), thread = normalize(up - normal * dot(up, normal) + 1e-4);
+  return vec3(0.02) * strandBand(thread, toLight, toEye, 0.08 + strandShift, 90.0) + (0.008 + 0.35 * colour) * strandBand(thread, toLight, toEye, -0.1 + strandShift, 18.0);
+}
+`;
+const acrossHair = (chunk) => STRANDS + chunk.replace('reflectedLight.directSpecular += irradiance * specularBRDF * material.multiScatteringCompensation;', `if (hairy > 0.0) reflectedLight.directSpecular += irradiance * strandLight(geometryNormal, directLight.direction, geometryViewDir, material.diffuseColor) * hairy;
+	else reflectedLight.directSpecular += irradiance * specularBRDF * material.multiScatteringCompensation;`);
 const throughSkin = (chunk) => chunk.replace('reflectedLight.directDiffuse += irradiance *', `// red falls off late, blue early; all reach nothing at the edge, where the shadow map cuts
 	reflectedLight.directDiffuse += pow(vec3(dotNL), mix(vec3(1.0), vec3(0.8, 0.96, 1.04), bareSkin)) * directLight.color *`);
 
@@ -196,7 +215,7 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
       ${photo.glsl}
       ${KIT_FRAGMENT}`)
       .replace('#include <map_pars_fragment>', `#include <map_pars_fragment>
-      float bareSkin, cloth_; ${fine ? FINE : ''}`)
+      float bareSkin, cloth_, hairy, strandShift; ${fine ? FINE : ''}`)
       .replace('#include <map_fragment>', `
         float grain = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
         if (vScan.y > 0.005 && grain < vScan.y) discard;
@@ -243,6 +262,8 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
         float dark = max(dot(photo.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.002);
         if (dark < 0.11) photo.rgb = mix(photo.rgb, mix(vec3(dark), photo.rgb, 0.25 + 0.75 * smoothstep(0.003, 0.05, dark)) * pow(0.11 / dark, 0.42), cloth_); // the hue of what is nearly black says little
         bool eyeball = vEye.x > 0.5;
+        hairy = kit || eyeball || vMapUv.x < 0.6667 ? 0.0 : ${fine ? 'vMapUv.y > 0.5 && vMapUv.y < 0.8438 ? 1.0 : 0.0' : 'vMapUv.y > 0.5 ? 1.0 : 1.0 - bareSkin'}; // the scalp under it and beards too
+        strandShift = 0.25 * (sqrt(dot(photo.rgb, vec3(0.33))) - 0.4); // no two locks shine at the same height
         if (eyeball) { bareSkin = 0.0; ${fine ? '' : 'photo.rgb *= mix(1.0, 0.45, smoothstep(0.1, 0.55, vEye.y)); // the shadow of the upper lid and the lashes, which Blender has put into its pictures'}
         }
         diffuseColor *= vec4(photo.rgb, ${rich ? 'cover' : '1.0'});`)
@@ -253,8 +274,8 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
         else if (vMapUv.x < 0.6667) roughnessFactor = vMapUv.y > 0.625 ? 0.6 : 0.95; // shoes, cloth
         else roughnessFactor = vMapUv.y < 0.5 ? 0.95 : 0.72; // T-shirt, hair`}
         ${fine ? '' : 'else if (vMapUv.x > 0.6667) roughnessFactor = vMapUv.y < 0.5 ? 0.58 : 0.5; // skin, hair'}`)
-      .replace(`#include <${lit}>`, throughSkin(THREE.ShaderChunk[lit]))
-      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${AROUND}${fine ? '' : BODY_LIGHT(rich)}`)
+      .replace(`#include <${lit}>`, throughSkin(fine ? acrossHair(THREE.ShaderChunk[lit]) : THREE.ShaderChunk[lit]))
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${AROUND}${fine ? SKY_ON_HAIR : BODY_LIGHT(rich)}`)
       .replace('#include <normal_fragment_maps>', !rich ? `
         if (!kit) { // no map of the folds here: the photo is darker where cloth lies deeper
           float h = dot(sqrt(photo.rgb), vec3(0.33)) * 0.012 * (1.0 - smoothstep(0.004, 0.012, length(fwidth(vViewPosition)))) * (vMapUv.x > 0.6667 ? 0.35 : 1.0);
