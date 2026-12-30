@@ -8,6 +8,13 @@ export const FELT = paint('#6b6d6c', 'roofing'), BLIND = paint('#a7adab', 'ename
 export const SEAM = flat('#25272a');
 const DARK = flat('#26292b'), UP = [0, 1, 0], DOWN = [0, -1, 0];
 
+/** Wall from a to b that looks away from the point `from`. */
+export function wallOf(a, b, from) {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / len, (a[0] - b[0]) / len];
+  const s = (a[0] - from[0]) * n[0] + (a[1] - from[1]) * n[1] < 0 ? -1 : 1;
+  return { a, b, len, n: [n[0] * s, n[1] * s] };
+}
+
 /** Tools for a wall `e` (see edges) with the pavement at `g`: t = m along it, y = m above the pavement, d = m out of it.
  * `far` = seen from the air at most: windows are only glass. */
 export function onWall(f, e, g, seed, far = false) {
