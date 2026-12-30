@@ -15,7 +15,7 @@ const DYES = [ // the mesh's name | the material's | its cache key
   [/^roads\|.*\|street-surface/, [0.25, 0.25, 0.25], [0.135, 0.135, 0.135]], // asphalt has its colour from a photo, almost whatever the street's is
   [/^paths\|.*\|street-surface/, [0.7, 0.75, 0.95]], [/^landuse\|.*\|street-surface/, [0.6, 0.56, 0.52]],
 ];
-const WALL = [[0.75, 0.75, 0.75]]; // its windows are in the shader only: 0.5 where there are many, 0.9 on a shed
+const WALL = [[0.75, 0.75, 0.75]]; // its windows are in the shader only: 0.5 where there are many, 0.9 on a shed. Not for instances: balconies, doorsteps
 const dyeOf = (o, m) => { const name = `${nameOf(o)}|${m.name}|${m.customProgramCacheKey?.() ?? ''}`; return DYES.find(([is]) => is.test(name))?.slice(1); };
 
 /** null: not for the rays. people: 'built' | 'scanned'. */
@@ -49,7 +49,7 @@ export function describe(o, m) {
     const rise = at.rise, roof = (a, b, c) => rise.getX(a) !== 0 || rise.getX(b) !== 0 || rise.getX(c) !== 0;
     parts = [{ tag: 'walls', keep: (a, b, c) => !roof(a, b, c), glow: night(0.042, 0.026, 0.012) }, { tag: 'roof', keep: roof, lift: (v) => rise.getX(v), roof: true }];
   } else if (at.aWall || (at.aKind && at.normal?.itemSize === 4) || o.userData.house || o.parent?.userData.house) { // houses (buildings/wall-material.js); parent: of a tile or far version
-    parts = [{ tag: 'wall', keep: (a, b, c, up) => up < 0.5, glow: HOUSE_WINDOWS, dye: m.customProgramCacheKey?.() === 'gothenburg-facade' && name !== 'balconies' ? WALL : undefined }, { tag: 'top', keep: (a, b, c, up) => up >= 0.5 }];
+    parts = [{ tag: 'wall', keep: (a, b, c, up) => up < 0.5, glow: HOUSE_WINDOWS, dye: m.customProgramCacheKey?.() === 'gothenburg-facade' && !o.isInstancedMesh ? WALL : undefined }, { tag: 'top', keep: (a, b, c, up) => up >= 0.5 }];
   } else if (at.aKind && at.aRide) { // cyclists/bike-model.js: what only some bikes have (basket, panniers, child seat) is left out
     parts = [{ tag: '', keep: (a) => at.aKind.getZ(a) < 0.5 }];
   } else if (m.vertexColors && glares(m)) {
