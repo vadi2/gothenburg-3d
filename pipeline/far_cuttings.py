@@ -74,7 +74,8 @@ def main(data, raw):
                 for share, road in ways:
                     y = y + (road - y) * share(x, z, on_road)
                 old = ground(np.stack([x.ravel(), -z.ravel()], axis=1)).reshape(x.shape)
-                patches[r * cols + c] = np.round(np.where(known, y - QUAY - old, 0) * much * 100).astype(int)
+                around = patches.get(r * cols + c, np.zeros(x.shape, int))  # what level_streets.py made there: the cutting ends in that
+                patches[r * cols + c] = np.round(np.where(known, around + ((y - QUAY - old) * 100 - around) * much, around)).astype(int)
                 done += 1
     cells = np.array(sorted(c for c, v in patches.items() if v.any()))
     (data / "terrain-fine.bin").write_bytes(pack_patches(cells, np.array([patches[c] for c in cells]), N))

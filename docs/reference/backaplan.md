@@ -10,7 +10,8 @@ From one plan of the city, [backaplan-plan]: an air photo from the south (page 2
 | -715,-1597 | 328 | the milestone beside the crossing |
 
 ## The creek front, from north to south
-The houses along the east edge of the quarter come in the same order in the photo and on the map, one for one. The game has them **all white, pale grey or pale yellow**; in reality no two neighbours are alike.
+The houses along the east edge of the quarter come in the same order in the photo and on the map, one for one. The game had them **all white, pale grey or pale yellow**; in reality no two neighbours are alike. Since 30 December the four that stand alone are models
+(`src/features/landmarks/kvillebacken-creek.js`) and two of the long houses have their colours; the column *Game* is from before. How the windows sit in the first three, and all ground floors, are guesses.
 Colours of the east walls are taken in shade, late in the afternoon, so they are cooler and darker than in the morning sun.
 
 | House, x,z | Floors | *Real* | *Game* |
@@ -24,11 +25,13 @@ Colours of the east walls are taken in shade, late in the afternoon, so they are
 | -1066,-1598 | about 9 (a) | **White, small dark square windows scattered as on a dice**, no balcony towards the creek, upper floor set back. Fits HSB's house, which [suburbs.md](suburbs.md) places here as a guess | white, windows in even rows |
 | -1065,-1563 (east end) | about 7 (a) | White frame, green panels and dark glass in the loggias | not compared |
 
-## The tower (-1166,-1799): missing
-**The highest house of the whole quarter, and the one that marks it from far away, is not there.** *Real*: a slab-like tower of **about 16 floors, 45 to 53 m** by its shadow against those of its neighbours (air), roof about 15 x 25 m: straight west, south and east sides,
+## The tower (-1166,-1799)
+The highest house of the whole quarter, and the one that marks it from far away. *Real*: a slab-like tower of **about 16 floors, 45 to 53 m** by its shadow against those of its neighbours (air), roof about 15 x 25 m: straight west, south and east sides,
 the north-east corner cut off at a slant, so that the north edge is only about 11 m. Cream plaster, `#f5e3bf` in sun and `#bfb4a6` in shade; small windows, single and paired, that jump from floor to floor; dark loggias in one stack at the south-east corner; small plant boxes on a flat grey roof. Lower houses hide the foot in both photos: 12 rows of windows can be counted, 16 floors follows from the height (a).
 Low wings round it: a planted roof (-1141,-1797) and a house along the street in the north (-1137,-1826).
-*Game*: the tower and the planted wing are **one house 25.2 m high** (outline round -1155,-1806). It has to be cut before the tower can stand (`pipeline/blocks/`, see CLAUDE.md).
+The city's aerial photo of 2023 leans so far that the southern wall shows: 14 rows of small windows over a foot of two floors on piers, one row of windows on every floor beside the loggias, narrow balconies at the south end of the
+western wall; the house along the street in the north has the same front, seven floors high, with balconies in front of it. Between the two houses a tall screen of glass and steel. By how far the roofs lean the tower is 46 to 48 m high.
+*Game*: a model since 30 December (`src/features/landmarks/kvillebacken-tower.js`), 48 m; the northern, eastern and western walls and the ground floors are guesses.
 
 West of the blue house along the street, from the car park: ochre-beige with a grey west half, then beige, dark red, black, white with black windows, dark grey (which outlines: not settled).
 
