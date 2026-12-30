@@ -170,8 +170,8 @@ function block(p, f, drop) {
 }
 
 export default [
-  { name: 'Coaster station in the park', at: [1543, 1379], origin: [1560.2, 1395.1], heading: 113.45, door: [14, 3], sea: 5.6, fine: true, build: station },
-  { name: 'Double row in the park', at: [1576, 1351], origin: [1557.8, 1347.5], heading: 13.7, door: [14, 21.5], sea: 3.6, fine: true, build: doubleRow },
-  { name: 'Yellow hall in the park', at: [1592, 1389], origin: [1575.7, 1374], heading: 14.6, door: [5, -1.5], sea: 3.4, fine: true, build: frontRow },
-  { name: 'Corner block in the park', at: [1622, 1342], origin: [1604.7, 1334.9], heading: 12.5, door: [14, 19.5], sea: 2, fine: true, build: block },
+  { name: 'Coaster station in the park', at: [1543, 1379], origin: [1560.2, 1395.1], heading: 113.45, door: [14, 3], sea: 5.6, build: station },
+  { name: 'Double row in the park', at: [1576, 1351], origin: [1557.8, 1347.5], heading: 13.7, door: [14, 21.5], sea: 3.6, build: doubleRow },
+  { name: 'Yellow hall in the park', at: [1592, 1389], origin: [1575.7, 1374], heading: 14.6, door: [5, -1.5], sea: 3.4, build: frontRow },
+  { name: 'Corner block in the park', at: [1622, 1342], origin: [1604.7, 1334.9], heading: 12.5, door: [14, 19.5], sea: 2, build: block },
 ];
