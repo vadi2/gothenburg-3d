@@ -110,6 +110,8 @@ const SURFACES = {
   cobbles: ['#77706a', ASPHALT, '#ffffff', 0], // round the masts on Masthuggstorget: yards/masthuggstorget.js
   paddock: ['#a99e8e', SOIL, '#ffffff', 0], // a riding ground: yards/karralund-grounds.js
   painted: ['#cfcec6', ASPHALT, '#ffffff', 0], // the lines of a game, there too
+  playstone: ['#9e9690', ASPHALT, '#ffffff', 0], // smooth floor of play places in Vasaparken: yards/park-ground.js
+  playrim: ['#a6857c', ASPHALT, '#ffffff', 0], avenyn: ['#968b86', ASPHALT, '#ffffff', 0], // there too: round those floors, and the paving by Avenyn
   parkgravel: ['#5d4e4a', GRAVEL, '#ffffff', 0], // porphyry: yards/keillers-pond-ground.js
   schoolasphalt: ['#3b3b40', ASPHALT, '#ffffff', 0], // the yard of Rambergsskolan: yards/ramberg-yard-ground.js
   dancepurple: ['#8a4a8c', ASPHALT, '#ffffff', 0], // yards/kvillebacken-dance.js

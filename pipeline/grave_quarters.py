@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/grave_quarters.py [RAW_DIR] [DATA_DIR]    (defaults: 
 Run it after crowns.py, whose woods and rocks it leaves out.
 Source: Ortofoto 2025 by Göteborgs Stad, CC0, no account needed, taken before the leaves came out.
 Writes cemetery-quarters.json: {cell, yards: [{x, y, rows}]}. x, y: the north-western corner in m, y north; rows from north to south, a
-letter for each square of `cell` m: "." outside, a wood, rock, or nothing to tell from, "s" stones in a lawn, "f" frames in a lawn, "g" frames on gravel.
+letter for each square of `cell` m: "." outside, a wood, rock, or nothing to tell from, "-" no graves (NO_GRAVES), "s" stones in a lawn, "f" frames in a lawn, "g" frames on gravel.
 src/yards/graves.js sets the graves after it, src/features/terrain.js lays the gravel.
 """
 import json, pathlib, sys
@@ -28,6 +28,9 @@ REACH = 3                # squares from one that is known to one under bare crow
 
 # The south and the hill in the east of Västra kyrkogården, m, x, y, north up: woods and rock that the map lacks, stones on small lawns among them.
 NO_FRAMES = shapely.Polygon([(-2795, -3060), (-2600, -3060), (-2600, -3520), (-3370, -3520), (-3370, -3190), (-2860, -3190), (-2785, -3135)])
+
+# In the north-east of Stampens kyrkogård: a gravel car park, the lawn round the house north of it and the lawn south of it, where a house stood until 2021. No graves on the photos.
+NO_GRAVES = shapely.union(shapely.box(1333, 103, 1375, 142), shapely.box(1350, 142, 1375, 168))
 
 
 def shape(rings):
@@ -78,6 +81,7 @@ def quarters(yard, ways, woods, tiles):
     letters = np.where(alone, np.array(list("gfs"))[count.argmax(0)], letters)
     column, line = np.meshgrid(np.arange(letters.shape[1]) + 0.5, np.arange(letters.shape[0]) + 0.5)
     letters = np.where((letters != ".") & shapely.contains_xy(NO_FRAMES, x0 + column * CELL, y1 - line * CELL), "s", letters)
+    letters = np.where(shapely.contains_xy(NO_GRAVES, x0 + column * CELL, y1 - line * CELL), "-", letters)
     return x0, y1, np.where(squares(np.asarray(open_ground)) > 0.2 * step * step, letters, ".")
 
 
