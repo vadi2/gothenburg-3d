@@ -24,6 +24,7 @@ TWIN = 1.3    # m: the survey draws both faces of a wall; two lines closer than 
 LOWEST = 0.25 # m above the lower side: less than that is a kerb
 HIGHEST = 4.2 # m
 PLINTH = 0.5  # m
+BUILT = shapely.box(-3017, -3109, -3004, -3068)  # the white wall by the two chapels is part of their model (src/features/landmarks/lukas-markus-chapels.js)
 RAILING = shapely.LineString([(1217, 198), (1190, 151), (1164, 111), (1172, 104)]).buffer(4)  # iron, on a kerb of granite, along the younger part of Stampen's
 ASIDE = 2.5   # m from the wall to where the ground is measured
 # (a place in the cemetery, what its walls are made of). Where nothing is known: rough blocks, as everywhere else around here.
@@ -162,7 +163,7 @@ def main(raw="data-raw", out="public/data"):
     houses = np.array([outline(b["r"]) for b in json.loads((out / "buildings.json").read_text())["buildings"]])
     land = shapely.union_all(yards).buffer(EDGE)
     houses = shapely.union_all(houses[shapely.intersects(houses, land)]).buffer(0.6)
-    area, edge = land.difference(houses), shapely.union_all([y.boundary for y in yards]).buffer(EDGE)
+    area, edge = land.difference(houses).difference(BUILT), shapely.union_all([y.boundary for y in yards]).buffer(EDGE)
     got = {k: [q for p in lines3(raw, k) if shapely.LineString(p).intersects(area) for q in cut(p, area)] for k in ("Mur", "Staket")}
     fence_lines = shapely.union_all([flat(p) for p in got["Staket"]])
 

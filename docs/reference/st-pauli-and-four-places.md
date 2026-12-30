@@ -7,9 +7,9 @@ The game was looked at in Standard on 479e4324b, 14:00.
 ## Sankt Pauli kyrka (row 251)
 Game: 2130,-752 from 26 m up facing yaw 45; 2132,-795 facing yaw 90.
 
-**In the game: smooth cream plaster, tall single windows, a dark grey roof, a plain grey spire. Real: red brick all over, green copper on everything above.** Built 1880 to 1882; 36 m long, 23 m wide, the tower 46 m (w, the parish's page).
+**Before that in the game: smooth cream plaster, tall single windows, a dark grey roof, a plain grey spire. Real: red brick all over, green copper on everything above.** Built 1880 to 1882; 36 m long, 23 m wide, the tower 46 m (w, the parish's page).
 
-**Quickest first:** in `STEEPLES` in `src/buildings/roofs.js` its entry has no `brick` and no `wall`, and grey for `roof` and `cap`. The entry of Örgryte nya kyrka has all four, and `turrets`. To start from (a): wall `#9c6550`, roof and cap `#7fae9f`.
+(Built by hand in `src/features/landmarks/sankt-pauli-kyrka.js` since 30 December, T23.)
 
 - **Brick**: orange-red with thin pale joints, `#dba893` in full sun in an overexposed photo, `#8d644c` to `#b58270` in its darker parts, `#3c2722` in shade. Under every eaves and between the floors a frieze of small stepped arches and teeth in the same brick; small brick rosettes beside the arches. A low foot of pale stone; pale sills.
 - **Roof**: standing-seam copper, mint, `#bed6c0` in sun from the air, `#6a9c9b` on the slope away from it. One ridge along the church, one brown hatch on the south slope at about (2178,-797).
