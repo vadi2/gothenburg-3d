@@ -3,6 +3,8 @@
 Compared on 30 December 2026 on b24f1f910, 14:00. Seen in photo [haga-above] (September 2023, evening sun) unless marked: (air) = the city's aerial photo of 2025, (a) = estimated or assumed.
 From -583,974.5, 8.5 m up, facing yaw 283, pitch -10, field of view 50, the game lies over the photo.
 
+**Built on 30 December** as `haga-school.js` (the school and Haga Nygata 15) and in `haga-kaptenen.js` (the yellow house, with the shop behind its red door): the tables tell how it was before. Left: the large trees (T02) and the ground.
+
 ## The school of 1988 (block Soldaten, -598,1017; x -626 to -579, z 981 to 1036)
 | | Real | In the game |
 |---|---|---|
@@ -12,6 +14,10 @@ From -583,974.5, 8.5 m up, facing yaw 283, pitch -10, field of view 50, the game
 | Before it | **Two or three large trees close together** at about -590 to -582, 973 to 982 (air, a), dense, red berries in September; they hide most of the school | One small tree, the school in full view |
 
 It is a school or preschool, not shops. The other walls were not seen.
+
+Measured since: eaves of the west wing 7.6 m over the street, of the east wing 5.8 m, of the single-floor part in the south 2.5 m (base map); ridge of the west wing about 11.5 m (photo laid over the base map).
+Each gable on the square has two pairs of small windows about 2.6 m up, the western one a wider window in the middle about 5 m up (air, walls seen at a slant), and three small vents under the ridge (photo). Between the
+gables stands a low front with a roof towards the yard (air). **Guesses:** the windows of all other walls, that they are of the same pale brick, and the doors.
 
 ## The houses round it
 - **Haga Nygata 15 (-632,974), a café.** Real: upright boards in pale grey, four windows on the upper floor and one closed hatch in the attic, frames in nearly black green; a green awning, lanterns, benches along Haga Nygata, red tiles. In the game sage green, three windows in white frames, a sign.

@@ -102,17 +102,23 @@ From the gate, close up, and from inside the park: [parks-and-liseberg.md](parks
 - Suggested (a) for houses nobody has a photo of, inside x 1380 to 1780, z 1100 to 1640: white and dusty pink walls, green sheet eaves, no red boards. **Not for those named in [Inside Liseberg](liseberg-inside.md)**: this rule gave them their wrong colours (a).
 
 ## Slottsskogen: cottages three floors tall
-The game guesses the height of houses without a class: many small ones get 10 m or more and become red blocks with three rows of windows. The book has a photo and a map number for each.
+The game guesses the height of houses without a class: many small ones get 10 m or more and become red blocks with three rows of windows. The book has a photo and a map number for each. The four old cottages are built by hand, see below.
 
 | House | x,z | Height now, m | Real |
 |---|---|---|---|
-| Gräfsnäsgården, two houses | -1032,2249; -1021,2228 | 10.0; 10.4 | long log house, dark boards, **two low floors**, about 6 m (a), white corner boards and window frames |
-| Hallandsstugan | -1041,2479 | 13.9 | **one floor** and an attic, long, two small porches, about 5.5 m (a) |
-| Smålandsstugan | -1070,2341 | 7.1 | one low cabin with a turf-like roof and a whitewashed chimney, joined to a store on two floors |
-| Dalslandsstugan | -1008,2418 | 7.0 | two low floors, upright boards; fits |
 | Old police station | -1111,2293 | 4.1 | one floor, white, very steep tile roof, carved veranda with balusters |
 | Restaurant by the big pond, 1936 | -1182,2661 | 10.8 | **apricot plaster, two floors** (seen in colour, [parks](parks-and-liseberg.md)), flat roof, a cube at one end, a long curved wing with a band of windows; now three floors of white and brown panels |
 | Guard's cottage | -1262,2843 | 4.1 | one floor, tile roof, carved eaves; fits |
+
+### The moved cottages
+Seen in colour from every side on the pages under [slottsskogen-cottages], and from above in the city's aerial photo of 2025. Built by hand in `landmarks/smalandsstugan.js` and `landmarks/slottsskogen-cottages.js`; metres are measured in the photos (a).
+- **Smålandsstugan**: black-brown upright boards with a strip over every joint, dark barge boards, a foot of pale stone. North half two floors under orange-red tiles, eaves about 4 m; south half one floor under turf with grass 30 to 50 cm long, eaves about 2.2 m; where they meet a thick, tapering white chimney with a dark cap. Windows small, blue-grey frames; two larger ones with many panes in the south gable. A bright blue door behind, an old door with crossed laths towards the yard.
+- **Beside it**: the storehouse of lying logs on heaps of stone, turf roof, two broad plank doors and wooden steps, poles with hops before it; a well with a long lifting pole; the goats' shed with a lean-to; a flagpole; an iron arch with the cottage's name and "År 1750"; a fence of split rails round it all.
+- **Bell tower**: Falun red. Three posts clad with shingles, three boxed struts on each long side and one at each end, a square hood of boards with a swept cap, a black ball and a weathercock. **About 16.5 m to the cock**: its shadow in the aerial photo and the ratio of the hood (5.9 m wide) to the struts in three photos agree. Swedish Wikipedia says 22.5 m; neither fits that.
+- **Dalslandsstugan**: grey boards, white windows with six and nine panes, two low floors, brown-red tiles, white chimney south of the middle, brown door at the north end of the east side; a low shed behind; the same kind of fence.
+- **Hallandsgården**: bright red boards, one floor and an attic, orange tiles, white barge boards, two porches with a gable and an opening like a keyhole on the west side; a millstone for a table.
+- **Gräfsnäsgården**: red, not dark; two low floors, broad white boards on the corners and in the middle of the gable, brown-red tiles, three dark chimneys, a white gabled porch on posts. The low house beside the round lawn: orange tiles, four windows and a grey-green door.
+Not modelled: the dark log shed near Dalslandsstugan, whose place no source gave.
 
 In all, 1,107 houses under 400 m² have no class and a guessed height of 9.5 m or more. Many are ordinary town houses, so a cap should cover parks and gardens only (a).
 
