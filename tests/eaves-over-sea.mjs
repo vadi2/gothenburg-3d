@@ -3,6 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { settleHeights } from '../src/buildings/classify.js';
 import { colourRoofs } from '../src/buildings/roof-colours.js';
+import { STEPS } from '../src/buildings/districts/lansmansgarden-steps.js';
+import { houseAt } from '../src/buildings/districts/settle.js';
 import { pointInRing } from '../src/core/geo.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
@@ -14,7 +16,10 @@ const SEA = 2, NEAR = 0.8; // m: the sea lies this far under height 0; as in eav
 // A point inside [x, z], and the eaves in the base map in metres over the sea.
 const EAVES = [[-2870, -973, 35.8, 'a brick hall at Lundby'], [-2913, -791, 39.8, 'the parking deck there'], [-2653, 523, 16.6, 'offices of the shipyard'], [-2642, 495, 13.5, 'and beside them'],
   [-4426, -532, 40.1, 'the shops at Vårväderstorget'], [-4161, -3419, 78.3, 'Länsmansgården'], [-4264, -1255, 59.9, 'Biskopsgården'], [-3847, -2246, 36.7, 'a parking deck by Långströmsgatan'],
-  [-2909, -2385, 23.2, 'the school huts'], [-4402, -2076, 64, 'a school in Biskopsgården'], [-3024, -1720, 32.8, 'a villa'], [-2703, -1846, 51.8, 'a villa on the slope'], [-3375, 1049, 22.4, 'the rust-red house by the dock']];
+  [-2909, -2385, 23.2, 'the school huts'], [-4402, -2076, 64, 'a school in Biskopsgården'], [-3024, -1720, 32.8, 'a villa'], [-2703, -1846, 51.8, 'a villa on the slope'], [-3375, 1049, 22.4, 'the rust-red house by the dock'],
+  // The ends of the bent slabs in Länsmansgården, step by step from the top
+  ...[[-4158, -3427, 72.8], [-4157, -3432, 70], [-4155, -3437, 67.2], [-4102, -3542, 74.7], [-4101, -3550, 69.4], [-4100, -3555, 66.7], [-4099, -3560, 63.9],
+    [-4127, -3447, 72.2], [-4128, -3442, 69.4], [-4130, -3437, 66.7], [-4131, -3433, 63.9]].map((place) => [...place, 'a step of a slab'])];
 
 const packed = (name) => { const b = readFileSync(`public/data/${name}`); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const { heightAt } = terrainField(JSON.parse(readFileSync('public/data/terrain.json')), await packed('terrain.bin'), await packed('terrain-fine.bin'));
@@ -23,10 +28,16 @@ colourRoofs(buildings, readLayer('roofs'));
 settleHeights({ stats: {} }, buildings);
 const houses = EAVES.map(([x, z]) => buildings.find((b) => pointInRing(x * 10, -z * 10, b.r[0])));
 extruder.build({ THREE, heightAt, stats: {} }, houses.filter(Boolean), new Map(), []); // sets `top`, the eaves over height 0
+/** A ring 5 cm larger, seen from its middle: a slope may end right at the wall. */
+const grown = (ring) => { const mid = [0, 1].map((o) => ring.reduce((sum, v, i) => sum + (i % 2 === o ? v : 0), 0) / (ring.length / 2)); return ring.map((v, i) => v + Math.sign(v - mid[i % 2]) * 0.5); };
 let failed = 0;
 EAVES.forEach(([x, z, real, name], i) => {
   const here = houses[i] ? houses[i].top + SEA : NaN, ok = Math.abs(here - real) <= NEAR;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} at ${x},${z} (eaves at ${here.toFixed(1)} m over the sea, ${real} in the base map)`);
   if (!ok) failed++;
 });
+const steps = buildings.filter((b) => houseAt(STEPS, b.r[0])), over = steps.flatMap(({ r: [ring], works = [] }) => works.flatMap(({ at }) => [0, 2, 4, 6].filter((i) => !pointInRing(at[i] * 10, -at[i + 1] * 10, grown(ring)))));
+const sloped = steps.length === STEPS.length && steps.every((b) => b.works?.length === 3) && !over.length;
+console.log(`${sloped ? 'ok  ' : 'FAIL'} every step of those slabs has its three slopes, none beyond its walls (${steps.length} steps, ${over.length} corners outside)`);
+if (!sloped) failed++;
 process.exit(failed ? 1 : 0);
