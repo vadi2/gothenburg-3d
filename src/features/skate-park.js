@@ -1,14 +1,13 @@
 // The skate park by Svingeln (T46): its bowls and banks as the city's height model has them (pipeline/skate_park.py), to look at and to ride in.
-// The ledges and the grey slab on the street part are off the city's aerial photo of 2025 (CC0); how high they are is a guess.
+// The ledges, which run over its banks, and the grey slab are off the city's aerial photo of 2025 (CC0); how high the ledges are is a guess.
 import { pointInRing } from '../core/geo.js';
 import { CONCRETE } from '../yards/skate-park-edge.js';
-import { box, model } from './street-models.js';
+import { model } from './street-models.js';
 
 const CELL = 0.25;       // m between the heights that the wheels know
 const DEEP = 0.7;        // m that the edge reaches down into the ground
-const BLOCKS = [ // x, z, how long, how wide, how high, turned by
-  [1255.8, 515.1, 5.8, 0.6, 0.45, 0.11], [1266, 512.6, 3.6, 0.5, 0.4, 0.23], [1250.2, 538.3, 4.4, 0.45, 0.4, 0.8], [1257.2, 533, 1.7, 2.4, 0.18, -0.12],
-];
+const LEDGES = [[1255.8, 515.1, 5.8, 0.6, 0.45, 0.11], [1266, 512.6, 3.6, 0.5, 0.4, 0.23], [1250.2, 538.3, 4.4, 0.45, 0.4, 0.8]]; // x, z, how long, how wide, how high, turned by
+const SLAB = [1257.2, 533, 1.7, 2.4, 0.04, -0.12];
 
 export default {
   name: 'skate-park',
@@ -20,19 +19,35 @@ export default {
     const others = ctx.terraceAt;
     ctx.terraceAt = (x, z) => !!others?.(x, z) || within(x, z); // nothing grows here
     ctx.background('skate-park', ctx.load('skate-park').then((data) => {
-      const { box: b, at } = heights(data), mesh = new T.Mesh(shape(T, data), ctx.materials.cover(new T.MeshLambertMaterial({ color: '#b9b4a6' }), 'concrete'));
-      const parts = BLOCKS.map(([x, z, long, wide, high, turn]) => [box(T, long, high + 0.3, wide, 0, 0, 0).rotateY(turn).translate(x, at(x, z) + (high - 0.3) / 2, z), '#a29d92']);
+      const { box: b, at } = heights(data), mesh = new T.Mesh(shape(T, data), ctx.materials.cover(new T.MeshLambertMaterial({ color: '#98958b' }), 'concrete'));
+      const parts = [...LEDGES, SLAB].map((b) => [follow(new T.BoxGeometry(b[2], 1, b[3], Math.ceil(b[2] * 2)), at, b), '#83817a']);
       const blocks = new T.Mesh(model(T, parts), new T.MeshLambertMaterial({ vertexColors: true }));
       Object.assign(mesh, { name: 'skate-park', receiveShadow: true, castShadow: true });
       Object.assign(blocks, { name: 'skate-park-blocks', receiveShadow: true, castShadow: true });
       ctx.scene.add(mesh, blocks);
-      for (const [x, z, long, wide, high, turn] of BLOCKS) if (high > 0.3) { const c = Math.cos(turn), s = Math.sin(turn); ctx.addCollider([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([u, v]) => { const a = (u * long) / 2, o = (v * wide) / 2; return [x + a * c + o * s, z - a * s + o * c]; }), 'landmark'); }
+      ctx.groundLaid = (ctx.groundLaid ?? 0) + 1; // terrain-grass.js looks again
+      for (const [x, z, long, wide, , turn] of LEDGES) { const c = Math.cos(turn), s = Math.sin(turn); ctx.addCollider([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([u, v]) => { const a = (u * long) / 2, o = (v * wide) / 2; return [x + a * c + o * s, z - a * s + o * c]; }), 'landmark'); }
       let raised = false; // from the first frame on, when everything on the ground has been laid on the ground of the map
-      ctx.onUpdate(() => { if (!raised) { raised = true; ctx.raiseGround((x, z, h) => (within(x, z) ? at(x, z) : h), b); } });
+      ctx.onUpdate(() => {
+        if (!raised) { raised = true; ctx.raiseGround((x, z, h) => (within(x, z) ? at(x, z) : h), b); }
+        const p = ctx.player.position; // the bike climbs a kerb no faster than so and so: at speed its wheels would sink into the steepest banks
+        if (ctx.mode === 'ride' && p.x > b.minx && p.x < b.maxx && p.z > b.minz && p.z < b.maxz && within(p.x, p.z)) p.y = Math.max(p.y, at(p.x, p.z));
+      });
       ctx.stats.skatePark = { triangles: data.t.length / 3 };
     }));
   },
 };
+
+/** Lays a box one metre high along the concrete under its middle line. */
+function follow(g, at, [x, z, , , high, turn]) {
+  const p = g.attributes.position, c = Math.cos(turn), s = Math.sin(turn);
+  for (let i = 0; i < p.count; i++) {
+    const along = p.getX(i), across = p.getZ(i), y = at(x + along * c, z - along * s);
+    p.setXYZ(i, x + along * c + across * s, p.getY(i) > 0 ? y + high : y - 0.3, z - along * s + across * c);
+  }
+  g.computeVertexNormals();
+  return g;
+}
 
 /** The outline, a little further in, in pieces of four corners each. */
 function holes(T) {

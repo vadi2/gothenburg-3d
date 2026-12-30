@@ -12,7 +12,7 @@ import json, pathlib, sys, urllib.request
 import numpy as np
 import shapely
 from scipy.interpolate import LinearNDInterpolator, RegularGridInterpolator
-from scipy.ndimage import map_coordinates
+from scipy.ndimage import gaussian_filter1d, map_coordinates
 from scipy.spatial import Delaunay
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
@@ -112,7 +112,10 @@ def risers(real, area):
     for level in RISERS:
         high = shapely.union_all(shapely.box(x[y > level], z[y > level], x[y > level] + cell, z[y > level] + cell))
         lines = shapely.get_parts(shapely.line_merge(shapely.intersection(shapely.boundary(high), area)))
-        yield level, shapely.get_coordinates(max(lines, key=lambda g: g.length).simplify(0.3))
+        line = max(lines, key=lambda g: g.length)
+        line = shapely.get_coordinates(shapely.line_interpolate_point(line, np.linspace(0, line.length, round(line.length))))
+        smoothed = gaussian_filter1d(line, 2, axis=0, mode="nearest")  # the photo shows even curves, the model corners half a metre wide
+        yield level, shapely.get_coordinates(shapely.LineString(smoothed).simplify(0.05))
 
 
 def main(data, raw=None):

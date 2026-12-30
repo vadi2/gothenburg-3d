@@ -16,7 +16,7 @@ const field = terrainField(json('terrain.json'), await packed('terrain.bin'), aw
 const jobs = [], updates = [], colliders = [];
 let raised;
 const ctx = {
-  THREE, terrain: field, scene: new THREE.Scene(), stats: {}, materials: { cover: (m) => m }, load: async (name) => json(`${name}.json`), background: (_, job) => jobs.push(job),
+  THREE, terrain: field, mode: 'ride', player: { position: new THREE.Vector3(1272, 0, 538) }, scene: new THREE.Scene(), stats: {}, materials: { cover: (m) => m }, load: async (name) => json(`${name}.json`), background: (_, job) => jobs.push(job),
   onUpdate: (fn) => updates.push(fn), addCollider: (ring) => colliders.push(ring), raiseGround: (fn, box) => { raised = { fn, box }; },
 };
 skatePark.init(ctx);
@@ -39,6 +39,7 @@ check('the concrete has no gap and is seen from above', places > 1500 && !missin
 check('the bike rides on what one sees', off < 0.15, `at most ${off.toFixed(2)} m apart, at ${where}`);
 
 const edge = CONCRETE.flatMap(([x, z], i) => { const [a, b] = CONCRETE[(i + 1) % CONCRETE.length], n = Math.ceil(Math.hypot(a - x, b - z)); return Array.from({ length: n }, (_, k) => [x + ((a - x) * k) / n, z + ((b - z) * k) / n]); });
+check('the bike does not sink into it', Math.abs(ctx.player.position.y - at(1272, 538)) < 1e-6, `${ctx.player.position.y.toFixed(2)} m`);
 const steps = edge.map(([x, z]) => { // 0.1 m inside it, against the ground that would be there
   const inner = [[0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]].map(([a, b]) => [x + a, z + b]).filter(([a, b]) => pointInRing(a, b, flat));
   return { x, z, d: Math.max(...inner.map(([a, b]) => Math.abs(at(a, b) - field.heightAt(a, b)))) };
