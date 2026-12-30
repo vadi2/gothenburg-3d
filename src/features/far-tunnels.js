@@ -7,7 +7,7 @@ import { Soup, stoneMaterial } from './bridges.js';
 const FRONT = 5, LONG = 13;       // m: the front stands before the end of the rails, which are the last thing seen in the dark; how far the tunnel is built beyond that
 const SIDE = 2.4, WALL = 0.5;     // m from the middle of a track to the wall beside it, and how thick that is
 const OPEN = 5.2, LINTEL = 1;     // m from the rails to the ceiling, and from there to the top of the front
-const HILL = 3;                   // m that the ground must rise in the first UPHILL m for the slope to go on over the tunnel
+const HILL = 2.2;                  // m that the ground must rise in the first UPHILL m for the slope to go on over the tunnel
 const UPHILL = 28, FALLS = 0.75, REACH = 18; // m; m down for each metre to the side of the tunnel, and so far at most
 const CELL = 1.5;                 // m between two corners of that slope
 const PAIR = 9;                   // m between the two tracks of a tunnel at most
@@ -31,7 +31,7 @@ export default {
         }
         const ring = (corners) => Float64Array.from(corners.flatMap(([u, t]) => m.at(u, t)));
         const { from, to } = over ? spanOf(over, m, ground) : { from: -m.half - WALL, to: m.half + WALL };
-        ctx.addCollider(ring(over ? [[from, 0], [to, 0], [to, WALL], [from, WALL]] : [[from, 0], [to, 0], [to, FRONT + LONG], [from, FRONT + LONG]]), 'cutting');
+        ctx.addCollider(ring(over ? [[from, 0], [to, 0], [to, WALL], [from, WALL]] : [[from, 0], [to, 0], [to, FRONT + LONG], [from, FRONT + LONG]]), 'cutting', { y: m.level - 3, top: m.level + OPEN - 1, above: true }); // over it one can ride
       }
       const walls = new THREE.Mesh(soup.geometry(), stoneMaterial(ctx, true));
       walls.castShadow = walls.receiveShadow = true;
