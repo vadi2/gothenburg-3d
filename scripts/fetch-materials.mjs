@@ -66,12 +66,12 @@ function evenColour(rgb, n, flat, cells = 8) {
   return out;
 }
 
-/** Takes the stains out of an evened colour (`clean` in the table) and leaves the grain: patches from a hand's width up go, and what is still much darker than the rest is lifted most of the way. */
+/** Takes the stains out of an evened colour (`clean` in the table) and leaves the grain: patches from a hand's width up go, and what is still much darker than the rest is lifted by the same share. */
 function withoutStains(rgb, n, clean) {
-  const FLOOR = 0.93, LEFT = 0.25, even = evenColour(rgb, n, clean, 32);
+  const FLOOR = 0.93, even = evenColour(rgb, n, clean, 32);
   for (let i = 0; i < n * n; i++) {
     const own = (toLinear[even[3 * i]] + toLinear[even[3 * i + 1]] + toLinear[even[3 * i + 2]]) / (3 * MEAN);
-    if (own < FLOOR) for (let c = 0; c < 3; c++) even[3 * i + c] = Math.round(toSrgb(((FLOOR - (FLOOR - own) * LEFT) / own) * toLinear[even[3 * i + c]]));
+    if (own < FLOOR) for (let c = 0; c < 3; c++) even[3 * i + c] = Math.round(toSrgb(((FLOOR - (FLOOR - own) * (1 - clean)) / own) * toLinear[even[3 * i + c]]));
   }
   return evenColour(even, n, 0); // back to the mean
 }

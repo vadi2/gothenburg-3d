@@ -13,7 +13,7 @@ const BRASS = paint('#8d7747', 0), IRONWORK = paint('#1f2122', 0), SEAM = paint(
 const joinery = (hex) => paint('#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * 1.12 + 6)).toString(16).padStart(2, '0')).join(''), 0);
 
 /** The paint of the sashes and bars in a window whose surround is `hex`: smooth where that has the grain of a plastered wall. */
-const sashPaint = (hex) => { const k = kindOf(hex); return k === KIND.trim ? paint(hex, 'painted') : k === 0 ? paint(hex, 'smooth') : hex; };
+const sashPaint = (hex) => { const k = kindOf(hex); return k === KIND.trim ? paint(hex, 'painted') : k === 0 ? paint(paint(hex, 0), 'smooth') : hex; }; // first as plain: a colour nobody has registered would itself turn smooth, on the surround too
 
 export const rect = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
@@ -189,7 +189,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       count++;
       // No window or door where a gateway will be cut (landmarks/gateways.js): half of one would be left.
       if (f.gates.length) for (let u = -w / 2 - fw; u <= w / 2 + fw; u += (w / 2 + fw) / 4) for (const v of [0.1, h / 2, h - 0.1]) if (inBlocks(f.gates, x + nz * u, y + v, z - nx * u)) return;
-      const door = isDoor(o), joiner = sashPaint(o.bar ?? frame);
+      const door = isDoor(o), joiner = door ? null : sashPaint(o.bar ?? frame);
       const smooth = w >= 1.2 && y < 12; // near the street: more corners in the arch
       x += nx * proud; z += nz * proud;
       const N = [nx, 0, nz], hw = w / 2, spring = h - w * 0.866, at = (u, v, d) => [x + nz * u + nx * d, y + v, z - nx * u + nz * d], pt = (q, d) => at(q[0], q[1], d);

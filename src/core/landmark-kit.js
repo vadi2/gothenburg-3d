@@ -533,7 +533,7 @@ vec2 surfaceFinish(inout vec3 c) {
   if (k == 7 || k == 10) return vec2(0.55 * wet, 0.0);
   if (k == 3 || k == 4) return vec2(0.8 * wet, 0.0);
   if (k == 2 || k == 8 || k == 19) return vec2((k == 2 && vPane > 1.5 ? 0.6 : 0.88) * wet, 0.0);
-  return vec2(k == 0 || k == 13 ? 0.7 : 1.0, 0.0);
+  return vec2(k == 0 || k == 13 || (k == 6 && vPane > 0.5) ? 0.7 : 1.0, 0.0);
 }
 // Water mirrors the sky more the lower you look. In rain stone darkens, and level stone shines.
 vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
