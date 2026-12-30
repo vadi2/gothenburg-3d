@@ -81,7 +81,7 @@ def quarters(yard, ways, woods, tiles):
     letters = np.where(alone, np.array(list("gfs"))[count.argmax(0)], letters)
     column, line = np.meshgrid(np.arange(letters.shape[1]) + 0.5, np.arange(letters.shape[0]) + 0.5)
     letters = np.where((letters != ".") & shapely.contains_xy(NO_FRAMES, x0 + column * CELL, y1 - line * CELL), "s", letters)
-    letters = np.where(shapely.contains_xy(NO_GRAVES, x0 + column * CELL, y1 - line * CELL), "-", letters)
+    letters = np.where(shapely.contains_xy(NO_GRAVES & yard, x0 + column * CELL, y1 - line * CELL), "-", letters)
     return x0, y1, np.where(squares(np.asarray(open_ground)) > 0.2 * step * step, letters, ".")
 
 

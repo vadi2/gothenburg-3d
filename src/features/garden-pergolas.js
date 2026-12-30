@@ -5,11 +5,16 @@ import { model, box } from './street-models.js';
 const WOOD = '#5d5348', PALE = '#a5a79c', IRON = '#59655c', DEEP = 0.4; // m into the ground
 // The hall: its western corner, its direction, how long and how wide it is, m. Local x runs along it, local z to its south-eastern side.
 const HALL = { at: [579.2, 108.3], rot: Math.atan2(9.2, 13.7), long: 16.5, wide: 7.4, high: 2.7, beams: 18, shaded: 2.3 };
-const ARBOUR = { at: [621.9, 84.4], rot: 0, size: 4, high: 2.2 };
-const PERGOLAS = [ // the middle of its two ends, how wide, how many frames
-  { from: [600.7, 143.2], to: [603.7, 148], wide: 2.4, frames: 4 },
-  { from: [600.7, 174.2], to: [601.6, 190.4], wide: 2.9, frames: 7 },
+const ARBOUR = { at: [621.9, 84.4], size: 4, high: 2.2 };
+export const PERGOLAS = [ // the middle of each frame, how wide they are. The second follows its path in the map, which bends more than the real one, and leaves the crossings open
+  { wide: 2.4, frames: [[601.3, 144.2], [602.2, 145.6], [603.1, 147]] },
+  { wide: 2.7, frames: [[602, 175.2], [601.3, 177.7], [600.95, 181.6], [600.75, 183.3], [601.4, 187.8]] },
 ];
+/** The feet of a pergola: for each frame its two posts, across the way from the frame before it to the next. */
+export const pergolaFeet = ({ wide, frames }) => frames.map(([x, z], i) => {
+  const [ax, az] = frames[Math.max(0, i - 1)], [bx, bz] = frames[Math.min(frames.length - 1, i + 1)], l = Math.hypot(bx - ax, bz - az), ox = (-(bz - az) / l) * (wide / 2), oz = ((bx - ax) / l) * (wide / 2);
+  return [[x - ox, z - oz], [x + ox, z + oz]];
+});
 const HEAD = 2.45; // m under a pergola's beams
 const SEEN = 260;  // m
 
@@ -48,15 +53,13 @@ export default {
       arch(corners[0], corners[2], 1.5, 0.06); arch(corners[1], corners[3], 1.5, 0.06);
       for (const d of [-0.6, -0.2, 0.2, 0.6]) { const up = 1.45 - Math.abs(d) * 0.55; arch([d * r, -r], [d * r, r], up, 0.03); arch([-r, d * r], [r, d * r], up, 0.03); }
     }
-    for (const { from, to, wide, frames } of PERGOLAS) {
-      const dx = to[0] - from[0], dz = to[1] - from[1], l = Math.hypot(dx, dz), ox = (-dz / l) * (wide / 2), oz = (dx / l) * (wide / 2);
-      const foot = Array.from({ length: frames }, (_, i) => { const t = i / (frames - 1), x = from[0] + dx * t, z = from[1] + dz * t; return [-1, 1].map((s) => [x + s * ox, z + s * oz]); });
-      const top = foot.map((two) => HEAD + Math.max(...two.map((p) => ctx.heightAt(...p))));
-      foot.forEach((two, i) => {
-        for (const p of two) post(...p, top[i], 0.05, WOOD);
-        const over = (s) => [two[0][0] + ox - s * ox * 1.2, top[i] + 0.12, two[0][1] + oz - s * oz * 1.2];
-        beam(over(1), over(-1), 0.07, 0.14, WOOD);
-        if (i) two.forEach(([x, z], k) => beam([foot[i - 1][k][0], top[i - 1], foot[i - 1][k][1]], [x, top[i], z], 0.07, 0.12, WOOD));
+    for (const pergola of PERGOLAS) {
+      const foot = pergolaFeet(pergola), top = foot.map((two) => HEAD + Math.max(...two.map((p) => ctx.heightAt(...p))));
+      foot.forEach(([a, b], i) => {
+        for (const p of [a, b]) post(...p, top[i], 0.05, WOOD);
+        const over = ([x, z], [fromX, fromZ]) => [x + (x - fromX) * 0.1, top[i] + 0.12, z + (z - fromZ) * 0.1];
+        beam(over(a, b), over(b, a), 0.07, 0.14, WOOD);
+        if (i) [a, b].forEach(([x, z], k) => beam([foot[i - 1][k][0], top[i - 1], foot[i - 1][k][1]], [x, top[i], z], 0.07, 0.12, WOOD));
       });
     }
     const mesh = new T.Mesh(model(T, parts), new T.MeshLambertMaterial({ vertexColors: true }));

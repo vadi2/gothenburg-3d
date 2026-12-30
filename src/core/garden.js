@@ -8,7 +8,7 @@ const ROSES = [ // narrow paths: a web of them in the rose gardens, and those in
   [584, 118, 620, 94, 626, 98, 620, 129, 604, 134, 595, 136], // the thicket behind the greenhouse
   [436, 280, 479, 280, 479, 345, 436, 345],
 ];
-const WIDE = 4, NARROW = 2, BETWEEN_BEDS = 1.5; // m; the last in the two rose gardens, off the photo of 2021. pipeline/garden_yard.py lays the beds beside these
+const WIDE = 4, NARROW = 2, BETWEEN_BEDS = 1.5; // m; the last in the two rose gardens and the thicket, off the photo of 2021. pipeline/garden_yard.py lays the beds beside these
 
 const within = (r, x, z) => {
   let odd = false;

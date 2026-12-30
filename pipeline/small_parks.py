@@ -80,6 +80,8 @@ PATHS = {
     (-18946, -28699, -18929, -28699): None,
     (-15598, -30601, -15470, -30750): [(-1559.8, 3060.1), (-1554.8, 3052.3)],
     (-2598, 160, -2185, 207): [(-259.8, -16), (-252.4, -27.3), (-252, -27.9), (-230.3, -62.2)],  # Kronhusparken: not through the small garden, whose own way out is in CROSSED
+    # The trodden path by Avenyn: past the ends of the hedges, not through one
+    (3533, -5651, 3711, -5047): [(353.3, 565.1), (361.2, 560.2), (363, 555.5), (367, 547.3), (368.3, 535.7), (370, 517.6), (371.1, 504.7)],
     # The garden of Gathenhielmska huset: earth under old trees, no loops of asphalt
     (-19471, -9931, -19462, -9707): None,
     (-19304, -9658, -19398, -9908): [(-1930.4, 965.8), (-1946.2, 970.7)],
@@ -88,7 +90,7 @@ PATHS = {
 CUT, LANES_END = (-15783, -30979, -16946, -32186), (-1560.4, 3137)
 PLOTS = (-1158, 3468)  # the kitchen gardens in Änggården: the shade of the wood on them had been taken for evergreens
 PAVED = [[(-1571.9, 3046.1), (-1577, 3052.5)], [(-1624.3, 3176.9), (-1624.2, 3189.3)]]  # both ends of the walk, across the pavement and the lane: asphalt
-CROSSED = [[(1371.5, -572.5), (1366, -577), (1352, -588), (1344, -594.4), (1335, -602.5)], [(1351, -588.8), (1340, -578), (1330, -568), (1321.5, -560.5)], [(-223.9, -41), (-223.2, -38), (-222.5, -35.5), (-218.5, -20.7)]]  # the gravel paths of the walled cemetery by the railway at Svingeln, by the photo: its graves stand along them
+CROSSED = [[(1371.5, -572.5), (1366, -577), (1352, -588), (1344, -594.4), (1335, -602.5)], [(1351, -588.8), (1340, -578), (1330, -568), (1321.5, -560.5)], [(-223.9, -41), (-223.2, -38), (-222.5, -35.5), (-218.5, -20.7)]]  # two gravel paths of the walled cemetery by the railway at Svingeln, by the photo: its graves stand along them; and the way out of the garden in Kronhusparken
 BIRCHES = [(-1655, 3090), (-1640, 3070), (-1613, 3066), (-1600, 3086), (-1613, 3114), (-1636, 3118)]  # weeping birches round the basin, older than the park
 MORE = [(-1649.8, 3090.2)]
 FELLED = [(-1579.2, 3100.4), (-1589.6, 3120.4), (-1620, 2363.6), (-1640, 2204.8), (-651.6, 2740.4), (-650, 2745.2),
@@ -249,15 +251,15 @@ SOWN = [shapely.LineString(p).buffer(1.7, single_sided=True, join_style="mitre")
 KINDS = {  # trees that are something else than the photo made of them, or that it did not find: a Lombardy poplar some 20 m high, by its shadow, and in Azaleadalen low evergreen bushes, by the heights of canopy.py
     "poplar": [(-1901.2, 2289.2)],
     "birch": [(-2051.6, 1567.2), (-2046.4, 1574), (-2042.4, 1582.8), (-2038.4, 1590.8), (-2069.6, 1577.2), (-2066, 1590)],  # in the court of Borgen
-    # Crowns on the castle hill at Klippan, off the photo of 2021
-    "broad": [(376, 520.8), (384.4, 523.6), (375.2, 539.2), (381.6, 533.2), (388, 529.2), (373.6, 531.2), (244.4, 1038.8), (222, 1044.4), (224, 1056.8), (223.2, 1078.8), (242.4, 1076.8), (226, 1030), (241.2, 1015.2), (-1950.4, 986), (-1944.4, 989.6), (-1937.6, 984.4), (-1930.8, 981.6), (-1928.4, 992), (-1921.6, 996.4), (-1934.8, 997.2), (-1942, 999.2), (-1949.2, 998.8), (-1955.6, 1002.8), (-1925.6, 1003.6), (-1940.4, 1006.4), (-1948.4, 1012.8), (-1925.2, 976.8), (-270, -34), (-266, -28), (-268.8, -23.2), (-264.4, -34.8),
+    # Crowns by Avenyn, in Vasaparken, round Gathenhielmska huset and in Kronhusparken, then on the castle hill at Klippan, off the photo of 2021
+    "broad": [(376, 520.8), (386, 526.8), (375.2, 539.2), (381.6, 533.2), (388, 529.2), (375.6, 534), (244.4, 1038.8), (222, 1044.4), (224, 1056.8), (223.2, 1078.8), (242.4, 1076.8), (226, 1030), (241.2, 1015.2), (-1950.4, 986), (-1944.4, 989.6), (-1937.6, 984.4), (-1930.8, 981.6), (-1928.4, 992), (-1921.6, 996.4), (-1934.8, 997.2), (-1942, 999.2), (-1949.2, 998.8), (-1955.6, 1002.8), (-1925.6, 1003.6), (-1940.4, 1006.4), (-1925.2, 976.8), (-270, -34), (-265.6, -22.8),
               (-3557.6, 1900), (-3553.6, 1888), (-3548.8, 1893.2), (-3566, 1908), (-3536, 1897.2), (-3540, 1906), (-3526.4, 1890.8), (-3528.4, 1900), (-3531.6, 1917.2), (-3529.2, 1924), (-3536, 1942.4), (-3554, 1935.2)],
-    # Dark conifers in a row, off the photo and the heights: along the west of Västra kyrkogården, and by Storatorpsvägen.
-    "cityneedle": [(594, 113.6), (599.2, 108.8), (604, 106), (606.4, 122.4), (613.6, 110), (611.6, 126), (600, 126.8), (617.2, 113.2), (588.4, 119.6), (620, 97.6),
+    # Dark conifers, off the photo and the heights: in the thicket of Trädgårdsföreningen, then in rows along the west of Västra kyrkogården, and by Storatorpsvägen.
+    "cityneedle": [(594, 113.6), (599.2, 108.8), (604, 106), (606.4, 122.4), (613.6, 110), (611.6, 126), (600, 126.8), (617.2, 113.2), (620, 97.6),
               (-3360, 2732), (-3355.6, 2735.2), (-3355.6, 2747.2), (-3358, 2750), (-3354.4, 2752.4), (-3357.6, 2757.2), (-3355.2, 2763.2), (-3357, 2765.2), (-3354, 2769.6), (-3351.6, 2777.2), (-3350, 2783.2),
                    (3165.2, 797.2), (3169.2, 794.8), (3173.6, 796.4), (3178, 795.2), (3167.6, 801.6), (3172, 801.2), (3176, 799.6), (3164.4, 805.6), (3169.2, 807.2), (3173.6, 805.2)],
     "old": [(-143.6, 36.8), (-129.2, 29.2), (-113.2, 15.6), (-103.6, 12.4), (-101.6, 17.6), (-99.6, 25.2), (-136.4, 35.2), (-108.8, 24.4), (-135.2, 24)],  # round the German church
-    "scotspine": [(273.2, 1079.2), (277.2, 1077.6), (285.2, 1080), (278, 1083.6), (284, 1086.4), (279.2, 1089.6), (273.6, 1091.6), (284.8, 1092.4), (275.6, 1087.6), (280.4, 1093.2)],  # the closed evergreens in Vasaparken
+    "scotspine": [(273.2, 1079.2), (277.2, 1077.6), (285.2, 1080), (278, 1083.6), (284, 1086.4), (279.2, 1089.6), (273.6, 1091.6), (284.8, 1092.4), (280.4, 1093.2)],  # the closed evergreens in Vasaparken
     "scrub": [(-1896.4, 2860.8), (-1786.4, 2342.4), (-1781.6, 2331.6), (-1781.2, 2338.8), (-1778.8, 2339.2), (-1772.8, 2341.6)],
 }
 # Playgrounds that src/yards/west-play.js lays by hand: the map's outline (its first corner, dm) takes in the lawns round them. The outline of what the photo shows, or None for nothing but lawn.
