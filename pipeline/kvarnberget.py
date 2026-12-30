@@ -21,6 +21,8 @@ from level_streets import N, heights, pack_patches  # noqa: E402
 PLAN = json.loads(re.search(r"KVARNBERGET = (.*);", (pathlib.Path(__file__).parents[1] / "src/landmarks/kvarnberget-stair-plan.js").read_text())[1])
 # The middle of the street, x, z, and how high it lies, m: as today at both ends, between them the rim of the pit in the scan.
 STREET = [(-206.0, -270.2, 4.4), (-224.0, -259.5, 4.4), (-242.6, -248.2, 4.4), (-262.4, -232.3, 4.2), (-273.0, -216.7, 2.8), (-283.0, -201.9, 1.5), (-296.0, -182.6, 0.2)]
+# The same for its first metres in the east, where the scan still has the rim of the pit across it, 1 m high; m from the middle that are level; and how much the ground may rise or fall from there, for each metre.
+RIM, LEVEL, SIDE = [(-197.0, -260.0, 4.9), (-197.7, -263.0, 4.7), (-201.4, -270.4, 4.5), (-206.0, -270.2, 4.4), (-212.0, -266.6, 4.4)], 5.0, 0.5
 BANK, ROCK = 0.5, 16.0  # how much the bank falls for each metre; and m from there to the foot of the rock on the other side
 PATH, BESIDE = (-3189, 1118), 3.5  # dm, where the cycle path below begins; m from its middle to where the bank begins: the path lies on it, as level as the street
 DOWN, WIDE = 0.055, 2.5  # where the bank ends in the east the path goes down to its old height: m for each metre; and m from its middle to where the ground falls away there
@@ -58,6 +60,10 @@ def ground(data):
     beyond = np.where(rock, np.maximum(d - ROCK, 0) * 2, np.maximum(d - to_path(s) - BESIDE, 0) * BANK)
     ends = np.maximum(shapely.distance(shapely.Point(STREET[0][:2]), p) * (s <= 0), shapely.distance(shapely.Point(STREET[-1][:2]), p) * (s >= street.length))
     new = np.maximum(old, np.interp(s, along, rise) - beyond - ends)
+    rim = LineString([q[:2] for q in RIM])
+    u, off = shapely.line_locate_point(rim, p), shapely.distance(rim, p)
+    flat, away = np.interp(u, [rim.project(shapely.Point(q[:2])) for q in RIM], [q[2] for q in RIM]), np.maximum(off - LEVEL, 0) * SIDE
+    new = np.where((u > 0) & (u < rim.length) & (off < 12), np.clip(new, flat - away, flat + away), new)
     u, off = shapely.line_locate_point(ramp, p), shapely.distance(ramp, p)
     new = np.where((u > 0) & (u < ramp.length), np.maximum(new, STREET[0][2] - u * DOWN - np.maximum(off - WIDE, 0) * BANK), new)
 
