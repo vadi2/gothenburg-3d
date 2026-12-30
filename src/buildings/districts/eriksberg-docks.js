@@ -39,7 +39,7 @@ const slate = home(SLATE, { set: [2.9, 1.6, SLATE], balcony: stacks('#a9b0b3', 3
 const plateau = (foot, more) => home('#bfbdb4', { foot: [foot, '#796c66', 1], streetFoot: 1, balcony: stacks(STEEL, 4), ...more });
 const SUNSET = [-0.82, -0.57], point = (back) => home('#5b5f62', { set: [3, back, '#6b7073'], balcony: stacks('#dadcda', 1, 12) });
 const red = { sheet: ['#b9776a', '#b37166'], cap: '#c4c4be' }, plainSlab = home('#cfcfc9', { balcony: stacks('#c9ccca', 3) });
-const BLUE = ['#7f8f9c', '#7a8a97'], SHADED = ['#737d85', '#6d777f'];
+const BLUE = ['#7f8f9c', '#7a8a97'], LINK_SHEET = ['#737d85', '#6d777f'];
 
 export const LOOKS = {
   ...ROW_LOOKS,
@@ -96,7 +96,7 @@ export const LOOKS = {
   yardPoint: home('#7f6256', { brick: 1, plain: 1, deck: SEDUM, cap: '#dadbd8' }), // brown walls in the air photo of the report
   yardHouse: home('#c6c5be', { plain: 1, deck: SEDUM }), yardHouseGrey: home('#c6c5be', { plain: 1, deck: ['#a9acb0'] }),
   ...Object.fromEntries(Object.entries(RED_ROOFS).map(([name, roof]) => [name, home(WHITE, { ...red, balcony: stacks('#d9d9d3', 3), ...roof })])),
-  riverRedLink: home('#c6c5be', { deck: SHADED, balcony: stacks('#d9d9d3', 3) }),
+  riverRedLink: home('#c6c5be', { deck: LINK_SHEET, balcony: stacks('#d9d9d3', 3) }),
 };
 
 // A point inside each house (metres east and north), its look, its height in metres where the map has none.
@@ -140,6 +140,6 @@ const seats = HOUSES.map(([x, y, look, ...height]) => {
 export function settle(buildings) {
   const found = settlePostwar(buildings, seats);
   for (const b of buildings) if (ROW_LOOKS[b.look]) b.rs = 'flat'; // four of the rows are tagged as gabled; the city's photos show pale sheet with terraces in it
-  keepDecks(buildings, LOOKS, /^(riverRedLink|slabEastWing)$/); // the photo has the links in shade, nearly black
+  keepDecks(buildings, LOOKS, /^riverRedLink$/); // the photo has two of the links in shade, nearly black
   return found;
 }

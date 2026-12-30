@@ -1,5 +1,5 @@
 """The eastern of two long slabs behind the red-roofed houses at Eriksberg: its north-western wing is a floor lower, with a terrace on top.
-Heights off the edges of the roofs in the city's base map less the ground beside them, docs/reference/eriksberg.md. The form of the list is told in ../split_blocks.py."""
+Heights off the edges of the roofs in the city's base map less the ground beside them, docs/reference/eriksberg-docks.md. The form of the list is told in ../split_blocks.py."""
 
 BLOCKS = [
     ((-32401, -7764), 14, [
