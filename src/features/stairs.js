@@ -4,6 +4,8 @@
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { flightsOf, wayOf } from '../core/stair-steps.js';
+import { distSqToSegment } from '../core/geo.js';
+import { KVARNBERGET, kvarnbergetParts } from '../landmarks/kvarnberget-stair-plan.js';
 
 const REACH = { standard: 150, cinematic: 300 }; // m
 const MOVE = 8, HIGH = 160;                      // m the camera moves before we look again, m up at which steps are too small to see
@@ -56,6 +58,14 @@ export default {
     };
 
     const onTerrace = (line) => ctx.terraceAt?.((line[0] + line.at(-2)) / 2, (line[1] + line.at(-1)) / 2); // a landmark brings its own steps
+    // The stair up Kvarnberget stands on walls of its own, as they built it: its steps don't follow the rock.
+    const masonry = kvarnbergetParts(undefined, OVER).map((part) => ({ ...part, way: wayOf(part.line) })), [mx, mz] = KVARNBERGET.corner;
+    const onMasonry = (line) => { const x = (line[0] + line.at(-2)) / 2, z = (line[1] + line.at(-1)) / 2; return masonry.some(({ line: [ax, az, bx, bz], half }) => distSqToSegment(x, z, ax, az, bx, bz) < half * half); };
+    for (const { way, half, rails, end } of masonry) {
+      const corner = (s, o) => { const [x, z, nx, nz] = way.at(s); return [x + nx * o, z + nz * o]; }, solid = (...c) => ctx.addCollider(Float64Array.from(c.flat()), 'railing');
+      for (const [side, from, to] of rails) solid(corner(from, side * half), corner(to, side * half), corner(to, side * (half - SIDE)), corner(from, side * (half - SIDE)));
+      if (end) solid(corner(way.length - SIDE, -half), corner(way.length, -half), corner(way.length, half), corner(way.length - SIDE, half));
+    }
     let list = [], x0 = Infinity, z0 = Infinity;
     ctx.onUpdate(() => {
       const { x, y, z } = camera.position;
@@ -66,16 +76,17 @@ export default {
         const reach = REACH[ctx.quality] ?? REACH.standard, near = new Set();
         list = [];
         ctx.nearestRoad(x, z, reach, (s) => { // the filter hook visits every road around
-          if (s.cls === 'steps' && !s.bridge && !(s.level < 0)) for (const line of s.drawn) { if (onTerrace(line)) continue; near.add(line); if (!built.has(line)) list.push([line, s.width]); }
+          if (s.cls === 'steps' && !s.bridge && !(s.level < 0)) for (const line of s.drawn) { if (onTerrace(line) || onMasonry(line)) continue; near.add(line); if (!built.has(line)) list.push([line, s.width]); }
           return false;
         });
+        if (Math.hypot(mx - x, mz - z) < reach) { near.add(masonry); if (!built.has(masonry)) list.push([masonry]); }
         for (const [line, stair] of built) if (stair) stair.visible = near.has(line);
-        const far = ([p]) => Math.hypot(p[0] - x, p[1] - z);
+        const far = ([p]) => (p === masonry ? 0 : Math.hypot(p[0] - x, p[1] - z));
         list.sort((a, b) => far(b) - far(a));
       }
       if (list.length) ctx.spare(() => {
         const [line, width] = list.pop(), t0 = performance.now();
-        built.set(line, build(line, width / 2 + BEYOND));
+        built.set(line, line === masonry ? raise(masonry) : build(line, width / 2 + BEYOND));
         ctx.stats.stairsMs += performance.now() - t0;
         return !list.length;
       });
@@ -86,15 +97,20 @@ export default {
       if (way.length < 0.8 || onLandmark(way, half)) return null;
       const flights = flightsOf(way, half, (x, z) => ground(x, z) + OVER);
       if (!flights.length) return null; // flat ground or a rock face: the ribbon will do
+      return raise(flights.map((flight) => ({ ...flight, half })), way.length);
+    }
+
+    /** Stones and handrails of flights of steps. `seed`: see stones(). */
+    function raise(flights, seed = 0) {
       const stair = new THREE.Group();
-      for (const flight of flights) {
-        const { levels } = flight, geometry = stones(THREE, flight.way, levels, half, ground, way.length), mesh = new THREE.Mesh(geometry, material);
+      for (const { way, levels, half, rails, end } of flights) {
+        const geometry = stones(THREE, way, levels, half, ground, seed, rails, end), mesh = new THREE.Mesh(geometry, material);
         mesh.name = 'stairs';
         mesh.receiveShadow = true; mesh.castShadow = cinematic;
         mesh.userData.noTile = true;
         stair.add(mesh);
         const { min, max } = geometry.boundingBox;
-        standing.insert({ way: flight.way, half, levels }, min.x, min.z, max.x, max.z);
+        standing.insert({ way, half, levels }, min.x, min.z, max.x, max.z);
         ctx.stats.stairs++;
       }
       group.add(stair);
@@ -125,8 +141,8 @@ function rampAt(levels, k, s) {
   return y + up;
 }
 
-/** `seed`: the length of the whole stair, so that all its flights have the same handrail on the same side. */
-function stones(THREE, way, levels, half, ground, seed) {
+/** `seed`: the length of the whole stair, so that all its flights have the same handrail on the same side. `rails`: those of a stair with walls instead, [side, from, to] in metres along it; `end`: a rail across the far end too. */
+function stones(THREE, way, levels, half, ground, seed, rails, end) {
   const pos = [], nor = [], col = [], cut = [], index = [];
   const luck = (k, n = 1) => { const v = Math.sin(k * 127.1 * n + seed * 311.7) * 43758.5453; return v - Math.floor(v); };
   const stoneOf = (k) => ({ own: 0.92 + 0.16 * luck(k), shift: 1.8 * luck(k, 3), column: 0.6 * Math.floor(3 * luck(k, 7)) + 0.1 }); // each its own brightness and piece of the photo
@@ -181,7 +197,8 @@ function stones(THREE, way, levels, half, ground, seed) {
       const block = Math.floor(sa / 1.35), tone = 0.96 + 0.14 * luck(block + 50 * side);
       face([[ai[0], ya, ai[1], tone, 0.1, sa], [ao[0], ya, ao[1], tone, 0.1 + SIDE, sa], [bo[0], yb, bo[1], tone, 0.1 + SIDE, sb], [bi[0], yb, bi[1], tone, 0.1, sb]], n);
       const out = [(-d[1] / h) * side, 0, (d[0] / h) * side], ga = Math.min(ground(...ao), ya) - 0.2, gb = Math.min(ground(...bo), yb) - 0.2;
-      face([[ao[0], ya, ao[1], 0.9 * tone, 0.7, sa], [ao[0], ga, ao[1], 0.5 * tone, 0.7 + ya - ga, sa], [bo[0], gb, bo[1], 0.5 * tone, 0.7 + yb - gb, sb], [bo[0], yb, bo[1], 0.9 * tone, 0.7, sb]], out);
+      const [ua, ub] = rails ? [-ya, -yb] : [0.7, 0.7]; // the joints of a wall lie level, those of a side stone follow it
+      face([[ao[0], ya, ao[1], 0.9 * tone, ua, sa], [ao[0], ga, ao[1], 0.5 * tone, ua + ya - ga, sa], [bo[0], gb, bo[1], 0.5 * tone, ub + yb - gb, sb], [bo[0], yb, bo[1], 0.9 * tone, ub, sb]], out);
       const low = levelAt((sa + sb) / 2) - 0.01;
       face([[ai[0], ya, ai[1], 0.85 * tone, 0.7, sa], [ai[0], low, ai[1], 0.6 * tone, 0.7 + ya - low, sa], [bi[0], low, bi[1], 0.6 * tone, 0.7 + yb - low, sb], [bi[0], yb, bi[1], 0.85 * tone, 0.7, sb]], [-out[0], 0, -out[2]]);
     }
@@ -195,17 +212,27 @@ function stones(THREE, way, levels, half, ground, seed) {
       face([[a[0], y, a[1], 0.85, 0.1, 0], [b[0], y, b[1], 0.85, 0.1, SIDE], [b[0], y + PROUD, b[1], 0.9, 0.16, SIDE], [a[0], y + PROUD, a[1], 0.9, 0.16, 0]], n);
     }
   }
-  if (levels.length > RAILED) rail();
+  const iron = IRON[Math.floor(3 * luck(2, 5))];
+  if (rails) for (const r of rails) rail(...r); else if (levels.length > RAILED) rail(luck(1, 5) < 0.5 ? -1 : 1);
+  if (end) {
+    const [x, z, nx, nz] = way.at(way.length - 0.12), y = levels.at(-1).y + PROUD, m = Math.round((2 * half) / POST);
+    fence(Array.from({ length: m + 1 }, (_, i) => { const o = (2 * i / m - 1) * (half - SIDE / 2); return new THREE.Vector3(x + nx * o, y, z + nz * o); }));
+  }
 
-  function rail() {
-    const side = luck(1, 5) < 0.5 ? -1 : 1, iron = IRON[Math.floor(3 * luck(2, 5))], o = side * (half - SIDE / 2);
+  function rail(side, from = 0, to = way.length) {
+    const o = side * (half - SIDE / 2);
     const on = (s, y) => { const [x, z, nx, nz] = way.at(s); return new THREE.Vector3(x + nx * o, y, z + nz * o); };
     // The rail runs straight from post to post, not over every step.
     const y = (s) => { let i = 0; while (i < bends.length - 2 && s > bends[i + 1][0]) i++; const [sa, ya] = bends[i], [sb, yb] = bends[i + 1]; return ya + (yb - ya) * Math.min(1, Math.max(0, (s - sa) / (sb - sa || 1))); };
-    const stops = [0.12, ...corners.filter((s) => s > 0.4 && s < way.length - 0.4), way.length - 0.12], posts = [];
+    const stops = [from + 0.12, ...corners.filter((s) => s > from + 0.4 && s < to - 0.4), to - 0.12], posts = [];
     for (let i = 0; i + 1 < stops.length; i++) { const m = Math.max(1, Math.round((stops[i + 1] - stops[i]) / POST)); for (let j = 0; j < m; j++) posts.push(stops[i] + ((stops[i + 1] - stops[i]) * j) / m); }
     posts.push(stops.at(-1));
-    const feet = posts.map((s) => on(s, y(s))), up = (v, h) => new THREE.Vector3(v.x, v.y + h, v.z);
+    fence(posts.map((s) => on(s, y(s))));
+  }
+
+  /** Posts on these feet, with a handrail and a bar below it. */
+  function fence(feet) {
+    const up = (v, h) => new THREE.Vector3(v.x, v.y + h, v.z);
     feet.forEach((f, i) => {
       bar(up(f, -0.02), up(f, RAIL), 0.019);
       if (i) { bar(up(feet[i - 1], RAIL), up(f, RAIL), 0.024); bar(up(feet[i - 1], 0.47), up(f, 0.47), 0.013); }

@@ -712,3 +712,5 @@ if __name__ == "__main__":
     main(*folders)
     import far_cuttings  # it imports this file
     far_cuttings.main(*folders)
+    import kvarnberget
+    kvarnberget.ground(folders[0])

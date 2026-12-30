@@ -9,6 +9,7 @@ import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { roadWidth } from '../src/core/road-width.js';
 import { flatToXZArray, distSqToSegment } from '../src/core/geo.js';
+import { KVARNBERGET, kvarnbergetParts } from '../src/landmarks/kvarnberget-stair-plan.js';
 import { createRoadIndex } from '../src/core/road-index.js';
 import { readLayer } from './lib/sense.mjs';
 
@@ -96,7 +97,7 @@ for (const [name, raised, solid] of [['alone', 0, false], ['where a landmark rai
   const ctx = {
     THREE, scene: new THREE.Scene(), camera: new THREE.Object3D(), quality: 'standard', stats: {}, materials: { use: () => ({ uniforms: {}, glsl: '' }) },
     bareAt: slope, heightAt: (x) => slope(x) + (landmark(x) ? raised : 0), blockedAt: (x) => (solid && landmark(x) ? { kind: 'landmark' } : null),
-    onUpdate(fn) { tick = fn; }, spare(step) { while (!step()); }, nearestRoad(x, z, r, visit) { visit({ cls: 'steps', width: 2, drawn: [Float64Array.of(0, 0, 12, 0)] }); },
+    addCollider() {}, onUpdate(fn) { tick = fn; }, spare(step) { while (!step()); }, nearestRoad(x, z, r, visit) { visit({ cls: 'steps', width: 2, drawn: [Float64Array.of(0, 0, 12, 0)] }); },
   };
   await stairsFeature.init(ctx);
   tick();
@@ -120,11 +121,31 @@ const onAsphalt = (x, z) => {
   roads.nearest(x, z, 15, (s) => { if (!PATHS.has(s.cls) && !s.bridge && !s.level) for (let k = 0; k + 3 < s.xz.length; k += 2) if (distSqToSegment(x, z, s.xz[k], s.xz[k + 1], s.xz[k + 2], s.xz[k + 3]) < (s.width / 2) ** 2) on = true; return false; });
   return on;
 };
+// The stair up Kvarnberget stands on walls: its steps come from its plan, not from the rock (pipeline/kvarnberget.py makes the ground).
+const { foot, corner, top } = KVARNBERGET, kvarnberget = stairs.find((s) => Math.hypot(s.xz[0] - foot[0], s.xz[1] - foot[1]) < 0.1);
+check(kvarnberget?.width === 2 * KVARNBERGET.half && Math.hypot(kvarnberget.xz.at(-2) - top[0], kvarnberget.xz.at(-1) - top[1]) < 0.1, 'Kvarnberget: the map has the stair as it is built');
+{
+  const [platform, lower, upper] = kvarnbergetParts().map((p) => ({ ...p, way: wayOf(p.line) })), y = platform.levels[0].y;
+  let bury = -1, wall = 0;
+  for (const { way, half, levels } of [platform, lower, upper]) for (const l of levels) for (let s = l.s0; s <= l.s1; s += 0.1) {
+    const [x, z, nx, nz] = way.at(Math.min(s, way.length));
+    for (const o of [-half, 0, half]) { const h = ground(x + nx * o, z + nz * o); bury = Math.max(bury, h - l.y); wall = Math.max(wall, l.y - h); }
+  }
+  check(bury < 0.1, `Kvarnberget: no rock through the steps (${bury.toFixed(2)} m)`);
+  check(wall > 4 && wall < 6, `Kvarnberget: walls about 5 m high, as in the scan of 2022 (${wall.toFixed(1)} m)`);
+  for (const [name, { way, levels }, join] of [['lower', lower, y - lower.levels.at(-1).y], ['upper', upper, upper.levels[1].y - y]]) {
+    const w = measure(way, KVARNBERGET.half, ground, levels);
+    check(w.gap < 1e-6 && w.rise < 0.2 && w.tread > 0.28 && join > 0 && join < 0.2, `Kvarnberget: the ${name} flight has even steps up to the platform or from it (${w.rise.toFixed(2)} m high, ${w.tread.toFixed(2)} m deep, ${join.toFixed(2)} m)`);
+  }
+  const step = [lower.levels[0].y - ground(...foot), upper.levels.at(-1).y - ground(...top)];
+  check(step.every((d) => Math.abs(d) < 0.2), `Kvarnberget: both ends level with the ground (${step.map((d) => d.toFixed(2)).join(' and ')} m)`);
+  check([[-224, -259.5], [-242.6, -248.2], [-262.4, -232.3]].every(([x, z]) => Math.abs(ground(x, z) - 4.4) < 0.6), 'Sankt Eriksgatan lies on its bank above the low land');
+}
 const MOST = { rise: 0.32, bury: 0.18, side: 0.63, lead: 1.53, end: 0.45 }; // m
 let built = 0, laid = 0;
 const lost = [];
 const wrong = { gap: [], rise: [], tread: [], bury: [], side: [], lead: [], end: [], street: [], beyond: [] };
-for (const seg of stairs) for (const line of offTheStreet(ctx, seg.xz, seg.width / 2)) {
+for (const seg of stairs) if (seg !== kvarnberget) for (const line of offTheStreet(ctx, seg.xz, seg.width / 2)) {
   const way = wayOf(line), half = seg.width / 2 + 0.02;
   if (way.length < 0.8) continue;
   const flights = flightsOf(way, half, ground);
