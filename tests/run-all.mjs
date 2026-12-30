@@ -196,19 +196,19 @@ async function runAll(names, pages) {
     taken -= memory(next.test);
     painting -= PAINTERS.includes(next.test);
   };
-  // A page that has let go of its graphics (lib/city-page.mjs) cannot draw again: one job has the tests that draw, and does them first. With two pages
-  // that is the one that loads last, for a page that loads and one that draws do not fit side by side.
+  // A page that has let go of its graphics (lib/city-page.mjs) cannot draw again: the first city has the tests that draw, and does them first. The second loads when they are done, for a
+  // page that loads and one that draws do not fit side by side.
   // A second page that never finds room would keep everything else waiting, so none is planned then.
-  pages = Math.min(pages, jobs, room >= LOADED + Math.max(LOADING, DRAWING) ? 2 : 1);
-  const drawer = pages - 1;
+  pages = Math.min(pages, jobs, room >= LOADED + LOADING ? 2 : 1);
+  let drawn = false; // the first city has done its tests that draw, or will do none
   await Promise.all(Array.from({ length: jobs }, async (_, job) => {
     let city = null, held = 0, failed = 0; // held: GB, by the city; failed: cities that did not load
     const hold = (gb) => { taken += gb - held; held = gb; };
     const close = () => { city?.close(); city = null; hold(0); };
-    const left = () => (job < pages ? [...(job === drawer ? drawing : []), ...plain] : []);
-    // The second city loads after the first, and this job tests something else meanwhile.
-    if (job > 0 && left().length > 1) { const next = await take(); if (next) await runOther(next); }
-    const worthIt = () => !job || city || (job === drawer && drawing.length) || plain.reduce((sum, { test }) => sum + seconds(test), 0) > 200; // loading takes over a minute
+    const left = () => (job < pages ? [...(job ? [] : drawing), ...plain] : []);
+    // This job tests something else until the first city is there and has been drawn.
+    while (job > 0 && !drawn && left().length > 1) { const next = await take(); if (next) await runOther(next); else await pause(); }
+    const worthIt = () => !job || city || plain.reduce((sum, { test }) => sum + seconds(test), 0) > 200; // loading takes over a minute
     while (left().length && worthIt()) {
       if (!city) {
         wanted += LOADING;
@@ -218,7 +218,7 @@ async function runAll(names, pages) {
         hold(LOADING);
         if (left().length > 1) { busy++; painting++; city = await openCity(); busy--; painting--; if (!city.page) failed++; } // else the test loads one itself
       }
-      const draws = job === drawer && drawing.length > 0, next = (draws ? drawing : plain).shift();
+      const draws = !job && drawing.length > 0, next = (draws ? drawing : plain).shift();
       if (!next) break;
       if (city?.page) { // without one the test loads a city itself, for which LOADING is held
         const need = Math.max(draws ? DRAWING : LOADED, needs.get(next.test).gb ?? 0), more = Math.max(0, need - held);
@@ -227,10 +227,12 @@ async function runAll(names, pages) {
         wanted -= more;
         hold(need);
       }
+      if (!job && !draws) drawn = true;
       const result = await go(next, city);
       if (!result.ok || !city || (!city.page && failed < 3)) close(); // whatever went wrong may still be in the page; a city that did not load is tried again, twice
     }
     close();
+    if (!job) drawn = true;
     for (let next = await take(); next; next = await take()) await runOther(next);
   }));
 }
