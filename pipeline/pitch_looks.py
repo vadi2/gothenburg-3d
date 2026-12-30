@@ -23,13 +23,15 @@ OPEN = [(-2868.3, 2181.6),  # a second pitch over the end of the big one in Kung
         (-3463.2, 1127.2),  # a red one by the crane quay, where there are now beds with shrubs
         (-4582.7, 5664.7)]  # one of gravel south of Guldringen, where there is asphalt to skate on
 GONE = OPEN + [(-2352.6, 1412.5), (-2300.5, 1391.7),  # two on one field
-               (-3224.6, 2401.5), (-3184.3, 2398.9)]  # and two on one of turf
+               (-3224.6, 2401.5), (-3184.3, 2398.9),  # and two on one of turf
+               (713.3, 442.8)]  # the northern field on Heden, worn down to gravel in 2025
 NEW = [[-34672, -7580, 80, 40, 5, "beach", "pale"],
        [-32178, -24017, 430, 200, 3.2, "football", "turf"],
        [-23385, -14060, 470, 265, 14.9, "", "worngrass"],  # by Karl Johansskolan: no lines, trodden bare in the middle
        [-37280, 6910, 390, 340, 25, "", "greygravel", [-37770, 7060, -37137, 7357, -36880, 6768, -37450, 6520, -37680, 6740]],
        [-36590, -8790, 180, 110, 10, "", "paleturf", [-36748, -8776, -36456, -8661, -36395, -8848, -36755, -8884]],  # a ball court in a rim of concrete
-       [-30906, -24930, 143, 136, 0, "", "brightturf", [round(c + r * f(math.tau * k / 24)) for k in range(24) for c, r, f in ((-30906, 143, math.cos), (-24930, 136, math.sin))]]]
+       [-30906, -24930, 143, 136, 0, "", "brightturf", [round(c + r * f(math.tau * k / 24)) for k in range(24) for c, r, f in ((-30906, 143, math.cos), (-24930, 136, math.sin))]],
+       [7345, -4585, 430, 250, 127.1, "", "dustyturf", [7290, -4160, 7370, -4180, 7490, -4340, 7700, -4610, 7690, -4640, 7520, -4780, 7280, -4970, 7220, -5010, 7180, -5000, 7110, -4900, 6990, -4740, 7060, -4690, 6990, -4600, 6970, -4560, 6990, -4370]]]  # what is green of it
 YARD = (-3766, 705)  # the asphalt that lay where the gravel pitch is: west and north side, x and y
 
 
