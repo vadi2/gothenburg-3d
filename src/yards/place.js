@@ -35,6 +35,9 @@ import { placeCourtRows } from './court-rows.js';
 import { placeAllotments } from './allotments.js';
 import { PLACED } from './placed-rocks.js';
 import { placeRocks } from './rocks.js';
+import { ALLOTMENT_THINGS } from './allotment-square.js';
+import { KLIPPAN_THINGS } from './klippan-garden.js';
+import { TERRACE_WALL_ROWS } from './masthugg-terrace-yard.js';
 import { GARDEN_ROWS } from './karralund-gardens.js';
 import { FLATS_ROWS } from './motorway-flats-gardens.js';
 import { YARD_TABLES } from './anggarden-yards.js';
@@ -203,7 +206,7 @@ export function* placeRows(ctx) {
     const road = anyRoad(x, z, 5), hit = post(x, z, 0.25);
     return !ctx.blockedAt(x, z) && !(road && road.dist < (road.seg.width || 2) / 2 + 0.4) && !hit && !doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR);
   };
-  for (const [i, [x, z, dx, dz, len, high, kind = high ? 'hedge' : 'shrubs']] of [...GARDEN_ROWS, ...ROW_HEDGES, ...PLACE_ROWS, ...FLATS_ROWS, ...PAVILION_ROWS, ...TRAM_HEDGES, ...HUSEN_HEDGES].entries()) {
+  for (const [i, [x, z, dx, dz, len, high, kind = high ? 'hedge' : 'shrubs', slim]] of [...GARDEN_ROWS, ...TERRACE_WALL_ROWS, ...ROW_HEDGES, ...PLACE_ROWS, ...FLATS_ROWS, ...PAVILION_ROWS, ...TRAM_HEDGES, ...HUSEN_HEDGES].entries()) {
     const steps = Math.max(4, Math.ceil(len / 0.3)), at = (k) => (k / steps - 0.5) * len;
     let from = 0, best = [0, 0];
     for (let k = 0; k <= steps; k++) {
@@ -211,7 +214,9 @@ export function* placeRows(ctx) {
       else if (k - from > best[1] - best[0]) best = [from, k];
     }
     const mid = (at(best[0]) + at(best[1])) / 2, long = at(best[1]) - at(best[0]);
-    if (long > 0.6) add(x + dx * mid, z + dz * mid, dx, dz, long, kind, 'bed', hash(x, z, 5), high ?? 0.6 + 0.3 * (i % 3) / 2);
+    if (long <= 0.6) continue;
+    const row = add(x + dx * mid, z + dz * mid, dx, dz, long, kind, 'bed', hash(x, z, 5), high ?? 0.6 + 0.3 * (i % 3) / 2);
+    if (slim) row.wide = row.small = slim; // as in court-rows.js
   }
   placeCourtRows(ctx, { add, anyRoad, post, doors, rows, steps: steps.rows });
 
@@ -253,6 +258,7 @@ export function* placeRows(ctx) {
   count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments, farHouses: data['far-houses'].buildings.filter((b) => b.c === 'allotment_house') }, gardens, {
     free, crowded, hedged, add, skip: (x, z) => pointInRing(x, z, DRAWN_GARDEN), lawn, occupy,
   });
+  for (const [kind, x, z, rot, luck] of [...ALLOTMENT_THINGS, ...KLIPPAN_THINGS]) gardens[kind].push({ x, z, rot, luck }); // seen from the air
 
   // Along the walls.
   n = 0;

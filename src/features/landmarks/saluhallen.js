@@ -5,7 +5,7 @@
 // Guesses: how many windows the gallery has, the pattern in the eastern wall, which shops have their awning out.
 import { hash01 } from '../../core/geo.js';
 import { paint } from '../../core/landmark-kit.js';
-import { edges, facade, LIT, rect, UNLIT } from './facade.js';
+import { edges, facade, LIT, LIT_HALL, rect, UNLIT } from './facade.js';
 
 const BRICK = paint('#bd8c4e', 'brick'), RED = paint('#96604a', 'brick'), GRANITE = paint('#7b5f51', 'granite'), CORNICE = paint('#927260', 'step'), PANEL = paint('#d8cbae', 'ochre'), LIME = paint('#aaa294', 'granite');
 const ROOF = paint('#c3cbc8', 0), SEAM = paint('#9ea8a6', 0), LOW = paint('#98a3a3', 'copper'), WHITE = paint('#c9cfcc', 0), ZINC = paint('#8c9191', 0), ZINC_DARK = paint('#6d7272', 0), LOUVRE = paint('#4c5152', 0);
@@ -73,7 +73,7 @@ function marketHall(p, f, drop) {
     jambs(5.5, 2.95, y, 0.3, CORNICE);
     halfRing(Q, N, y, 0, 1.95, 0.27, PANEL, 20); halfRing(Q, N, y, 1.9, big, 0.33, CORNICE, 20); soffit(Q, w, y, 1.9, 0.27, 0.33, CORNICE, -1, 20);
     soffit(Q, w, y, big, -0.5, 0.33, CORNICE, 1, 20); soffit(Q, w, y, big + 0.12, -0.55, 0.42, WHITE, 1, 20); halfRing(Q, N, y, big - 0.02, big + 0.12, 0.42, WHITE, 20); halfRing(Q, [0, 0, -s], y, 0, big + 0.12, -0.55, WHITE, 20);
-    f.window(AXIS, z + s * 0.22, 0, s, 0.05, 3.3, 3.5, { arch: 1.35, frame: CORNICE, fw: 0.42, out: 0.12, glass: LIT, bar: STEEL, bars: [3, 2], thick: 0.05, depth: 1.4, door: false });
+    f.window(AXIS, z + s * 0.22, 0, s, 0.05, 3.3, 3.5, { arch: 1.35, frame: CORNICE, fw: 0.42, out: 0.12, glass: LIT_HALL, bar: STEEL, bars: [3, 2], thick: 0.05, depth: 1.4, door: false });
     [...'SALUHALL'].forEach((c, i) => {
       const a = H - ((i - 3.5) * 0.245), h = 0.4, wide = 0.26, X = (m, n) => { const e = (m - 0.5) * wide, g = 2.13 + n * h; return [Math.cos(a) * g + Math.sin(a) * e, y + Math.sin(a) * g - Math.cos(a) * e]; };
       for (const [m0, n0, m1, n1] of letters[c]) line(Q, N, ...X(m0, n0), ...X(m1, n1), 0.345, 0.055, GRANITE);
@@ -100,7 +100,7 @@ function marketHall(p, f, drop) {
     const n = Math.round(e.len / pitch), w = e.len / n, [x, z, nx, nz] = on(e, e.len / 2), P = face(x, z, nx, nz), N = [nx, 0, nz], h = HEAD - y0, third = HEAD - h * 0.33;
     for (let i = 0; i < n; i++) {
       const u = (i + 0.5 - n / 2) * w, q = w / 2 - 0.12;
-      f.quad(hash01(++bay * 331) < 0.7 ? LIT : UNLIT, P(u - q, y0, 0.02), P(u + q, y0, 0.02), P(u + q, HEAD, 0.02), P(u - q, HEAD, 0.02), N);
+      f.quad(hash01(++bay * 331) < 0.7 ? LIT_HALL : UNLIT, P(u - q, y0, 0.02), P(u + q, y0, 0.02), P(u + q, HEAD, 0.02), P(u - q, HEAD, 0.02), N);
       for (const v of [y0 + 0.05, y0 + h * 0.34, third, HEAD - 0.04]) line(P, N, u - q, v, u + q, v, 0.06, 0.07, IRON);
       for (const k of [-1 / 3, 1 / 3]) line(P, N, u + k * q, y0, u + k * q, HEAD, 0.055, 0.05, IRON);
       for (let k = -1; k < 2; k++) for (const c of [-1, 1]) line(P, N, u + (k * 2 - c) * (q / 3), third, u + (k * 2 + c) * (q / 3), HEAD, 0.05, 0.045, IRON);
@@ -228,7 +228,7 @@ function marketHall(p, f, drop) {
     halfRing(P, N, SPRING, r, R + 0.12, d, WHITE); soffit(P, w, SPRING, R + 0.12, -0.2, d, WHITE, 1); soffit(P, w, SPRING, r, back, d, WHITE, -1);
     halfRing(P, N, SPRING, r + 0.02, r + 0.16, d + 0.05, SEAM); halfRing(P, N, SPRING, R - 0.1, R + 0.12, d + 0.08, WHITE);
     for (let i = 1; i < 26; i++) { const a = (Math.PI * i) / 26, q = P(Math.cos(a) * 6.62, SPRING + Math.sin(a) * 6.62, 0); p.disc(0.13, SEAM, ...q, nx, 0, d + 0.03); }
-    halfRing(P, N, SPRING, 0, r, back, LIT);
+    halfRing(P, N, SPRING, 0, r, back, LIT_HALL);
     f.block(...w, 2 * R + 0.5, SPRING - 0.4, SPRING, 0.42, WHITE); f.block(...w, 2 * R, SPRING, SPRING + 0.12, 0.2, SEAM);
     const high = (u) => Math.sqrt(Math.max(0, r * r - u * u)), F = back + 0.06, step = r / 6;
     for (let i = -5; i <= 5; i++) line(P, N, i * step, SPRING, i * step, SPRING + high(i * step), i % 2 ? F : F + 0.05, i % 2 ? 0.09 : 0.24, IRON);
@@ -255,7 +255,7 @@ function marketHall(p, f, drop) {
     f.walls(rect(AXIS - r, AXIS + r, R, z), EAVE, y, WHITE); f.block(...w, 2 * r + 0.3, y - 0.3, y, 0.35, WHITE);
     halfRing(P, N, y, r - 0.5, r + 0.1, 0.12, WHITE); soffit(P, w, y, r + 0.1, -0.15, 0.12, WHITE, 1); soffit(P, w, y, r - 0.5, -1.5, 0.12, ROOF, -1);
     halfRing(P, N, y, r - 1, r - 0.48, -1.45, WHITE); halfRing(P, N, y, r - 0.08, r + 0.1, 0.2, WHITE);
-    const gr = r - 1, F = -1.42; halfRing(P, N, y, 0, gr, -1.5, LIT);
+    const gr = r - 1, F = -1.42; halfRing(P, N, y, 0, gr, -1.5, LIT_HALL);
     f.quad(ROOF, P(-r, y + 0.01, 0.1), P(r, y + 0.01, 0.1), P(r, y + 0.01, -1.5), P(-r, y + 0.01, -1.5), [0, 1, 0]);
     for (let i = -4; i <= 4; i++) { const u = i * 0.96; line(P, N, u, y, u, y + Math.sqrt(gr * gr - u * u), F, i % 2 ? 0.06 : 0.12, IRON); }
     for (let i = 0; i < 5; i++) { const v = 0.06 + i * 0.86, k = Math.sqrt(gr * gr - v * v); line(P, N, -k, y + v, k, y + v, F, i === 3 ? 0.13 : 0.06, IRON); }
