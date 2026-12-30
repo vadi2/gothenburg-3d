@@ -19,6 +19,9 @@ const FLAT = 0.5;          // m above the ground from which a track lies on a ba
 const LEVEL = 8;           // m, the same where a track lies in asphalt
 const ASIDE = [2.2, 2.8, 3.4]; // m from the middle of a track where asphalt on both sides says that it is paved
 const PAVED = 3, ONTO = 0.045; // `bed.z` of asphalt in track-beds.js, and how much higher it lies than ballast: the rails are flush with it
+const BUMP = { bed: 0.1, paved: 0.2, top: 4, ramp: 0.06 }; // m that the land may stand out of the evened track, in asphalt a little more; m before and after it that the track is raised as much; m per m from there down
+const PAIR = { up: 2, along: 16, fade: 1.5 }; // m: a track is raised to the one beside it by no more; so far from asphalt or a bridge it is as high as that; before the distance at which two are no pair
+const CROSSING = { under: 0.02, ramp: 0.04, gap: 14 }; // m: so much below the asphalt between the rails; m per m on the way up to it; m from one street to the next up to which it is all asphalt
 export const EVEN = { tram: 30, standard_gauge: 60 }; // m before and after over which the height is evened out: the model of the land out there is rough, but a tram climbs with the street
 const SEEN = 350;          // m from the camera up to which the rails are drawn
 const CELL = 1500;         // m, what is hidden or shown as a whole
@@ -42,13 +45,16 @@ export default {
     /** Resolves to a function: is there a track within a few metres of x, z? */
     ctx.farTracks = ctx.load('beyond-rails').then(({ tracks }) => beside(tracks));
     ctx.farTracks.catch(() => {}); // the job below says so
+    ctx.farRailsComing = true; // until ctx.farRailAt is there, or never will be
     ctx.later('beyond-rails', async ({ add, pause, until }) => {
-      const { tracks } = await ctx.load('beyond-rails');
-      await until(() => !ctx.outskirtsBuilding);
-      await ctx.farPaving; // for the tracks that lie in asphalt
-      if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
-      await add(await draw(ctx, tracks, pause));
-      ctx.stats.beyondRails = tracks.length;
+      try {
+        const { tracks } = await ctx.load('beyond-rails');
+        await until(() => !ctx.outskirtsBuilding);
+        await ctx.farPaving; // for the tracks that lie in asphalt
+        if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
+        await add(await draw(ctx, tracks, pause));
+        ctx.stats.beyondRails = tracks.length;
+      } finally { ctx.farRailsComing = false; }
     }, { standard: true });
   },
 };
@@ -58,6 +64,12 @@ function inAsphalt(ctx, q, across) {
   if ([-1, 1].every((side) => ASIDE.some((u) => { const at = across(q, side * u); return ctx.onFarYard?.(...at) || ctx.onFarPaving?.(...at); }))) return true;
   const street = ctx.nearestRoad(q.x, q.z, 9, (s) => !s.bridge); // not what crosses above
   return !!street && street.dist < street.seg.width / 2 + 1;
+}
+
+/** How high the ground has to be at q for the rails to lie in the street that crosses there: outskirts.js draws those above it. Undefined without one; a bridge above does not count. */
+function streetAt(ctx, q, H) {
+  const low = H(q.x, q.z), top = Math.max(...[-1, 0, 1].map((k) => ctx.terrain.streetAt(q.x + q.nz * k * STEP / 3, q.z - q.nx * k * STEP / 3, low)));
+  return top > low + LIFT + ONTO ? top - LIFT - ONTO + CROSSING.under : undefined;
 }
 
 function beside(tracks) {
@@ -70,6 +82,30 @@ function beside(tracks) {
     }
   }
   return (x, z) => grid.at(x, z).some((s) => distSqToSegment(x, z, ...s) < CLEAR * CLEAR);
+}
+
+/** Two tram tracks side by side lie level, on one bed: on a hillside the lower one is raised to the other. Not in asphalt or on a bridge, and by and by from there on. */
+function levelPairs(lines) {
+  const reach = FIELD.tram, grid = new Grid(20);
+  for (const line of lines) for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]];
+    grid.insert([line, a, b], Math.min(a.x, b.x) - reach, Math.min(a.z, b.z) - reach, Math.max(a.x, b.x) + reach, Math.max(a.z, b.z) + reach);
+  }
+  const all = lines.map((line) => {
+    const free = line.map((q) => (q.paved || q.deck || q.raised ? 0 : PAIR.along));
+    for (let i = 1; i < line.length; i++) free[i] = Math.min(free[i], free[i - 1] + line[i].d - line[i - 1].d);
+    for (let i = line.length - 2; i >= 0; i--) free[i] = Math.min(free[i], free[i + 1] + line[i + 1].d - line[i].d);
+    const up = line.map((q, i) => {
+      let most = 0;
+      if (free[i]) for (const [other, a, b] of grid.at(q.x, q.z)) if (other !== line) {
+        const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.z - a.z) * dz) / (dx * dx + dz * dz || 1))), off = Math.hypot(q.x - a.x - dx * t, q.z - a.z - dz * t);
+        if (off < reach) most = Math.max(most, Math.min(PAIR.up, a.y + (b.y - a.y) * t - q.y) * Math.min(1, (reach - off) / PAIR.fade));
+      }
+      return most * free[i] / PAIR.along;
+    });
+    return up.map((_, i) => { let sum = 0, n = 0; for (let k = Math.max(0, i - 2); k <= Math.min(up.length - 1, i + 2); k++) { sum += up[k]; n++; } return sum / n; });
+  });
+  lines.forEach((line, n) => line.forEach((q, i) => { q.y += all[n][i]; }));
 }
 
 /** Gives a function: how high the ground counts for a tram on the track nearest to x, z: evened out as the track is. Undefined where there is none. Not in draw(), or it would keep all the corners there. */
@@ -101,7 +137,14 @@ async function draw(ctx, tracks, pause) {
   const lines = tracks.map((track) => {
     const line = sections(track);
     line.c = track.c;
-    for (const q of line) q.paved = inAsphalt(ctx, q, across);
+    for (const q of line) {
+      q.street = streetAt(ctx, q, H);
+      q.paved = q.street !== undefined || inAsphalt(ctx, q, across);
+    }
+    for (let i = 0, last = -1; i < line.length; i++) if (line[i].paved) { // no small patch of ballast between two streets
+      if (last >= 0 && line[i].d - line[last].d < CROSSING.gap) for (let k = last + 1; k < i; k++) line[k].paved = true;
+      last = i;
+    }
     level(line, H, ends, EVEN[track.c]);
     const bridge = (i) => line[i - 1].deck || line[i].deck;
     if (track.c === 'tram') for (let i = 1; i < line.length; i++) {
@@ -115,6 +158,7 @@ async function draw(ctx, tracks, pause) {
     }
     return line;
   });
+  levelPairs(lines.filter((line) => line.c === 'tram'));
   ctx.farRailAt = tramHeights(trams, H);
   for (const [n, track] of tracks.entries()) {
     const line = lines[n], yard = holdsWagons(track.p), half = HALF[track.c], lift = LIFT - (n % 4) * 0.006; // where two meet at a switch
@@ -277,6 +321,12 @@ export function level(line, H, ends, even = EVEN.standard_gauge) {
     const height = (i) => y - Math.abs(line[i].d - line[start].d) * FALL;
     if (y > ground[start] + RAISED) for (let i = start; line[i] && ground[i] < height(i); i += way) { ground[i] = height(i); line[i].raised = true; }
   }
+  // Up to the asphalt of a street that crosses, level with it for as long as the height is evened out there, and by and by down to the land again.
+  for (const [i, { street, d }] of line.entries()) if (street !== undefined) for (const way of [1, -1]) for (let k = i; line[k]; k += way) {
+    const far = Math.abs(line[k].d - d) - LEVEL, up = street - bare[i] - far * CROSSING.ramp;
+    if (up <= 0) break;
+    ground[k] = Math.max(ground[k], far > 0 ? bare[k] + up : street);
+  }
   for (let i = 0; i < line.length; i++) if (line[i].deck) {
     let j = i;
     while (line[j]?.deck) j++;
@@ -304,4 +354,13 @@ export function level(line, H, ends, even = EVEN.standard_gauge) {
     for (let k = from; k <= to; k++) sum += ground[k];
     q.y = sum / (to - from + 1);
   });
+  if (even !== EVEN.tram) return;
+  // Where the land stands out of a tram track all the same, the track goes over it in a long curve, not up and down with each bump.
+  const over = line.map((q, i) => (q.deck ? 0 : Math.max(0, bare[i] - q.y))), up = over.slice();
+  for (const [i, h] of over.entries()) if (h > (line[i].paved ? BUMP.paved : BUMP.bed)) for (const way of [1, -1]) for (let k = i + way; line[k] && !line[k].deck; k += way) {
+    const y = h - Math.max(0, Math.abs(line[k].d - line[i].d) - BUMP.top) * BUMP.ramp;
+    if (y <= 0) break;
+    up[k] = Math.max(up[k], y);
+  }
+  line.forEach((q, i) => { q.y += up[i]; });
 }
