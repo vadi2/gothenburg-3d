@@ -11,7 +11,7 @@ import { strip } from './old-town.js';
 
 const metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step'), granite = (hex) => paint(hex, 'granite'), wood = (hex) => paint(hex, 'wood'), brick = (hex) => paint(hex, 'brick');
 const UP = [0, 1, 0];
-const LODGE = rect(-2.3, 4.1, -49, -42.5); // the school's low house behind the wing
+const LODGE = rect(-2, 3.8, -46.5, -41.7); // the school's low house against the end of the wing: 1.5 m less deep than from the air, the map's street begins there
 
 export default [
   { name: 'Navigationsskolan', at: [-270.2, -159.6], also: [[-264.6, -149.6]], origin: [-274.45, -162.2], heading: 238.1, door: [0, 1], build: school, fine: true, solids: [LODGE] },
@@ -50,7 +50,7 @@ function school(p, f, drop, ground) {
     const G = [[lip[0][1], EAVE + 0.08], [high[0][1], LID], [high[2][1], LID], [lip[2][1], EAVE + 0.08]], at0 = x + s * 0.03, at1 = x - s * 0.4;
     for (const [q, t] of [[at0, s], [at1, -s]]) f.quad(BRICK, ...G.map(([z, y]) => [q, y, z]), [t, 0, 0]);
     for (let i = 0; i < 3; i++) { // green sheet over the edge
-      const [a, b] = [G[i], G[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), N = [0, (b[0] - a[0]) / l, -(b[1] - a[1]) / l], P = (q, g, up) => [q, g[1] + N[1] * up, g[0] + N[2] * up], q0 = at0 + s * 0.06, q1 = at1 - s * 0.06;
+      const l = Math.hypot(G[i + 1][0] - G[i][0], G[i + 1][1] - G[i][1]), more = [0, 1].map((k) => ((G[i + 1][k] - G[i][k]) / l) * 0.055), a = G[i].map((v, k) => v - more[k]), b = G[i + 1].map((v, k) => v + more[k]), N = [0, (b[0] - a[0]) / l, -(b[1] - a[1]) / l], P = (q, g, up) => [q, g[1] + N[1] * up, g[0] + N[2] * up], q0 = at0 + s * 0.06, q1 = at1 - s * 0.06;
       f.quad(GREEN, P(q0, a, 0.08), P(q0, b, 0.08), P(q1, b, 0.08), P(q1, a, 0.08), N); f.quad(GREEN, P(q0, a, -0.08), P(q0, b, -0.08), P(q1, b, -0.08), P(q1, a, -0.08), N.map((n) => -n)); for (const [q, t] of [[q0, s], [q1, -s]]) f.quad(GREEN, P(q, a, -0.08), P(q, b, -0.08), P(q, b, 0.08), P(q, a, 0.08), [t, 0, 0]);
     }
     for (const z of [high[0][1] + 0.35, high[2][1] - 0.35]) p.ball(0.3, FOOT, x - s * 0.18, LID + 0.32, z);
@@ -110,10 +110,10 @@ function school(p, f, drop, ground) {
   for (const y of [3.4, 6.7, 10.9]) {
     for (let q = -14.5; q > -40; q -= 3) yard(-7.9, q, wl.n, y, 1.35, 2.05);
     for (const q of [-32.6, -35.7, -38.8]) yard(6.8, q, wr.n, y, 1.35, 2.05);
-    for (const x of [-5.1, -2.1, 0.8, 3.8]) yard(x, deep, wb.n, y, 1.35, 2.05);
+    for (const x of [-5.1, -2.1, 0.8, 3.8]) if (y > 7 || x < -3) yard(x, deep, wb.n, y, 1.35, 2.05); // the low house hides the rest
   }
-  for (const q of [-32.6, -35.7, -38.8]) dormer(6.8, q, wr.n, H - 0.1, RED);
-  for (const q of [-17.5, -21, -36, -39]) dormer(-7.9, q, wl.n, H - 0.1, RED);
+  for (const q of [-32.6, -35.7, -38.8]) dormer(6.8, q, wr.n, H - 0.35, RED);
+  for (const q of [-17.5, -21, -36, -39]) dormer(-7.9, q, wl.n, H - 0.35, RED);
   f.block(6.8, (deep - 30.4) / 2, ...wr.n, -30.4 - deep, H - 0.18, H, 0.25, DARK); f.block(-7.9, (deep - 11.2) / 2, ...wl.n, -11.2 - deep, H - 0.18, H, 0.25, DARK); // eaves
   /** Gable across the wing's roof: `pts` are its half widths and heights, the roof behind it runs back into the big one. */
   const across = (s, X, back, c, pts, roof) => {
@@ -133,9 +133,9 @@ function school(p, f, drop, ground) {
 
   // Main entrance from the yard, beside the tower: a brick front with sunk panels under a round gable, a barrel roof of green sheet behind it.
   const X = 7.05, c = -24.7, half = 5.6, R = 4.05, SPRING = 16.1, RISE = 3.2, rad = (R * R + RISE * RISE) / (2 * RISE), a0 = Math.asin(R / rad), E = [1, 0], g0 = Math.max(...[-1.2, 0, 1.2].map((u) => ground(X + 1.2, c + u)));
-  p.block(6.7, X, -drop, H, c - half, c + half, YARD);
+  const slab = (w, y0, y1) => f.walls(rect(6.7, X, c - w, c + w), y0, y1, YARD);
+  slab(half, -drop, H); slab(R, H, SPRING);
   across(1, X, 1.5, c, Array.from({ length: 9 }, (_, i) => { const a = a0 * (1 - i / 8); return [Math.sin(a) * rad, SPRING + RISE - rad + Math.cos(a) * rad]; }), GREEN);
-  f.quad(YARD, [X, H, c - R], [X, H, c + R], [X, SPRING, c + R], [X, SPRING, c - R], [1, 0, 0]);
   for (const g of [-1, 1]) {
     f.quad(GREEN, [X - 0.3, H - 0.1, c + g * R], [X - 0.3, SPRING, c + g * R], [4, SPRING, c + g * R], [4, H - 0.1, c + g * R], [0, 0, g]);
     const K = 6, S1 = half - 0.75, sweep = Array.from({ length: K + 1 }, (_, i) => { const t = (i * Math.PI) / 2 / K; return [S1 - (S1 - R) * Math.cos(t), SPRING - (SPRING - H - 0.15) * Math.sin(t)]; });
@@ -143,24 +143,25 @@ function school(p, f, drop, ground) {
       const [[a, y], [b, h]] = [sweep[i], sweep[i + 1]], Z = (v) => c + g * v, N = [0, b - a, g * (y - h)];
       for (const [q, t] of [[X, 1], [X - 0.35, -1]]) f.quad(YARD, [q, H, Z(a)], [q, y, Z(a)], [q, h, Z(b)], [q, H, Z(b)], [t, 0, 0]);
       f.quad(GREEN, [X + 0.1, y + 0.1, Z(a)], [X + 0.1, h + 0.1, Z(b)], [X - 0.4, h + 0.1, Z(b)], [X - 0.4, y + 0.1, Z(a)], N); f.quad(GREEN, [X + 0.1, y - 0.06, Z(a)], [X + 0.1, h - 0.06, Z(b)], [X + 0.1, h + 0.1, Z(b)], [X + 0.1, y + 0.1, Z(a)], [1, 0, 0]);
+      f.quad(GREEN, [X, y - 0.06, Z(a)], [X, h - 0.06, Z(b)], [X + 0.1, h - 0.06, Z(b)], [X + 0.1, y - 0.06, Z(a)], N.map((n) => -n));
     }
-    const pz = c + g * (half - 0.38); f.block(X, pz, ...E, 0.76, -drop, H, 0.14, YARD); f.block(X, pz, ...E, 0.9, H, H + 0.22, 0.26, YARD); f.quad(FOOT, [X - 0.4, H + 0.23, pz - 0.45], [X + 0.26, H + 0.23, pz - 0.45], [X + 0.26, H + 0.23, pz + 0.45], [X - 0.4, H + 0.23, pz + 0.45], UP);
+    const pz = c + g * (half - 0.38); f.block(X, pz, ...E, 0.76, -drop, H, 0.14, YARD); f.block(X, pz, ...E, 0.9, H, H + 0.22, 0.26, YARD); f.quad(FOOT, [X - 0.4, H + 0.25, pz - 0.45], [X + 0.26, H + 0.25, pz - 0.45], [X + 0.26, H + 0.25, pz + 0.45], [X - 0.4, H + 0.25, pz + 0.45], UP);
     for (let y = g0 + 0.5; y < H - 0.3; y += 0.62) strip(f, X + 0.14, pz, ...E, 0.76, y, y + 0.05, 0.012, JOINT);
   }
   p.ball(0.36, FOOT, X - 0.05, H + 0.55, c - half + 0.38);
   f.block(X, c, ...E, 2 * R + 0.1, SPRING - 0.12, SPRING + 0.12, 0.16, YARD);
   const bays = [-2, -1, 0, 1, 2].map((i) => c + i * 1.95);
   for (const [i, z] of bays.entries()) { if (i !== 2) yard(X, z, E, 6.7, 1.15, 2.05); yard(X, z, E, 10.9, 1.15, 2.05); if (i % 4) yard(X, z, E, 13.95, 0.95, 1.5, { bars: [1, 1] }); }
-  for (const z of bays.slice(0, 4)) strip(f, X, z + 0.975, ...E, 0.06, g0 + 0.3, SPRING - 0.2, 0.012, JOINT); // the panels: a fine joint on each side, a line under each window
-  for (const [i, z] of bays.entries()) for (const y of i === 2 ? [10.35] : i % 4 ? [10.35, 13.45] : [10.35]) strip(f, X, z, ...E, 1.15, y, y + 0.06, 0.012, JOINT);
+  for (const z of bays.slice(0, 4)) strip(f, X, z + 0.975, ...E, 0.06, g0 + 0.3, SPRING - 0.2, 0.012, JOINT); // the panels: a fine joint on each side, a line under the upper windows
+  for (const [i, z] of bays.entries()) for (const y of i % 2 ? [10.35, 13.45] : [10.35]) strip(f, X, z, ...E, 1.15, y, y + 0.06, 0.012, JOINT);
   for (const u of [-3, -0.95, 1.1, 3]) f.block(X, c + u, ...E, 0.08, SPRING + 0.4, SPRING + 0.85, 0.05, DARK);
   // The door: oak, in a stone surround between two brick columns, with a small arched light, a tablet and two globes on curled irons.
-  { const y0 = g0 + 0.34, y1 = y0 + 2.5, W = [1, 0, 0];
+  { const y0 = g0 + 0.34, y1 = y0 + 2.5;
     p.block(X, X + 1.3, g0 - 0.6, y0 - 0.17, c - 1.5, c + 1.5, FOOT); p.block(X, X + 0.95, g0 - 0.6, y0, c - 1.3, c + 1.3, FOOT);
     f.block(X, c, ...E, 1.95, y0, y1 + 0.3, 0.1, PALE); f.window(X + 0.1, c, ...E, y0, 1.35, 2.5, { ...o, glass: OAK, bar: OAK, frame: PALE, fw: 0.12, door: true, bars: [1, 2] });
     f.window(X, c, ...E, y1 + 0.42, 0.95, 0.85, { ...o, frame: YARD, bar: DARK, fw: 0.12, arch: 0.4, bars: [2, 1], lit: 1 }); f.block(X, c, ...E, 1, y1 + 1.75, y1 + 2.75, 0.07, PALE);
     for (const s of [-1, 1]) {
-      const z = c + s * 1.12, L = [X + 0.95, y1 + 1.35, z + s * 0.15]; p.cyl(0.17, 0.19, y1 + 0.35 - y0, 10, YARD, X + 0.2, (y0 + y1 + 0.35) / 2, z); f.block(X, z, ...E, 0.42, y1 + 0.35, y1 + 1, 0.42, PALE);
+      const z = c + s * 1.12, L = [X + 0.95, y1 + 1.35, z + s * 0.15]; p.cyl(0.17, 0.19, y1 + 0.35 - y0, 10, YARD, X + 0.2, (y0 + y1 + 0.35) / 2, z); f.block(X, z, ...E, 0.32, y1 + 0.35, y1 + 1, 0.42, PALE);
       const arc = Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (1 - i / 8); return [X + 0.5 + Math.cos(a) * 0.45, y1 + 1.6 + Math.sin(a) * 0.5, L[2]]; }); for (let i = 0; i < 8; i++) p.limb(arc[i], arc[i + 1], 0.025, 0.025, IRON, 4);
       p.limb([X, y1 + 1.25, L[2]], [X + 0.5, y1 + 1.75, L[2]], 0.02, 0.02, IRON, 4); p.ball(0.17, GLOBE, L[0], L[1] + 0.05, L[2]);
     }
@@ -169,7 +170,7 @@ function school(p, f, drop, ground) {
   // Low house behind the wing: pale walls and a dome of green sheet. Only its roof is known.
   { const [[x0, z0], [x1, z1]] = [LODGE[0], LODGE[2]], y = Math.max(...LODGE.map(([x, z]) => ground(x, z))) + 3.6, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
     f.walls(LODGE, -drop, y, PALE); f.band(LODGE, y - 0.3, y, 0.14, PALE); f.quad(PALE, ...LODGE.map(([x, z]) => [x, y, z]), UP);
-    p.lathe([[2.95, 0], [2.95, 0.35], [2.75, 0.95], [2.3, 1.5], [1.6, 1.95], [0.8, 2.2], [0.12, 2.3], [0.1, 2.75]], 20, GREEN, cx, y, cz);
+    p.lathe([[2.2, 0], [2.2, 0.3], [2.05, 0.75], [1.7, 1.2], [1.2, 1.52], [0.6, 1.72], [0.1, 1.8], [0.08, 2.15]], 20, GREEN, cx, y, cz);
     for (const e of edges(LODGE)) if (e.n[1] <= 0) for (const t of [0.28, 0.72]) { const [x, z] = at(e, e.len * t); yard(x, z, e.n, y - 2.6, 1, 1.5, { bars: [1, 1] }); } }
   for (const q of [-18, -33]) f.chimney(mid, q, 21, 23.4, 1.1, 0.8, BRICK);
 
