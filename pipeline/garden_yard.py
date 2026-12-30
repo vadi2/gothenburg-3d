@@ -28,7 +28,7 @@ NURSERY = [(536, 38.8), (538, 37.8), (543, 34.2), (548.6, 42), (553, 48.4), (560
 TERRACE = [(532.2, 66.4), (526.4, 68), (525.4, 74), (526.4, 80.4), (530, 84), (533.4, 82), (538, 78), (545, 74), (548.5, 71.5), (550, 76), (556, 71.5), (571, 61.5), (568, 56.5), (545, 72), (538, 74)]  # west of the café, and along its front
 BORDER = [(574.8, 100.4), (611.6, 75), (614.8, 79.6), (577.4, 104.4)]  # a wide bed of perennials along the roses, in the south-east
 ROSE_BED = 14  # "yard" of a bed without perennials, src/features/park-beds.js
-# The rose gardens: an outline round the paths of each, points in the lawns between them, and what a bed is: "bare" soil (src/yards/park.js sets the roses), or perennials.
+# The rose gardens: an outline round the paths of each, points in the lawns between them, and what a bed is: "bare" soil (src/yards/park.js sets the roses), or perennials with roses among them.
 ROSES = [([(545, 96), (549, 78), (583, 45), (608, 40), (620, 53), (614, 78), (572, 104), (556, 108)], [(579, 75), (570.6, 103.8), (564.7, 107.1)], ROSE_BED),
          ([(573, 158), (584, 146), (612, 143), (626, 160), (622, 186), (594, 204), (575, 184)], [(593, 162), (576, 166), (587, 190)], None)]
 HALF, WIDE, EDGE, LEAST = 0.75, 2, 0.2, 3  # m: half a path between rose beds and half any other (gardenPath in src/core/garden.js), gravel beside it; m2 of the smallest bed

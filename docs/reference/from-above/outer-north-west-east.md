@@ -71,7 +71,7 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-5059, 3828) 50 x 30 m: in the game low gravel and grass patches; in the photo a high knoll of bare rock between the green-roofed wings.
 - (-4640, -2590) 90 x 60 m: in the game the yard is smooth lawn; in the photo bare grey rock comes through all over it, most along the east side of the block at -4655.
 
-## T02, T46: trees, parks, playgrounds, cemeteries, allotments (26)
+## T02, T46: trees, parks, playgrounds, cemeteries, allotments (25)
 - **(-3990, -4700)** 260 x 250 m, lanes 4 m: in the game the allotment cottages stand scattered on one lawn, with a few grey shadows; in the photo a net of ring lanes, each cottage in a hedged plot.
 - **(-1718, -4400)** 300 m: in the game a few single trees by the path, which is cut off with a straight edge at z -4380; in the photo an old avenue of large trees along a path that goes on south to (-1620,-3950).
 - **(2190, -4775)** 40 x 200 m: in the game a strip of lawn with six trees; in the photo a dense wood along the shore.
@@ -97,7 +97,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (5465, -2960) 40 x 120 m: in the game the south bank of the river is mown lawn with about ten trees; in the photo wood along the water and pale reeds and scrub behind it.
 - (4585, -1770) 110 x 90 m: in the game open mown lawn with about 15 trees; in the photo a thicket of trees and bushes on rough straw-coloured ground.
 - (4000, 1060) 250 x 250 m: in the game the allotment cottages stand on one open lawn with a few bushes and planks; in the photo every plot has hedges, fruit trees, paths and beds, so hardly any lawn is seen.
-- (3935, 1300) 70 x 110 m: in the game wood; in the photo an open marsh with reeds and low grey willow scrub.
 
 ## T08: river, shores, boats, ponds (39)
 - **(-4325, -4060)** 230 x 60 m: in the game dry yellow meadow with two separate black pools; in the photo one wide brown reed marsh with a winding channel that joins the pools to the lake, and dense wet wood of 40 m between it and the main road.
