@@ -53,7 +53,7 @@ try {
     return { grass, stats: ctx.stats.stopLights, day, night, on, buried, low, bad, far, tiles, short, twice, roofs: roofs.size, triangles: Math.round(triangles) };
   });
   const dark = r.far.filter((q) => q.d > FAR);
-  check('roofs at the stops have lights', r.stats.roofs >= ROOFS, `${r.stats.roofs}, at least ${ROOFS}; ${r.triangles} triangles; ${r.stats.lamps} lamps on tram poles`);
+  check('roofs at the stops have lights', r.stats.roofs >= ROOFS, `${r.stats.roofs}, at least ${ROOFS}; ${r.triangles} triangles; ${r.stats.lamps} lamps on poles and posts`);
   check('few platforms lie in the dark', dark.length <= DARK, `${dark.length} of ${r.far.length} more than ${FAR} m from a light, at most ${DARK}: ${dark.map((q) => `${q.x.toFixed(0)} ${q.z.toFixed(0)}`).join(', ')}`);
   check('lit at night, not by day', r.night.on && r.night.light > 0.5 && r.night.sign > 0.3 && !r.day.on && r.day.sign < 0.05, JSON.stringify({ day: r.day, night: r.night }));
   check('the light lies on the platforms', r.on > 1000 && !r.buried, `${r.buried} of ${r.on} corners below them`);

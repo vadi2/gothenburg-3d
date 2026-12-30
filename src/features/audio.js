@@ -158,7 +158,7 @@ export default {
       toggle, setVolume, gull, played, state,
       tramBell(x, z) { externalBells = true; bell(x, z); },
       /** Something was found: clue-hunt.js. */
-      stamp() { if (audible()) synth.stamp(); },
+      stamp(marked) { if (audible()) synth.stamp(marked); },
       get volume() { return volume; },
       get on() { return audible(); },
       get context() { return ac; },

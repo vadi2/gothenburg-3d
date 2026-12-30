@@ -23,8 +23,8 @@ const folded = (middle, from, to, up, heads = []) => {
 
 const SMALL = [1.2, 1.2];
 // The southernmost house is three outlines on the map under one roof. Its ridge runs along the edge between the first two; the middle one is so much higher at its lower edge
-// that its slope goes on in the third. The heights count from the ground at each outline, which falls 0.5 m from the first to the third; the eaves lie level, 16.2 m over the middle of it.
-const SOUTH = { ridge: [[-3191.2, 845], [-3182.6, 851.4]], h: 16, up: 2, middle: { h: 17.4, up: 1 }, end: { h: 16.5 } };
+// that its slope goes on in the third. The heights count from the ground at each outline, which falls 0.5 m from the first to the third; the eaves lie level, 18.9 m over the sea as in the base map.
+const SOUTH = { ridge: [[-3191.2, 845], [-3182.6, 851.4]], h: 16.4, up: 2, middle: { h: 17.8, up: 1 }, end: { h: 16.9 } };
 
 /** The roofs in red sheet, by the names of their looks in eriksberg-docks.js. */
 export const RED_ROOFS = {
