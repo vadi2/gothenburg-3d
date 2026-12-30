@@ -70,6 +70,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [aby-east.md](aby-east.md) | Åby in Mölndal, z 6000 to 6750: the rows of the 1960s, the yellow blocks, two schools, the race track's hotel and grandstand, the new flats: what is known, and what is a guess |
 | [hisingen-churches.md](hisingen-churches.md) | Biskopsgården's white concrete tent with its two fins, Länsmansgården's black tent, Tolered's white render with a slate spire: what is measured, what is guessed |
 | [langstromsgatan.md](langstromsgatan.md) | Grey slabs with a red, green or pale end each since 2023; white point houses; the red brick hotel |
+| [platinan.md](platinan.md) | The glass house by Hisingsbron: every roof with its height, the boxes over the corner, skin, roof terrace |
 | [post-war-buildings.md](post-war-buildings.md) | Material and floors of the big houses after 1940; the worst ones are fixed since #600 |
 | [roofs.md](roofs.md) | Bright, varied and full of objects: chimneys, skylights, dormers, plant |
 | [streets-and-paving.md](streets-and-paving.md) | Haga and Magasinsgatan are setts from wall to wall; Gustaf Adolfs torg is red-brown |
@@ -452,6 +453,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Klippan: the manor house and the yard | -3328,1868; -3400,1935 | The manor is built since (T23); the gravel yard too (T42); office, flats and the quarter behind them built from photos (T39) | klippan-manor |
 | Eriksberg's slope from the south | -3043,1002, 432 m up | Place and heights right; balconies, mill tower and curved office right since #1547 | eriksberg |
 | Kvarteret Barken's corners on Värmlandsgatan | -1198,975; -1180,1066 | Right since #1413 | langgatorna |
+| Platinan by Hisingsbron | 225,-570; 252,-615; 345,-640 | Built from aerial photos and one photo of its corner (T36, 30 December); ground floor assumed | platinan |
 | Ringön, the quay park | 494,-1553; 541,-1590; 490,-1592 | Deck, sidings, fences, painted hall, green house and boathouses are built (#2042, #2465) | ringon-park |
 | Ringön, three yards | 357,-1820; 150,-1290; 975,-1690 | Built from the aerial photos (T36, 30 December); not seen from the street | ringon-works |
 | Heden, Engelbrektsgatan, Opalen | 783,832 to 965,688; 1055,625 | The playground is right since #1382; the brick front is right since #1361, Opalen since #1347, the hotel since #1369. The court (865,470) is white, real brick (row 144) | heden |

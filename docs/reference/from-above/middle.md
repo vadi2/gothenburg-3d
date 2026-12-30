@@ -126,7 +126,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 ## T10: trams (1)
 - (-1390, 3090) 45 x 100 m: tram depot: in the game about ten tracks in brown ballast that fan out to the full width; in the photo the tracks lie sunk in a reddish paved yard and are hardly seen, and only the two running tracks have ballast. The steel portals over the yard are bigger in the photo.
 
-## T36: Nordstan, by Hisingsbron, Kvillebäcken (29)
+## T36: Nordstan, by Hisingsbron, Kvillebäcken (28)
 - **(195, -1688)** 60 x 55 m: in the game a smooth cream tent roof; in the photo a stepped flat roof with a small glass pyramid on top and about 600 m2 of solar panels round it.
 - **(200, -1480)** 140 x 110 m: in the game one flat grey-green roof over the whole block with seven rows of roof lights; in the photo about ten halls side by side with ridges, moss-brown, grey, blue and one white and one red part.
 - **(335, -1420)** 25 x 110 m: in the game a bare quay; in the photo about 60 parked cars, boats on land and a dozen boats at stern moorings along the west side.
@@ -147,7 +147,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-160, -1479) 45 x 65 m: in the game paving with four leaf-shaped scraps of green; in the photo a fenced field of grass.
 - (-66, -1769) tram depot hall: in the game four crosswise rooflights; in the photo about 60 small rooflights in rows and a large solar field.
 - (35, -1370) 80 x 90 m: in the game slabs with odd wheel tracks and a few containers; in the photo a hire yard with rows of diggers, trailers, containers and small machines.
-- (143, -1312) 18 x 28 m: in the game nothing stands here; in the photo a big white tent hall.
 - (185, -1210) 90 x 90 m: in the game slabs with a few containers; in the photo a stone yard with heaps, pallets, containers and white vans.
 - (235, -1730) 80 x 130 m: in the game one flat-roofed block as one surface; in the photo five or six separate halls with ridged roofs side by side, dark and light grey.
 - (330, -1545) 70 x 15 m: in the game a slab yard with a loop of road; in the photo a row of about 20 laid-up boats stands along the water, and stacked frames in the plot across the street.
