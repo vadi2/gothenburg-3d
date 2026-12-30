@@ -54,6 +54,7 @@ function* build(ctx, photo) {
   let segments = null;
   ctx.load('roads').then((d) => { segments = d.segments; });
   while (!segments) yield true;
+  while (ctx.farRailsComing) yield true; // the platforms beyond the old edge are level with them
   // The railings leave gaps for shelters, bins and lamps, so those have to be there first.
   while (ctx.streetDetails && !(ctx.streetDetails.done && ctx.postsIndexed)) yield true;
 
@@ -88,7 +89,11 @@ function* build(ctx, photo) {
     const dx = x - s.x, dz = z - s.z, { sin, cos } = s;
     return Math.abs(dx) < around && Math.abs(dz) < around && Math.abs(dx * cos - dz * sin) < halfLen + 0.3 && Math.abs(dx * sin + dz * cos) < halfDepth + 0.3;
   });
+  let far = false; // is the stop beyond the old edge? There the track is evened out, and its platforms are level with it
+  /** A street there, where roads.json has none. */
+  const farStreet = (x, z) => { const road = ctx.nearestRoad(x, z, 12, (s) => !s.bridge && !WALK.has(s.cls)); return !!road && road.dist < road.seg.width / 2 + 0.1; };
   const free = (x, z, own) => {
+    if (far && farStreet(x, z)) return false;
     for (const [ax, az, bx, bz, r] of lanes.at(x, z)) if (distSqToSegment(x, z, ax, az, bx, bz) < r * r) return false;
     for (const [ax, az, bx, bz] of net.grid.near(x, z, FACE)) {
       if (distSqToSegment(x, z, ax, az, bx, bz) < (own ? FACE - 0.3 : FACE) ** 2) return false;
@@ -117,7 +122,7 @@ function* build(ctx, photo) {
     }
     return !DIRS.some(([i, j]) => ctx.blockedAt(x + i * 0.4, z + j * 0.4) || ctx.postAt?.(x, z, 0.35, i, j)) && !atDocks(x, z);
   };
-  const driven = (x, z) => [...lanes.at(x, z)].some(([ax, az, bx, bz, r, road]) => road && distSqToSegment(x, z, ax, az, bx, bz) < r * r);
+  const driven = (x, z) => farStreet(x, z) || [...lanes.at(x, z)].some(([ax, az, bx, bz, r, road]) => road && distSqToSegment(x, z, ax, az, bx, bz) < r * r);
   const cars = (x, z) => {
     let hit = false;
     for (const [ax, az, bx, bz, r, road] of lanes.at(x, z)) if (distSqToSegment(x, z, ax, az, bx, bz) < r * r) { if (!road) return -1; hit = true; }
@@ -157,12 +162,15 @@ function* build(ctx, photo) {
   for (let n = 0; n < PATIENCE && AROUND.some((kind) => ctx.stats.postsMs?.[kind] === undefined); n++) yield true;
   for (const { e, s, stop } of stops) {
     const shift = (e.shift ||= keepRight(e, net.grid)), rows = [];
-    const mid = pointAt(e, Math.max(0, s - LENGTH / 2)), high = ctx.bridges?.trackAt?.('tram', mid.x, mid.z) > H(mid.x, mid.z) + VIADUCT;
+    const mid = pointAt(e, Math.max(0, s - LENGTH / 2));
+    far = ctx.farRailAt?.(mid.x, mid.z) !== undefined;
+    const high = ctx.bridges?.trackAt?.('tram', mid.x, mid.z) > H(mid.x, mid.z) + VIADUCT;
     for (let d = Math.max(0, s - LENGTH + 0.5); d <= Math.min(e.len, s + 0.5); d += STEP) {
       const q = pointAt(e, d), u = d / SHIFT_STEP, i = Math.min(shift.length - 2, Math.floor(u));
       q.face = FACE + shift[i] + (shift[i + 1] - shift[i]) * (u - i);
       q.d = d;
       q.width = 0;
+      if (far) q.base = ctx.farRailAt(q.x, q.z);
       const up = ctx.bridges?.trackAt?.('tram', q.x, q.z) ?? -Infinity; // on a viaduct (bridges.js) the doors open far above the ground
       for (let w = 0; w <= WIDTHS[0] + 0.01 && (high || !(up > H(q.x, q.z) + 0.1)); w += 0.2) {
         const o = q.face + w, x = q.x + q.rx * o, z = q.z + q.rz * o;
@@ -303,8 +311,8 @@ function strip(THREE, rows, w, H, pieces) {
     const at = (o, y, nx, ny, upright) => {
       const x = q.x + q.rx * (q.face + o), z = q.z + q.rz * (q.face + o);
       // Follows the ground, so the pools of lamplight (sky-lamps.js, 0.32 above it) stay on top.
-      const top = H(x, z) + 0.02 + (TOP - 0.02) * up;
-      pos.push(x, y ? top : H(x, z) - 0.15, z);
+      const ground = H(x, z), top = Math.max(ground, q.base ?? -Infinity) + 0.02 + (TOP - 0.02) * up;
+      pos.push(x, y ? top : ground - 0.15, z);
       nor.push(q.rx * nx, ny, q.rz * nx);
       plat.push(upright ? y * 0.3 : o, q.d, upright);
     };

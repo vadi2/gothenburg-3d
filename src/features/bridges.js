@@ -84,14 +84,14 @@ export default {
   order: 18,
   async init(ctx) {
     const { THREE } = ctx;
-    const [{ water }, { segments }, meta, { points, lines: outlines }, { buildings }, { landuse }, baked] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta'), ctx.load('furniture'), ctx.load('buildings'), ctx.load('landuse'), planFile]);
+    const [{ water }, { segments }, meta, { points, lines: outlines }, { buildings }, { landuse }, baked, beyond] = await Promise.all([ctx.load('water'), ctx.load('roads'), ctx.load('meta'), ctx.load('furniture'), ctx.load('buildings'), ctx.load('landuse'), planFile, ctx.load('beyond-rails').catch(() => ({ tracks: [] }))]);
     ctx.progress('Building the bridges');
     const ground = ctx.heightAt, t0 = performance.now();
     const shore = buildShore(water, meta.extent_m, ground);
     const { inWater } = shore;
     // The file is for the whole city on its hills: not for ?only=... without them. The build must see the same streets and water.
     const use = ctx.stats.bridgesBaked = !!(ctx.terrain && baked && fits(baked, segments, shore));
-    const { decks, owned, deckAt, coveredAt, heightOn, trackAt, holes } = openPlan(use ? baked : packPlan({ segments, shore, ground }), segments);
+    const { decks, owned, deckAt, coveredAt, heightOn, trackAt, holes } = openPlan(use ? baked : packPlan({ segments, shore, ground, tracks: beyond.tracks }), segments);
     const overHole = overHoles(holes), holeAt = (x, z, y) => overHole(x, z, y) ?? slopeAt(ground, x, z);
     const holeBeside = (x, z, y) => { const h = overHole(x, z, y); return h !== null && h < y - STEP_DOWN ? null : holeAt(x, z, y); }; // one that goes on from an edge at height y, not one far below it
     joinJetties(decks);

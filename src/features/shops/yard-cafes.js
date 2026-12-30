@@ -10,13 +10,14 @@ import { DELSJON_CAFE } from '../../yards/delsjon-cafe.js';
 import { SLATTA_DAMM_CAFE } from '../../yards/slatta-damm-cafe.js';
 import { ZOO_CAFE } from '../../yards/zoo-cafe.js';
 import { ROSE_CAFE } from '../../yards/rose-cafe.js';
+import { HEDEN_GARDEN } from '../../yards/heden-garden.js';
 import { LINNEGATAN_CAFES } from '../../yards/linnegatan-cafes.js';
 import { CAFE_SQUARE } from '../../landmarks/gronsakstorget.js';
 import { ALONG_DECK, DECK as MUSEUM_DECK, TABLES as MUSEUM_TABLES } from '../../bridges/museum-decks.js';
 
 /**
  * at: a corner of the yard; along: direction of the wall behind it, in radians as `rot` of the things in it. u runs along that wall, v away from it.
- * size: how far the yard reaches along both; no parking in it. long: [u, v, parasol?], small: [u, v], planters: [u, v].
+ * size: how far the yard reaches along both; no parking in it. long: [u, v, parasol?] (1, or the colour of its cloth), small: [u, v], planters: [u, v].
  * four: [u, v], tables for four, each in one of the yard's `tones` (TERRACE).
  * deck: the tables stand on a wooden deck [along, away] behind a black rail, open at gate. bikes: [u, v, turn from the wall], leaning there.
  */
@@ -49,7 +50,7 @@ const YARDS = [
   CAFE_SQUARE, ZOO_CAFE,
   ...LINNEGATAN_CAFES,
   ...ROSE_CAFE,
-  SLATTA_DAMM_CAFE,
+  SLATTA_DAMM_CAFE, HEDEN_GARDEN,
 ];
 /** Is this in one of the yards? */
 export const inYard = (x, z) => YARDS.some(({ at, along, size }) => {
@@ -198,7 +199,7 @@ function longTable(t, r, parasol) {
     }
   }
   if (!parasol) return;
-  const cloth = CLOTHS[Math.floor(r('c') * CLOTHS.length)], R = 1.5, N = 8, rim = (i, y, k = 1) => [R * k * Math.cos((i + 0.5) * 2 * Math.PI / N), y, R * k * Math.sin((i + 0.5) * 2 * Math.PI / N)];
+  const cloth = parasol === 1 ? CLOTHS[Math.floor(r('c') * CLOTHS.length)] : parasol, R = 1.5, N = 8, rim = (i, y, k = 1) => [R * k * Math.cos((i + 0.5) * 2 * Math.PI / N), y, R * k * Math.sin((i + 0.5) * 2 * Math.PI / N)];
   t.box(-0.022, 0.022, null, 2.72, -0.022, 0.022, '#c8b28a', 1); t.box(-0.28, 0.28, null, 0.09, -0.28, 0.28, '#5a5c5c', 1);
   for (let i = 0; i < N; i++) {
     const k = 0.94 + 0.1 * (i % 2);

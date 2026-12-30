@@ -956,21 +956,23 @@ function streetSide(ctx, s, e, yards, square) {
 
 /** Collects quads for one tile. Coordinates are in the shop's own frame: u right (seen from the street), y up, d out from the wall. */
 class Builder {
-  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = new NumberList(); this.nor = new NumberList(); this.uv = new NumberList(); this.col = new NumberList(); this.glow = new NumberList(); this.room = new NumberList(); this.door = [0, 0]; this.doorway = new NumberList(); this.kind = []; this.at = new NumberList(); this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
+  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = new NumberList(); this.nor = new NumberList(); this.uv = new NumberList(); this.col = new NumberList(); this.glow = new NumberList(); this.room = new NumberList(); this.door = [0, 0]; this.doorway = new NumberList(); this.kind = []; this.at = new NumberList(); this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.soft = null; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
   frame(s) { this.s = s; this.t = 0; this.fit = null; this.rx = s.nz; this.rz = -s.nx; }
-  /** Four [u, y, d] corners, counter-clockwise from the visible side. `uv`: a rectangle of the atlas, or the four corners one by one. */
+  /** Four [u, y, d] corners, counter-clockwise from the visible side (`soft`: their normals, for what is round). `uv`: a rectangle of the atlas, or the four corners one by one. */
   quad(p, color = '#ffffff', uv = this.white, glow = 0, room = 0) {
     const { s, rx, rz, c } = this, first = this.pos.length / 3;
     const fit = this.fit, [a, b, , e] = fit ? p.map(([u, y, d]) => [u, fit(y), d]) : p;
     const u1 = b[0] - a[0], y1 = b[1] - a[1], d1 = b[2] - a[2], u2 = e[0] - a[0], y2 = e[1] - a[1], d2 = e[2] - a[2];
     let nu = y1 * d2 - d1 * y2, ny = d1 * u2 - u1 * d2, nd = u1 * y2 - y1 * u2;
     const l = Math.hypot(nu, ny, nd) || 1; nu /= l; ny /= l; nd /= l;
+    const flat = [nu, ny, nd];
     c.set(color);
     if (room && s.indoor) c.multiplyScalar(1.5); // no daylight on the glass: the rooms look brighter
     for (let i = 0; i < 4; i++) {
       const [u, y, d] = p[i];
       this.pos.push(s.x + rx * u + s.nx * d, s.y + (fit ? fit(y) : y), s.z + rz * u + s.nz * d);
-      this.nor.push(rx * nu + s.nx * nd, ny, rz * nu + s.nz * nd);
+      const [a0, a1, a2] = this.soft?.[i] ?? flat;
+      this.nor.push(rx * a0 + s.nx * a2, a1, rz * a0 + s.nz * a2);
       if (uv.length > 4) this.uv.push(uv[2 * i], uv[2 * i + 1]); else this.uv.push(i === 1 || i === 2 ? uv[2] : uv[0], i > 1 ? uv[3] : uv[1]);
       this.col.push(c.r, c.g, c.b);
       this.glow.push(glow || this.lit); this.room.push(room); if (room) this.doorway.push(...this.door, Math.floor(hash01('people' + s.seed) * 500)); this.kind.push(this.k); this.at.push(u + s.seed % 97, y - this.off[0], d - this.off[1]); this.away.push(s.nx * 127, s.nz * 127, this.t * 127, hoursOf(s.type));

@@ -51,6 +51,8 @@ export const GROUND = 0, RAISED = 1, BRIDGE = 2, AS_IS = 3, CARRIED = 4;
 const SLIP = [0.065, 0.085];             // slope of a slip road on its way up to the ramp that it joins: if there is room, at most
 const LOW = { edge: 0.1, from: 0.75, to: 2.5, long: 45, below: 0.08 }; // m: a street on the ground doesn't fit under a deck this low, so it crosses it on the level, unless it runs under it for longer
 const LOW_WALK = { from: 0.12, to: 2, below: 0.03 }; // the same for a path, which has to meet the asphalt without a step and may have an underpass
+const BRISK = 0.08;                      // slope of the ramps to a bridge over `tracks` (see findRaised): gentler ones would begin before the last crossing, and lift that
+const ON_TRACK = 3.5, TO_TRACK = 0.5; // m from the middle of a track that a path crosses on the ground, and m per m on the way down to it
 const DIP = { long: 80, deep: 2.5 }; // m: a dip between two ramps up to this long and deep is filled in
 // A bridge runs straight from bank to bank if that line is `from` m above the ground somewhere. clear: m below it that are enough as they are.
 // cutting: a railway lies as deep as the ground this many metres along the bridge; the ground's grid has no steeper edges.
@@ -78,6 +80,7 @@ export function findViaducts(segments) {
 /**
  * segments, boxes: all streets and their world bounds [x0, z0, x1, z1]. owned: those drawn as bridges over water, bridges:
  * their decks [{ s, pts, hw }], carryOn(pts): brings a raised track down along the bridge it leads to, viaducts: see above, fixed: the height of their vertices by key(). Cut streets are changed in place and their other parts appended to `segments`.
+ * tracks: rails that are no segments, those beyond the old edge of the map (beyond-rails.json): bridges leave them room, they stay down.
  * Returns { decks: [{ s, pts: [{ x, z, y, base }] }], cuts: [{ s, parts }] }, y being the height of the deck.
  */
 export function findRaised(city) {
@@ -382,7 +385,7 @@ function spans(list, base) {
   return y;
 }
 
-function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { segments, boxes, ground, owned, fixed, viaducts, riders }, above, water) {
+function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { segments, boxes, ground, owned, fixed, viaducts, riders, tracks = [] }, above, water) {
   const walks = on === WALK, rails = on === RAILS, mine = (s) => s.t === (rails ? 'rail' : 'road') && on.has(s.c) && !s.tu;
 
   // The map calls some walking routes a bridge from end to end. Only what runs along a raised road is one: its pavement.
@@ -472,6 +475,12 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       else if (walks || owned.has(s)) for (let k = 0; k < p.length; k += 2) node(p, k).street = true;
       if (mine(s)) continue; // over water
     }
+    lay(s, path);
+  }
+  for (const s of rails ? [] : tracks) lay(s, null);
+  /** Puts the pieces of s into their cells. */
+  function lay(s, path) {
+    const { p } = s;
     for (let k = 2; k < p.length; k += 2) {
       const e = { ax: p[k - 2] / 10, az: -p[k - 1] / 10, bx: p[k] / 10, bz: -p[k + 1] / 10, s, path, k: k / 2, seen: null };
       for (let x = Math.floor(Math.min(e.ax, e.bx) / CELL); x <= Math.floor(Math.max(e.ax, e.bx) / CELL); x++)
@@ -486,10 +495,10 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     const x = m.x - n.x, z = m.z - n.z, ex = e.bx - e.ax, ez = e.bz - e.az;
     return Math.abs(x * ex + z * ez) < 0.9 * Math.hypot(x, z) * Math.hypot(ex, ez);
   });
-  const tracks = new Map();
-  if (on === DRIVE) for (const [c, l] of pieces) { const t = l.filter((e) => e.s.t === 'rail' && !e.s.br && !(e.s.lv < 0) && !riders.has(e.s)); if (t.length) tracks.set(c, t); }
-  if (tracks.size) for (const n of nodes.values()) if (!n.street) {
-    const near = tracks.get(Math.floor(n.x / CELL) * 10007 + Math.floor(n.z / CELL));
+  const laid = new Map();
+  if (on === DRIVE) for (const [c, l] of pieces) { const t = l.filter((e) => e.s.t === 'rail' && !e.s.br && !(e.s.lv < 0) && !riders.has(e.s)); if (t.length) laid.set(c, t); }
+  if (laid.size) for (const n of nodes.values()) if (!n.street) {
+    const near = laid.get(Math.floor(n.x / CELL) * 10007 + Math.floor(n.z / CELL));
     if (near) n.street = near.some((e) => distSqToSegment(n.x, n.z, e.ax, e.az, e.bx, e.bz) < 9 && !passesOver(n, e));
   }
 
@@ -548,7 +557,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   }
   /** Sets the slope that top c needs; false if that is too steep. */
   const fits = (c) => {
-    c.slope = gentle;
+    c.slope = c.e && tracks.includes(c.e.s) ? BRISK : gentle;
     for (const [n, d] of c.dist) if (d > 0 && (n.street || d >= reach || n.ceil)) c.slope = Math.max(c.slope, (c.y - (n.street ? base(n) : n.ceil ?? base(n))) / Math.max(0.1, d - c.half));
     return c.slope <= steepest;
   };
@@ -599,6 +608,9 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     return y;
   }
 
+  /** m to the nearest of `tracks` in the cells round (x, z), Infinity without any. */
+  const offTracks = (x, z) => Math.sqrt(Math.min(Infinity, ...streets(x, z).filter((e) => tracks.includes(e.s)).map((e) => distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz))));
+
   function sample(path) {
     const { at } = path, pts = [], fine = crossers.has(path.s) ? 2 : step;
     for (let i = 0; i < at.length; i++) {
@@ -609,6 +621,9 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
         if (fine < step) { const c = b ?? at[i - 1], l = Math.hypot(c.x - a.x, c.z - a.z) || 1; if (lowDecks(x, z).length) y = Math.max(low, Math.min(y, belowDecks(path.s, x, z, (c.x - a.x) / l, (c.z - a.z) / l))); }
         pts.push({ x, z, y, base: low, keep: k === 0 });
       }
+    }
+    if (walks && tracks.length && !at.some((n) => n.links.some((q) => q[3]))) { // from short stairs it comes down to the rails all the same, but not where it leads onto a bridge
+      for (const p of pts) p.y = Math.max(p.base, Math.min(p.y, p.base + (offTracks(p.x, p.z) - ON_TRACK) * TO_TRACK));
     }
     // A pavement that leaves its raised road comes down on a ramp of its own.
     if (path.along) for (const back of [false, true]) for (let k = 1; k < pts.length; k++) {
