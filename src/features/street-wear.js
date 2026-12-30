@@ -5,11 +5,13 @@
 // layers that overlap never flicker through each other. `solid` has things with a colour of their own. `tint` only makes
 // what is below it darker or lighter: it needs no light or shadow of its own, which makes it cheap although it is big.
 import { hash01, pointInRing } from '../core/geo.js';
+import { NumberList } from '../core/number-list.js';
 import { dirtyEdges } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
 import { MAJOR, RAIL, CARS, M_RAIL } from './street-index.js';
 import { underStreet } from '../core/street-height.js';
 import { DISTRICTS } from '../ui/map/districts.js';
+import { miter } from '../core/ribbons.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { ASPHALT_GREY } from '../core/asphalt-look.js';
 
@@ -33,17 +35,6 @@ const TINT = new Set([STRIP.dust, STRIP.lane, STRIP.gutter, STRIP.seam, ITEM.sta
 const CRACKS = ['crack', 'seam', 'net', 'sealed'];
 const WHITE = [1, 1, 1], GRANITE = [1.35, 1.33, 1.3];
 const OLD_TOWN = DISTRICTS.find(([name]) => name === 'Inom Vallgraven')[1];
-
-/** Offsets of a street's edge from its centreline at point i, as buildRibbons mitres them (for a half width of 1). */
-export function miter(p, i) {
-  const n = p.length / 2;
-  let nx = 0, nz = 0, m = 1, fx = 0, fz = 0;
-  if (i > 0) { const dx = p[2 * i] - p[2 * i - 2], dz = p[2 * i + 1] - p[2 * i - 1], l = Math.hypot(dx, dz) || 1; fx = -dz / l; fz = dx / l; nx += fx; nz += fz; }
-  if (i < n - 1) { const dx = p[2 * i + 2] - p[2 * i], dz = p[2 * i + 3] - p[2 * i + 1], l = Math.hypot(dx, dz) || 1; nx += -dz / l; nz += dx / l; }
-  const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
-  if (i > 0 && i < n - 1) m = Math.min(1 / Math.max(Math.abs(fx * nx + fz * nz), 0.3), 2.5);
-  return [nx * m, nz * m];
-}
 
 /**
  * A track is mapped as straight pieces, but its rails are one curve through their ends: how far to the right per metre the rails run at both ends of piece p.
@@ -159,7 +150,7 @@ export function* createWear(ctx, streets) {
       .replace('#include <lights_fragment_maps>', 'if (metalnessFactor > 0.01) {\n#include <lights_fragment_maps>\n}');
   };
   ctx.sky?.reflect(mat);
-  const tint = tintMaterial(THREE, map), layer = () => ({ pos: [], col: [], uv: [], out: [] });
+  const tint = tintMaterial(THREE, map), layer = () => ({ pos: new NumberList(), col: new NumberList(), uv: new NumberList(), out: [] });
   for (const m of [mat, tint]) ctx.prepare(likeMesh(m, 4));
   const newOut = () => ({ solid: layer(), tint: layer(), rail: layer() });
 
@@ -451,10 +442,10 @@ export function* createWear(ctx, streets) {
     const g = new THREE.BufferGeometry(), n = out.pos.length / 3, nor = new Float32Array(n * 3);
     for (let i = 1; i < nor.length; i += 3) nor[i] = 1;
     for (const [at, ...sides] of out.out) nor.set(sides, at);
-    g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3));
+    g.setAttribute('position', new THREE.BufferAttribute(out.pos.done(), 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(out.col, 4));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(out.uv, 2));
+    g.setAttribute('color', new THREE.BufferAttribute(out.col.done(), 4));
+    g.setAttribute('uv', new THREE.BufferAttribute(out.uv.done(), 2));
     const m = new THREE.Mesh(g, material);
     m.receiveShadow = material === mat;
     m.renderOrder = order; // before other see-through things, after everything solid

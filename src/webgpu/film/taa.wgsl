@@ -21,11 +21,11 @@ fn unsqueeze(c: vec3f) -> vec3f { return c / max(1.0 - max(c.r, max(c.g, c.b)), 
 fn toYCoCg(c: vec3f) -> vec3f { return vec3f(dot(c, vec3f(0.25, 0.5, 0.25)), dot(c, vec3f(0.5, 0.0, -0.5)), dot(c, vec3f(-0.25, 0.5, -0.25))); }
 fn fromYCoCg(c: vec3f) -> vec3f { return vec3f(c.x + c.y - c.z, c.x + c.z, c.x - c.y - c.z); }
 
-/** The history, read with a Catmull-Rom filter in five taps: a plain bilinear read would blur it more with every picture. */
-fn past(uv: vec2f) -> vec3f {
+/** The history, read with a cubic filter in five taps: a plain bilinear read would blur it more with every picture. crisp: 0.5 is Catmull-Rom's, which still lost a sixth of the fine detail while riding; more is sharper. */
+fn past(uv: vec2f, crisp: f32) -> vec3f {
   let p = uv * F.outSize; let c = floor(p - 0.5) + 0.5; let f = p - c;
-  let w0 = f * (-0.5 + f * (1.0 - 0.5 * f)); let w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
-  let w2 = f * (0.5 + f * (2.0 - 1.5 * f)); let w3 = f * f * (-0.5 + 0.5 * f);
+  let w0 = crisp * f * (-1.0 + f * (2.0 - f)); let w1 = 1.0 + f * f * (crisp - 3.0 + (2.0 - crisp) * f);
+  let w2 = f * (crisp + f * (3.0 - 2.0 * crisp - (2.0 - crisp) * f)); let w3 = crisp * f * f * (f - 1.0);
   let w12 = w1 + w2;
   let at0 = (c - 1.0) / F.outSize; let at3 = (c + 2.0) / F.outSize; let at12 = (c + w2 / w12) / F.outSize;
   var sum = vec4f(0.0);
@@ -63,7 +63,7 @@ fn past(uv: vec2f) -> vec3f {
   var now = sum / max(weight, 1e-4);
   if (weight < 1e-3) { now = squeeze(max(textureSampleLevel(light, smooth_, at / F.inSize, 0.0).rgb, vec3f(0.0)) * meter.now); }
 
-  // The nearest thing round here: its motion is taken, so that the edge of a near thing carries the ring of pixels round it.
+  // The nearest thing round here: its motion is taken if it moves by itself or is clearly nearer, so that its edge carries the ring of pixels round it.
   let a = textureGather(depthMap, sharp_, vec2f(ix) / F.inSize);
   let b = textureGather(depthMap, sharp_, vec2f(ix + 1) / F.inSize);
   var best = -1.0; var where_ = vec2i(0);
@@ -73,7 +73,9 @@ fn past(uv: vec2f) -> vec3f {
     if (a[i] > best) { best = a[i]; where_ = ix + off[i] - 1; }
     if (b[i] > best) { best = b[i]; where_ = ix + off[i]; }
   }
+  // On one and the same surface each pixel goes its own way: the road just below in the picture is nearer, too, and faster, and to follow that would smear it.
   var way = textureLoad(wayMap, clamp(where_, vec2i(0), last), 0);
+  if (way.z < 0.5 && best < textureLoad(depthMap, clamp(ix, vec2i(0), last), 0) * 1.05) { way = textureLoad(wayMap, clamp(ix, vec2i(0), last), 0); }
   var motion = way.xy;
   if (best <= 0.0 && F.sky > 0.5) { // the sky has no motion of its own: it turns with the camera
     let ndc = vec2f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);
@@ -90,7 +92,7 @@ fn past(uv: vec2f) -> vec3f {
   var out = now;
   var moved = way.z > 0.5; // remembered in the history, so that what it leaves behind is not held on to
   if (F.count > 0.5 && all(from_ >= vec2f(0.0)) && all(from_ <= vec2f(1.0))) {
-    var old = squeeze(past(from_) * (meter.now / max(meter.was, 1e-9)));
+    var old = squeeze(past(from_, 0.5 + 0.2 * min(speed, 1.0)) * (meter.now / max(meter.was, 1e-9)));
     // Hold the past within what is here now.
     let mean = m1 / 9.0;
     let dev = sqrt(max(m2 / 9.0 - mean * mean, vec3f(0.0)));

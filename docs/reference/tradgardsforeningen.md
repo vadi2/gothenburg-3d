@@ -5,7 +5,7 @@ Sources: [tradgard-air], [tradgard-fountain], [tradgard-gate], 2023 and 2026, an
 
 **On a254ae0f, after #1300:** the belts by the moat and in the middle of the park are closed; along Nya Allén lawn still shows between the trees, and east of the Palm House stand single small trees.
 
-**On 0c2560a76:** the beds east of the Palm House and the rose gardens are planted, with flowers, roses and shrubs, and their web of narrow paths is right: the aerial photos show one. The part east of the greenhouse is lawn where a dense evergreen thicket stands: [row 190, from above](parks-and-yards-from-above.md).
+**On 0c2560a76:** the beds east of the Palm House and the rose gardens are planted, with flowers, roses and shrubs, and their web of narrow paths is right: the aerial photos show one. The dense evergreen thicket east of the greenhouse stands since #2608: [from above](parks-and-yards-from-above.md).
 
 **Looked at again in Standard on 75996bf, after #759:** round the fountain at 497,260 a clipped hedge and a ring of round flower beds; loose groups of trees on the lawn and a double row along Nya Allén. Left: the ground still shows between the trees where the photo has closed belts, the web of thin paths east of the Palm House is still there, and the restaurant is still a tall slab, now under a pale green roof.
 

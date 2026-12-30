@@ -7,12 +7,13 @@ export const arch = (m, y, r, n = 10) => Array.from({ length: n + 1 }, (_, i) =>
 /** A flat shape seen from `m`, y: `line` counts against the clock. */
 export const fan = (quad, m, y, line, out) => { for (let i = 0; i + 1 < line.length; i++) quad([[m, y], line[i], line[i + 1], line[i + 1]], out); };
 
-/** What lies behind the outline `line` of a gable, right to left as seen from the street: a slope or a cheek for each of its edges, from `out` to `back`. */
-export function behind({ t, at, ux, uy }, line, out, back) {
+/** What lies behind the outline `line` of a gable, right to left as seen from the street: a slope or a cheek for each of its edges, from `out` to `back`. `size`, the wall's length and eaves, for brick: its courses go on round the edge. */
+export function behind({ t, at, ux, uy }, line, out, back, size) {
   for (let i = 0; i + 1 < line.length; i++) {
     const [p, q] = [line[i], line[i + 1]], l = Math.hypot(q[0] - p[0], q[1] - p[1]), a = (q[1] - p[1]) / l, b = (p[0] - q[0]) / l;
     t.setNormal(ux * a, b, -uy * a);
-    at(p[0], p[1], out); at(p[0], p[1], back); at(q[0], q[1], back); at(q[0], q[1], out); t.quad();
+    for (const [[u, y], o] of [[p, out], [p, back], [q, back], [q, out]]) at(u, y, o, ...(size ? [u + (out - o) * a, y + (out - o) * Math.abs(b), ...size] : []));
+    t.quad();
   }
 }
 
@@ -55,12 +56,12 @@ export const SVANGATAN = {
     paint(SHEET); behind(pens, roof, out + 0.14, -4.5); behind(pens, roof.reverse(), out + 0.14, -4.5); // from above and from below
   },
   /** The shaped gable of brick above the eaves, `half` metres to each side of `m`, with a round window. It stands on the edge of the roof, `front` metres before the wall, clear of the eaves. */
-  brickGable(pens, { m, half, hex, roof }, { eaves: e }) {
-    const { t, at, nx, ny, brick, paint, quad } = pens, right = [[1, -0.3], [1, 1], [0.74, 1.12], [0.55, 1.45], [0.46, 1.95], [0.2, 2.1]].map(([k, y]) => [k * half, e + y]);
+  brickGable(pens, { m, half, hex, roof }, { L, eaves: e }) {
+    const { brick, paint, quad, back } = pens, right = [[1, -0.3], [1, 1], [0.74, 1.12], [0.55, 1.45], [0.46, 1.95], [0.2, 2.1]].map(([k, y]) => [k * half, e + y]);
     const line = [...right.map(([u, y]) => [m + u, y]), [m, e + 2.25], ...right.reverse().map(([u, y]) => [m - u, y])], front = 0.55, thick = 0.2;
     brick(hex); fan(quad, m, e - 0.3, line, front);
-    behind(pens, [...line, line[0]], front, thick);
-    t.setNormal(-nx, 0, ny); for (let i = 0; i + 1 < line.length; i++) { at(m, e - 0.3, thick); at(...line[i + 1], thick); at(...line[i], thick); at(...line[i], thick); t.quad(); }
+    behind(pens, [...line, line[0]], front, thick, [L, e]);
+    for (let i = 0; i + 1 < line.length; i++) back([[m, e - 0.3], line[i + 1], line[i], line[i]], thick);
     paint(roof); behind(pens, [[m + half, e], [m + half, e + 0.9], [m, e + 1.5], [m - half, e + 0.9], [m - half, e]], thick, -4);
     const y = e + 0.75, ring = (r) => [...arch(m, y, r), ...arch(m, y, -r).slice(1)];
     paint('#7a5540'); fan(quad, m, y, ring(0.62), front + 0.02);

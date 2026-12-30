@@ -2,10 +2,12 @@
 import { offTheStreet } from '../core/stair-steps.js';
 import { flatToXZArray, pooled, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue, footpathColor } from '../core/geo.js';
 import { isSlab } from '../bridges/park-brook-plan.js';
-import { packRibbons } from '../core/ribbons.js';
+import { CYCLE_PAINT } from '../core/asphalt-look.js';
+import { miter, packRibbons } from '../core/ribbons.js';
 import { pathRise } from '../core/path-rise.js';
 import { COLORS } from '../core/landuse-mesh.js';
-import { KERBED, ROAD_WIDTH, isHighway, isRamp, roadWidth } from '../core/road-width.js';
+import { KERBED, ROAD_WIDTH, dividedPath, isHighway, isRamp, roadWidth } from '../core/road-width.js';
+import { cornersOf } from '../core/street-corners.js';
 import { halfAt, roadTapers, tapered } from '../core/road-taper.js';
 import { carriagewayRed, settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
@@ -26,6 +28,7 @@ export const ROAD_Y = 0.14, CYCLE_Y = 0.08, PATH_Y = 0.1, SLAB_Y = 0.09; // SLAB
 // Driveways end in the middle of streets, so they lie a little lower: their worn edges must not show there.
 const DRIVE_Y = 0.13, DRIVEWAYS = new Set(['service', 'track', 'unknown']);
 const STRAIGHT = -0.7; // two streets that leave a corner this much against each other (a cosine) go on in one line
+const UNDER_BIKES = 0.03; // m that a footpath goes down under a cycle path
 const LOW = 0.045, LOWEST = 0.1; // how far a street goes down under one of another kind (layCut), and under one for walking, which itself lies at PATH_Y
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 
@@ -43,11 +46,11 @@ export default {
     ctx.progress('Paving the streets');
     const roads = [], paths = [], rails = [];
     const asphalt = new THREE.Color('#4b4e53'),
-      cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), tramRail = new THREE.Color().setRGB(0.2, 0.19, 0.18), lowRail = new THREE.Color().setRGB(0.21, 0.2, 0.19); // lowRail: street-surfaces.js never hides it
+      cycle = new THREE.Color(CYCLE_PAINT), plaza = new THREE.Color('#b9b0a0'), tramRail = new THREE.Color().setRGB(0.2, 0.19, 0.18), lowRail = new THREE.Color().setRGB(0.21, 0.2, 0.19); // lowRail: street-surfaces.js never hides it
     const iron = Object.fromEntries(Object.entries(RAIL_COLOURS).map(([name, c]) => [name, new THREE.Color(c)]));
     const bridges = [], ends = [], cycleEnds = [], later = []; // footpaths, once all streets are known
 
-    const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns), rise = pathRise(segments, ctx.bridges?.owns, ctx.bridges?.onGround, ctx.inChink);
+    const acrossBikes = bikeCrossings(segments), onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns), rise = pathRise(segments, ctx.bridges?.owns, ctx.bridges?.onGround, ctx.inChink);
     ctx.laidAt = (x, z) => laidAt(x, z) || slipwayFloor(x, z) || shoreFloor(x, z) || waterPlayFloor(x, z) || onStrip(x, z); // or bike and people sink in as deep as bare ground is drawn
     const strips = new Grid(10); // between a kerb and a cycle path
     const onStrip = (x, z) => {
@@ -83,14 +86,28 @@ export default {
               if (run.on?.r === STONE_RED.pier || inYard(run)) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
               else for (const { xz } of splitRuns(cutAtEdges(run.xz, onWalk, 1), onWalk).filter((r) => !r.on)) // a street for walking is of one stone from wall to wall
-                later.push(() => { const p = footpath(ctx, xz, w, top, null, s, climbs && rise); paths.push(p); seg.made = p.kind; if (p.kind === 6 && !openWalk(s)) paths.push(bed(p)); });
+                for (const part of climbs ? [xz] : acrossBikes(xz)) later.push(() => {
+                  const clear = climbs ? part : cutBack(ctx, s, part, 0, isCycleway); // no slabs over a cycle path: that one runs on
+                  const p = footpath(ctx, clear ?? part, w, clear ? top : top - UNDER_BIKES, null, s, climbs && rise, null, part === xz ? null : xz);
+                  paths.push(p); seg.made = p.kind;
+                  if (clear && clear !== part) paths.push(footpath(ctx, part, w, top - UNDER_BIKES, p.kind, s)); // the corners beside it, where the two meet at a slant
+                  if (clear && p.kind === 6 && !openWalk(s)) paths.push(bed(p));
+                });
             }
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
             for (const run of splitRuns(line, onWalk)) if (!run.on) {
-              roads.push({ xz: run.xz, ...(!s.br && rise.shape(run.xz, w)), width: w, y: top, color, tips: s.e });
+              const climb = s.br ? null : rise.shape(run.xz, w), parts = s.s && dividedPath(s), kind = s.s === 7 ? 8 : 1; // of slabs or reddish asphalt beside the asphalt for bikes: pipeline/walk_sides.py
+              roads.push({ xz: run.xz, ...climb, width: w, y: parts ? top - UNDER_BIKES : top, color, tips: s.e }); // below the two parts for the worn edge of the reddish one, and sharp corners
+              if (parts) {
+                const { xz, lifts } = climb ?? run, beside = partOf(xz, lifts, w, parts.walk);
+                roads.push({ ...partOf(xz, lifts, w, parts.ride), y: top, color });
+                paths.push({ ...beside, y: top, colors: pieces(beside, kind) });
+              }
               if (climbs) for (const strip of rise.strips(run.xz, w)) {
                 const y = top - 0.004, p = strip.xz;
-                roads.push({ ...strip, y, color });
+                const walked = parts && strip.side === Math.sign(parts.walk.off);
+                roads.push({ ...strip, y: walked ? y - UNDER_BIKES : y, color });
+                if (walked) paths.push({ ...strip, y, colors: pieces(strip, kind) });
                 for (let i = 0; i + 3 < p.length; i += 2) {
                   const [ax, az, bx, bz] = p.subarray(i, i + 4), half = Math.max(strip.halves[i / 2], strip.halves[i / 2 + 1]);
                   strips.insert({ ax, az, bx, bz, half, y: y + strip.lifts[i] }, Math.min(ax, bx) - half, Math.min(az, bz) - half, Math.max(ax, bx) + half, Math.max(az, bz) + half);
@@ -167,6 +184,7 @@ export default {
       if (stone) paths.push({ ...b, y: ROAD_Y - 0.008, colors: laid(b.xz, nowhere, plaza, stone) });
       else roads.push({ ...b, y: ROAD_Y - 0.008, color: asphalt });
     }
+    for (const c of cornersOf(ctx, segments)) roads.push({ xz: Float64Array.of(c.x, c.z, c.x + c.ux * c.deep, c.z + c.uz * c.deep), halves: [0.05, c.chord / 2], width: c.chord, y: ROAD_Y - 0.008, color: asphalt }); // out to where the kerb goes round
     for (const b of bends(cycleEnds)) if (!onWalk(b.xz[2], b.xz[3])) roads.push({ ...b, ...rise.shape(b.xz, b.width), y: CYCLE_Y - 0.004, color: cycle });
 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -226,6 +244,7 @@ function bends(streets) { // each [line, width, stone, whole]. whole: paved from
   return out;
 }
 
+const isCycleway = (seg) => seg.cls === 'cycleway';
 const isStone = (seg) => !!(settStreet(seg.way) || carriagewayRed(seg.way)), isStoneStreet = (seg) => isStone(seg) && !DRIVEWAYS.has(seg.cls), isAsphalt = (seg) => KERBED.has(seg.cls) && !isStone(seg);
 /** Street s without the ends that lie on a street of another kind, of setts or pavers or of asphalt, where they would show: they begin in its middle. Only as far as
  * this width of it lies there, and not at an end x, z where stays([x, z]) says so. round: a gap in the bend
@@ -309,8 +328,9 @@ function laid(xz, squares, color, red = color.r) {
 /**
  * A footpath: of what the map says (s.s, see pipeline/path_surfaces.py; 7 by eye, pipeline/seen_streets.py). Where it says nothing: slabs between houses, treads on steps,
  * and over grass asphalt if people have laid it, gravel if they have only walked it. Or a driveway, over a yard or over grass.
+ * whole: the footpath that `line` is cut from, so that all of its parts are of the same.
  */
-function footpath(ctx, line, width, y, kind = null, s = null, rise = null, onStone = null) { // onStone(x, z): for a drive, where no soil lies beside it
+function footpath(ctx, line, width, y, kind = null, s = null, rise = null, onStone = null, whole = null) { // onStone(x, z): for a drive, where no soil lies beside it
   if (s && kind === null && gardenPath(s)) { kind = 4; line = curved(line); }
   if (s && kind === null && seminaryPath(s)) { kind = 6; line = curved(line); }
   if (s && kind === null && openWalk(s)) kind = 6;
@@ -322,9 +342,9 @@ function footpath(ctx, line, width, y, kind = null, s = null, rise = null, onSto
   let smooth = kind === 2 ? line : rounded(line);
   const shaped = () => (rise && rise.shape(smooth, width)) || { xz: smooth };
   let { xz, lifts } = shaped();
-  const m = 2 * ((xz.length / 2 - 1) >> 1);
+  const all = whole ?? xz, m = 2 * ((all.length / 2 - 1) >> 1);
   if (s?.s > 1) kind ??= { 2: 1, 7: 8 }[s.s] ?? 0; // 7: reddish asphalt, REDDISH in pipeline/seen_streets.py
-  kind ??= pavedAt(ctx, (xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, line)) ? 1 : s && (s.s === 1 || s.c === 'footway') ? 3 : 0;
+  kind ??= pavedAt(ctx, (all[m] + all[m + 2]) / 2, (all[m + 1] + all[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, whole ?? line)) ? 1 : s && (s.s === 1 || s.c === 'footway') ? 3 : 0;
   if (!s || kind === 3) { smooth = cutAtEdges(smooth, even, 2); ({ xz, lifts } = shaped()); } // its sides change there
   const n = xz.length / 2 - 1, colors = [];
   for (let i = 0; i < 2 * n; i += 2) {
@@ -332,6 +352,29 @@ function footpath(ctx, line, width, y, kind = null, s = null, rise = null, onSto
     colors.push(footpathColor(xz[i], xz[i + 1], xz[i + 2], xz[i + 3], width, made));
   }
   return { xz, ...(lifts && { lifts }), width, y, colors, kind };
+}
+
+/** Cuts a footpath in two wherever a cycle path runs on across it. They share a point of the map there. */
+function bikeCrossings(segments) {
+  const ways = new Map(), key = (x, z) => `${Math.round(x * 10)},${Math.round(z * 10)}`; // how many ways a bike can go from there
+  for (const { c, p, br, tu } of segments) if (c === 'cycleway' && !br && !tu) for (let i = 0; i < p.length; i += 2) {
+    const k = `${p[i]},${-p[i + 1]}`;
+    ways.set(k, (ways.get(k) ?? 0) + (i && i + 2 < p.length ? 2 : 1));
+  }
+  return (xz) => {
+    const out = [];
+    let from = 0;
+    for (let i = 2; i + 3 < xz.length; i += 2) if (ways.get(key(xz[i], xz[i + 1])) > 1) { out.push(xz.slice(from, i + 2)); from = i; }
+    return from ? [...out, xz.slice(from)] : [xz];
+  };
+}
+
+const pieces = ({ xz, width }, kind) => Array.from({ length: xz.length / 2 - 1 }, (_, k) => footpathColor(...xz.subarray(2 * k, 2 * k + 4), width, kind));
+/** One side of a divided path along xz, `width` m wide in all: off, w as in dividedPath(). Its edges and heights are those of the whole path there. */
+function partOf(xz, lifts, width, { off, w }) {
+  const line = pooled(xz.length), across = (k, o) => lifts[2 * k + 1] + (lifts[2 * k] - lifts[2 * k + 1]) * (0.5 + o / width); // lifts: on the right, on the left
+  for (let k = 0; 2 * k < xz.length; k++) { const [nx, nz] = miter(xz, k); line[2 * k] = xz[2 * k] + nx * off; line[2 * k + 1] = xz[2 * k + 1] + nz * off; }
+  return { xz: line, width: w, ...(lifts && { lifts: Array.from(lifts, (_, i) => across(i >> 1, off + (i % 2 ? -w : w) / 2)) }) };
 }
 
 /** The granite edging of a path, as a wider ribbon just below it: where paths meet, the gravel of one covers the stones of the other. */

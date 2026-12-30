@@ -53,7 +53,7 @@ Balconies have glass or upright-ribbed sheet, and about half of them are glazed 
 Seen since, in the city's [study for a harbour bath](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/78E88FA27DDCD76CC1258C1F0034463F/$File/23.%20E%20Genomforbarhetsstudie%20bad%20Sannegardshamnen.pdf) (cover, and figure 15; for looking only):
 - The pontoons **float**, about half a metre over the water, on black floats. Each boom is a Y: two short tubes from the pontoon meet in one long white tube. The boats lie **bow in**, outboard towards the dock.
 - **Sannegårdsbron** rises in a flat arch. Slim pale edge, dark flat posts close together, a pale handrail inside them, pairs of splayed legs, dark above and pale below; near the west end a dark portal. The study says that a leaf there opens for masts.
-- In the outer harbour, south of the bridge: a small sandy beach on the east side, and a curved floating deck. The deck is built; the shore is a stone wall in the game: [the shore](backa-teater-lattice-shore.md#the-east-shore-of-sannegårdshamnens-outer-basin).
+- In the outer harbour, south of the bridge: a small sandy beach on the east side, and a curved floating deck. The deck is built, the beach and the loose stones too since #2607: [the shore](backa-teater-lattice-shore.md#the-east-shore-of-sannegårdshamnens-outer-basin).
 
 Assumed in the game: 13 m between the legs, the portal's size and exact place, how far the walkway reaches, which berths are taken (85 of them), the boats themselves.
 

@@ -5,7 +5,9 @@ Read off the city's aerial photos of April 2025 and of 2021 (Ortofoto, CC0, most
 Shadows fall north in the picture of 2025 and north-east in that of 2021: a dark patch north of a tree is its shadow, not a second tree.
 Other places read the same way: [Six busy places](busy-places-from-above.md), [Ground of four well-known places](squares-and-gardens-from-above.md), [Four more places](gotaplatsen-drottningtorget-from-above.md).
 
-## Trädgårdsföreningen between greenhouse and east path (row 190)
+## Trädgårdsföreningen between greenhouse and east path (was row 190)
+**Built since #2608**, looked at on f50f6ac12: thicket, winding path, the hall of beams. "In the game" below is the state before. The clipped garden, the arbour and the arches were not looked for.
+
 Game: 603,158 from 22 m up facing yaw 352. The rose gardens and the beds round the pond are planted now and look good close up; the long beds north of the lattice hall as well.
 
 **Real: a closed thicket, the darkest and densest part of the garden. In the game: a flat lawn with broad looped paths, about ten small single trees.**
@@ -18,7 +20,9 @@ Game: 603,158 from 22 m up facing yaw 352. The rose gardens and the beds round t
 - The round lawn at (562,148) has a round bed in its middle; in the game plain lawn.
 - The Palm House stood under a white roof on scaffolding in April 2025: nothing to copy.
 
-## Vasaparken (row 191)
+## Vasaparken (was row 191)
+**Since #2608**, looked at on f50f6ac12, both playgrounds have floor and rim and the evergreens stand; nothing to climb on seen. "In the game" below is the state before.
+
 Game: 262,1108 from 18 m up facing yaw 20; 240,1060 facing yaw 20. The paths, the long wall by the university (239,995) and most of the large trees along the paths are right.
 
 - **Two small playgrounds**, both rounded like a bean: about 11 x 7 m at (236.5,1040.5) and 13 x 8 m at (238,1054.5). Floor smooth and grey-pink, `#9e9690`; along the south and east side a rim about 1 m wide in orange-brown, `#a6857c`; on each, two groups of whitish things about 2 to 3 m across, to climb on (a). So in 2021 and 2025. **In the game two curved low white walls in the grass and nothing else.** The walls are the city's survey (`park-walls.json`) and lie on the playgrounds' edges: keep them, and lay floor, rim and things to climb on beside them.
@@ -26,7 +30,9 @@ Game: 262,1108 from 18 m up facing yaw 20; 240,1060 facing yaw 20. The paths, th
 - **More trees**: the bare crowns meet over most of the park west of the path from (227,1090) to (255,1030) and round the crossing at (245,1020). In the game trees stand singly or in threes, with sunny lawn between them.
 - **The university's roof** is pale weathered copper, `#c3d2bb` in sun, `#9fbeb1` in shade. On the western wing it has **some twenty small roof windows and vents** in rows, about half of them on the two slopes towards the park. **Two eight-sided corner towers with green caps** stand where the south-east wing ends in its half circle, about (280,991) and (292,982); the map's outline has a small bulge for each. In the game (`landmarks/parks.js`) an even, stronger mint with brick chimneys, neither windows nor turrets. The whole house, with sizes: [The university's main building](university-main-building.md), row 216.
 
-## The yard of Burgårdens gymnasium (row 192)
+## The yard of Burgårdens gymnasium (was row 192)
+**Built since #2626**, looked at on 479e4324b: slabs, lines and hexagon. "In the game" below is the state before.
+
 Game: 1206,752 from 20 m up facing yaw 0. The houses: [Skånegatan](skanegatan.md).
 
 - **One floor** from wall to wall: pinkish slabs, `#a09794`, and on them **a net of pale lines, `#aaaca7`, about 0.6 m wide, that form triangles with sides of about 7 m**. In the game asphalt, with wedges of pale slabs in the east.
@@ -34,6 +40,8 @@ Game: 1206,752 from 20 m up facing yaw 0. The houses: [Skånegatan](skanegatan.m
 - **Between turf and northern house**, in 2025 but not in 2021, two low red-brown things in one line, benches (a), from about (1211,703.5) to (1220,708.5), with a gap at x 1216.
 - **Planted strips** about 2 m wide along the eastern house, from about (1229.5,694) to (1232,709) and from (1233.5,723) to (1236,739), with the entrance between them. In the game none.
 - The trees north-east and south-east of the turf stand in about the right places; the real ones are larger.
+
+Built on 30 December (`src/yards/slab-floors.js`): floor, net, turf, seats and planted strips. Left: the two small goals, and larger trees.
 
 ## The schoolyard at Masthuggsterrassen (row 193)
 Game: -1580,1200 from 25 m up facing yaw 320. Playground, walls, fence and the row of birches east of the pitch are there.
@@ -45,6 +53,8 @@ Game: -1580,1200 from 25 m up facing yaw 320. Playground, walls, fence and the r
 - **The curved student houses west of the street** have nearly white roofs, `#cad8d8` to `#d5dadd`. In the game a darker grey.
 
 ## The park corner between Avenyn, Parkgatan and Södra Vägen (row 194)
+**On f50f6ac12** (#2608) the trees south of the slanting path are closed; north of it low undergrowth and one tree, and the slabs in the east are still there.
+
 Game: 345,565 from 20 m up facing yaw 40; 345,555 facing yaw 60. The ring of hedge with the statue, the hedges by Avenyn, the kiosk and the hut with a planted roof are there.
 
 - **The eastern half is a closed thicket**, corners about (365,512), (375,502), (397,526), (370,549): trees and tall shrubs down to the pavements, the ground to be seen only along the one path through it. So in 2021 and in 2025. From the street one sees a wall of green, not through to the other side (a). **In the game an open lawn with about eight trees.**

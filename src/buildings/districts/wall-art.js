@@ -88,16 +88,18 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
   const nx = uy, ny = -ux;
   const at = (u, y, out, tu = 1, tv = 1, tl = 2, te = 9) => t.vert(ax + ux * u + nx * out, base + y, -(ay + uy * u + ny * out), tu, tv, tl, te);
   const seed = Math.floor(hash01(ax * 7 + ay * 13) * 256); // no two walls have the same stains
-  let laid = false; // brick, plaster and marble need their place on the wall, paint does not
-  const paint = (hex) => { laid = false; t.setColor(cap.set(hex)); t.setFac(PLAIN, 0, 1, F_RAISED); };
+  let laid = false, wraps = false; // brick, plaster and marble need their place on the wall, paint does not; brick and plaster also go round the corners of a box
+  const paint = (hex) => { laid = wraps = false; t.setColor(cap.set(hex)); t.setFac(PLAIN, 0, 1, F_RAISED); };
   /** Bare brick, for `flat` and `quad`. */
-  const brick = (hex) => { laid = true; t.setColor(cap.set(hex)); t.setFac(LAMELLA | (15 << 4), 0, 1, F_RAISED | F_BRICK); };
+  const brick = (hex) => { laid = wraps = true; t.setColor(cap.set(hex)); t.setFac(LAMELLA | (15 << 4), 0, 1, F_RAISED | F_BRICK); };
   /** Plaster or rough stone, for `flat` and `quad`: with a grain, streaks and shade, but no cornice, pipe or peeling paint. */
-  const plaster = (hex) => { laid = true; t.setColor(cap.set(hex)); t.setFac(LAMELLA | (15 << 4), seed, 1, F_RAISED); };
+  const plaster = (hex) => { laid = wraps = true; t.setColor(cap.set(hex)); t.setFac(LAMELLA | (15 << 4), seed, 1, F_RAISED); };
   /** Polished slabs with veins and thin joints, for `flat`, `quad` and the front of a `box` (its sides stay one plain tone); the shader reads the bits for a door as this. */
-  const marble = (hex) => { laid = true; t.setColor(cap.set(hex)); t.setFac(LAMELLA | (15 << 4), seed, 1, F_RAISED | (1 << DOOR_SHIFT)); };
+  const marble = (hex) => { laid = true; wraps = false; t.setColor(cap.set(hex)); t.setFac(LAMELLA | (15 << 4), seed, 1, F_RAISED | (1 << DOOR_SHIFT)); };
   const front = () => t.setNormal(nx, 0, -ny);
   const quad = (p, out) => { front(); for (const [u, y] of p) laid ? at(u, y, out, u, y, L, eaves) : at(u, y, out); t.quad(); };
+  /** A piece that is seen from behind, `out` metres off the wall, its corners against the clock from there. */
+  const back = (p, out) => { t.setNormal(-nx, 0, ny); for (const [u, y] of p) laid ? at(u, y, out, -u, y, L, eaves) : at(u, y, out); t.quad(); };
   const flat = (a, b, y0, y1, out) => quad([[a, y0], [b, y0], [b, y1], [a, y1]], out);
   /** Glass as in an office window. */
   const pane = (a, b, y0, y1, out, hex = '#3a4144') => { t.setColor(cap.set(hex)); t.setFac(MODERN, 200, 1, 0); front(); at(a, y0, out, 0.3, 0.6, 3, 3); at(b, y0, out, 2.7, 0.6, 3, 3); at(b, y1, out, 2.7, 2.4, 3, 3); at(a, y1, out, 0.3, 2.4, 3, 3); t.quad(); };
@@ -106,10 +108,11 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
     flat(a, b, y0, y1, out);
     t.setNormal(0, 1, 0); at(a, y1, out); at(b, y1, out); at(b, y1, from); at(a, y1, from); t.quad();
     t.setNormal(0, -1, 0); at(b, y0, out); at(a, y0, out); at(a, y0, from); at(b, y0, from); t.quad();
-    t.setNormal(-ux, 0, uy); at(a, y0, from); at(a, y0, out); at(a, y1, out); at(a, y1, from); t.quad();
-    t.setNormal(ux, 0, -uy); at(b, y0, out); at(b, y0, from); at(b, y1, from); at(b, y1, out); t.quad();
+    const side = (u, y, o, along) => (wraps ? at(u, y, o, along, y, L, eaves) : at(u, y, o)), deep = out - from; // its courses go on from those in front
+    t.setNormal(-ux, 0, uy); side(a, y0, from, a - deep); side(a, y0, out, a); side(a, y1, out, a); side(a, y1, from, a - deep); t.quad();
+    t.setNormal(ux, 0, -uy); side(b, y0, out, b); side(b, y0, from, b + deep); side(b, y1, from, b + deep); side(b, y1, out, b); t.quad();
   };
-  return { t, at, ux, uy, paint, brick, plaster, marble, quad, flat, pane, box, nx, ny };
+  return { t, at, ux, uy, paint, brick, plaster, marble, quad, back, flat, pane, box, nx, ny };
 }
 
 const BLOOMS = [['#6b4a9c', '#8d6fc0', '#3f2f6e'], ['#3f62a8', '#6f93cf', '#29417a'], ['#e9e6ee', '#cfcbe0', '#8a7fb0'], ['#9a5fae', '#c08fd0', '#5f3578']], LEAF = ['#4a6b4f', '#34563f', '#6d8a5c'];

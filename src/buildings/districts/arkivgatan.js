@@ -19,9 +19,9 @@ const peak = (to, m, wall, more) => ({ kind: 'raised', to, min: 8, hex: wall, la
 
 // Yellow brick: a ground floor of dark stone, five floors over it. `stacks`: [middle, width, colour of the sheet] of balconies above each other; windows fill the wall between them,
 // or stand as in `own`: [middle, width, panes].
-const YELLOW = '#bcb093', SOFT = '#c3b89d', SHOP = 4.1;
-const front = (to, L, h, wall, stacks = [], { own, ...more } = {}) => {
-  const storey = (h - SHOP - 0.4) / 5, level = [0, 1, 2, 3, 4].map((k) => SHOP + k * storey), at = [];
+const HONEY = '#cdb592', YELLOW = '#bcb093', SOFT = '#c3b89d', SHOP = 4.1;
+const front = (to, L, h, wall, stacks = [], { own, floors = 5, ...more } = {}) => {
+  const storey = (h - SHOP - 0.4) / floors, level = Array.from({ length: floors }, (_, k) => k).map((k) => SHOP + k * storey), at = [];
   let from = 0.5;
   for (const [m, w] of [...stacks, [L + 0.5, 2]]) {
     const to = m - w / 2, n = Math.floor((to - from) / 2.5);
@@ -63,8 +63,19 @@ export const LOOKS = {
   arkivTorpaLong: old(B, 5, '#7a4e3d', { art: [peak(SE, 30.6, B, { min: 30 }), bay(SE, B, 4, { min: 30, upto: 4, sheet: COPPER }), peak(SW, 5, B, { max: 11 })] }),
   arkivTorpaEnd: { style: STONE, walls: ['#c9bd9c'], sober: 2, hall: 5, roof: 'hipped', joined: [8, 0.95, 3], tiles: 1, tiled: 1, dormers: 1, foot: [4, '#a99b7c', 0, 0, 1], seed: 85 },
   arkivTorpaNorth: row(A, 5, '#734737', CREAM, [S], {}),
-  arkivPalace: { ...slab('#cdc3a6', [...front(NE, 34.5, 17.5, '#cdc3a6', [], { brick: 0 }), ...front(SE, 30.4, 17.5, '#cdc3a6', [], { brick: 0 }), ...front(NW, 29.2, 17.5, '#cdc3a6', [], { brick: 0 })]), brick: 0 },
-  arkivPalaceYard: { ...slab('#cdc3a6', []), brick: 0 },
+  // The house of 1936 beside the concert hall: four floors over a tall ground floor. Towards the square twenty narrow windows a floor in dark frames, on the side street wide ones, two stacks of open balconies and
+  // garages behind brown-red doors, from a photo; how many garages, and Geijersgatan's windows, are guesses.
+  arkivPalace: {
+    ...slab(HONEY, [
+      ...front(NE, 34.5, 17.5, HONEY, [], { floors: 4, frame: DARK, own: [[Array.from({ length: 20 }, (_, i) => +(3.5 + i * 1.447).toFixed(2)), 0.95, 1]] }),
+      ...front(SE, 30.4, 17.5, HONEY, [[7.8, 3], [21, 3]], { floors: 4, own: [[[3, 12.1, 16.7, 26.6], 2.5, 4]] }),
+      { kind: 'rowgates', to: SE, min: 28, cols: ['#6f3f33'], post: '#b9b1a0', every: 3.4, h: 2.35, top: SHOP },
+      ...front(NW, 29.2, 17.5, HONEY, [], { floors: 4 }),
+      ...[NE, SE, NW].map((to) => ({ kind: 'cornice', to, min: 28, hex: COPPER, h: 0.12, out: 0.45 })),
+    ]), hall: 5, stacks: { every: 99, to: SE, rows: [], from: 1 },
+  },
+  // In its yard, a floor up: low roofs.
+  arkivPalaceYard: { style: MODERN, walls: [HONEY], brick: 1, plain: 1, roof: 'flat', noPlant: 1, cap: '#54585a', deck: ['#6d6f6e'], board: 0.2, art: [] },
   // The low part before it, with the way in to the cinema.
   arkivLobby: { style: MODERN, walls: ['#cfc4a4'], plain: 1, roof: 'flat', noPlant: 1, cap: '#54585a', deck: ['#6d6f6e'], board: 0.3, art: [{ kind: 'ribbon', to: NE, min: 20, panel: '#cfc4a4', foot: 0, at: [1.6], h: 2.5, every: 2.9, frame: DARK, a: 0.6, b: 33.9 }] },
 };
@@ -76,7 +87,7 @@ const HOUSES = [
   [612, -1003, 'arkivYellowNorth', 19, 2], [611, -1025, 'arkivYellow', 18.6, 2], [609, -1045, 'arkivSix', 18.7, 2], [606, -1064, 'arkivYellowWest', 19.1, 2], [614, -1076, 'arkivGreenBalconies', 19, 2],
   [636, -1073, 'arkivGreyBays', 18.4, 2], [654, -1070, 'arkivYellowBend', 18.5, 2], [675, -1055, 'arkivYellowSouth', 19.6, 2], [659, -1030, 'arkivYellowAvenyn', 20, 2], [645, -1012, 'arkivSoftAvenyn', 20.1, 2],
   [616, -1106, 'arkivTorpa', 15, 2], [655, -1138, 'arkivTorpaLong', 15, 2], [684, -1123, 'arkivTorpaEnd', 15, 2], [658, -1105, 'arkivTorpaNorth', 16.6, 2],
-  [700, -1097, 'arkivPalace', 17.5, 2], [679, -1108, 'arkivPalaceYard', 16, 2], [704, -1088, 'arkivLobby', 4.1, 2],
+  [700, -1097, 'arkivPalace', 17.5, 2], [679, -1108, 'arkivPalaceYard', 4.7, 2], [704, -1088, 'arkivLobby', 4.1, 2],
 ];
 
 export const settle = (buildings) => settlePostwar(buildings, HOUSES);

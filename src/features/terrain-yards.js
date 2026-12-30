@@ -16,6 +16,7 @@ import { far, YARD } from '../yards/far.js';
 import { GOODS as BRUNNSBO_GOODS, PAINTS, WORKS as BRUNNSBO_WORKS } from '../yards/brunnsbo-works.js';
 import { GOODS as KROKSLATT_GOODS, WORKS as KROKSLATT_WORKS } from '../yards/krokslatt-yards.js';
 import { GOODS as OLD_RIVER_GOODS, WORKS as OLD_RIVER_WORKS } from '../yards/old-river-yards.js';
+import { GOODS as FREIGHT_GOODS, WORKS as FREIGHT_WORKS } from '../yards/majorna-freight.js';
 import { GOODS as RAILWAY_GOODS, WORKS as RAILWAY_WORKS } from '../yards/railway-works.js';
 import { GOODS as NORTH_RAILWAY_GOODS, WORKS as NORTH_RAILWAY_WORKS } from '../yards/railway-works-north.js';
 import { GOODS as LAST_GOODS, WORKS as LAST_WORKS } from '../yards/slatta-damm-last-yards.js';
@@ -25,7 +26,7 @@ import { GOODS as RINGON_GOODS, WORKS as RINGON_WORKS } from '../yards/ringon-wo
 import { GOODS as RINGON_YARD_GOODS, WORKS as RINGON_YARD_WORKS } from '../yards/ringon-yards.js';
 import { GOODS as TUVEVAGEN_GOODS, WORKS as TUVEVAGEN_WORKS } from '../yards/tuvevagen-works-yard.js';
 
-const GOODS = [...BRUNNSBO_GOODS, ...SLATTA_GOODS, ...LAST_GOODS, ...TUVE_GOODS, ...TUVEVAGEN_GOODS, ...RAILWAY_GOODS, ...NORTH_RAILWAY_GOODS, ...OLD_RIVER_GOODS, ...KROKSLATT_GOODS, ...RINGON_GOODS, ...RINGON_YARD_GOODS], WORKS = [...BRUNNSBO_WORKS, ...SLATTA_WORKS, ...LAST_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...RAILWAY_WORKS, ...NORTH_RAILWAY_WORKS, ...OLD_RIVER_WORKS, ...KROKSLATT_WORKS, ...RINGON_WORKS, ...RINGON_YARD_WORKS]; // where a photo says what stands there
+const GOODS = [...BRUNNSBO_GOODS, ...FREIGHT_GOODS, ...SLATTA_GOODS, ...LAST_GOODS, ...TUVE_GOODS, ...TUVEVAGEN_GOODS, ...RAILWAY_GOODS, ...NORTH_RAILWAY_GOODS, ...OLD_RIVER_GOODS, ...KROKSLATT_GOODS, ...RINGON_GOODS, ...RINGON_YARD_GOODS], WORKS = [...BRUNNSBO_WORKS, ...FREIGHT_WORKS, ...SLATTA_WORKS, ...LAST_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...RAILWAY_WORKS, ...NORTH_RAILWAY_WORKS, ...OLD_RIVER_WORKS, ...KROKSLATT_WORKS, ...RINGON_WORKS, ...RINGON_YARD_WORKS]; // where a photo says what stands there
 const LEVELS = { standard: { large: 230, small: 100 }, cinematic: { large: 420, small: 190 } }; // m to which they are drawn
 const ROOM = 220;       // at most this many of each kind, or its own `room`
 const STEP = 6;         // m the camera may move before the nearest are chosen again

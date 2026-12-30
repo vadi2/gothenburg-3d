@@ -1,6 +1,8 @@
 // Four playgrounds in Masthugget and Majorna and the garden on the terrace behind Bangatan's long brown house (T39), after the city's aerial photo of 2025 (CC0), to about half a metre.
 // Seen from above only: which sort a thing on the sand is, is often a guess.
 import { placesOf } from './skar-play.js';
+import { FREIGHT_GROUND } from './majorna-freight.js';
+import { NURSERY_YARD_GROUND, NURSERY_YARD_KEPT, nurseryYardPlay } from './majorna-nurseries.js';
 import { SCHOOL_YARD_GROUND, SCHOOL_YARD_KEPT, schoolYardPlay } from './majorna-school-yards.js';
 
 // The square maze of hedges in the park west of Bangatan: a point `u` metres along its north-western side from the western corner, and `v` in from it.
@@ -29,11 +31,11 @@ export const MASTHUGGET_PLAY_GROUND = [
   ['mint', [[-1637.4, 1399.4], [-1632.4, 1399], [-1631.4, 1410], [-1637, 1417], [-1646, 1417.4], [-1646, 1409.4], [-1637.4, 1409]]],
   // the terrace behind Bangatan
   ['asphalt', [[-1840.6, 1193], [-1822.4, 1191], [-1820.6, 1206], [-1819, 1226], [-1814, 1240], [-1811.6, 1262], [-1824, 1267.6]]],
-  ...SCHOOL_YARD_GROUND,
+  ...SCHOOL_YARD_GROUND, ...NURSERY_YARD_GROUND, ...FREIGHT_GROUND, // the freight quay
 ];
 
 /** What the invented bushes and people keep out of. */
-export const MASTHUGGET_PLAY_KEPT = [MASTHUGGET_PLAY_GROUND[1][1], COURT_PIT, MASTHUGGET_PLAY_GROUND[3][1], ...SCHOOL_YARD_KEPT];
+export const MASTHUGGET_PLAY_KEPT = [MASTHUGGET_PLAY_GROUND[1][1], COURT_PIT, MASTHUGGET_PLAY_GROUND[3][1], ...SCHOOL_YARD_KEPT, ...NURSERY_YARD_KEPT];
 
 /** [x, z, how far they reach, [[sort, x, z, rot, luck, paint]]], see play-models.js. */
 const PLACES = [
@@ -47,7 +49,7 @@ const PLACES = [
   [-1926, 1270, 14, [['tower', -1928.8, 1264.8, 0.1, 0.5, 3], ['nest', -1922.8, 1275.4, 0.2, 0.5, 3]]],
   [-1640, 1408, 14, [['greenTable', -1645.4, 1401.4, 0.1, 0.3, 3], ['greenTable', -1645.4, 1405, 0.1, 0.8, 3], ['logs', -1641.4, 1413, 0.4, 0.6, 3]]],
 ];
-export const masthuggetPlay = (ctx) => [...placesOf(ctx, PLACES), ...schoolYardPlay(ctx)];
+export const masthuggetPlay = (ctx) => [...placesOf(ctx, PLACES), ...schoolYardPlay(ctx), ...nurseryYardPlay(ctx)];
 
 // The maze: the hedge round it off the photo; within it most of the lines that the city's survey has as railings (yards/surveyed-edges.js leaves them to this), and two more that the photo shows.
 const ROUND_MAZE = [[0, 0, WIDE, 0], [WIDE, 0, WIDE, DEEP], [0, 0, 0, DEEP], [0, DEEP, 6.7, DEEP], [8.3, DEEP, WIDE, DEEP]]; // [u, v, u, v]; the way in lies between two low walls of the survey

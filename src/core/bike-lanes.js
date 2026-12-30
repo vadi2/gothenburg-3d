@@ -90,10 +90,10 @@ export function paintLaneBikes(ctx, streets, crossings, p, wear, flat, y) {
 const IN = 5, LONG = 90; // m from where a path begins to its first symbols, and between those further on
 /**
  * What is painted on piece p of a cycle path: bikes, and people walking beside them where a line divides it. The city's handbook wants them where
- * paths meet and begin. Paths that everybody shares have none, only a sign (features/street-path-signs.js). up(x, z): m above the ground.
+ * paths meet and begin. A side of slabs or reddish asphalt has no walker: it shows by itself who goes there. Paths that everybody shares have none, only a sign (features/street-path-signs.js). up(x, z): m above the ground.
  */
 export function paintPathSymbols(ctx, streets, crossings, p, wear, flat, up) {
-  const { parts, oneWay, run } = p.path, ride = parts?.ride ?? { off: 0, w: 2 * p.hw };
+  const { parts, oneWay, laid, run } = p.path, ride = parts?.ride ?? { off: 0, w: 2 * p.hw };
   const paint = (strokes, t, off, way) => {
     const mx = p.ax + p.ux * t, mz = p.az + p.uz * t, x = mx - p.uz * off, z = mz + p.ux * off;
     if (!crossings.near(mx, mz, 3, true) && !streets.unpainted(p, x, z)) paintStrokes(ctx, wear, flat, strokes, x, z, p.ux * way, p.uz * way, up);
@@ -110,6 +110,6 @@ export function paintPathSymbols(ctx, streets, crossings, p, wear, flat, up) {
     if (t < 0 || t >= p.len) continue;
     paint(BIKE, t, ride.off + (oneWay || ride.w < 2.1 ? 0 : (way * ride.w) / 4), way);
     if (oneWay) paint(ARROW, Math.min(p.len, t + 1.9), ride.off, 1);
-    if (parts) paint(WALKER, t, parts.walk.off, way);
+    if (parts && !laid) paint(WALKER, t, parts.walk.off, way);
   }
 }

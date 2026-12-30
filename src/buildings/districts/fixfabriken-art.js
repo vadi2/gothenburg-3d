@@ -15,7 +15,7 @@ export const FIXFABRIKEN = {
     for (const [u, s] of [[a, -1], [b, 1]]) {
       const side = [[eaves - 0.1, 0.03], [y, 0.03], [y, back], [eaves - 0.1, 0]];
       t.setNormal(ux * s, 0, -uy * s);
-      for (const [v, o] of s > 0 ? side.reverse() : side) point(u, v, o);
+      for (const [v, o] of s > 0 ? side.reverse() : side) point(u, v, o, u - s * o, v, L, eaves); // the courses go on round the corner
       t.quad();
     }
     paint(lid); box(a - 0.1, b + 0.1, y, y + 0.14, 0.12, back - 0.2);

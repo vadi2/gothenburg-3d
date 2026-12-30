@@ -129,7 +129,8 @@ def main(raw, data):
         if name == "service":
             line = line.difference(TRACED)
         if name in ON_FOOT:
-            line = line.difference(shapely.union_all([g for g in shapely.get_parts(line.intersection(near(bays, line, 0).buffer(1.5))) if len(bays.query(g, "intersects")) > 3]).buffer(0.1))
+            # more than three bays, each with two sides
+            line = line.difference(shapely.union_all([g for g in shapely.get_parts(line.intersection(near(bays, line, 0).buffer(1.5))) if len(bays.query(g, "intersects")) > 6]).buffer(0.1))
         clearance = half + ROOM if name in NARROW else 0
         for things, room in ((walls, clearance), *([(bays, clearance or half)] if name in YARDS else [])):
             line = line.difference(near(things, line, room).buffer(room))

@@ -135,7 +135,7 @@ export function pathRise(segments, owns = () => false, onGround = () => [], hidd
   }
   /**
    * Where a kerb runs close beside line xz of a path of this width, no grass grows between them: the paving goes up to the kerb.
-   * Ribbons [{ xz, width, halves, lifts }] that fill those gaps, from just under the path to the middle of the kerbstone, and end at a street that crosses.
+   * Ribbons [{ xz, width, halves, lifts, side: 1 on the right of the path, -1 on its left }] that fill those gaps, from just under the path to the middle of the kerbstone, and end at a street that crosses.
    */
   function strips(xz, width) {
     const out = [], h = width / 2;
@@ -163,7 +163,7 @@ export function pathRise(segments, owns = () => false, onGround = () => [], hidd
     for (side of [-1, 1]) {
       let row = [], from = 0, gone = 0;
       const end = (to) => {
-        if (row.length > 1 && to - from >= SHORTEST) out.push({ xz: Float64Array.from(row.flatMap((p) => [p.x, p.z])), width: 2 * Math.max(...row.map((p) => p.half)), halves: row.map((p) => p.half), lifts: row.flatMap((p) => [p.up, p.up]) });
+        if (row.length > 1 && to - from >= SHORTEST) out.push({ xz: Float64Array.from(row.flatMap((p) => [p.x, p.z])), width: 2 * Math.max(...row.map((p) => p.half)), halves: row.map((p) => p.half), side, lifts: row.flatMap((p) => [p.up, p.up]) });
         row = [];
       };
       const add = (p) => { // inside a corner of the path the next point can lie behind the last

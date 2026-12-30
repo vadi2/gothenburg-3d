@@ -1,6 +1,7 @@
 // Shopfronts, name signs, awnings, hanging signs and pavement clutter on real building facades.
 // Overture `places` say what kind of business sits where; names are invented (see shops/catalog.js).
 import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
+import { NumberList } from '../core/number-list.js';
 import { Grid } from '../core/spatial.js';
 import { isMeasured } from '../buildings/classify.js';
 import { LOOKS } from '../buildings/suburbs.js';
@@ -21,6 +22,7 @@ import { furnishYards, LONG, SIX, TOP, yardMaterial } from './shops/yard-cafes.j
 import { lampWallMaterial, lampWalls } from './shops/door-lamps.js';
 import { foldingChair, foldingPaint, foldingTable } from './shops/folding.js';
 import { drawLongTable, longTablesOf } from './shops/long-tables.js';
+import { furnishFields } from './shops/table-fields.js';
 import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
 import { LETTERS, letterGlass, letterMaterial, letterSheet } from './shops/lettering.js';
 import { signFaces } from './shops/signs.js';
@@ -277,6 +279,7 @@ export default {
       yield* publishTables(ctx, shops, atlas, asphalt);
       yield;
       yield* furnishYards(ctx, yardWood);
+      yield* furnishFields(ctx, yardWood, pavingOn(ctx, asphalt));
       yield;
       hangFlags(ctx, segments);
       endFronts(ctx, shops);
@@ -926,7 +929,7 @@ function streetSide(ctx, s, e, yards, square) {
 
 /** Collects quads for one tile. Coordinates are in the shop's own frame: u right (seen from the street), y up, d out from the wall. */
 class Builder {
-  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = []; this.nor = []; this.uv = []; this.col = []; this.glow = []; this.room = []; this.door = [0, 0]; this.doorway = []; this.kind = []; this.at = []; this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
+  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = new NumberList(); this.nor = new NumberList(); this.uv = new NumberList(); this.col = new NumberList(); this.glow = new NumberList(); this.room = new NumberList(); this.door = [0, 0]; this.doorway = new NumberList(); this.kind = []; this.at = new NumberList(); this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
   frame(s) { this.s = s; this.t = 0; this.fit = null; this.rx = s.nz; this.rz = -s.nx; }
   /** Four [u, y, d] corners, counter-clockwise from the visible side. `uv`: a rectangle of the atlas, or the four corners one by one. */
   quad(p, color = '#ffffff', uv = this.white, glow = 0, room = 0) {
@@ -975,17 +978,17 @@ class Builder {
   /** Yields between the larger steps; returns the geometry. */
   *geometry(rooms = false) {
     const T = this.THREE, g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('position', new T.BufferAttribute(this.pos.done(), 3));
     yield;
-    g.setAttribute('normal', new T.Float32BufferAttribute(this.nor, 3));
+    g.setAttribute('normal', new T.BufferAttribute(this.nor.done(), 3));
     yield;
-    g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2));
+    g.setAttribute('uv', new T.BufferAttribute(this.uv.done(), 2));
     yield;
-    g.setAttribute('color', new T.Float32BufferAttribute(this.col, 3));
+    g.setAttribute('color', new T.BufferAttribute(this.col.done(), 3));
     yield;
-    g.setAttribute('glow', new T.Float32BufferAttribute(this.glow, 1));
-    if (rooms) { g.setAttribute('room', new T.Float32BufferAttribute(this.room, 1)); g.setAttribute('doorway', new T.Float32BufferAttribute(this.doorway, 3)); }
-    else { g.setAttribute('kind', new T.Uint8BufferAttribute(this.kind, 1)); g.setAttribute('at', new T.Float32BufferAttribute(this.at, 3)); g.setAttribute('away', new T.Int8BufferAttribute(this.away, 4, true)); }
+    g.setAttribute('glow', new T.BufferAttribute(this.glow.done(), 1));
+    if (rooms) { g.setAttribute('room', new T.BufferAttribute(this.room.done(), 1)); g.setAttribute('doorway', new T.BufferAttribute(this.doorway.done(), 3)); this.at.drop(); }
+    else { g.setAttribute('kind', new T.Uint8BufferAttribute(this.kind, 1)); g.setAttribute('at', new T.BufferAttribute(this.at.done(), 3)); g.setAttribute('away', new T.Int8BufferAttribute(this.away, 4, true)); this.room.drop(); this.doorway.drop(); }
     yield;
     g.setIndex(this.idx.concat(this.fine));
     yield;
@@ -1278,6 +1281,9 @@ const WAY = 0.45, WIDE = 1.76; // m: half the way to a door that stays free, and
 const hasBoard = (s, atlas) => !!atlas.boards[s.type] && hash01('p' + s.seed) < 0.55;
 const CHAIR = 0.66; // m from the middle of the table to that of a chair
 
+/** How high kerbs, slabs and streets for walking lie on the ground: (x, z, y) => metres. Below 0 in yards, where the ground is drawn a little lower. */
+const pavingOn = (ctx, asphalt) => (x, z, y) => Math.max(ctx.floor?.above(x, z, y) ?? 0, ctx.streetDetails?.pavedAt?.(x, z) || -Infinity, asphalt?.on(x, z) || -Infinity);
+
 /** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts; long tables also long, top (height of the table top) and seats; those on a terrace seats and roofed }], closing(item) 0..1, away(item) }, for the guests. */
 function* publishTables(ctx, shops, atlas, asphalt) {
   const parts = ({ third, long }) => long ? LONG : [[-CHAIR, 0, CHAIR, 0, 0.22], [0, 0, 0, 0, 0.33], ...(third ? [[0, 0, 0, CHAIR, 0.22]] : [])];
@@ -1291,8 +1297,7 @@ function* publishTables(ctx, shops, atlas, asphalt) {
   const streets = ctx.streetIndexJob?.result; // there once the furniture stands
   // Trees, what a square of its own feature has (those are not in the furniture's `room`), and tracks in gravel or grass.
   const onSomething = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8) || /^(square-|seat$)/.test(ctx.postAt?.(x, z, 0.33)?.kind) || ctx.looseBedAt?.(x, z);
-  // What things outside stand on, from the threshold: the ground often falls away from the wall, and kerbs, slabs and streets for walking lie on top of it.
-  const paved = (x, z, y) => Math.max(ctx.floor?.above(x, z, y) ?? 0, ctx.streetDetails?.pavedAt?.(x, z) || -Infinity, asphalt?.on(x, z) || -Infinity); // below 0 in yards, where the ground is drawn a little lower
+  const paved = pavingOn(ctx, asphalt); // what things outside stand on, from the threshold: the ground often falls away from the wall
   for (const s of shops) s.level = (u, d) => { const x = s.x + s.nz * u + s.nx * d, z = s.z - s.nx * u + s.nz * d, y = ctx.heightAt(x, z); return y + paved(x, z, y) - s.y; };
   // The way out of every shop, also the one next door: [x, z, nx, nz] of each door.
   const doors = new Grid(4);

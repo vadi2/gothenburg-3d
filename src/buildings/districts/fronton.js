@@ -82,7 +82,7 @@ export function fronton(t, o, { ring, base, eaves, floors, style, flags, seed, w
       t.quad();
     } else for (const [q, d] of [[r + 0.12, OUT + 0.03], [r, OUT + 0.05]]) {
       if (q === r) glass(); else face(0, 0, 1);
-      for (let i = 0; i < 4; i++) { const [c, s, c1, s1] = [Math.cos((i * Math.PI) / 8), Math.sin((i * Math.PI) / 8), Math.cos(((i + 1) * Math.PI) / 8), Math.sin(((i + 1) * Math.PI) / 8)].map((n) => n * q); v(m - c, d, y + s); v(m + c, d, y + s); v(m + c1, d, y + s1); v(m - c1, d, y + s1); t.quad(); }
+      for (let i = 0; i < 4; i++) { const [c, s, c1, s1] = [Math.cos((i * Math.PI) / 8), Math.sin((i * Math.PI) / 8), Math.cos(((i + 1) * Math.PI) / 8), Math.sin(((i + 1) * Math.PI) / 8)].map((n) => n * q); for (const [e, k] of [[-c, s], [c, s], [c1, s1], [-c1, s1]]) q === r ? v(m + e, d, y + k, 1.5 + (1.2 * e) / r, 0.6 + (1.8 * k) / r, 3, 3) : v(m + e, d, y + k); t.quad(); }
     }
     plain(paint('#ece8dc')); flat(m - 0.04, m + 0.04, y, y + (tall ?? r), OUT + 0.07);
     if (tall) flat(m - w / 2, m + w / 2, y + tall * 0.62, y + tall * 0.62 + 0.06, OUT + 0.07);
