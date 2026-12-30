@@ -113,7 +113,7 @@ export function optimiseScene(ctx, warm) {
         seen.add(t.object);
         const c = { ...t, mask: entry.mask };
         culled.push(c);
-        if (!t.object.isInstancedMesh) { unmeasured.push(c); if (active) once?.keep(t.object.geometry); }
+        if (!t.object.isInstancedMesh) { unmeasured.push(c); if (active && !mesh.userData.read) once?.keep(t.object.geometry); }
       }
       tiled.push(entry);
       stats.tiledMeshes++; stats.tiles += entry.tiles.length;

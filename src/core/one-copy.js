@@ -15,7 +15,7 @@ export function oneCopy(gl) {
   gl.deleteBuffer = (buffer) => { left.add(buffer); if (!held.has(buffer)) deleteBuffer.call(gl, buffer); };
 
   function release(attribute, buffer) {
-    if (attribute.version || left.has(buffer)) return; // it does change, or is not on the card any more
+    if (attribute.version || !buffer || left.has(buffer)) return; // it does change, or is not on the card (any more)
     const { array } = attribute, Type = array.constructor, { length } = array;
     const own = new WeakRef(array); // still there if a feature has kept it, to change it later: then it must be this one
     const become = (value) => Object.defineProperty(attribute, 'array', { value, writable: true, enumerable: true, configurable: true });
