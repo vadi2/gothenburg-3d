@@ -86,7 +86,7 @@ same('closer, where the nearest street is farther off', spot(closer({ x: 500, z:
 same('closer, without a street', closer({ x: 0, z: 0 }, { x: 0, z: 900 }, () => null), null);
 same('round distances', [3, 74, 330, 2480].map(roughly), [10, 70, 350, 2500]);
 same('directions', [towards(0, -5), towards(5, 5), towards(-5, 0)], ['north', 'south-east', 'west']);
-same('the year on a stamp', ['1844–1849', '1906 and about 1946', '1906 och omkring 1946', '1810–1950s', '1810–1950-talet', '1880-talet och 1910-talet', 'probably 1350–1400', '2015, 2024'].map(yearOn), ['1849', '1906', '1906', '1810', '1810', '', '', '2015']);
+same('the year on a stamp', ['1844–1849', '1906 and about 1946', '1906 och omkring 1946', '1810–1950s', '1810–1950-talet', '1880-talet och 1910-talet', 'probably 1350–1400', '2015, 2024', 'around 1730', '1700s or 1806', '1700-talet eller 1806'].map(yearOn), ['1849', '1906', '1906', '1810', '1810', '', '', '2015', '', '', '']);
 check('three different stamps', new Set(GRADES.map((g) => stamp(clues[0], '1874', g))).size === 3);
 
 // ---------- In the game
