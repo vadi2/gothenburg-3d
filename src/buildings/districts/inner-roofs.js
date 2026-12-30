@@ -1,5 +1,6 @@
 // Roofs in the inner city that the map had wrong in kind or colour, read off the city's aerial photos of 2021 and 2025. No looks: the walls stay as they are.
 // What was seen on each: docs/reference/roofs-inner-city.md. Metres, x east and z south.
+import { inside as holds } from '../shapes.js';
 import { houseAt } from './settle.js';
 
 const LOW = 0.7; // pieces of ../roof-works.js begin that far under the top of the walls
@@ -121,16 +122,23 @@ export const LOOKS = {};
 
 /** Corners on the outline `ring` of the house, or up to 0.8 m past it, a hand's breadth inside: else the sides of a piece lie in the same plane as the wall under them, and both flicker. */
 function within(works, ring) {
-  const p = ring.map((n, i) => (i % 2 ? -n : n) / 10), n = p.length, IN = 0.06;
+  const plan = ring.map((v) => v / 10), p = plan.map((v, i) => (i % 2 ? -v : v)), n = p.length, IN = 0.06, walls = [];
   let area = 0;
   for (let i = 0; i < n; i += 2) area += p[i] * p[(i + 3) % n] - p[(i + 2) % n] * p[i + 1];
+  for (let i = 0; i < n; i += 2) {
+    const dx = p[(i + 2) % n] - p[i], dz = p[(i + 3) % n] - p[i + 1], l = Math.hypot(dx, dz), ex = dx / l, ez = dz / l, s = Math.sign(area);
+    walls.push({ l, nx: -ez * s, nz: ex * s, to: (x, z) => [(x - p[i]) * ex + (z - p[i + 1]) * ez, ((z - p[i + 1]) * ex - (x - p[i]) * ez) * s] }); // metres along it, metres inside
+  }
   return works.map((o) => {
     const at = [...o.at];
-    for (let k = 0; k < 16; k += 2) for (let i = 0; i < n; i += 2) { // twice round, for corners where two walls meet
-      const c = k % 8, dx = p[(i + 2) % n] - p[i], dz = p[(i + 3) % n] - p[i + 1], l = Math.hypot(dx, dz), ex = dx / l, ez = dz / l, s = Math.sign(area);
-      const along = (at[c] - p[i]) * ex + (at[c + 1] - p[i + 1]) * ez, inside = ((at[c + 1] - p[i + 1]) * ex - (at[c] - p[i]) * ez) * s;
-      if (along < -0.8 || along > l + 0.8 || inside < -0.8 || inside >= IN) continue;
-      at[c] -= ez * s * (IN - inside); at[c + 1] += ex * s * (IN - inside);
+    for (let k = 0; k < 16; k += 2) { // twice round, for corners where two walls meet
+      const c = k % 8, on = walls.some((w) => { const [u, v] = w.to(at[c], at[c + 1]); return Math.abs(v) < 0.03 && u > -0.03 && u < w.l + 0.03; });
+      const past = on || holds(plan, at[c], -at[c + 1]) ? 0.03 : 0.8; // past the end of a wall only what lies outside the house
+      for (const w of walls) {
+        const [u, v] = w.to(at[c], at[c + 1]);
+        if (u < -past || u > w.l + past || v < -0.8 || v >= IN) continue;
+        at[c] += w.nx * (IN - v); at[c + 1] += w.nz * (IN - v);
+      }
     }
     return { ...o, at };
   });
