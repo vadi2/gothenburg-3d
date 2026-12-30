@@ -21,6 +21,7 @@ const GRIP = 0.85 * G;       // most sideways force in a corner: the faster, the
 const RADIUS = 0.45;         // collision radius
 const WALL_TURN = 2.5;       // rad/s at most that a wall turns the bike
 const DEAD_END = 12, WAY_OUT = 20; // m: with less than this ahead a landing turns round, if there is this much the other way
+const BESIDE = 4;            // m: what is nearer than this one need not turn towards
 const FAR_STREET = 150;      // m: a landing goes to no street that is further away, if there is open ground by the place itself
 const POST_RADIUS = 0.3;     // the same against trunks, lamps and other posts: a near miss is a miss
 const CHANGE = 0.7;          // s for the camera from the saddle to one's own eyes, and back
@@ -61,6 +62,31 @@ export function createBike(ctx) {
       player.look.reset(); player.look.limits();
       chase.reset(); // on foot too: a landing asks what it would see
       if (player.walking) walk.reset();
+    },
+    /** After spawnOnRoad(x, z), which ends right beside the place: back along the street, or beyond it and facing the other way, until the place lies ahead at an angle. Else one looks straight across the street, from behind its trees and lamps. */
+    stepBack(x, z) {
+      const { x: px, y, z: pz } = player.position, h = player.heading, off = Math.hypot(x - px, z - pz), d = Math.min(Math.max(off, 10), 30);
+      if (off < BESIDE || Math.cos(Math.atan2(x - px, z - pz) - h) > 0.7) return;
+      /** m from the first wall on the way to the place: 0 in the open, more if it is inside a house or behind one. */
+      const hidden = () => {
+        const dx = x - player.position.x, dz = z - player.position.z, far = Math.hypot(dx, dz);
+        for (let m = 1; m < far; m++) if (ctx.blockedAt(player.position.x + dx * m / far, player.position.z + dz * m / far)) return far - m;
+        return 0;
+      };
+      const most = hidden() * 1.5 + 3; // at an angle the same wall is further from what is behind it
+      for (const way of [h, h + Math.PI]) {
+        const tx = px - Math.sin(way) * d, tz = pz - Math.cos(way) * d;
+        player.spawnOnRoad(tx, tz, way, true);
+        if (Math.hypot(player.position.x - tx, player.position.z - tz) < 7 && Math.cos(player.heading - way) > 0.7 && hidden() < most) return;
+      }
+      player.spawn(px, pz, h, y);
+    },
+    /** Turns the view, not the bike, towards what stands at x,z, till one rides on. */
+    faceTo(x, z) {
+      const dx = x - player.position.x, dz = z - player.position.z;
+      if (Math.hypot(dx, dz) < BESIDE) return;
+      player.look.turn(Math.atan2(dx, dz) - player.heading, 0);
+      chase.reset();
     },
     /** Snap to the nearest rideable road near x,z, on the right-hand side. facing: the way to go along it, if it
      *  matters. outside: not under a roof, nor right beside one (for landings from the air). here: at this very place, if it is free. */

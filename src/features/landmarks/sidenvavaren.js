@@ -3,7 +3,7 @@
 // "Moderna Göteborg: Centrum" (p. 206), the cornices off the city's base map. Guesses: the front towards Kungsgatan is as the one beside it, the sides towards the yard, the white house's south front.
 // Local frame: x east, z south, from the corner that stands out towards the square. Heights are metres above the sea; Y() takes them to the model's own. See docs/reference/otterhallan.md.
 import { paint } from '../../core/landmark-kit.js';
-import { along, field, ledge, range } from './boards.js';
+import { along, field, ledge, range, shopGlass } from './boards.js';
 import { lid } from './facade.js';
 import { counter } from './haga-dragonen.js';
 import { ribbons } from './ribbons.js';
@@ -21,7 +21,7 @@ function build(p, f, drop) {
   const foot = -drop, flat = (hex, ring, y) => lid(f, ring, ring.reduce((q, [x, z]) => [q[0] + x / ring.length, q[1] + z / ring.length], [0, 0]), y, hex);
   const glass = (w, from, to, y0, y1, bay) => { // shop windows between thin posts, from the pavement up
     const n = Math.max(1, Math.round((to - from) / bay)), b = (to - from) / n;
-    field(f, w.P, SHOP, from, to, Math.max(y0, foot), y1, 0.05); ledge(f, w.P, FRAME, from, to, foot, y0, 0.07);
+    range(n).forEach((i) => shopGlass(f, w.P, SHOP, from + b * i, from + b * (i + 1), Math.max(y0, foot), y1, 0.05)); ledge(f, w.P, FRAME, from, to, foot, y0, 0.07);
     range(n + 1).forEach((i) => ledge(f, w.P, FRAME, from + b * i - 0.05, from + b * i + 0.05, y0, y1, 0.09)); ledge(f, w.P, FRAME, from, to, y1, y1 + 0.1, 0.09);
   };
   const cap = (hex, w, y, d = 0.14) => { ledge(f, w.P, hex, -d, w.len + d, y - 0.22, y + 0.06, d); f.back(...[0, 1].map((i) => (w.e.a[i] + w.e.b[i]) / 2 - w.e.n[i] * 0.2), ...w.e.n, w.len, y - 0.4, y + 0.06, hex); };

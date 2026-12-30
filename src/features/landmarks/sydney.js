@@ -89,7 +89,7 @@ function south(p, f, drop) {
   for (const ring of PILLARS) f.walls(ring, -drop, BASE, PALE);
   const street = round(UNDER)[3], F = front(f, street), doors = [2, 9]; // the food shop and the ways up
   spread(0.4, street.len - 0.4, 12).forEach((t, i) => {
-    if (doors.includes(i)) { F.window(t, 0.12, 2.2, 2.6, { ...GLASS, lit: 1, bars: [1, 0], depth: 0.4 }); F.block(t, 3, 2.95, 3.1, 1.2, BLACK); } else F.window(t, 0.45, 3.9, 3.3, { ...GLASS, bars: [2, 0], lit: 0.9, depth: 0.3 });
+    if (doors.includes(i)) { F.window(t, 0.12, 2.2, 2.6, { ...GLASS, lit: 1, bars: [1, 0], depth: 0.4, shop: i === doors[0] }); F.block(t, 3, 2.95, 3.1, 1.2, BLACK); } else F.window(t, 0.45, 3.9, 3.3, { ...GLASS, bars: [2, 0], lit: 0.9, depth: 0.3 });
   });
   for (const [ring, free] of [[box(0, A), 7], [box(B, LONG), 5]]) { // from floor `free` up the back is clear of the house behind it
     const k = 8; body(f, p, ring, BASE, up(k) + 0.35, PALE); const E = round(ring);
@@ -133,7 +133,7 @@ function west(p, f, drop) {
 function north(p, f, drop) {
   const top = inner(round(NORTH), [3, 3, 4.5, 2.4]); foot(f, NORTH, drop, [1]);
   const S = round(NORTH)[3], F = front(f, S); // small shops and a stairway on Masthamnsgatan
-  spread(0.8, S.len - 0.8, 7).forEach((t, i) => (i === 3 ? F.window(t, 0.12, 1.8, 2.6, { ...GLASS, depth: 0.4, lit: 1 }) : F.window(t, 0.6, 2.8, 2.9, { ...GLASS, bars: [2, 0], lit: 0.7 })));
+  spread(0.8, S.len - 0.8, 7).forEach((t, i) => (i === 3 ? F.window(t, 0.12, 1.8, 2.6, { ...GLASS, depth: 0.4, lit: 1, shop: false }) : F.window(t, 0.6, 2.8, 2.9, { ...GLASS, bars: [2, 0], lit: 0.7 })));
   body(f, p, NORTH, BASE, up(6), PALE, PAVING); body(f, p, top, up(6), up(7), PALE, GREEN);
   round(NORTH).forEach((e, i) => {
     windows(f, e, 0, 6, { step: i === 3 ? 4.6 : 3.4, hang: (j, n) => (i === 1 ? j % 3 === 1 : i === 2 && j === n - 2) }); // to the west there is no room between the houses
@@ -145,7 +145,7 @@ function north(p, f, drop) {
 function east(p, f, drop) {
   const E = round(EAST), F = front(f, E[2]); foot(f, EAST, drop, [0, 1]);
   body(f, p, EAST, BASE, up(5), PALE, GREEN);
-  spread(0.8, E[2].len - 0.8, 6).forEach((t, i) => (i === 3 ? F.window(t, 0.12, 1.8, 2.6, { ...GLASS, depth: 0.4, lit: 1 }) : F.window(t, 0.7, 2.6, 2.7, { ...GLASS, bars: [2, 0], lit: 0.6 })));
+  spread(0.8, E[2].len - 0.8, 6).forEach((t, i) => (i === 3 ? F.window(t, 0.12, 1.8, 2.6, { ...GLASS, depth: 0.4, lit: 1, shop: false }) : F.window(t, 0.7, 2.6, 2.7, { ...GLASS, bars: [2, 0], lit: 0.6 })));
   for (const i of [0, 2]) windows(f, E[i], 0, 5, { hang: (j) => j % 3 === 1 });
   windows(f, E[3], 0, 5);
 }

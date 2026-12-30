@@ -26,6 +26,8 @@ TOYS = shapely.Point(26.9, 583).buffer(3)  # a round bed in it: on the photo of 
 HOUSE, SHORE, TAKEN = 1.5, 3.0, 2.0  # m from a house, from water, from a wall that is drawn already
 LOWEST, SHORTEST = 0.35, 5  # m above the lower side: less than that is a kerb; m long
 BESIDE, CLEAR, SCRAP = 0.8, 1.2, 1.0  # m: a fence this near a wall stands on it; how far others keep off; the shortest that is left of one
+# The wall at the foot of Skansberget. The survey has only its buttresses, one every 5.5 m: their middles and tops.
+SKANSBERGET = np.array([(-580.2, -1236.8, 14.1), (-583.7, -1239.9, 14.1), (-584.7, -1245.4, 14.1), (-585.7, -1250.9, 14.2), (-586.5, -1256.4, 14.2), (-587.3, -1262, 14.3), (-588.1, -1267.5, 14.3), (-588.9, -1273, 14.3), (-589.8, -1278.5, 14.4), (-590.7, -1284, 14.4)])
 line = lambda p, n=2: shapely.LineString(np.reshape(p, (-1, n))[:, :2] / 10)
 
 
@@ -43,7 +45,7 @@ def main(raw="data-raw", out="public/data"):
         *(outline(l["r"]).buffer(NOT_HERE[l["c"]]) for l in land if l["c"] in NOT_HERE)]))
     shapely.prepare(area)
     walls, fenced, nets = [], [], shapely.union_all([flat(p) for p in lines3(raw, "Staket") if area.intersects(flat(p))]).buffer(BESIDE).difference(STONE_POSTS)
-    for p, thick in single(opened([q for p in lines3(raw, "Mur") if area.intersects(flat(p)) for q in cut(p, area)])):
+    for p, thick in single(opened([q for p in lines3(raw, "Mur") if area.intersects(flat(p)) for q in cut(p, area)] + [SKANSBERGET])):
         low, high = sides(p)
         if flat(p).length < SHORTEST or not LOWEST < np.median(p[:, 2] - low) < HIGHEST:
             continue
