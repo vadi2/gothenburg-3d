@@ -19,8 +19,8 @@ One `update` per submit. In a program: `sky.wgsl({ group })` in front of your te
 - JS: `sky.sunColour` (irradiance, for lights), `sky.white` (white balance) and `sky.bias` (stops of exposure more), for the film; `sky.low`, for its meter; `sky.lit`, for the lamps.
 
 Method: Hillaire 2020 (transmittance 256x64, multiple scattering 32x32, sky view 192x108; ozone's red and the whole sky raised a little, see the
-shaders), clouds marched into a 1024x1024 dome, a 64th per picture (after a jump in time, weather or place all of it at once with every second texel each way, sharp within the next 64 pictures), the sky's light as nine spherical
-harmonics, renewed every 8th picture. Costs to watch on a card: `skyLight` 2 texture reads, `airBetween` 1; the cloud pass is 128x128 texels of at most 96 steps: 32 long ones through the layer, a quarter as long once there is cloud.
+shaders), clouds marched into a 1024x1024 dome, a 64th per picture (after a jump in time, weather or place all of it at once with every second texel each way, sharp within the next 64 to 128 pictures), the sky's light as nine spherical
+harmonics, renewed every 8th picture. Costs to watch on a card: `skyLight` 2 texture reads, `airBetween` 1; the cloud pass is 128x128 texels of at most 96 steps: 32 long ones through the layer, a quarter as long once there is cloud (30 m at the least). Boosting at 30 pictures/s, the ages of the texels show only a trace right overhead.
 
 ## Film
 `const film = await createFilm(device, { format })`; `film.draw(encoder, { light, depth, way, to, width, height, seconds, night, white, low, adapt, shady, fallen, shake, inverse, clipWas })`.
