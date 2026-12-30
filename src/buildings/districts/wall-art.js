@@ -7,9 +7,11 @@
 // drop: heights count from so many metres below the house's own zero, `base` in extrude.js: for a front at the foot of a slope }.
 // All of it is flat pieces in the mesh of the walls, so it costs no draw calls. The pictures are our own.
 import { JOHANNA } from './johanna-art.js';
+import { SODRA_VIKTORIAGATAN } from './sodra-viktoriagatan-art.js';
 import { VARNAMO } from './varnamo-art.js';
 import { MOAT } from './stora-nygatan-art.js';
 import { OPALEN } from './opalen-art.js';
+import { VIOLET } from './violet-office-art.js';
 import { BAGAREGARDEN } from './bagaregarden-art.js';
 import { HEDEN_SIDE } from './engelbrektsgatan-art.js';
 import { FRISKVADER } from './friskvader-art.js';
@@ -124,8 +126,8 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
 const BLOOMS = [['#6b4a9c', '#8d6fc0', '#3f2f6e'], ['#3f62a8', '#6f93cf', '#29417a'], ['#e9e6ee', '#cfcbe0', '#8a7fb0'], ['#9a5fae', '#c08fd0', '#5f3578']], LEAF = ['#4a6b4f', '#34563f', '#6d8a5c'];
 
 const KINDS = {
-  ...JATTESTEN, ...KAGGELED, ...KORTEDALA, ...VARVADER, ...KARL_GUSTAV, ...DRAGSPEL, ...FROLUNDA,
-  ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...HEDEN_SIDE, ...SKANE, ...TOLTORP_SCHOOL, ...BOSGARDEN, ...LORENS, ...STURE, ...HAMNKANAL, ...KRON, ...FAIR, ...BRUNNSPARKEN, ...SODRA, ...KUNGSHOJD, ...TORPA_SCHOOL, ...BIFROST, ...WORKS, ...GULDHEDEN, ...RYA,
+  ...JATTESTEN, ...KAGGELED, ...KORTEDALA, ...VARVADER, ...KARL_GUSTAV, ...SODRA_VIKTORIAGATAN, ...DRAGSPEL, ...FROLUNDA,
+  ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...VIOLET, ...HEDEN_SIDE, ...SKANE, ...TOLTORP_SCHOOL, ...BOSGARDEN, ...LORENS, ...STURE, ...HAMNKANAL, ...KRON, ...FAIR, ...BRUNNSPARKEN, ...SODRA, ...KUNGSHOJD, ...TORPA_SCHOOL, ...BIFROST, ...WORKS, ...GULDHEDEN, ...RYA,
   /** The whole wall in plaster, and from 2 m up a round field full of flowers. */
   flowers({ paint, plaster, quad, flat }, { wall, seed }, { L, eaves }) {
     const y0 = 2, y1 = eaves - 0.35, cy = (y0 + y1) / 2, ry = (y1 - y0) / 2, cx = L / 2, rx = Math.min(L / 2 - 0.4, ry * 1.25), H = (k) => hash01(seed * 97 + k);

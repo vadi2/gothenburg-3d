@@ -11,7 +11,7 @@ import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, officeLike, HUNG, KNOWN } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, COOL, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.js';
-import { PHOTO, loadPhotos, roomNumber } from './shops/rooms.js';
+import { PHOTO, STAIRS, loadPhotos, roomNumber } from './shops/rooms.js';
 import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
 import { frontAwning } from './shops/awnings.js';
 import { awning, balconiesOf, bayOf, claddingOf, crownOf, floorOf, flushFloor, houseOf, houseFront, modelFront, signFace, windowsOf } from './shops/house.js';
@@ -56,7 +56,7 @@ const VILLAS = new Set(['detached', 'semidetached_house', 'terrace', 'house', 'b
 // What the list of places has inside these gets no shop, here or next door: firms run from home (`house` also stands for old town houses with shops), cafés and copy rooms of a faculty.
 const WITHIN = new Set(['detached', 'semidetached_house', 'terrace', 'religious', 'university', 'college', 'library']);
 const SIGHTS = new Set(['historic_site', 'christian_place_of_worship']);
-const OWN_FRONT = new Set(['shops', 'arches', 'stonearches', 'arcade', 'portal', 'banded', 'panelled', 'twotone', 'railway', 'flamman', 'kgfront', 'works', 'kvilleFront', 'spanjOffice']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
+const OWN_FRONT = new Set(['shops', 'arches', 'stonearches', 'arcade', 'portal', 'banded', 'panelled', 'twotone', 'railway', 'flamman', 'kgfront', 'works', 'kvilleFront', 'spanjOffice', 'violetBands', 'roundarches', 'panes']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
 const BARE = new Set(['oceanen', 'yardEnd', 'lorensLow', 'margarineYard', 'bangatanPainted', 'stureFlats', 'stureFlatsWest', 'stureFlatsMiddle', 'stureFlatsEast', 'kronFlats', 'fairHall', 'pinkHouse', 'milePrinters', 'jagareSheet', ...Object.keys(TOWN_HOUSES)]); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
 // Opening hours, in groups: [closes, opens]. Closing takes an hour, each shop at its own moment, and so does opening.
 const HOURS = [[20.5, 7.5], [22, 6.5], [23, 10.5], [1.5, 10.5]];
@@ -101,12 +101,36 @@ vec3 shopLamps(vec3 c) {
   float dim = 1.0 - smoothstep(0.08, 0.5, max(c.r, max(c.g, c.b)) / max(vGlow, 0.05));
   return c * (1.0 + 1.3 * dim * clamp((shopGlow - 0.4) / 0.75, 0.0, 1.0));
 }
+/** Behind a door to the flats, by the eye ray \`d\` from \`o\`: a tiled hall as wide as \`w\`, painted halfway up, with a lamp, and six steps 2 m in, up to the first door. */
+vec3 shopStairs(vec3 o, vec3 d, float w, float far) {
+  const float TOP = 2.8, UP = 0.607, LANDING = 1.02, FOOT = 2.0, HEAD = FOOT + LANDING / UP, BACK = HEAD + 1.6;
+  float tx = d.x > 1e-4 ? (w - o.x) / d.x : d.x < -1e-4 ? -o.x / d.x : 1e4, ty = d.y > 1e-4 ? (TOP - o.y) / d.y : d.y < -1e-4 ? -o.y / d.y : 1e4;
+  float rise = UP * d.z - d.y, ts = rise > 1e-4 ? (o.y + FOOT * UP) / rise : 1e4, tz = BACK / d.z;
+  bool flight = ts * d.z < HEAD;
+  if (!flight) ts = d.y < -1e-4 ? (LANDING - o.y) / d.y : 1e4;
+  float t = min(min(tx, tz), min(ty, ts));
+  vec3 h = o + d * t, c;
+  float up = clamp(UP * (h.z - FOOT), 0.0, LANDING), corner = min(min(h.x, w - h.x), TOP - h.y);
+  if (t == tx || t == tz) { // plaster over oil paint, with a dark line between them that climbs with the stairs
+    float v = h.y - up;
+    c = mix(vec3(0.17, 0.20, 0.15), vec3(0.55, 0.49, 0.37), smoothstep(1.28, 1.32, v)) * (1.0 - 0.6 * smoothstep(0.035, 0.015, abs(v - 1.3)));
+    corner = min(v, t == tz ? corner : min(TOP - h.y, BACK - h.z));
+    float side = abs(h.x - 0.5 * w);
+    if (t == tz && side < 0.55) c = side < 0.45 ? vec3(0.23, 0.13, 0.07) : vec3(0.42, 0.38, 0.29);
+  } else if (t == ts && !flight) c = vec3(0.30, 0.28, 0.25);
+  else if (t == ts) c = vec3(0.34, 0.33, 0.30) * mix(mix(0.45, 1.0, step(0.55, fract((h.z - FOOT) / 0.28))), 0.75, far); // light treads, risers in their own shade
+  else if (d.y < 0.0) c = mix(vec3(0.42, 0.39, 0.33), vec3(0.13, 0.12, 0.11), mix(mod(floor(h.x * 4.0) + floor(h.z * 4.0), 2.0), 0.5, far));
+  else c = mix(vec3(0.5, 0.47, 0.4), vec3(2.4, 2.1, 1.6), 1.0 - smoothstep(0.13, 0.17, length(h.xz - vec2(0.5 * w, 1.3))));
+  vec3 lamp = h - vec3(0.5 * w, 2.5, 1.3);
+  return c * (0.6 + 0.4 * smoothstep(0.0, 0.4, corner)) * (0.25 + 1.1 / (1.0 + dot(lamp, lamp)));
+}
 ${PHOTO}vec3 shopInside() {
   const float DEEP = 3.2, FLOOR = 0.44, TOP = 2.8, SHOW = 0.55;
   vec2 grid = vMapUv * vec2(4.0, 7.0), cell = floor(grid), gx = dFdx(vMapUv), gy = dFdy(vMapUv);
   float w = abs(vRoom);
   vec3 o = vec3(fract(grid) * vec2(w, 2.8), 0.0), d = normalize(vRay);
   d.x *= sign(vRoom); d.z = max(d.z, 0.02);
+  if (vPhoto > ${STAIRS}.0 - 0.5) return shopStairs(o, d, w, clamp(fwidth(o.x) * 12.0, 0.0, 1.0)) * vColor.rgb * vGlow * (0.2 + 0.86 * shopGlow);
   vec3 real;
   int room = int(cell.x + 0.5) + 4 * (6 - int(cell.y + 0.5));
   int k = shopPhotoOf(room, int(vPhoto + 0.5));
@@ -437,7 +461,7 @@ vHall = step(1000.0, mod(abs(room), 10000.0));
       }
       for (const d of t.displays) addDisplay(p, d, atlas.fronts[d.look], lampsOf(d), hoursOf(d.type));
       yield;
-      const front = yield* b.geometry(), glass = yield* p.geometry(true), light = yield* spillGeometry(ctx, [...t.shops, ...t.displays]), panes = clear.pos.length ? yield* clear.geometry() : null, standing = stand.pos.length ? yield* stand.geometry() : null, lettering = letters.pos.length ? yield* letters.geometry() : null;
+      const front = yield* b.geometry(), glass = yield* p.geometry(true), light = yield* spillGeometry(ctx, [...t.shops, ...t.displays.filter((d) => !d.stairs)]), panes = clear.pos.length ? yield* clear.geometry() : null, standing = stand.pos.length ? yield* stand.geometry() : null, lettering = letters.pos.length ? yield* letters.geometry() : null;
       yield;
       // From here on without a pause: the loop below takes a tile with a mesh for a finished one.
       t.mesh = new THREE.Mesh(front, mat);
