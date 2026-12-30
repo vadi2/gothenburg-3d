@@ -271,7 +271,7 @@ function residence(p, f, drop) {
   const COURT = -10.9, sash = { frame: PALE, fw: 0.14, out: 0.06, bar: WHITE, bars: [1, 2], lit: 0.45, thick: 0.045 };
   f.block(-11.75, COURT, 0, 1, 12.9, 4.9, 5.15, 0.12, PALE);
   for (const x of [-17.2, -14.2, -10.4, -6.6, -2.5, 1.3, 5.1, 8.7]) for (const [y, h] of [[1.9, 1.9], [6.1, 2.05], [10.1, 2.05]]) {
-    if (x === -6.6 && y < 2) f.door(x, COURT, 0, 1, p.ground(x, COURT + 0.6) + 3.1, 1.6, { ...sash, glass: OAK, bar: OAK, bars: [1, 1], door: true }); else f.window(x, COURT, 0, 1, y, 1.3, h, sash);
+    if (x === -6.6 && y < 2) f.door(x, COURT, 0, 1, p.ground(x, COURT + 0.6) + 3.1, 1.6, { ...sash, glass: OAK, bar: OAK, bars: [1, 1], door: true }); else { const foot = Math.max(y, p.ground(x, COURT + 0.6) + 0.5); f.window(x, COURT, 0, 1, foot, 1.3, y + h - foot, sash); }
   }
   // Doorway of dark sandstone: paired pillars, a broken gable and a coat of arms round the window above.
   f.window(X, Zf, 0, -1, 0.35, 2.1, 3.75, { glass: OAK, arch: true, bars: [1, 0], bar: OAK, frame: CARVED, fw: 0.34, out: 0.22, planks: true }); p.steps(X, Zf, 0, -1, 3.2, 0.35, 0.36);

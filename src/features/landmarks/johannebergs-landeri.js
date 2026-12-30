@@ -17,8 +17,8 @@ const body = ({ along, u, v, out, ends }) => { const a = [u[0] + ends, u[1] - en
 const [N, E, S] = [NORTH, EAST, WING].map(body), VERANDA = rect(-12.5, -1.3, -0.6, 2.1), PORCH = 0.05, WEST = rect(-11.2, -1.8, -26.7, -23);
 
 export default [
-  { name: 'Johannebergs landeri', at: [1128, 1214], origin: [1132.6, 1196.4], heading: 112.85, sea: 15, door: [1, -8.5], fine: true, build: manor, solids: [VERANDA, WEST] },
-  { name: 'Johannebergs landeri, the wing of 1921', at: [1119, 1229], origin: [1132.6, 1196.4], heading: 112.85, sea: 15, door: [-24.2, -18], build: wing },
+  { name: 'Johannebergs landeri', at: [1130.2, 1206.6], origin: [1132.6, 1196.4], heading: 112.85, sea: 15, door: [1, -8.5], fine: true, open: true, solids: [N, E, VERANDA, WEST], build: manor },
+  { name: 'Johannebergs landeri, the wing of 1921', at: [1119, 1229], origin: [1132.6, 1196.4], heading: 112.85, sea: 15, door: [-24.2, -18], open: true, solids: [S], build: wing },
 ];
 
 /** Low roof of tiles on two gables, with its underside, boards along the edges and, where `rafters`, a carved rafter end every 0.6 m; `cut` ends its front slope early. */
@@ -28,7 +28,7 @@ function saddle(p, f, h, rafters = [], past = h.u[1]) {
     f.quad(TILE, P(u0, v), P(u1, v), P(u1, m), P(u0, m), N(0, 1, 0)); f.quad(TRIM, P(u0, v, -0.14), P(u1, v, -0.14), P(u1, m, -0.14), P(u0, m, -0.14), N(0, -1, 0));
     f.quad(TRIM, P(u0, v, -0.2), P(u1, v, -0.2), P(u1, v, 0.02), P(u0, v, 0.02), N(0, 0, s));
     for (const [u, t] of [[u0, -1], [u1, 1]]) f.quad(TRIM, P(u, v, -0.24), P(u, m, -0.24), P(u, m, 0.03), P(u, v, 0.03), N(t, 0, 0));
-    if (rafters.includes(s)) for (let u = u0 + 0.5; u < u1; u += 0.6) { const [a, b] = [P(u, v - s * 0.1, -0.24), P(u, v - s * (h.out + 0.05), -0.24)]; p.limb(a, b, 0.06, 0.07, TRIM, 4); p.ball(0.06, TRIM, a[0], a[1] - 0.12, a[2]); }
+    if (rafters.includes(s)) for (let u = u0 + 0.5; u < u1; u += 0.6) { const [x, , z] = P(u, v - s * h.out), n = N(0, 0, s); f.fine.block(x, z, n[0], n[2], 0.13, y - 0.32, y - 0.13, h.out - 0.1, TRIM); f.fine.block(x + n[0] * (h.out - 0.24), z + n[2] * (h.out - 0.24), n[0], n[2], 0.09, y - 0.46, y - 0.32, 0.09, TRIM); }
   }
   p.limb(P(u0, m, 0.03), P(past, m, 0.03), 0.11, 0.11, RIDGE, 6);
 }
@@ -71,7 +71,7 @@ function manor(p, f, drop) {
     spread(yard.len, 7).forEach((t, i) => { sash(f, yard, t, 3.45, 1.1, 1.75); const g = p.ground(...at(yard, t, 0.6)); if (i === 3) f.door(...at(yard, t), ...yard.n, g + 2.2, 1.1, { frame: TRIM, fw: 0.12, glass: DOOR, bars: [1, 1], door: true }); else if (above(p, yard, t, 0.45)) sash(f, yard, t, 0.45, 1.1, 1.3, false, [1, 1]); });
     for (const x of [-20.6, -17.6, -14.6, -11.4]) f.window(inner.a[0], x, -1, 0, 3.4, 1.15, 1.95, { frame: TRIM, fw: 0.13, out: 0.05, bar: SASH, bars: [1, 2], lit: 0.5 }); }
   // the lower part at the west end
-  { const top = 6; for (const e of edges(WEST)) wall(f, e, -drop, top, BOARD); const lip = p.grow(WEST, 0.4); f.slope(lip, rect(-11.4, -1.6, -23.2, -22.9), 5.8, 6.7, TILE); for (const e of edges(lip)) f.quad(TRIM, [e.a[0], 5.62, e.a[1]], [e.b[0], 5.62, e.b[1]], [e.b[0], 5.82, e.b[1]], [e.a[0], 5.82, e.a[1]], [e.n[0], 0, e.n[1]]);
+  { const top = 5.8; for (const e of edges(WEST)) wall(f, e, -drop, top, BOARD); const lip = p.grow(WEST, 0.4); f.slope(lip, rect(-11.4, -1.6, -23.2, -22.9), 5.8, 6.7, TILE); for (const e of edges(lip)) f.quad(TRIM, [e.a[0], 5.62, e.a[1]], [e.b[0], 5.62, e.b[1]], [e.b[0], 5.82, e.b[1]], [e.a[0], 5.82, e.a[1]], [e.n[0], 0, e.n[1]]);
     const e = edges(WEST).find((q) => q.n[1] < -0.9); for (const t of spread(e.len, 4)) sash(f, e, t, 3.4, 1.1, 1.6); }
   veranda(p, f, drop, front);
   for (const x of [-15.8, -24.8]) { f.chimney(x, -3.1, 7.6, 9.6, 0.9, 0.7, CHIMNEY); }

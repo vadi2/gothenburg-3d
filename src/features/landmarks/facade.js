@@ -43,10 +43,17 @@ export const isDoor = ({ door, glass, bars = [1, 2] }) => door ?? (typeof glass 
 /** Where a door `w` wide at (x, z), looking towards (nx, nz), has to begin: 3 cm above the highest ground before it. */
 export const threshold = (p, x, z, nx, nz, w) => Math.max(...[-w / 2, 0, w / 2].map((u) => p.ground(x + nz * u + nx * 0.4, z - nx * u + nz * 0.4))) + 0.03;
 
-/** Roof over a ring that is star-shaped around `c`; `y` is a height or a function (x, z). */
-export function lid(f, ring, c, y, hex) {
+/** Roof over a ring that is star-shaped around `c`; `y` is a height or a function (x, z); `up` = -1: its underside. */
+export function lid(f, ring, c, y, hex, up = 1) {
   const h = typeof y === 'function' ? y : () => y, P = ([x, z]) => [x, h(x, z), z];
-  ring.forEach((a, i) => f.tri(hex, P(a), P(ring[(i + 1) % ring.length]), P(c), [0, 1, 0]));
+  ring.forEach((a, i) => f.tri(hex, P(a), P(ring[(i + 1) % ring.length]), P(c), [0, up, 0]));
+}
+/** Hipped or pointed roof edge: a fascia and a soffit along the lip, `over` outside the ring; returns the lip. */
+export function eaves(p, f, ring, y, over, hex) {
+  const lip = p.grow(ring, over), n = ring.length;
+  for (const e of edges(lip)) f.quad(hex, [e.a[0], y - 0.16, e.a[1]], [e.b[0], y - 0.16, e.b[1]], [e.b[0], y + 0.02, e.b[1]], [e.a[0], y + 0.02, e.a[1]], [e.n[0], 0, e.n[1]]);
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; f.quad(hex, [lip[i][0], y - 0.16, lip[i][1]], [lip[j][0], y - 0.16, lip[j][1]], [ring[j][0], y - 0.16, ring[j][1]], [ring[i][0], y - 0.16, ring[i][1]], [0, -1, 0]); }
+  return lip;
 }
 /** Wall whose lower and upper edge follow functions of (x, z). */
 export function wall(f, e, y0, y1, hex) {

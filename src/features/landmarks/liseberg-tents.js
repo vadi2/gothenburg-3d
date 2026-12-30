@@ -6,7 +6,7 @@
 // sides. No names of the park. Local frames: x along the front, the front at the largest z.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { at, edges, lid, rect } from './facade.js';
+import { at, eaves, edges, lid, rect } from './facade.js';
 
 const flat = (h) => paint(h, 0);
 const WHITE = paint('#dcdbd4', 'lap'), TRIM = flat('#e6e4dc'), ORANGE = paint('#bd6f4e', 'tile'), RIDGE = flat('#d9a486'), SNOW = paint('#dfe0dc', 'roofing'), SLATE = paint('#6b7178', 'slate'), DARK = paint('#4a4f54', 'roofing'), GREYWALL = paint('#a9a79d', 'lap');
@@ -17,23 +17,15 @@ const UP = [0, 1, 0], DOWN = [0, -1, 0];
 
 const eight = (x, z, r) => Array.from({ length: 8 }, (_, i) => [x + (r * Math.cos(((i + 0.5) * Math.PI) / 4)) / Math.cos(Math.PI / 8), z + (r * Math.sin(((i + 0.5) * Math.PI) / 4)) / Math.cos(Math.PI / 8)]);
 
-/** Hipped or pointed roof edge: a pale fascia and a soffit along the lip. */
-function eaves(p, f, ring, y, over) {
-  const lip = p.grow(ring, over), n = ring.length;
-  for (const e of edges(lip)) f.quad(TRIM, [e.a[0], y - 0.16, e.a[1]], [e.b[0], y - 0.16, e.b[1]], [e.b[0], y + 0.02, e.b[1]], [e.a[0], y + 0.02, e.a[1]], [e.n[0], 0, e.n[1]]);
-  for (let i = 0; i < n; i++) { const j = (i + 1) % n; f.quad(TRIM, [lip[i][0], y - 0.16, lip[i][1]], [lip[j][0], y - 0.16, lip[j][1]], [ring[j][0], y - 0.16, ring[j][1]], [ring[i][0], y - 0.16, ring[i][1]], DOWN); }
-  return lip;
-}
-
 /** Eight-sided hall: white boards, a pointed roof of tiles with paler hips and a louvred lantern on top. `side` = where the other one is (+1 south, -1 north); `door` in the west. */
 function tent(p, f, x, z, r, drop, top, peak, sills, side, door) {
   const ring = eight(x, z, r), neck = eight(x, z, 1.25), cap = peak + 1.35;
   f.walls(ring, -drop, top, WHITE); f.band(ring, top - 0.35, top - 0.1, 0.09, TRIM);
-  const lip = eaves(p, f, ring, top, 0.55);
+  const lip = eaves(p, f, ring, top, 0.55, TRIM);
   f.slope(lip, neck, top, peak, ORANGE);
   for (let i = 0; i < 8; i++) p.limb([lip[i][0], top + 0.03, lip[i][1]], [neck[i][0], peak + 0.03, neck[i][1]], 0.11, 0.09, RIDGE, 5);
   f.walls(neck, peak - 0.1, cap, TRIM); for (const e of edges(neck)) f.block(...at(e, e.len / 2), ...e.n, e.len - 0.35, peak + 0.2, cap - 0.18, 0.02, LOUVRE);
-  f.slope(eaves(p, f, neck, cap, 0.35), neck.map(() => [x, z]), cap, cap + 1, ORANGE); p.ball(0.13, TRIM, x, cap + 1.1, z);
+  f.slope(eaves(p, f, neck, cap, 0.35, TRIM), neck.map(() => [x, z]), cap, cap + 1, ORANGE); p.ball(0.13, TRIM, x, cap + 1.1, z);
   for (const e of edges(ring)) {
     if (e.n[0] > 0.5 || e.n[1] * side > 0.5) continue; // built against
     if (door && e.n[0] < -0.9) { f.door(...at(e, e.len / 2), ...e.n, p.ground(...at(e, e.len / 2, 0.6)) + 2.6, 1.7, { glass: LEAF, frame: TRIM, bars: [1, 1], door: true }); continue; }
@@ -42,21 +34,22 @@ function tent(p, f, x, z, r, drop, top, peak, sills, side, door) {
 }
 
 const FLAT = [[12.8, -2.2], [25.9, -2.5], [28.4, -0.6], [28.2, 3.4], [27, 7.4], [25.9, 11.9], [12.8, 12.2]].reverse(), LEAN = [[13.6, 12.1], [25.9, 11.9], [25.6, 17.7], [13.7, 17.8]].reverse(), HOUSE = [[29.3, 3.2], [37.1, 5.7], [32.6, 16.6], [25.4, 13.6]].reverse();
+const NORTH = eight(7, 3.75, 6.9), SOUTH = eight(7, 15.8, 6.7), LINK = rect(2.2, 12.8, 8, 11.5);
 function halls(p, f, drop) {
   tent(p, f, 7, 3.75, 6.9, drop, 7.4, 10.5, [[0.7, 2.3, 2], [4.3, 1.5, 1.6]], 1, false); tent(p, f, 7, 15.8, 6.7, drop, 4.2, 7.3, [[0.8, 2.3, 2]], -1, true);
-  { const link = rect(2.2, 12.8, 8, 11.5); f.walls(link, -drop, 3.6, WHITE); lid(f, p.grow(link, 0.15), [7, 9.7], 3.62, SNOW); f.band(link, 3.4, 3.62, 0.15, TRIM); } // where the two meet
+  f.walls(LINK, -drop, 3.6, WHITE); lid(f, p.grow(LINK, 0.15), [7, 9.7], 3.62, SNOW); f.band(LINK, 3.4, 3.62, 0.15, TRIM); // where the two meet
   f.walls(FLAT, -drop, 5.4, WHITE); f.band(FLAT, 5.15, 5.4, 0.1, TRIM); lid(f, FLAT, [20, 5], 5.05, SNOW); f.walls(FLAT, 5.05, 5.4, TRIM, true); for (const [x, z] of [[14.5, 0.8], [18.6, -0.4], [22, 8]]) p.box(1.1, 0.8, 1, BOX, x, 5.5, z);
   // the lean-to with its skylights
   const fall = (x, z) => 4.75 - (z - 12) * 0.2;
-  f.walls(LEAN, -drop, 3.5, WHITE); lid(f, p.grow(LEAN, 0.3), [19.7, 15], fall, SLATE); for (const e of edges(LEAN)) if (Math.abs(e.n[0]) > 0.7) f.tri(WHITE, [e.a[0], 3.5, e.a[1]], [e.b[0], 3.5, e.b[1]], [e.a[1] < e.b[1] ? e.a[0] : e.b[0], 4.75, Math.min(e.a[1], e.b[1])], [e.n[0], 0, e.n[1]]);
+  f.walls(LEAN, -drop, 3.5, WHITE); { const lip = p.grow(LEAN, 0.3); lid(f, lip, [19.7, 15], fall, SLATE); lid(f, lip, [19.7, 15], (x, z) => fall(x, z) - 0.08, TRIM, -1); } for (const e of edges(LEAN)) if (Math.abs(e.n[0]) > 0.7) f.tri(WHITE, [e.a[0], 3.5, e.a[1]], [e.b[0], 3.5, e.b[1]], [e.a[1] < e.b[1] ? e.a[0] : e.b[0], 4.75, Math.min(e.a[1], e.b[1])], [e.n[0], 0, e.n[1]]);
   for (const x of [16, 19.2, 22.4]) f.quad(SKY, [x, fall(0, 13.2) + 0.06, 13.2], [x + 1.2, fall(0, 13.2) + 0.06, 13.2], [x + 1.2, fall(0, 16.8) + 0.06, 16.8], [x, fall(0, 16.8) + 0.06, 16.8], UP);
   { const e = edges(LEAN).find((q) => q.n[1] > 0.9); for (const x of [2.6, 6.2, 9.8]) f.window(...at(e, x), ...e.n, p.ground(...at(e, x, 0.6)) + 0.7, 2.4, 1.7, { frame: TRIM, fw: 0.12, bars: [2, 0], lit: 0.7 }); }
   // the dark hipped house
   f.walls(HOUSE, -drop, 5.1, GREYWALL); f.band(HOUSE, 4.85, 5.1, 0.08, TRIM);
-  { const lip = eaves(p, f, HOUSE, 5.1, 0.45), E = edges(lip), long = E.filter((e) => e.len > 10), short = E.filter((e) => e.len < 10), tip = short.map((e) => at(e, e.len / 2, -3.6)), P = ([x, z], y = 5.1) => [x, y, z];
+  { const lip = eaves(p, f, HOUSE, 5.1, 0.45, TRIM), E = edges(lip), long = E.filter((e) => e.len > 10), short = E.filter((e) => e.len < 10), tip = short.map((e) => at(e, e.len / 2, -3.6)), P = ([x, z], y = 5.1) => [x, y, z];
     short.forEach((e, i) => f.tri(DARK, P(e.a), P(e.b), P(tip[i], 8), UP)); for (const e of long) { const near = (q) => [...tip].sort((a, b) => Math.hypot(a[0] - q[0], a[1] - q[1]) - Math.hypot(b[0] - q[0], b[1] - q[1]))[0]; f.quad(DARK, P(e.a), P(e.b), P(near(e.b), 8), P(near(e.a), 8), UP); } }
   for (const e of edges(HOUSE)) if (e.n[0] > -0.5) { const n = Math.round(e.len / 3); for (let i = 0; i < n; i++) { const t = (e.len * (i + 0.5)) / n, [x, z] = at(e, t), g = p.ground(...at(e, t, 0.6)); if (i === 1) f.door(x, z, ...e.n, g + 2.5, 1.5, { glass: LEAF, frame: TRIM, bars: [1, 1], door: true }); else f.window(x, z, ...e.n, g + 0.8, 1.9, 1.9, { frame: TRIM, fw: 0.12, bars: [1, 0], lit: 0.7 }); } }
-  for (const [ring] of [[FLAT], [HOUSE], [eight(7, 3.75, 6.9)], [eight(7, 15.8, 6.7)]]) f.band(ring, -drop, Math.min(...ring.map(([x, z]) => p.ground(x, z))) + 0.4, 0.05, STONE);
+  for (const ring of [FLAT, HOUSE, NORTH, SOUTH]) f.band(ring, -drop, Math.min(...ring.map(([x, z]) => p.ground(x, z))) + 0.4, 0.05, STONE);
   { const e = edges(FLAT).find((q) => q.n[1] < -0.9), n = 4; for (let i = 0; i < n; i++) { const t = (e.len * (i + 0.5)) / n; f.window(...at(e, t), ...e.n, p.ground(...at(e, t, 0.6)) + 0.7, 2.4, 2, { frame: TRIM, fw: 0.12, bars: [1, 0], lit: 0.7 }); } }
 }
 
@@ -94,7 +87,7 @@ function maze(p, f, drop) {
   // the fins, a blue tube on the edge of each, and bulbs between them
   for (let i = 0; i < 14; i++) {
     const x = 3.4 + i * 1.03; f.block(x, 0, 0, 1, 0.07, 3.95, HIGH + 0.5, 0.42, RAIL); p.limb([x, 4, 0.44], [x, HIGH + 0.45, 0.44], 0.025, 0.025, TUBE, 5);
-    if (i < 13) for (let k = 0; k < 9; k++) p.ball(0.045, BULB, x + 0.2 + hash01(i * 9.1 + k) * 0.65, 4.2 + k * 0.32 + hash01(i * 3.7 + k * 5) * 0.12, 0.04);
+    if (i < 13) for (let k = 0; k < 9; k++) { const y = 4.16 + k * 0.32 + hash01(i * 3.7 + k * 5) * 0.12; f.fine.block(x + 0.2 + hash01(i * 9.1 + k) * 0.65, 0, 0, 1, 0.08, y, y + 0.08, 0.08, BULB); }
   }
   // the drawing in neon
   const A = (list) => list.map(([x, y]) => [18.6 + x * 1.05, 4.1 + y * 0.95]);
@@ -110,6 +103,6 @@ function maze(p, f, drop) {
 }
 
 export default [
-  { name: 'Eight-sided halls in the park', at: [1601, 1450], origin: [1593, 1447.8], heading: 14.6, sea: 3.6, door: [-1, 4], build: halls },
-  { name: 'Glass maze in the park', at: [1645, 1455], origin: [1642.3, 1440], heading: -98, sea: 2, door: [11.4, 1], fine: true, build: maze },
+  { name: 'Eight-sided halls in the park', at: [1601, 1450], origin: [1593, 1447.8], heading: 14.6, sea: 3.6, door: [-1, 4], open: true, solids: [NORTH, SOUTH, LINK, FLAT, LEAN, HOUSE], build: halls },
+  { name: 'Glass maze in the park', at: [1645, 1455], origin: [1642.3, 1440], heading: -98, sea: 2, door: [11.4, 1], fine: true, open: true, solids: [MAZE, LOW, rect(1.5, 9.7, 1.2, 1.3)], build: maze },
 ];

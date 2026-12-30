@@ -49,7 +49,7 @@ function hall(p, f, drop) {
     for (const [x, s] of [[x0, -1], [x1, 1]]) { f.quad(CREAM, P(x, z1, EAVE - 0.22), P(x, z0, EAVE - 0.22), P(x, z0, TOP - 0.1), P(x, z1, EAVE), [s, 0, 0]); f.quad(CREAM, P(x, z1, EAVE - 0.22), P(x, z0, EAVE - 0.22), P(x - s * 0.5, z0, EAVE - 0.22), P(x - s * 0.5, z1, EAVE - 0.22), [0, -1, 0]); }
     for (let x = x0 + 1.2; x < x1; x += 1.2) f.fine.quad(CREAM, [x, EAVE + 0.02, z1], [x + 0.03, EAVE + 0.02, z1], [x + 0.03, TOP - 0.08, z0], [x, TOP - 0.08, z0], [0, 1, 0.1]); }
   f.band(back, TOP - 0.25, TOP + 0.08, 0.12, CREAM); lid(f, back, [-39.5, -20], TOP, MINT);
-  f.walls(wing, LOW - 0.02, LOW + 0.35, CREAM); f.walls(wing, LOW, LOW + 0.35, CREAM, true); f.band(wing, LOW + 0.15, LOW + 0.35, 0.1, CREAM); lid(f, wing, [-16, -24], LOW + 0.1, MINT);
+  f.walls(wing, LOW - 0.02, LOW + 0.35, CREAM); for (const { a, b, n } of edges(wing)) if (a[1] !== b[1]) wall(f, { a: b, b: a, n: [-n[0], -n[1]] }, LOW, LOW + 0.35, CREAM); f.band(wing, LOW + 0.15, LOW + 0.35, 0.1, CREAM); lid(f, wing, [-16, -24], LOW + 0.1, MINT);
   dome(f, -11.4, -21.2, 3, LOW + 0.1, 2.5); for (const [x, z] of [[-19.5, -13], [-23, -14.6], [-31, -20], [-31.5, -24]]) p.box(0.9, 0.7, 0.9, METAL, x, (z > -17.6 ? EAVE + 0.2 : TOP) + 0.3, z);
   // Shop and entrance towards the street: glass behind a white fascia, with a flat roof over the doors.
   const Z = HALL[0][1], e = { a: [-23, Z + 0.09], b: [-41, Z + 0.09], n: [0, 1], len: 18 };
