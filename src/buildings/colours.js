@@ -45,7 +45,7 @@ export const ASCHE_PLASTER = ['#d6cbb3', '#cfcabd', '#c9b99c'];
 export const ASCHE_ROOFS = ['#7d5149', '#74473f', '#80584d', '#6b4742', '#4b4e50', '#84625a', '#5a5350', '#7a4d45'];
 // Vasaplatsen's ground floors: reddish stone under round arches. The seeds are the shader's for arches in smooth blocks.
 export const VASA_FOOT = ['#8f3a1a', '#7d3d24', '#8e4628']; // the shader greys them
-export const ARCHED = [129, 134, 139, 144, 163, 168, 173, 187, 192, 201, 206, 211, 216, 221, 230, 235, 240, 245, 250];
+export const ARCHED = [134, 134, 139, 144, 163, 168, 173, 187, 192, 201, 206, 211, 216, 221, 230, 235, 240, 245, 250];
 // Parts of town with colours of their own: `bricks` is the share of houses laid in brick, `iron` that with stacks of iron balconies.
 export const QUARTERS = [
   { ring: LANGGATORNA, bricks: 0.6, brick: LANG_BRICK, plaster: LANG_PLASTER, roofs: LANG_ROOFS },

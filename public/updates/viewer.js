@@ -33,7 +33,7 @@ function createViewer() {
   wipe.setAttribute('aria-label', t('Slide between before and after'));
   stage.append(...images, el('i', 'line'), el('b', 'tag tag-before', t('Before')), el('b', 'tag tag-after', t('After')), el('p', 'lost-words', t('This picture did not load.')));
   const head = el('div', 'viewer-head'), foot = el('div', 'viewer-foot');
-  head.append(place, button('✕', () => viewer.close(), t('Close')));
+  head.append(place, button('✕', shut, t('Close')));
   foot.append(steps[0].b, wipe, steps[1].b);
   viewer.append(head, stage, foot);
   document.body.append(viewer);
@@ -54,14 +54,17 @@ function createViewer() {
     pull(50);
     if (!viewer.open) { viewer.showModal(); wipe.focus(); if (!history.state?.viewer) enter(); }
   }
+  /** Up to Chrome 153 at least, what is hidden keeps the keyboard until the next frame, and the event comes later too: keys typed until then would be lost. */
+  function letGo() { if (viewer.contains(document.activeElement)) document.activeElement.blur(); }
+  function shut() { viewer.close(); letGo(); }
   // On a phone the back button is how you close a picture.
   const enter = () => history.pushState({ viewer: true }, '');
   addEventListener('popstate', () => {
-    if (leaving) { leaving = false; if (viewer.open) enter(); } else if (viewer.open) viewer.close();
+    if (leaving) { leaving = false; if (viewer.open) enter(); } else if (viewer.open) shut();
   });
   viewer.addEventListener('close', () => {
     if (viewer.open) return; // opened again before this event came
-    if (viewer.contains(document.activeElement)) document.activeElement.blur(); // the browser itself does so only with its next frame, and keys typed until then would be lost
+    letGo(); // Escape: the browser closes it by itself
     if (history.state?.viewer && !leaving) { leaving = true; history.back(); }
   });
   after.addEventListener('load', () => {
@@ -77,7 +80,7 @@ function createViewer() {
   const pullTo = (e) => { const r = stage.getBoundingClientRect(); pull((e.clientX - r.left) / r.width * 100); };
   stage.addEventListener('pointerdown', (e) => { if (e.button) return; stage.setPointerCapture(e.pointerId); pullTo(e); });
   stage.addEventListener('pointermove', (e) => { if (stage.hasPointerCapture(e.pointerId)) pullTo(e); });
-  viewer.addEventListener('click', (e) => { if (e.target === viewer && e.detail < 2) viewer.close(); }); // beside it, but not with the second half of a double click that opened it
+  viewer.addEventListener('click', (e) => { if (e.target === viewer && e.detail < 2) shut(); }); // beside it, but not with the second half of a double click that opened it
   return open;
 }
 if (history.state?.viewer) history.replaceState(null, ''); // loaded again with a picture open

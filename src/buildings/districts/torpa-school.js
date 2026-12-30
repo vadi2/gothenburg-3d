@@ -6,7 +6,7 @@ export const TORPA_SCHOOL = {
     const m = L / 2, top = y + 2.15, hex = '#3f464b';
     paint(hex); flat(m - 0.98, m + 0.98, y - 0.4, top + 0.1, 0.05);
     for (const a of [-0.88, 0.05]) pane(m + a, m + a + 0.83, y + 0.12, top, 0.06);
-    if (hood) box(m - 1.6, m + 1.6, top + 0.2, top + 0.36, hood);
+    if (hood) paint(hex), box(m - 1.6, m + 1.6, top + 0.2, top + 0.36, hood);
     if (!cellar) return;
     for (let u = 1; u < L - 2; u += 1.9) {
       if (Math.abs(u + 0.65 - m) < 1.9) continue;
