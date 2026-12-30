@@ -37,6 +37,7 @@ export default {
     const squares = indexSquares(landuse, new THREE.Color('#b9b0a0'));
     const parks = await carParks(landuse).catch((e) => console.warn('car-parks.json, for the edges of the lanes:', e.message));
     hard = parks ? (x, z) => parks.on(x, z) > 0 : indexSquares(landuse, new THREE.Color(), ['asphalt']); // without the file, the fields of asphalt alone
+    ctx.onMedian = (x, z) => parks?.onMedian(x, z) ?? false; // the asphalt between the carriageways of main roads
     ctx.inChink = (x, z) => parks?.inChink(x, z) ?? false; // a small hole between streets that meet: street-details.js lays no kerb there
     ctx.progress('Paving the streets');
     const roads = [], paths = [], rails = [];
