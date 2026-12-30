@@ -195,7 +195,7 @@ async function build(ctx, { add, pause: rest }) {
   await rideOnLanes(ctx, data, byHomes, { onLane, laneAt }, crosses, drawnAt, pause);
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
-  const ribbons = new Table(16, 9), streets = await streetGeometries(ctx, data, cityEnds(segments, out), drawnAt, (x, z, up) => (inGrid(x, z) ? inner : ring).normalAt(x, z, up), out, pause, surveyed, hedges, surfaceAt, ribbons,
+  const ribbons = new Table(16, 9, Float32Array), streets = await streetGeometries(ctx, data, cityEnds(segments, out), drawnAt, (x, z, up) => (inGrid(x, z) ? inner : ring).normalAt(x, z, up), out, pause, surveyed, hedges, surfaceAt, ribbons,
     { byHomes, crosses, kerbAt: (x, z, s) => byHomes(x, z) && !onLane(x, z, s) && !byRoad(ctx, x, z) && !kept(x, z) && !ctx.farPaved?.(x, z) });
 
   ribbons.trim();
@@ -456,7 +456,7 @@ const byGardens = inAny(GARDENS), hedgesKnown = inAny(HEDGED);
  * laneAt(x, z): which street or path is it whose edge is nearest to this spot, there too, up to 7 m from its middle? As ctx.nearestRoad(), or null.
  * onLane(x, z, but): is this spot on a street or path, there too? but: the number of one that does not count. */
 export async function farLines(data, out, byHomes, pause, surveyed = () => false) {
-  const lanes = new Table(8, 6), green = new Table(8, 3); // x, z, half the width, and of a lane its direction and the number of its street
+  const lanes = new Table(8, 6, Float32Array), green = new Table(8, 3, Float32Array); // x, z, half the width, and of a lane its direction and the number of its street
   const near = ([x, z], homes) => { const d = out(x, z); return d > 0 && (d < NEARBY || byGardens(x, z) || (homes && byHomes(x, z))); };
   for (const [s, kind, mapped] of mappedLines(data)) {
     if (s % 200 === 199) await pause();
