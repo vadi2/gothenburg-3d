@@ -71,7 +71,7 @@ export const LOOKS = {
   // Three houses of brick with low walls, a high roof of sheet with windows let in.
   joDrottninggatan: block({ walls: ['#9c7a5c'], brick: 1, hall: 4, art: [
     grid(S, '#8b5f4d', { part: [0, 0.31], frame: '#6b2a36', every: 2.4, w: 1.6, h: 1.9 }), grid(S, '#b0a488', { part: [0.31, 0.77], every: 2.5, w: 1.7, h: 1.9 }), grid(S, '#846352', { part: [0.77, 1], every: 2.5, w: 1.7, h: 1.9 }),
-    { kind: 'jut', to: S, hex: '#4b4a4b', out: 0.95 }, { kind: 'slope', to: S, hex: SHEET, back: 0.1, run: 6.1, rise: 10.8, rows: 3, every: 5.4, w: 3.7 }] }),
+    { kind: 'joEaves', to: S, hex: '#4b4a4b', out: 0.95 }, { kind: 'slope', to: S, hex: SHEET, back: 0.1, run: 6.1, rise: 10.8, rows: 3, every: 5.4, w: 3.7 }] }),
   // The hotel: slabs of pale red marble over an arcade, upright strips of glass, copper on the slope of the roof, behind it grey sheet round two yards under glass; lower towards Drottninggatan.
   joHotel: hotel(5, 15.9, 2.8, [[N, 6, [0, 5.3], [0, 0.5]], [W, 2, [5.3, 0], [0.5, 0]]], [[322.6, -61.5], [405, -37.7], [395.6, -4.9], [313.3, -29.8]], { works: [
     ...[[358, 27, 393, 17, 399, 38, 364, 48], [319.5, 39, 347, 31, 352.6, 51.4, 326.2, 58.5]].flatMap((at) => [{ at, skin: 'deepGlass', walls: 3.7, rise: 1.8, hip: 0.3 }, { at: within(at, 0.13, 0.2), skin: 'zinc', walls: 5.6 }])] }),

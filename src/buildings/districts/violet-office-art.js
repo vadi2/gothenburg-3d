@@ -2,7 +2,7 @@
 import { hash01 } from '../../core/geo.js';
 
 const CORNER = [447.9, -574.2], WHEEL = [449.6, -587.5]; // [east, north]
-const SHEET = '#6c5559', JOINT = '#45363a', DARK = '#29262a', EDGE = '#6f9181', SIGN = '#c4bfb2';
+const SHEET = '#7c6d70', JOINT = '#45363a', DARK = '#29262a', EDGE = '#6f9181', SIGN = '#c4bfb2';
 const CANOPY = [3.8, 4.05, 2.05], MEZZANINE = [4.15, 5.5], STOREYS = 6, TOP = 1.15, PITCH = 1.46;
 
 export const VIOLET = {

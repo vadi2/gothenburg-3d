@@ -10,9 +10,9 @@ import { rect } from './facade.js';
 import { onWall, rod, wallOf } from './on-wall.js';
 
 const SEA = 6.7, X = 922, Z = 142, Y = (s) => s - SEA; // y = 0 on the square; places below are the world's
-const BRICK = paint('#6f544a', 'brick'), STONE = paint('#94867e', 'granite'), JOINT = paint('#b5a9a0', 0), COPPER = paint('#86a596', 0), SHEET = paint('#7d9b8c', 'roofing'), PATINA = paint('#4d6360', 0), WHITE = paint('#dedcd5', 0), DARK = paint('#1f2122', 0);
+const BRICK = paint('#74665f', 'brick'), STONE = paint('#94867e', 'granite'), JOINT = paint('#b5a9a0', 0), COPPER = paint('#86a596', 0), SHEET = paint('#7d9b8c', 'roofing'), PATINA = paint('#4c5b5b', 0), WHITE = paint('#dedcd5', 0), DARK = paint('#1f2122', 0);
 const ROOF = paint('#565b5e', 'roofing'), PALE = paint('#c9cdcd', 0), PANEL = paint('#d3d6d5', 0), GLASS = paint('#2f3e46', 'enamel'), BLUE = paint('#7d95a5', 'enamel'), GRID = paint('#a9b3b5', 0), STEEL = paint('#4a5257', 0), RAIL = paint('#b9bec0', 0);
-const SEDUM = paint('#75633f', 0), LAWN = paint('#7f8a55', 0), PATH = paint('#c3b8a4', 0), GREEN = paint('#b3cbab', 0), BROWN = paint('#7c6a5c', 0), GRANITE = paint('#97938d', 'granite');
+const SEDUM = paint('#75633f', 0), LAWN = paint('#7f8a55', 0), PATH = paint('#c3b8a4', 0), GREEN = paint('#b3cbab', 0), BROWN = paint('#7c6a5c', 0), GRANITE = paint('#93979c', 'granite');
 
 // What stands: [west, east, north, south, height of the roof above the sea, kind of front, hex of the roof]
 const BRICKS = 31.55, PARTS = [
@@ -123,14 +123,14 @@ function copper(f, p, [x0, x1, z0, z1], h, eyes) {
 
 function roofs(p, f) {
   for (const [x0, x1, z0, z1, top, kind, hex] of PARTS) f.quad(hex, ...L([x0, x1, z0, z1]).map(([x, z]) => [x, Y(top) + 0.04, z]), [0, 1, 0]);
-  const box = (x0, x1, z0, z1, asl, h, hex) => p.box(x1 - x0, h, z1 - z0, hex, (x0 + x1) / 2 - X, Y(asl) + h / 2, (z0 + z1) / 2 - Z), lay = (hex, asl, q) => f.quad(hex, ...L(q).map(([x, z]) => [x, Y(asl) + 0.07, z]), [0, 1, 0]);
+  const box = (x0, x1, z0, z1, asl, h, hex) => p.box(x1 - x0, h, z1 - z0, hex, (x0 + x1) / 2 - X, Y(asl) + h / 2, (z0 + z1) / 2 - Z), lay = (hex, asl, q, up = 0.07) => f.quad(hex, ...L(q).map(([x, z]) => [x, Y(asl) + up, z]), [0, 1, 0]);
   copper(f, p, [958, 968.2, 226.4, 255.2], 3.2, [[966.6, 233], [966.6, 238.5]]); copper(f, p, [932.4, 949, 211.5, 227.5], 3.2, [[947.4, 216], [947.4, 220]]);
   for (const [z, s] of [[193, 5.5], [200.5, 5], [206.8, 2.6]]) box(936.5, 943.5, z, z + s, BRICKS, 1.7, STEEL);
   for (const [x, z] of [[913, 164], [962, 164]]) { box(x - 1.6, x + 1.6, z - 1.5, z + 1.5, BRICKS, 2.2, SHEET); box(x - 4, x + 4, z + 4, z + 9, BRICKS, 1.1, RAIL); } // huts and netting over the wings
   for (const k of [0, 1]) rod(f, [912 - X, Y(BRICKS) + 0.3, 183 + k * 2.4 - Z], [965 - X, Y(BRICKS) + 0.3, 183 + k * 2.4 - Z], 0.09, BROWN);
   for (const [x, z] of [[925, 231], [934, 233], [945, 231.5], [952, 232], [914, 230]]) box(x - 1, x + 1, z - 0.8, z + 0.8, BRICKS, 1.1, STEEL);
   // The white part: fields of pale green, a brown square, a lattice mast.
-  lay(GREEN, 31.7, [880, 897, 196, 220]); lay(BROWN, 31.7, [880, 890, 201, 211]); lay(GREEN, 31.7, [892, 907, 226.5, 229.5]); box(881, 894, 180.5, 183.5, 31.7, 1.5, BLUE);
+  lay(GREEN, 31.7, [880, 897, 196, 220]); lay(BROWN, 31.7, [880, 890, 201, 211], 0.12); lay(GREEN, 31.7, [892, 907, 226.5, 229.5]); box(881, 894, 180.5, 183.5, 31.7, 1.5, BLUE);
   const mast = [886.5, 216], up = 17, y = Y(31.7); for (const [a, b] of [[-0.45, -0.45], [0.45, -0.45], [0.45, 0.45], [-0.45, 0.45]]) rod(f, [mast[0] + a - X, y, mast[1] + b - Z], [mast[0] + a * 0.5 - X, y + up, mast[1] + b * 0.5 - Z], 0.05, RAIL);
   for (const i of range(10)) { const h0 = (up * i) / 10, h1 = (up * (i + 1)) / 10, r = (h) => 0.45 * (1 - h / up / 2), [m0, m1] = [mast[0] - X, mast[1] - Z]; for (const [ax, az, bx, bz] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) rod(f, [m0 + ax * r(h0), y + h0, m1 + az * r(h0)], [m0 + bx * r(h1), y + h1, m1 + bz * r(h1)], 0.03, RAIL); }
   // The glass houses in the north: a long low box on the bar; panes along both sides of the long roof, a pale strip down its middle.
@@ -140,7 +140,8 @@ function roofs(p, f) {
   const gy = Y(16.83) + 0.06, [g0, g1, g2, g3] = [916.6 - X, 929.8 - X, 192 - Z, 225.2 - Z], gm = (g0 + g1) / 2; for (const [a, s] of [[g0, -1], [g1, 1]]) { f.quad(BLUE, [a, gy, g2], [a, gy, g3], [gm, gy + 1.3, g3], [gm, gy + 1.3, g2], [s * 0.2, 1, 0]); for (const i of range(18)) { const z = g2 + ((g3 - g2) * i) / 17; f.fine?.quad(WHITE, [a, gy + 0.03, z - 0.05], [a, gy + 0.03, z + 0.05], [gm, gy + 1.33, z + 0.05], [gm, gy + 1.33, z - 0.05], [s * 0.2, 1, 0]); } }
   for (const [z, s] of [[g2, -1], [g3, 1]]) f.tri(GRID, [g0, gy, z], [g1, gy, z], [gm, gy + 1.3, z], [0, 0, s]);
   // The garden: a path in curves over the lawn.
-  const way = range(25).map((i) => [880 + i * 0.74, 167.5 + Math.sin(i / 3.4) * 5.5]); for (let i = 0; i < 24; i++) { const [a, b] = [way[i], way[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (-(b[1] - a[1]) / l) * 0.7, nz = ((b[0] - a[0]) / l) * 0.7, P = (q, s) => [q[0] + nx * s - X, Y(7.8) + 0.08, q[1] + nz * s - Z]; f.quad(PATH, P(a, 1), P(b, 1), P(b, -1), P(a, -1), [0, 1, 0]); }
+  const N = 40, rim = range(N + 1).map((i) => { const t = (i / N) * 17.8, x = 880 + t, z = 167.5 + Math.sin(t / 2.5) * 5.5, k = Math.cos(t / 2.5) * 2.2, l = Math.hypot(1, k) / 0.7; return [1, -1].map((s) => [x - (k / l) * s - X, Y(7.8) + 0.1, z + s / l - Z]); });
+  for (const i of range(N)) f.quad(PATH, rim[i][0], rim[i + 1][0], rim[i + 1][1], rim[i][1], [0, 1, 0]);
 }
 
 function build(p, f, drop, ground) {

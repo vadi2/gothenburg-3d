@@ -36,7 +36,7 @@ Read off the city's aerial photos of 2021 and 2025 (straight down, bare trees; s
 - **Big old trees in a loose row** along the grass, about x 193 to 206, z 462 to 505: five or six, crowns 9 to 12 m across. In the game there are single small ones.
 - **The round pale floor** in front of the theatre (about 222,470) is there in both.
 - **No house.** The outline 203 to 232, 488 to 513 was a low red brick house with a grey foot and a wooden door in the game until 30 December (taken away in `pipeline/ghosts.py`). In 2021 an **open-air stage** stood there, about 11 by 12 m under a grey striped roof with an opening in the middle; in 2025 the roof is gone and a **floor of boards** is left, about 9 by 11 m, its corners at 204,496, 211,491, 215,501 and 208,505. What it looks like from the side is not seen.
-- Round it **long curved benches or edges in red-brown**, 5 to 8 m each, in two arcs west and north of the stage (rusty steel or wood, a). The black iron fence in the game is not in the photos.
+- Round it **long curved benches or edges in red-brown**, 5 to 8 m each, in two arcs west and north of the stage (rusty steel or wood, a). The black iron fence, which the game had until 30 December, is not in the photos.
 
 ## The Book, Lisebergsgatan 10, from 1665,1775 facing yaw 70
 **Built since** (#964, looked at in Standard on 5748da1c from both places): dark tower with a glass half and a ribbed half, brick house in front, planters. The ground south of it is still an empty car park. What was wrong before:

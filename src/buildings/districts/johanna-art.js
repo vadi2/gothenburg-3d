@@ -45,7 +45,7 @@ export const JOHANNA = {
     paint('#2b2d2f'); for (const u of pipes) box(u - 0.09, u + 0.09, foot, eaves - 0.1, 0.2);
   },
   /** The edge of the roof, `out` metres before the wall, dark below. */
-  jut({ paint, box }, { hex, out }, { L, eaves }) { paint(hex); box(0, L, eaves - 0.22, eaves + 0.06, out); },
+  joEaves({ paint, box }, { hex, out }, { L, eaves }) { paint(hex); box(0, L, eaves - 0.22, eaves + 0.06, out); },
   /** Keeps invented shop fronts away from a wall that has doors of its own: overhangs.js looks for what stands out at the height of a sign, here a line without any area. */
   shopless({ quad }, a, { L }) { const y = 3; quad([[0, y], [L, y], [L, y], [0, y]], 0.36); },
   /** Enamel tiles in a row, `y` metres up. */

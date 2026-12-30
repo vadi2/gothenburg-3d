@@ -8,7 +8,7 @@ const NW = [-0.61, 0.79], NE = [0.64, 0.77]; // [east, north]
 const art = [
   { kind: 'violetBands', to: NW, min: 20, door: 20 }, { kind: 'violetBands', to: NE, min: 20 }, { kind: 'signWheel', to: NE, min: 20 }];
 
-export const LOOKS = { violetOffice: { style: MODERN, walls: ['#6c5559'], seed: 70, roof: 'flat', cap: '#8fb0a4', deck: ['#8fb0a4'], shut: 1, art } };
+export const LOOKS = { violetOffice: { style: MODERN, walls: ['#7c6d70'], seed: 70, roof: 'flat', cap: '#8fb0a4', deck: ['#8fb0a4'], shut: 1, art } };
 
 /** [x east, y north, look, height in metres, 2 to use it even so]: the roof's edge lies 28.9 m above the sea, the pavement 5.3 */
 const HOUSES = [[451, -592, 'violetOffice', 23.5, 2]];
