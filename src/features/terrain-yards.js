@@ -120,7 +120,7 @@ export default {
       if (!ctx.trees) return; // planted during the first seconds
       if (!placed) {
         // After the parked cars, or a barrier and a car end up on one spot, depending on who was faster (not for ever: ?only=... may leave the cars out). And after far-yards.js, which always ends the wait: with [] if it fails.
-        const there = (ctx.stats.parked || !ctx.traffic || ++waited > 900) && ctx.farContainers !== null;
+        const there = (ctx.stats.parked || !ctx.traffic || ++waited > 900) && ctx.farContainers !== null && ctx.boatsOnLand !== null; // and after the boats on land, boat-yards.js
         if (!job && (!there || ctx.postsIndexed === false || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees the cars one frame later
         job ??= place(ctx);
         let step;

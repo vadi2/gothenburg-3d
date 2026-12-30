@@ -1,4 +1,4 @@
-// The boats that stand on land in the western harbours: Långedrag's northern yard, Hinsholmskilen's big yard, the row along its road and two boats at the beach, and Fiskebäck.
+// The boats that stand on land in the western harbours and beside Hisingsbron: Långedrag's northern yard, Hinsholmskilen's big yard, the row along its road and two boats at the beach, and Fiskebäck.
 // Where each one stands, how long it is and what covers it is read off the aerial photo of April 2025 (pipeline/boat_yards.py).
 // Four models, each an InstancedMesh, which core/perf.js cuts into squares and leaves out far away.
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -14,33 +14,37 @@ export default {
   order: 62, // after the ground beyond the map, as far-paving.js
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
+    ctx.boatsOnLand = null; // terrain-yards.js waits for them: it puts its containers and heaps where nothing stands
     ctx.later('boat-yards', async ({ add, until }) => {
-      await until(() => !ctx.outskirtsBuilding);
-      if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
-      const { THREE } = ctx, high = ctx.terrain.drawnAt, still = { value: 0 };
-      const models = [smallBoat(THREE, false), smallBoat(THREE, true), keelBoat(THREE, false), keelBoat(THREE, true)];
-      const material = boatMaterial(THREE, still, still, 0);
-      const group = new THREE.Group(), at = new THREE.Object3D(), tint = new THREE.Color();
-      group.name = 'boat-yards';
-      models.forEach(({ geometry, length }, m) => {
-        const list = boats.filter(([, , , size, kind]) => (size > KEEL ? 2 : 0) + (kind === COVERED ? 1 : 0) === m);
-        const mesh = new THREE.InstancedMesh(geometry, material, list.length);
-        list.forEach(([x, z, heading, size, , colour], i) => {
-          const s = size / length;
-          at.position.set(x, high(x, z), z);
-          at.rotation.y = heading;
-          at.scale.set(m < 2 ? 0.9 * s : s, 0.4 + 0.6 * s, s); // small ones as slim as their rows are tight; a longer boat is not as much higher
-          at.updateMatrix();
-          mesh.setMatrixAt(i, at.matrix);
-          mesh.setColorAt(i, tint.set(colour));
+      try {
+        await until(() => !ctx.outskirtsBuilding);
+        if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
+        const { THREE } = ctx, high = ctx.terrain.drawnAt, still = { value: 0 };
+        const models = [smallBoat(THREE, false), smallBoat(THREE, true), keelBoat(THREE, false), keelBoat(THREE, true)];
+        const material = boatMaterial(THREE, still, still, 0);
+        const group = new THREE.Group(), at = new THREE.Object3D(), tint = new THREE.Color();
+        group.name = 'boat-yards';
+        models.forEach(({ geometry, length }, m) => {
+          const list = boats.filter(([, , , size, kind]) => (size > KEEL ? 2 : 0) + (kind === COVERED ? 1 : 0) === m);
+          const mesh = new THREE.InstancedMesh(geometry, material, list.length);
+          list.forEach(([x, z, heading, size, , colour], i) => {
+            const s = size / length;
+            at.position.set(x, high(x, z), z);
+            at.rotation.y = heading;
+            at.scale.set(m < 2 ? 0.9 * s : s, 0.4 + 0.6 * s, s); // small ones as slim as their rows are tight; a longer boat is not as much higher
+            at.updateMatrix();
+            mesh.setMatrixAt(i, at.matrix);
+            mesh.setColorAt(i, tint.set(colour));
+          });
+          mesh.name = 'boats-on-land';
+          mesh.castShadow = mesh.receiveShadow = true;
+          group.add(mesh);
         });
-        mesh.name = 'boats-on-land';
-        mesh.castShadow = mesh.receiveShadow = true;
-        group.add(mesh);
-      });
-      ctx.posts.push({ kind: 'boat-yard', items: boats.map(([x, z, rot, size]) => ({ x, z, rot, size })), parts: ({ size }) => [[0, -0.36 * size, 0, 0.36 * size, 0.14 * size]] });
-      await add(group);
-      ctx.stats.boatsOnLand = boats.length;
+        ctx.posts.push({ kind: 'boat-yard', items: boats.map(([x, z, rot, size]) => ({ x, z, rot, size })), parts: ({ size }) => [[0, -0.36 * size, 0, 0.36 * size, 0.14 * size]] });
+        ctx.boatsOnLand = boats;
+        await add(group);
+        ctx.stats.boatsOnLand = boats.length;
+      } finally { ctx.boatsOnLand ??= []; } // without them, too, or the yards would stay empty
     }, { standard: true });
   },
 };
