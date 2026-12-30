@@ -30,7 +30,7 @@ export default {
       let raised = false; // from the first frame on, when everything on the ground has been laid on the ground of the map
       ctx.onUpdate(() => {
         if (!raised) { raised = true; ctx.raiseGround((x, z, h) => (within(x, z) ? at(x, z) : h), b); }
-        const p = ctx.player.position; // the bike climbs a kerb no faster than so and so: at speed its wheels would sink into the steepest banks
+        const p = ctx.player.position; // bike.js lifts it over a kerb bit by bit: at speed its wheels would sink into the steepest banks
         if (ctx.mode === 'ride' && p.x > b.minx && p.x < b.maxx && p.z > b.minz && p.z < b.maxz && within(p.x, p.z)) p.y = Math.max(p.y, at(p.x, p.z));
       });
       ctx.stats.skatePark = { triangles: data.t.length / 3 };

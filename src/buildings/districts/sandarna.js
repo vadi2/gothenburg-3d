@@ -13,7 +13,8 @@ export const LOOKS = {
   svaleboRender: { style: LAMELLA, walls: ['#d9c48c', '#d5bf8a', '#dcc998'], roof: 'gabled', pitch: 0.5, tiles: 1, rail: '#cdb57c' },
   svaleboBrick: { style: LAMELLA, walls: ['#b89f70', '#b39a6c'], brick: 1, roof: 'gabled', pitch: 0.5, tiles: 1, rail: '#c2aa78' },
   // The map has its roof in the green of old copper.
-  lundgren: { style: LAMELLA, walls: ['#b59c70'], brick: 1, roof: 'hipped', sheet: '#8ea699', plain: 1 },
+  lundgren: { style: LAMELLA, walls: ['#b59c70'], brick: 1, roof: 'hipped', sheet: '#7fbfa9', plain: 1, bands: { col: '#b9b5aa', from: 0, to: 0.1, smooth: 1 }, balcony: { cols: ['#6d9a7f'], every: 5, min: 20, round: 1 }, stack: 0,
+    chimneys: [{ at: [0.15, 0.38, 0.62, 0.85], off: 0, size: [1.5, 0.9], up: 1.1, col: '#79b5a1' }] },
   lindstrom: { style: LAMELLA, walls: ['#b8a077'], brick: 1, roof: 'hipped', tiles: 1, plain: 1 },
   // The common house of the allotments south of Slottsskogsgatan: place, height and the flat roof of dark grey sheet as measured and on the aerial photo of 2025; walls, doors and windows are assumed.
   allotmentHall: { style: LAMELLA, walls: ['#cfc8b6'], roof: 'flat', deck: ['#69757a'], cap: '#e4e4de', hall: 1, plain: 1, noPlant: 1 },
@@ -39,7 +40,7 @@ export function settle(buildings, chance) {
   const found = settleHouses(buildings, [
     ...all(SANDARNA, 'sandarna', 4), ...all(SVALEBO, 'svaleboRender', 3),
     [-2500, 3157, 'svaleboRender', THREE, 1], // the city's survey says 5.6 m; on the aerial photo it is as high as its neighbours
-    ...all(LUNDGREN, 'lundgren', 3), ...all(LINDSTROM, 'lindstrom', 3),
+    ...LUNDGREN.map(([x, z]) => [x, z, 'lundgren', undefined, undefined, '#7fbfa9', 3]), ...all(LINDSTROM, 'lindstrom', 3),
     [-2217.8, 2394, 'allotmentHall', 32, 1],
   ], LOOKS);
   for (const b of buildings) if (b.look === 'svaleboRender' && (chance(b) * 389) % 1 < 0.33) b.look = 'svaleboBrick';

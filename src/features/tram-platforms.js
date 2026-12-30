@@ -45,8 +45,11 @@ export default {
 };
 
 function* build(ctx, photo) {
-  const net = ctx.trams?.network;
-  if (!net) return;
+  const net = ctx.trams?.network, trains = ctx.trainPlatforms; // train-platforms.js
+  if (!net) {
+    if (trains) { ctx.platformAt = trains.at; ctx.platforms = trains.waits; }
+    return;
+  }
   const { THREE } = ctx, H = ctx.groundAt ?? ctx.heightAt;
   let segments = null;
   ctx.load('roads').then((d) => { segments = d.segments; });
@@ -213,9 +216,9 @@ function* build(ctx, photo) {
   ctx.scene.add(group);
   /** Height of a platform on a viaduct above x,z, or undefined. */
   ctx.highPlatformAt = (x, z) => { const y = upstairs.at(x, z); return y > -Infinity ? y : undefined; };
-  ctx.platformAt = platformAt; // others take its presence as a sign that all platforms are there
+  ctx.platformAt = trains ? (x, z, y) => platformAt(x, z, y) || trains.at(x, z, y) : platformAt; // others take its presence as a sign that all platforms are there
   for (let n = 0; n < PATIENCE && ctx.postsIndexed === false; n++) yield true; // or people would wait inside the new glass
-  ctx.platforms = platforms;
+  ctx.platforms = trains ? platforms.concat(trains.waits) : platforms;
   ctx.stats.tramPlatforms = { count, triangles: tris, railing: railed };
 }
 

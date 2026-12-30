@@ -4,6 +4,7 @@
 // and a meadow that lie low to hold the rain of a cloudburst (vartgoteborg.se, November 2023), but not which is where: only the meadow is certain.
 import { pointInRing } from '../core/geo.js';
 import { bar } from './entrance-ground.js';
+import { AVENYN_BEDS, BED_WIDTH } from './thickets.js';
 
 const TRIANGLE = [[-1486.3, -1873.7], [-1476, -1872.6], [-1460.4, -1866.3], [-1475.3, -1859.9], [-1486, -1858.6]];
 
@@ -30,6 +31,13 @@ export const HEATHS = [[[-698, 3682], [-672, 3668], [-640, 3672], [-605, 3695], 
   [[-2612, 292], [-2590, 284], [-2562, 308], [-2545, 340], [-2556, 368], [-2590, 352], [-2606, 332]],
   [[-3204, 462], [-3185, 455], [-3160, 459], [-3155, 476], [-3160, 498], [-3170, 510], [-3190, 522], [-3205, 522], [-3211, 508], [-3211, 482]],
   [[-2074, 1580], [-2067, 1575], [-2051, 1567], [-2047, 1571], [-2042, 1583], [-2038, 1591], [-2045, 1593], [-2052, 1589], [-2061, 1594], [-2067, 1592]]];
+
+const PLAY_FLOORS = [
+  ['playrim', [[239.8, 1042.3], [239.4, 1041.6], [241, 1038.3], [240.8, 1037.2], [239.8, 1036.1], [238.5, 1035.6], [236.3, 1035.5], [234.8, 1036.1], [232.9, 1039.6], [232.6, 1041.6], [233, 1042.9], [233.7, 1043.7], [236.6, 1044.7], [238.6, 1042.6]]],
+  ['playstone', [[238.6, 1041.4], [239.9, 1038], [239.8, 1037.2], [239.2, 1036.4], [238.3, 1035.7], [236.3, 1035.5], [234.8, 1036.1], [232.9, 1039.6], [232.6, 1041.6], [233, 1042.6], [234, 1043], [236.4, 1043.7], [237.6, 1042.6]]],
+  ['playrim', [[240.6, 1055.3], [240.4, 1054.8], [241.5, 1052.1], [241.4, 1050.8], [240.9, 1050], [239.2, 1049], [236.6, 1049.5], [234.1, 1052.6], [233.4, 1055.4], [233.5, 1057.3], [234.6, 1060.1], [238.1, 1060.6], [239.4, 1059.1], [239.4, 1056.2]]],
+  ['playstone', [[239.4, 1055], [239.4, 1054.4], [240.3, 1052.1], [240.2, 1051.1], [239.8, 1050.6], [238.9, 1050], [236.6, 1049.7], [234.1, 1052.6], [233.4, 1055.4], [233.5, 1057.3], [234.5, 1059], [237.6, 1059.5], [238.4, 1058.7], [238.4, 1056.2]]],
+];
 
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. What comes later lies on top. */
 export const PARK_GROUND = [
@@ -65,4 +73,10 @@ export const PARK_GROUND = [
   ...REED_BEDS.map((p) => ['scrub', p]),
   // The yard with sheds between the skate park by Svingeln and the hall.
   ['concrete', [[1241, 539.2], [1246.1, 544.1], [1252.1, 550.6], [1258.1, 557.6], [1263.2, 562.8], [1264.9, 564.6], [1261.7, 569.5], [1257.6, 573.2], [1249.4, 575], [1244.8, 574.6], [1242, 562], [1238.4, 545]]],
+  // Vasaparken: two playgrounds inside the surveyed edge of the lawn, each with a rim along its south and east side.
+  ...PLAY_FLOORS,
+  // The park between Avenyn and Södra Vägen: gravel inside the ring of hedge, paving round the clipped hedges by Avenyn.
+  ['redgravel', Array.from({ length: 24 }, (_, i) => [360 + 6 * Math.cos((i * Math.PI) / 12), 537.6 + 6 * Math.sin((i * Math.PI) / 12)])],
+  ['avenyn', [[339, 540], [343.9, 535.8], [351.2, 545.4], [360.9, 558.3], [354, 565], [336.5, 543.5]]],
+  ...AVENYN_BEDS.map(([from, to]) => ['scrub', bar(...from, ...to, BED_WIDTH)]),
 ];
