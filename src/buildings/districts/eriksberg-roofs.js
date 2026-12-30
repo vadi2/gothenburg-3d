@@ -62,3 +62,31 @@ export const TOWER_TOP = [
   { at: [-2966.6, 411.4, -2959.4, 411.5, -2959.6, 419.6, -2966.8, 419.5], skin: 'landalaBrown', walls: 12.8 },
 ];
 export const TOWER_LOW = [{ at: [-2949, 411.5, -2943.6, 411.5, -2943.2, 419.4, -2948.8, 419.8], skin: 'landalaBrown', walls: 2.6 }];
+
+/** The chimney on each of the four white houses round a lawn, a little north of the middle of its dark pyramid [x, z]. */
+const flue = ([x, z]) => { const at = on([x, z], [1, 0]); return [at('steel', -1.6, -0.5, 2, 3.4, 2.6), at('slate', -0.5, 0.9, 0.6, 1.4, 2.2)]; };
+export const POINT_ROOF = [[-2709.1, 451.6], [-2717.8, 490.5], [-2748.5, 490.6], [-2740.4, 451.2]].map(flue);
+
+// The white house with two arms: dark felt, a white head of the stairs where the arms meet, one of grey sheet by the end of the eastern arm, solar panels. Counted from the north-western corner, `v` to the south-west.
+const arms = on([-2997.8, 526.8], [0.9375, -0.3478]), field = (u0, u1, v0, v1, rows) => {
+  const [ax, az, bx, bz, cx, cz, dx, dz] = arms('panel', u0, u1, -v0, -v1).at;
+  return { at: [dx, dz, ax, az, bx, bz, cx, cz], skin: 'panel', walls: 0.35, rows, fill: 0.86 }; // the panels stand across the arm
+};
+export const ARMS_ROOF = [
+  arms('white', 3.4, 9.9, -13.3, -8, 2.6), arms('zinc', 28.2, 35.2, -14.6, -8.2, 2.8),
+  field(2.6, 11, 1.6, 4.6, 4), field(11, 37, 1.6, 5.8, 13), field(11.3, 27.8, 9.9, 13.2, 8),
+  { ...arms('panel', 2.6, 4.7, -13.8, -37.4, 0.2), rows: 14, fill: 0.95 },
+];
+/** Its three terraces, with walls between them. */
+export const ARMS_TERRACE = [0.6, 5.8, 10.6, 15.2].map((u) => on([-2991.2, 544.4], [0.931, -0.365])('white', u, u + 0.3, -5.4, -0.2, 1.7));
+
+/** The long houses on the quay, from the south-eastern corner [x, z] along `way` to the north, `wide` metres to the west: a pyramid over the end, `strip` a raised strip of sheet along the ridge, `heads` of stairs. */
+const quayRoof = (corner, way, wide, strip, heads, pyramid = true) => {
+  const at = on(corner, way), mid = wide / 2;
+  return [...(pyramid ? [{ ...at('quaySheet', 0, wide, 0, wide, 0.75), rise: 2.5, hip: 0.5 }] : []),
+    at('slate', strip[0], strip[1], mid - 0.5, mid + 0.5, 2.5), ...heads.map((u) => at('zinc', u - 1.3, u + 1.3, mid + 0.4, mid + 3, 3.3))];
+};
+export const QUAY_ROOFS = {
+  quayWest: quayRoof([-2984.8, 662.7], [-0.479, 0.878], 10.6, [12, 41], [13.6, 34.5]),
+  quayMiddle: quayRoof([-2950.6, 645.6], [-0.382, 0.924], 11.5, [13, 42], [14.6, 36]),
+};

@@ -1,0 +1,37 @@
+// Seven houses of flats at Eriksberg cut along their roofs: every part is there with its height and look, no part lies in another or in the water,
+// and what is laid on a roof lies on that roof. No browser or build needed: node tests/eriksberg-homes.mjs
+import { LOOKS, settle } from '../src/buildings/districts/eriksberg.js';
+import { pointInRing } from '../src/core/geo.js';
+import { openCity, readLayer } from './lib/sense.mjs';
+
+let failed = 0;
+const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
+const { buildings } = readLayer('buildings'), { segments } = readLayer('roads'), { water } = readLayer('water');
+settle(buildings);
+
+// The names of the looks, how many houses have each, and their height to the eaves in metres, from and to.
+const PARTS = [[/^pointGrey/, 4, 19.5, 20.5], [/^pointWing$/, 8, 17, 17.5], [/^armsHouse$/, 1, 21, 23], [/^armsTerrace$/, 1, 12, 13], [/^armsLow$/, 1, 3, 4], [/^quay(West|Middle)$/, 2, 15, 16], [/^quayBay$/, 4, 12.5, 13.5]];
+const parts = PARTS.map(([look, count, from, to]) => {
+  const found = buildings.filter((b) => look.test(b.look ?? ''));
+  check(`${look.source}: all there, as high as they are`, found.length === count && found.every((b) => b.h >= from * 10 && b.h <= to * 10), `${found.length} of ${count}, ${found.map((b) => b.h / 10).join(' ')} m`);
+  return found;
+}).flat();
+
+const corners = (flat, k) => Array.from({ length: flat.length / 2 }, (_, i) => [flat[2 * i] * k, flat[2 * i + 1] * k]);
+const middle = (points) => [0, 1].map((o) => points.reduce((a, p) => a + p[o] / points.length, 0));
+const rings = parts.map((b) => corners(b.r[0], 0.1));
+const flats = rings.map((r) => r.flat()), twice = new Set();
+for (const [i, r] of rings.entries()) { // every half metre over each part, a little off its corners
+  const [xs, ys] = [0, 1].map((o) => r.map((p) => p[o]));
+  for (let x = Math.min(...xs) + 0.23; x < Math.max(...xs); x += 0.5) for (let y = Math.min(...ys) + 0.23; y < Math.max(...ys); y += 0.5) {
+    if (pointInRing(x, y, flats[i])) flats.forEach((o, j) => { if (j > i && pointInRing(x, y, o)) twice.add(`${parts[i].look} and ${parts[j].look} at ${x.toFixed(1)},${(-y).toFixed(1)}`); });
+  }
+}
+check('no part lies in another', !twice.size, [...twice].slice(0, 5).join('; ') || `${parts.length} parts`);
+
+const city = openCity({ buildings, segments, water }), wet = rings.flat().filter(([x, y]) => city.wetAt(x, -y));
+check('every part stands on land', !wet.length, `${wet.length} corners in the water`);
+
+const off = parts.flatMap((b, i) => (LOOKS[b.look].works ?? []).flatMap(({ at, skin }) => (pointInRing(...middle(corners(at, 1).map(([x, z]) => [x, -z])), flats[i]) ? [] : [`${skin} on ${b.look}`])));
+check('what is laid on a roof lies on it', !off.length, off.join(', ') || `${parts.reduce((a, b) => a + (LOOKS[b.look].works?.length ?? 0), 0)} pieces`);
+process.exit(failed ? 1 : 0);
