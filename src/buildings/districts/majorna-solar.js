@@ -30,7 +30,7 @@ export const LOOKS = {
     field(3, 27, [-2127.8, 2565.6], [-2126, 2519.5], [-2129.8, 2519.7], [-2132, 2565.4]), field(3, 13, [-2137.2, 2535], [-2137.9, 2556.5], [-2134.2, 2556.6], [-2133.2, 2535.2]),
     field(2, 4, [-2138.5, 2559.7], [-2138.8, 2566], [-2136, 2566], [-2135.8, 2559.7]),
   ] },
-  kungsladugardShop: { style: WOOD, street: 1, art: [{ kind: 'shoprow', to: [-0.6, -0.8], min: 20 }], walls: ['#dcc37c'], brick: 0, foot: [2.9, '#d6d1c3'], balcony: { cols: ['#eceae4'], every: 3, to: [-0.6, -0.8] }, roof: 'flat', cap: '#dcdad3', deck: ['#75828a'], noPlant: 1, stack: 0, works: [
+  kungsladugardShop: { style: WOOD, street: 1, art: [{ kind: 'shoprow', to: [-0.6, -0.8], min: 20, clear: 2 }], walls: ['#dcc37c'], brick: 0, foot: [2.9, '#d6d1c3'], balcony: { cols: ['#eceae4'], every: 3, to: [-0.6, -0.8] }, roof: 'flat', cap: '#dcdad3', deck: ['#75828a'], noPlant: 1, stack: 0, works: [
     cells(2, -2108, 3051.4, -2091.8, 3063.4, -2090.2, 3061.4, -2106.6, 3049.4), cells(1, -2102.4, 3052, -2094, 3058.2, -2093.2, 3057, -2101.6, 3050.9), cells(2, -2099.6, 3048.2, -2087.6, 3057.1, -2086.2, 3055.4, -2098.3, 3046.6),
     cells(2, -2087.4, 3066, -2074.8, 3075.2, -2073.2, 3073.2, -2085.8, 3064.2),
   ] },
