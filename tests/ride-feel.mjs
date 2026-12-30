@@ -311,13 +311,14 @@ try {
       }
       return out;
     }, DOORS);
-    // Up and down the ways to Hisingsbron, as the map draws them: a cycle path and stairs from the quay, and on the north
-    // side stairs that leave the bridge's footpath halfway along it. And the stairs of a footbridge at Gustaf Dalénsgatan,
+    // Up and down two stair towers of Hisingsbron: from the cycle path on the northern quay round the lift to the foot of
+    // the stair, and from the southern quay on the east side. And the stairs of a footbridge at Gustaf Dalénsgatan,
     // which have to reach the ground at their foot, where the pavement of the street begins. And the footpath of
     // Sankt Sigfridsgatan, which a long walking route on the map belongs to.
     below.ramps = await street.evaluate(() => {
       const { ctx, player: p } = window.__game;
-      const ways = [[[-88, -920], [-64, -936], [-50, -952], [-36, -962], [-29, -967], [-14, -976]], [[-27, -971], [-34, -966], [-38, -962], [-39, -955], [-30, -961], [-26, -964]], [[-376.5, -1448.8], [-373.2, -1447.7], [-358.4, -1442.8]],
+      const ways = [[[-88, -920], [-64, -936], [-53.3, -949.8], [-46.9, -960.1], [-36.4, -969.5], [-27.5, -974.2], [-24.8, -971], [-28.5, -968.5], [-33.7, -965.1], [-41, -959.6], [-40.7, -957], [-38.7, -955.9], [-31.4, -960.2], [-27.6, -962.7]],
+        [[131.4, -773.8], [137.2, -777.7], [140.5, -779.9], [146.6, -784], [147.9, -782.1], [142.8, -778.4], [139, -775.9]], [[-376.5, -1448.8], [-373.2, -1447.7], [-358.4, -1442.8]],
         [[-1303, -1446.2], [-1311.7, -1446], [-1315.9, -1446.7], [-1322.6, -1450], [-1321.1, -1453.8], [-1317.9, -1460.2]],
         [[2171.2, 2108.3], [2178.5, 2105.1], [2184.6, 2099.1], [2193, 2087.4], [2200.9, 2075.8], [2209.7, 2062.4]]];
       return ways.flatMap((way) => [way, [...way].reverse()]).map((way) => {
@@ -327,7 +328,7 @@ try {
         let k = 1, n = 0;
         for (; n < 60 * 60 && k < way.length; n++) {
           const dx = way[k][0] - p.position.x, dz = way[k][1] - p.position.z;
-          if (Math.hypot(dx, dz) < 1.5) { k++; continue; }
+          if (Math.hypot(dx, dz) < 0.75) { k++; continue; }
           const off = Math.atan2(Math.sin(Math.atan2(dx, dz) - p.heading), Math.cos(Math.atan2(dx, dz) - p.heading));
           p.autopilot = { steer: Math.max(-1, Math.min(1, off * 2)), throttle: p.speed < (Math.abs(off) > 0.5 ? 1.2 : 3) ? 0.6 : -0.2 };
           ctx._update(1 / 60);
