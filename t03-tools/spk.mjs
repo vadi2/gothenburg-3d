@@ -1,0 +1,5 @@
+import {open} from './city.mjs';
+const P='/tmp/claude-0/s/598194872503/scratchpad';
+const c=await open(`${P}/wdist27`,4659,{q:'standard',t:22,x:-334,z:151,w:400,h:225});
+await c.at(-334,151,3);
+console.log(await c.p.evaluate(()=>{const s=window.__game.ctx.scene,out=[];s.updateMatrixWorld();s.traverse(o=>{if(!o.isMesh||!o.visible||o.isInstancedMesh||!o.geometry?.attributes.position?.array)return;const p=o.geometry.attributes.position,M=o.matrixWorld.elements;if(p.count>4e6)return;let n=0;const pts=[];for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),x=M[0]*X+M[4]*Y+M[8]*Z+M[12],y=M[1]*X+M[5]*Y+M[9]*Z+M[13],z=M[2]*X+M[6]*Y+M[10]*Z+M[14];if(x>-341&&x<-326&&z>150&&z<166&&y>4&&y<12){n++;if(pts.length<6)pts.push([x.toFixed(2),y.toFixed(2),z.toFixed(2)].join())}}if(n){const path=[];for(let q=o;q&&q!==s;q=q.parent)path.unshift(q.name||q.type);out.push([path.join('/'),(Array.isArray(o.material)?o.material.map(m=>m.name):o.material.name||o.material.type),n,pts.join(' ')].join(' | '))}});return out.join('\n')}));await c.close();
