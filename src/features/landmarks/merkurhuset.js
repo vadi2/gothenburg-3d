@@ -20,7 +20,7 @@ const RING = [[X0, Z0], [X1, Z0], [X1, -13.2],
 const SIDES = edges(RING), [FRONT, EAST] = SIDES, SHORT = SIDES.at(-1), BACK = SIDES.find((e) => e.a[0] === 42.9 && e.b[0] === -0.2), SLIT = SIDES.find((e) => Math.abs(e.a[1] + 7.05) < 0.02 && Math.abs(e.b[1] + 6.64) < 0.02);
 // Above the pavement: the glass of the ground floor ends at BASE, then bands and rows of windows in turns up to EDGE; the fins and towers end at TOP.
 const BASE = 3.13, STOREY = 3.25, HIGH = 1.94, EDGE = 23.95, TOP = 27.15, DEEP = 0.28, PIER = 1.2, SLOPE = 3.1;
-const GATE = [[-0.3, -12.4], [-0.3, -14.9], [-0.1, -14.9], [-0.1, -12.4]]; // shuts the slot of 1.8 m between this house and the old one
+const GATE = [[-0.3, -12.4], [-0.3, -14.9], [-0.1, -14.9], [-0.1, -12.4]]; // shuts the narrow slot between this house and the old one (merkurhuset-old.js)
 const GRID = [[FRONT, range(10).map((i) => 3.5 + 5.4 * i)], [EAST, [2.65, 7, 11.35]], [SHORT, []]]; // the middles of the piers
 
 export default [{ name: 'Merkurhuset, the new part', at: [-686, 414.7], origin: [-690.5, 432.4], heading: 56, door: [10, 1.4], fine: true, open: true, solids: [RING, GATE], build }];
