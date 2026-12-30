@@ -118,7 +118,7 @@ function moor(s, { ship: { s: at, v, half, beam, floor, angle }, m, place }) {
   if (SHIPS.some((o) => o.v < v - 1 && Math.abs(o.s - at) < (o.half + half) * 0.8)) return;
   const top = DROP + 0.35, P = (t, w, y) => [...world(t, w), y], side = v - beam / 2, high = m.deck(0), east = Math.cos(angle - TURN) > 0 ? 1 : -1;
   for (const d of [-1, 1]) {
-    const y = m.rail(d * east * half * 0.86), [u, w] = m.plate(d * east * 0.86, y), t = at + d * (half + 1.5), q = quayAt(t) - 0.6;
+    const y = m.rail(d * east * half * 0.86), [u, w] = m.plate(d * east * 0.86, y), t = at + d * (half + 1.5), q = quayAt(t) - 0.4;
     s.rope(place(u, -east * w, y), P(t, q, top + 0.3)); s.beam(P(t, q, top - 0.05), P(t, q, top + 0.35), 0.13, 0.16, BLACK, 8, true);
   }
   const t = at - half * 0.12, a = P(t, quayAt(t) - 0.7, top + 0.05), b = P(t, side + 0.5, high + 0.45), w = [C * 0.3, K * 0.3];
