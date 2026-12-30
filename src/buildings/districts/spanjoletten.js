@@ -71,8 +71,12 @@ const HOUSES = [
   [-3434, 2296.1, 'spanjTall'], [-3421.9, 2295.7, 'spanjFlat'], [-3415.4, 2319.5, 'spanjFront'], [-3411, 2317.8, 'spanjRow'], [-3387.1, 2324.5, 'spanjSide'],
   [-3377.6, 2313.1, 'spanjLower'], [-3376.4, 2299.6, 'spanjSecond'], [-3391.2, 2287.2, 'spanjBruks'], [-3414.9, 2277.4, 'spanjOffice'],
 ];
+/** Metres over the game's sea: all nine parts share it, though the street falls by 3 m along them. */
+const FLOOR = 17.2;
+/** For tests/solar-panels.mjs: the houses whose floors are set here. */
+export const FLOORS = HOUSES.map(([x, z]) => [x, z, FLOOR]);
 
 export function settle(buildings) {
   settleHouses(buildings, HOUSES, LOOKS); keepDecks(buildings, LOOKS);
-  for (const b of buildings) if (b.look in LOOKS) { b.floor = 17.2; b.exact = 1; } // all nine parts share it, though the street falls by 3 m along them
+  for (const b of buildings) if (b.look in LOOKS) { b.floor = FLOOR; b.exact = 1; }
 }

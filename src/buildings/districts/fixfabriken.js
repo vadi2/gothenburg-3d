@@ -62,12 +62,14 @@ const HOUSES = [
 ];
 
 const SURVEYED = HOUSES.filter((h) => h[3]);
-const FLOORS = { wireHall: 18.4, wireEnd: 17.1, wireLow: 17.1 }; // m over the game's sea, by the surveyed feet of the walls
+const LEVELS = { wireHall: 18.4, wireEnd: 17.1, wireLow: 17.1 }; // m over the game's sea, by the surveyed feet of the walls
+/** For tests/solar-panels.mjs: the houses whose floors are set here. */
+export const FLOORS = HOUSES.filter(([, , look]) => look in LEVELS).map(([x, z, look]) => [x, z, LEVELS[look]]);
 
 export function settle(buildings) {
   settleHouses(buildings, HOUSES, LOOKS); keepDecks(buildings, LOOKS);
   for (const b of buildings) {
     if (houseAt(SURVEYED, b.r[0])) b.e = b.h; // measured at the eaves: a pitched roof starts there, see isMeasured()
-    if (b.look in FLOORS) { b.floor = FLOORS[b.look]; b.exact = 1; }
+    if (b.look in LEVELS) { b.floor = LEVELS[b.look]; b.exact = 1; }
   }
 }

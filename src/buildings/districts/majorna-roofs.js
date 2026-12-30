@@ -47,9 +47,11 @@ export const LOOKS = {
 const HOUSES = [[-3204.1, 2176.7, 'tramDepotEast'], [-3257.2, 2129.5, 'tramDepotWest'], [-2639.8, 1943.1, 'grabergetHome'],
   [-1200.4, 1154.5, 'oscarFredrikHall', 60, 1, undefined, 1], [-2638.1, 1332.7, 'terraceHouse', 60, 1, undefined, 2], [-2655.8, 1339, 'raisedTerrace', 49, 1, undefined, 1]];
 
-const FLOORS = { oscarFredrikHall: 18.8, terraceHouse: 10.2, raisedTerrace: 9.7 }; // m over the game's sea: all three go into a slope, and their roofs lie where the city measured them (the hall's a little higher, or the ground would come through it)
+const LEVELS = { oscarFredrikHall: 18.8, terraceHouse: 10.2, raisedTerrace: 9.7 }; // m over the game's sea: all three go into a slope, and their roofs lie where the city measured them (the hall's a little higher, or the ground would come through it)
+/** For tests/solar-panels.mjs: the houses whose floors are set here. */
+export const FLOORS = HOUSES.filter(([, , look]) => look in LEVELS).map(([x, z, look]) => [x, z, LEVELS[look]]);
 
 export function settle(buildings) {
   settleHouses(buildings, HOUSES, LOOKS); keepDecks(buildings, LOOKS);
-  for (const b of buildings) if (b.look in FLOORS) { b.e = b.h; b.floor = FLOORS[b.look]; b.exact = 1; } // the heights in the list are measured: see isMeasured()
+  for (const b of buildings) if (b.look in LEVELS) { b.e = b.h; b.floor = LEVELS[b.look]; b.exact = 1; } // the heights in the list are measured: see isMeasured()
 }
