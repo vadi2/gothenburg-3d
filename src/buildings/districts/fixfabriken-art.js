@@ -35,6 +35,23 @@ export const FIXFABRIKEN = {
     }
   },
 
+  /** The round chimney beside the wall, `at` [east, north] and `r` metres thick at half: orange-brown brick, below `dark` a wider lower half in dark brown with ten white rings, the last where it ends. */
+  worksChimney({ t, paint, brick }, { at: [cx, cy], r, top, dark, hues: [low, high] }, { base, foot }) {
+    const SIDES = 16, spot = (k) => [Math.cos((k * 2 * Math.PI) / SIDES), Math.sin((k * 2 * Math.PI) / SIDES)];
+    const drum = (y0, y1, wide) => {
+      for (let k = 0; k < SIDES; k++) {
+        const [nx, ny] = spot(k + 0.5), a = spot(k), b = spot(k + 1), long = (2 * Math.PI * wide) / SIDES;
+        t.setNormal(nx, 0, -ny);
+        for (const [[x, y], u, h] of [[a, k, y0], [b, k + 1, y0], [b, k + 1, y1], [a, k, y1]]) t.vert(cx + x * wide, base + h, -(cy + y * wide), u * long, h, SIDES * long, top + 9);
+        t.quad();
+      }
+    };
+    const lid = (y, wide) => { t.setNormal(0, 1, 0); for (let k = 0; k < SIDES; k += 2) { for (const [x, v] of [[0, 0], spot(k), spot(k + 1), spot(k + 2)]) t.vert(cx + x * wide, base + y, -(cy + v * wide), 1, 1, 2, 9); t.quad(); } };
+    brick(low); drum(foot - 2, dark, r + 0.1); brick(high); drum(dark, top, r); drum(top - 0.7, top, r + 0.12);
+    paint('#8a7a6c'); lid(dark, r + 0.1); paint('#26221f'); lid(top, r + 0.12);
+    paint('#d8d5cc'); for (let i = 0; i < 10; i++) drum(dark - 0.12 - i * 1.05, dark - i * 1.05, r + 0.13);
+  },
+
   /** A painting that fills a gable from the height `from` up to a white border `brim` metres wide under the roof: a tangle of short crooked strokes in turquoise, white and grey-violet, a pattern of our own. */
   tangle({ paint, quad, flat }, { brim, from }, { L, eaves }) {
     const top = (u) => eaves + 0.72 * Math.min(u, L - u) - brim * 1.3, a = brim, b = L - brim, W = 0.62;

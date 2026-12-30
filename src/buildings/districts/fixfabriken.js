@@ -16,9 +16,6 @@ const row = (skin, points, half, more) => brick(skin, { turn: [...points.map(([x
 
 const works = (more) => ({ style: INDUSTRY, walls: ['#946b54'], brick: 1, blind: 1, gable: '#946b54', plain: 1, noPlant: 1, stack: 0, lights: 0, ...more });
 const FELT = { roof: 'flat', cap: '#3f4448', deck: ['#565e65'] };
-const pipe = (r) => Array.from({ length: 12 }, (_, i) => [-3469.2 + r * Math.cos(i * Math.PI / 6), -2271.2 + r * Math.sin(i * Math.PI / 6)]).flat();
-const TOP = 19.7, DARK = 11.2; // m over the floor of the hall: the chimney, and where its lower half ends
-const shaft = (r, h, wall, more) => ({ ring: pipe(r), h, wall, gable: wall, blind: 1, brick: 1, cap: wall, deck: '#2c2624', noPlant: 1, ...more });
 
 export const LOOKS = {
   sannaWestHigh: tall(SANNA, [[6.1, 7.1], [-6.2, -6.8]], 6.6, NW),
@@ -45,9 +42,8 @@ export const LOOKS = {
     { at: [-3533, 2317, -3527.6, 2312.4, -3525.4, 2315, -3530.8, 2319.6], skin: 'panel', walls: 0.4, rise: 0.5, rows: 3, fill: 0.9 },
     { at: [-3526.6, 2324.4, -3521.2, 2329, -3519.4, 2326.8, -3524.8, 2322.2], skin: 'redTile', walls: 1.6 },
   ] }),
-  wireHall: works({ ...FELT, art: [{ kind: 'steelWindows', to: NW, min: 6, every: 9, w: 5.2, rows: [[4.6, 8, 2]], frame: '#dcdcd6' }, { kind: 'steelWindows', to: SE, every: 5, w: 3.2, rows: [[1.2, 3.4, 3], [5.4, 7.6, 3]] }],
-    tower: [shaft(1.15, DARK, '#5b4238', { ground: 1 }), shaft(1.02, TOP, '#9a6a52', { from: DARK }), shaft(1.2, TOP, '#8a5a46', { from: TOP - 0.7 })],
-  }),
+  wireHall: works({ ...FELT, art: [{ kind: 'steelWindows', to: NW, min: 6, every: 9, w: 5.2, rows: [[4.6, 8, 2]], frame: '#dcdcd6' }, { kind: 'steelWindows', to: SE, every: 5, w: 3.2, rows: [[1.2, 3.4, 3], [5.4, 7.6, 3]] },
+    { kind: 'worksChimney', near: [-3469.1, -2274.8], min: 3, at: [-3469.2, -2271.2], r: 1.05, top: 19.7, dark: 11.2, hues: ['#5b4238', '#9a6a52'] }] }),
   wireEnd: works({ roof: 'gabled', pitch: 0.3, sheet: '#363a3d', cap: '#2c2f31', eaves: 0.35, art: [{ kind: 'steelWindows', min: 6, every: 3.45, w: 2.95, rows: [[1.1, 4, 5], [5.7, 7.2, 2]] }] }),
   wireLow: works(FELT),
 };
