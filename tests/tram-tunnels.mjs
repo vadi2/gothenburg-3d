@@ -1,6 +1,6 @@
 // The tunnel of the trams is found on the map's tracks, one for each direction, and cut out of them. It checks the cut (src/core/tram-tunnels.js),
 // not what is laid along it: if a new map moves the tracks by a metre, rails, wires and crossings are back on the hill, in the court of a hospital.
-// And the level ground in front of its mouths (src/core/tram-courts.js).
+// And the ground that falls evenly in front of its mouths (src/core/tram-courts.js).
 import { readFileSync } from 'node:fs';
 import { TUNNELS, tunnelIn, outsideTunnel } from '../src/core/tram-tunnels.js';
 import { findCourts, dug, sink, tubesOf, wallSpan, nearestCourt } from '../src/core/tram-courts.js';
@@ -13,6 +13,7 @@ let bad = 0;
 const check = (ok, text) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}`); if (!ok) bad++; };
 const length = (xz) => { let m = 0; for (let i = 2; i < xz.length; i += 2) m += Math.hypot(xz[i] - xz[i - 2], xz[i + 1] - xz[i - 1]); return m; };
 
+const ways = readLayer('roads').segments.filter((s) => s.t !== 'rail').map((s) => ({ ...s, p: flatToXZArray(s.p) }));
 const tracks = readLayer('roads').segments.filter((s) => s.c === 'tram').map((s) => ({ s, xz: flatToXZArray(s.p) }));
 const through = tracks.map((t) => ({ ...t, hole: tunnelIn(t.xz) })).filter((t) => t.hole);
 check(through.length === TUNNELS.length, `${through.length} tracks run through a tunnel, ${TUNNELS.length} expected`);
@@ -84,6 +85,24 @@ for (const c of courts) {
     if (b && Math.abs(b[0] - z) < 1e-3) gap = Math.max(gap, Math.abs(b[1] - y)); else if (a && b) gap = Math.max(gap, Math.abs(a[1] + (b[1] - a[1]) * (z - a[0]) / (b[0] - a[0]) - y));
   }
   check(dugAt > 10 && gap < 0.02, `${c.name}: large and small squares of the ground stay together where it is lowered, ${gap.toFixed(3)} m apart at most in ${dugAt} places`);
+  let over = -Infinity, deepAt = 0; // the bare ground keeps out of what lies on it, also where it was drawn too high or too low on the hill
+  for (const i of list) { const [x, y, z] = q.subarray(3 * i, 3 * i + 3); if (c.at(x, z)[1] > 0.01 && hill(x, z) - ground(x, z) > 1.01) { deepAt++; over = Math.max(over, y - ground(x, z)); } }
+  check(deepAt > 100 && over < -0.1, `${c.name}: the bare ground lies at least ${(-over * 100).toFixed(0)} cm below the floor in ${deepAt} corners where more than a metre is dug`);
+  // The tracks' floor cuts across streets and cycle paths: they may dip there, but not fall into a ditch.
+  let ditch = 0, where = 'none';
+  for (const { p, c: kind, lv = 0, br, tu } of ways) {
+    if (lv || br || tu || kind === 'steps') continue;
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const l = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), dx = (p[i + 2] - p[i]) / l, dz = (p[i + 3] - p[i + 1]) / l;
+      for (let m = 0; m < l; m += 0.5) {
+        const [a, b] = [-1, 1].map((o) => [p[i] + dx * (m + o), p[i + 1] + dz * (m + o)]), dig = [a, b].map(([x, z]) => hill(x, z) - ground(x, z));
+        if (Math.max(...dig) < 0.1 || c.at(...a)[1] < 1 || c.at(...b)[1] < 1) continue;
+        const fall = Math.abs(ground(...a) - ground(...b)) / 2 - Math.max(0.12, Math.abs(hill(...a) - hill(...b)) / 2);
+        if (fall > ditch) { ditch = fall; where = `${a.map(Math.round)}, ${kind}`; }
+      }
+    }
+  }
+  check(ditch < 0.02, `${c.name}: streets that cross the lowered ground are at most ${(ditch * 100).toFixed(0)}% steeper than 12% and than the hill was there, at ${where}`);
   bend.sort((a, b) => a - b);
   check(Math.abs(whole - left) < 1, `${c.name}: lowering the ground loses ${Math.abs(whole - left).toFixed(2)} of ${whole.toFixed(0)} m2`);
   check(bend.length > 200 && bend[bend.length >> 1] < 0.35, `${c.name}: the sheet follows the new ground, half of ${bend.length} corners within ${bend[bend.length >> 1].toFixed(2)} m`);

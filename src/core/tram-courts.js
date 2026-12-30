@@ -14,7 +14,7 @@ export const COURTS = [
 ];
 const THICK = 0.15;      // m from the middle of the wall to its faces, where the tracks run straight at it
 const BESIDE = 2.6;      // m from the middle of a track where the bank begins, more than RAIL_HALF
-const BANK = [1.6, 0.2], EASE = [9, 22]; // rise of the bank per m: rock at the wall, and gentle where paths cross; m from the wall where it changes
+const BANK = [[24, 1.6], [28, 0.3], [32, 0.06]]; // [m from the wall, rise of the bank per m there]: rock at the wall, and gentle where streets cross
 const RISE = 0.15;       // rise of the ground along the track, per m, past `reach`
 const LONG = 64, STEP = 0.5; // m along the track that are looked at, and how finely
 const SIDE = 84;         // m to either side of the mouths
@@ -56,12 +56,18 @@ export function findCourts(tracks) {
       const [u, t] = at(px, pz), k = Math.max(0, t) / STEP, i = Math.floor(k);
       if (t < behind - 1e-3 || i + 1 >= n || !Number.isFinite(low[i + 1])) return Infinity;
       const f = k - i, inside = Math.min(0, t), a = low[i] + (low[i + 1] - low[i]) * f + first * inside, b = high[i] + (high[i + 1] - high[i]) * f + last * inside;
-      const bank = BANK[0] + (BANK[1] - BANK[0]) * Math.min(1, Math.max(0, (t - EASE[0]) / (EASE[1] - EASE[0])));
-      return c.level + Math.min(Math.max(0, t), c.reach) * c.grade + Math.max(0, a - beside - u, u - b - beside) * bank + Math.max(0, t - c.reach) * RISE;
+      return c.level + Math.min(Math.max(0, t), c.reach) * c.grade + Math.max(0, a - beside - u, u - b - beside) * bankAt(t) + Math.max(0, t - c.reach) * RISE;
     };
     const { minx, minz, maxx, maxz } = ringBounds([[-SIDE, behind], [width + SIDE, behind], [width + SIDE, LONG], [-SIDE, LONG]].flatMap(([u, t]) => [x + ux * u + fx * t, z + uz * u + fz * t]));
     return { ...c, x, z, ux, uz, fx, fz, width, ways, deep, behind, box: [minx, minz, maxx, maxz], tracks: own, floorAt, at };
   }).filter(Boolean);
+}
+
+function bankAt(t) {
+  const i = BANK.findIndex(([m]) => t < m);
+  if (i < 1) return BANK[i ? BANK.length - 1 : 0][1];
+  const [m, a] = BANK[i - 1], [n, b] = BANK[i];
+  return a + (b - a) * (t - m) / (n - m);
 }
 
 const reversed = (p) => { const out = []; for (let i = p.length - 2; i >= 0; i -= 2) out.push(p[i], p[i + 1]); return out; };
