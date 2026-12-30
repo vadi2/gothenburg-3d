@@ -26,6 +26,9 @@ for (const name of ['buildings', 'roads', 'water', 'landuse', 'furniture', 'tree
     return Array.from({ length: Math.max(w.length, g.length) }, (_, i) => (i < w.length && i < g.length && isDeepStrictEqual(w[i], g[i]) ? 0 : `${key}[${i}]`)).filter(Boolean);
   });
   check(`${name}: ${Object.values(want).map((v) => v.length ?? Object.keys(v).length).join(' + ')} items`, !wrong.length, `differs at ${wrong.slice(0, 5)}`);
+  // Git merges it only so. A flat list of points has a line for each point.
+  const lines = readFileSync(`public/data/${name}.json`, 'utf8').split('\n').length, items = Object.values(want).flatMap((v) => (Array.isArray(v) ? [v.length] : Object.values(v).map((p) => p.length / 2))).reduce((a, b) => a + b, 0);
+  check(`${name}.json has a line for each item`, lines > items, `(${lines} lines, ${items} items): run python3 -I pipeline/pack.py public/data`);
   if (name !== 'places') check(`${name}.json in the build has the same order`, isDeepStrictEqual(json('dist', name), want));
 }
 

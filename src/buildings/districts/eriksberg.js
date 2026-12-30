@@ -6,6 +6,7 @@ import { LAMELLA, MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 import { keepDecks } from './settle.js';
 import { ARMS_ROOF, ARMS_TERRACE, HALLS_ROOF, LONG_ROOF, POINT_ROOF, QUAY_ROOFS, SHAFT_ROOF, SHIP_ROOF, TOWER_LOW, TOWER_TOP, patch, rowRoof, south } from './eriksberg-roofs.js';
+import { CURVE_ROOF } from './eriksberg-row.js';
 
 const WHITE_RAIL = { cols: ['#e2e4e2'], every: 2, min: 12 }, PALE = ['#9fa098', '#a8a9a2'], COPPER = '#8ea896';
 
@@ -66,7 +67,7 @@ export const LOOKS = {
   // White on a foot of red brick, the top floor stands back and is clad in grey sheet.
   ridgeHouse: { style: LAMELLA, fresh: 1, walls: ['#dddcd6'], foot: [3, '#8a675a', 1], set: [3, 1.6, '#626f80'], roof: 'flat', cap: '#c9cac6', deck: ['#77828e'], balcony: { cols: ['#3c4044'], every: 3, min: 9 } },
   glazedCurve: { style: LAMELLA, fresh: 1, walls: ['#d9dad6'], roof: 'flat', cap: '#d9dad6', deck: PALE, glazed: 1, balcony: WHITE_RAIL, gable: '#8f6d60' },
-  redLong: { style: LAMELLA, fresh: 1, walls: ['#735850'], brick: 1, roof: 'flat', cap: '#8f9596', deck: PALE, balcony: WHITE_RAIL, set: [2.9, 1.8, '#9aa8ae'] },
+  redLong: { style: LAMELLA, fresh: 1, walls: ['#735850'], brick: 1, roof: 'flat', cap: '#8f9596', deck: PALE, balcony: WHITE_RAIL, set: [2.9, 1.8, '#9aa8ae'], works: CURVE_ROOF },
   quayBrick: { style: LAMELLA, fresh: 1, walls: ['#9a7363'], brick: 1, roof: 'hipped', sheet: ['#8c5b52'], balcony: { cols: ['#d9d9d3'], every: 4, min: 14 } },
   // East of the villa: orange-red brick, white balconies.
   quayRust: QUAY,

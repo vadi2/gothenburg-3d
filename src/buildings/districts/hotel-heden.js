@@ -8,12 +8,14 @@ const wing = (sheet, pitch, more) => ({ style: WOOD, walls: [PINK], seed: 60, ro
 const small = (to, from, upto, every) => ({ kind: 'strips', to, min: 12, hex: '#3d4349', back: 1, y: 0.7, h: 1.2, at: Array.from({ length: Math.floor((upto - from) / every) + 1 }, (_, i) => [from + i * every - 0.55, from + i * every + 0.55]) });
 // Three pink gables side by side on both slopes of the long wing; `at`: the middle one, from the left end of the wall 44.1 m long.
 const three = (to, at) => [-4.2, 0, 4.2].map((d) => ({ kind: 'raised', to, min: 40, part: [(at + d - 2.1) / 44.1, (at + d + 2.1) / 44.1], hex: PINK, trim: '#e9e5e0', frame: '#e9e5e0', sheet: RED, w: 4.1, up: 1.5, rise: 1.7, n: 2, deep: 4.6 }));
+/** Wide pointed dormers on the long northern wing; `at`: their middles from the left end of the wall 54 m long. */
+const pointed = (to, ...at) => at.map((m) => ({ kind: 'raised', to, min: 50, m, hex: PINK, trim: '#e9e5e0', frame: '#e9e5e0', sheet: RED, w: 4.8, up: 1.1, rise: 1.9, n: 2, deep: 4 }));
 const round = (x, y, rise, glass) => ({ style: MODERN, walls: ['#d9dedb'], seed: 220, roof: 'flat', cap: COPPER, board: 0.3, hall: 1, shut: 1, noPlant: 1, art: [{ kind: 'tent', min: 2, hex: COPPER, at: [x, y], rise, glass }] });
 
 export const LOOKS = {
   hedenEast: wing(SLATE, 0.7, { roof: 'hipped', art: [...three(W, 16.6), ...three(E, 27.5), small(W, 2.5, 6.5, 3.5), small(W, 26, 33, 3.5), small(E, 3, 19, 3.5)] }),
   hedenNorthEast: wing(SLATE, 0.7, { roof: 'hipped', art: [small(W, 14, 38.6, 3.5), small(E, 4, 46, 3.6)] }),
-  hedenNorth: wing(RED, 0.6, { towers: [[830, -572.2, 2.3, 'tent', 0.1, -0.25, COPPER]], art: [{ ...small(N, 10, 42, 6.4), hex: PINK }, { ...small(S, 16.7, 45, 9.1), hex: RED }] }),
+  hedenNorth: wing(RED, 0.6, { towers: [[830, -572.2, 2.3, 'tent', 0.1, -0.25, COPPER]], art: [...pointed(N, 15, 28.5, 42), { ...small(N, 8.4, 9, 9), hex: PINK, at: [[8, 9.6], [20.9, 22.5], [34.2, 35.8]] }, ...pointed(S, 17, 25.6, 34.4, 43)] }),
   hedenMiddle: wing(RED, 0.5, { roof: 'hipped' }),
   hedenWest: wing(SLATE, 0.42, { towers: [[826.6, -638.6, 2, 'tent', 0.1, -0.25, COPPER], [836.2, -618.4, 1.6, 'cone', 0.1, -0.25, PINK]] }),
   hedenSouthWest: wing(BROWN, 0.52),
