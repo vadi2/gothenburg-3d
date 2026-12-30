@@ -12,7 +12,7 @@ export const SKANE = {
       for (let i = 0; i < N; i++) quad([P(i), P(i + 1), [P(i + 1)[0], top], [P(i)[0], top]], 0.12);
       paint(dark); for (const s of [-1, 1]) flat(m + s * hw + Math.min(0, s * 0.24), m + s * hw + Math.max(0, s * 0.24), foot, spring, 0.14);
       for (let i = 0; i < N; i++) quad([P(i), P(i + 1), P(i + 1, 0.24, arch), P(i, 0.24, arch)], 0.14);
-      paint(frame); flat(m - hw, m + hw, foot, spring, 0.03); for (let i = 0; i < N; i++) quad([[P(i)[0], spring], [P(i + 1)[0], spring], P(i + 1), P(i)], 0.03);
+      paint(frame); flat(q * bw, (q + 1) * bw, foot, top, 0.03); // on behind the stone, so that nobody looks past it
       const g = hw - 0.14, k = Math.max(2, Math.round((2 * g) / 1.5));
       for (let i = 0; i < k; i++) { const a = m - g + (2 * g * i) / k + 0.05, b = m - g + (2 * g * (i + 1)) / k - 0.05; pane(a, b, 0.1, Y(Math.max(Math.abs(a - m), Math.abs(b - m)) / hw) - 0.12, 0.05); }
       const d = door ? ((door - 0.5) * L) / bays : -1; // the house's own door, in the arch it falls in

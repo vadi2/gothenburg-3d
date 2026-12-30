@@ -9,6 +9,7 @@ import { INNER_BUSES, INNER_CARS, INNER_LORRIES, INNER_VANS } from '../traffic/i
 import { LORRIES as CRANE_LORRIES, VANS as CRANE_VANS } from '../yards/brunnsbo-crane-yard.js';
 import * as TERMINAL from '../yards/brunnsbo-terminal.js';
 import { far, YARD } from '../yards/far.js';
+import { FREIGHT_LORRIES, FREIGHT_TRAILERS } from '../yards/majorna-freight.js';
 import * as RAILWAY from '../yards/railway-works-north.js';
 import { COUPLED } from './cars/trailer.js';
 
@@ -48,6 +49,7 @@ export default {
         ...RAILWAY.LORRIES.map((at) => lorry(at)), ...RAILWAY.TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4])]), ...RAILWAY.BUSES.map((at) => [stand('bus', at, 0, at[4])]),
         ...CRANE_LORRIES.map((at) => [{ ...stand('lorry', at, 0, at[4]), always: true }]), ...CRANE_VANS.map((at, i) => [{ ...stand('van', at, 0, at[4]), looks: noName(i) }]),
         ...TERMINAL.LORRIES.map((at) => lorry(at)), ...TERMINAL.TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4])]), ...TERMINAL.VANS.map((at, i) => [{ ...stand('van', at, 0, at[4]), looks: noName(CRANE_VANS.length + i) }]),
+        ...FREIGHT_LORRIES.map((at) => lorry(at)), ...FREIGHT_TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4])]),
         ...far('LORRIES').map((at) => lorry(at, YARD)), ...far('TRAILERS').map((at) => [stand('trailerAlone', at, 0, at[4], { asphalt: YARD })]),
         ...NORTHERN_BUSES.map((at) => [stand('bus', at, 0, at[4], { asphalt: YARD })]),
         ...INNER_BUSES.map((at) => [stand('bus', at, 0, at[4])]), ...INNER_LORRIES.map((at) => lorry(at)),
