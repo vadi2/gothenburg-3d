@@ -22,7 +22,7 @@ const TOP = 14.5, FRONT_TOP = 14.2, EAST_TOP = 13.4, FLOOR = 12.7, BACK = FRONT 
 
 const PILLARS = range(17).map((i) => { const x = F0 + ((i + 0.5) * (F1 - F0)) / 17; return rect(x - 0.35, x + 0.35, FRONT - 1, FRONT - 0.25); }); // of the arcade
 const LOW = rect(-4.4, 0, -45.4, -21.1), TOWERS = [[-53, -45.4, true], [-64.7, -57.1, false]], HALL = rect(E, 123.4, -46.5, -28.4); // the low shops and the stair towers by the canal, a flat annexe in the east
-const POSTS = [-70.7, -82.8].map((z) => rect(E + 13.2, E + 14.4, z - 0.5, z + 0.5)), PORCH = rect(E, E + 14.4, -83.3, -70.2);
+const POSTS = [-70.7, -82.8].map((z) => rect(E + 13.2, E + 14.4, z - 0.5, z + 0.5)), PORCH = rect(E, E + 14.4, -83.3, -70.2), HEAD = 6.1; // HEAD: its underside, which leaves a rider 2 m where the ground is highest
 
 /** A wall from a to b that looks towards n, see edges(). */
 const line = (ax, az, bx, bz, nx, nz) => ({ a: [ax, az], b: [bx, bz], n: [nx, nz], len: Math.hypot(bx - ax, bz - az) });
@@ -143,11 +143,11 @@ function backs(p, f) {
   blades(f, w, at(-6), at(-65));
   w.quad(DARK, at(-71), at(-82.6), FOOT, 6.4, 0.03);
   const P1 = E + 14.4;
-  for (let x = E; x < P1 + 1.5; x += 2) for (let z = -82.2; z < -71.5; z += 2.2) { // the drive under it: the map has only grass there
-    const c = [[x, z], [x + 2, z], [x + 2, z + 2.2], [x, z + 2.2]].map(([a, b]) => [a, p.ground(a, b) + 0.05, b]); f.quad(ASPHALT, ...c, UP);
+  for (let x = E; x < P1 + 1; x += 0.8) for (let z = -82.2; z < -71.5; z += 0.8) { // the drive under it: the map has only grass there
+    const c = [[x, z], [x + 0.8, z], [x + 0.8, z + 0.8], [x, z + 0.8]].map(([a, b]) => [a, p.ground(a, b) + 0.07, b]); f.quad(ASPHALT, ...c, UP);
   }
-  for (const ring of POSTS) p.prism(ring, FOOT, 5.45, PORTAL, PORTAL);
-  p.prism(PORCH, 5.45, 6.65, PORTAL, PORTAL); p.prism(rect(P1 - 0.5, P1 + 0.06, -83.4, -70.1), 6.65, 7.7, BLUE, BLUE); p.prism(rect(E, P1 - 0.5, -83.3, -70.2), 6.65, 7.3, PORTAL, ROOF);
+  for (const ring of POSTS) p.prism(ring, FOOT, HEAD, PORTAL, PORTAL);
+  p.prism(PORCH, HEAD, 6.65, PORTAL, PORTAL); p.prism(rect(P1 - 0.5, P1 + 0.06, -83.4, -70.1), 6.65, 7.7, BLUE, BLUE); p.prism(rect(E, P1 - 0.5, -83.3, -70.2), 6.65, 7.3, PORTAL, ROOF);
   p.prism(HALL, FOOT, 4.15, CONCRETE, ROOF); // ends under the frame of the blades
   stone(f, line(109.9, -0.1, E, -0.1, 0, 1), FOOT, EAST_TOP, 64);
 }
@@ -159,7 +159,7 @@ function roof(p, f) {
   const [d0, d1, dz] = DOWN;
   for (const [x0, x1, z0, z1] of [[0.1, E - 0.1, dz, -0.2], [0.1, d0, N + 0.1, dz], [d1, E - 0.1, N + 0.1, dz], [UP_AT, E - 0.1, NE + 0.1, N + 0.1], [F0 + 0.1, F1 - 0.1, -0.2, FRONT - 0.1]]) p.prism(rect(x0, x1, z0, z1), FLOOR - 0.3, FLOOR, DECK, DECK);
   const T = 0.3, edge = (x0, x1, z0, z1, y) => p.prism(rect(x0, x1, z0, z1), FLOOR - 0.2, y - 0.02, CONCRETE, COPING); // kept 2 cm inside the walls, or the two would flicker
-  edge(0.02, T, N + 0.02, -0.02, TOP); edge(T, IN, N + 0.02, N + T, TOP); edge(IN, UP_AT - 2, N + 0.02, N + T, TOP); edge(IN + 0.02, E - 0.02, NE + 0.02, NE + T - 0.02, TOP); edge(E - T, E - 0.02, NE + T, -0.14, EAST_TOP); edge(T, 8.3, -T, -0.02, TOP);
+  edge(0.02, T, N + 0.02, -0.02, TOP); edge(T, IN, N + 0.02, N + T, TOP); edge(IN, UP_AT, N + 0.02, N + T, TOP); edge(IN + 0.02, E - 0.02, NE + 0.02, NE + T - 0.02, TOP); edge(E - T, E - 0.02, NE + T, -0.14, EAST_TOP); edge(T, 8.3, -T, -0.02, TOP);
   edge(F0 + 0.02, F0 + T, 0, FRONT - 0.02, FRONT_TOP); edge(F1 - T, F1 - 0.02, 6.5, FRONT - 0.02, FRONT_TOP); edge(F0 + T, F1 - T, FRONT - T, FRONT - 0.02, FRONT_TOP); edge(109.9, E - T, -T - 0.1, -0.12, EAST_TOP);
   // Lines between the cars: rows of slanting bays, two and two, a lane between them
   const fine = f.fine ?? f, Y = FLOOR + 0.02, free = (x, z) => !HUTS.some(([x0, x1, z0, z1]) => x > x0 - 3 && x < x1 + 3 && z > z0 - 3 && z < z1 + 3);
@@ -172,7 +172,7 @@ function roof(p, f) {
   const end = FLOOR - 2.8, north = N + T;
   p.prism(rect(d0, d1 + 0.2, dz, dz + 0.2), FLOOR, FLOOR + 1, CONCRETE, COPING); p.prism(rect(d1, d1 + 0.2, north, dz), FLOOR, FLOOR + 1, CONCRETE, COPING);
   f.quad(ASPHALT, [d0, FLOOR, dz], [d1, end, dz], [d1, end, north], [d0, FLOOR, north], UP); f.quad(DARK, [d1, end, dz], [d1, end, north], [d1, FLOOR - 0.3, north], [d1, FLOOR - 0.3, dz], [-1, 0, 0]);
-  f.quad(CONCRETE, [d0, end, dz], [d1, end, dz], [d1, FLOOR, dz], [d0, FLOOR, dz], [0, 0, -1]); f.quad(CONCRETE, [d0, end, north], [d1, end, north], [d1, FLOOR, north], [d0, FLOOR, north], [0, 0, 1]);
+  f.quad(CONCRETE, [d0, end, dz], [d1, end, dz], [d1, FLOOR - 0.3, dz], [d0, FLOOR - 0.3, dz], [0, 0, -1]); f.quad(CONCRETE, [d0, end, north], [d1, end, north], [d1, FLOOR, north], [d0, FLOOR, north], [0, 0, 1]);
   for (const [x0, x1, z0, z1, y] of HUTS) {
     const R = rect(x0, x1, z0, z1); p.prism(R, FLOOR, y - 0.02, GREY, ROOF); f.band(R, y - 0.25, y, 0.1, COPING);
     if (y > 15) { const w = onWall(f, edges(R)[2], 0, 71); w.pane(1, w.len - 1, FLOOR + 0.1, FLOOR + 2.4, { d: 0.04, depth: 0.02, n: 4, frame: FRAME, lit: 0.6, blinds: 0 }); p.box(1.6, 0.6, 1.2, WHITE, x1 - 2, y + 0.3, z1 - 1.4); p.box(1.4, 0.8, 2, DARK, x0 + 2, y + 0.4, z0 + 4); }
@@ -198,13 +198,13 @@ function focushuset(p, f) {
 const ORIGIN = [1520.5, 1008.5], HEADING = 7.95, C = Math.cos((HEADING * Math.PI) / 180), Sn = Math.sin((HEADING * Math.PI) / 180);
 const map = (x, z) => [ORIGIN[0] + x * C + z * Sn, -(ORIGIN[1] - x * Sn + z * C)]; // x east, y north, as ../roof-cars.js has them
 
-/** The cars on the deck in the photo, five in the sun and eight in the shade of the offices, for ../roof-cars.js. `top`: how high the deck lies in the game. */
 const [O, B] = [map(0, 0), map(...BAY)], LEN = Math.hypot(...BAY);
 const row = (z, side, spots) => ({ top: FLOOR, way: [(B[0] - O[0]) / LEN, (B[1] - O[1]) / LEN], cars: spots.map((k) => map(9 + (k + 0.5) * PITCH + (side * BAY[0]) / 2, z + (side * BAY[1]) / 2)) }); // in the bays number `k` of the row that has its middle line at z
+/** The cars on the deck in the photo, five in the sun and eight in the shade of the offices, for ../roof-cars.js. `top`: how high the deck lies in the game. */
 export const CARS = [row(-49.2, -1, [2]), row(-34.7, 1, [0, 2, 12, 15]), { ...row(0, 0, []), cars: [35, 37.9, 40.8, 46.6, 66.9, 69.8, 72.7, 81.4].map((x) => map(x, -17.6)) }];
 
 // The footbridge from the trade fair over the brook and Åvägen: x along it to the east, z south. Its roof is measured, [x, y]: it lies lowest over the bank.
-const SPAN = 59.6, HALF = 4.65, TOPS = [[-0.4, 11.5], [21.4, 9.4], [SPAN, 10.5]], DEEP = 3.7, LEGS = [21.4, 41.6];
+const SPAN = 59.6, HALF = 4.65, TOPS = [[-0.4, 11.5], [21.4, 9.4], [SPAN, 10.5]], DEEP = 3.7, LEGS = [[20.8, -3.4], [20.8, 3.4], [42.2, -3.4], [41.1, 3.4]].map(([x, z]) => rect(x - 0.4, x + 0.4, z - 0.4, z + 0.4)); // on the bank and on the quay
 const topAt = (x) => { const i = x < TOPS[1][0] ? 0 : 1, [[x0, y0], [x1, y1]] = [TOPS[i], TOPS[i + 1]]; return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0); };
 function footbridge(p, f) {
   const n = 20, xs = [...new Set([...range(n + 1).map((i) => TOPS[0][0] + ((SPAN - TOPS[0][0]) * i) / n), TOPS[1][0]])].sort((a, b) => a - b), fine = f.fine ?? f;
@@ -220,14 +220,14 @@ function footbridge(p, f) {
     const H = HALF + 0.12, SEAM = 1.7; // a seam runs along the roof, two thirds from its northern edge
     f.quad(ROOF, [a, ya, -H], [b, yb, -H], [b, yb, SEAM], [a, ya, SEAM], UP); f.quad(GREY, [a, ya, SEAM], [b, yb, SEAM], [b, yb, H], [a, ya, H], UP); f.quad(PLANT, [a, ya - DEEP, -H], [b, yb - DEEP, -H], [b, yb - DEEP, H], [a, ya - DEEP, H], [0, -1, 0]);
   }
-  for (const x of LEGS) for (const z of [-3.4, 3.4]) p.prism(rect(x - 0.4, x + 0.4, z - 0.4, z + 0.4), Math.min(FOOT, p.ground(x, z) - 0.5), topAt(x) - DEEP + 0.05, CONCRETE, CONCRETE);
+  for (const ring of LEGS) p.prism(ring, -3, topAt(ring[0][0]) - DEEP + 0.1, CONCRETE, CONCRETE);
 }
 
 const beside = [LOW, HALL, ...TOWERS.map(([z0, z1]) => rect(-4.4, 0, z0, z1)), ...POSTS, ...PILLARS];
 export default [
   { name: 'Focushuset', at: [1559, 968], gone: [[1638, 956]], origin: ORIGIN, heading: HEADING, door: [60, 11], sea: SEA, fine: true, build: focushuset, open: true, unplanted: true,
-    solids: [rect(0, E, N, 0), rect(0, E, NE, N), rect(8.3, 109.9, 0, BACK), rect(8.3, F0, BACK, 6.7), rect(F1, 109.9, BACK, 6.5), ...beside],
-    roofs: [{ ring: rect(F0, F1, BACK, FRONT), under: 3.05, top: FRONT_TOP }, { ring: PORCH, under: 5.45, top: 7.7 }] },
+    solids: [rect(0, E, N, 0), rect(0, E, NE, N), rect(8.3, 109.9, 0, BACK), rect(8.3, F0, BACK, 6.7), rect(F1, 109.9, BACK, 6.5), rect(F0, F0 + 0.25, BACK, FRONT), rect(F1 - 0.25, F1, BACK, FRONT), rect(E, E + 0.9, -65.2, -46.5), ...beside],
+    roofs: [{ ring: rect(F0, F1, BACK, FRONT), under: 3.05, top: FRONT_TOP }, { ring: PORCH, under: HEAD, top: 7.7 }] },
   { name: 'Footbridge from the trade fair to Focushuset', at: [1486, 942], origin: [1452.4, 948.8], heading: 10.87, door: [30, 0], sea: SEA, fine: true, build: footbridge, open: true, gates: false,
-    solids: LEGS.flatMap((x) => [-3.4, 3.4].map((z) => rect(x - 0.4, x + 0.4, z - 0.4, z + 0.4))), roofs: [{ ring: rect(0, SPAN, -HALF, HALF), under: 5.7, top: 11.5 }] },
+    solids: LEGS, roofs: [{ ring: rect(0, SPAN, -HALF, HALF), under: 5.7, top: 11.5 }] },
 ];
