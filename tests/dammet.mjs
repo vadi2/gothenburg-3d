@@ -30,6 +30,14 @@ if (split.length === 1) {
   }), tris = laid.flat(), mid = (t) => [0, 1, 2].map((k) => (t[0][k] + t[1][k] + t[2][k]) / 3), drawn = tris.reduce((s, t) => s + area(t.flatMap(([x, z]) => [x * 10, z * 10])), 0), spot = ([x, z]) => at([x, -z]);
   check('The piece below lies at the lower level, the one above, by the weir, at the higher', [...laid[0].flat().filter((p) => p[2] !== 0), ...laid[1].flat().filter(([x, z, y]) => Math.hypot(x - 1345, z + 48) < 90 && Math.abs(y - HEAD) > 1e-6)].map(spot), `${HEAD} m`);
   check('Between its corners the surface follows that level too', tris.map(mid).filter(([x, z, y]) => Math.abs(y - headAt(x, z)) > 0.02).map(spot), `${tris.length} triangles`);
+  // An edge that only one triangle has must lie on the outline, or the neighbours were cut differently and a crack shows.
+  const cracks = parted(split[0]).flatMap(([ring], n) => {
+    const edges = new Map(), corner = (p) => p.slice(0, 2).map((v) => v.toFixed(3)).join(), out = range(ring.length / 2).map((i) => [ring[i * 2] / 10, -ring[i * 2 + 1] / 10]);
+    for (const t of laid[n]) for (const [p, q] of [[t[0], t[1]], [t[1], t[2]], [t[2], t[0]]]) { const key = [corner(p), corner(q)].sort().join(' '); edges.set(key, [(edges.get(key)?.[0] ?? 0) + 1, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]]); }
+    const away = ([x, z]) => Math.min(...out.map(([a, b], i) => { const [c, d] = out[(i + 1) % out.length], dx = c - a, dz = d - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(a + dx * t - x, b + dz * t - z); }));
+    return [...edges.values()].filter(([k, m]) => k > 2 || (k === 1 && away(m) > 0.05)).map(([, m]) => spot(m));
+  });
+  check('No crack between the triangles', cracks, `${tris.length} triangles`);
   check('Cut small, it is still the whole river', Math.abs(drawn - area(below) - area(above)) > 1 ? [`${drawn.toFixed(0)} m²`] : [], `${drawn.toFixed(0)} m²`);
   const [a, b] = [CREST[GATES], CREST[GATES + 1]], last = [DAM.a[0] + DAM.long * Math.cos(DAM.turn), DAM.a[1] + DAM.long * Math.sin(DAM.turn)];
   check('The dam reaches the quay', [...(Math.hypot(last[0] - b[0], last[1] - b[1]) > 0.1 ? [at(last)] : []), ...(inside([b[0] + (b[0] - a[0]) * 0.05, b[1] + (b[1] - a[1]) * 0.05]) ? [at(b)] : [])], `${DAM.long.toFixed(1)} m`);
