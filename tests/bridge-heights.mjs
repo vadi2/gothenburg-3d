@@ -8,7 +8,7 @@ import { crossesStreet, streetsBeside } from '../src/bridges/streets-beside.js';
 import { endWalls, isSolid, onGround, roomFor } from '../src/bridges/passages.js';
 import { CELL, overHoles } from '../src/bridges/holes.js';
 import { DOOR, DOORS, doorBlocks, isUpstairs } from '../src/bridges/indoors.js';
-import { openWedges } from '../src/bridges/wedges.js';
+import { openBends, openWedges } from '../src/bridges/wedges.js';
 import { besideRoads } from '../src/bridges/beside-road.js';
 import { levelAsphalt } from '../src/bridges/level-asphalt.js';
 import { bendRails, trackEnds } from '../src/core/rail-curve.js';
@@ -401,6 +401,24 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
     return !ends.some(([e, before]) => Math.hypot(e.x - tip[0], e.z - tip[1]) < 0.11 && Math.abs((deck[0] - tip[0]) * (e.x - before.x) + (deck[1] - tip[1]) * (e.z - before.z)) < 0.1 && mx * (e.x - before.x) + mz * (e.z - before.z) > 0);
   });
   check('every wedge lies on the outer side of its bend', wedges.length > 40 && !inner.length, `${wedges.length}, of which ${inner.length} on the inner side`);
+}
+{ // The same between two ramps: asphalt in the triangle, and a railing across its mouth, but never across a way that goes on there.
+  const bends = openBends(decks, surfaceAt), near = (x, z) => bends.filter(({ tip }) => Math.hypot(tip[0] - x, tip[2] - z) < 1);
+  check('the corner in the cycle path by the motorway over Ånäsvägen is closed', near(2325.3, -1666.7).some((b) => b.colour === 'cycle'), `${near(2325.3, -1666.7).length} bends`);
+  check('and the notch in the bridge at (2229, 2069)', near(2229, 2069).some((b) => b.colour === 'asphalt' && Math.hypot(b.a[0] - b.b[0], b.a[2] - b.b[2]) > 3), `${near(2229, 2069).length} bends`);
+  const down = bends.filter(({ tip, a, b }) => (b[2] - tip[2]) * (a[0] - tip[0]) - (b[0] - tip[0]) * (a[2] - tip[2]) <= 0);
+  check('every such triangle looks up', bends.length > 100 && !down.length, `${bends.length}, ${down.length} of them down`);
+  const cross = (p, q, r, s) => { const o = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])); return o(p, q, r) !== o(p, q, s) && o(r, s, p) !== o(r, s, q); };
+  const shut = bends.filter(({ a, b, h, tip }) => h >= 0.6 && decks.some((d) => d.pts.some((p, i) => i && Math.abs(p.y - tip[1]) < 1 && Math.hypot(p.x - tip[0], p.z - tip[2]) < 20 && cross([a[0], a[2]], [b[0], b[2]], [d.pts[i - 1].x, d.pts[i - 1].z], [p.x, p.z]))));
+  check('no way goes on through such a railing', !shut.length, `${shut.length} do${shut.slice(0, 5).map(({ tip }) => `, (${tip[0].toFixed(0)}, ${tip[2].toFixed(0)})`).join('')}`);
+}
+{ // A motorway and a path beside it are bridges of their own.
+  const shared = decks.filter((d) => d.land && d.s.c === 'cycleway').flatMap((d) => d.pts.map((p) => p.piece).filter((q) => q && Math.min(q.a.h, q.b.h) > 1 && [[1, q.gapL], [-1, q.gapR]].some(([side, gap]) => {
+    if (gap === null) return false;
+    const o = (d.hw + gap) * side, n = surfaceAt((q.a.x + q.b.x) / 2 + q.a.nx * o, (q.a.z + q.b.z) / 2 + q.a.nz * o, (q.a.y + q.b.y) / 2);
+    return n?.piece.d.land && n.piece.d.s.c === 'motorway';
+  })));
+  check("no cycle path shares its deck with a motorway", !shared.length, `${shared.length} stretches${shared.slice(0, 3).map((q) => `, (${q.a.x.toFixed(0)}, ${q.a.z.toFixed(0)})`).join("")}`);
 }
 { // Corners that decks leave open between them are closed, about as high as those; the water beside bridges and jetties is not.
   const cover = overHoles(holes), at = (x, z) => cover(x, z, Infinity), corners = [[1673.4, 1677.3], [1502.2, 769.2], [1530, 1085], [671, -36.5], [885, -1052], [893, -1046.75], [2224, 2475.75], [2198, 2519], [2205, 2531], [2209, 2504], [2217, 2492]], open = corners.filter(([x, z]) => at(x, z) === null);

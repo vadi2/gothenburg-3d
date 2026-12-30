@@ -18,7 +18,8 @@ from pack import write_layer  # noqa: E402
 CUTTINGS = [("Södra Sälöfjordsgatan", (-3860, 700, -3820, 760), 19.0, 43)]
 # Bridges of the map that lie lower above what passes below than bridges usually do: a box x0, y0, x1, y1 in m round their crossings, and dm of room above streets and above tracks. On the scan
 # Högsboleden runs level from bank to bank, 22.0 to 22.8 m, over the street at 17.5 m and the trams at 16.8. With the usual room its ramps came down in the middle of the roundabout beside it.
-LOW = [((-2020, -3390, -1985, -3350), {"road": 42, "rail": 52})]
+LOW = [((-2020, -3390, -1985, -3350), {"road": 42, "rail": 52}),
+       ((2325, 1665, 2375, 1735), {"road": 42, "rail": 52})]  # the motorway and the cycle path beside it over Ånäsvägen: from the bank at 4.5 m over trams at -1.3 m
 CLIMB = 600  # dm: longer footways are out on level ground for most of their way
 
 
