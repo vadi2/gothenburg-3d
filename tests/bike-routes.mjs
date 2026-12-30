@@ -194,7 +194,14 @@ PAINT.forEach(([x, z, want], i) => {
   if (painted[i] !== want) bad++;
   console.log(`${painted[i] === want ? 'ok  ' : 'FAIL'} the crossing at ${x},${z} is painted ${painted[i]}, in reality ${want}`);
 });
-const { found: under, metres: covered } = underStreets(JSON.parse(readFileSync(new URL('../public/data/roads.json', import.meta.url), 'utf8')).segments);
+const { segments } = JSON.parse(readFileSync(new URL('../public/data/roads.json', import.meta.url), 'utf8'));
+// Where people walk on slabs (2) or reddish asphalt (7) beside the asphalt for bikes: pipeline/walk_sides.py.
+const LAID = { 2: 7.5, 7: 1.2 }, laidPaths = segments.filter((s) => s.c === 'cycleway' && s.s); // km at least: 9.3 and 1.6 on 30 December
+const km = (list) => list.reduce((sum, { p }) => { for (let i = 2; i < p.length; i += 2) sum += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / 1e4; return sum; }, 0);
+const wrong = laidPaths.filter((s) => !LAID[s.s] || !(s.f > 1)), laid = Object.keys(LAID).map((kind) => km(laidPaths.filter((s) => s.s === +kind))), laidOk = !wrong.length && Object.values(LAID).every((least, i) => laid[i] >= least);
+if (!laidOk) bad++;
+console.log(`${laidOk ? 'ok  ' : 'FAIL'} beside a cycle path people walk on slabs for ${laid[0].toFixed(1)} km and on reddish asphalt for ${laid[1].toFixed(1)} km (at least ${Object.values(LAID).join(' and ')}), nowhere without a line between${wrong.map((s) => `; ${s.p[0] / 10},${-s.p[1] / 10}`).join('')}`);
+const { found: under, metres: covered } = underStreets(segments);
 if (covered > UNDER_STREETS) bad++;
 near('m of cycle path under a street beside it', covered, UNDER_STREETS);
 console.log(`${covered <= UNDER_STREETS ? 'ok  ' : 'FAIL'} streets cover the cycle path beside them for ${covered} m in the whole city (at most ${UNDER_STREETS} m)`);
