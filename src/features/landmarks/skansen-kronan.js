@@ -1,9 +1,9 @@
 // Skansen Kronan, the fort of the 1690s on the hill between Haga and Linnégatan: an eight-sided tower of rubble with wide pale
 // joints, two rows of deep arched embrasures, a tent roof of pale sheet and the gilded crown on its green scrolls.
-// Every stone is a flat face of its own, a little tilted: the wall is cut into cells round scattered points, and each cell is
-// shrunk by the width of a joint. Behind them stands the mortar. On the yard north of it: cannons, a flag and a round platform.
+// The wall is made in rubble-wall.js. On the yard north of it: cannons, a flag and a round platform.
 // Read off photos (docs/reference/skansen-kronan.md); heights are measured in them, so good to about a metre.
 import { C, paint } from '../../core/landmark-kit.js';
+import { arch, barred, dice, embrasure, mortar, side, stones } from './rubble-wall.js';
 
 const [X, Z] = [-681.3, 1246]; // origin; heading 0, so local = world - origin
 const RING = [[-695.5, 1251.3], [-696.6, 1246], [-687.5, 1232.2], [-680.8, 1230.6], [-667, 1240.1], [-666.3, 1245.8], [-674.8, 1259.7], [-681.9, 1261.3]].map(([x, z]) => [x - X, z - Z]);
@@ -18,143 +18,12 @@ const SHEET = paint('#8995a0', 'copper'), HIP = paint('#76828d', 0), GREEN = pai
 const RED = paint('#6c2b28', 'wood'), IRON = paint('#2a2b2c', 0), BARS = paint('#33322f', 0), PLAQUE = paint('#4a4335', 0), CARRIAGE = paint('#594838', 'wood'), ROCK = paint('#55514b', 'ochre');
 const PLATE = paint('#4c4d4d', 0), POLE = paint('#e4e5e2', 0), FLAG = paint('#d3a52c', 0);
 
-/** Numbers between 0 and 1, the same ones every time. */
-const dice = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const HOLE = { mortar: MORTAR, lining: STONES.slice(0, 9), sill: LEDGE, back: LINING };
 
-/** Convex polygon [[u, y], …] cut by the line through (mu, my) with unit normal (nu, ny): what lies behind it stays. */
-function cut(poly, mu, my, nu, ny) {
-  const out = [];
-  for (let i = 0, n = poly.length; i < n; i++) {
-    const a = poly[i], b = poly[(i + 1) % n], da = (a[0] - mu) * nu + (a[1] - my) * ny, db = (b[0] - mu) * nu + (b[1] - my) * ny;
-    if (da <= 0) out.push(a);
-    if (da * db < 0) { const k = da / (da - db); out.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); }
-  }
-  return out;
-}
-
-/** One side of the tower: `P(u, y, d)` is the point u metres along, y up, d out of the leaning wall. */
-function side(a, b) {
-  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), tu = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], n = [tu[1], -tu[0]];
-  if (n[0] * (a[0] + b[0]) + n[1] * (a[1] + b[1]) < 0) { n[0] *= -1; n[1] *= -1; }
-  const P = (u, y, d = 0) => { const s = 1 - LEAN * y; return [(a[0] + tu[0] * u) * s + n[0] * d, y, (a[1] + tu[1] * u) * s + n[1] * d]; };
-  return { a, b, len, tu, n, dir: [n[0], 0, n[1]], P };
-}
-
-/** Outline of an opening from foot to foot, grown by `g` round the arch only: the ring of flat stones there is laid by hand. */
-function outline(o, g, step) {
-  const spring = o.y + o.h - o.half, r = o.half + g, out = [];
-  const line = (u0, y0, u1, y1) => { const k = Math.max(1, Math.round(Math.hypot(u1 - u0, y1 - y0) / step)); for (let i = 0; i < k; i++) out.push([u0 + ((u1 - u0) * (i + 0.5)) / k, y0 + ((y1 - y0) * (i + 0.5)) / k, Math.sign(y1 - y0) || 0, Math.sign(u0 - u1) || 0]); };
-  line(o.u - o.half, o.y, o.u - o.half, spring); line(o.u + o.half, o.y, o.u + o.half, spring);
-  const k = Math.round((Math.PI * r) / step);
-  for (let i = 0; i < k; i++) { const v = (Math.PI * (i + 0.5)) / k; out.push([o.u + Math.cos(v) * r, spring + Math.sin(v) * r, Math.cos(v), Math.sin(v), true]); }
-  if (o.y > 1) line(o.u - o.half, o.y, o.u + o.half, o.y);
-  return out.map(([u, y, nu, ny, arch]) => (arch ? [u, y, nu, ny] : Math.abs(y - o.y) < 1e-6 ? [u, y, 0, -1] : [u, y, Math.sign(u - o.u), 0]));
-}
-const inside = (o, u, y, g) => { const spring = o.y + o.h - o.half; return y > spring ? Math.hypot(u - o.u, y - spring) < o.half + g : Math.abs(u - o.u) < o.half && y > (o.y > 1 ? o.y : -9); };
-
-/** The stones of one side, laid round its openings; none below `foot(u)`. */
-function stones(f, s, holes, foot, rand) {
-  const FLAT = 1.45, CELL = 0.62, sites = [], grid = new Map(), key = (i, j) => i * 1000 + j;
-  const put = (u, y, solid) => { const q = [u, y, solid], k = key(Math.floor(u / CELL) + 50, Math.floor(y / CELL) + 50); sites.push(q); (grid.get(k) ?? grid.set(k, []).get(k)).push(q); };
-  // Pairs of points either side of an opening's edge make the cells end exactly there.
-  for (const o of holes) for (const [u, y, nu, ny] of outline(o, o.ring, 0.42)) { const k = 0.16 + 0.05 * rand(); put(u + nu * k, y + ny * k, true); put(u - nu * k, y - ny * k, false); }
-  const fixed = sites.slice();
-  for (let y = -8, row = 0; y < EAVES; row++) { // rows of points, well shaken; large stones low down, flat small ones towards the top
-    const k = 1.12 - 0.34 * Math.min(1, Math.max(0, y / EAVES)), w = 0.6 * k, h = 0.41 * k;
-    for (let u = (row % 2) * w * 0.5 - 0.1; u < s.len + 0.2; u += w * (0.45 + 1.15 * rand())) {
-      const x = u + (rand() - 0.5) * w * 0.5, v = y + (rand() - 0.5) * h * 1.3;
-      if (v < foot(x) - 0.5 || holes.some((o) => inside(o, x, v, o.ring + 0.05)) || fixed.some((q) => (q[0] - x) ** 2 + ((q[1] - v) * FLAT) ** 2 < 0.09)) continue;
-      put(x, v, true);
-      if (rand() < 0.22) put(x + w * (0.42 + 0.1 * rand()), v + h * (rand() - 0.5) * 0.9, true); // a chip wedged in between
-    }
-    y += h;
-  }
-  const F = FLAT * FLAT;
-  for (const [u, y, solid] of sites) {
-    if (!solid || y < foot(u) - 0.35) continue;
-    let poly = [[Math.max(0, u - 1), y - 0.8], [Math.min(s.len, u + 1), y - 0.8], [Math.min(s.len, u + 1), Math.min(EAVES, y + 0.8)], [Math.max(0, u - 1), Math.min(EAVES, y + 0.8)]];
-    const near = [], I = Math.floor(u / CELL) + 50, J = Math.floor(y / CELL) + 50, joint = 0.014 + 0.024 * rand();
-    for (let i = I - 2; i <= I + 2; i++) for (let j = J - 2; j <= J + 2; j++) for (const q of grid.get(key(i, j)) ?? []) { const du = q[0] - u, dy = q[1] - y, d = du * du + dy * dy * F; if (d > 0 && d < 2) near.push([d, du, dy]); }
-    near.sort((p, q) => p[0] - q[0]);
-    for (const [d, du, dy] of near) {
-      if (d > 0.5) { // too far off to touch what is left?
-        let reach = 0;
-        for (const c of poly) reach = Math.max(reach, (c[0] - u) ** 2 + (c[1] - y) ** 2 * F);
-        if (d > 4 * reach) break;
-      }
-      const l = Math.hypot(du, dy * F), nu = du / l, ny = (dy * F) / l;
-      poly = cut(poly, u + du / 2 - nu * joint, y + dy / 2 - ny * joint, nu, ny);
-      if (poly.length < 3) break;
-    }
-    if (poly.length < 3) continue;
-    // Knock the corners off, so that no stone is a neat polygon.
-    const m = poly.length, big = poly.flatMap((c, i) => { const p = poly[(i + m - 1) % m], q = poly[(i + 1) % m], j = 0.04 + 0.17 * rand(), k = 0.04 + 0.17 * rand(); return c[0] === 0 || c[0] === s.len ? [c] : [[c[0] + (p[0] - c[0]) * j, c[1] + (p[1] - c[1]) * j], [c[0] + (q[0] - c[0]) * k, c[1] + (q[1] - c[1]) * k]]; });
-    const tilt = [(rand() - 0.5) * 0.22, (rand() - 0.5) * 0.3], out = 0.075 + 0.04 * rand(), hex = STONES[Math.floor(rand() ** 1.15 * STONES.length)];
-    // At a corner of the tower the stones of both sides reach out until they touch.
-    const pts = big.map(([a, b]) => (a < 0.01 ? s.P(-0.04, b, 0.1) : a > s.len - 0.01 ? s.P(s.len + 0.04, b, 0.1) : s.P(a, b, out + Math.max(-0.05, Math.min(0.06, (a - u) * tilt[0] + (b - y) * tilt[1])))));
-    // Rough-hewn: the face rises to a blunt point somewhere off its middle.
-    const c = big.reduce((q, v) => [q[0] + v[0] / big.length, q[1] + v[1] / big.length], [0, 0]), j = 0.35 * rand(), v = big[Math.floor(rand() * big.length)];
-    const high = s.P(c[0] + (v[0] - c[0]) * j, c[1] + (v[1] - c[1]) * j, out + 0.02 + 0.045 * rand());
-    for (let i = 0; i < pts.length; i++) f.tri(hex, high, pts[i], pts[(i + 1) % pts.length], s.dir);
-  }
-}
-
-/** The mortar behind the stones, with the openings left out. */
-function mortar(f, s, holes, y0) {
-  const cuts = [0, s.len], N = 10;
-  for (const o of holes) for (let i = 0; i <= N; i++) cuts.push(o.u + Math.cos((Math.PI * i) / N) * o.half);
-  cuts.sort((a, b) => a - b);
-  for (let i = 1; i < cuts.length; i++) {
-    const [u0, u1] = [cuts[i - 1], cuts[i]];
-    if (u1 - u0 < 1e-4) continue;
-    const mid = (u0 + u1) / 2, top = (o, u) => o.y + o.h - o.half + Math.sqrt(Math.max(0, o.half ** 2 - (u - o.u) ** 2));
-    let low = [y0, y0];
-    for (const o of holes.filter((v) => Math.abs(mid - v.u) < v.half).sort((a, b) => a.y - b.y)) {
-      const foot = o.y > 1 ? o.y : y0;
-      if (foot > low[0]) f.quad(MORTAR, s.P(u0, low[0]), s.P(u1, low[1]), s.P(u1, foot), s.P(u0, foot), s.dir);
-      low = [top(o, u0), top(o, u1)];
-    }
-    f.quad(MORTAR, s.P(u0, low[0]), s.P(u1, low[1]), s.P(u1, TOP), s.P(u0, TOP), s.dir);
-  }
-}
-
-/** Thin flat stones on edge round an arch, long and short. */
-function arch(f, s, o, rand) {
-  const spring = o.y + o.h - o.half, n = Math.round((Math.PI * (o.half + 0.2)) / 0.155), lo = 0.05, end = Math.PI - 0.05;
-  for (let i = 0; i < n; i++) {
-    const a = lo + ((end - lo) * i) / n, b = lo + ((end - lo) * (i + 0.72)) / n, r0 = o.half + 0.01, r1 = o.half + o.ring * (0.72 + 0.26 * rand()), d = 0.09 + 0.04 * rand();
-    const Q = (v, r) => s.P(o.u + Math.cos(v) * r, spring + Math.sin(v) * r, d);
-    f.quad(STONES[Math.floor(rand() * STONES.length)], Q(a, r0), Q(b, r0), Q(b, r1), Q(a, r1), s.dir);
-  }
-}
-
-/** A deep splayed embrasure lined with rubble, with a small barred window at its back or a red shutter near the front. */
-function embrasure(f, s, o, rand, shutter) {
-  const D = shutter ? 0.45 : 1.45, SPLAY = shutter ? 0.96 : 0.62, spring = o.y + o.h - o.half, N = 12;
-  const path = [[-o.half, o.y], [-o.half, (o.y + spring) / 2]];
-  for (let i = 0; i <= N; i++) { const v = Math.PI * (1 - i / N); path.push([Math.cos(v) * o.half, spring + Math.sin(v) * o.half]); }
-  path.push([o.half, (o.y + spring) / 2], [o.half, o.y]);
-  const at = ([u, y], k, lift = 0) => { const w = 1 - (1 - SPLAY) * k, h = 1 - (1 - SPLAY) * 0.75 * k; return s.P(o.u + u * w * (1 - lift), o.y + (y - o.y) * h * (1 - lift * 0.6), 0.06 - (0.06 + D) * k); };
-  const middle = [0, o.y + o.h * 0.45], toward = (a, b) => { const c = at([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], 0.5), m = at(middle, 0.5); return m.map((v, i) => v - c[i]); };
-  const rows = shutter ? 1 : 4;
-  for (let i = 1; i < path.length; i++) {
-    const a = path[i - 1], b = path[i], dir = toward(a, b);
-    f.quad(MORTAR, at(a, 0), at(b, 0), at(b, 1), at(a, 1), dir);
-    for (let k = 0; k < rows; k++) for (const [e, g] of [[0.05, 0.46], [0.54, 0.95]]) { // stones of the lining, two to a stretch
-      const mix = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], z0 = (k + (k ? 0.02 : 0.04) + 0.36 * rand()) / rows, z1 = Math.min(0.98, (k + 0.75 + 0.5 * rand()) / rows), hex = STONES[Math.floor(rand() * 9)];
-      f.fine.quad(hex, at(mix(e), z0, 0.02), at(mix(g), z0, 0.02), at(mix(g), z1, 0.02), at(mix(e), z1, 0.02), dir);
-    }
-  }
-  f.quad(LEDGE, at(path[0], 0), at(path.at(-1), 0), at(path.at(-1), 1), at(path[0], 1), [0, 1, 0]);
-  const back = path.map((v) => at(v, 0.99)), heart = at(middle, 0.99);
-  for (let i = 0; i < back.length; i++) f.tri(shutter ? RED : LINING, heart, back.at(i - 1), back[i], s.dir);
-  const Q = (u, y, d) => s.P(o.u + u, y, -D + d);
-  if (shutter) { for (const y of [0.55, 1.75]) f.fine.quad(IRON, Q(-0.95, o.y + y, 0.04), Q(0.95, o.y + y, 0.04), Q(0.95, o.y + y + 0.09, 0.04), Q(-0.95, o.y + y + 0.09, 0.04), s.dir); f.fine.quad(IRON, Q(-0.02, o.y, 0.03), Q(0.02, o.y, 0.03), Q(0.02, o.y + 2.6, 0.03), Q(-0.02, o.y + 2.6, 0.03), s.dir); return; }
-  f.quad(DARK, Q(-0.5, o.y + 0.02, 0.03), Q(0.5, o.y + 0.02, 0.03), Q(0.5, o.y + 1.2, 0.03), Q(-0.5, o.y + 1.2, 0.03), s.dir);
-  f.quad(PANE, Q(-0.42, o.y + 0.1, 0.05), Q(0.42, o.y + 0.1, 0.05), Q(0.42, o.y + 1.12, 0.05), Q(-0.42, o.y + 1.12, 0.05), s.dir);
-  const bar = (u, y, w, h) => f.fine.quad(BARS, Q(u - w, y - h, 0.08), Q(u + w, y - h, 0.08), Q(u + w, y + h, 0.08), Q(u - w, y + h, 0.08), s.dir);
-  for (const u of [-0.21, 0, 0.21]) bar(u, o.y + 0.61, 0.018, 0.51);
-  for (const y of [0.4, 0.8]) bar(0, o.y + y, 0.42, 0.018);
+/** The irons on a red shutter near the front of an embrasure. */
+function shutter(f, s, o, Q) {
+  for (const y of [0.55, 1.75]) f.fine.quad(IRON, Q(-0.95, o.y + y, 0.04), Q(0.95, o.y + y, 0.04), Q(0.95, o.y + y + 0.09, 0.04), Q(-0.95, o.y + y + 0.09, 0.04), s.dir);
+  f.fine.quad(IRON, Q(-0.02, o.y, 0.03), Q(0.02, o.y, 0.03), Q(0.02, o.y + 2.6, 0.03), Q(-0.02, o.y + 2.6, 0.03), s.dir);
 }
 
 /** The iron-clad door: two leaves under a round arch, with straps, bolts and rings. */
@@ -235,17 +104,21 @@ const long = ([x, z, v]) => [[-1.2, -0.45], [1.4, -0.45], [1.4, 0.45], [-1.2, 0.
 function build(p, f, drop, ground) {
   const rand = dice(1698), at = (k) => RING.map(([x, z]) => [x * k, z * k]), shrink = 1 - LEAN * TOP;
   RING.forEach((a, i) => {
-    const s = side(a, RING[(i + 1) % RING.length]), long = s.len > 10, west = i === 1, holes = [];
+    const s = side(a, RING[(i + 1) % RING.length], LEAN), long = s.len > 10, west = i === 1, holes = [];
     for (const [y, h] of ROWS) for (const t of long ? [0.21, 0.49, 0.77] : [0.5]) holes.push({ u: s.len * t, y, h, half: HALF, ring: 0.62 });
     // The side with the door runs from the west corner to the north; seen from outside the door is near its right end.
     const gate = west && { u: s.len * (1 - DOOR.t), y: 0, h: DOOR.h, half: DOOR.half, ring: 0.5 }, all = gate ? [...holes, gate] : holes;
     if (west) for (const o of holes) o.u = s.len - o.u;
     const foot = Array.from({ length: 13 }, (_, k) => { const q = s.P((s.len * k) / 12, 0, 0.3); return ground(q[0], q[2]); });
-    mortar(f, s, all, -drop);
-    stones(f.fine, s, all, (u) => { const t = Math.max(0, Math.min(11.999, (u / s.len) * 12)), k = Math.floor(t); return Math.min(foot[k], foot[k + 1]); }, rand);
-    holes.forEach((o, k) => { arch(f.fine, s, o, rand); embrasure(f, s, o, rand, i === 3 && (k === 0 || k === 4)); });
+    mortar(f, s, all, -drop, TOP, MORTAR);
+    stones(f.fine, s, all, (u) => { const t = Math.max(0, Math.min(11.999, (u / s.len) * 12)), k = Math.floor(t); return Math.min(foot[k], foot[k + 1]); }, rand, { hexes: STONES, eaves: EAVES });
+    holes.forEach((o, k) => {
+      arch(f.fine, s, o, rand, STONES);
+      if (i === 3 && (k === 0 || k === 4)) shutter(f, s, o, embrasure(f, s, o, rand, { ...HOLE, back: RED, deep: 0.45, splay: 0.96, rows: 1 }));
+      else barred(f, embrasure(f, s, o, rand, HOLE), o.y, s.dir, { dark: DARK, pane: PANE, bars: BARS });
+    });
     if (gate) {
-      arch(f.fine, s, gate, rand); door(p, f, s, gate);
+      arch(f.fine, s, gate, rand, STONES); door(p, f, s, gate);
       const u = gate.u + 0.4, Q = (a, b, d) => s.P(u + a, b, d); // a bronze tablet beside the arch, its writing too small to read
       f.fine.quad(PLAQUE, Q(-0.8, 3.7, 0.18), Q(0.8, 3.7, 0.18), Q(0.8, 4.2, 0.18), Q(-0.8, 4.2, 0.18), s.dir);
     }
