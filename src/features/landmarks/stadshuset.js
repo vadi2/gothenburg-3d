@@ -7,7 +7,7 @@ import { edges, rect } from './facade.js';
 
 const plaster = (hex) => paint(hex, 'ochre'), metal = (hex) => paint(hex, 'copper');
 const YELLOW = plaster('#e4c793'), WHITE = plaster('#dedcd5'), PALE = plaster('#d3d2cc'), JOINT = paint('#b9b6ac', 0);
-const TILES = paint('#b4643f', 'tile'), SHEET = paint('#7a797e', 'roofing'), LOWER = paint('#7d838a', 'roofing'), YARD = paint('#5d7183', 'pane'), GREEN = metal('#7f9f90'), ZINC = metal('#54595b'), POT = paint('#a79b83', 'brick');
+const TILES = paint('#b36f50', 'tile'), SHEET = paint('#7a797e', 'roofing'), LOWER = paint('#7d838a', 'roofing'), YARD = paint('#5d7183', 'pane'), GREEN = metal('#7f9f90'), ZINC = metal('#54595b'), POT = paint('#a79b83', 'brick');
 const SASH = paint('#6f7274', 0), RED = paint('#43261f', 0), GATE = paint('#74787b', 'wood'), DOOR = paint('#4c1f1b', 'wood');
 const IRON = paint('#25282b', 0), LAMP = paint('#c8b083', 'paneLit'), BLUE = paint('#3c69a0', 0), POLE = paint('#e4e6e6', 0);
 
@@ -139,7 +139,8 @@ function merchant(p, f, drop) {
     const a = -7, b = 8.9, n = -15, m = 5.2, s = 11.2, y = (z) => 11.2 + ((z - n) / (m - n)) * 0.7, P = (x, z, d = 0) => [x, y(z) + d, z];
     f.quad(YARD, P(a, n), P(b, n), P(b, m), P(a, m), [0, 1, 0]); f.quad(YARD, P(a, n, -0.06), P(b, n, -0.06), P(b, m, -0.06), P(a, m, -0.06), [0, -1, 0]); f.quad(LOWER, P(a, m, 0.05), P(b, m, 0.05), P(b, s, 0.05), P(a, s, 0.05), [0, 1, 0]); f.quad(WHITE, P(a, m, -0.05), P(b, m, -0.05), P(b, s, -0.05), P(a, s, -0.05), [0, -1, 0]);
     for (let i = 0; i <= 12; i++) { const x = a + ((b - a) * i) / 12; p.limb(P(x, n), P(x, m), 0.04, 0.04, PALE, 4); } for (let i = 0; i <= 6; i++) { const z = n + ((m - n) * i) / 6; p.limb(P(a, z), P(b, z), 0.05, 0.05, PALE, 4); }
-    f.block((a + b) / 2, n + 0.1, 0, -1, b - a, y(n) - 0.35, y(n) + 0.05, 0.2, ZINC); f.back((a + b) / 2, n + 0.1, 0, -1, b - a, y(n) - 0.35, y(n) + 0.05, ZINC); }
+    f.block((a + b) / 2, n + 0.1, 0, -1, b - a, y(n) - 0.35, y(n) + 0.05, 0.2, ZINC); f.back((a + b) / 2, n + 0.1, 0, -1, b - a, y(n) - 0.35, y(n) + 0.05, ZINC);
+    for (const s of [-1, 1]) { f.quad(ZINC, [a, 8.6, n], [b, 8.6, n], [b, y(n), n], [a, y(n), n], [0, 0, s]); f.quad(ZINC, [b, 8.6, n], [b, 8.6, -7.4], [b, y(-7.4), -7.4], [b, y(n), n], [s, 0, 0]); } }
   for (const x of [2.6, 7]) f.chimney(x, 15.6, 15, 17.5, 1.05, 1.05, POT);
   for (const z of [-3, -13]) f.chimney(-10.9, z, 14.5, 17, 1.05, 1.05, POT);
   p.box(0.9, 0.12, 0.8, ZINC, 7.9, 14.05, 18.95); p.cyl(0.035, 0.07, 8, 8, POLE, -0.2, 17.2, 19.4); p.ball(0.11, C.gold, -0.2, 21.25, 19.4); p.box(0.4, 0.5, 0.4, ZINC, -0.2, 14, 19.4);

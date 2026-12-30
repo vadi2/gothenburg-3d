@@ -12,7 +12,10 @@ const CREAM = paint('#e0d7c4', 'smooth'), JOINT = paint('#c0b59d', 0), PIER = pa
 const SKY = paint('#6f828c', 'pane'), RIM = paint('#a5bfc8', 0), ROOF = paint('#7f858b', 'roofing'), CELL = paint('#1f2b3d', 0), GRID = paint('#56657a', 0), DECK = paint('#454d52', 0), COURT = paint('#475c70', 'enamel');
 const L = 69.4, D = -29.3, BAR = -18.2, WEST = 11.7, EAST = 57.65, SOFFIT = 6.6, LOW = 17.9, OLD = 20.95, UPPER = 23.35, STEP = 47.5; // the old roof was a storey lower east of STEP
 const CUT = [[0, -3.4], [2, 0]]; // the cut corner
-const BAYS = [6.1, 12.2, 18.3, 24.35, 30.4, 39.2, 45.25, 51.3, 57.35, 63.4, L];
+// The ground floor stands back behind square piers; a bike can ride up to the glass between them.
+const ring = [CUT[0], CUT[1], [L, 0], [L, D], [0, D]], back = 1.1, inner = inset(ring, (i) => [back, back, 0, 0, back][i]);
+const BAYS = [6.1, 12.2, 18.3, 24.35, 30.4, 39.2, 45.25, 51.3, 57.35, 63.4, L], WEST_PIERS = [4.7, 10.8, 16.95, 23.05];
+const PIERS = [...[...BAYS.slice(0, 10), L - 0.45].map((t) => rect(t - 0.42, t + 0.42, -back, 0)), ...[0.45, ...WEST_PIERS].map((t) => rect(0, back, D + t - 0.42, D + t + 0.42)), ...[33.35, 36.25].map((t) => rect(t - 0.15, t + 0.15, -0.55, -0.25))];
 const roofAt = (x, z) => (z > BAR ? 23.7 + (0.7 * z) / BAR : 24.4 - (0.5 * (BAR - z)) / (BAR - D));
 const toWorld = worldOf(ORIGIN, HEADING), [ox, oz] = toWorld([0, 0]), [ux, uz] = toWorld([1, 0]).map((v, i) => v - [ox, oz][i]);
 const local = ([x, z]) => { const a = x - ox, b = z - oz; return [a * ux + b * uz, -a * uz + b * ux]; };
@@ -45,7 +48,7 @@ function build(p, f, drop, ground) {
   const pairs = (list, w) => list.flatMap((t) => [[t + 1.6, w], [t + 4.5, w]]);
   /** The glass storey: tall panes in a steel grid. */
   const top = (P, t0, t1, y0, hex = SKY) => {
-    const Q = moved(P, -0.12), n = Math.max(1, Math.round((t1 - t0) / 1.55)), w = (t1 - t0) / n; f.quad(STEEL, P(t0, y0), P(t1, y0), P(t1, y0, -0.12), P(t0, y0, -0.12), UP);
+    const Q = moved(P, -0.12), n = Math.max(1, Math.round((t1 - t0) / 1.55)), w = (t1 - t0) / n; f.quad(STEEL, P(t0, y0), P(t1, y0), P(t1, y0, -0.12), P(t0, y0, -0.12), UP); f.quad(STEEL, P(t0, UPPER), P(t1, UPPER), P(t1, UPPER, -0.12), P(t0, UPPER, -0.12), DOWN);
     for (const i of range(n)) field(f, Q, hash01(i * 3.7 + t0) < 0.2 ? ROOM : hex, t0 + i * w, t0 + (i + 1) * w, y0, UPPER);
     for (const i of range(n + 1)) ledge(f, Q, STEEL, t0 + i * w - 0.035, t0 + i * w + 0.035, y0, UPPER, 0.07);
     if (y0 < OLD - 1) field(f, Q, STEEL, t0, t1, OLD - 0.3, OLD + 0.1, 0.08);
@@ -84,20 +87,22 @@ function build(p, f, drop, ground) {
   for (const [P, t, s] of [[W, CW - 1, 1], [S, 3, -1]]) f.quad(JOINT, P(t, 8), P(t, 8, -0.12), P(t, 14.2, -0.12), P(t, 14.2), P.u.map((v) => v * s));
 
   /* The ground floor and the low storey over it, set back behind piers. */
-  const ring = [CUT[0], CUT[1], [L, 0], [L, D], [0, D]], back = 1.1, inner = inset(ring, (i) => [back, back, 0, 0, back][i]), low = (P, t) => { const [x, , z] = P(t, 0, 0.3); return ground(x, z); };
+  const low = (P, t) => { const [x, , z] = P(t, 0, 0.3); return ground(x, z); };
   for (const i of [0, 1, 4]) { const j = (i + 1) % 5; f.quad(PIER, ...[ring[i], ring[j], inner[j], inner[i]].map(([x, z]) => [x, SOFFIT, z]), DOWN); }
   const shops = (P, t0, t1, awning, dark = false) => {
     const n = Math.max(1, Math.round((t1 - t0) / 1.6)), w = (t1 - t0) / n, y = Math.max(low(P, t0), low(P, t1)) + 0.04;
     field(f, P, BLACK, t0, t1, foot, y + 0.3); field(f, P, TEAL, t0, t1, 2.95, 3.95, 0.01); field(f, P, WHITE, t0, t1, 3.95, SOFFIT, -0.02);
     for (const i of range(n)) { const a = t0 + i * w + 0.05, b = a + w - 0.1; if (dark) field(f, P, DARK, a, b, y + 0.3, 2.95); else shopGlass(f, P, LIT, a, b, y + 0.35, 2.9); field(f, P, glass(0.5), a, b, 4.05, 6.35); }
     for (const i of range(n + 1)) ledge(f, P, STEEL, t0 + i * w - 0.045, t0 + i * w + 0.045, y + 0.3, SOFFIT, 0.06); ledge(f, P, STEEL, t0, t1, 2.88, 2.98, 0.07); ledge(f, P, STEEL, t0, t1, 6.35, 6.45, 0.06);
-    if (awning) { const Q = moved(P, back), a = t0 + 0.55, b = t1 - 0.55, h = [3.75, 2.75]; f.quad(CLOTH, Q(a, h[0], -0.4), Q(b, h[0], -0.4), Q(b, h[1], 1.1), Q(a, h[1], 1.1), UP); f.quad(CLOTH, Q(a, h[0] - 0.02, -0.4), Q(b, h[0] - 0.02, -0.4), Q(b, h[1] - 0.02, 1.1), Q(a, h[1] - 0.02, 1.1), DOWN);
+    if (awning) { // high enough to walk under
+      const Q = moved(P, back), a = t0 + 0.55, b = t1 - 0.55, lift = Math.max(0, y + 2.3 - 2.53), h = [3.75 + lift, 2.75 + lift]; 
+      f.quad(CLOTH, Q(a, h[0], -0.4), Q(b, h[0], -0.4), Q(b, h[1], 1.1), Q(a, h[1], 1.1), UP); f.quad(CLOTH, Q(a, h[0] - 0.02, -0.4), Q(b, h[0] - 0.02, -0.4), Q(b, h[1] - 0.02, 1.1), Q(a, h[1] - 0.02, 1.1), DOWN);
       field(f, Q, CLOTH, a, b, h[1] - 0.22, h[1], 1.1); f.quad(CLOTH, Q(a, h[1] - 0.22, 1.09), Q(b, h[1] - 0.22, 1.09), Q(b, h[1], 1.09), Q(a, h[1], 1.09), P.n.map((v) => -v)); for (const [t, s] of [[a, -1], [b, 1]]) for (const k of [1, -1]) f.tri(CLOTH, Q(t, h[0], -0.4), Q(t, h[1], 1.1), Q(t, h[1], -0.4), P.u.map((v) => v * s * k)); }
   };
   const Sb = moved(S, -back), Wb = moved(W, -back), Cb = between(inner[0], inner[1], [10, -10]), pier = (P, t, w = 0.85) => ledge(f, P, PIER, t - w / 2, t + w / 2, foot, SOFFIT, 0, -back);
   shops(Sb, inner[1][0], BAYS[0]); for (const [i, t] of BAYS.slice(0, 10).entries()) if (i !== 4) shops(Sb, t, BAYS[i + 1], i > 4);
-  shops(Cb, 0, Cb.len, false); const wt = [0, 4.7, 10.8, 16.95, 23.05]; wt.forEach((t, i) => shops(Wb, t, wt[i + 1] ?? inner[0][1] - D, false));
-  for (const t of BAYS.slice(0, 10)) pier(S, t); pier(S, L - 0.45, 0.9); for (const t of wt.slice(1)) pier(W, t); pier(W, 0.45, 0.9);
+  shops(Cb, 0, Cb.len, false); const wt = [0, ...WEST_PIERS]; wt.forEach((t, i) => shops(Wb, t, wt[i + 1] ?? inner[0][1] - D, false));
+  for (const t of BAYS.slice(0, 10)) pier(S, t); pier(S, L - 0.46, 0.88); for (const t of WEST_PIERS) pier(W, t); pier(W, 0.46, 0.88);
   { // the entrance: dark glass two storeys high between slim columns
     const [a, b] = [BAYS[4], BAYS[5]], n = 6, w = (b - a) / n, y = low(Sb, 34.8) + 0.04; field(f, Sb, BLACK, a, b, foot, y);
     for (const i of range(n)) for (const [y0, y1] of [[y, 2.7], [2.7, 4.6], [4.6, SOFFIT]]) field(f, Sb, i > 1 && i < 4 && y0 === y ? LIT : glass(0.6), a + i * w, a + (i + 1) * w, y0, y1);
@@ -150,7 +155,7 @@ function build(p, f, drop, ground) {
   const edge = (a, b, n) => { const P = between(a, b, n), y = [roofAt(...a), roofAt(...b)]; f.quad(RIM, P(0, UPPER), P(P.len, UPPER), P(P.len, y[1]), P(0, y[0]), P.n); };
   for (const [a, b, n] of [[[0, 0], [L, 0], mid], [[0, BAR], [0, 0], mid], [[0, D], [0, BAR], mid], [[L, 0], [L, BAR], mid], [[L, BAR], [L, D], mid], [[0, D], [WEST, D], mid], [[EAST, D], [L, D], mid], [[WEST, D], [WEST, BAR], [0, -20]], [[EAST, D], [EAST, BAR], [L, -20]], [[WEST, BAR], [26.2, BAR], [20, 0]], [[43.2, BAR], [EAST, BAR], [50, 0]]]) edge(a, b, n);
   f.tri(RIM, [0, UPPER, 0], [CUT[1][0], UPPER, 0], [0, UPPER, CUT[0][1]], DOWN);
-  const flip = 70.2, cells = [[1.5, 4.8, -25.8, -5.2], [6.7, 9.9, -27.2, -18.4], [6.8, 12.5, -13.8, -12], [6.8, 9.9, -12, -8.4], [10.3, 15.3, -9.4, -7], [15.3, 22, -13.8, -7], [17, 27.5, -16.4, -13.9], [22, 30.6, -9.4, -7], [31.4, 32.8, -15.1, -7], [6.8, 34.7, -5.6, -1.7]];
+  const flip = 70.2, cells = [[1.5, 4.8, -25.8, BAR - 0.1], [1.5, 4.8, BAR + 0.1, -5.2], [6.7, 9.9, -27.2, -18.4], [6.8, 12.5, -13.8, -12], [6.8, 9.9, -12, -8.4], [10.3, 15.3, -9.4, -7], [15.3, 22, -13.8, -7], [17, 27.5, -16.4, -13.9], [22, 30.6, -9.4, -7], [31.4, 32.8, -15.1, -7], [6.8, 34.7, -5.6, -1.7]];
   for (const [a, b, z0, z1] of cells.flatMap((c) => [c, [flip - c[1], flip - c[0], c[2], c[3]]])) {
     patch(CELL, a, b, z0, z1, 0.14); f.quad(DARK, [a, roofAt(a, z1), z1], [b, roofAt(b, z1), z1], [b, roofAt(b, z1) + 0.14, z1], [a, roofAt(a, z1) + 0.14, z1], [0, 0, 1]); f.quad(DARK, [a, roofAt(a, z0), z0], [b, roofAt(b, z0), z0], [b, roofAt(b, z0) + 0.14, z0], [a, roofAt(a, z0) + 0.14, z0], [0, 0, -1]);
     for (const x of [a, b]) f.quad(DARK, [x, roofAt(x, z0), z0], [x, roofAt(x, z1), z1], [x, roofAt(x, z1) + 0.14, z1], [x, roofAt(x, z0) + 0.14, z0], [x === a ? -1 : 1, 0, 0]);
@@ -159,4 +164,4 @@ function build(p, f, drop, ground) {
   for (const x of [9, 61.2, 35]) p.box(1.3, 0.6, 1.4, WHITE, x, roofAt(x, -15.8) + 0.3, -15.8); for (const x of [25.8, 44.4]) p.box(5.5, 0.35, 0.5, DARK, x, roofAt(x, -11.5) + 0.17, -11.5);
 }
 
-export default [{ name: 'Office house at Polhemsplatsen', at: [700, -60], origin: ORIGIN, heading: HEADING, sea: SEA, door: [34.8, 1], open: true, solids: [[...CUT, [L, 0], [L, D], [EAST, D], [EAST, -27.4], DRUM.at(-1), ...[...HALL].reverse(), DRUM[0], [WEST, -27.4], [WEST, D], [0, D]]], build }];
+export default [{ name: 'Office house at Polhemsplatsen', at: [700, -60], origin: ORIGIN, heading: HEADING, sea: SEA, door: [34.8, 1], open: true, fences: PIERS, solids: [[inner[0], inner[1], [L, -back], [L, D], [EAST, D], [EAST, -27.4], DRUM.at(-1), ...[...HALL].reverse(), DRUM[0], [WEST, -27.4], [WEST, D], [back, D]]], build }];

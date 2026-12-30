@@ -19,6 +19,7 @@ function frieze(f, P, t0, t1, top) {
     const a = t0 + i * w, m = a + w / 2, y = Math.min(top(a), top(a + w)) - 0.5, q = [0, 1, 2, 3, 4].map((k) => { const s = Math.PI * (1 - k / 4); return [m + Math.cos(s) * r, y + Math.sin(s) * r]; }), low = y - 0.22;
     for (const [u, v] of [[a, m - r], [m + r, a + w]]) { f.quad(HEAD, P(u, low, d), P(v, low, d), P(v, top(v), d), P(u, top(u), d), P.n); f.quad(SHADE, P(u, low, 0), P(v, low, 0), P(v, low, d), P(u, low, d), DOWN); }
     for (const k of range(4)) { f.quad(HEAD, P(...q[k], d), P(...q[k + 1], d), P(q[k + 1][0], top(q[k + 1][0]), d), P(q[k][0], top(q[k][0]), d), P.n); f.quad(SHADE, P(...q[k], 0), P(...q[k + 1], 0), P(...q[k + 1], d), P(...q[k], d), DOWN); }
+    for (const s of [-1, 1]) f.quad(SHADE, P(m + s * r, low, 0), P(m + s * r, low, d), P(m + s * r, y, d), P(m + s * r, y, 0), P.u.map((k) => -s * k));
     field(f, P, SHADE, m - r, m + r, low, y + r * 0.7, 0.012);
   }
 }
@@ -97,6 +98,9 @@ function build(p, f, drop, ground) {
     side(0, TOP, EAVE, RIDGE, BRICK); side(TOP, VALLEY, RIDGE, 11, BRICK); side(VALLEY, BACK, rear(0, VALLEY), rear(0, BACK), PLAIN);
     for (const z of [-2.2, -5]) { upper(P, T(z)); lower(P, T(z)); } for (const y of [1.3, 4.6, 7.9]) arch(P, T(-11.8), y, 0.95, 1.35, { frame: SHADE, fw: 0.08, out: 0.03, bars: [1, 0] });
     ledge(f, P, HEAD, ...[T(0), T(-9)].sort((a, b) => a - b), 4.35, 4.55, 0.08); ledge(f, P, PLINTH, 0, -BACK, foot, 0.55, 0.06);
+    const X = x + n * 0.2, z1 = BACK - 0.35; for (const [a, ya, b, yb] of [[0.35, low, TOP, RIDGE], [TOP, RIDGE, VALLEY, 11], [VALLEY + 0.1, rear(0, VALLEY), z1, rear(0, z1)]]) { // the roof's edge and underside
+      f.quad(EDGE, [X, ya - 0.16, a], [X, yb - 0.16, b], [X, yb, b], [X, ya, a], [n, 0, 0]); f.quad(HEAD, [X, ya - 0.16, a], [X, yb - 0.16, b], [x, yb - 0.16, b], [x, ya - 0.16, a], DOWN);
+    }
   }
   // Two low flat rooms at the back.
   for (const [a, b, z] of EXTRA) { const r = rect(a, b, z, BACK); f.walls(r, foot, 2.7, PLAIN); f.band(r, 2.62, 2.8, 0.08, STONE); f.quad(FELT, [a, 2.8, z], [b, 2.8, z], [b, 2.8, BACK], [a, 2.8, BACK], UP); const P = board([b, z], [-1, 0], [0, -1]); for (const t of [1.6, (b - a) / 2, b - a - 1.6]) arch(P, t, 1.1, 0.95, 1.1, { frame: SHADE, fw: 0.08, out: 0.03, bars: [1, 0] }); }
