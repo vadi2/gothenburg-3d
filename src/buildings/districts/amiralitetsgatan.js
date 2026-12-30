@@ -25,7 +25,7 @@ export const LOOKS = {
   amiralLink: { ...NEW, roof: 'flat', hall: 1, deck: ['#7d7350'], noPlant: 1, cap: '#8b9493' },
   kaptenRow: { ...ROW, ...toYard(KAPTEN) }, kaptenRowLong: { ...ROW, ...toYard(KAPTEN, ENDS) },
   kaptenNorth: { ...ROW, ...toYard(NORTH) }, kaptenNorthLong: { ...ROW, ...toYard(NORTH, ENDS) },
-  kaptenRowCorner: { ...ROW, plain: 1 },
+  kaptenRowCorner: { ...ROW, joined: [8, 0.5, 4.4], plain: 1 },
   amiralYellow: { style: LAMELLA, walls: ['#c3a56c'], brick: 1, tiles: 1, roof: 'gabled', joined: [8, 0.62, 4.4], balcony: { cols: ['#e3dfd2'], to: [0.96, 0.27], both: 1, every: 3, from: 1 } },
 };
 
@@ -44,7 +44,7 @@ const PIECES = [
   [-2259.3, 1213.3, 'kaptenNorth', 127, 4, 7.4, [-2265, 1207.5]], [-2263.7, 1214.8, 'kaptenNorth', 111, 4, 7.4],
 ];
 // Roof windows, x, z, …, and the two terraces cut into the slope towards the yard: the city's aerial photo of 2025, moved back by what it leans at that height.
-const PANES = [-2198.7, 1239.1, -2209.6, 1220.2, -2213.3, 1220.8, -2216.3, 1224.1, -2214.7, 1226.6, -2219.5, 1203.5, -2222.5, 1204.1, -2224.3, 1210.1, -2240.5, 1205.4, -2245.5, 1202.4, -2247.5, 1200, -2262.5, 1211.6];
+const PANES = [-2198.7, 1239.1, -2209.6, 1220.2, -2213.6, 1220.3, -2216.3, 1224.1, -2214.7, 1226.6, -2219.5, 1203.5, -2222.5, 1204.1, -2224.3, 1210.1, -2240.5, 1205.4, -2245.5, 1202.4, -2247.5, 1200, -2262.5, 1211.6];
 const TERRACES = [-2211.3, 1229.8, -2220.5, 1213.4];
 /** Those of the places x, z, … that lie on the house `b`. */
 const on = (b, places) => places.flatMap((x, i) => (i % 2 || !inside(b.r[0], x * 10, -places[i + 1] * 10) ? [] : [x, places[i + 1]]));
