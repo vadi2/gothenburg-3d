@@ -204,7 +204,7 @@ def main(raw, data):
 
     x, z = np.meshgrid(X0 + (np.arange(COLS) + 0.5) * CELL, Z0 + (np.arange(ROWS) + 0.5) * CELL)
     ground, known = (a.reshape(x.shape) for a in Scan(raw, X0, Z0, X0 + COLS * CELL, Z0 + ROWS * CELL).at(x.ravel(), z.ravel()))
-    ground = np.where(known, ground, 0)
+    ground = ground[tuple(ndi.distance_transform_edt(~known, return_distances=False, return_indices=True))]  # past the edge of the scan as at the edge: no cliff there
     slope = np.hypot(*np.gradient(ground, CELL)) * known
     bumps = np.sqrt(np.maximum(ndi.uniform_filter(ndi.laplace(ground) ** 2, 3), 0)) * known
 

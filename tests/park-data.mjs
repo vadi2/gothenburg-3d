@@ -37,7 +37,7 @@ for (const [name, x0, y0, x1, y1] of [['Guldheden', -800, -31900, 3200, -28400],
 }
 check('The top of the hill in Västra kyrkogården is bare rock', bare(-27300, -31200, 12) > 7 && !groves.some((g) => on(-27300, -31200, g)), 'bare-rock.bin');
 
-check('The ground at 1480, 2510 is no rock, with outcrops round it', !bare(14800, -25100) && bare(15120, -25120) > 7 && [[14950, -25000], [15030, -25360]].every(([x, y]) => bare(x, y, 6) > 3), 'bare-rock.bin');
+check('The ground at 1480, 2510 is no rock, with an outcrop east of it and heath round that', !bare(14800, -25100) && bare(15120, -25120) > 7 && [[14950, -25000], [15030, -25360]].every(([x, y]) => bare(x, y, 6) > 3), 'bare-rock.bin');
 
 // Where pipeline/small_parks.py has to run after the scripts that make woods and land use anew.
 const { woods } = readLayer('trees');
