@@ -178,6 +178,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [ramberg-foot.md](ramberg-foot.md) | Two houses at the foot of Ramberget: black stepped flats of 2020 and the pointed offices Tillgängligheten |
 | [goteborgs-moske.md](goteborgs-moske.md) | The mosque below Ramberget: cream plaster, not granite; a dull grey dome, brown lattices, black slate, a steel fence with half stars |
 | [building-sites-2026.md](building-sites-2026.md) | The new Central Station is open (in the game since #612); the new peninsula is a building site (so in the game since #652) |
+| [station-sites.md](station-sites.md) | The railway tunnel's open pits at the end of 2026: Korsvägen, Hagakyrkan, Rosenlund, the canal by Residenset, Liseberg's entrance, the music school; size, cranes, cabins, painted hoardings |
 | [forsta-langgatan-2026.md](forsta-langgatan-2026.md) | Första Långgatan as rebuilt in 2026: tram tracks in grass, wide pavements, young trees; Brf Sydney, a finished block that the map data lacked, and what else stands or is being built there |
 | [water-and-quays.md](water-and-quays.md) | Olive-black water between walls of large brown granite blocks |
 | [sky-and-light.md](sky-and-light.md) | Evening sky almost white at the horizon; night sky brown, not navy with stars |
@@ -262,6 +263,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [cathedral-station-museum-from-above.md](cathedral-station-museum-from-above.md) | The cathedral's roof in green and grey and the gravel all round it; the central station's low grey hall roof; the city museum's one court with what stands in it |
 | [linne-haga-majorna-from-above.md](linne-haga-majorna-from-above.md) | Linnégatan 23 to 33 roof by roof, Löjtnanten's roof and yard and Kaptenen's sheet in Haga, the paved roundabout at Linnéplatsen, the English church's grey roof and grove, Kungsladugårdsskolan's yard, a white block with dormers at Sannaplan |
 | [lindholmspiren-skateberget-sannegardskajen.md](lindholmspiren-skateberget-sannegardskajen.md) | Lindholmspiren's twelve coloured steel arches on grey setts, with places and heights, its wooden steps and the brown brick school; Lindholmsskolan's hipped roof with two towers; Lindholmens herrgård with its veranda, and where it stands; the quay and red gravel square on Västra Sannegårdskajen |
+| [liseberg-south.md](liseberg-south.md) | Liseberg between the hill and the river, from above: the pale blue coaster of 2023 point by point with its station, the flume's rocks and tent, twelve roofs in mint, orange and white, the children's garden, the old cars' track, the rapids |
 | [kopmansgatan-residenset.md](kopmansgatan-residenset.md) | The city's brick offices of 1976–78 on Köpmansgatan, front and roof; the fence and old trees of the German church's garden; Residenset's court with its garden |
 | [police-headquarters.md](police-headquarters.md) | The police headquarters on Skånegatan: which part of the block is a bar, a hall, a court or a garden; the front with its stone porch; the square Ernst Fontells plats; the foot of the violet office house on Södra Vägen |
 | [library-roof-heden-kungsparken.md](library-roof-heden-kungsparken.md) | The city library's roof on Götaplatsen with its seventy domes, eight roof lights and terrace; Heden's worn north-eastern pitch and its lamp masts; the fountain with a girl and three trolls on Floras kulle in Kungsparken |
@@ -275,6 +277,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [curiosa-artilleriet-old-library.md](curiosa-artilleriet-old-library.md) | Liseberg's hotel in granite and tan brick; Artilleriet's yellow hall and the yard with the painted gables; the old library's sandstone; Kungsportsplatsen's grey house; Gamlestaden's gables; the main gate's screen and globe lamps |
 | [gullbergskajen.md](gullbergskajen.md) | The hotel ship at Gullbergskajen, back since 2022; the breakwaters in the river that are still missing |
 | [gullbergskajen-ships.md](gullbergskajen-ships.md) | The 45 old ships at Gullbergskajen that people live on, from the aerial photo |
+| [ringon-ships.md](ringon-ships.md) | The ships, tugs, barges and pontoons at Ringön's quays, from the aerial photo |
 | [moat-sides.md](moat-sides.md) | The moat's two shores: rough stone slope and lawn towards the parks, boulder wall with flat slabs towards the town; steps still missing |
 | [lilla-bommen-boats.md](lilla-bommen-boats.md) | The large passenger boats at Lilla Bommen's east quay; the floating car park that has left |
 | [moat-boat-and-the-book.md](moat-boat-and-the-book.md) | A white restaurant boat in the moat (built since); The Book's dark tower; Gathenhielmska huset in boards; a brick hall at the sugar works; the fog from 450 m; the gravel, old trees and stage floor beside Stora Teatern |
@@ -434,6 +437,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | The yard behind Magasinsgatan | -247,479 | Right since #1157; the second flower painting and the worn asphalt are left | curiosa-artilleriet-old-library |
 | Liseberg's pool: stage, restaurant, corner towers | 1562,1206; 1478,1224 | Right since #1522 and #1552 | liseberg-inside |
 | Liseberg's old houses, Rondo, villa, mill | 1500,1247; 1548,1224; 1628,1142; 1402,1164; 1364,1203 | All built since from photos (T23) | liseberg-inside |
+| Liseberg's southern half | 1464,1421; 1556,1592; 1600,1420; 1575,1326 | A coaster missing, roofs all pale grey, garden empty, flume's end a pond (rows 236 to 242) | liseberg-south |
+| The railway's building sites | 1200,1230; -315,868; -370,750; -395,96; 1535,1168 | Lawn, gravel, open water (rows 243 to 248) | station-sites |
 | Johannebergs landeri | 1172,1218; 1161,1236 | **A plain plaster house in full view of Korsvägen**, real pale boards with a tall glass veranda (row 172) | korsvagen, liseberg-inside |
 | Liseberg's harbour | 1712,1377 | Right since #1072 | parks-and-liseberg |
 | The Palm House from the air | 598,191 | Right since #1087, the yard since #1066; the belt of trees behind is there, thinner than real | tradgardsforeningen |
@@ -520,6 +525,6 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | River and opera | -200,-640 | Water too rough and hardly mirrors anything; the opera was fixed in #406 | water, walls |
 
 ## Not covered yet
-Building sites at Gårda, the rides in Liseberg's southern half, Slottsskogen's ski-jump tower and azaleas in flower, the walls of the works in Torpa. Outside the map, so nobody needs photos of them:
+Building sites at Gårda, Slottsskogen's ski-jump tower and azaleas in flower, the walls of the works in Torpa. Outside the map, so nobody needs photos of them:
 Frölunda, Flatås, Järnbrott, Backa, Kärra, Tuve, Björkekärr (the map is x -3970 to 3760, z -2540 to 4140). Photos so far are few, mostly
 publicity pictures (tidy, good weather, edited colours), so wear and litter are probably *under*-reported.

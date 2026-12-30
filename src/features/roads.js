@@ -6,6 +6,7 @@ import { miter, packRibbons } from '../core/ribbons.js';
 import { pathRise } from '../core/path-rise.js';
 import { COLORS } from '../core/landuse-mesh.js';
 import { KERBED, ROAD_WIDTH, dividedPath, isHighway, isRamp, roadWidth } from '../core/road-width.js';
+import { cornersOf } from '../core/street-corners.js';
 import { halfAt, roadTapers, tapered } from '../core/road-taper.js';
 import { carriagewayRed, settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
@@ -182,6 +183,7 @@ export default {
       if (stone) paths.push({ ...b, y: ROAD_Y - 0.008, colors: laid(b.xz, nowhere, plaza, stone) });
       else roads.push({ ...b, y: ROAD_Y - 0.008, color: asphalt });
     }
+    for (const c of cornersOf(ctx, segments)) roads.push({ xz: Float64Array.of(c.x, c.z, c.x + c.ux * c.deep, c.z + c.uz * c.deep), halves: [0.05, c.chord / 2], width: c.chord, y: ROAD_Y - 0.008, color: asphalt }); // out to where the kerb goes round
     for (const b of bends(cycleEnds)) if (!onWalk(b.xz[2], b.xz[3])) roads.push({ ...b, ...rise.shape(b.xz, b.width), y: CYCLE_Y - 0.004, color: cycle });
 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
