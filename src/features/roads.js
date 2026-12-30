@@ -47,7 +47,12 @@ export default {
     const bridges = [], ends = [], cycleEnds = [], later = []; // footpaths, once all streets are known
 
     const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns), rise = pathRise(segments, ctx.bridges?.owns, ctx.bridges?.onGround, ctx.inChink);
-    ctx.laidAt = (x, z) => laidAt(x, z) || slipwayFloor(x, z) || shoreFloor(x, z) || waterPlayFloor(x, z); // or bike and people sink in as deep as bare ground is drawn
+    ctx.laidAt = (x, z) => laidAt(x, z) || slipwayFloor(x, z) || shoreFloor(x, z) || waterPlayFloor(x, z) || onStrip(x, z); // or bike and people sink in as deep as bare ground is drawn
+    const strips = new Grid(10); // between a kerb and a cycle path
+    const onStrip = (x, z) => {
+      for (const s of strips.at(x, z)) if (distSqToSegment(x, z, s.ax, s.az, s.bx, s.bz) < s.half * s.half) return s.y;
+      return 0;
+    };
     ctx.pathRise = rise.at; // how much higher a cycle path lies by a kerb
 
     const onGravel = (x, z) => squares(x, z)?.r > 0.75; // a yard of gravel: a lane through it is of the same
@@ -80,7 +85,17 @@ export default {
                 later.push(() => { const p = footpath(ctx, xz, w, top, null, s, climbs && rise); paths.push(p); seg.made = p.kind; if (p.kind === 6 && !openWalk(s)) paths.push(bed(p)); });
             }
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
-            for (const run of splitRuns(line, onWalk)) if (!run.on) roads.push({ xz: run.xz, ...(!s.br && rise.shape(run.xz, w)), width: w, y: top, color, tips: s.e });
+            for (const run of splitRuns(line, onWalk)) if (!run.on) {
+              roads.push({ xz: run.xz, ...(!s.br && rise.shape(run.xz, w)), width: w, y: top, color, tips: s.e });
+              if (climbs) for (const strip of rise.strips(run.xz, w)) {
+                const y = top - 0.004, p = strip.xz;
+                roads.push({ ...strip, y, color });
+                for (let i = 0; i + 3 < p.length; i += 2) {
+                  const [ax, az, bx, bz] = p.subarray(i, i + 4), half = Math.max(strip.halves[i / 2], strip.halves[i / 2 + 1]);
+                  strips.insert({ ax, az, bx, bz, half, y: y + strip.lifts[i] }, Math.min(ax, bx) - half, Math.min(az, bz) - half, Math.max(ax, bx) + half, Math.max(az, bz) + half);
+                }
+              }
+            }
           } else if (setts) {
             const lay = (xz, low = 0) => paths.push({ xz, width: w, y: (isPath ? top : top - 0.004) - low, colors: laid(xz, squares, plaza, STONE_RED[setts]) }); // where it meets asphalt, that lies on top
             if (isPath || s.br || deck) lay(line);

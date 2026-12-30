@@ -7,6 +7,7 @@ import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { drawing, gameReady, startUndrawn } from './lib/frames.mjs';
 import { readFileSync } from 'node:fs';
+import { DOORS } from '../src/bridges/indoors.js';
 import { findPassages } from '../src/core/passage-search.js';
 import { flatToXZArray } from '../src/core/geo.js';
 import { gatesOf } from '../src/landmarks/gateways.js';
@@ -226,6 +227,22 @@ try {
       }
       return res;
     });
+    // Whoever rides along a bridge to a door upstairs doesn't get through it: how near to the wall the middle of the bike comes, m, negative inside.
+    below.doors = await street.evaluate((doors) => {
+      const { ctx, player: p } = window.__game;
+      return doors.map(([x, z, x1, z1]) => {
+        const ox = z1 - z, oz = x - x1;
+        let least = Infinity;
+        for (const aside of [-0.8, 0, 0.8]) {
+          const px = x + ox * 1.6 + (x1 - x) * aside, pz = z + oz * 1.6 + (z1 - z) * aside, d = ctx.bridges.deckAt(px, pz, 6);
+          if (!d) continue;
+          p.spawn(px, pz, Math.atan2(-ox, -oz)); p.position.y = d.y; p.speed = 5; p.autopilot = { throttle: 1, steer: 0 };
+          for (let n = 0; n < 90; n++) { ctx._update(1 / 60); if (Math.abs((p.position.x - x) * (x1 - x) + (p.position.z - z) * (z1 - z)) < 1.5) least = Math.min(least, (p.position.x - x) * ox + (p.position.z - z) * oz); }
+        }
+        p.autopilot = null;
+        return +least.toFixed(2);
+      });
+    }, DOORS);
     // Road bridges pass high over the railways and tram lines below them: Flöjelbergsgatan, Sankt Sigfridsgatan,
     // Högsboleden, Sävenäsleden, Margretebergsgatan.
     below.over = await street.evaluate(() => {
@@ -279,21 +296,21 @@ try {
       const { ctx } = window.__game, edge = (x, z) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => ctx.postAt(x, z, 0.3, dx, dz));
       return [!!ctx.blockedAt(-1915.6, 405), edge(-1894.1, 405.7), !ctx.blockedAt(-1904.6, 420.6) && !edge(-1904.6, 420.6), edge(-2106.6, 399.7)];
     });
-    // Footbridges end on the ground or at another deck of about their height, not in the air above the street they lead to.
+    // Footbridges end on the ground or at another deck of about their height, not in the air above the street they lead to; or at a door upstairs (src/bridges/indoors.js).
     // The ten left are mostly gangways for the ferries and walkways between buildings.
-    below.loose = await street.evaluate(() => {
+    below.loose = await street.evaluate((doors) => {
       const { ctx } = window.__game, WALK = ['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway'];
       const cells = new Map(), key = (x, z) => Math.floor(x / 8) * 1e5 + Math.floor(z / 8);
       for (const d of ctx.bridges.list) for (const q of d.pts) { const k = key(q.x, q.z); (cells.get(k) ?? cells.set(k, []).get(k)).push([q, d]); }
       const out = [];
       for (const d of ctx.bridges.list) if (d.land && WALK.includes(d.cls)) for (const q of [d.pts[0], d.pts[d.pts.length - 1]]) {
-        if (q.y - ctx.groundAt(q.x, q.z) < 1.5) continue;
+        if (q.y - ctx.groundAt(q.x, q.z) < 1.5 || doors.some(([x, z]) => Math.hypot(x - q.x, z - q.z) < 1.5)) continue;
         let held = false;
         for (const i of [-8, 0, 8]) for (const j of [-8, 0, 8]) held ||= (cells.get(key(q.x + i, q.z + j)) ?? []).some(([o, e]) => e !== d && Math.abs(o.y - q.y) < 1 && Math.hypot(o.x - q.x, o.z - q.z) < 8);
         if (!held) out.push(`${Math.round(q.x)},${Math.round(q.z)}`);
       }
       return out;
-    });
+    }, DOORS);
     // Up and down the ways to Hisingsbron, as the map draws them: a cycle path and stairs from the quay, and on the north
     // side stairs that leave the bridge's footpath halfway along it. And the stairs of a footbridge at Gustaf Dalénsgatan,
     // which have to reach the ground at their foot, where the pavement of the street begins. And the footpath of
@@ -671,6 +688,7 @@ try {
     check('the low corner by the moat is shut like water, the square beside it open', below.corner[0] === 'water' && below.corner[1] === null, below.corner.join(' '));
     check('no holes in ramps and bridges, and no way off over their edge', below.holes.rides > 5000 && below.holes.shut === 0 && below.holes.edges > 1000 && below.holes.open === 0,
       `${below.holes.shut} of ${below.holes.rides} rides shut ${below.holes.at}, ${below.holes.open} of ${below.holes.edges} edges open`);
+    check('one cannot ride through the doors at the end of a bridge', below.doors.every((out) => out > 0.1 && out < 1.5), `${below.doors.join(', ')} m from the wall`);
     check('footbridges do not end in the air', below.loose.length <= 10, `${below.loose.length}: ${below.loose.join(' ')}`);
     check('ramps and stairs lead up to Hisingsbron, a footbridge and Sankt Sigfridsgatan, and down again', below.ramps.every((r, i) => r.there && (i % 2 ? r.y < 0.5 : r.y > 4)), below.ramps.map((r) => `${r.there ? 'arrived' : 'stuck'} ${r.y} m up`).join(', '));
     check('Älvsborgsbron carries you high over the river', below.high.every((r) => r.metres > r.of - 10 && r.top > 40 && r.steep < 0.15), JSON.stringify(below.high));
