@@ -325,6 +325,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [idegranen.md](idegranen.md) | The four tower blocks of 1961 to 1963 at Föreningsgatan, one with red balconies, and the houses along Västergatan below them |
 | [olivedal.md](olivedal.md) | Block by block behind Linnégatan: Nordhemsgatan, Rosengatan and the streets between, years, floors and materials |
 | [olivedal-fronts.md](olivedal-fronts.md) | The block of 1907 at Nordhemsgatan and Prinsgatan front by front: widths, floors, a tower ringed with balconies; five kinds of brick window with their colours |
+| [focushuset.md](focushuset.md) | The parking house on Örgrytevägen: yellow sandstone, glass stairwells at both ends, a field of glass blades to the canal, offices on the deck (built) |
 | [ullevi.md](ullevi.md) | Two pylons of 53 m, a roof like a wave, open legs: heights, places and colours to build it from (built since #696) |
 | [university-main-building.md](university-main-building.md) | The university's main building in Vasaparken: sizes from the architects' plans of 1907, granite middle with four pillars, balustrade, lions, copper towers |
 | [valhalla.md](valhalla.md) | The bath and halls are built since #713; left is the football ground with stands, masts and car park |

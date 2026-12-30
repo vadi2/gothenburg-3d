@@ -22,6 +22,7 @@ const PINK = [
   [650, 790, 376, 506], // the northern field there
   [186, 258, 440, 562], // round Stora Teatern
   [333, 376, 1110, 1172], // before the tower of Vasakyrkan
+  [-326, -270, 928, 1024], // Haga park, not the playground east of it
   [1037, 1103, -302, -236], // Odinsplatsen
   [-1914, -1744, 2822, 3054], [-1783, -1714, 2010, 2082], // in the west of Slottsskogen: the big gravel field, and the dog park
 ];

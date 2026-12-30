@@ -220,6 +220,7 @@ try {
       ray.set(new ctx.THREE.Vector3(c.x, c.y + 1, c.z), down);
       const hits = [];
       for (const m of [...ctx.buildings.group.children, ...ctx.scene.getObjectByName('eastern-estates')?.children ?? []]) if (m.geometry?.attributes.aFac && !m.isInstancedMesh) m.raycast(ray, hits); // not intersectObject(): far houses are on no layer
+      ctx.scene.getObjectByName('Focushuset')?.raycast(ray, hits); // a landmark with a parking deck of its own
       return { x: Math.round(c.x), z: Math.round(c.z), off: +(Math.min(...hits.map((h) => h.distance)) - 1 + 0.08).toFixed(2) };
     });
     // Motorcycles (motorcycles.js): both ends of each, and how far those are from the middle of the nearest lane. Which of them stand in a car or in a house?

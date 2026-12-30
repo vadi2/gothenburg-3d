@@ -1,4 +1,4 @@
-// Roofs in Majorna, Kungsladugård and Sandarna as the city's aerial photo of 2025 has them (CC0), most of them full of solar cells (T39). The three houses in FLAT keep the walls the game gives them.
+// Roofs in Majorna, Kungsladugård and Sandarna as the city's aerial photo of 2025 has them (CC0), most of them full of solar cells (T39). The houses in FLAT keep the walls the game gives them.
 import { LAMELLA, WOOD } from '../styles.js';
 import { houseAt, keepDecks, settleHouses } from './settle.js';
 
@@ -6,7 +6,7 @@ import { houseAt, keepDecks, settleHouses } from './settle.js';
 const cells = (rows, ...at) => ({ at, skin: 'soot', walls: 0.14, rows, fill: 0.86 });
 const field = (rows, cols, ...at) => ({ at, rows, cols, fill: [0.94, 0.96] });
 
-/** Middle of the box round a house without a look (x east, z south, metres), the colour of its roof, what lies on it. */
+/** Middle of the box round a house without a look (x east, z south, metres), the colour of its roof, what lies on it, its outline (dm, x east, y north) where the map's is wrong. */
 const FLAT = [
   // the preschool behind Kungsladugårdsgatan's end
   [-2356, 3085.9, '#5d6f7d', [cells(4, -2368.4, 3066, -2367, 3091, -2361.9, 3091.8, -2362, 3066), cells(4, -2359.8, 3066, -2359, 3091, -2352.4, 3088.6, -2353.6, 3066), cells(4, -2366, 3094.4, -2358, 3107.8, -2353.8, 3105.6, -2359.6, 3094)]],
@@ -15,6 +15,12 @@ const FLAT = [
     cells(4, -3549, 2358.5, -3525.3, 2379, -3521.5, 2375.6, -3545, 2354.6), cells(4, -3561.5, 2349.4, -3554, 2356, -3549.5, 2351.4, -3556.4, 2345.4),
     cells(7, -3577.3, 2378, -3583.2, 2395, -3571.8, 2399.2, -3564.8, 2381), cells(2, -3567, 2353.5, -3569.6, 2367.5, -3564.2, 2368, -3562.8, 2353.5),
   ]],
+  // the flats above Röda Sten: grey sheet under cells, and straight sides, without the corner that the map gives it in the west
+  [-3723.2, 2058.4, '#7d838a', [
+    cells(4, -3723.4, 2037.7, -3728.2, 2057.7, -3723.4, 2058.6, -3718.7, 2038.6), cells(4, -3717.4, 2038.9, -3722.4, 2059, -3717.6, 2060, -3712.8, 2039.9),
+    cells(2, -3727, 2066.2, -3723.2, 2078.7, -3721, 2078, -3724.6, 2065.4), cells(4, -3724.4, 2065.3, -3721, 2078, -3717.4, 2073.4, -3720.2, 2064.2),
+    { at: [-3728.6, 2063.4, -3727.4, 2063, -3727, 2064.4, -3728.2, 2064.8], skin: 'white', walls: 0.9 }, { at: [-3727, 2062.4, -3725.8, 2062, -3725.4, 2063.4, -3726.6, 2063.8], skin: 'white', walls: 0.9 },
+  ], [-37235, -20350, -37105, -20375, -37165, -20610, -37153, -20790, -37235, -20822, -37320, -20595, -37297, -20585]],
   // by the filling station: the north-eastern half is dark felt
   [-3043.2, 1663.8, null, [
     { at: [-3031.6, 1642.5, -3028, 1639, -3017.6, 1649, -3020.8, 1652.2], skin: 'zinc', walls: 0.5 }, { at: [-3038.6, 1649.8, -3031.6, 1642.6, -3024.6, 1649.6, -3031.4, 1656.7], skin: 'zinc', walls: 0.3 },
@@ -49,6 +55,6 @@ export function settle(buildings) {
   keepDecks(buildings, LOOKS);
   for (const b of buildings) {
     const flat = houseAt(FLAT, b.r[0]);
-    if (flat) { b.rc = flat[2] ?? b.rc; b.works = flat[3]; }
+    if (flat) { b.rc = flat[2] ?? b.rc; b.works = flat[3]; if (flat[4]) b.r = [flat[4]]; }
   }
 }
