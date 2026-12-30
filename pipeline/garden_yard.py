@@ -31,7 +31,7 @@ ROSE_BED = 14  # "yard" of a bed without perennials, src/features/park-beds.js
 # The rose gardens: an outline round the paths of each, points in the lawns between them, and what a bed is: "bare" soil (src/yards/park.js sets the roses), or perennials.
 ROSES = [([(545, 96), (549, 78), (583, 45), (608, 40), (620, 53), (614, 78), (572, 104), (556, 108)], [(579, 75), (570.6, 103.8), (564.7, 107.1)], ROSE_BED),
          ([(573, 158), (584, 146), (612, 143), (626, 160), (622, 186), (594, 204), (575, 184)], [(593, 162), (576, 166), (587, 190)], None)]
-HALF, EDGE, LEAST = 1, 0.35, 3  # m: half a path, gravel beside it; m2 of the smallest bed
+HALF, EDGE, LEAST = 0.75, 0.2, 3  # m: half a path, gravel beside it; m2 of the smallest bed
 
 
 def shape(ring):

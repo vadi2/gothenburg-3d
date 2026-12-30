@@ -2,6 +2,7 @@
 // headless Chromium, checks it boots without feature errors, rides at least 10 m, and saves screenshots.
 // Usage: node tests/smoke.mjs [outDir]
 // run-all: 148 s, 7.7 GB
+import { CODED } from '../src/core/ribbons.js';
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -43,8 +44,10 @@ try {
   info.wallClockReadyMs = Date.now() - t0;
   Object.assign(info, await firstRide(page, out));
   info.consoleErrors = consoleErrors;
+  // Paths and drives have their direction in their colour: with fewer digits, pieces of them are not drawn (CODED in ribbons.js).
+  info.coarse = await page.evaluate((names) => names.filter((name) => !(window.__game.ctx.scene.getObjectByName(name)?.geometry.attributes.color?.array instanceof Float32Array)), [...CODED]);
   console.log(JSON.stringify(info, null, 1));
-  if (info.errors.length || consoleErrors.length) exit = 1;
+  if (info.errors.length || consoleErrors.length || info.coarse.length) exit = 1;
 } catch (e) { console.error(e); exit = 1; }
 await browser.close();
 server.kill();
