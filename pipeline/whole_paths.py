@@ -4,9 +4,10 @@ Usage: python3 -I pipeline/whole_paths.py data-raw public/data [--list]     move
 After ride_side.py, and before walk_sides.py. data-raw holds kerbs.json of extract_layout.py.
 
 cycle_paths.py takes the nearest edge on either side for those of the whole path. Where a line divides the path, one of them is often that line, or the other edge of the side for bikes, and
-then the game has bikes and walkers share what is meant for bikes alone: 1.8 m and 1.4 m. Two signs of it:
+then the game has bikes and walkers share what is meant for bikes alone: 1.8 m and 1.4 m. Two signs of it, and one of a path drawn too narrow:
 - the city has measured a third edge beside the two. The path goes from the first to the last, and the one between is the line;
 - the two edges are less than 3 m apart. No divided path is that narrow: people walk beside it, as far as there is room.
+- the two edges are both of the path and more than half a metre farther apart than it is drawn: the whole path is as wide as that.
 A long path is cut where this changes. build_city.py calls fix().
 """
 import json, pathlib, statistics, sys
@@ -24,6 +25,7 @@ PATH, KERBS = "3072", ("3066", "3071")   # the codes of edges
 WIDE = 38                # dm: a divided path of this width has room for both
 SAME = 0.5               # m between two lines that are one edge: the path's own and the kerb beside it
 RIDE, BESIDE = (1.8, 3.7), (1.2, 2.7)  # m of a side for bikes and of one to walk on, between two edges
+MORE, MOST_WIDE = 6, 60  # dm that the two edges of the whole path must be farther apart than it is drawn, and the most
 NARROW = 3.0             # m: less than this is the side for bikes alone
 NEAR = 4.0               # m: a cut goes to a point of the path that is so near, and leaves no short bend beside it
 LEAST = 30               # m from a cut to the end of a path or the next cut
@@ -33,7 +35,7 @@ MOST = 0.5               # of the places along a part that must have the same ed
 NOT = [Point(x, -z) for x, z in [
     (-3765, -45), (-3891, -1), (-152, 2603), (1387, -93), (2256, 1987), (3669, -420), (3532, -422), (3491, -423), (1523, -272), (1910, 890), (1428, -683),
     (-2883, 164), (-2775, 119), (-2946, 571), (-3352, 678), (2387, -1071), (2354, 266),
-    (230, 1619), (313, -661), (275, -636), (628, -112), (600, -126), (544, -153), (-1585, -392), (-1132, -676), (-1331, -1518)]]
+    (230, 1619), (1704, 1043), (313, -661), (275, -636), (628, -112), (600, -126), (544, -153), (-1585, -392), (-1132, -676), (-1331, -1518)]]
 
 
 def edges_at(place, edges, tree, to):
@@ -50,7 +52,7 @@ def edges_at(place, edges, tree, to):
 
 
 def sides_at(found):
-    """(from, line, to) in m towards the side to walk on. to is None: only the side for bikes is measured, "whole" stands for a path between two edges, None for nothing to go by."""
+    """(from, line, to) in m towards the side to walk on. to is None: only the side for bikes is measured. line is None: the whole path is. False: the edge of something else. None: nothing to go by."""
     below, above = [e for e in found if e[0] < 0], [e for e in found if e[0] >= 0]
     if not below or not above:
         return None
@@ -59,11 +61,11 @@ def sides_at(found):
         return a, b, above[1][0]
     if own and too and len(below) > 1 and RIDE[0] <= a - below[-2][0] <= RIDE[1] and b - a <= RIDE[1]:
         return below[-2][0], a, b
-    return (a, b, None) if (own or too) and RIDE[0] <= b - a < NARROW else "whole"
+    return (a, b, None) if (own or too) and RIDE[0] <= b - a < NARROW else own and too and (a, None, b)
 
 
 def kind(at):
-    return at if at is None or at == "whole" else "third" if at[2] is not None else "bikes"
+    return at and ("bikes" if at[2] is None else "whole" if at[1] is None else "third")
 
 
 def looked_at(s, edges, tree):
@@ -116,7 +118,7 @@ def wanted(s):
 
 
 def fix(segs, kerbs, buildings, slid=None):
-    """Returns [(segment, width before and now, side to walk on in dm, "third" or "bikes")]. slid: as in path_room.move()."""
+    """Returns [(segment, width before and now, side to walk on in dm, "third", "bikes" or "whole")]. slid: as in path_room.move()."""
     edges = [(line_of(g), str(code).startswith(PATH)) for code, _, g in kerbs if str(code).startswith((PATH, *KERBS))]
     tree = STRtree([line for line, _ in edges])
     walls = Lines([q.boundary for q in outlines(buildings)])
@@ -129,16 +131,23 @@ def fix(segs, kerbs, buildings, slid=None):
         if any(line.distance(p) < REACH and 0 < line.project(p) < line.length for p in NOT):
             continue
         kinds, to = [kind(f) for f in found], side(s)
-        known = [q for q in kinds if q]
-        what = max(("third", "bikes"), key=kinds.count)
+        known = [q for q in kinds if q is not None]
+        what = max(("third", "bikes", "whole"), key=kinds.count)
         if len(known) < 4 or kinds.count(what) < MOST * len(known) or kinds.count(what) < MOST / 2 * len(kinds):
             continue
         found = [f if q == what else None for f, q in zip(found, kinds)]
         have = [f for f in found if f]
-        ride = statistics.median(b - a for a, b, _ in have)
+        if what == "whole":
+            wide = statistics.median(c - a for a, _, c in have)
+            if not s.get("w", 0) + MORE <= wide * 10 <= MOST_WIDE:
+                continue
+            walk = None  # as wide as dividedPath in src/core/road-width.js has it
+            middle = [f and (f[0] + f[2]) / 2 for f in found]
+        else:
+            ride = statistics.median(b - a for a, b, _ in have)
         if what == "third":
             walk = statistics.median(c - b for _, b, c in have)
-        else:
+        elif what == "bikes":
             free = [walls.beside((p.x, p.y, *left), to, 9) for p, left in rows]
             beside = sorted(min(WALK, d - path_room.WALL - f[1]) if d else WALK for d, f in zip(free, found) if f)
             walk = beside[len(beside) // 5]  # as in ride_side.py
@@ -146,13 +155,16 @@ def fix(segs, kerbs, buildings, slid=None):
                 continue
         near = [[(walls.beside((p.x, p.y, *left), way, REACH) or REACH) - path_room.WALL for way in (1, -1)] for p, left in rows]
         near = [[min(n[way] for n in near[max(0, i - 1):i + 2]) for way in (0, 1)] for i in range(len(near))]  # m free to the left and to the right
-        wide = ride + walk
-        want = [None if f is None else to * (f[1] + (walk - ride) / 2) for f in found]
+        if what != "whole":
+            wide, middle = ride + walk, [f and f[1] + (walk - ride) / 2 for f in found]
+        want = [m if m is None else to * m for m in middle]
         want = bridged([median(want[max(0, i - STEADY // 2):i + STEADY // 2 + 1]) for i in range(len(want))])
         limits = [(wide / 2 - r, l - wide / 2) for l, r in near]  # away from a wall that it would touch
         plans[k] = line, at, rows, path_room.steps(want, limits)
-        done.append((s, s["w"], round(wide * 10), round(walk * 10), what))
-        s["w"], s["wk"] = done[-1][2:4]
+        done.append((s, s["w"], round(wide * 10), walk and round(walk * 10), what))
+        s["w"] = done[-1][2]
+        if walk:
+            s["wk"] = done[-1][3]
     index = {id(s): k for k, s in enumerate(segs)}
     for a, b, _ in pairs:  # the part that stays as it is bends gently to the end of the other
         for s, other in ((a, b), (b, a)):
@@ -174,7 +186,7 @@ def main(raw, folder, only_list=False):
     long = lambda s: line_of(s["p"], 0.1).length
     for s, was, now, walk, what in sorted(done, key=lambda d: -long(d[0])):
         p = line_of(s["p"], 0.1).interpolate(0.5, normalized=True)
-        print(f"({p.x:.0f}, {-p.y:.0f}): {long(s):.0f} m, {was / 10} m wide, now {now / 10}, {walk / 10} of it to walk on; {what}")
+        print(f"({p.x:.0f}, {-p.y:.0f}): {long(s):.0f} m, {was / 10} m wide, now {now / 10}{walk and f", {walk / 10} of it to walk on" or ""}; {what}")
     print(f"{len(done)} paths, {sum(long(d[0]) for d in done) / 1000:.1f} km; {len(segs) - before} cuts; {len(slid)} places where they cross a street")
     if only_list:
         return
