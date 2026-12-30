@@ -110,7 +110,7 @@ ${PHOTO}vec3 shopInside() {
   float deep; bool photo = shopPhoto(k, o, d, w, real, deep), open = vLit > 0.75;
   if (photo) {
     vec2 ox = dFdx(o.xy), oy = dFdy(o.xy);
-    if (open) { vec4 m = shopPeople(room, deep, o, d, w, vDoor, ox, oy); real = mix(real, m.rgb, m.a); }
+    if (open) { vec4 m = shopPeople(room, deep, o, d, w, vDoor, ox, oy); real = real * (1.0 - m.a) + m.rgb; }
     vec4 m = shopStand(room, k, o, d, w, vDoor, open, ox, oy); real = mix(shopStage(room, o, d, vDoor, real), m.rgb, m.a);
   }
   real *= vColor.rgb * vGlow * (0.2 + 0.86 * shopGlow) * mix(1.0, vLit, 0.5);

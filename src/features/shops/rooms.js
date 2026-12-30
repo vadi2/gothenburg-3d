@@ -115,15 +115,18 @@ vec3 shopStage(int room, vec3 o, vec3 d, vec2 door, vec3 c) {
   return vec3(0.27, 0.25, 0.225) * (1.0 - 0.3 * z) * (z > 1.07 ? 0.45 : 1.0);
 }
 float shopDraw(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
-/** People who stand about in the shop, none behind what is `deep` metres behind the glass: in two rows, now and then one, each of them another. */
+/** People who stand about in the shop, none further behind the glass than deep: in two rows, now and then one, each of them another. Times its alpha.
+    They stand little above the threshold (0), or their heads are over the door; at tables, which stand on 0.44, a little higher. */
 vec4 shopPeople(int room, float deep, vec3 o, vec3 d, float w, vec2 door, vec2 gx, vec2 gy) {
   if ((${maskOf(DESERTED)} >> room & 1) == 1) return vec4(0.0);
-  float busy = (${maskOf(SEATED)} >> room & 1) == 1 ? 0.2 : 0.42, shop = floor(shopDraw(w * 7.1 + door.x * 3.7) * 500.0);
+  bool seated = (${maskOf(SEATED)} >> room & 1) == 1;
+  vec4 all = vec4(0.0);
+  float busy = seated ? 0.2 : 0.42, ground = seated ? 0.24 : 0.06, shop = floor(shopDraw(w * 7.1 + door.x * 3.7) * 500.0);
   for (int row = 0; row < 2; row++) {
     float z = row == 0 ? 1.6 : 2.4, every = row == 0 ? 1.7 : 1.5;
     if (z > deep) break;
     vec2 at = (o + d * (z / d.z)).xy;
-    float n = floor(at.x / every), own = shop + n * 7.0 + float(row) * 131.0, y = (at.y - 0.4375) / 2.0;
+    float n = floor(at.x / every), own = shop + n * 7.0 + float(row) * 131.0, y = (at.y - ground) / 2.0;
     if (y < 0.004 || y > 0.99 || shopDraw(own) > busy) continue;
     float x = (at.x - (n + 0.5) * every - (shopDraw(own + 0.3) - 0.5) * (every - 0.8)) / 0.8;
     if (abs(x) > 0.49) continue;
@@ -131,9 +134,9 @@ vec4 shopPeople(int room, float deep, vec3 o, vec3 d, float w, vec2 door, vec2 g
     float who = mod(shop + n * 5.0 + float(row) * 2.0, 16.0); // of two rows of eight
     vec2 k = vec2(1.0 / 6.4, 1.0 / 4.0);
     vec4 one = textureGrad(shopFolk, (vec2(mod(who, 8.0), 1.0 - floor(who / 8.0)) + vec2(0.5 + x, y)) / vec2(8.0, 2.0), gx * k, gy * k);
-    if (one.a > 0.02) return one;
+    all += (1.0 - all.a) * one.a * vec4(one.rgb, 1.0);
   }
-  return vec4(0.0);
+  return all;
 }
 /** What stands in front of a photographed room: on each side of the doorway (door: from, to) as many as there is room for, none of them stretched. open: there are guests at two of three tables. gx, gy: how o changes from one pixel to the next. */
 vec4 shopStand(int room, int photo, vec3 o, vec3 d, float w, vec2 door, bool open, vec2 gx, vec2 gy) {
