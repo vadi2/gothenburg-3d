@@ -5,6 +5,8 @@ import { onGround, thingsIn } from './skar-play.js';
 const disc = (x, z, r, n = 24) => Array.from({ length: n }, (_, i) => [x + r * Math.sin((i / n) * 2 * Math.PI), z + r * Math.cos((i / n) * 2 * Math.PI)]);
 const SAND = [[783.8, 716.8, 3.6], [808.1, 665.9, 5]]; // round pits with a rim of timber: x, z, radius
 
+const lane = (a, b) => [604 + 0.787 * a + 0.617 * b, 618.3 - 0.617 * a + 0.787 * b]; // m along the track from its western end, and across it to the south
+
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. What comes later lies on top. The gravel round it all is in the landuse layer. */
 export const HEDEN_GROUND = [
   ['turf', [[765, 683.8], [766.3, 682.2], [782.6, 706.3], [776.3, 711.3], [773.1, 708.1], [768.8, 702.5], [762, 697.5], [758.5, 692]]], // under the low bars
@@ -17,6 +19,9 @@ export const HEDEN_GROUND = [
   ['pink', disc(769, 711.5, 4.5)], ['pink', disc(794.4, 730, 5.2)], ['pink', disc(786.9, 745, 5.4)],
   ['ballcourt', disc(799.1, 739.1, 3.4)], ['ballcourt', [[783.9, 721.7], [786.4, 721.7], [786.4, 724.3], [783.9, 724.3]]],
   ...SAND.map(([x, z, r]) => ['sand', disc(x, z, r)]),
+  // Between the path across Heden and the pitches south of it: a running track of four lanes, the northern one wider, and beyond the gap a strip of the same red without lines. The fence stands right south of it.
+  ['tartan', [lane(0, -0.7), lane(100, -0.7), lane(100, 5.1), lane(0, 5.1)]], ...[-0.65, 1.25, 2.55, 3.8].map((b) => ['painted', [lane(0, b - 0.05), lane(100, b - 0.05), lane(100, b + 0.05), lane(0, b + 0.05)]]),
+  ['tartan', [[692, 548.5], [720.5, 528], [722.6, 531.4], [694, 554], [691.4, 551.4]]],
 ];
 
 /** Things as [sort, x, z, rot, luck, paint], see play-models.js. */
