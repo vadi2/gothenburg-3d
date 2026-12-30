@@ -279,6 +279,7 @@ async function without() { // Somebody who does not want it
   await page.click('#clue-hunt-toggle');
   same('without the game it is there', await named(), ['domkyrkan', true, true]);
   await page.click('#clue-hunt-toggle');
+  await page.waitForFunction(() => document.getElementById('clue-hunt')?.checkVisibility()); // the card comes with the next frame
   // Far from everything, and nothing left to find.
   await page.evaluate(() => { const { ctx } = window.__game; ctx.player.position.x += 9000; [...document.querySelectorAll('#clue-hunt button')].find((b) => b.textContent === 'Another clue').click(); });
   check('a clue far away is only offered', /^Clue[^]*The next clue is \d+(\.\d)? km away, to the west\./.test(await card(page)) && await placeOf(page) === null, await card(page));
