@@ -1,5 +1,5 @@
-// The mouths of the tram tunnel between Chalmers and Korsvägen: at either end one concrete wall across a level forecourt, with an opening for each track
-// (core/tram-courts.js). It digs the forecourt into the hill before anything is placed there; terrain-trenches.js lowers what is drawn, and
+// The mouths of the tram tunnel between Chalmers and Korsvägen: at either end one concrete wall across the ground that falls towards it, with an opening for each track
+// (core/tram-courts.js). It digs that ground into the hill before anything is placed there; terrain-trenches.js lowers what is drawn, and
 // tunnel-mouths.js draws the tunnel itself, lit and getting dark.
 import { flatToXZArray } from '../core/geo.js';
 import { COURTS, dug, findCourts, tubesOf, wallSpan } from '../core/tram-courts.js';
