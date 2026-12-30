@@ -265,17 +265,5 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (2000, 3740) whole villa district: in the game every villa lane has a carriageway with light pavements on both sides; in the photo (2021) one narrow asphalt surface, about 5 m in the side lanes, without pavements and with hedges at the edge.
 
 ## T47: Haga, Linnéstaden, Olivedal, Annedal (19)
-- (-1089, 873) 75 x 65 m: in the game the block is one flat mint-white slab in a U; in the photo only the east and south parts are pale green, with a pitched roof with dormers, the north side is several houses with dark and blue-grey roofs, and the south wing has a glazed strip with roof terrace behind.
-- (-945, 925) 58 x 35 m: in the game one flat dusty-pink slab with grey boxes that fills most of the court; in the photo narrow red pitched wings with solar panels round a court, the south wing only about 10 m deep.
-- (-693, 739) 45 x 22 m: in the game the courtyard is covered by a dark green flat roof; in the photo it is an open yard with three narrow wings, two of them with solar panels.
-- (-692, 676) 45 x 35 m: in the game the south-east half is one wedge of plain copper up to the yard; in the photo narrow copper roofs with dormers enclose a grey roof terrace with a three-sided solar field.
-- (-605, 1000) 45 x 45 m: school at Skanstorget end of Haga: in the game one flat orange slab with three white boxes; in the photo an H of dusty-red pitched roofs with hips and a dark light court to the north.
-- (-915, 1340) 18 x 34 m: corner house on Linnegatan: in the game red like its neighbours; in the photo pale mint copper with many skylights.
-- (-868, 1550) 12 x 105 m: Linnegatan: in the game plain orange metal; in the photo double rows of solar panels along the whole roof, about 700 m2, and small white domes on the bays toward the street.
-- (-795, 1420) 14 x 75 m: in the game a plain brown roof; in the photo two rows of solar panels over about 70 m, about 600 m2, and more on the south wing.
 - (-745, 1250) two of 12 x 60 m: Skansberget: in the game two smooth blurred grey-green bands with jagged black edges lie on the lawn like folded cloth; in the photo a rough outcrop of rock 10 x 30 m among bushes and trees.
-- (-706, 1352) 60 x 25 m: foot of Skansberget: in the game lawn and trees; in the photo two terraces full of small allotment or excavation-like beds with stone edges (20 x 22 m and 30 x 15 m).
-- (-645, 1545) 40 x 40 m: pointed block at the end of the street: in the game plain orange; in the photo solar panels on both arms of the point, about 350 m2.
-- (-507, 1390) 11 x 120 m: in the game a plain light blue-grey flat roof; in the photo a row of solar panels down the whole length, and the long blocks east of it have the same (-370,1240 to 1380 and -300,1370).
-- (-333, 1290) 17 x 50 m: in the game a shed with a dark lean-to roof along the west half; in the photo a flat open parking deck of asphalt with bay lines, no roof.
-- (-545, 1850) 60 x 20 m: in the game one long white hall (62 m); in the photo two halls set against each other, with a third across that joins them to the green-roofed house in the north.
+- (-706, 1352) 60 x 25 m: foot of Skansberget: in the game lawn and trees; in the photo two terraces full of small allotment or excavation-like beds with stone edges (20 x 22 m and 30 x 15 m). The game's ground falls up to 2.4 m under a single bed there: the terraces and their walls first (T01, T46), then the beds, which are boxes of about 1.3 x 3 m.

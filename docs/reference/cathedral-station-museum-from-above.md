@@ -18,7 +18,7 @@ Game: -35,345 from 32 m up facing yaw 315.
 - **Round the whole church lies pale pink-beige gravel**, `#cfbda3`: about 9 to 10 m wide on the north, 5 to 8 m on the south (3 to 4 m at the end of the south arm), 3 to 5 m round the choir (a: edges under trees). Lawn only as separate patches beyond it. *Game*: lawn up to the walls on three sides, with narrow grey paths; only the forecourt in the west is gravel. (Laid round it on 30 December, `pipeline/seen_ground.py`; from straight above, the roof hides most of it.)
 - The two flat roofs beside the tower's top are green in 2021; the southern one is dark red-brown in 2025, perhaps during repairs (a). Leave them green.
 
-## The central station's hall (380,-172; row 200)
+## The central station's hall (380,-172; row 200, fixed since)
 **Built since** (`station.js`): "Game" below is the state before.
 
 Game: 375,-85 from 42 m up facing yaw 0. The front towards Drottningtorget, its clock and its diagonal sheet are right.
@@ -29,7 +29,7 @@ Game: 375,-85 from 42 m up facing yaw 0. The front towards Drottningtorget, its 
 - **On the front, only the slopes towards the square and the ends are pale sheet**, `#c7d2d2`. Behind the ridge the wings have **dark flat tops** with groups of small roof windows, and the top of the middle house is dark too, `#4f5d69` (right). *Game*: the wings are pale on both sides.
 - The white sheeting along the back of the front house in 2025 is a cover for repairs (a); not there in 2021.
 
-## Ostindiska huset, the city museum: one court, not two (-200,75; row 201)
+## Ostindiska huset, the city museum: one court, not two (-200,75; row 201, fixed since)
 **Built since** (`old-town.js`; the low building's walls and the basin's stone are guesses): "Game" below is the state before.
 
 Game: -205,135 from 48 m up facing yaw 0. The front on the canal is right, and so is green for the south, east and west wings. `old-town.js` says that its courtyards are guesses; here they are.

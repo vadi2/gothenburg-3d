@@ -3,7 +3,7 @@
 From two photos and two texts ([lejonet], [wisdome], [wisdome-text]) and the city's aerial photos of April 2025 and of 2021 (Ortofoto, CC0, trees without leaves), compared in Standard on 0c2560a76, 14:00.
 **Seen** unless marked (a) = assumed, (w) = written. Places in metres, x east, z south. Off the aerial photos: on the ground good to about half a metre, things on roofs to about 3 m, as tall houses lean there. Their colours are those in sun, paler than from the ground.
 
-## Skansen Lejonet (1348,-789; row 195)
+## Skansen Lejonet (1348,-789; row 195, fixed since)
 **Built since** (`src/features/landmarks/skansen-lejonet.js`); "In the game" below is the state before. Measured for it in the city's base map, metres above the sea: roof edge of the star 27.5, of the tower 39.8 to 40.0, ground 19 to 21. The tower's roof is 20.6 m across there.
 Openings (seen): eight to a row, 45° apart, the rows set off against each other by half that; the slots 22.5° apart. In front of the lion hangs a **tall bowed shield**, seen from its edge, with small things standing out from it (three crowns, a). The lion looks north. Under the star's eaves a row of small grey shutters. The lion is 4 m of copper from 1893, drawn by Eugen Thorburn, golden until it got its first colours back in 2010 (w, [Wikipedia](https://sv.wikipedia.org/wiki/Skansen_Lejonet)).
 Not known: the other three sides of the star, where its gate is, the foot of the steel stair.
@@ -53,7 +53,7 @@ The map's outline (name "Universeum" in `buildings.json`) has the wing and the b
 
 South of the wing the photo of 2025 shows a building site where the game has the museum's coloured playground; what is there now we do not know, so leave the playground.
 
-## Round Gustaf Adolfs torg, from above (row 197)
+## Round Gustaf Adolfs torg, from above (row 197, fixed since)
 **Built since** (`old-town.js`, `stadshuset.js`): "Game" below is the state before. The height of the glass over Wenngrenska's court and of the white roof in Rådhuset's northern court are guesses.
 
 Game: 15,55 from 45 m up facing yaw 10; -60,95 from 45 m up facing yaw 350. The fronts are right; this is about the roofs only, which show from the air and from the square's far side.
