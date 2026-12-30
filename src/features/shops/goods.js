@@ -11,12 +11,15 @@ const OUT = {
 const LONG = 1.5, MID = 0.52, DEEP = 0.27; // m: length along the wall, distance of the middle from it, half the depth
 export const FOOT = [[-0.55, 0, 0.55, 0, 0.28]];
 
+/** From the middle of a shop's door to where things may stand: half the door drawn on a plain front, or in an old house its frame and the steps up to it. */
+export const doorRoom = (s) => (s.house ? (s.house.stone && s.house.rise > 0.05 ? 1.06 : 0.8) : 0.1175 * s.w + 0.03);
+
 /** The spots this shop would like: [{ sort, u, d, half, seed }], clear of its door. */
 export function goodsOf(s, door) {
   const plan = OUT[s.type], h = (k) => hash01(k + s.seed);
   if (!plan || s.terrace || s.room <= 2 || s.w < 3 || h('goods') >= plan[s.house ? 1 : 2]) return [];
-  const edge = s.w / 2 - LONG / 2 - 0.1, out = [], first = h('first') < 0.5 ? 0 : 1;
-  const tries = [door + 0.85 + LONG / 2, door - 0.85 - LONG / 2, door + 1.1 + LONG * 1.5, door - 1.1 - LONG * 1.5];
+  const edge = s.w / 2 - LONG / 2 - 0.1, out = [], first = h('first') < 0.5 ? 0 : 1, free = Math.max(0.85, doorRoom(s) + 0.03);
+  const tries = [door + free + LONG / 2, door - free - LONG / 2, door + free + 0.25 + LONG * 1.5, door - free - 0.25 - LONG * 1.5];
   if (h('side') < 0.5) for (let i = 0; i < 4; i += 2) [tries[i], tries[i + 1]] = [tries[i + 1], tries[i]];
   for (const u of tries) if (Math.abs(u) <= edge && out.length < plan[0].length) out.push({ sort: plan[0][(out.length + first) % plan[0].length], u, d: MID, half: LONG / 2, seed: s.seed + out.length * 7 });
   return out;

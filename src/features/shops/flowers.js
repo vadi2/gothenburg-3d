@@ -70,12 +70,12 @@ export function plantStand({ t, u, d, y, r, on, kinds, drum }, long) {
   }
 }
 
-/** Where the buckets stand, [u, d, seed]: clear of the door and of the stands, five at most, the taller at the back. */
+/** Where the buckets stand, [u, d, seed]: clear of the door, of the way between it and a stand, and of the stands; five at most, the taller at the back. */
 export function bucketsOf(s, door, clear, stands) {
   const spots = [], hw = s.w / 2 - 0.25;
-  for (let u = -hw; u <= hw && spots.length < 24; u += 0.4) if (Math.abs(u - door) > clear && !stands.some((g) => Math.abs(u - g.u) < g.half + BUCKET)) spots.push(u);
+  for (let u = -hw; u <= hw && spots.length < 24; u += 0.4) if (Math.abs(u - door) > clear && !stands.some((g) => Math.abs(u - g.u) < g.half + BUCKET || (u - door) * (u - g.u) < 0)) spots.push(u);
   const near = stands[0]?.u ?? (door < 0 ? hw : -hw);
-  return spots.sort((a, b) => Math.abs(a - near) - Math.abs(b - near)).slice(0, 5).map((u, i) => [u, 0.4 + 0.16 * hash01(`bucket${s.seed}${i}`), s.seed + i]);
+  return spots.sort((a, b) => Math.abs(a - near) - Math.abs(b - near)).slice(0, 5).map((u, i) => [u, 0.56 - 0.16 * hash01(`cut${s.seed + i}high`), s.seed + i]);
 }
 
 /** A bucket of cut flowers; the kinds go round, so that no two beside each other are the same. */
