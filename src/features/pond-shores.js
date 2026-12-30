@@ -11,7 +11,7 @@ const NATURAL = new Set(['pond', 'lake', 'reservoir']), BUILT = new Set(['reflec
 export const UP = 0.05; // m that the water of the city lies above the ground
 const STEP = 2.2;       // m between points along the shore
 const CLUMPS = 0.75;    // m from one clump to the next in a bed away from the shore
-const RIM = 0.35, RIM_UP = 0.1, HIGH_RIM = { Spegeldammen: 0.2 }; // m, width and height of a stone rim
+const RIM = 0.35, RIM_UP = 0.1, HIGH_RIM = { Spegeldammen: 0.2, Hagabassängen: 0.35 }; // m, width and height of a stone rim
 // Across the wet edge, from the water to the land: [m outwards, how much it hides, brightness].
 const ACROSS = [[-0.8, 0, 0.55], [-0.08, 0.6, 0.6], [0.16, 0.7, 0.95], [0.7, 0, 1.25]];
 const PLANTS = [

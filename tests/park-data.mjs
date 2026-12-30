@@ -86,6 +86,9 @@ const offMiddle = ([ax, y, bx, v]) => { // m from the middle to the two ends of 
 const pieces = paths.filter((s) => ['footway', 'path', 'service'].includes(s.c)).flatMap(({ p }) => Array.from({ length: p.length / 2 - 1 }, (_, i) => p.slice(2 * i, 2 * i + 4))).filter(([a, b, c, d]) => a !== c || b !== d), most = pieces.reduce((m, p) => Math.max(m, offMiddle(p)), 0);
 check('The middle of a path or drive is where it runs, all over the city', most < 0.02, `at most ${most.toFixed(3)} m off in ${pieces.length} pieces`);
 check('The mirror pool is a pool with a rim, not a pond with reeds', readLayer('water').water.some((w) => w.n === 'Spegeldammen' && w.c === 'reflecting_pool'), 'water.json');
+const plazas = readLayer('landuse').landuse.filter((o) => o.c === 'plaza' && o.new).map((o) => o.r.map(flatToXZArray)), paved = (x, z) => plazas.some(([outer, ...holes]) => pointInRing(x, z, outer) && !holes.some((h) => pointInRing(x, z, h)));
+check('So is the basin on Haga Kyrkoplan, with paving round it', readLayer('water').water.some((w) => w.n === 'Hagabassängen' && w.c === 'reflecting_pool') && [[-286.5, 1001], [-305, 1000.5], [-295.6, 1008]].every((p) => paved(...p)) && !paved(-295.6, 1000.4), 'water.json, landuse.json');
+check('Floras kulle is one round of stone, without a lawn', [[6.6, 580], [2, 578], [11, 582]].every((p) => paved(...p)), 'landuse.json');
 check('No path crosses the largest round bed by the mirror pool', !paths.some(({ p }) => p.some((v, i) => i % 2 === 0 && i + 3 < p.length && distSqToSegment(-9788, -27041, v, p[i + 1], p[i + 2], p[i + 3]) < 42 ** 2)), 'roads.json');
 const [bed, lawn] = ['flowerbed', 'garden'].map((c) => landuse.find((l) => l.c === c && on(-9750, -26790, l)));
 const last = landuseMesh([bed, lawn].filter(Boolean)).position.slice(-9); // the triangle drawn last, m, z south
