@@ -15,7 +15,7 @@ export const PAINTS = [
   { main: '#8b7a62', second: '#6d6a63', roof: '#5a5650' }, // bare robinia
 ];
 PAINTS.orange = { main: '#cf7d22', second: '#e0a83a', roof: '#b5651c' }; // by name only, for the strip below Skansberget
-PAINTS.blue = { main: '#2487b8', second: '#2f5fa8', roof: '#1f78b0' }; // by name only, for the playground by Lilla Bommen: chance picks from the four
+PAINTS.blue = { main: '#2487b8', second: '#2f5fa8', roof: '#1f78b0' }; // by name only, for the playground by Lilla Bommen and the tower on the beach in Sannegårdshamnen: chance picks from the four
 
 /** A round bar from a to b. */
 function limb(T, a, b, r, n = 7, r1 = r) {
