@@ -4,7 +4,7 @@
 // map. Guesses: the library's top and the north part of its long wall, the doors, and what stands on the roofs. Signs are left out.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { edges, lid, LIT, UNLIT, wall } from './facade.js';
+import { edges, lid, LIT, LIT_HALL, UNLIT, wall } from './facade.js';
 import { at } from './school-jarntorget.js';
 
 // Enamel glows a little at night: the white glass of a floor where the lamps are on. By day both sets look the same.
@@ -52,7 +52,7 @@ function skin(f, { len, n, P, top, u0 = () => 0, u1 = () => len, clear = () => f
 const plain = (e, top, more = {}) => ({ len: e.len, n: e.n, P: (u, y, d) => { const [x, z] = at(e, u); return [x + e.n[0] * d, y, z + e.n[1] * d]; }, top: (u) => top(...at(e, u)), ...more });
 
 /** Glass round the ground floor, two storeys high, between dark posts. */
-function glazed(f, ring, y1, drop, hex = LIT, step = 1.8) {
+function glazed(f, ring, y1, drop, hex = LIT_HALL, step = 1.8) {
   for (const e of edges(ring)) { wall(f, e, -drop, 0.12, BLACK); wall(f, e, 0.12, y1, hex); f.grid(e, 0.12, y1, step, 2, BLACK, 0.1); }
 }
 const under = (f, ring, c, y, hex) => ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length]; f.tri(hex, [a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], [0, -1, 0]); });
@@ -93,7 +93,7 @@ function tower(p, f, drop) {
   }
   lid(f, [W0, A, B, W1], [-8.7, 2.2], TOP, FELT); under(f, [W0, A, B, W1], [-8.7, 2.2], FOOT, SOFFIT);
   for (const [a, b, n] of [[[-6.8, -2.9], [-7.8, 7.2], [0.995, 0.1]], [[-11, -3.4], [-12.2, 6.4], [-0.99, -0.1]]]) {
-    const e = { a, b, n, len: Math.hypot(b[0] - a[0], b[1] - a[1]) }; wall(f, e, -drop, 0.05, BLACK); wall(f, e, 0.05, FOOT, LIT); f.grid(e, 0.05, FOOT, 1.7, 2, BLACK, 0.1);
+    const e = { a, b, n, len: Math.hypot(b[0] - a[0], b[1] - a[1]) }; wall(f, e, -drop, 0.05, BLACK); wall(f, e, 0.05, FOOT, LIT_HALL); f.grid(e, 0.05, FOOT, 1.7, 2, BLACK, 0.1);
     f.block(...at(e, e.len / 2), ...n, 3.8, 2.6, 2.9, 0.7, BLACK); for (const u of [-1.8, -0.6, 0.6, 1.8]) f.block(...at(e, e.len / 2 + u), ...n, 0.12, 0.05, 2.6, 0.12, BLACK);
   }
 
