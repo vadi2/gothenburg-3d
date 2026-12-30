@@ -53,7 +53,7 @@ Game: 775,-30 from 16 m up facing yaw 0. The house: x 755 to 813, z -82 to -62.
 
 - **The front slope is orange tile**, sun `#e3b496` (2025), `#d3c1b3` (2021, paler light), with **two broad gabled bays** in the same tile that stand out to the south, about 12 m wide, their ridges at x 771.5 and 794.5, each with two roof lights on its east slope. Between them small roof lights just above the eaves.
 - **The back half is red sheet, higher**, with a strip of low windows between the two halves (a) and rows of slanting red boxes at both ends.
-- In the game the front steps out in the right two places already (2 m, x 766 to 779 and 789 to 802), but one hipped raspberry-red tiled roof runs over all of it, without gables. Leave the outline as it is.
+- In the game the front steps out in the right two places already (2 m, x 766 to 779 and 789 to 802), but one hipped raspberry-red tiled roof runs over all of it, without gables. Leave the outline as it is. Built with both gables on 30 December (T40), see [Stampgatan](stampgatan-barnhuset.md).
 - **Before the house** three long lawns inside low railings with a row of small trees, a slab path along the house, paths to the doors beside the bays, small gardens under the windows. In the game lawn with loose patches of slabs.
 
 ## Ramberget's north-eastern top (row 256)

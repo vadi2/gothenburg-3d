@@ -2,6 +2,7 @@
 // the blue playground by Lilla Bommen (40, -575). The ground round them is in pipeline/seen_ground.py, the trees in pipeline/yard_trees.py. What each toy is, is a guess. Metres, x east and z south.
 import { ALLOTMENT_GROUND, ALLOTMENT_KEPT, allotmentPlay } from './allotment-square.js';
 import { COURTYARD_GROUND, COURTYARD_KEPT, courtyardPlay } from './brantings-courts.js';
+import { REDBERG_GROUND, REDBERG_KEPT, redbergPlay } from './redbergslid-courts.js';
 import { KLIPPAN_KEPT } from './klippan-garden.js';
 import { TERRACE_YARD_GROUND, TERRACE_YARD_KEPT, terraceBenches } from './masthugg-terrace-yard.js';
 import { onGround } from './skar-play.js';
@@ -24,11 +25,11 @@ export const SEEN_GROUND = [
   ...CROSS,
   ['blue', [[50.6, -576.8], [51.9, -576], [43.2, -560.6], [41.9, -561.3]]],
   ['blue', [[56.4, -593.4], [58.6, -593.8], [58.7, -589.5], [57.4, -585.8], [56.2, -586.2], [57.2, -589.8]]],
-  ...ALLOTMENT_GROUND, ...TERRACE_YARD_GROUND, ...COURTYARD_GROUND,
+  ...ALLOTMENT_GROUND, ...TERRACE_YARD_GROUND, ...COURTYARD_GROUND, ...REDBERG_GROUND,
 ];
 const TRAM_LOOP = [[1547.7, -411.8], [1552, -428], [1556, -442.6], [1562, -439], [1574.5, -431.8], [1589, -424], [1584, -408], [1581, -392]]; // the open yard before Gårdahallen's northern gates, where the trams turn
 /** Rings in which nothing is planted or set out by chance. */
-export const SEEN_KEPT = [TRAM_LOOP, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERRACE_YARD_KEPT, ...COURTYARD_KEPT];
+export const SEEN_KEPT = [TRAM_LOOP, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERRACE_YARD_KEPT, ...COURTYARD_KEPT, ...REDBERG_KEPT];
 
 /** For placePlay(). */
 export const seenPlay = (ctx) => [
@@ -37,7 +38,7 @@ export const seenPlay = (ctx) => [
     ['tower', 26, -586.2, 0.3, 0.6], ['tower', 25.2, -581.6, 1.57, 0.4], ['bar', 34.3, -584.6, 0.2, 0.3], ['nest', 45, -586, 0.2, 0.4], ['rocker', 36.5, -582.2, 0.4, 0.3], ['rocker', 39, -583.2, 1.3, 0.7],
     ['rocker', 41.6, -583.2, 0.8, 0.5], ['swings', 47.6, -580.6, 1.2, 0.5], ['rocker', 41.4, -576.6, 0.4, 0.6], ['bar', 29, -575.6, 1.2, 0.8], ['bar', 31, -566.6, 1.3, 0.8], ['rocker', 40.6, -569.2, 0.9, 0.4],
     ['rocker', 35, -566, 0.2, 0.8], ['swings', 39.2, -556, 0.52, 0.7]].map((thing) => [...thing, 'blue'])) },
-  ...allotmentPlay(ctx), ...terraceBenches(ctx), ...courtyardPlay(ctx),
+  ...allotmentPlay(ctx), ...terraceBenches(ctx), ...courtyardPlay(ctx), ...redbergPlay(ctx),
 ];
 
 /** Benches on the strip with birches on the edge of Heden, as doors.js takes them. That they look out over Heden is a guess. */
@@ -45,10 +46,12 @@ export const HEDEN_BENCHES = [[544.8, 588], [551.3, 596.5], [557.8, 605], [565.4
 /** Two long red-brown seats in the yard of Burgårdens gymnasium, each made of two benches. */
 export const BURGARDEN_BENCHES = [[1212, 704.05], [1213.9, 705.1], [1217.9, 707.3], [1219.8, 708.35]].map(([x, z]) => [x, z, -0.507]);
 
-/** Rows of shrubs, as ctx.gardenHedges takes them (from x, z to x, z and how wide), in the beds before the red brick house in Annedal (-446, 1370). The last two of these lay in shadow on the photo: a guess.
+/** Rows of shrubs, as ctx.gardenHedges takes them (from x, z to x, z and how wide), in the beds before the red brick house in Annedal (-446, 1370). The last two of the first line lay in shadow on the photo: a guess.
  * The second line: along the eastern house of Burgårdens gymnasium. */
 export const SEEN_SHRUBS = [[-441.9, 1366.9, -436.3, 1360.9, 1.8], [-439.7, 1367.3, -435.6, 1362.9, 1.5], [-443.2, 1370.2, -444.6, 1375, 1.4], [-442, 1371.2, -442.4, 1376, 1.5], [-447, 1386, -449.4, 1392, 2], [-444.6, 1385.4, -446.6, 1391, 1.6],
-  [1228.5, 694, 1230.7, 707.6, 1.8], [1232.9, 724, 1235.1, 738, 1.8]].map(
+  [1228.5, 694, 1230.7, 707.6, 1.8], [1232.9, 724, 1235.1, 738, 1.8],
+  // in the beds of the yard on Linnégatan (-838, 1301)
+  [-852.6, 1276, -850.6, 1286, 1.3], [-849.6, 1291, -847.4, 1302, 1.2], [-846.2, 1277, -845, 1283, 1.6], [-844.4, 1286, -842.6, 1294.6, 1.7], [-840, 1282.6, -837.6, 1293.6, 2], [-836, 1283, -833, 1299, 1], [-845.8, 1310, -842.4, 1327, 1.1], [-829.8, 1306, -827.6, 1317.6, 1]].map(
   ([x0, z0, x1, z1, wide], i) => ({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, rot: Math.atan2(x1 - x0, z1 - z0), len: Math.hypot(x1 - x0, z1 - z0), wide, kind: 'shrubs', h: 0.7 + 0.5 * ((i * 0.618) % 1), luck: (i * 0.382) % 1 }));
 
 /** For traced-fences.js: walls, low walls round beds, and railings of the oval court, as the city's survey has them (Baskarta, CC0), which pipeline/plot_edges.py does not read here: dm, x east and y north; a wall's height first. */
@@ -61,5 +64,24 @@ export const OVAL_EDGES = {
   railing: [
     [-4787, -3402, -4710, -3420, -4691, -3345, -4767, -3325], [-4323, -3141, -4305, -3124, -4294, -3103, -4297, -3085, -4311, -3067, -4332, -3059, -4353, -3065, -4368, -3078, -4373, -3099, -4367, -3121],
     [-4234, -3383, -4222, -3398, -4201, -3406, -4182, -3403, -4171, -3395, -4160, -3366, -4164, -3347, -4182, -3332, -4208, -3329, -4225, -3340], [-4616, -3498, -4636, -3489, -4669, -3440, -4630, -3387, -4606, -3365, -4594, -3328], [-4581, -3495, -4605, -3497],
+  ],
+};
+
+/** The restaurant's garden on Heden, for parked.js: no cars in it. */
+export const HEDEN_GARDEN = [649.8, 369.6, 665.6, 390.3, 681.9, 378.3, 689.9, 371.6, 684, 362.7, 677.5, 357, 655, 366];
+/** The yard behind the point houses at Chapmans torg, for parked.js: its two rows of cars come from bays.json, not from the lanes round them. */
+export const CHAPMAN_YARD = [-2850.5, 1549.5, -2868, 1576, -2852.5, 1590.5, -2819, 1557, -2836, 1541.5, -2843, 1546];
+/** For traced-fences.js. The fence round the restaurant's garden on Heden (672, 378) and that of the car park beside it, as the survey has them; that it is a railing, and the hedge inside it, which is low and has gaps on the photo, are guesses. */
+export const HEDEN_EDGES = {
+  look: { h: 1 }, area: [6460, -3600, 7000, -3600, 7000, -4100, 6460, -4100],
+  railing: [[6498, -3696, 6665, -3915], [6656, -3903, 6819, -3783, 6899, -3716, 6846, -3628], [6547, -4065, 6706, -3942, 6691, -3919, 6665, -3915]],
+  hedge: [[6509, -3698, 6657, -3890], [6664, -3887, 6806, -3782], [6890, -3712, 6843, -3635]],
+};
+/** For traced-fences.js: hedges of the small gardens along the block at Sannaplan (-2945, 2575), most of them inside the low walls that plot-edges.json has there, off the photo to about half a metre. */
+export const SANNAPLAN_EDGES = {
+  look: { h: 1 }, area: [-29920, -25800, -29100, -25800, -29100, -26200, -29920, -26200],
+  hedge: [
+    [-29146, -26037, -29271, -26065], [-29340, -26080, -29495, -26114], [-29424, -26059, -29416, -26098], [-29553, -26131, -29694, -26163, -29710, -26156],
+    [-29857, -25915, -29894, -25853], [-29815, -25990, -29839, -25946], [-29772, -26062, -29804, -26008],
   ],
 };
