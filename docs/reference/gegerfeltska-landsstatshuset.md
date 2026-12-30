@@ -38,5 +38,7 @@ ones (w). The photo is from a winter before that: the brick is probably paler an
 
 **Residenset** ([residens-canal], [landsstat-b]): pale pink plaster, grey corner stones, red-brown windows: right in the game. Landsstatshus A beside it is pale grey plaster with three arched brown doors (not compared again).
 
-*Game*, from -464,166 facing yaw 132: B is a **palace of about 1900**: bright yellow plaster, white corner stones and frames, a ground floor of grey stone with round-arched windows above it, four windows a row, a steep grey sheet roof with dormers.
-The hall is a white house with a grey foot, small single windows in pale frames and gables.
+**Measured** in [landsstat-b], with the camera fitted to the plan and to the hall's roof (11.6 m in the base map, 9.95 m over the street): B's ledge under the terrace 18.9 m, the frames' tops 22.3 m, its long roof 22.1 m; five rows of windows 1.22 x 1.47 m, sills from 4.3 m, 3.03 m a floor, axes 2.17 m apart.
+On the north side, from the street: three windows, a walled-up one, then groups of four. The hall's front: windows 1.24 m wide, sills 0.7, 3.7 and 6.85 m.
+*Game* (T23, `landsstatshus-b.js`): both built from the photo, the plan and the air photo.
+Guesses: the north side beyond the photo, the whole south side, the wing at the east end, the hall's sides to the yard. The hall's sign with the arms of the state is left out.
