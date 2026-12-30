@@ -1,23 +1,27 @@
 // Goods a shop puts out by its wall: crates of fruit, rails of clothes, boxes of books, tables with crockery, toys or baskets.
 // Where they stand is decided once (goodsOf); drawing is part of the mesh of what stands on the pavement and is cleared away at closing time.
 import { hash01 } from '../../core/geo.js';
+import { plantStand } from './flowers.js';
 
 /** What each type of shop puts out, and how many of them do: in an old house, and elsewhere. */
 const OUT = {
   livs: [['crates', 'crates'], 0.95, 0.85], second: [['rail', 'crockery'], 0.95, 0.7], mode: [['rail'], 0.6, 0],
-  bok: [['books', 'books'], 0.9, 0.6], leksaker: [['toys'], 0.8, 0.4], jarn: [['baskets', 'pots'], 0.8, 0.45], galleri: [['crockery'], 0.5, 0],
+  bok: [['books', 'books'], 0.9, 0.6], leksaker: [['toys'], 0.8, 0.4], jarn: [['baskets', 'pots'], 0.8, 0.45], galleri: [['crockery'], 0.5, 0], blommor: [['plants'], 0.95, 0.9],
 };
 const LONG = 1.5, MID = 0.52, DEEP = 0.27; // m: length along the wall, distance of the middle from it, half the depth
 export const FOOT = [[-0.55, 0, 0.55, 0, 0.28]];
 
-/** The spots this shop would like: [{ sort, u, d, seed }], clear of its door. */
+/** From the middle of a shop's door to where things may stand: half the door drawn on a plain front, or in an old house its frame and the steps up to it. */
+export const doorRoom = (s) => (s.house ? (s.house.stone && s.house.rise > 0.05 ? 1.06 : 0.8) : 0.1175 * s.w + 0.03);
+
+/** The spots this shop would like: [{ sort, u, d, half, seed }], clear of its door. */
 export function goodsOf(s, door) {
   const plan = OUT[s.type], h = (k) => hash01(k + s.seed);
   if (!plan || s.terrace || s.room <= 2 || s.w < 3 || h('goods') >= plan[s.house ? 1 : 2]) return [];
-  const edge = s.w / 2 - LONG / 2 - 0.1, out = [], first = h('first') < 0.5 ? 0 : 1;
-  const tries = [door + 0.85 + LONG / 2, door - 0.85 - LONG / 2, door + 1.1 + LONG * 1.5, door - 1.1 - LONG * 1.5];
+  const edge = s.w / 2 - LONG / 2 - 0.1, out = [], first = h('first') < 0.5 ? 0 : 1, free = Math.max(0.85, doorRoom(s) + 0.03);
+  const tries = [door + free + LONG / 2, door - free - LONG / 2, door + free + 0.25 + LONG * 1.5, door - free - 0.25 - LONG * 1.5];
   if (h('side') < 0.5) for (let i = 0; i < 4; i += 2) [tries[i], tries[i + 1]] = [tries[i + 1], tries[i]];
-  for (const u of tries) if (Math.abs(u) <= edge && out.length < plan[0].length) out.push({ sort: plan[0][(out.length + first) % plan[0].length], u, d: MID, seed: s.seed + out.length * 7 });
+  for (const u of tries) if (Math.abs(u) <= edge && out.length < plan[0].length) out.push({ sort: plan[0][(out.length + first) % plan[0].length], u, d: MID, half: LONG / 2, seed: s.seed + out.length * 7 });
   return out;
 }
 
@@ -43,6 +47,7 @@ function table({ t, u, d, y, r, of, on, kinds }, cloth) {
 }
 
 const SORTS = {
+  plants: (o) => plantStand(o, LONG),
   /** Two rows of crates on a slanting stand, the back row higher. */
   crates({ t, u, d, y, r, of, on, kinds, drum }) {
     const wood = of(TIMBER, 'wood');
