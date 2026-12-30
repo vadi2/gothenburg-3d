@@ -576,11 +576,11 @@ function* wearTexture({ THREE, quality }) {
     g.fillStyle = band; g.fillRect(x0, 0, w, SIZE);
   }
   yield;
-  // Lane: two paler wheel tracks and a darker middle, only just there. On the aerial photo of 2025 the grey of a lane changes by 8 to 11% from side to side
+  // Lane: two paler wheel tracks and a darker middle, only just there. On the aerial photo of 2025 the light of a lane (linear) changes by 8 to 11% from side to side
   // (the middle of 42 smaller streets); four times as much looked sprayed on.
   {
     const [x0, x1] = STRIP.lane, w = x1 - x0, band = g.createLinearGradient(x0, 0, x1, 0);
-    for (const [t, v, a] of [[0, 215, 0], [0.2, 215, 0.045], [0.35, 215, 0], [0.35, 10, 0], [0.5, 10, 0.04], [0.65, 10, 0], [0.65, 215, 0], [0.8, 215, 0.045], [1, 215, 0]]) band.addColorStop(t, grey(v, a, 2));
+    for (const [t, v, a] of [[0, 215, 0], [0.2, 215, 0.035], [0.35, 215, 0], [0.35, 10, 0], [0.5, 10, 0.032], [0.65, 10, 0], [0.65, 215, 0], [0.8, 215, 0.035], [1, 215, 0]]) band.addColorStop(t, grey(v, a, 2));
     g.fillStyle = band; g.fillRect(x0, 0, w, SIZE);
   }
   yield;
