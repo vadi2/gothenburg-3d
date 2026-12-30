@@ -7,7 +7,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { onto } from './corner-turrets.js';
-import { LIT, UNLIT, at } from './facade.js';
+import { LIT, UNLIT, at, threshold } from './facade.js';
 import { counter } from './haga-dragonen.js';
 import { edge } from './linne-row.js';
 
@@ -46,12 +46,13 @@ function church(p, f, drop) {
     if (i) for (const t of [5.4, 9, 12.6, 16.2]) small(e, t);
   }
   for (const t of [1.9, 11.2, 15.6, 17.4, 19.3]) small(FRONT, t);
-  for (let i = 0; i < 11; i++) slit(FRONT, 10.8 + i * 0.89, 0.3, 3.7);
+  const DOORS = threshold(p, ...at(FRONT, 4.4), ...FRONT.n, 3.4), SILL = DOORS + 0.15; // the terrace before the church is higher than y = 0
+  for (let i = 0; i < 11; i++) slit(FRONT, 10.8 + i * 0.89, SILL, 4 - SILL);
 
   // The entrance: a lattice of warm brown wood and glass doors under a lean-to roof of the same tiles, which runs on round the corner.
-  f.window(...at(FRONT, 4.4), ...FRONT.n, 0.3, 3.4, 2.9, { frame: SHEET, fw: 0.08, out: 0.04, bars: [3, 1], glass: OAK, bar: SHEET, door: true, panes: true, depth: 0.14 });
-  put(FRONT, 1.45, 2.1, -drop, 3.25, 0.08, OAK); { const P = onto(...at(FRONT, 0), FRONT.n); for (let i = 0; i < 6; i++) for (let j = 0; j < 7; j++) { const t = 0.65 + i * 0.32, y = 0.75 + j * 0.34; f.quad(BLACK, P(t - 0.08, y - 0.08, 0.1), P(t + 0.08, y - 0.08, 0.1), P(t + 0.08, y + 0.08, 0.1), P(t - 0.08, y + 0.08, 0.1), N(FRONT)); } }
-  p.steps(...at(FRONT, 3.3, 0.1), ...FRONT.n, 5.9, 0.5, 0.28);
+  f.window(...at(FRONT, 4.4), ...FRONT.n, DOORS, 3.4, 4.1 - DOORS, { frame: SHEET, fw: 0.08, out: 0.04, bars: [3, 1], glass: OAK, bar: SHEET, door: true, panes: true, depth: 0.14 });
+  p.steps(...at(FRONT, 4.4), ...FRONT.n, 3.6, DOORS); // down the bank before it
+  put(FRONT, 1.45, 2.1, -drop, 4.1, 0.08, OAK); { const P = onto(...at(FRONT, 0), FRONT.n); for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const t = 0.65 + i * 0.32, y = 3.8 - j * 0.34; f.quad(BLACK, P(t - 0.08, y - 0.08, 0.1), P(t + 0.08, y - 0.08, 0.1), P(t + 0.08, y + 0.08, 0.1), P(t - 0.08, y + 0.08, 0.1), N(FRONT)); } }
   {
     const k = 1.3 / (1 + LEFT.n[0] * FRONT.n[0] + LEFT.n[1] * FRONT.n[1]), O = FRONT.a, M = [O[0] + (LEFT.n[0] + FRONT.n[0]) * k, O[1] + (LEFT.n[1] + FRONT.n[1]) * k];
     const inn = [at(LEFT, 0.9), O, at(FRONT, 8.3)], out = [at(LEFT, 0, 1.3), M, at(FRONT, 9.3, 1.3)], ends = [at(LEFT, 0), at(FRONT, 9.3)], y0 = 4.3, y1 = 5.7;

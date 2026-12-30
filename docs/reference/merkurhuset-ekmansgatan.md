@@ -6,7 +6,8 @@ Photo names: [photos.md](photos.md). Colours are the middle pixel of a patch, ed
 ## Merkurhuset, new part (-682,406), Stora Badhusgatan by Rosenlund (seen, d)
 
 Olsson Lyckefors, 2022 (w), Kasper Salin prize. A sober grid of brick; the first large house beside the trams on the way from Järntorget to the river.
-**In the game it is a cream plaster palace** with 21 or so small upright windows a row in white frames, a stone ground floor and green doors.
+**In the game** it is built by hand since December (T23, `merkurhuset.js`), from the drawings and photos on the architect's page: rows every 3.25 m, windows 1.94 m high, piers 1.2 m wide every 5.4 m, slanting glass 3 m deep.
+Guesses: which panes of the ground floor are doors, and the windows to the yard (only in the plan). The eight street trees are left out: in the city's aerial photo of 2025 the first four pits lie 3 m from the front, 6.2 m apart, from (-681.8,426.2) to (-671.6,410.7), and the map's path for walking and cycling, 4.6 m wide, runs right over them. The old part behind it, pink plaster with a tower at the corner, is still an ordinary house.
 
 - **Brick**: long, thin and rough, grey-beige: `#aaa395` under cloud, `#86827b` in shade, `#c3b7a2` in evening sun. No plaster, no frames, no cornice.
 - **The front to the street**: ten piers with nine equal bays between them, every 5.4 m, and a narrower bay at each end, whose glass goes **round the corner**. Piers 1.2 to 1.5 m wide, each window about 4 m wide and 2 m high in two or three panes, thin black frames. Bands of brick between the rows stand out a little from the piers.

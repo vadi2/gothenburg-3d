@@ -32,9 +32,11 @@ Outline 63 x 28 m (m), all four fronts free. Built 1749 to 1751 as a sugar refin
   small urns between; at both ends one mansard with one dormer. Two dark rain pipes divide the front.
 - In front of it a wide pavement of asphalt with a **row of about 33 wavy bicycle stands** (2012) and one tree at the north corner.
 
-*Game*: a plain house of **four even floors of white plaster under a hipped red roof** with small dormers and brick chimneys, arched windows and shops on the ground. No loggia, no slate, no gables, no veranda, no difference between the three parts of the long side; windows black or white, not red-brown.
+*Game* before that: a plain house of **four even floors of white plaster under a hipped red roof** with small dormers and brick chimneys, arched windows and shops on the ground. No loggia, no slate, no gables, no veranda, no difference between the three parts of the long side; windows black or white, not red-brown.
 
-**Not seen**: the north side towards the canal; the yard; whether awnings, terrace and shop signs are the same today (photos of 2009 to 2012).
+**North side** (seen, [johanna-9]): corner parts of three bays with one iron balcony, slate and three dormers, no raised gable; between them nine bays in threes, four rows, plain plaster, a rain pipe between the threes.
+*Game*: built by hand in December (`palacehuset.js`, T23). Seen on 8d39c58d1 from 183,41 and 292,4: loggia, veranda, slate and gables as above. The long south side was not looked at.
+**Not seen**: the yard; whether awnings, terrace and shop signs are the same today (photos of 2009 to 2012).
 
 ## Göta Källare, 316,3
 Outline 36 x 20 m (m). Opened in 1812, a fourth floor added in 1860, a set-back top floor in 1986; the four statues are by J A Wetterlund, 1920s (all written on its plaque, [gota-plaque]).

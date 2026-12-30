@@ -4,8 +4,8 @@
 import { el } from '../../public/updates/feed.js';
 import { lang, t } from '../core/i18n.js';
 import { button, keepToItself } from './live-feed.js';
-import { createAlbumPage, metres, stampOf } from './clue-hunt-album.js';
-import { choose, FAR, HINTS, progress, towards } from './clue-hunt-state.js';
+import { createAlbumPage, districtOf, metres, stampOf } from './clue-hunt-album.js';
+import { choose, FAR, HINTS, north, progress, towards } from './clue-hunt-state.js';
 import './clue-hunt.css';
 
 const SLOW = 5;                    // m/s: faster than this nobody is looking at a house
@@ -34,6 +34,9 @@ const said = {
 export function createClueHunt(ctx, { clues, tales, album, leave }) {
   const { player } = ctx, known = clues.map((clue) => ({ ...clue, place: tales.place(clue.id) })).filter((clue) => clue.place);
   const away = (c) => tales.wallsAway(c.place); // m from the bike
+  const across = ({ place: { parts: [{ x, z }] } }) => north(x, z) !== north(player.position.x, player.position.z);
+  const effort = (c) => away(c) + (across(c) ? FAR : 0); // over the river is a journey of its own: offered, not given
+  const pick = () => choose(known, album, effort, aside);
   const root = el('section'), head = el('header'), title = el('b'), count = button('count', '', t('Open the album (J)'), () => page.open()), texts = el('div', 'texts'), say = el('p', 'say'), acts = el('div', 'acts'), more = el('div', 'more');
   root.id = 'clue-hunt';
   root.hidden = true;
@@ -48,6 +51,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
 
   let on = false, clue = null, won = null, offer = null; // the clue one is at; the one just found { clue, x, z }; one that is far away
   let from = null, last = NaN, stood = 0, wait = 0, unfolded = false, shut = false, pad = null, note = 0;
+  let toStory = null; // the button to the story of what was found: not there while that story is open
   const aside = new Set();
   const page = createAlbumPage({ clues: known, album, far: away, open: (c) => { tales.tell(c.place); }, take: (c) => give(c) });
 
@@ -97,17 +101,26 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     title.textContent = t('Found');
     const name = el('strong', '', story.name), words = el('div');
     name.lang = 'sv';
-    words.append(name, el('p', '', [t('Without a hint. A gold stamp.'), t('With one hint. A silver stamp.'), t('With all the hints. A bronze stamp.')][hints - 1]));
+    words.append(name, el('p', '', [t('Without a hint. A gold stamp.'), t('With one hint. A silver stamp.'), t('With all the hints. A bronze stamp.')][hints - 1]), el('p', 'district', districtOf(won.clue, known, album)));
     texts.replaceChildren(picture, words);
-    acts.replaceChildren(act(t('Next clue'), 'I', 'RS', next, true), act(t('Its story'), '', '', () => tales.tell(won.clue.place)));
+    toStory = act(t('Its story'), '', '', (e) => tales.tell(won.clue.place, !e.detail));
+    toStory.hidden = tales.tells(won.clue.place);
+    acts.replaceChildren(act(t('Next clue'), 'I', 'RS', next, true), toStory);
     more.replaceChildren();
   }
   const direction = ({ place: { parts: [{ x, z }] } }) => said[towards(x - player.position.x, z - player.position.z)]();
+  /** The way over the river: the nearest ferry on this side. */
+  function overTheRiver() {
+    const { x, z } = player.position, off = (b) => Math.hypot(b.x - x, b.z - z);
+    const [ferry] = (ctx.boats?.berths ?? []).filter((b) => north(b.x, b.z) === north(x, z)).sort((a, b) => off(a) - off(b));
+    return ferry ? t('That is across the river: a ferry goes from {stage}.', { stage: ferry.stage }) : t('That is across the river.');
+  }
   /** How far it is from here: of a clue once somebody has asked for a hint, and of one that is far away. */
   function where() {
     const line = texts.querySelector('.where, .far'), it = clue ?? offer;
     if (!line) return;
-    const about = { far: metres(away(it)), direction: direction(it) }, text = clue ? t('From here: about {far} {direction}.', about) : t('The nearest clue left is {far} away, {direction}.', about);
+    const about = { far: metres(away(it)), direction: direction(it) }, text = clue ? t('From here: about {far} {direction}.', about)
+      : t('The next clue is {far} away, {direction}.', about) + (across(it) ? ` ${overTheRiver()}` : '');
     if (line.textContent !== text) line.textContent = text;
   }
   const tell = (text) => { say.textContent = text; shut = false; };
@@ -129,7 +142,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     if (won) tales.close(); // its story
     won = clue = offer = null;
     if (kept && !aside.has(kept.id) && away(kept) <= FAR) { give(kept); return; }
-    const found = choose(known, album, away, aside);
+    const found = pick();
     if (found && found.far <= FAR) { give(found.clue); return; }
     offer = found?.clue ?? null;
     tell('');
@@ -138,7 +151,8 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
   function swap() {
     if (!clue) return;
     aside.add(clue.id);
-    if (known.every(({ id }) => album.has(id) || aside.has(id))) { aside.clear(); aside.add(clue.id); } // once round: they come again
+    const left = known.filter(({ id }) => !album.has(id)), here = left.filter((c) => effort(c) <= FAR), all = (list) => list.every(({ id }) => aside.has(id));
+    if (all(left) || (here.length > 1 && all(here))) { aside.clear(); aside.add(clue.id); } // once round: they come again
     album.now = null;
     next();
   }
@@ -196,9 +210,9 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     clue = null;
     unfolded = true;
     tell('');
+    if (innerWidth >= WIDE) tales.tell(won.clue.place);
     draw();
     chime(ctx.audio);
-    if (innerWidth >= WIDE) tales.tell(won.clue.place);
   }
 
   /** Whether a name on the horizon (skyline.js) would tell the answer. */
@@ -259,11 +273,12 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
       wait = 0.25;
       if (pad !== !!ctx.pad) draw();
       if (won) {
+        toStory.hidden = tales.tells(won.clue.place);
         if (Math.hypot(player.position.x - won.x, player.position.z - won.z) > AWAY) next();
         return;
       }
       where();
-      if (offer && away(offer) <= FAR) next();
+      if (offer && pick().far <= FAR) next();
       if (!clue) return;
       if (stood > LINGER[0] && player.position.distanceTo(from) > RODE && away(clue) < LINGER[1] && ahead(BEFORE, LINGER[2])?.place === clue.place) found();
     },
