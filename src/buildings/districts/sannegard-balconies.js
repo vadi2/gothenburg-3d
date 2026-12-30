@@ -1,6 +1,6 @@
 // The south fronts of the houses along Västra Sannegårdskajen, from the ochre one to the white ones at the south end, and of the row behind them: balconies of the same width
 // one above the other, mostly two stacks side by side, with a garden or a terrace before them. And the solar panels on the two houses with an orange-brown top floor.
-// Place and width of each: the city's aerial photo of 2025 (CC0), which leans enough there to show the fronts, ±0.5 m by the quay and ±1 m in the row behind; in the game up to 1.2 m aside where an entrance needs the room. It shows nothing
+// Place and width of each: the city's aerial photo of 2025 (CC0), which leans enough there to show the fronts, ±0.5 m by the quay and ±1 m in the row behind; in the game up to half a metre aside where an entrance needs the room. It shows nothing
 // of the fronts further north, and too little between x -2582 and -2573 on the plain house behind (z 80). How far they stand out and the windows behind them are guesses.
 
 export const SOUTH = [-0.24, -0.97]; // east, north

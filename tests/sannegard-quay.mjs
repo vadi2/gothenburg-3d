@@ -8,7 +8,7 @@ import * as THREE from 'three';
 globalThis.location = { search: '' }; // passages.js reads the address
 const { extruder } = await import('../src/buildings/extrude.js');
 const { LOOKS, settle } = await import('../src/buildings/districts/sannegard.js'), { DOORS, SOUTH_FRONTS } = await import('../src/buildings/districts/sannegard-balconies.js');
-const { besideDoors } = await import('../src/buildings/districts/balcony-stacks.js'), { inside, orient, toSegment } = await import('../src/buildings/shapes.js');
+const { inside, orient, toSegment } = await import('../src/buildings/shapes.js');
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 
@@ -26,31 +26,45 @@ const walls = houses.flatMap((b) => { const r = ringOf(b); return r.flatMap((x, 
 /** Metres along a wall and out from it. */
 const on = ({ x, y, ux, uy }, east, north) => [(east - x) * ux + (north - y) * uy, (east - x) * uy - (north - y) * ux];
 const { tiles, entrances } = extruder.build({ THREE, heightAt: () => 0 }, houses, new Map()), doors = Array.from({ length: entrances.length / 2 }, (_, i) => [entrances[2 * i], -entrances[2 * i + 1]]);
-const lost = [], moved = [];
-for (const { to, at: [[east, north]], n = 1, w, gap = 0 } of SOUTH_FRONTS.stacks) {
+/** Every triangle that reaches into the metre of a person's head or higher, as three corners [east, north, height]. */
+const pieces = tiles.flatMap(({ position: p, index }) => Array.from({ length: index.length / 3 }, (_, i) => [0, 1, 2].map((k) => { const v = index[3 * i + k] * 3; return [p[v], -p[v + 2], p[v + 1]]; })).filter((t) => Math.max(...t.map((c) => c[2])) > 1));
+/** The rails along the front of the balconies as drawn before a wall, `deep` metres out: [from, to] along it, each once. */
+const rails = (wall, deep) => {
+  const found = new Map();
+  for (const t of pieces) {
+    const flat = t.map(([east, north]) => on(wall, east, north));
+    if (!flat.every(([u, out]) => Math.abs(out - deep) < 0.01 && u > -1 && u < wall.long + 1)) continue;
+    const a = Math.min(...flat.map(([u]) => u)), b = Math.max(...flat.map(([u]) => u));
+    if (b - a > 1) found.set(`${a.toFixed(1)} ${b.toFixed(1)}`, [a, b]);
+  }
+  return [...found.values()].sort((a, b) => a[0] - b[0]);
+};
+const lost = [], moved = [], drawn = new Map(walls.map((q) => [q, []]));
+for (const { to, at: [[east, north]], n = 1, w, gap = 0, deep } of SOUTH_FRONTS.stacks) {
   const wide = n * w + (n - 1) * gap, wall = walls.find((q) => { const [u, out] = on(q, east, north); return q.uy * to[0] - q.ux * to[1] > 0.8 && Math.abs(out) < 0.5 && u > wide / 2 - 0.6 && u < q.long - wide / 2 + 0.6; });
   if (!wall) { lost.push([east, north]); continue; }
-  const listed = on(wall, east, north)[0] - wide / 2, middles = doors.map((d) => on(wall, ...d)).filter(([u, out]) => u > 0 && u < wall.long && Math.abs(out) < 0.5).map(([u]) => u);
-  const s = besideDoors(listed, wide, wall.long, middles);
-  if (Math.abs(s - listed) > 1.2) moved.push([east, north]);
-  wall.stacks.push([s, s + wide, east, north]);
+  const have = drawn.get(wall);
+  if (!have.length) have.push(...rails(wall, deep));
+  for (let i = 0; i < n; i++) {
+    const start = on(wall, east, north)[0] - wide / 2 + i * (w + gap);
+    if (!have.some(([a, b]) => Math.abs(a - start) < 0.6 && Math.abs(b - a - w) < 0.02)) moved.push([east, north]);
+  }
 }
 const say = (list) => list.map((p) => ` ${p.map(Math.round)}`).join('');
 check(SOUTH_FRONTS.stacks.length > 50 && !lost.length, `each of the ${SOUTH_FRONTS.stacks.length} stacks of balconies has its wall${say(lost)}`);
-check(!moved.length, `none stands more than 1.2 m from its place in the photo to leave an entrance free${say(moved)}`);
-const tight = walls.flatMap(({ stacks }) => stacks.sort((a, b) => a[0] - b[0]).filter(([a], i) => i && a < stacks[i - 1][1] - 0.11));
-check(!tight.length, `none stands in the next one${say(tight.map((q) => q.slice(2)))}`);
+check(!moved.length, `each is drawn within 0.6 m of its place in the photo${say(moved)}`);
+const balconies = [...drawn.values()].flat().length, tight = [...drawn].flatMap(([q, list]) => list.filter(([a], i) => i && a < list[i - 1][1] - 0.15).map(([a]) => [q.x + q.ux * a, q.y + q.uy * a]));
+check(balconies === SOUTH_FRONTS.stacks.reduce((sum, { n = 1 }) => sum + n, 0) && !tight.length, `none of the ${balconies} drawn stands in the next one${say(tight)}`);
 
 // What is drawn before an entrance: a corner of a piece, or a piece right across it, at the height of a person
 const covered = new Set();
-for (const { position: p, index } of tiles) for (let i = 0; i < index.length; i += 3) {
-  const three = [0, 1, 2].map((k) => index[i + k] * 3), low = Math.min(...three.map((v) => p[v + 1])), high = Math.max(...three.map((v) => p[v + 1]));
-  if (high < 1 || low > 1.8) continue;
+for (const three of pieces) {
+  if (Math.min(...three.map((c) => c[2])) > 1.8) continue;
   for (const d of doors) {
-    if (Math.abs(p[three[0]] - d[0]) > 12 || Math.abs(p[three[0] + 2] + d[1]) > 12) continue;
+    if (Math.abs(three[0][0] - d[0]) > 12 || Math.abs(three[0][1] - d[1]) > 12) continue;
     const wall = walls.find((q) => { const [u, out] = on(q, ...d); return u > 0 && u < q.long && Math.abs(out) < 0.3; });
     if (!wall) continue;
-    const [m] = on(wall, ...d), flat = three.map((v) => on(wall, p[v], -p[v + 2]));
+    const [m] = on(wall, ...d), flat = three.map(([east, north]) => on(wall, east, north));
     if (flat.every(([, out]) => out > 0.01 && out < 0.06) && Math.min(...flat.map(([u]) => u)) < m + 0.6 && Math.max(...flat.map(([u]) => u)) > m - 0.6) covered.add(d);
   }
 }

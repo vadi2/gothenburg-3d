@@ -9,7 +9,7 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT), RAIL = 0.95, WHITE = '#e6e4de';
 const DOORWAY = 0.8; // m to each side of the middle of an entrance
 
 /** Where a group `wide` metres across that was measured at `s` begins on a wall of `L` metres: there, or as far aside as it must to leave the entrances free, whose middles are at `doors`. */
-export function besideDoors(s, wide, L, doors) {
+function besideDoors(s, wide, L, doors) {
   s = Math.max(0.2, Math.min(s, L - wide - 0.2));
   for (const m of doors) if (m + DOORWAY > s && m - DOORWAY < s + wide) s = m < s + wide / 2 ? m + DOORWAY : m - DOORWAY - wide;
   return s;
