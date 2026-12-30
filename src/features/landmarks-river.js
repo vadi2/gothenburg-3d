@@ -29,6 +29,7 @@ import { redLamps } from '../core/red-lamps.js';
 import { RINGON_CRANES, ringonCrane } from '../landmarks/ringon-cranes.js';
 import { PASSENGER_BOATS } from '../landmarks/passenger-boats.js';
 import { HOUSEBOATS } from '../landmarks/ringon-houseboats.js';
+import { GULLBERG_SHIPS } from '../landmarks/gullberg-ships.js';
 import { PAINTED_CONTAINERS } from '../landmarks/painted-containers.js';
 import { YARD_CRANES, yardCrane } from '../landmarks/shipyard-cranes.js';
 import { amerikaskjulet, rodaSten } from '../landmarks/klippan.js';
@@ -48,6 +49,7 @@ import { LOOKOUT } from '../landmarks/lookout-court.js';
 import { BASIN_STEPS, BREAKWATER, PONTOONS } from '../landmarks/eriksberg-pontoons.js';
 import { ERIKSBERG_SHIPS } from '../landmarks/eriksberg-ships.js';
 import { ERIKSBERG_HALLS } from '../landmarks/eriksberg-halls.js';
+import { JATTESTEN_TERRACE } from '../landmarks/jattesten-terrace.js';
 
 const WHITE = '#ece8df', RED = '#a2372f';
 /** Glass colours mirror the sky (g = how strongly), and `lit` is the share of panes with a light on at night. */
@@ -91,12 +93,13 @@ export default {
       MOAT_BOAT,
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
       ...ERIKSBERG_HALLS,
+      JATTESTEN_TERRACE,
       LOOKOUT,
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
       ...RINGON_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: ringonCrane(c, tips) })),
       ...YARD_HOUSES,
       PAINTED_CONTAINERS,
-      HOUSEBOATS,
+      HOUSEBOATS, ...GULLBERG_SHIPS,
       PASSENGER_BOATS,
       { name: 'Stenpiren', e: -560, n: -112, build: stenpiren },
       heatPlantModel(tips),

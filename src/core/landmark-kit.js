@@ -24,8 +24,9 @@ export const C = {
 export const KIND = {
   rubble: 34, rubbleDark: 34, yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, concrete: 40, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, lap: 39, battens: 71, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
   // concrete is for paint(): cast against boards, where `step` is cut stone and what else has no pattern
+  // painted is for paint() too: joinery in the colour of the plaster around it, smooth, and in the same light at night
   // lap and battens are for paint() too: a painted wooden wall of level boards, or of upright ones with a strip over every joint
-  roofing: 18, paving: 19, enamel: 20, handmade: 21, brickLit: 22, smooth: 13, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
+  roofing: 18, paving: 19, enamel: 20, handmade: 21, brickLit: 22, smooth: 13, painted: 38, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 /** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour to draw with: the pattern hangs on it,
@@ -292,7 +293,7 @@ float sCoat = 0.0; // how much a plain colour looks like painted render
 // boards. Only "concrete" and "paving" get that one.
 int photoOf(vec3 c) {
   int k = int(vKind + 0.5);
-  return k == 1 ? (abs(vPane - 4.0) < 0.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 3) : k == 6 ? 3 : k == 8 ? (abs(vPane - 1.0) < 0.5 ? 4 : 3) : k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
+  return k == 1 ? (abs(vPane - 4.0) < 0.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 3) : k == 6 ? (vPane > 0.5 ? -1 : 3) : k == 8 ? (abs(vPane - 1.0) < 0.5 ? 4 : 3) : k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
 }
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {
@@ -494,6 +495,7 @@ vec3 surface(vec3 c) {
     c *= 1.0 - 0.13 * sCoat * smoothstep(0.35, 0.8, 0.5 * cloud + 0.25 * sNoise(vec2(p.x * 4.3 + 3.0 * cloud, p.y * 0.5)) + 0.25 * sNoise(p * vec2(7.0, 5.0)));
     return c * mix(vec3(1.0), sPhoto.tint, photoOn);
   }
+  if (k == 6 && vPane > 0.5) return c; // kind 38: painted wood
   if (k == 0 || (k > 8 && k < 16) || k == 20) return drawn(c);
   vec2 p = vSurf;
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
@@ -531,7 +533,7 @@ vec2 surfaceFinish(inout vec3 c) {
   if (k == 7 || k == 10) return vec2(0.55 * wet, 0.0);
   if (k == 3 || k == 4) return vec2(0.8 * wet, 0.0);
   if (k == 2 || k == 8 || k == 19) return vec2((k == 2 && vPane > 1.5 ? 0.6 : 0.88) * wet, 0.0);
-  return vec2(k == 0 || k == 13 ? 0.7 : 1.0, 0.0);
+  return vec2(k == 0 || k == 13 || (k == 6 && vPane > 0.5) ? 0.7 : 1.0, 0.0);
 }
 // Water mirrors the sky more the lower you look. In rain stone darkens, and level stone shines.
 vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {

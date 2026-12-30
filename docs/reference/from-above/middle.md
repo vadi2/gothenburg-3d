@@ -78,11 +78,10 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (1680, 1520) 25 x 30 m: in the game a pale green roof; in the photo orange tile in the middle, brown planted roof in the west, blue-grey copper in the east.
 - (1780, 1560) 80 x 110 m: in the game the wooden roller coaster Balder stands on a clean bright lawn; in the photo on gravel and paving, dark with timber, with sheds, a wall and trees along the street.
 
-## T08: river, quays, boats, ponds (33)
+## T08: river, quays, boats, ponds (31)
 - **(1640, -2540)** 3 jetties, 45 to 95 m each: in the game the three long guide jetties north of the railway bridge are cut off on one straight line at z -2538; in the photo they go on to z -2595, -2628 and -2593.
 - **(450, -1292)** 170 m of quay: in the game five tiny yachts along the whole quay; in the photo it is full of work: a 40 m blue ship, tugs, pontoons, containers, scrap and small cranes on land.
 - **(835, -1640)** 30 x 100 m: in the game the west side of the basin has no vessel at all; in the photo a row of rusty red pontoons and a 60 m barge with a crane lie along the quay.
-- **(880, -1300)** 200 m of quay: in the game one or two small yachts on the whole southern quay; in the photo old ships and houseboats lie in an unbroken row from 830,-1260 to 1010,-1370.
 - **(1690, -1265)** 3 x 50 m: in the game a dead straight dark green stripe crosses the gravel and lawn from the street to the pond; in the photo there is only bare ground (the stream is under it).
 - **(1729, -1035)** 3 x 90 m: in the game a dead straight dark green stripe runs across tracks, lawn and the strip between the carriageways; in the photo nothing of the kind.
 - **(1360, -60)** 22 x 25 m: in the game still water flows on below the footbridge, with boats on it; in the photo a weir with white water and a stepped fish ladder.
@@ -101,7 +100,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-804, -1044) 100 x 10 m: in the game a stone quay with a boat; in the photo a belt of reeds up to 10 m wide.
 - (-777, -1175) 100 m of creek: in the game the creek is a notched trench with vertical walls; in the photo it has curved banks with reeds.
 - (-98, -883) 35 x 15 m: in the game a straight walled edge with a strip of scrub; in the photo a concrete platform stands in the water and the rest is a sloping stone shore with bushes.
-- (640, -1125) 250 m of quay: in the game a sparse row of identical 8 to 12 m yachts; in the photo old working ships and houseboats of 15 to 30 m lie two deep, with huts and gardens on the quay.
 - (-397, -541) 240 x 5 m: in the game a bare quay edge; in the photo a dark pile jetty runs along the whole quay, a few metres out.
 - (1430, -200) 300 m of river: in the game small white motor boats lie along the narrow river above the weir and in the canal; in the photo there is not one boat here.
 - (1318, 1170) 40 x 14 m: in the game there is a pond at the foot of Liseberg's hill; in the photo there is a path and bare ground, no water.
@@ -320,7 +318,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-618, 1045) 38 x 18 m: in the game two rectangles of speckled brown-green scrub, crossed by a path; in the photo a gravel playground with swings and tables.
 - (-605, 1000) 45 x 45 m: school at Skanstorget end of Haga: in the game one flat orange slab with three white boxes; in the photo an H of dusty-red pitched roofs with hips and a dark light court to the north.
 - (-275, 982) 45 x 18 m: Haga park: in the game lawn right up to the library, with thin straight paths and a small pond; in the photo a wide gravel square across the park and curved flower beds north of it.
-- (-256, 961) 20 x 38 m: Haga kyrkoplan: in the game a rectangle of speckled brown-green scrub; in the photo a playground with blue rubber ground, sand and equipment.
+- (-256, 961) 20 x 38 m: Haga kyrkoplan: in the game a rectangle of speckled brown-green scrub; in the photo a playground with a pale grey floor, round pads of blue rubber, sand and equipment.
 - (-915, 1340) 18 x 34 m: corner house on Linnegatan: in the game red like its neighbours; in the photo pale mint copper with many skylights.
 - (-868, 1550) 12 x 105 m: Linnegatan: in the game plain orange metal; in the photo double rows of solar panels along the whole roof, about 700 m2, and small white domes on the bays toward the street.
 - (-795, 1420) 14 x 75 m: in the game a plain brown roof; in the photo two rows of solar panels over about 70 m, about 600 m2, and more on the south wing.
