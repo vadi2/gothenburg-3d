@@ -352,7 +352,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Stora Badhusgatan: Landsstatshus B | -418,188 | Built by hand since December (T23) | gegerfeltska-landsstatshuset |
 | Stora Badhusgatan and Skeppsbron: Merkurhuset, new part and old | -682,406; -701,404 | Built by hand since December (T23) | merkurhuset-ekmansgatan |
 | Majorna: Fixfabriken's new blocks | -3405,2297; -3347,2350; -3495,2299 | Right since 30 December (#2598); before that yellow for red-brown, without a tower and gables | fixfabriken |
-| Ekmansgatan 5 | 721,1264 | Green boards, real neoclassical brick (row 154) | merkurhuset-ekmansgatan |
+| Ekmansgatan 5 | 721,1264 | Built by hand since 30 December, with its three neighbours (row 154) | merkurhuset-ekmansgatan |
 | Röda Bryggan, Järntorgsgatan 2 to 6 and Brogatan 2 | -712,657; -694,656 | Right, built by hand since 30 December (T47) | roda-bryggan |
 | Kvarteret Johanna | 208,72 to 301,78 | Shapes right, the corner house of 1887 too since #2487; the other colours and details not (row 146) | kvarteret-johanna |
 | Kungsgatan: Strömshuset, Hernhutaren | -146,360; 94,285; 99,330 | Strömshuset and Hernhutaren are built by hand (T23) | kungsgatan-rebuilt |
