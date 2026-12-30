@@ -14,7 +14,7 @@
 //   paving  - the asphalt of a tram track ends in a step beside the street, at one of three known places
 //   lakes   - one of four lakes beyond the city's streets lets the bike in, or shuts it out of its island, or nothing grows on their shores
 // Build first (npm run build). Usage: node tests/city.mjs [outDir]. Writes city-report.json.
-// run-all: 133 s
+// run-all: 85 s, 6.8 GB
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 
