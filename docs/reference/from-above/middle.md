@@ -176,7 +176,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(835, 1087)** 75 x 60 m: in the game the roof of Stadsteatern is brown tiles (only the top of the stage tower green); in the photo it is green copper, with a black flat roof on the low east wing.
 - **(1354, 645)** 15 x 115 m: in the game the football ground's west stand has a black roof over only 40 m, with open grass and loose rows of seats at both ends; in the photo a curved blue-grey roof covers the full length of the pitch.
 - **(1350, 1300)** 110 x 60 m: in the game Universeum has a glass field of 45 x 45 m in the middle and bare grey plates either side; in the photo the saw-tooth glass roof is the west third, the middle is a dark flat roof, the east a blue tilted glass wall, with rust-brown roofs along the south.
-- **(1385, 1328)** 26 x 26 m: in the game the glass ball of Wisdome at Universeum is missing: flat roof with panels there; in the photo a glass dome about 26 m across.
+- **(1385, 1328)** 26 x 26 m: in the game the ball of Wisdome at Universeum is missing: flat roof with panels there; in the photo a dome of pale triangles about 27 m across (cedar shingles, not glass: [row 196](../lejonet-universeum-roofs.md)).
 - (-37, -28) 20 x 25 m: in the game a black roof; in the photo orange tiles round a blue glazed roof.
 - (85, -75) 85 x 50 m: in the game one flat grey roof with a band of slots; in the photo pitched grey metal roofs round two courts of 15 x 15 m, one with a pale glass roof.
 - (-559, 422) 30 x 65 m: in the game two long parallel orange roofs with a 3 m slit between them; in the photo one long roof on the east side with a row of solar panels, and on the west side short wings, a red roof and small open yards.
