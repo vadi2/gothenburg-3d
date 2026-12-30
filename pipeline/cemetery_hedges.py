@@ -29,6 +29,8 @@ BY_EYE = [arc(965.4, 562.5, 4.4, -60, 40), arc(965.4, 562.5, 4.4, 70, 170), arc(
           [(-224.7, -23.7), (-227.0, -32.1)],
           [(350.5, -549.6), (356.6, -559.4)]]  # by Avenyn, between the benches
 
+GROWN = shapely.box(562, -119, 579, -100)  # the small garden by the Palm House: its hedge had gaps when it was surveyed, none in 2025. src/yards/rose-garden.js has it
+
 
 def surveyed(raw, kind="Häck", high=False):
     """Every line of the survey's details of the ground that is of this kind ("Häck" is a hedge), in metres on the map. high: with the height above the sea as z."""
@@ -54,7 +56,7 @@ def main(raw="data-raw", out="public/data"):
     area = lambda kinds: shapely.union_all([shapely.make_valid(shapely.Polygon(np.reshape(l["r"][0], (-1, 2)) / 10)) for l in use if l["c"] in kinds])
     lines, graves = np.array(list(surveyed(pathlib.Path(raw)))), area(CEMETERY)
     save(lines, graves, out / "cemetery-hedges.json")
-    save(lines, area(PARK) - graves - area(HOMES), out / "park-hedges.json", BY_EYE)
+    save(lines, area(PARK) - graves - area(HOMES) - GROWN, out / "park-hedges.json", BY_EYE)
 
 
 def save(lines, land, file, more=()):

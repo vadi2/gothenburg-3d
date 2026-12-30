@@ -12,6 +12,7 @@ So do yards on hillsides where it is metres off, also round the houses beyond th
 terrain-fine.bin, gzip: uint32 patches, uint32 N (steps per cell of the big grid); per patch uint32 its cell (row * cols + column), as the difference from
 the one before; then the corrections in cm to the heights, int16, (N + 1)^2 per patch, first row = northernmost, each as its difference from
 (left + up - up left), zigzag, all low bytes before all high bytes. Between them the correction is bilinear, and 0 round the outside.
+After them come patches with steps of 1 m, for the ground at walls that hold it back: sharp_steps.py.
 """
 import gzip, json, pathlib, re, sys
 from collections import Counter
@@ -507,11 +508,11 @@ def beds(data, raw, ground, segments, places, free, ends, under_streets, solid):
     return ask, y, under
 
 
-def pack_patches(at, patch, n):
-    """terrain-fine.bin, as described above, for the cells `at`, in order, with their corrections in cm."""
+def patch_bytes(at, patch, n):
+    """One kind of patches in terrain-fine.bin, as described above, for the cells `at`, in order, with their corrections in cm."""
     d = np.diff(np.diff(patch, axis=1, prepend=0), axis=2, prepend=0).astype(np.int32)
     z = ((d << 1) ^ (d >> 31)).astype("<u2").ravel()
-    return pack(np.array([len(at), n], "<u4").tobytes() + np.diff(at, prepend=0).astype("<u4").tobytes() + (z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes())
+    return np.array([len(at), n], "<u4").tobytes() + np.diff(at, prepend=0).astype("<u4").tobytes() + (z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes()
 
 
 def main(data, raw):
@@ -702,14 +703,19 @@ def main(data, raw):
     worth = np.abs(patch).max(axis=(1, 2)) > 3
     cells, patch = cells[worth], patch[worth]
     at = cells[:, 0] * cols + cells[:, 1]
-    packed = pack_patches(at, patch, N)
+    packed = pack(patch_bytes(at, patch, N))
     (data / "terrain-fine.bin").write_bytes(packed)
     print(f"{len(at)} patches, {len(packed)} bytes, moved {np.abs(patch).max() / 100:.1f} m at most")
 
 
+def all_patches(data, raw):
+    """The whole of terrain-fine.bin, with what other files add to it."""
+    main(data, raw)
+    import far_cuttings, skate_park, sharp_steps  # they import this file
+    far_cuttings.main(data, raw)
+    skate_park.main(data, raw)
+    sharp_steps.main(data, raw)
+
+
 if __name__ == "__main__":
-    folders = [pathlib.Path(a) for a in (sys.argv[1:] + ["public/data", "data-raw"][len(sys.argv) - 1:])[:2]]
-    main(*folders)
-    import far_cuttings, skate_park  # they import this file
-    far_cuttings.main(*folders)
-    skate_park.main(*folders)
+    all_patches(*[pathlib.Path(a) for a in (sys.argv[1:] + ["public/data", "data-raw"][len(sys.argv) - 1:])[:2]])

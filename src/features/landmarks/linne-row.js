@@ -227,8 +227,9 @@ function no27(p, f, drop, q, Y) {
   F.window(1.9, low, 2.2, Y + 3.2 - low, dark); F.door(4.4, Y + 3.2, 1.15, { ...dark, glass: OAK, bar: OAK, door: true, panes: true });
   for (const t of [1.65, 4.5]) G.window(t, Y + 0.5, 1.9, 3, { ...dark, arch: 0.35, bars: [2, 1] });
   awning(f, at(W.face, 3.1), W.face.n, 5.9, Y + 2.35, Y + 2.95, 1.25, CLOTH);
-  F.window(13.5, Y, 1.15, 3, { ...dark, glass: OAK, bar: OAK, door: true, panes: true, bars: [1, 2] }); F.window(15.9, Y, 2.1, 3, { ...dark, glass: OAK, bar: OAK, door: true, bars: [1, 1] }); F.block(14.8, 5.2, Y + 3.35, Y + 3.65, 0.24, STONE);
-  f.band(W.ring, Y - 3, Y + 0.45, 0.1, STONE); stoop(p, M, 14.7, Y, 4.4);
+  const up = Math.max(Y, ...[12.9, 14.1, 14.9, 17].map((t) => p.ground(...off(at(M, t), M.n, 0.4)) + 0.03)); // the two shop doors begin above the pavement, which climbs here
+  F.window(13.5, up, 1.15, Y + 3 - up, { ...dark, glass: OAK, bar: OAK, door: true, panes: true, bars: [1, 2] }); F.window(15.9, up, 2.1, Y + 3 - up, { ...dark, glass: OAK, bar: OAK, door: true, bars: [1, 1] }); F.block(14.8, 5.2, Y + 3.35, Y + 3.65, 0.24, STONE);
+  f.band(W.ring, Y - 3, Y + 0.45, 0.1, STONE); stoop(p, M, 14.7, up, 4.4);
   for (const t of [0.3, 17.5]) { const [x, z] = off(at(M, t), M.n, 0.05); finial(p, f, x, z, s.EAVE + 0.1, TRIM, false); }
   for (const t of [0.4, 5.4, 12.5, 17.4]) { const [x, z] = at(M, t); f.block(x, z, ...M.n, 0.5, -drop, Y + 3.5, 0.12, STONE); }
 }
