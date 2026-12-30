@@ -127,7 +127,7 @@ function build(p, f, drop) {
   { const P = B[14], n = 8; range(n).forEach((k) => { const t = (E[14].len * (k + 0.5)) / n; axis(P, t, 1.05, k % 3 === 1); arched(P, t, 1.05); low(P, t, 1.1); if (k % 2) eye(P, t); }); bands(P, E[14].len, range(n).map((k) => [(E[14].len * (k + 0.5)) / n, 0.7])); }
   { const P = B[15]; axis(P, 1.15, 0.9, true); bands(P, E[15].len, [[1.15, 0.62]]); }
   // Shops in the stone foot.
-  for (const [ts, door] of SHOPS) { const P = along(FRONT); for (const t of ts) win(P, t, SEA + 0.55, 1.05, 1.75, { glass: GLASS, frame: DARK, fw: 0.09, bars: [0, 0] }); win(P, door, SEA + 0.03, 1, 2.3, { glass: OAK, door: true, panes: true, frame: DARK, fw: 0.09 }); }
+  for (const [ts, door] of SHOPS) { const P = along(FRONT); for (const t of ts) win(P, t, SEA + 0.55, 1.05, 1.75, { glass: GLASS, frame: DARK, fw: 0.09, bars: [0, 0], shop: true }); win(P, door, SEA + 0.03, 1, 2.3, { glass: OAK, door: true, panes: true, frame: DARK, fw: 0.09 }); }
 
   // Roof: steep to 2.2 m from the edge, then nearly flat; closed at the party walls.
   { const party = (i) => i === 1 || i === 5, q = inset(PLAN, (i) => (party(i) ? 0 : 2.2)), y0 = Y(TOP - 0.05), y1 = Y(34.4);

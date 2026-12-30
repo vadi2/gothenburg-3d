@@ -1,5 +1,5 @@
 // The work behind far-models.js, without three.js: a worker does it (worker-far.js).
-import { FULL } from './pack-geometry.js';
+import { FULL, shared } from './pack-geometry.js';
 
 const CELL = 0.8;          // m: at 1 the piers between the windows of a whole street folded away
 const WORTH = 300;         // triangles saved: fewer are not worth a mesh of their own
@@ -21,7 +21,7 @@ export function numbers(p) {
 }
 
 /** The coarse versions of meshes sharing one local frame (a house and its window frames). parts: { index: array or null,
- * attributes: { name: { array, itemSize, normalized, stride } } }, see pack-geometry.js. Returns the attributes of one mesh without index each, or null where it would save too little. */
+ * attributes: { name: { array, itemSize, normalized, stride } } }, see pack-geometry.js. Returns one mesh each in the same form, or null where it would save too little. */
 export function coarsen(parts) {
   const cells = new Map(), sum = []; // cell -> number; x, y, z, weight per number
   const corners = [], sizes = [];    // per geometry: the cell of every corner, the size of every triangle
@@ -67,7 +67,7 @@ export function coarsen(parts) {
       }
       far[name] = name === 'normal' && to instanceof Float32Array ? bytes(to) : { array: to, itemSize, normalized, stride };
     }
-    out.push(far);
+    out.push(shared(far) ?? { index: null, attributes: far });
   }
   return out;
 }
