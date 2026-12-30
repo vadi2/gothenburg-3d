@@ -23,5 +23,6 @@ outlines cut in `pipeline/blocks/ringon.py`. How high the ridges rise and the co
   in the south-east two gables of blue-grey sheet with seven square rooflights along the first ridge, 6 m; in the middle a pale blue hall of 8.4 m with a white strip across its east end; black gables on the north side; a small red lean-to in the south-west.
 - **Block at (225, -1740)**, four halls: 7.8 m with two gables and pairs of rooflights, 8.5 m with three gables behind a white parapet, 6.3 m half dark and half pale sheet, 4.7 m with three small gables and a flatter one.
 - **House with the pyramid (199, -1686)**: glass pyramid of 9.6 m on four low slopes of pale sheet, about 500 m2 of solar panels round it.
+- **The three red sheds (714,-1659), (728,-1637), (742,-1615)**: red sheet on the slope to the south-east, ochre-brown under moss to the north-west. **The boat club's hall** (588,-1589) is almost black towards the street, not blue-grey.
 - **Rail store by the goods yard (0, -1775)**, 325 m long, 8 m to the roof: four heads that stand 5 m higher, rooflights of 3.4 m in rows 4.8 m apart, solar panels in two strips along the north side.
 - **Hall at (912, -1736)**: solar panels over the whole northern half.

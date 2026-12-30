@@ -35,6 +35,7 @@ export const LOOKS = {
   ringArches: ridge(['#d8d9d6'], { roof: 'round', sheet: '#5f666b' }), // Smidesgatan 4, 1963: arched roofs on glued beams
   ringRedRoof: ridge(['#cfc9b8'], { sheet: '#a35747' }), // Järnmalmsgatan 6, 1952
   ringSheds: ridge(['#8a4a40'], { sheet: '#94594b' }),
+  ringMossSheds: ridge(['#8a4a40'], { sheet: '#94594b', sheetBy: { col: '#7d683f', at: [[-1075, -5245]] } }), // three in a row; moss on the slopes to the north-west, where the point far away lies
   ringYellowRed: { style: LAMELLA, plain: 1, walls: ['#b3935a'], brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#a8483e' }, // its wing, under red sheet
   ringYellowTiled: { style: LAMELLA, plain: 1, walls: ['#b3935a'], brick: 1, roof: 'hipped', pitch: 0.5, tiles: 1 }, // the house on Smidesgatan
   // Halls of several gables side by side: one colour for all of them. `ringNave` is the bare lightweight concrete of `ringConcrete`.
@@ -63,7 +64,7 @@ const HOUSES = [
   // The report shows these, or the aerial photo does.
   [594, 1986, 'ringTent'], [653, 1964, 'ringConcrete', 7.3, 2], [555, 1958, 'ringTent'], [516, 1943, 'ringTent'], [662, 1935, 'ringTent', 3.5, 1],
   [388, 1918, 'ringPark'], [29, 1778, 'ringStore'], [912, 1736, 'ringSolar'],
-  [668, 1707, 'ringTent'], [153, 1678, 'ringPale'], [714, 1659, 'ringSheds'], [728, 1637, 'ringSheds'], [742, 1615, 'ringSheds'], [722, 1649, 'ringPale'], [736, 1626, 'ringPale'], [734, 1655, 'ringPale'], [748, 1633, 'ringDark'],
+  [668, 1707, 'ringTent'], [153, 1678, 'ringPale'], [714, 1659, 'ringMossSheds'], [728, 1637, 'ringMossSheds'], [742, 1615, 'ringMossSheds'], [722, 1649, 'ringPale'], [736, 1626, 'ringPale'], [734, 1655, 'ringPale'], [748, 1633, 'ringDark'],
   [-189, 1614, 'ringPale'], [-230, 1589, 'ringArches'], 
   [395, 1561, 'ringRedRoof'], [656, 1550, 'ringPlaster'], [349, 1534, 'ringBrick'], [615, 1532, 'ringPlaster'],
   [-54, 1472, 'ringBrown'], [503, 1390, 'ringGreen'], [92, 1345, 'ringGarage'], [-62, 1333, 'ringRed'],
