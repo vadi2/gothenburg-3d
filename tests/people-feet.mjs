@@ -19,7 +19,7 @@ const OFF = 0.07;          // m between feet and ground that counts as wrong; sl
 const MAX_SHARE = 0.1;     // share of the people who may be wrong: some are halfway up a kerb
 const MAX_GROUND = 0.02;   // share of the grid that may be wrong: a café chair stands on it, or an edge runs through it
 const ORIGIN = [6, 12], HEAP = 8; // Gustaf Adolfs torg, beside x = z = 0; more people than this in one square metre is a heap
-const CAFE = [545, 800], SEEDS = 24, REACH = 0.2, IN_LEG = 0.05; // Avenyn; so many ways to sit for each guest; m from the wrist to the glass at most; m above the middle of a thigh where a wrist is inside the leg
+const CAFE = [545, 800], SEEDS = 24, REACH = 0.2, IN_LEG = 0.07; // Avenyn; so many ways to sit for each guest; m from the wrist to the glass at most; m above the middle of a thigh where a wrist is inside the leg
 const ANKLE = [0.05, 0.16], LEAN = 0.15; // m from the ground to the lower ankle; m between the neck of who leans back most and who leans forward most
 const LIPS = [0.147, 0.165]; // m from the head joint, inside the neck, forwards to the glass at the lips
 const PICNICS = [[-1300, 1900], [-1862, 2690]], RUGS = 40; // Slottsskogen with its playgrounds; asphalt yards between lawns; so many rugs at least for the result to mean something

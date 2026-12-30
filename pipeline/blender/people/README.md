@@ -33,7 +33,7 @@ What went wrong on the way, so that nobody repeats it:
 - The collarbones: aligned bone by bone with the photographed people, the movements lift the shoulders to the ears. `build_lifelike.mjs` takes the average idle pose as their rest,
   and 14 degrees lower (`SLOPE`): `drape.py` turns down the arms alone, and with collarbones still raised everybody seemed to wear shoulder pads.
 - The shoulders: measured over both arms, standing, 38 to 43 cm for the women and 44 to 52 cm for the men, by height, as the photographed people have them (`measure-shoulder-dist`, `torso-scale-horiz`
-  in `cast.py`). With narrower ones, as MakeHuman gives them with its arms down, heads look too large and jumpers hang like sacks.
+  in `cast.py`). With narrower ones, as they were until 30 December, heads look too large and jumpers hang like sacks.
 - Under a long sleeve there is no arm but the last 10 cm: a bent elbow comes through the cloth.
 - Folds painted along lines of equal noise close into rings, like stomach muscles or the shell of a tortoise. `folds()` in `export.py` draws long ones that begin and end.
 - Curls on the mesh of `afro01` show its grid; the picture of curls on `short01` does not.

@@ -312,9 +312,13 @@ function thighs({ position, joint, weight }, place, bones) {
     if (i < 0 || weight.getX(v) < 0.4) continue;
     const t = (H[i].y - y) / (H[i].y - K[i].y), n = Math.round(t * STEPS);
     if (n < 0 || n > STEPS || Math.abs(x - H[i].x - (K[i].x - H[i].x) * t) > 0.05) continue;
-    front[n] = Math.max(front[n], z - H[i].z - (K[i].z - H[i].z) * t);
+    const r = z - H[i].z - (K[i].z - H[i].z) * t;
+    if (r > 0.04) front[n] = Math.max(front[n], r); // the sides of a leg do not count
   }
-  return front.map((r, n) => r || front.slice(n).find(Boolean) || front.findLast(Boolean) || 0.09); // where no corner of the net lies: as beside it
+  return front.map((r, n) => { // where no corner of a coarse net lies: as on both sides of it
+    const a = front.slice(0, n + 1).findLast(Boolean), b = front.slice(n).find(Boolean);
+    return a && b ? (a + b) / 2 : a || b || 0.09;
+  });
 }
 
 /** Downloads everybody. Returns { cast(p), draw(...), begin(dt), end() } once they can be drawn. */
@@ -414,7 +418,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const r = (k) => (p.seed * k) % 1, pick = (l, k) => int(l[(r(k) * l.length) | 0]);
     const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1, hair = e.hair && r(6.17) < 0.65 ? pick(e.hairDyes, 8.53) : -1;
     p.scan = { e, scale: e.child ? (p.size * 1.75) / e.tall : 0.965 + 0.065 * r(11.3), row: -1, seen: 0, wait: 0, clip: null, was: null, mix: 1,
-      walk: `${e.sex}_walk${1 + ((r(2.9) * set.walks) | 0)}`, dye: [top, legs, hair], bag: 0, bagColour: 0, carry: 0, say: 0, sip: 0, idle: 0, heeds: 0, bored: 0, turn: 0, face: null };
+      walk: `${e.sex}_walk${1 + ((r(2.9) * set.walks) | 0)}`, dye: [top, legs, hair], bag: 0, bagColour: 0, carry: 0, say: 0, sip: 0, idle: 0, heeds: 0, bored: 0, turn: 0, face: null, raise: [-1, -1] }; // raise: how far the hands are lifted off the thighs (m), -1: not sitting
     // In the flags too, for the simple figure in the distance carries the same.
     if (e.scarf && p.flags & 5) p.flags = (p.flags & ~5) | 2;
     if (e.hood && p.flags & 4) p.flags = (p.flags & ~4) | 1;
@@ -566,7 +570,8 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     }
   }
   /** Lifts the hands of somebody who sits out of the thighs: the recorded people had others, and the arms of ours are as long as they are. */
-  function onThighs(q, h, { offset, thigh }, share) {
+  function onThighs(q, h, { offset, thigh }, share, s, step) {
+    const { smoothstep, clamp } = THREE.MathUtils;
     for (const j of LEGS) locate(j, q, h, offset);
     for (const [i, { list: [shoulder, elbow, hand] }] of LIMB.entries()) {
       for (const j of lineage[i]) locate(j, q, h, offset);
@@ -575,12 +580,14 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         const H = at[HIP[l]], K = at[KNEE[l]];
         to.set(along, 0, 0).applyQuaternion(turned[hand]).add(at[hand]); way.subVectors(K, H);
         const t = from.subVectors(to, H).dot(way) / way.lengthSq();
-        if (t < 0 || t > 1) continue;
-        const k = t * (thigh.length - 1), n = Math.min(thigh.length - 2, k | 0), r = thigh[n] + (thigh[n + 1] - thigh[n]) * (k - n) + 0.018; // half a hand
+        const k = clamp(t, 0, 1) * (thigh.length - 1), n = Math.min(thigh.length - 2, k | 0), r = thigh[n] + (thigh[n + 1] - thigh[n]) * (k - n) + 0.018; // half a hand
         const aside = to.x - H.x - way.x * t, high = to.y - H.y - way.y * t;
-        if (Math.abs(aside) < r) up = Math.max(up, (Math.sqrt(r * r - aside * aside) - high) * THREE.MathUtils.smoothstep(high, -0.1, -0.04)); // not whoever has a hand beside the leg
+        // Less and less past the hip, the knee and the side of the leg, or a hand that rests there jumps up and down with every breath.
+        const over = smoothstep(t, -0.12, 0.05) * (1 - smoothstep(t, 0.95, 1.1)) * (1 - smoothstep(Math.abs(aside), 0.7 * r, r)) * smoothstep(high, -0.1, -0.04);
+        if (over > 0) up = Math.max(up, (Math.sqrt(r * r - aside * aside) - high) * over);
       }
-      if (up < 0.002) continue;
+      up = s.raise[i] = s.raise[i] < 0 ? up : s.raise[i] + (up - s.raise[i]) * Math.min(1, step * 5);
+      if (up < 0.0005) continue;
       sole.copy(turned[hand]); goal.copy(at[hand]); goal.y += up * share; side.subVectors(at[elbow], at[shoulder]);
       fold(q, h, offset, shoulder, elbow, hand);
       own.copy(turned[elbow]).invert().multiply(sole).toArray(q, hand * 4);
@@ -742,7 +749,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       const s = p.scan, { e } = s, level = e.levels[Math.max(0, shapes.findIndex(([, far]) => d < far))];
       if (level.n === ROOM) return false;
       const fresh = s.row < 0;
-      if (fresh) { if (!free.length) return false; s.row = free.pop(); holders.add(s); }
+      if (fresh) { if (!free.length) return false; s.row = free.pop(); s.raise[0] = s.raise[1] = -1; holders.add(s); }
       s.seen = frame; s.wait += dt;
       const every = d < set.often[0] ? 1 : d < set.often[1] ? 2 : 3;
       if (fresh || (frame + s.row) % every === 0) {
@@ -803,7 +810,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         if (d < NOTICE + 6) { heed(s, step, phone || s.sip || rain ? null : riderSeen(x, z, h), g.looks); if (Math.abs(s.turn) > 0.004) bend(A, ha, e, 1, Y, s.turn); }
         // The arms hang from the neck: who has turned it to the phone or the rider puts the hands back on the table.
         if (g.table && p.glass && up < 1) for (const i of [0, 1]) if (palms[i] && !(texts && i)) rest(A, ha, e, i, 1 - up, 0);
-        if (g.mode === 'sit' && up < 1) onThighs(A, ha, e, 1 - up);
+        if (g.mode === 'sit' && up < 1) onThighs(A, ha, e, 1 - up, s, step); else s.raise[0] = s.raise[1] = -1;
         write(s.row, A, ha, e); moved = true;
         if (e.lives && d < shapes[0][1] + 1) express(s, g, p, x, y, z, h, step, phone && lift < 0.5);
       }
