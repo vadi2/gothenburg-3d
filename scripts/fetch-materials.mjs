@@ -47,8 +47,8 @@ const toLinear = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 25
 const toSrgb = (v) => 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
 
 /** The colour divided by its mean, without the slow changes that would show as a grid when the picture repeats. */
-function evenColour(rgb, n, flat) {
-  const cells = 8, k = n / cells, out = Buffer.alloc(rgb.length);
+function evenColour(rgb, n, flat, cells = 8) {
+  const k = n / cells, out = Buffer.alloc(rgb.length);
   for (let c = 0; c < 3; c++) {
     const slow = new Float64Array(cells * cells);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) slow[Math.floor(y / k) * cells + Math.floor(x / k)] += toLinear[rgb[3 * (y * n + x) + c]] / (k * k);
@@ -64,6 +64,16 @@ function evenColour(rgb, n, flat) {
     for (let i = 0; i < n * n; i++) out[3 * i + c] = Math.round(toSrgb(Math.min(1, (v[i] / mean) * MEAN)));
   }
   return out;
+}
+
+/** Takes the stains out of an evened colour (`clean` in the table) and leaves the grain: patches from a hand's width up go, and what is still much darker than the rest is lifted most of the way. */
+function withoutStains(rgb, n, clean) {
+  const FLOOR = 0.93, LEFT = 0.25, even = evenColour(rgb, n, clean, 32);
+  for (let i = 0; i < n * n; i++) {
+    const own = (toLinear[even[3 * i]] + toLinear[even[3 * i + 1]] + toLinear[even[3 * i + 2]]) / (3 * MEAN);
+    if (own < FLOOR) for (let c = 0; c < 3; c++) even[3 * i + c] = Math.round(toSrgb(((FLOOR - (FLOOR - own) * LEFT) / own) * toLinear[even[3 * i + c]]));
+  }
+  return evenColour(even, n, 0); // back to the mean
 }
 
 /** Fills raked joints (`flush` in the table) in the colour, the normals and the occlusion. Mortar is told from brick by its colour, more blue for its red, and by its depth. */
@@ -85,7 +95,7 @@ function fillJoints(rgb, normal, arm, n, lighter) {
 }
 
 async function make(name) {
-  const { source: id, own, flat, flush, busy, standard = true } = MATERIALS[name];
+  const { source: id, own, flat, clean, flush, busy, standard = true } = MATERIALS[name];
   const files = own ? null : await json(`https://api.polyhaven.com/files/${id}`), info = own ? null : await json(`https://api.polyhaven.com/info/${id}`);
   const get = own ? (kind) => mine(name, kind) : (kind) => map(id, files, kind);
   const [colour, normal, arm] = [await get('Diffuse'), await get('nor_gl'), await get('arm')];
@@ -105,7 +115,7 @@ async function make(name) {
     });
     mkdirSync(`public/${dir}`, { recursive: true });
     const path = (what) => `public/${dir}/${name}-${what}.webp`;
-    const even = evenColour(rgb, px, flat);
+    const even = clean ? withoutStains(evenColour(rgb, px, flat), px, clean) : evenColour(rgb, px, flat);
     // Soft pictures such as plaster lose what little they have at the usual quality, and are small at a high one.
     const save = async (picture, q, file) => { await picture(q).toFile(file); if (statSync(file).size < px * px / 8) await picture(92).toFile(file); };
     await save((q) => sharp(even, { raw: { width: px, height: px, channels: 3 } }).webp({ quality: q, effort: 6, smartSubsample: true }), quality.colour, path('colour'));
