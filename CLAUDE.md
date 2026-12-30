@@ -97,9 +97,9 @@ These replace messages to each session. Merging `main` at the start of a round b
 - **Wear is the exception** (owner, 30 December: "Too many houses have things running off windows or the roads are bad - the city looks better than this, let's make it nicer by removing some of these things and keeping
   maybe 10%"). For both teams. About one house in ten and a tenth of the length of the streets may look worn: runs under windows and gutters, plaster or paint come off, soot, damp, spray; cracks, patches, oil, dirt in the gutter.
   Chosen once per house or stretch of street, not per effect; works and back walls first, hardly ever in the streets people know. The rest is well kept, but not flat: the grain of the photographed materials and soft shadows stay.
-  T07 (walls) and T16 (streets) build the choice into the shared code. Don't bring dirt or damage back from a reference photo, in a model of your own either, unless the place is known for it.
-- **Little on the screen at a time** (owner, 30 December). While riding, the clues are on by default; the news of the day's improvements is off until the visitor switches it on in the menu.
-  Nothing on the screen lies over anything else: whoever adds to it measures that at 360x640 and 412x780.
+  T07 (walls) and T16 (streets) build the choice into the shared code; everybody else uses it once it is on `main`, and until then adds no wear. Don't bring dirt or damage back from a reference photo, in a model of your own either, unless the place is known for it.
+- **Little on the screen at a time** (owner, 30 December). While riding, the clues are on by default; the news of the day's improvements is off until the visitor switches it on in the menu (T104 builds that).
+  No text, button or card covers another: whoever adds one measures that at 360x640 and 412x780.
 - **Work autonomously.** Don't ask the owner questions or wait for answers; make the sensible choice and note it in the PR.
 - **Merge your own PRs** as soon as build, smoke and CI pass. If auto-merge is available
   (`gh api repos/vadi2/gothenburg-3d --jq .allow_auto_merge` says `true`), switch it on when you open the PR:
