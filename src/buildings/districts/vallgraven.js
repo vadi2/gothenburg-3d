@@ -92,7 +92,7 @@ export const LOOKS = {
 // A point inside each house (metres east and north) and its look. Heights are the map's.
 const HOUSES = [
   [-281, -465, 'yardPink'], [-249, -447, 'yardCream'],
-  [-70, -488, 'moatHotel', 19.5, 2], [-110, -480, 'moatNeighbour', 19.5, 2], [-75, -461, 'moatLow', 14.9, 2], [-48, -472, 'basarWhite', 14.6, 2], [-10, -430, 'squareStore', 17.2, 2], [5, -500, 'squareStoreCorner', 18, 2],
+  [-70, -488, 'moatHotel', 17.5, 2], [-110, -480, 'moatNeighbour', 17.5, 2], [-75, -461, 'moatLow', 12.7, 2], [-48, -472, 'basarWhite', 11.2, 2], [-10, -430, 'squareStore', 15.8, 2], [5, -500, 'squareStoreCorner', 18, 2],
   [-248, -205, 'besideSveahuset'],
   [-68, -392, 'victoria'], [-90, -399, 'victoriaNext'],
   [-460, -704, 'barredGlass'],

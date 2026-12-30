@@ -10,7 +10,8 @@ import { edges, lid } from './facade.js';
 const PLASTER = paint('#ddd7c8', 'ochre'), TRIM = paint('#e6e2d8', 0), BLOCKS = paint('#d3ccbc', 'granite'), QUOIN = paint('#e0dacd', 'granite'), GRANITE = paint('#938d84', 'granite'), STONE = paint('#7f6a63', 'granite');
 const SASH = paint('#4b3a33', 0), OAK = paint('#3f4a44', 'wood'), ROOF = paint('#5a5150', 'roofing'), CAP = paint('#63564f', 'copper'), EDGE = paint('#5d534f', 0), YARD = paint('#b9b4a8', 'ochre'), GREY = paint('#6f7174', 'roofing'), WHITE = paint('#e8eaea', 0), PANE = paint('#46545b', 'pane');
 
-const SEA = 1.4, Y = (s) => s - SEA, O = [-38.3, 503.4], at = (x, z) => [x - O[0], z - O[1]];
+// The floors were first measured from a street 2 m above the sea; it lies at 3.1 there. So everything below the eaves is drawn a little lower than its number says: K times as high.
+const LEVEL = 14.05, K = (LEVEL - 3.1) / (LEVEL - 2), SEA = 1.4, Y = (s) => (s < LEVEL ? LEVEL - (LEVEL - s) * K : s) - SEA, O = [-38.3, 503.4], at = (x, z) => [x - O[0], z - O[1]];
 const EAVE = 15.2, RIDGE = 17.2, BACK = 15.5, LOW = 13;
 const [A, B, C, D, E] = [[-51.2, 482.2], [-41.2, 502.6], [-38.3, 503.4], [-24.6, 504.5], [-20.4, 466.3]].map((q) => at(...q));
 const YARDSIDE = [[-41, 476.9], [-35.7, 487.4], [-33.6, 489.2], [-23.1, 490.6]].map((q) => at(...q));
@@ -28,7 +29,7 @@ const DOOR = 9.7, W_AXES = [2, 6, DOOR, 13.4, 17], S_AXES = [3.2, 6, 8, 10, 12.3
 
 function build(p, f, drop) {
   const foot = Math.min(-drop, Y(0.4)), g = f.fine ?? f, P = along(WEST), Q = along(SOUTH);
-  const win = (P, t, s, w, h, o = {}) => { const [x, , z] = P(t, 0, 0); f.window(x, z, P.n[0], P.n[2], Y(s), w, h, { frame: TRIM, bar: SASH, fw: 0.2, out: 0.09, bars: [1, 1], thick: 0.05, ...o }); };
+  const win = (P, t, s, w, h, o = {}) => { const [x, , z] = P(t, 0, 0); f.window(x, z, P.n[0], P.n[2], Y(s), w, h * K, { frame: TRIM, bar: SASH, fw: 0.2, out: 0.09, bars: [1, 1], thick: 0.05, ...o }); };
   const course = (P, hex, t0, t1, s0, s1, d, d0 = 0) => ledge(f, P, hex, t0, t1, Y(s0), Y(s1), d, d0);
   const RING = [A, B, C, D, E], shaft = round(R, SHAFT), drum = round(R - 0.15, DRUM);
 
@@ -55,8 +56,8 @@ function build(p, f, drop) {
   // The western street: five windows, the first beyond a strip of blocks, the door under the third.
   for (const t of W_AXES) { upper(P, t, 'point'); if (t !== DOOR) win(P, t, 2.25, 1.35, 1.95, { arch: 0.3, fw: 0.24 }); }
   quoins(P, 4); quoins(P, 0.3, 0.55);
-  { const [x, , z] = P(DOOR, 0, 0), y = p.ground(x + P.n[0] * 0.6, z + P.n[2] * 0.6) + SEA + 0.03;
-    win(P, DOOR, y, 1.7, 4.15 - y, { glass: OAK, door: true, frame: STONE, bar: OAK, fw: 0.3, out: 0.2 });
+  { const [x, , z] = P(DOOR, 0, 0), y = p.ground(x + P.n[0] * 0.6, z + P.n[2] * 0.6) + 0.03; // in the model's own height
+    f.window(x, z, P.n[0], P.n[2], y, 1.7, Y(4.15) - y, { glass: OAK, door: true, frame: STONE, bar: OAK, fw: 0.3, out: 0.2, bars: [1, 1], thick: 0.05 });
     for (const s of [-1.3, 1.3]) { course(P, STONE, DOOR + s - 0.24, DOOR + s + 0.24, 0.4, 4.3, 0.36); course(P, STONE, DOOR + s - 0.3, DOOR + s + 0.3, 4.3, 4.5, 0.44); }
     course(P, STONE, DOOR - 1.7, DOOR + 1.7, 4.5, 4.85, 0.55); crown(f, P, DOOR, 3.4, Y(4.85), 0.85, 0.5, STONE, STONE, 10); }
 
@@ -67,7 +68,7 @@ function build(p, f, drop) {
   // Three windows on every floor of the tower.
   for (const a of [-36, 0, 36]) {
     const c = [Math.cos(AIM + a * DEG), Math.sin(AIM + a * DEG)], r = R * Math.cos(11 * DEG), x = T[0] + c[0] * r, z = T[1] + c[1] * r, o = { frame: TRIM, bar: SASH, fw: 0.12, out: 0.07, bars: [1, 1], thick: 0.05 };
-    f.window(x, z, c[0], c[1], Y(2.2), 0.95, 2.1, o); f.window(x, z, c[0], c[1], Y(6.35), 0.98, 2.3, { ...o, arch: true }); f.window(x, z, c[0], c[1], Y(11), 0.98, 2.1, { ...o, arch: true });
+    f.window(x, z, c[0], c[1], Y(2.75), 0.95, 1.55 * K, o); f.window(x, z, c[0], c[1], Y(6.35), 0.98, 2.3 * K, { ...o, arch: true }); f.window(x, z, c[0], c[1], Y(11), 0.98, 2.1 * K, { ...o, arch: true });
   }
 
   // Above the eaves: a drum with small round-headed windows, a cove, a sheet ring with little dormers, the ribbed dome and its spire.

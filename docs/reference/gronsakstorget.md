@@ -7,7 +7,7 @@ Roofs: the city's aerial photo of 2025. Eaves: its base map, in metres above the
 | Where | What it is | In the game before |
 | --- | --- | --- |
 | Corner house, (-35,490) | cream plaster, three floors, a round corner tower under a dome with a ring of small windows, a carved red-brown door on the western street, a white ten-sided dome over the yard; eaves 15.2, ridge 17.2 | a pale faceted roof, no tower |
-| Hotel (-70,488), neighbour (-110,480) | four floors; white, and pale yellow with pale corner stones | five floors, brown and yellow |
+| Hotel (-70,488), neighbour (-110,480) | four floors; white, and pale yellow with pale corner stones | lilac and grey-yellow |
 | White house (-48,472) | round dormers in a green roof | plain |
 | The store (-10,430) and its corner (5,500) | a flat green roof with a glass roof of 28 x 12 m and plant; the corner, rebuilt in the 1980s, has a front of glass towards the square | one plain green roof |
 | Kungstorget's east side, (125,385) | a closed ring: a long yellow-grey house of three floors under a hipped green roof, white three-floor houses with steep green roofs at the northern corner, a small house with an orange gable, one black roof with a pale middle, a red flat roof in the yard | grey flat roofs |
