@@ -7,7 +7,8 @@ Run it after build_rocks.py and crowns.py: where rocks.json has a rock, the phot
 
 Sources: Ortofoto 2025 and, where that is blank (Mölndal), 2021, and Höjdmodell 2022, all by Göteborgs Stad, CC0; the soil map by SGU, CC0; streets, houses, water and use of the land: data-raw/outer (Overture Maps).
 
-Writes bare-rock.bin, gzipped: four int32: x0, z0 (m, the corner in the north-west), columns, rows; then a byte for each cell of CELL m, row by row from the north: how much of it is bare, 0 to 15.
+Writes bare-rock.bin, gzipped: four int32: x0, z0 (m, the corner in the north-west), columns, rows; then a byte for each cell of CELL m, row by row from the north: how much of it is bare, 0 to 15;
+4 also stands for heath between and round the rocks.
 terrain.js paints that into its map of the woods and rocks.
 
 How: rock is grey in this photo (red and blue are equal), and heather, grass, leaves and bare crowns are brown. Asphalt, gravel, roofs and some crowns are grey as well. So only ground counts that the soil map
@@ -43,6 +44,7 @@ WIDTH = {"motorway": 14, "trunk": 13, "primary": 12, "secondary": 11, "tertiary"
 LAID = {"pitch", "playground", "pedestrian", "plaza", "railway", "track", "marina", "landfill", "garages", "stadium", "schoolyard"}  # never rock
 SURE = (0.35, 0.65)        # of the model: from where grey ground counts as rock, and from where in full
 LEAST = 100                # m2: smaller patches are left out
+HEATH = 0.27, 3            # what the ground between and round rocks gets at least, where it is no lawn: too little for rock, enough for thin, dry ground; how far, in cells
 STIFF = 0.02               # how much the model is held back from fitting every single example
 # Places that I looked at in the photo, x, z, m: bare rock, and grey ground that is something else (asphalt, gravel, roofs, heaps of stone, bare crowns, ploughed fields)
 ROCK = [
@@ -236,10 +238,12 @@ def main(raw, data):
     large = ndi.sum(bare, patch, np.arange(n + 1)) * CELL ** 2 > LEAST
     large[0] = False
     bare = np.where(ndi.maximum_filter(large[patch], 3) | mapped, bare, 0)
-    levels = np.round(np.clip(bare, 0, 1) * 15).astype(np.uint8)
+    rocky = ndi.maximum_filter(bare > 0.4, 2 * HEATH[1] + 1)
+    heath = natural & rocky & (free > 0.75)
+    levels = np.round(np.where(heath, np.maximum(bare, HEATH[0]), bare) * 15).astype(np.uint8)
     body = np.array([X0, Z0, COLS, ROWS], "<i4").tobytes() + levels.tobytes()
     (data / "bare-rock.bin").write_bytes(gzip.compress(body, 9, mtime=0))
-    print(f"{bare.sum() * CELL ** 2 / 1e4:.0f} ha of rock, {(bare * mapped).sum() * CELL ** 2 / 1e4:.0f} of them on the {mapped.sum() * CELL ** 2 / 1e4:.0f} ha that maps call rock; {(data / 'bare-rock.bin').stat().st_size / 1000:.0f} kB")
+    print(f"{bare.sum() * CELL ** 2 / 1e4:.0f} ha of rock, {(bare * mapped).sum() * CELL ** 2 / 1e4:.0f} of them on the {mapped.sum() * CELL ** 2 / 1e4:.0f} ha that maps call rock; {heath.sum() * CELL ** 2 / 1e4:.0f} ha of heath and rock; {(data / 'bare-rock.bin').stat().st_size / 1000:.0f} kB")
 
 
 if __name__ == "__main__":
