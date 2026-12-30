@@ -55,6 +55,7 @@ WORTH = 0.3     # m that a patch has to move the ground
 SEAM = 3.0      # m from the cells without such a patch, along which it fades
 INSIDE = 3.0    # m from the walls of a house: farther in the ground stays as it is
 AREA = (-1900, -1500, 1500, 900)  # x, y: the centre
+HOLES = [(-1160, -665, -1122, -640)]  # x0, y0, x1, y1, where the ground stays as it is: the way down into the parking house by Första Långgatan, which the game's house does not have
 TILE = 400      # m: the scan is fetched in squares of that size
 
 
@@ -264,6 +265,7 @@ def main(data, raw, area=AREA):
     much = 1 - fade(cKDTree(foot).query(p)[0], REACH)
     much *= 1 - fade(away, (INSIDE, INSIDE + 2))
     much *= fade(shapely.distance(water, points), SHORE)
+    much[shapely.intersects(shapely.union_all([shapely.box(*h) for h in HOLES]), points)] = 0
     if len(pit):
         much *= fade(cKDTree(pit).query(p)[0], DEEP[1:])
     bed = 1 - fade(np.abs(want - old), BED)  # a lane that leans with the slope it lies on does not count

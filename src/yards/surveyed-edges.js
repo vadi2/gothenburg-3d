@@ -30,7 +30,7 @@ const LINKED = [-5000, 6400, -4775, 6645]; // the linked homes of southern Tynne
 const STAIR = 5; // m: shorter railings belong to stairs
 const ALONE = 2.4; // m: a fence of which a part is missing goes if what stands is shorter than this,
 const JOINT = 0.6, BEFORE = 2.6; // joins no other fence, hedge or wall within so many metres, and has a door within so many
-const DROP = 2; // m
+const DROP = 2.5; // m
 const OLD_TOWN = new Set(['Inom Vallgraven', 'Otterhällan', 'Kvarnberget']); // only the walls that hold a terrace back (HELD in pipeline/plot_edges.py): of granite blocks
 const CONCRETE = new Set(['Heden', 'Stampen']); // the same walls: smooth, also the low ones where the ground steps
 const LONE = 3, GAP = 1, AT_HOUSE = 0.6; // m: a railing shorter than this goes without a door too, if nothing stands within GAP of its ends and no house within AT_HOUSE: what is left beyond a path that the game leads through it. Pickets may stand between a gate and a drive
