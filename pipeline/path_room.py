@@ -39,6 +39,7 @@ STRAIGHT = 0.26  # sine of how much a street may bend where a path crosses it, f
 WIDTHS = {
     (1740, -32305, 11216, -41411): (32, [(0, 0), (440, 0), (465, 0.4), (520, 0.4), (640, 0.8), (740, 0.9), (775, 0)]),  # Toltorpsgatan: fence on its right
     (19075, -24324, 19566, -25886): (42, [(0, 0), (25, 0), (35, 0.7), (56, 0.7), (72, 1.9), (90, 1.9), (108, 0)]),  # Mölndalsvägen: a new block right on the line
+    (2979, 139, 4253, 195): (32, [(0, 0), (95, 0), (108, -0.4), (119, -0.9), (124, 0), (127.5, 0)]),  # the quay at Drottningtorget: room between the parked bicycles under the trees and the parked cars
 }
 
 
