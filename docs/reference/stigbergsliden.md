@@ -5,7 +5,7 @@ From colour photos in [klavestenen-plan] (the city's plan for the block Klåvest
 Some street and air pictures in that report come from a map service or have no named origin; nothing here is taken from those.
 Compared on e3cde5295 at 13:00, in Standard only.
 **Built since** (T39, 25 December): Sjömanshuset, the office house and Stigbergsliden 12 as models in `src/features/landmarks/` (`sjomanshuset.js`, `stigbergshuset.js`, `stigbergsliden12.js`), looks for
-the long house and the yellow neighbours in `districts/stigbergstorget.js`. What "Game" says about these is how they were before. The two new houses on Kjellmansgatan are `src/features/landmarks/kjellmansgatan.js`, after the survey and the same drawing. Still open: Henriksberg's own shape, the street, the hill, the church.
+the long house and the yellow neighbours in `districts/stigbergstorget.js`. What "Game" says about these is how they were before. The two new houses on Kjellmansgatan are `src/features/landmarks/kjellmansgatan.js`, after the survey and the same drawing. Henriksberg has had its levels since 30 December 2026 (`majorna-measured.js`). Still open: the street, the hill, the church.
 
 | Look from | Yaw | What |
 |---|---|---|
