@@ -38,7 +38,7 @@ export function streetCorners(segments, blocked = () => false, owns = () => fals
       others.insert({ ax, az, bx, bz, w }, Math.min(ax, bx) - w, Math.min(az, bz) - w, Math.max(ax, bx) + w, Math.max(az, bz) + w);
     }
   }
-  const free = ([x, z]) => !others.at(x, z).some((o) => distSqToSegment(x, z, o.ax, o.az, o.bx, o.bz) < o.w * o.w) && !blocked(x, z);
+  const free = ([x, z]) => !others.at(x, z).some((o) => distSqToSegment(x, z, o.ax, o.az, o.bx, o.bz) < o.w * o.w), open = ([x, z]) => !blocked(x, z);
   const round = ({ s }) => KERBED.has(s.c) && s.c !== 'layby' && !s.br && !owns(s) && !tapers.has(s) && !settStreet(s) && !carriagewayRed(s);
   /** Has the street of this side its kerb where the arc ends? */
   const kerbAt = ({ s, i, dir, side, to }) => {
@@ -76,7 +76,7 @@ export function streetCorners(segments, blocked = () => false, owns = () => fals
     const l = Math.hypot(ax + b.arm.ux, az + b.arm.uz), ux = (ax + b.arm.ux) / l, uz = (az + b.arm.uz) / l, d = r / Math.sin(gap / 2);
     const c = { x, z, cx: x + ux * d, cz: z + uz * d, r, ux, uz, ends: [a, b].map(({ arm }) => [x + arm.ux * r / tan, z + arm.uz * r / tan]), chord: 2 * r * Math.cos(gap / 2), deep: d - r * r / d };
     c.sides = [a, b].map(({ arm, f, side }) => ({ s: arm.s, i: arm.i, dir: arm.dir, side, to: f + r / tan }));
-    if (c.sides.every(kerbAt) && free([x + ux * 0.1, z + uz * 0.1]) && [0.1, 1.2].every((e) => arcPoints(c, e, 8).every(free))) out.push(c);
+    if (c.sides.every(kerbAt) && free([x + ux * 0.1, z + uz * 0.1]) && [0.1, 1.2].every((e) => arcPoints(c, e, 8).every(free)) && [0.1, 0.6].every((e) => arcPoints(c, e, 8).every(open))) out.push(c); // paving may run up to a wall
   }
   return out;
 }

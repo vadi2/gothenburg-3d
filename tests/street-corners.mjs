@@ -34,7 +34,7 @@ const crossed = corners.filter((c) => c.sides.some(({ side, cut }, k) => !cut.at
 check(!crossed.length, `the arcs at both ends of a piece of street don't pass each other: ${crossed.length} do ${at(crossed)}`);
 const over = corners.filter((c) => [0.1, 1.2].some((behind) => arcPoints(c, behind, 16).some(([x, z]) => streets.covering(x, z, M_ALL, 0.15, null, false))));
 check(!over.length, `none lies on another street, a track or a path: ${over.length} do ${at(over)}`);
-const housed = corners.filter((c) => [0.1, 1.2].some((behind) => arcPoints(c, behind, 8).some(([x, z]) => house(x, z))));
+const housed = corners.filter((c) => [0.1, 0.6].some((behind) => arcPoints(c, behind, 8).some(([x, z]) => house(x, z))));
 check(!housed.length, `none lies in a house: ${housed.length} do ${at(housed)}`);
 const lost = corners.filter((c) => arcPoints(c, 0.5, 4).slice(1, -1).some(([x, z]) => !streets.behindCorner(x, z).some((o) => o.c === c && Math.abs(o.behind - 0.5) < 0.01)));
 check(!lost.length, `the pavement round it is found again: ${lost.length} not ${at(lost)}`);
