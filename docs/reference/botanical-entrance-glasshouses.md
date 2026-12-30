@@ -45,7 +45,7 @@ Game: -1010,2690 facing yaw 130; -960,2712 from 12 m up facing yaw 300.
 ## Dag Hammarskjöldsleden before the garden, row 261
 Game: -990,2625 from 9 m up facing yaw 32; -985,2618 from 9 m up facing yaw 212.
 
-**The two directions of the motorway run together into one field of asphalt, with only one white line between them, no rail and no strip.** The gap between them closes at about (-1060,2712). A rail stands in the middle further south, at about (-1189,2876), and again in the north from about (-851,2368) to the tram bridge, but not here.
+**The two directions of the motorway run together into one field of asphalt, with only one white line between them, no rail and no strip.** Coming from the south, the strip between them ends at about (-1060,2712). A rail stands in the middle further south, at about (-1189,2876), and again in the north from about (-851,2368) to the tram bridge, but not here.
 
 - Real, 2025: **two thin dark rails (a) 1.5 m apart with pale ground between them, and a white edge line outside each, about 3 m in all**, along (-1076,2729), (-1018,2650), (-972,2580) and on to the tram bridge. North-west of it two lanes, about 9 m to the outer line; south-east of it three, about 15 m.
 - **Between the motorway and the service road** there is no verge and no white picket fence but one thin wall: low before the entrance, under 1 m, from about (-1045,2715) to (-990,2636), and on both sides of that a **screen about 3 m high** (a, both from their shadows), which goes on north to (-953,2580) at least and south past (-1148,2860).
