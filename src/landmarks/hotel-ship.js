@@ -6,7 +6,7 @@ import { BLACK, CREAM, ensign, gangway, mast, rails } from './ship-parts.js';
 
 const L = 50, B = 5.85, DECK = 5.4, UP = 8.4, ROOF = 11.4, HOUSE = 13.4, FRONT = 14.2; // m: half length, half beam; deck of the hull, two storeys on it, the houses on the roof
 const AFT = -41, FORE = 36, WALL = 38.3; // m along: where the round stern and the bow begin, front of the white decks
-const WHITE = '#eef0ee', HULL = '#23272b', BOOT = '#6b4238', GREEN = '#4f9684', FELT = '#8b7d67', BAND = '#c9402f', BOARDS = '#4a3b31', TIMBER = '#9a7f5a', MAST = '#cda98c', SEAMS = ['#dfe2e0', '#33383c'], PORT = '#7db7bb', STEEL = '#1f2224';
+const WHITE = '#eef0ee', HULL = '#23272b', BOOT = '#6b4238', GREEN = '#3f7b6c', FELT = '#8b7d67', BAND = '#c9402f', BOARDS = '#4a3b31', TIMBER = '#9a7f5a', MAST = '#cda98c', SEAMS = ['#dfe2e0', '#33383c'], PORT = '#7db7bb', STEEL = '#1f2224';
 export const HOTEL_PAINT = [WHITE, HULL, BOOT, GREEN, BAND, STEEL];
 const both = [-1, 1];
 const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
@@ -36,7 +36,7 @@ function sideWindow(s, glass, u, y, d) {
   const quad = (a, b, p, q, out, k) => { const v = d * (B + out); s.quad([u + d * a, v, p], [u + d * b, v, p], [u + d * b, v, q], [u + d * a, v, q], k); };
   quad(0.58, -0.58, y - 0.78, y + 0.78, 0.03, WHITE); quad(0.48, -0.48, y - 0.68, y + 0.2, 0.05, glass); quad(0.48, -0.48, y + 0.27, y + 0.68, 0.05, glass);
   const arc = [-1, -0.5, 0, 0.5, 1].map((x) => [u + x * 0.74, y + 0.86 + 0.2 * (1 - x * x)]);
-  for (let i = 0; i < 4; i++) { const [[a, p], [b, q]] = [arc[i], arc[i + 1]]; s.quad([a, d * B, p], [b, d * B, q], [b, d * (B + 0.28), q], [a, d * (B + 0.28), p], WHITE, true); }
+  for (let i = 0; i < 4; i++) { const [[a, p], [b, q]] = [arc[i], arc[i + 1]]; s.quad([a, d * B, p], [b, d * B, q], [b, d * (B + 0.2), q], [a, d * (B + 0.2), p], WHITE, true); }
 }
 /** Round window in a wall across the ship that looks to the bow (d = 1) or astern. */
 function port(s, u, v, y, d) { for (const [r, o, k] of [[0.4, 0.03, WHITE], [0.33, 0.05, PORT]]) s.poly(Array.from({ length: 10 }, (_, i) => { const a = (d * i * Math.PI) / 5; return [u + d * o, v + Math.cos(a) * r, y + Math.sin(a) * r]; }), k); }
@@ -54,6 +54,7 @@ function funnel(s, u, y, h) {
 }
 
 export function hotelShip({ s, glass }) {
+  s.photo([TIMBER], 'wood-panel');
   hull(s);
   const wall = (u0, u1, v0, v1, y0, y1, roof) => s.box(u0, u1, v0, v1, y0, y1, WHITE, roof);
   wall(-34.4, WALL, -B, B, DECK, ROOF, GREEN); wall(-42, -34.4, -B, B, DECK, UP, GREEN);
