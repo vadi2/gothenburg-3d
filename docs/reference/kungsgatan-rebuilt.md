@@ -47,10 +47,10 @@ Rebuilt 2019 to 2023. The fronts to Kungsgatan and the lower roof with its dorme
 - White plaster, **five axes, three floors over four arched openings**. Flat pilasters with scrolls at the top, a **low triangular gable with a half-round window**, dark red windows.
 - Its left neighbour is yellow with red dormers. The right one is grey-cream with rich window frames; on its roof blue solar panels (air).
 
-*Game* (Standard, f48679a9):
-- **Kungsgatan** (100,268 facing yaw 205, looking up 14 degrees): the beige house is **ochre brick with dark red-brown bands**, nine axes as real, but of small windows, over a ground floor in grey stone; the white house is **red-brown** with a broad plain gable. Two floors over the shop, as real. No frames, no red metal floor, no dormers.
-- **Vallgatan 40** (116,338 facing yaw 300): the same ochre brick, four axes, a broad gable, ordinary shop fronts in grey stone; no arches, no pilasters. The right neighbour is white with arches, real grey-cream with rich frames. The left one is yellow in both; its red dormers are missing.
-- From Avenyn's end (226,412 facing yaw 315) nothing red rises over the roofs.
+*Game* (T23, `hernhutaren.js`): the beige and the white house, the red floors and Vallgatan 40 are built from the photos of 2023 and the air photo. Read off those photos as well:
+- Nine axes 2.66 m apart; ledge over the shop at 4.8 m, top of the cornice at about 12.2 m; the red front above it leans back and has nine windows, each of two pairs of lights three panes high.
+- The white house has **seven axes in groups of two, three and two**, the middle ones a little proud, medallions between the upper windows, and seven red dormers with small gables. Its shop floor has broad white pillars, slender columns before the glass and three globes, of which the game has two.
+Guesses: how high the new red floors and the terrace behind Vallgatan's gable are, and all walls towards the yards. Left out: the shop's name, the yellow neighbour's red dormers.
 
 ## Kochska huset, Kyrkogatan at the corner of Korsgatan (-24,229)
 Built in the 1820s for the merchant Hans Christian Koch as an inn, wine cellar and home; from the 1920s to 2022 the glass shop of the Josephsson family. Restored by Wallenstam, ready in 2025, architects Kaka (w) [kochska].
