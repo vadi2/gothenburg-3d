@@ -643,7 +643,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
 // What years of traffic leave on a deck, like street-wear.js on the streets: how much darker or lighter it makes the asphalt.
 // vWay: metres along the deck, metres from its middle, half its width (negative where another deck joins on).
 const WORN = /* glsl */`float worn(float tone) {
-  float s = vWay.x, x = vWay.y, hw = abs(vWay.z), px = fwidth(x) + fwidth(s), f = 1.0;
+  float s = vWay.x, x = vWay.y, hw = abs(vWay.z), f = 1.0;
   bool two = hw > 2.9;
   float lane = two ? abs(x) - hw * 0.5 : x, off = abs(lane) / min(2.5, hw * 0.86);
   f += 0.13 * (1.0 - smoothstep(0.03, 0.12, abs(off - 0.3))) - 0.08 * (1.0 - smoothstep(0.0, 0.13, off)) * (0.6 + 0.8 * tone); // soft wheel tracks
