@@ -6,9 +6,11 @@ middle, where people look, gets the most pixels. src/features/shops/rooms.js has
 The alpha of a room's cell says how far away things are, see room_depth.py: 128 for NEAREST to 255 for the walls
 (never low: where a picture is nearly transparent its colours suffer).
 The last cells (STANDS) are what stands in front of the rooms, from pipeline/shop_stands.mjs.
+The people who stand about in the shops have a sheet of their own, people.webp beside rooms.webp: `shop_rooms.py people` makes only that.
 Usage: node pipeline/shop_stands.mjs, then python3 pipeline/shop_rooms.py   (needs pillow, numpy and onnxruntime; downloads go to data-raw/)
 """
 import pathlib
+import sys
 import urllib.parse
 import urllib.request
 
@@ -248,6 +250,20 @@ def pack(w, h, path, quality):
     print(path.relative_to(ROOT), sheet.size, path.stat().st_size // 1024, 'kB')
 
 
+def pack_people(w, h, path, quality):
+    """A sheet of their own for those who stand about in the shops: two rows of eight."""
+    sheet = Image.new('RGBA', (w, h * 2), (0, 0, 0, 0))
+    for i in range(2):
+        sheet.paste(stand(f'shoppers{i}', w, h), (0, h * i))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(path, quality=quality, method=6, exact=True)
+    print(path.relative_to(ROOT), sheet.size, path.stat().st_size // 1024, 'kB')
+
+
 if __name__ == '__main__':
+    pack_people(1024, 320, ROOT / 'public/shops/people.webp', 80)
+    pack_people(2048, 640, ROOT / 'public/cinematic/shops/people.webp', 84)
+    if 'people' in sys.argv[1:]:
+        sys.exit()
     pack(640, 400, ROOT / 'public/shops/rooms.webp', 78)
     pack(1024, 640, ROOT / 'public/cinematic/shops/rooms.webp', 84)

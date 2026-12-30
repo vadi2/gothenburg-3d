@@ -107,8 +107,12 @@ ${PHOTO}vec3 shopInside() {
   vec3 real;
   int room = int(cell.x + 0.5) + 4 * (6 - int(cell.y + 0.5));
   int k = shopPhotoOf(room, int(vPhoto + 0.5));
-  bool photo = shopPhoto(k, o, d, w, real);
-  if (photo) { vec4 m = shopStand(room, k, o, d, w, vDoor, vLit > 0.75, dFdx(o.xy), dFdy(o.xy)); real = mix(shopStage(room, o, d, vDoor, real), m.rgb, m.a); }
+  float deep; bool photo = shopPhoto(k, o, d, w, real, deep), open = vLit > 0.75;
+  if (photo) {
+    vec2 ox = dFdx(o.xy), oy = dFdy(o.xy);
+    if (open) { vec4 m = shopPeople(room, deep, o, d, w, vDoor, ox, oy); real = mix(real, m.rgb, m.a); }
+    vec4 m = shopStand(room, k, o, d, w, vDoor, open, ox, oy); real = mix(shopStage(room, o, d, vDoor, real), m.rgb, m.a);
+  }
   real *= vColor.rgb * vGlow * (0.2 + 0.86 * shopGlow) * mix(1.0, vLit, 0.5);
   if (photo && fwidth(o.y) > 0.045) return shopLamps(real);
   // Nearest of back wall, side wall and floor or ceiling.
@@ -315,11 +319,11 @@ export default {
       for (const s of shops) s.door = doorOf(s);
       ctx.shops = shops; // [{x, y, z, nx, nz, w, type, name, door}] for tests and other features; door: metres along the front from its middle, (nz, -nx) is that way
       ctx.buildings?.ready?.then(() => clearSteps(ctx.buildings.group, shops));
-      loadPhotos(ctx, { photos, on: photosOn });
+      loadPhotos(ctx, { photos, folk, on: photosOn });
       ctx.mark('shopsOpen');
     };
 
-    const glow = { value: 0.4 }, shuts = { value: new THREE.Vector4() }, vacant = { value: null }, env = { value: null }, photos = { value: null }, photosOn = { value: 0 }, across = housesAcross(ctx.later); // shuts: how far closed each group in HOURS is
+    const glow = { value: 0.4 }, shuts = { value: new THREE.Vector4() }, vacant = { value: null }, env = { value: null }, photos = { value: null }, folk = { value: null }, photosOn = { value: 0 }, across = housesAcross(ctx.later); // shuts: how far closed each group in HOURS is
     const sky = { value: new THREE.Color() };
     // Per-vertex glow keeps signs readable in shade and lit after dark, without a second texture.
     // Negative glow: closes in the evening. Closed shops also look darker (vLit).
@@ -368,7 +372,7 @@ if (vKind > 1.5 && vKind < 4.5) { // gloss paint and metal pick up the sky at a 
     const paneMat = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -2 }); // from far away still before a model's own glass, 1 cm behind
     paneMat.onBeforeCompile = (sh) => {
       sh.uniforms.shopShuts = shuts;
-      sh.uniforms.shopVacant = vacant; sh.uniforms.shopPhotos = photos; sh.uniforms.shopPhotoOn = photosOn; sh.uniforms.shopEnv = env; sh.uniforms.uAcross = across; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky;
+      sh.uniforms.shopVacant = vacant; sh.uniforms.shopPhotos = photos; sh.uniforms.shopFolk = folk; sh.uniforms.shopPhotoOn = photosOn; sh.uniforms.shopEnv = env; sh.uniforms.uAcross = across; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nattribute vec2 doorway;\nflat varying float vRoom;\nflat varying float vPhoto;\nflat varying vec2 vDoor;\nvarying vec3 vRay;\n#ifdef SHOP_REFLECT\nvarying vec3 vMirror;\nvarying float vAlong;\nflat varying float vHall;\n#endif\n' + AWAY_PARS + '\n' + LIT)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat shopShut = shutNow(mod(floor(abs(room) / 100.0), 10.0));\n' + LIT_MAIN + `
 vRoom = sign(room) * mod(abs(room), 100.0); // the rest of it: see roomNumber() in rooms.js
