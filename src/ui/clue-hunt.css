@@ -85,6 +85,7 @@ html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; 
 }
 @media (max-height: 520px) and (max-width: 779px) { /* a small one: between the stick and the buttons, and with all hints in the place of the stick */
   html.touch #clue-hunt { left: 166px; min-width: 0; width: calc(100vw - 396px); max-width: none; }
+  html.touch #clue-hunt.folded:has(.far) { max-width: calc(100vw - 396px); }
   #clue-hunt:not(.deep) :is(.acts, .more, .say) { grid-column: 1 / -1; }
   #clue-hunt .acts { flex-wrap: nowrap; }
   html.touch #clue-hunt.deep { left: 80px; width: calc(100vw - 310px); }
