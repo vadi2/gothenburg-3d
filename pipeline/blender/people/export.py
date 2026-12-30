@@ -232,10 +232,17 @@ def leather(nn):
 
 def under(whole, S, T, U):
     """Which triangles of the trousers stay: not those covered by what hangs over them, which would shine through where it lies close."""
-    P = posed['legs']; K = next(p[3] for p in parts if p[0] == 'top'); top = BVHTree.FromPolygons(posed['top'].tolist(), K.tolist()); mid = P[:, :2].mean(0); hid = np.zeros(len(P), bool)
+    P = posed['legs']; arm, K = next((p[2][:, [i for i, n in enumerate(names) if 'Arm' in n or 'Hand' in n]].sum(1), p[3]) for p in parts if p[0] == 'top') # a sleeve beside the thigh is no hem
+    top = BVHTree.FromPolygons(posed['top'].tolist(), K[arm[K].max(1) < .5].tolist()); mid = P[:, :2].mean(0); hid = np.zeros(len(P), bool); back = np.zeros((len(P), 3))
     for i, p in enumerate(P):
-        way = Vector((*(p[:2] - mid), 0)).normalized(); over = lambda up: bool(top.ray_cast(Vector(p) - way * .035 + Vector((0, 0, up)), way, .1)[0]); hid[i] = all(map(over, (0, -.012, -.025)))
-        near = next((1 - k / 16 for k in range(16) if over(k * .01)), 0); back = .025 * near * near * (3 - 2 * near) * np.array(way); posed['legs'][i] -= back; whole[i] -= back # what stays lies well behind the hem, also while walking, and comes forward again within 16 cm below it
+        way = Vector((*(p[:2] - mid), 0)).normalized(); over = lambda up: top.ray_cast(Vector(p) - way * .035 + Vector((0, 0, up)), way, .1)[3]; hid[i] = all(over(up) is not None for up in (0, -.012, -.025))
+        near, far = next(((1 - k / 16, d) for k in range(16) if (d := over(k * .01)) is not None), (0, 0)); back[i] = .025 * near * near * (3 - 2 * near) * min(1, (.1 - far) / .04) * np.array(way) # what stays lies well behind the hem, also while walking, and comes forward again within 16 cm below it
+    E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); count = np.maximum(np.bincount(E.ravel(), minlength=len(P)), 1)[:, None]
+    for _ in range(8): # no step between two points of which only one has cloth in front of it
+        near = np.zeros_like(back)
+        for a, b in (E.T, E.T[::-1]): np.add.at(near, a, back[b])
+        back += (near / count - back) * .5
+    posed['legs'] -= back; whole -= back
     return ~hid[T].all(1)
 trousers = lambda o: any(k in o.name for k in ('jean', 'pants', 'trouser'))
 def rounded(o, coarse=4000):
@@ -248,7 +255,7 @@ def rounded(o, coarse=4000):
     for v, c in to.items(): v.co = c
     bm.to_mesh(o.data); bm.free(); o.modifiers.new('fine', 'SUBSURF').levels = 1
 def level(o):
-    """The open edge at the hem of a top and its lowest height."""
+    """The open edge at the hem of a top, how low its cloth hangs (a hem turned in lies lower than its edge), and how much of every point is sleeve."""
     me = o.data; n = np.bincount([l.edge_index for l in me.loops], minlength=len(me.edges)); by = {}; rims = []
     for e in me.edges:
         if n[e.index] == 1:
@@ -259,14 +266,15 @@ def level(o):
             v = todo.pop()
             if v in by: rim.add(v); todo += by.pop(v)
         rims.append(np.array([(o.matrix_world @ me.vertices[v].co)[:] for v in rim]))
-    rim = max((r for r in rims if abs(r[:, 0].mean()) < .05), key=lambda r: np.ptp(r[:, 0]) - 3 * (r[:, 2].min() - .5)); return rim, rim[:, 2].min()
+    rim = max((r for r in rims if abs(r[:, 0].mean()) < .05), key=lambda r: np.ptp(r[:, 0]) - 3 * (r[:, 2].min() - .5)); arm = {g.index for g in o.vertex_groups if 'Arm' in g.name or 'Hand' in g.name}
+    sleeve = np.array([sum(g.weight for g in v.groups if g.group in arm) for v in me.vertices]).clip(0, 1); return rim, min((o.matrix_world @ v.co).z for v, a in zip(me.vertices, sleeve) if a < .2), sleeve
 def hung(o):
     """A hem in one gentle curve: a shirt ends in a sharp point where its fronts meet, and is drawn in on both sides of it."""
-    rim, low = level(o)
-    if rim[:, 2].max() > low + .15: return # open in front: its edge runs up to the neck
+    rim, low, sleeve = level(o)
+    if rim[:, 2].max() > low + .15 or rim[:, 2].min() > low + .02: return # open in front: its edge runs up to the neck; or turned in, and smooth where it is folded
     mid = rim[:, :2].mean(0); turn = lambda q: np.arctan2(q[:, 0] - mid[0], q[:, 1] - mid[1]); at = turn(rim); order = at.argsort(); at, rim = at[order], rim[order]
     even = np.linspace(-np.pi, np.pi, 180, endpoint=False); waves = lambda t, n: np.stack([np.ones_like(t)] + [f(k * t) for k in range(1, n + 1) for f in (np.sin, np.cos)], 1)
-    P = np.array([(o.matrix_world @ v.co)[:] for v in o.data.vertices]); to = turn(P); far = np.hypot(*(P[:, :2] - mid).T); much = np.clip((low + .22 - P[:, 2]) / .15, 0, 1) * (np.abs(P[:, 0]) < np.abs(rim[:, 0]).max() + .02); much = much * much * (3 - 2 * much); by = []
+    P = np.array([(o.matrix_world @ v.co)[:] for v in o.data.vertices]); to = turn(P); far = np.hypot(*(P[:, :2] - mid).T); much = np.clip((low + .22 - P[:, 2]) / .15, 0, 1) * (1 - np.clip(sleeve * 3, 0, 1)); much = much * much * (3 - 2 * much); by = []
     for q, n in ((rim[:, 2], 2), (np.hypot(*(rim[:, :2] - mid).T), 4)):
         q = np.interp(even, at, q, period=2 * np.pi); by.append(np.interp(to, even, waves(even, n) @ np.linalg.lstsq(waves(even, n), q, rcond=None)[0] - q, period=2 * np.pi) * much)
     print('hem moved by', *(round(float(np.abs(q).max()), 3) for q in by)); P[:, 2] += by[0]; P[:, :2] += (P[:, :2] - mid) * (by[1] / np.maximum(far, .05))[:, None]; back = o.matrix_world.inverted()
