@@ -17,7 +17,7 @@
 // Local frame: metres, +x along `heading` (degrees counter-clockwise from east), +z out of the main front, y = 0 at the door.
 // A worker shapes the models (core/worker-landmarks.js), two seconds of work, while the main thread goes on with the rest of the city.
 // landmarks-ready.js waits for them before the first feature that looks where their steps are.
-import { createSites } from '../core/landmark-kit.js';
+import { createSites, SEA } from '../core/landmark-kit.js';
 import { toAttribute } from '../core/pack-geometry.js';
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
@@ -28,7 +28,6 @@ import { turfMaterial } from '../landmarks/turf.js';
 import { clearLamps } from '../bridges/stone.js';
 import { loadPassages, passageHeight, resample } from './passages.js';
 
-const SEA = 2; // m above the sea where the game's height is 0
 // Started right away: it has to load its code and tell which houses there are before we can begin.
 const modeller = startWorker();
 
@@ -71,7 +70,7 @@ export default {
       }
       if (b.pits) (ctx.groundHoles ??= []).push(...b.pits.map((q) => q.flatMap((v) => world(...v)))); // terrain-trenches.js opens the ground
       for (const r of b.fences ?? []) ctx.addCollider(Float64Array.from(r.flatMap((v) => world(...v))), 'landmark');
-      for (const r of b.roofs ?? []) { const over = Float64Array.from(r.ring.flatMap((v) => world(...v))), roof = { under: level + r.under, top: level + r.top, bays: r.bays }; ctx.addRoof((x, z) => (pointInRing(x, z, over) ? roof : null)); }
+      for (const r of b.roofs ?? []) { const over = Float64Array.from(r.ring.flatMap((v) => world(...v))), roof = { under: level + r.under, top: level + r.top, bays: r.bays }; ctx.addRoof((x, z) => (pointInRing(x, z, over) ? roof : null), ringBounds(over)); }
       for (const [a, c, s] of b.trees ?? []) (ctx.gardenTrees ??= []).push([...world(a, c), s]); // trees.js plants them
       for (const h of b.hedges ?? []) { const [hx, hz] = world(h.x, h.z); (ctx.gardenHedges ??= []).push({ ...h, x: hx, z: hz, rot: h.rot + rot, ...(h.top === undefined ? {} : { top: level + h.top }) }); } // yards.js does
       for (const { at, out, eave, head, ...s } of b.shops ?? []) { // shops.js opens them

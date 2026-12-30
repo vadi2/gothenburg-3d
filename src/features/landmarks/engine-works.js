@@ -5,15 +5,15 @@
 // Transformatorstationen, 1945, after the same study: a closed box of brick, a spiral stair of steel, a creeper. The board on it carries an invented name.
 // Guesses: the north-western hall's end towards the south-west, how many windows stand in the far half of the long sides, and the gate of the car park.
 import { paint } from '../../core/landmark-kit.js';
+import { climber } from './climber.js';
 import { beam, edges, rect, wall } from './facade.js';
 import { DOWN, UP, board, field, ledge, range, worldOf } from './boards.js';
 import { slab, startPanes, win } from './plate-works.js';
-import { hash01 } from '../../core/geo.js';
 import { capitals } from './stroke-letters.js';
 
 const BRICK = paint('#957563', 'brick'), RED = paint('#8d3a35', 0), GATE = paint('#a85a45', 0), YELLOW = paint('#d99a3c', 0), DARK = paint('#4a5054', 0), PLINTH = paint('#a19c94', 0);
 const FELT = paint('#727b7f', 'roofing'), LID = paint('#7c8487', 'roofing'), SKY = paint('#5a6b7c', 'pane'), STEEL = paint('#8f9695', 0), SHEET = paint('#a23a38', 0), BLIND = paint('#50555a', 0);
-const DEEP = paint('#7a5c50', 'brick'), PALE = paint('#c9c6be', 0), ZINC = paint('#a4abad', 0), INK = paint('#2b2c2e', 0), RUST = paint('#96614f', 'brick'), LEAVES = ['#3d5232', '#4b6239', '#34472c', '#566b41', '#7a4638'].map((c) => paint(c, 0));
+const DEEP = paint('#7a5c50', 'brick'), PALE = paint('#c9c6be', 0), ZINC = paint('#a4abad', 0), INK = paint('#2b2c2e', 0), RUST = paint('#96614f', 'brick'), LEAVES = ['#34472c', '#3d5232', '#4b6239', '#566b41', '#7a4638'].map((c) => paint(c, 0));
 const BLUE = [paint('#5c7388', 'pane'), paint('#647b8f', 'pane')], PANE = [paint('#4b5a63', 'pane'), paint('#505f67', 'paneRoom')];
 
 // Local frame: x along the halls (north-east, towards Regnbågsgatan), z across them (south-east, away from Lindholmsallén), y = 0 on the street.
@@ -31,7 +31,7 @@ export default [
   { name: 'Nya maskinverkstaden', at: ORIGIN, also: [[0, 25], [0, -25]].map(spot), origin: ORIGIN, heading: TURN, door: [62, 0], build: works, solids: [rect(-END, END, N, OFFICE_S), ...TOWERS, ...LOW, ...POSTS],
     gone: [[-1398.4, -371.5]] }, // a shed where a glass stair stands
   { name: 'Härderiet', at: [-1282.85, -274], origin: [-1282.85, -274], heading: -43.1, door: [14, 0], build: hardening, solids: [rect(-12.65, 12.65, -8.45, 8.45)] },
-  { name: 'Transformatorstationen', at: SWITCH, origin: SWITCH, heading: 30.5, door: [-14, 2], build: transformers, open: true, unplanted: true, // the outline on the map lies up to 2 m off the walls
+  { name: 'Transformatorstationen', at: SWITCH, origin: SWITCH, heading: 30.5, door: [-14, 2], build: transformers, fine: true, open: true, unplanted: true, // the outline on the map lies up to 2 m off the walls
     solids: [rect(-13.1, 13.1, -6.1, 6.1), rect(-16.2, -13.1, -4.6, 1.9), rect(6.8, 9.8, 6.1, 8.9)] },
 ];
 
@@ -199,9 +199,6 @@ function transformers(p, f, drop) {
 
   // The eastern end: one window in a creeper that leaves only the northern corner free.
   panel(E, 1.2, 3.7, 1.7, 4.6); field(f, E, PANE[0], 1.35, 3.55, 1.85, 4.45, 0.07);
-  for (const i of range(3000)) {
-    const r = (k) => hash01(i * 7.13 + k * 31.7), z = Z - 0.1 - r(1) * 11.9, h = 0.3 + r(2) * 11.1, s = 0.15 + r(3) * 0.17, d = 0.04 + r(4) * 0.2, a = (r(5) - 0.5) * 1.6, c = Math.cos(a) * s, v = Math.sin(a) * s;
-    if ((z > 1 && z < 3.9 && h > 1.6 && h < 4.8) || z < -1.5 - (h - 3) * 0.5 + r(6) * 1.5) continue;
-    f.tri(LEAVES[Math.floor(r(7) * 4.6)], [X + d + 0.08, h - s * 1.1, z + v], [X + d, h + v + s * 0.4, z + c], [X + d - 0.02, h - v + s * 0.4, z - c], [1, 0.3, 0]);
-  }
+  const bare = (z, y) => (z > 1 && z < 3.9 && y > 1.5 && y < 4.8) || z < -0.8 - (y - 3) * 0.5;
+  climber(f, (t, y, d) => [X + d, y, -t], [1, 0, 0], [0.1 - Z, 12 - Z, 0.2, 11.4], (t, y) => !bare(-t, y), LEAVES, 2);
 }

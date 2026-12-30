@@ -17,8 +17,8 @@ const REFILL = 1.5;                    // s between two people who come to a pla
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-/** model: from tramModel(); boarded(t): the passengers of a tram. Returns { update(dt), changed } - changed: passengers moved, came or went. */
-export function createBoarding(ctx, { model, trams, boarded, rand }) {
+/** modelOf(t): its tramModel(); boarded(t): the passengers of a tram. Returns { update(dt), changed } - changed: passengers moved, came or went. */
+export function createBoarding(ctx, { modelOf, trams, boarded, rand }) {
   const visits = new Set(), between = (a, b) => a + (b - a) * rand();
   const self = { update, changed: false };
   let clock = 0, refill = 0;
@@ -107,14 +107,14 @@ export function createBoarding(ctx, { model, trams, boarded, rand }) {
 
   // ---------- A stop
   function* plan(t, v) {
-    const riders = boarded(t), booked = new Set(), { crowd } = ctx;
+    const model = modelOf(t), riders = boarded(t), booked = new Set(), { crowd } = ctx;
     v.booked = booked;
     model.doors.forEach((doors, m) => doors.forEach((dz) => {
       const c = t.cars[m], out = world(c, KERB, dz);
       if (!c.visible || c.depth || crowd.badSpot(...out)) return; // a car lane, a wall: nobody gets off here
       const it = crowd.stops.find(({ on }) => on.kerb.some((k) => Math.hypot(k.x - out[0], k.z - out[1]) < 1.3)) || null;
       const clear = [-3.1, -2.8, -2.5].map((x) => world(c, x, dz)).find((q) => crowd.wayFree(...out, ...q)) || out; // past those who wait
-      v.doors.push({ t, c, m, dz, out, clear, it, off: 0, queue: [], last: -9, deckY: c.y + c.slope * dz + model.floor + 0.02 });
+      v.doors.push({ t, c, m, dz, out, clear, it, off: 0, queue: [], last: -9, deckY: c.y + c.slope * dz + model.floors[m] + 0.02 });
     }));
     yield;
     const waits = (g) => g.mode === 'stand' && g.waiting && g.members.length < 3 && !g.members.some((p) => p.child) && crowd.isOut(g) && clock - (g.idle ?? -99) > 25; // not who just got off: they want another line

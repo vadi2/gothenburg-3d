@@ -229,6 +229,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [vasaplatsen.md](vasaplatsen.md) | The fountain of 1897, a stone bowl on a stem in a basin 9.4 m across, with its paving and beds; the three-sided Segerstedt pillar of 10 m |
 | [john-ericsson.md](john-ericsson.md) | The monument to John Ericsson at the northern end of Avenyn: 9.4 m, wall, pedestal and steps from the survey, their shape from a photograph of 1899 |
 | [polhem.md](polhem.md) | The monument to Christopher Polhem at Nya Allén: granite pillar with cogwheels, water three ways, round basin, five beds and a hedge from the survey |
+| [slussplatsen.md](slussplatsen.md) | Slussplatsen: the long sandstone basin with six jets, its four lanterns, six flagpoles, setts in arcs |
+| [centre-artworks.md](centre-artworks.md) | Three works of art in the centre: the figures on masts at Drottningtorget, the split granite on Stora Nygatan, Charles Felix Lindberg's statue |
 | [fisktorget.md](fisktorget.md) | The bronze fisherfolk by Feskekörka on their frame of slabs, and the setts of the quay |
 | [city-parks.md](city-parks.md) | The inner city's parks after photos of about 2015: kinds of trees for nine of them, trunk widths where the source has them; a white wooden manor at the end of a lime avenue, a stone lookout tower on bare rock in Fogelbergsparken |
 | [banersgatan-kilsgatan.md](banersgatan-kilsgatan.md) | A landshövdingehus of 1929 with two floors of boards and blind rust-red gables; on Kilsgatan a red brick house of 1888 and a dark grey office where the game drew one white one until 25 December, and a strip cleared in 2024 |
@@ -259,6 +261,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [majorna-forties.md](majorna-forties.md) | Enhörningen on Kaptensgatan (1949) and the houses round its yard, Amiralitetsgatan 19 (2021) among them; the post office at Jaegerdorffsplatsen (1945) |
 | [godhemsberget.md](godhemsberget.md) | Borgen on its hill: red-brown brick outside, yellow brick in the yard, four floors over a half-cellar, stacks of white balconies, a hill of rock in the yard; and Godhems Backe below it, three new houses in green, cream and ochre |
 | [kungsladugard-south.md](kungsladugard-south.md) | Kungsladugårdsgatan's row houses, each home in its own colour, the two foundations, Skytteskogen, Sundhagsgatan, Svalebo |
+| [majorna-churches.md](majorna-churches.md) | Carl Johans kyrka and its tower, Sankt Matteus kapell and its bell tower: heights, materials, what was seen where |
 | [harasgatan.md](harasgatan.md) | Haråsgatan 3 to 27 (1960), the brick houses with blue balconies above Karl Johansskolan |
 | [graberget.md](graberget.md) | What is left of Gråberget after its galleries, boards and wooden houses were built: details of fronts, the cemetery's path |
 | [mariaplan.md](mariaplan.md) | Slottsskogsgatan 20 to 42, Ärlegatan, the new quarter at Kabelgatan, Timmermansgatan 8, Kusttorget and Kommendörsgatan |
@@ -442,7 +445,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Stigbergstorget, Allmänna vägen | -1950,920; -2068,1028 | Right since #1402 | stigbergstorget |
 | Stora Nygatan, the synagogue | 374,140 | The row is right since #1333, the synagogue since #1374; no old lanterns along the street | stora-nygatan-ostra-hamngatan |
 | Östra Hamngatan | 112,268; 116,256; 60,68 | East side right since #1157, west side since #1235, pollarded limes since #1278; the clock tower at Brunnsparken since then too (T40) | stora-nygatan-ostra-hamngatan |
-| Brunnsparken, Palacehuset and Göta Källare | 183,41; 292,4; 300,-36 | Göta Källare is built by hand since 26 December (T09); Palacehuset open: worst-first 121 | brunnsparken-fronts |
+| Brunnsparken, Palacehuset and Göta Källare | 183,41; 292,4; 300,-36 | Göta Källare is built by hand since 26 December (T09); so is Palacehuset (T23) | brunnsparken-fronts |
 | Södra Hamngatan, Östra Larmgatan | 402,-28; 207,50; 316,70 | Pink hotel right since #1250, the brick quarter only in shape ([Kvarteret Johanna](kvarteret-johanna.md)), the hotel's marble slabs and arcade since; round black corner and the blue-grey houses beside it since too (T40) | sodra-hamngatan-ostra-larmgatan |
 | Drottningtorget, Grönsakstorget | 320,-26; -42,578 | The 3 m mounds are gone (T01); Grönsakstorget is a café square since #1771 | sodra-hamngatan-ostra-larmgatan |
 | Gullbergsvass, the factory | 470,-985 | Right since #1882: silver sheet over brown brick, glass stair tower | sodra-hamngatan-ostra-larmgatan |

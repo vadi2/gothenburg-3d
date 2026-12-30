@@ -54,7 +54,7 @@ export default [
 
 function villa(p, f, drop, ground) {
   const low = -drop - 0.3;
-  walls(f, low); front(p, f); glassRoom(f); behind(f, low); roof(p, f); terrace(p, f, ground); steps(p, f, ground); walks(p, f, ground); furniture(p, f); stage(p, f, ground);
+  walls(f, low); front(p, f); glassRoom(f); behind(p, f, low); roof(p, f); terrace(p, f, ground); steps(p, f, ground); walks(p, f, ground); furniture(p, f); stage(p, f, ground);
 }
 
 /** Asphalt over the turf, where paths of the map reach the terrace. */
@@ -136,7 +136,7 @@ function glassRoom(f) {
 }
 
 /** The back and both ends: not in any photo I have; plain windows like those of the front. */
-function behind(f, low) {
+function behind(p, f, low) {
   const e = edges(UPPER), o = { frame: WHITE, fw: 0.08, bars: [1, 0], lit: 0.35 }, [north, , , middle, , south, end] = e;
   f.row(north, 3, 4.75, 1.3, 1.15, { ...o, margin: 1.5 }); f.row(middle, 6, 4.75, 1.3, 1.15, { ...o, margin: 0.6 }); f.row(south, 5, 4.75, 1.3, 1.15, { ...o, margin: 0.6 }); f.row(end, 4, 4.75, 1.3, 1.15, { ...o, margin: 2 });
   const g = edges(GROUND); f.row(g[7], 4, 1.2, 1.2, 1, { ...o, margin: 0.8 }); f.row(g[8], 4, 1.2, 1.2, 1, { ...o, margin: 1.5 });
@@ -147,6 +147,7 @@ function behind(f, low) {
   f.row(back, 3, 4.1, 1.3, 1.15, { ...o, margin: 0.8 }); f.row(right, 2, 4.1, 1.2, 1.15, { ...o, margin: 0.8 }); f.window(left.a[0], -17.5, -1, 0, 4.1, 1.1, 1.1, o);
   const door = { glass: DOOR, frame: STEEL, fw: 0.08, bars: [0, 0], door: true, panes: false }; // the kitchen's yard behind
   f.window(-1.5, ANNEXE[2], 0, -1, 0.15, 1.6, 2.1, door); f.window(3.6, ANNEXE[2], 0, -1, 0.15, 0.95, 2.1, door);
+  p.steps(-1.5, ANNEXE[2], 0, -1, 2.2, 0.14, 1); p.steps(3.6, ANNEXE[2], 0, -1, 1.6, 0.14, 1);
 }
 
 function roof(p, f) {
