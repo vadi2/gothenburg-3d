@@ -14,6 +14,7 @@ export const PAINTS = [
   { main: '#5d7a45', second: '#b8842f', roof: '#4c5a3c' }, // greens and browns
   { main: '#8b7a62', second: '#6d6a63', roof: '#5a5650' }, // bare robinia
 ];
+PAINTS.orange = { main: '#cf7d22', second: '#e0a83a', roof: '#b5651c' }; // by name only, for the strip below Skansberget
 PAINTS.blue = { main: '#2487b8', second: '#2f5fa8', roof: '#1f78b0' }; // by name only, for the playground by Lilla Bommen and the tower on the beach in Sannegårdshamnen: chance picks from the four
 
 /** A round bar from a to b. */

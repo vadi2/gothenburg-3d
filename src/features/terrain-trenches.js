@@ -52,7 +52,7 @@ export default {
         if (!tiles && !g.boundingBox) g.computeBoundingBox();
         for (const name in g.attributes) attrs[name] = numbers(g.attributes[name]);
         const bounds = tiles ?? { lo: g.boundingBox.min.toArray(), hi: g.boundingBox.max.toArray() };
-        const made = sink(court, ctx.hillAt, attrs, listsOf(g), bounds);
+        const made = sink(court, ctx.hillAt, attrs, listsOf(g), bounds, mesh.parent === terrain);
         if (made) replace(mesh, made.attrs, made.lists);
       }
       ctx.stats.trenchesMs = Math.round(performance.now() - t0);

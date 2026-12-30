@@ -1144,7 +1144,7 @@ export async function ringGeometry(THREE, ring, inner, water, pause = () => {}) 
   }
   const g = new THREE.BufferGeometry();
   for (const [k, a] of Object.entries({ position: new Float32Array(pos), normal: nor, color: col })) g.setAttribute(k, new THREE.BufferAttribute(a, 3));
-  g.setAttribute('paved', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+  g.setAttribute('paved', new THREE.BufferAttribute(new Int16Array(n * 2), 2, true));
   g.setIndex(idx);
   return g;
 }
