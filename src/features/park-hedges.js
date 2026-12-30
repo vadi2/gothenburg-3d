@@ -31,7 +31,7 @@ export default {
   },
 };
 
-function* place(ctx, lines) {
+export function* place(ctx, lines) {
   const there = ctx.hedges ??= [], old = new Grid(8), trees = new Grid(8), rows = [];
   for (const r of there) old.insert(r, r.x, r.z, r.x, r.z);
   let n = 0;
