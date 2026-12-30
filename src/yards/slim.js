@@ -4,8 +4,10 @@
 //
 // Equal corners are kept once (a box has 24 of them, not 36), and normals, colours and whole numbers go into one or two bytes each instead of four.
 // What spreads over the whole city comes back as one mesh for each square of 400 m, all of the same name: perf.js would cut it up anyway, and keeps the list of
-// triangles twice then. Positions stay as they are. Not for what is merged with other shapes or repainted afterwards.
+// triangles twice then. Positions stay as they are. Not for what is merged with other shapes or repainted afterwards, and
+// nobody may still need the arrays that it was built from: their memory is given back at once (let-go.js).
 import { BufferAttribute, BufferGeometry, Group } from 'three';
+import { letGo } from '../core/let-go.js';
 import { splitTiles } from '../core/tile-split.js';
 
 const SLIP = 0.01;      // m. landmark-kit.js lays its bricks out along the normal, from the middle of the model: they may not slip by more
@@ -22,6 +24,7 @@ export function slim(object) {
     done.add(slimGeometry(mesh.geometry));
     const pieces = squares(mesh);
     if (!pieces) continue;
+    if (!meshes.some((m) => m !== mesh && m.geometry === mesh.geometry)) letGo(mesh.geometry);
     if (mesh !== object) { mesh.parent.add(...pieces); mesh.removeFromParent(); continue; }
     object = new Group();
     object.name = mesh.name;
@@ -36,18 +39,29 @@ function squares(mesh) {
   g.computeBoundingBox();
   if (Math.max(g.boundingBox.max.x - g.boundingBox.min.x, g.boundingBox.max.z - g.boundingBox.min.z) < WIDE) return null;
   const place = new Int32Array(count).fill(-1);
-  return splitTiles(p, 3, g.index?.array).lists.map((list) => {
+  const pieces = splitTiles(p, 3, g.index?.array).lists.map((list) => {
     const corners = [], piece = mesh.clone(false);
     const index = list.map((v) => { if (place[v] < 0) { place[v] = corners.length; corners.push(v); } return place[v]; });
     for (const v of corners) place[v] = -1;
     piece.geometry = new BufferGeometry();
     for (const [name, a] of Object.entries(g.attributes)) piece.geometry.setAttribute(name, only(a, corners));
-    piece.geometry.setIndex(new BufferAttribute(corners.length < 65536 ? new Uint16Array(index) : index, 1));
+    piece.geometry.setIndex(shortest(index, corners.length));
+    letGo(list);
     piece.geometry.computeBoundingSphere();
     if (piece.geometry.boundingSphere.radius <= SMALL) piece.userData.maxDist ??= 1e6;
     done.add(piece.geometry);
     return piece;
   });
+  letGo(place);
+  return pieces;
+}
+
+/** The numbers of so many corners, in two bytes each if that will do. Uses up the array. */
+function shortest(index, corners) {
+  if (corners > 65535 || index instanceof Uint16Array) return new BufferAttribute(index, 1);
+  const short = new Uint16Array(index);
+  letGo(index);
+  return new BufferAttribute(short, 1);
 }
 
 const words = (a) => new Int32Array(a.buffer, a.byteOffset, a.byteLength / 4);
@@ -67,10 +81,12 @@ export function slimGeometry(g) {
     const a = attributes[name];
     if (name === 'position' || !(a.array instanceof Float32Array)) continue;
     const less = whole(a) ?? (name === 'normal' ? normals(a, attributes) : name === 'color' ? colours(a) : null);
-    if (less) g.setAttribute(name, less);
+    if (!less) continue;
+    g.setAttribute(name, less);
+    letGo(a.array);
   }
   if (!index) weld(g);
-  else if (index.array instanceof Uint32Array && attributes.position.count < 65536) g.setIndex(new BufferAttribute(new Uint16Array(index.array), 1));
+  else g.setIndex(shortest(index.array, attributes.position.count));
   return g;
 }
 
@@ -131,10 +147,16 @@ function weld(g) {
     if (table[at] < 0) { table[at] = kept; first[kept++] = v; }
     index[v] = table[at];
   }
+  letGo(table);
   const wide = kept > 65535 ? 4 : 2, each = list.reduce((sum, a) => sum + a.array.BYTES_PER_ELEMENT * a.itemSize, 0);
-  if (kept * each + n * wide >= n * each) return; // nothing to gain
-  for (const [name, a] of Object.entries(attributes)) g.setAttribute(name, only(a, first, kept));
-  g.setIndex(new BufferAttribute(wide === 4 ? index : new Uint16Array(index), 1));
+  if (kept * each + n * wide < n * each) { // else nothing to gain
+    for (const [name, a] of Object.entries(attributes)) {
+      g.setAttribute(name, only(a, first, kept));
+      letGo(a.array);
+    }
+    g.setIndex(shortest(index, kept));
+  } else letGo(index);
+  letGo(first);
 }
 
 function same(views, i, j) {

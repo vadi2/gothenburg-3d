@@ -2,6 +2,7 @@
 import { signedArea } from '../buildings/shapes.js';
 import { distSqToSegment, flatToXZArray, inRings, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { onGrid } from '../core/height-field.js';
+import { letGo } from '../core/let-go.js';
 import { Grid } from '../core/spatial.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
 import { heap, heapRing, scrap } from '../yards/heaps.js';
@@ -250,6 +251,7 @@ function draw(ctx, low, boards, gravel, courts, cemeteries, park) {
     mesh.matrixAutoUpdate = false;
     mesh.receiveShadow = true;
     group.add(mesh);
+    slim(group); // one after the other: all of them at once in their full size were the peak of loading
   };
   const paths = (loose) => cemeteries.filter(({ gravel: g }) => g === loose).flatMap((c) => c.paths);
   const over = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }; // the streets have twice as much
@@ -390,6 +392,7 @@ export function standing(ctx, material) {
   ctx.posts?.push({ kind: 'play', items: things, parts: playBars });
   const pieces = [grain(THREE, model(THREE, parts), parts, (_, n) => parts[n][2] ?? 0), ...things.map((t) => build(THREE, t.sort, t.paint, t.luck).rotateY(t.rot).translate(t.x, t.y, t.z))];
   const mesh = new THREE.Mesh(mergeGeometries(pieces), material);
+  letGo(...pieces);
   mesh.name = 'far-yards-things';
   mesh.castShadow = mesh.receiveShadow = true;
   return mesh;
