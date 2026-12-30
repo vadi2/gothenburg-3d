@@ -507,7 +507,7 @@ vec3 forestFloor(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
 
 // Colour of the grass in the low districts, and from HILL m up. Parks and yards both lean on it, so that no seam shows between them.
 // Turf reflects little light (some 14% of the red, 18% of the green and 6% of the blue here, still on the light side) and is more olive than one remembers.
-const LAWN = ['#6a7744', '#717946'];
+export const LAWN = ['#6a7744', '#717946'];
 
 /**
  * Gives a ground material (mesh in world coordinates) grain, uneven grass and, on slopes, bare granite.

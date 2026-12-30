@@ -4,9 +4,9 @@
 import { createSites, paint } from '../core/landmark-kit.js';
 import { facade } from './landmarks/facade.js';
 
-const AT = [-1999.8, 330], ROT = (95 * Math.PI) / 180; // +x runs north along the foot of the rock, +z out to the street
+const AT = [-2001.7, 330], ROT = (95 * Math.PI) / 180; // +x runs north along the foot of the rock, +z out to the street
 const ROCK = ['#7b7b79', '#727270', '#838381', '#777775'].map((c) => paint(c, 'ochre')), DOOR = paint('#4b5d63', 0), SEAM = paint('#2c363a', 0), FRAME = paint('#77756d', 0), PIPE = paint('#6f4630', 0), WIRE = paint('#a3a6a5', 0);
-const WIDE = 2, SPRING = 2.8, CROWN = 3.3, LONG = 5.5; // m: half the door, its height at the sides and in the middle, half the piece of rock round it
+const WIDE = 2, SPRING = 2.8, CROWN = 3.3, LONG = 5.5, OVER = 1.1, SIDE = 1.6; // m: half the door, its height at the sides and in the middle, half the piece of rock round it, how much higher that is than the door, and how high at its ends
 
 export default {
   name: 'lindholmen-tunnel-door',
@@ -22,12 +22,12 @@ export default {
 
 const rough = (i, j) => Math.sin(i * 12.7 + j * 4.3) * 0.5 + Math.sin(i * 5.1 - j * 9.7) * 0.5;
 
-/** The rock round the door: steeper than the ground of the map can be, and running out into it at both ends. */
+/** The rock round the door: it juts out of the cut face behind it, and runs out into that at both ends. */
 function rock(f, ground) {
   const us = [-LONG, -4.4, -3.4, -2.6, -WIDE, -0.7, 0.7, WIDE, 2.6, 3.4, 4.4, LONG], back = -4;
   const spot = (i, j) => {
-    const x = us[i], end = i === 0 || i === us.length - 1, side = Math.abs(x) <= WIDE, crest = ground(x, back) + 0.05;
-    if (end) { const z = back * (j / 5); return [x, ground(x, z) - 0.08, z]; }
+    const x = us[i], end = i === 0 || i === us.length - 1, side = Math.abs(x) <= WIDE, crest = Math.min(ground(x, back) + 0.05, CROWN + OVER - Math.max(0, Math.abs(x) - WIDE) * 0.7);
+    if (end) { const z = back * (j / 5); return [x, Math.min(ground(x, z), SIDE) - 0.08, z]; }
     const lift = (1 - ((Math.abs(x) - 1) / LONG) ** 2) * 0.25;
     const row = side ? [[-0.4, 0], [SPRING, 0], [CROWN, 0], [CROWN + 0.55, -0.15]][j] : [[-0.4, 0], [1.3, -0.05], [2.7, -0.2], [3.5, -0.45]][j];
     if (row) return [x + (side || j === 0 ? 0 : rough(i, j) * 0.18), row[0] + (side && j < 3 ? 0 : lift + rough(j, i) * 0.12) - (side ? 0 : Math.max(0, Math.abs(x) - 3) * 0.5 * (j > 1)), row[1] + (side && j < 3 ? 0 : rough(i + 3, j) * 0.14)];

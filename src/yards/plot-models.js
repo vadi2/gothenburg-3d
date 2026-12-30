@@ -106,6 +106,13 @@ export function plainWall(THREE) {
   return pieces(THREE, model(THREE, parts), parts, () => PLAIN);
 }
 
+/** The same with upright ribs on both faces, cast against boards. */
+export function ribbedWall(THREE, far = false) {
+  const parts = [[without(box(THREE, 0.2, 1.2, 1, 0, 0.4, 0), ['y']), far ? '#e4e4e4' : '#c4c4c4']];
+  if (!far) for (let i = 0; i < 5; i++) parts.push([without(box(THREE, 0.28, 1.2, 0.11, 0, 0.4, (i - 2) / 5), ['-y']), i % 2 ? '#ffffff' : '#f0f0f0']);
+  return pieces(THREE, model(THREE, parts), parts, () => PLAIN);
+}
+
 /** A wall of brick, one metre high as plainWall(), up to a course that stands out a little. */
 export function brickWall(THREE) {
   const parts = [[without(box(THREE, 0.24, 1.2, 1, 0, 0.34, 0), ['y']), '#ffffff'], [box(THREE, 0.27, 0.07, 1, 0, 0.965, 0), '#f0f0f0']];

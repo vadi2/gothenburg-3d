@@ -59,7 +59,8 @@ CENTRE = (-1900, -1500, 1500, 900)  # x, y
 # x, y and m round it. Not in the whole city: elsewhere rocks blasted for a street got teeth, and walls of the game that stand in front of the step or behind it were bent.
 PLACES = [(2195, -2395, 30)]    # the wall between a cycle path and Kungsbackaleden
 BY_HAND = [((-3602, -2694), (-3578, -2671)),    # x, y, from and to: the rock behind the parking bays in Sanna
-           ((-3625, -1932), (-3618, -1952))]    # the rock behind a shed in Klippan
+           ((-3625, -1932), (-3618, -1952)),    # the rock behind a shed in Klippan
+           ((-2005, -298), (-2001, -340)), ((-2001, -340), (-1997, -390)), ((-1997, -390), (-1995, -424))]    # the cutting of Kunskapsgatan at Lindholmen
 HILLS = [[(-752, -1140), (-700, -1124), (-652, -1124), (-630, -1142), (-612, -1172), (-600, -1206), (-596, -1240), (-602, -1284),    # x, y: here all the ground is the scanned one, with
           (-626, -1288), (-656, -1298), (-684, -1326), (-728, -1326), (-752, -1300), (-756, -1220)]]    # its paths. Skansberget: the ramparts round Skansen Kronan lay up to 6 m too low
 HILL = (0.0, 4.0)  # m outside it, along which streets, tracks and stairs go back to the ground they had; the rest, paths too, does so along REACH

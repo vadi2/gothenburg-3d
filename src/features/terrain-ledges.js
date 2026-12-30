@@ -1,0 +1,83 @@
+// The ground right behind a wall that holds a terrace. In the cells with steps of 1 m the ground is as low as the wall's foot up to a metre behind it (BACK in pipeline/sharp_steps.py), or its slope would stick
+// out of the front; it is up again two steps further on. This lays level ground over that ditch, from the wall to where the terrace begins, in one mesh of the same material as the ground.
+// Only for the eye: ctx.heightAt still knows the ditch, and the bike stops at its edge (terrain-drops.js).
+import { onSharp } from '../core/height-field.js';
+import { HILL } from '../core/terrain-mesh.js';
+import { LAWN } from './terrain.js';
+
+const STEP = 1, ACROSS = 0.2; // m between two places along a wall, and from one to the next on the way to the terrace
+const RIM = 2.2, FAR = 3.4;   // m behind the wall: where the terrace is up, as plot-edges.js reads it for the top of the wall; where the ditch ends at the latest
+const DEEP = 0.4;             // m: shallower ones stay
+const EVEN = 1.5;             // m to both sides along which the edge is made even, the same as the wall's top
+const UNDER = 0.3;            // m that it goes on under the terrace
+const PER_STEP = 50;          // walls
+
+/**
+ * The ditch behind a row { x, z, rot, len } at places along it, or null: for each where it begins, where it ends (x, z) and how high its two edges are, and whether it is deep there.
+ * high(x, z): the ground; taken(x, z): does a street or a path lie there?
+ */
+export function ditchBehind(r, high, taken) {
+  const dx = Math.sin(r.rot), dz = Math.cos(r.rot), many = Math.max(1, Math.round(r.len / STEP));
+  const at = (a, w) => high(r.x + dx * a + dz * w, r.z + dz * a - dx * w); // a along the wall, w across it
+  let left = 0;
+  for (let i = 0; i <= many; i++) { const a = (i / many - 0.5) * r.len; left += at(a, RIM) - at(a, -RIM); }
+  const up = left < 0 ? -1 : 1, across = [], places = [];
+  for (let i = 0; i <= many; i++) {
+    const a = (i / many - 0.5) * r.len, rim = (at(a - EVEN, up * RIM) + at(a, up * RIM) + at(a + EVEN, up * RIM)) / 3;
+    let w = ACROSS, low = Infinity;
+    for (; w < FAR && at(a, up * w) < rim - 0.05; w += ACROSS) low = Math.min(low, at(a, up * w));
+    across.push({ a, rim, w, low });
+  }
+  for (const [i, { a, rim, low }] of across.entries()) {
+    const w = Math.max(...across.slice(Math.max(i - 1, 0), i + 2).map((q) => q.w)), spot = (v) => [r.x + dx * a + dz * up * v, r.z + dz * a - dx * up * v]; // as wide as beside it, or a corner of the ditch stays open
+    places.push({ from: spot(0), to: spot(w + UNDER), y: [rim, Math.min(rim, at(a, up * (w + UNDER)))], deep: rim - low > DEEP && !taken(...spot(w / 2)) });
+  }
+  if (up > 0) places.reverse(); // so that the triangles between them face up on either side of the wall
+  return places.some((p) => p.deep) ? places : null;
+}
+
+export default {
+  name: 'terrain-ledges',
+  order: 99,
+  init(ctx) {
+    const { THREE, scene, terrain: T } = ctx, ground = scene.getObjectByName('terrain');
+    if (!T?.fine || !ground || !scene.getObjectByName('plot-wall')) return; // without the walls nobody lists them
+    const lane = (x, z) => { const way = ctx.nearestRoad(x, z, 12); return !!way && way.dist < way.seg.width / 2; };
+    const position = [], normal = [], color = [], paved = [], index = [], [low, high] = LAWN.map((c) => new THREE.Color(c).toArray());
+    let walls = null, next = 0, done = false;
+    ctx.waitFor('the ground behind walls', () => !done);
+    const add = ([x, z], y) => { // as vertex() in src/core/terrain-mesh.js
+      const hill = Math.min(Math.max(y / HILL, 0), 1);
+      position.push(x, y - (ctx.sunkAt?.(x, z) ?? 0), z);
+      normal.push(0, 1, 0);
+      color.push(...low.map((v, i) => v + (high[i] - v) * hill));
+      paved.push(T.pavedAt(x, z), T.openAt(x, z));
+    };
+    const step = () => {
+      for (const stop = Math.min(next + PER_STEP, walls.length); next < stop; next++) {
+        const places = ditchBehind(walls[next], T.heightAt, lane) ?? [];
+        places.forEach((p, i) => {
+          const n = position.length / 3;
+          add(p.from, p.y[0]);
+          add(p.to, p.y[1]);
+          if (i && p.deep && places[i - 1].deep) index.push(n - 2, n - 1, n, n, n - 1, n + 1);
+        });
+      }
+      return next >= walls.length;
+    };
+    ctx.onUpdate(() => {
+      if (done || !ctx.plotEdges) return;
+      walls ??= ctx.plotEdges.filter((r) => (r.kind === 'wall' || r.kind === 'blocks') && !r.planks && r.rough !== 'foot' && onSharp(T, r.x, r.z));
+      if (!ctx.spare(step)) return;
+      done = true;
+      if (!index.length) return;
+      const g = new THREE.BufferGeometry();
+      for (const [name, list, size] of [['position', position, 3], ['normal', normal, 3], ['color', color, 3], ['paved', paved, 2]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
+      g.setIndex(index);
+      const mesh = new THREE.Mesh(g, ground.children[0].material);
+      Object.assign(mesh, { name: 'terrain-ledges', receiveShadow: true, matrixAutoUpdate: false, renderOrder: ground.renderOrder });
+      scene.add(mesh);
+      ctx.stats.ledges = index.length / 6; // m of wall
+    });
+  },
+};
