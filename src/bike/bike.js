@@ -21,6 +21,7 @@ const GRIP = 0.85 * G;       // most sideways force in a corner: the faster, the
 const RADIUS = 0.45;         // collision radius
 const WALL_TURN = 2.5;       // rad/s at most that a wall turns the bike
 const DEAD_END = 12, WAY_OUT = 20; // m: with less than this ahead a landing turns round, if there is this much the other way
+const BESIDE = 4;            // m: what is nearer than this one need not turn towards
 const FAR_STREET = 150;      // m: a landing goes to no street that is further away, if there is open ground by the place itself
 const POST_RADIUS = 0.3;     // the same against trunks, lamps and other posts: a near miss is a miss
 const CHANGE = 0.7;          // s for the camera from the saddle to one's own eyes, and back
@@ -61,6 +62,13 @@ export function createBike(ctx) {
       player.look.reset(); player.look.limits();
       chase.reset(); // on foot too: a landing asks what it would see
       if (player.walking) walk.reset();
+    },
+    /** Turns the view, not the bike, towards what stands at x,z, till one rides on. */
+    faceTo(x, z) {
+      const dx = x - player.position.x, dz = z - player.position.z;
+      if (Math.hypot(dx, dz) < BESIDE) return;
+      player.look.turn(Math.atan2(dx, dz) - player.heading, 0);
+      chase.reset();
     },
     /** Snap to the nearest rideable road near x,z, on the right-hand side. facing: the way to go along it, if it
      *  matters. outside: not under a roof, nor right beside one (for landings from the air). here: at this very place, if it is free. */
