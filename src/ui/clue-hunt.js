@@ -212,7 +212,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     tell('');
     if (innerWidth >= WIDE) tales.tell(won.clue.place);
     draw();
-    ctx.audio?.stamp?.();
+    ctx.audio?.stamp();
   }
 
   /** Whether a name on the horizon (skyline.js) would tell the answer. */

@@ -152,6 +152,18 @@ export function createSynth(ac, random = Math.random) {
     chain(o, g, out);
     o.start(t); o.stop(t + len + 0.01);
   }
+  /** Something struck: loud at once, then it rings out. */
+  function strike(out, t, { type = 'sine', freq, level, attack, decay }) {
+    const o = ac.createOscillator(), g = gainNode(0);
+    o.type = type;
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(level, t + attack);
+    g.gain.exponentialRampToValueAtTime(level * 0.001, t + decay);
+    g.gain.linearRampToValueAtTime(0, t + decay + 0.02);
+    chain(o, g, out);
+    o.start(t); o.stop(t + decay + 0.03);
+  }
   function play(buf, { at = ac.currentTime, level, speed = 1, out = master, from = 0, long = buf.duration }) {
     const s = ac.createBufferSource();
     s.buffer = buf; s.playbackRate.value = speed;
@@ -559,14 +571,7 @@ export function createSynth(ac, random = Math.random) {
       for (let n = 0; n < strikes; n++) {
         const t = ac.currentTime + 0.03 + n * gap, hit = rand(0.8, 1);
         for (const [ratio, level, decay] of [[1, 0.26, 1.2], [2.01, 0.14, 0.8], [2.77, 0.09, 0.5], [5.42, 0.025, 0.2]]) {
-          const o = ac.createOscillator(), g = gainNode(0);
-          o.frequency.value = base * ratio;
-          g.gain.setValueAtTime(0, t);
-          g.gain.linearRampToValueAtTime(level * hit, t + 0.004);
-          g.gain.exponentialRampToValueAtTime(level * 0.001, t + decay);
-          g.gain.linearRampToValueAtTime(0, t + decay + 0.02);
-          chain(o, g, out);
-          o.start(t); o.stop(t + decay + 0.03);
+          strike(out, t, { freq: base * ratio, level: level * hit, attack: 0.004, decay });
         }
       }
     },
@@ -575,16 +580,8 @@ export function createSynth(ac, random = Math.random) {
     stamp() {
       const t = ac.currentTime + 0.3;
       note(master, t, { freqs: [210, 95], level: 0.3, attack: 0.006, len: 0.14 });
-      for (const [after, freq, level, len] of [[0.16, 659.3, 0.14, 1], [0.3, 987.8, 0.12, 1.4]]) {
-        const o = ac.createOscillator(), g = gainNode(0);
-        o.type = 'triangle';
-        o.frequency.value = freq;
-        g.gain.setValueAtTime(0, t + after);
-        g.gain.linearRampToValueAtTime(level, t + after + 0.012);
-        g.gain.exponentialRampToValueAtTime(level * 0.001, t + after + len);
-        g.gain.linearRampToValueAtTime(0, t + after + len + 0.02);
-        chain(o, g, master);
-        o.start(t + after); o.stop(t + after + len + 0.03);
+      for (const [after, freq, level, decay] of [[0.16, 659.3, 0.14, 1], [0.3, 987.8, 0.12, 1.4]]) {
+        strike(master, t + after, { type: 'triangle', freq, level, attack: 0.012, decay });
       }
     },
 

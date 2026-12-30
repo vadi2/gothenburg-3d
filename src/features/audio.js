@@ -138,7 +138,7 @@ export default {
       return { pan: pan * 0.8, gain: 1 / (1 + dist / falloff), dist };
     }
 
-    const played = { ticks: 0, gulls: 0, birds: 0, bells: 0, bumps: 0, kerbs: 0, rails: 0, scrapes: 0, steps: 0, stamps: 0 }; // for tests
+    const played = { ticks: 0, gulls: 0, birds: 0, bells: 0, bumps: 0, kerbs: 0, rails: 0, scrapes: 0, steps: 0 }; // for tests
     let externalBells = false, lastBell = -Infinity, nextFarBell = 0;
     function gull(x, z) {
       if (!audible()) return;
@@ -158,7 +158,7 @@ export default {
       toggle, setVolume, gull, played, state,
       tramBell(x, z) { externalBells = true; bell(x, z); },
       /** Something was found: clue-hunt.js. */
-      stamp() { if (audible()) { synth.stamp(); played.stamps++; } },
+      stamp() { if (audible()) synth.stamp(); },
       get volume() { return volume; },
       get on() { return audible(); },
       get context() { return ac; },
