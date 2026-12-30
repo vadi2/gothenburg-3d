@@ -1,7 +1,7 @@
 // The walls round the cemeteries and the terraces in them (T46), with the fences and railings on top, posts at the ways in, and the four
 // portals of Stampens kyrkogård. Where and how high: pipeline/cemetery_walls.py. What of: docs/reference/cemetery-walls.md.
 // Those of the cemeteries beyond the city's streets come later, when outskirts.js has made the ground there: pipeline/far_cemeteries.py.
-// Also the walls in parks: pipeline/park_walls.py; the fences round sports pitches and in parks: pipeline/park_fences.py; two low walls at Stigbergstorget: pipeline/stigberg_square.py.
+// Also the walls in parks: pipeline/park_walls.py, pipeline/skate_park.py; the fences round sports pitches and in parks: pipeline/park_fences.py; two low walls at Stigbergstorget: pipeline/stigberg_square.py.
 import { likeMesh, onePass } from '../core/warm-programs.js';
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';

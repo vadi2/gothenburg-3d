@@ -118,7 +118,7 @@ def chinks(segments):
                 other.append(g.buffer(TRAM, cap_style="flat"))
         elif s["c"] in USUAL:
             stone = s.get("s") in (2, 4, 5, 6) or s.get("no") == 1 or s["c"] == "pedestrian" or s.get("n") in named
-            (other if stone else bikes if s["c"] == "cycleway" else asphalt).append(g.buffer(width(s) / 2, cap_style="flat"))
+            (bikes if s["c"] == "cycleway" else other if stone else asphalt).append(g.buffer(width(s) / 2, cap_style="flat"))
             if s["c"] == "service" and not stone:
                 drives.append(asphalt[-1])
     carriageways = shapely.union_all(asphalt + other)

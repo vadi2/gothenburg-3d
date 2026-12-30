@@ -3,7 +3,8 @@
 Usage: python3 -I pipeline/park_walls.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pyproj, pyshp, shapely, tifffile)
 Source: Baskarta SHP (lines "Mur" with the height of the top) and Höjdmodell (the ground), Göteborgs Stad, CC0, no account needed.
 What a wall is made of is not in it: all are drawn as rough blocks of granite, the usual thing here. Not in it: what other scripts have already
-(TAKEN), the walls of houses and of the moat, and kerbs. Run it after cemetery_walls.py, small_parks.py, stigberg_square.py, plot_edges.py and park_fences.py.
+(TAKEN), the walls of houses and of the moat, and kerbs. Run it after cemetery_walls.py, small_parks.py, stigberg_square.py, plot_edges.py and park_fences.py,
+and skate_park.py after it, which adds the edges of its terraces.
 Writes park-walls.json: walls as in cemetery-walls.json, and takes the fences that stand on them out of park-fences.json.
 """
 import json, pathlib, sys
