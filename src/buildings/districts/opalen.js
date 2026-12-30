@@ -25,6 +25,10 @@ const PANELS = { kind: 'panelled', hex: '#e4e2dc', joint: '#a9a9a4', split: 32.3
 export const LOOKS = {
   opHotel: { style: MODERN, walls: ['#e4e2dc'], seed: 220, roof: 'flat', shut: 1, cap: '#c9ced0', board: 0.4, art: [{ ...PANELS, to: NW, near: [1049, -621.4], closed: 0.42 }, { ...PANELS, skip: NW }] },
   opPodium: { style: LAMELLA, walls: ['#7d5547'], brick: 1, roof: 'flat', cap: '#d3d4d0', board: 0.5, hall: 1 },
+  // The annex below the tower, with a copper-green roof and a pale terrace with frames over its seats: the city's aerial photo of 2025.
+  opAnnex: { style: LAMELLA, walls: ['#7d5547'], brick: 1, roof: 'flat', cap: '#d3d4d0', board: 0.5, hall: 1, works: [
+    { at: [1090.5, 656, 1101, 656.4, 1101.2, 685, 1091.5, 686], skin: 'copperPale', walls: 0.5 }, { at: [1084.3, 656.4, 1089.8, 656.8, 1090.6, 685.2, 1077.2, 668.6], skin: 'cream', walls: 0.3 },
+    { at: [1085.2, 663.8, 1089, 663.8, 1089, 668, 1085.2, 668], skin: 'steel', walls: 2.6 }, { at: [1086, 671.5, 1089.4, 671.5, 1089.4, 676, 1086, 676], skin: 'steel', walls: 2.6 }] },
   opSlab: slab({ set: [2.6, 2.4, '#8b9a96'], art: homes() }),
   opRaised: slab({ cap: '#4a5057', art: homes({ from: 19.5, upper: '#4d6477' }) }),
   opOffice: slab({ set: [2.6, 1.6, '#8b9a96'], art: offices }),
@@ -34,7 +38,7 @@ export const LOOKS = {
 
 /** [x east, y north, look, height in metres, 2 to use it even so] */
 const HOUSES = [
-  [1073, -640, 'opHotel', 50.2, 2], [1072, -660, 'opPodium', 5, 2], [1040, -694, 'opSlab', 22.7, 2], [1075, -722, 'opSlab', 22.7, 2], [1093, -766, 'opRaised', 36.8, 2],
+  [1073, -640, 'opHotel', 50.2, 2], [1072, -660, 'opAnnex', 5, 2], [1040, -694, 'opSlab', 22.7, 2], [1075, -722, 'opSlab', 22.7, 2], [1093, -766, 'opRaised', 36.8, 2],
   [1027, -664, 'opTerrace', 4.1, 2], [1010, -667, 'opOffice', 22.8, 2],
   [1062, -706, 'opPodium', 4.1, 2], [1042, -676, 'opPodium', 3.4, 2],
 ];
