@@ -94,7 +94,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [lindholmen-wooden-streets.md](lindholmen-wooden-streets.md) | Wooden Lindholmen: a lane without pavement or kerb, picket fences in green, white and red, houses with a third row of small windows under the eaves, porches on the yard side, a corner tower with an onion cap, a stair up a high bank |
 | [liseberg-inside.md](liseberg-inside.md) | Inside Liseberg house by house (the photo [liseberg-inside] is on another page, parks-and-liseberg): dark boards and red tiles, a pink stage, a stepped tower, a black cottage, a log house with a mill, where the wheel stands; the red-brick court and library at Näckrosen; the manor at Korsvägen |
 | [majvallen.md](majvallen.md) | A sports ground: pale yellow changing house, red club house and kiosks, a pale banded hall, a brick-red tennis court |
-| [stenpiren.md](stenpiren.md) | The terminal's roof runs out 8.6 m past its corner in a point; plan and heights |
+| [stenpiren.md](stenpiren.md) | The terminal's roof runs out 8.6 m past its corner in a point; plan and heights; the pier's three floors and the Delaware monument |
 | [krokslatt.md](krokslatt.md) | The valley at Mölndalsvägen house by house from an air photo: a curve of yellow brick, blocks in yellow, pink, mint and white under red tiles; Olofshöjd has orange-red roofs |
 | [krokslatt-north.md](krokslatt-north.md) | The large buildings by the river, part by part with measured heights: glass courts, north-lights, a deck for cars |
 | [chalmers-and-guldheden.md](chalmers-and-guldheden.md) | Every home over 27 m wrongly has a glass office wall; four red slabs in the forest; a curved house with blue and green balconies. The campus is red brick and green copper |
@@ -368,7 +368,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | The lookout tower in Slottsskogen | -1369,1612 | Right since #809 | landmarks-compared |
 | The park hotel on Avenyn, Bältespännarparken | 610,1000, 45 m up; 430,575, 70 m up | The hotel is right since T40 rebuilt it; the fountain was not checked | landmarks-compared |
 | Slakthuset | 1985,-2440 | Right since #794 and #827 | slakthuset |
-| Stenpiren and the view across the river | -604,112 | Cranes, red sheds and paving right since #587 and #624 | harbour |
+| Stenpiren and the view across the river | -604,112 | Cranes and red sheds right since #587; the Delaware monument is missing (row 218), and the northern half of the pier has setts, not slabs (row 219) | harbour, stenpiren |
 | Skeppsbron | -603,215 | Otterhall and the blue chimney are right since #586 and #607, the houses beside them since #694 | harbour |
 | Gustaf Adolfs torg | about 10,20 | Stone map, pale bollards, lanterns, statue base and chain are there | streets, walls, furniture |
 | Avenyn | 191,385 to 751,1093 | Nos 1 to 35 (odd) and 2 to 34 (even) are built after the real houses since 29 December (T40); no. 37 is not | kungsportsavenyn, walls, roofs, shops |
