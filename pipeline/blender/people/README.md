@@ -44,4 +44,4 @@ What went wrong on the way, so that nobody repeats it:
 - **A hood** as modelled lies wide over the shoulders like two stiff wings: `hood=1` in `cast.py` draws it in round the neck.
 - **White shoes** vanish in the glare of the sun: they are made less white, and their parts clearer (`plain`). `shoes` gives them another colour.
 - **Dyeing hides signs from the search for loud colours** (`loud`): a shoe that gets `shoes` needs a window in `plain` for every maker's sign. Look at the tongue in `colour.png`.
-- **Tongue and laces** come through the front of a trouser leg: `beneath` in `export.py` keeps every point of a shoe under the cloth 8 mm behind it.
+- **Tongue and laces** come through the front of a trouser leg: `beneath` in `export.py` keeps the points of a shoe under the cloth 8 mm behind it, and the faces across the hem 2 mm.

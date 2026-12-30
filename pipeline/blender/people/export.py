@@ -121,18 +121,25 @@ def fit(P, uv, E):
         p, n, _, _ = skull.find_nearest(Vector(q)); short = np.clip(d[i], .003, .006) - (Vector(q) - p).dot(n)
         if short > 0 and q[2] > crown: Q[i] += np.array(n) * short
     return Q
-def beneath(P, room=.008):
-    """Shoes under trousers: what lies higher than the hem stays well behind the cloth, or tongue and laces come through it."""
-    legs = BVHTree.FromPolygons(posed['legs'].tolist(), next(p[3] for p in parts if p[0] == 'legs').tolist()); Q = P.copy(); out = under_ = 0
-    for side in (P[:, 0] < 0, P[:, 0] >= 0):
-        high = P[side, 2].max(); mid = P[side & (P[:, 2] > high - .02), :2].mean(0) # the ankle
-        for i in np.flatnonzero(side):
-            way = P[i, :2] - mid; far = np.linalg.norm(way)
-            if far < .005: continue
-            cloth_ = legs.ray_cast(Vector((*mid, P[i, 2])), Vector((*(way / far), 0)), .2)[3]
-            if cloth_ is None: continue
-            under_ += 1; out += far > cloth_; Q[i, :2] = mid + way * min(1, max(cloth_ - room, .005) / far)
-    print('shoes under the cloth', under_, 'came through', out, 'moved', int((np.abs(Q - P).max(1) > 1e-6).sum()), 'most', np.abs(Q - P).max().round(3)); return Q
+def beneath(P, T, room=.008):
+    """Shoes under trousers: what lies higher than the hem stays well behind the cloth, or tongue and laces come through it; then the faces that reach from there to below the hem, too."""
+    legs = BVHTree.FromPolygons(posed['legs'].tolist(), next(p[3] for p in parts if p[0] == 'legs').tolist()); Q = P.copy(); left = P[:, 0] < 0
+    mids = np.array([P[on & (P[:, 2] > P[on, 2].max() - .02), :2].mean(0) for on in (~left, left)])[left.astype(int)] # the ankle on either side
+    def over(p, mid):
+        """How far p is from the ankle, and how far the cloth is there: None below the hem."""
+        way = p[:2] - mid; far = np.linalg.norm(way); return far, legs.ray_cast(Vector((*mid, p[2])), Vector((*(way / far), 0)), .2)[3] if far > .005 else None
+    at = [over(p, m) for p, m in zip(P, mids)]; covered = np.array([d is not None for _, d in at])
+    for i in np.flatnonzero(covered): far, d = at[i]; Q[i, :2] = mids[i] + (P[i, :2] - mids[i]) * min(1, max(d - room, .005) / far)
+    edge = T[covered[T].any(1) & ~covered[T].all(1)]; bary = np.array([(a, b, 6 - a - b) for a in range(7) for b in range(7 - a)]) / 6
+    for turn in range(12):
+        push = np.zeros(len(P))
+        for t in edge:
+            for k in bary:
+                far, d = over(k @ Q[t], mids[t[0]])
+                if d is not None and far > d - .002: push[t] = np.maximum(push[t], (far - d + .002) * k / (k @ k))
+        if push.max() < 5e-4: break
+        way = Q[:, :2] - mids; far = np.maximum(np.linalg.norm(way, axis=1), 1e-6); Q[:, :2] = mids + way * (np.maximum(far - push, np.minimum(far, .005)) / far)[:, None]
+    print('shoes under the cloth', covered.sum(), 'came through', sum(d is not None and far > d for far, d in at), 'moved', int((np.abs(Q - P).max(1) > 1e-6).sum()), 'most', np.abs(Q - P).max().round(3), 'turns', turn, 'left', push.max().round(4)); return Q
 def add(o, spot, faces=None, window=None):
     """window: the part of the texture (u0, v0, u1, v1) that is used."""
     if spot == 'hair' and 'bob' in more: o.modifiers.new('finer', 'SUBSURF').levels = 1 # round, not cornered, and fine enough for locks
@@ -166,7 +173,7 @@ def add(o, spot, faces=None, window=None):
             S[on, b] = both[on] * q[on]; S[on, a] = both[on] * (1 - q[on])
     if spot == 'hair' and 'bob' in more:
         l = np.array([l.vertex_index for l in me.loops]); q = np.array([d.uv[:] for d in me.uv_layers.active.data]); at = np.zeros((len(P), 2)); at[l] = q % 1; P = fit(P, np.stack([at[:, 0], 1 - at[:, 1]], 1), np.array([e.vertices[:] for e in me.edges]))
-    if spot == 'shoes': P = beneath(P)
+    if spot == 'shoes': P = beneath(P, np.array([t.vertices[:] for t in me.loop_triangles]))
     posed[spot] = P
     if rig.data.pose_position == 'POSE':
         M = np.array([np.array(rig.matrix_world @ rig.pose.bones[n].matrix @ rig.data.bones[n].matrix_local.inverted() @ rig.matrix_world.inverted()) for n in names])
