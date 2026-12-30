@@ -37,7 +37,11 @@
 #clue-hunt.found .district { margin-top: 6px; font-size: 13px; }
 #clue-hunt.found .district.full { font-weight: 700; }
 #clue-hunt.found .acts button:not(.main) { background: #1d2b3818; }
-.stamp svg { display: block; width: 100%; }
+.stamp svg, .mark svg { display: block; width: 100%; }
+/* The last of a district or theme: a postmark comes down on the stamp, and stays in the album after the last one. */
+#clue-hunt .mark { position: absolute; top: -8px; right: -12px; width: 62%; color: #8f3b34; transform: rotate(12deg); animation: marked .4s .75s cubic-bezier(.5, 0, .9, .6) both; }
+#clue-album .mark { box-sizing: border-box; padding: 12% 4px 0; color: #8f3b34; transform: rotate(-9deg); }
+@keyframes marked { 0% { opacity: 0; transform: scale(1.9) rotate(24deg); } 65% { opacity: 1; transform: scale(.95) rotate(10deg); } 100% { transform: rotate(12deg); } }
 @keyframes stamped { 0% { opacity: 0; transform: scale(2.1) rotate(9deg); } 65% { opacity: 1; transform: scale(.95) rotate(-4deg); } 100% { transform: rotate(-3deg); } }
 
 /* Something else is open in its place. */
@@ -92,7 +96,7 @@ html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; 
   html.touch body:has(#clue-hunt.deep:not(.folded, [hidden])) #touch .stick { visibility: hidden; }
 }
 @media (max-height: 520px) and (min-width: 780px) { html.touch:not(:has(#hud[data-pad])) #clue-hunt .acts { flex-wrap: nowrap; white-space: nowrap; } } /* narrower, or with the names of keys, they need two lines */
-@media (prefers-reduced-motion: reduce) { #clue-hunt.found .stamp { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #clue-hunt.found :is(.stamp, .mark) { animation: none; } }
 
 #clue-album { box-sizing: border-box; width: min(940px, calc(100vw - 24px)); max-width: none; height: min(760px, calc(100dvh - 24px)); max-height: none; padding: 0 28px 28px; border: 0; background: #f3e8d0; color: #1d2b38; font: 16px/1.4 var(--type); overflow-y: auto; overscroll-behavior: contain; }
 #clue-album::backdrop { background: #0e1c28b0; }
