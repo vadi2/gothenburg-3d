@@ -46,6 +46,10 @@ const kill = (child) => { running.delete(child); try { process.kill(-child.pid, 
 process.on('exit', () => { running.forEach(kill); folders.forEach(remove); });
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => process.exit(1));
 
+// The cloud machines start Chrome 159, GitHub the one that comes with its Playwright, 153. In 153 a closed picture kept the keyboard: red on GitHub, passed here (30 December). With this they start the same one,
+// which is there too. Elsewhere it does nothing. For one test by hand: CHROMIUM_HEADLESS_SHELL=playwright node tests/live-card.mjs
+process.env.CHROMIUM_HEADLESS_SHELL ??= 'playwright';
+
 const args = process.argv.slice(2);
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
 const out = resolve(args.find((a) => !a.startsWith('--')) || 'test-results');
