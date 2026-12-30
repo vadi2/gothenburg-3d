@@ -255,7 +255,9 @@ export function createHistories(ctx, texts, opened) {
     owner,
     wallsAway,
     /** Opens the card of a place, on the left: the card of the clue hunt is on the right. */
-    tell(place) { open(place); card.classList.remove('right'); },
+    tell(place, keyboard = false) { open(place, keyboard); card.classList.remove('right'); },
+    /** Whether the card shows this very building. */
+    tells: (place) => shown?.place === place,
     close,
     /** Called in every frame. */
     follow(dt) {
