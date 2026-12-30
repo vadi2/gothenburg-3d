@@ -2,9 +2,11 @@
 // Colours and floors from docs/reference/sannegardshamnen.md. Eriksberg has no photo from the ground: "white in the air photo" is all that is known.
 import { LAMELLA, MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
+import { giveDoors } from './entrances.js';
 import { keepDecks } from './settle.js';
 import { SLANT_ROOF, SLANT_SOUTH_ROOF, SQUARE_ROOF } from './eriksberg-roofs.js';
 import { landIn } from './land.js';
+import { DOORS, EAST_ROOF, SOUTH, SOUTH_FRONTS, WEST_ROOF } from './sannegard-balconies.js';
 
 const PALE = ['#a9aba8', '#8f9492', '#b7b6b0'], DARK = ['#4f5659', '#5a6062'], GLASS_RAIL = '#b9c6ca', RIBBED = '#a4aaab';
 const rails = (col) => ({ cols: [col], every: 4, min: 13 });
@@ -44,17 +46,22 @@ export const LOOKS = {
     tower: [{ ring: [-2347.4, 267.6, -2338, 262.6, -2350.5, 241.2, -2360, 247], h: 18.4, wall: '#8b9498', blind: 1, cap: '#7d878d', noPlant: 1 }] }, // bands of glass with yellow-green between; on the planted roof a grey top floor, 2025
 };
 
+const NOWHERE = 99; // `balcony` only keeps the doors off the south side: the balconies themselves are in `dress`
+for (const name of ['quayOchre', 'quayOrange', 'quayPlain', 'quayBoards', 'quayWhite']) LOOKS[`${name}South`] = { ...LOOKS[name], balcony: { cols: [GLASS_RAIL], from: NOWHERE, min: 3, to: SOUTH }, dress: SOUTH_FRONTS };
+Object.assign(LOOKS.quayOrangeSouth, EAST_ROOF, { set: undefined });
+LOOKS.quayOrangeBend = { ...LOOKS.quayOrangeSouth, ...WEST_ROOF, balcony: { ...LOOKS.quayOrangeSouth.balcony, to: [0.45, -0.89] } }; // both the south side and the inside of the wing by the street
+
 // A point inside each house (metres east and north), its look, its height in metres where the map has none.
 const HOUSES = [
   // West quay, from the bridge northwards
   [-2500, -283, 'quayBlue'],
   [-2502, -240, 'quayCream'], [-2549, -239, 'slantSouth', 13.5], [-2579, -198, 'slantCream'],
   [-2497, -202, 'quayYellow'], [-2544, -190, 'slantYellow'],
-  [-2498, -165, 'quayWhite', 16.5], [-2557, -157, 'quayWhite', 16.5],
-  [-2500, -129, 'quayBoards', 13.4], [-2558, -116, 'quayBoards'],
-  [-2510, -84, 'quayPlain'], [-2576, -74, 'quayPlain'],
-  [-2495, -54, 'quayOrange', 13.4], [-2628, -50, 'quayOrange'],
-  [-2497, -16, 'quayOchre'],
+  [-2498, -165, 'quayWhiteSouth', 16.5], [-2557, -157, 'quayWhiteSouth', 16.5],
+  [-2500, -129, 'quayBoardsSouth', 13.4], [-2558, -116, 'quayBoardsSouth'],
+  [-2510, -84, 'quayPlainSouth'], [-2576, -74, 'quayPlainSouth'],
+  [-2495, -54, 'quayOrangeSouth', 10.5, 1], [-2628, -50, 'quayOrangeBend', 10, 1],
+  [-2497, -16, 'quayOchreSouth'],
   // Eriksberg: a high brick house by the rock, the stair and lift behind it, and a terrace on a low base
   [-2615, -538, 'rockHouse'], [-2612, -531, 'rockStair'], [-2620, -523, 'rockBase'],
   [-2470, 20, 'quayStraw', 13.4],
@@ -89,6 +96,7 @@ const KINDS = new Set(['apartments', 'residential']);
 export function settle(buildings, chance) {
   let found = settlePostwar(buildings, HOUSES);
   keepDecks(buildings, LOOKS, /^slant/);
+  giveDoors(buildings, DOORS.flat(), 'pathDoors');
   const near = landIn(LAND);
   for (const b of buildings) {
     if (b.look === 'harbourOffice') b.rc = undefined; // the deck's colour, not the map's

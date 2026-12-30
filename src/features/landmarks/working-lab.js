@@ -3,7 +3,7 @@
 // aerial photo of 2025 and the architects' section, bays and bands photographs. Guesses: the back, and the ends below the steps.
 // Frame: u along the front from the west, v into the house.
 import { paint } from '../../core/landmark-kit.js';
-import { LIT, ROOM, UNLIT, at, edges, wall } from './facade.js';
+import { LIT, LIT_HALL, ROOM, UNLIT, at, edges, wall } from './facade.js';
 import { hash01 } from '../../core/geo.js';
 
 const flat = (hex) => paint(hex, 0), RED = [paint('#8f2e1c', 'enamel'), paint('#962c1a', 'enamel'), paint('#88301f', 'enamel')], IRON = flat('#26282b'), WHITE = flat('#d8dad8');
@@ -71,7 +71,7 @@ function front(f, e, top) {
   const [h0, h1] = HALL, n = 7, w = (h1 - h0) / n;
   for (let i = 0; i < n; i++) {
     const bay = part(e, h0 + i * w, h0 + (i + 1) * w);
-    wall(f, bay, 4.2, HALL_TOP, LIT); wall(f, bay, HALL_TOP, top, IRON);
+    wall(f, bay, 4.2, HALL_TOP, LIT_HALL); wall(f, bay, HALL_TOP, top, IRON);
     f.block(...at(e, h0 + (i + 0.5) * w), ...e.n, w - 0.03, HALL_TOP, top, 0.09, RED[i % 3]);
   }
   for (let i = 0; i <= n; i++) f.block(...at(e, h0 + i * w), ...e.n, 0.07, 4.2, HALL_TOP, 0.1, IRON);
