@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import drops from '../src/features/terrain-drops.js';
 import ledges from '../src/features/terrain-ledges.js';
 import { roadWidth } from '../src/core/road-width.js';
+import { ONTO_ROCK } from '../src/yards/surveyed-edges.js';
 import { groundSink, terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 
@@ -41,9 +42,9 @@ for (const [name, x, z, dx, dz, step] of [
 {
   const wall = (x, z, x1, z1, more) => ({ kind: 'wall', x: (x + x1) / 2, z: (z + z1) / 2, rot: Math.atan2(x1 - x, z1 - z), len: Math.hypot(x1 - x, z1 - z), ...more });
   const there = [-847.7, 1306.3, -854.5, 1273.3], back = [...there.slice(2), ...there.slice(0, 2)], ground = { children: [{ material: new THREE.MeshBasicMaterial() }], renderOrder: 0 };
-  const cover = (plotEdges) => {
+  const cover = (plotEdges, nearestRoad = () => null) => {
     const added = [], frames = [], waits = [];
-    ledges.init({ THREE, terrain: T, scene: { getObjectByName: () => ground, add: (m) => added.push(m) }, plotEdges, stats: {}, nearestRoad: () => null, waitFor: (name, busy) => waits.push(busy), onUpdate: (fn) => frames.push(fn), spare: (step) => step() });
+    ledges.init({ THREE, terrain: T, scene: { getObjectByName: () => ground, add: (m) => added.push(m) }, plotEdges, stats: {}, nearestRoad, waitFor: (name, busy) => waits.push(busy), onUpdate: (fn) => frames.push(fn), spare: (step) => step() });
     for (let n = 0; n < 20 && waits[0](); n++) frames[0]();
     return { mesh: added[0], busy: waits[0]() };
   };
@@ -57,7 +58,19 @@ for (const [name, x, z, dx, dz, step] of [
     }
     check(`the ditch behind the wall by Linnégatan is covered${name}`, !busy && over.length >= 16 && !down && Math.max(...over) > 1 && Math.min(...over) > -0.5, `${over.length} triangles, ${down} facing down, ${Math.min(...over).toFixed(1)} to ${Math.max(...over).toFixed(1)} m over the ground`);
   }
+  // A path along the wall, its near edge 0.6 m behind it: the cover ends there.
+  const off = (x, z) => { const [ax, az, bx, bz] = there, L = Math.hypot(bx - ax, bz - az); return Math.abs((x - ax) * (bz - az) - (z - az) * (bx - ax)) / L; };
+  const cut = cover([wall(...there)], (x, z) => ({ dist: Math.abs(off(x, z) - 1.6), seg: { width: 2 } })).mesh?.geometry.attributes.position;
+  const far = Math.max(...Array.from({ length: cut?.count ?? 0 }, (_, n) => off(cut.getX(n), cut.getZ(n))));
+  check('and no further than to the edge of a path', far > 0.5 && far < 0.71, `${far.toFixed(2)} m wide`);
+  check('without a list of walls nothing is waited for', !cover(undefined).busy, 'as when the yards fail');
   check('no cover behind a wall that holds nothing back', !cover([wall(...there, { rough: 'foot' })]).mesh && !cover([wall(-45, 1255, -40, 1255)]).mesh, 'marked as such, and on level ground');
+}
+// The ribbed wall over Kunskapsgatan stands on the rock, not in the air before it: there the ground is nearly as high as further back.
+{
+  const { wall } = JSON.parse(readFileSync(new URL('plot-edges.json', data))).Lindholmen, line = wall.find((w) => w[0] === 16 && Math.hypot(w[1] / 10 + 2006.3, w[2] / 10 + 295.2) < 1).slice(1, 9).map((v, i) => (i % 2 ? -v : v) / 10), gaps = [];
+  for (let i = 0; i < 6; i += 2) for (let k = 0; k < 40; k++) { const [x, z] = [0, 1].map((c) => line[i + c] + ((line[i + 2 + c] - line[i + c]) * k) / 40); gaps.push(T.heightAt(x - ONTO_ROCK - 2.2, z) - T.heightAt(x - ONTO_ROCK, z)); }
+  check('the wall over Kunskapsgatan stands on the rock', Math.max(...gaps) < 1.4, `at most ${Math.max(...gaps).toFixed(1)} m of air under its brim, ${gaps.length} places`); // INTO_ROCK in plot-edges.js: how deep it goes down
 }
 // The scan is of 2022, when the railway's pit was open at the foot of Kvarnberget: its edge must not come into the game.
 const pit = Math.min(...Array.from({ length: 12 }, (_, n) => T.heightAt(-184 + 1.5 * n, -276.5)));

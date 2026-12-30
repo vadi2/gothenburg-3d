@@ -5,18 +5,19 @@ import { onSharp } from '../core/height-field.js';
 import { HILL, LAWN } from '../core/terrain-mesh.js';
 
 const STEP = 1, ACROSS = 0.2; // m between two places along a wall, and from one to the next on the way to the terrace
-const RIM = 2.2, FAR = 3.4;   // m behind the wall: where the terrace is up, as plot-edges.js reads it for the top of the wall; where the ditch ends at the latest
+export const RIM = 2.2;       // m behind the wall: where the terrace is up, also for the top of the wall (plot-edges.js)
+const FAR = 3.4;              // m behind it: where the ditch ends at the latest
 const DEEP = 0.4;             // m: shallower ones stay
-const EVEN = 1.5;             // m to both sides along which the edge is made even, the same as the wall's top
+export const EVEN = 1.5;      // m to both sides along which the edge is made even, and the wall's top
 const FACE = 1;               // m: where the edge climbs more than this from one place to the next, the wall runs up a rock face, which stays bare
 const UNDER = 0.3;            // m that it goes on under the terrace
 const PER_STEP = 50;          // walls
 
 /**
  * The ditch behind a row { x, z, rot, len } at places along it, or null: for each where it begins, where it ends (x, z) and how high its two edges are, and whether it is to be covered from the place before it on (joins).
- * high(x, z): the ground; taken(x, z): does a street or a path lie there?
+ * high(x, z): the ground; toLane(x, z): m to the edge of the nearest street or path, 0 or less on it. The cover ends there.
  */
-export function ditchBehind(r, high, taken) {
+export function ditchBehind(r, high, toLane) {
   const dx = Math.sin(r.rot), dz = Math.cos(r.rot), many = Math.max(1, Math.round(r.len / STEP));
   const at = (a, w) => high(r.x + dx * a + dz * w, r.z + dz * a - dx * w); // a along the wall, w across it
   let left = 0;
@@ -30,7 +31,11 @@ export function ditchBehind(r, high, taken) {
   }
   for (const [i, { a, rim, low }] of across.entries()) {
     const w = Math.max(...across.slice(Math.max(i - 1, 0), i + 2).map((q) => q.w)), spot = (v) => [r.x + dx * a + dz * up * v, r.z + dz * a - dx * up * v]; // as wide as beside it, or a corner of the ditch stays open
-    places.push({ from: spot(0), to: spot(w + UNDER), y: [rim, Math.min(rim, at(a, up * (w + UNDER)))], deep: rim - low > DEEP && !taken(...spot(w / 2)) });
+    const end = w + UNDER;
+    let free = 0;
+    for (let d; free < end && (d = toLane(...spot(free))) > 0;) free += Math.min(Math.max(d, 0.1), 1); // 1: a wide street may begin nearer than the path that is nearest
+    const cut = free < end, v = cut ? free : end;
+    places.push({ from: spot(0), to: spot(v), y: [rim, cut ? rim : Math.min(rim, at(a, up * end))], deep: rim - low > DEEP && v > ACROSS });
   }
   if (up > 0) places.reverse(); // so that the triangles between them face up on either side of the wall
   places.forEach((p, i) => { p.joins = i > 0 && p.deep && places[i - 1].deep && Math.abs(p.y[0] - places[i - 1].y[0]) < FACE; });
@@ -43,10 +48,10 @@ export default {
   init(ctx) {
     const { THREE, scene, terrain: T } = ctx, ground = scene.getObjectByName('terrain');
     if (!T?.fine || !ground || !scene.getObjectByName('plot-wall')) return; // without the walls nobody lists them
-    const lane = (x, z) => { const way = ctx.nearestRoad(x, z, 12); return !!way && way.dist < way.seg.width / 2; };
+    const toLane = (x, z) => { const way = ctx.nearestRoad(x, z, 12); return way ? way.dist - (way.seg.halfAt?.(x, z) ?? way.seg.width / 2) : Infinity; };
     const position = [], normal = [], color = [], paved = [], index = [], [low, high] = LAWN.map((c) => new THREE.Color(c).toArray());
     let walls = null, next = 0, done = false;
-    ctx.waitFor('the ground behind walls', () => !done);
+    ctx.waitFor('the ground behind walls', () => !!ctx.plotEdges && !done); // no list, no wait: the yards may have failed
     const add = ([x, z], y) => { // as vertex() in src/core/terrain-mesh.js
       const hill = Math.min(Math.max(y / HILL, 0), 1);
       position.push(x, y - (ctx.sunkAt?.(x, z) ?? 0), z);
@@ -56,7 +61,7 @@ export default {
     };
     const step = () => {
       for (const stop = Math.min(next + PER_STEP, walls.length); next < stop; next++) {
-        const places = ditchBehind(walls[next], T.heightAt, lane) ?? [];
+        const places = ditchBehind(walls[next], T.heightAt, toLane) ?? [];
         places.forEach((p, i) => {
           const n = position.length / 3;
           add(p.from, p.y[0]);

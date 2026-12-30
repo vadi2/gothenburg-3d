@@ -108,7 +108,7 @@ export function plainWall(THREE) {
 
 /** The same with upright ribs on both faces, cast against boards. */
 export function ribbedWall(THREE, far = false) {
-  const parts = [[without(box(THREE, 0.2, 1.2, 1, 0, 0.4, 0), ['y']), far ? '#e4e4e4' : '#c4c4c4']];
+  const parts = [[without(box(THREE, 0.2, 1.2, 1, 0, 0.4, 0), ['-y']), far ? '#e4e4e4' : '#c4c4c4']];
   if (!far) for (let i = 0; i < 5; i++) parts.push([without(box(THREE, 0.28, 1.2, 0.11, 0, 0.4, (i - 2) / 5), ['-y']), i % 2 ? '#ffffff' : '#f0f0f0']);
   return pieces(THREE, model(THREE, parts), parts, () => PLAIN);
 }

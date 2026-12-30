@@ -5,6 +5,7 @@ import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { brickWall, farPicketFence, farRailing, farStoneWall, picketFence, plainWall, plankFence, railing, ribbedWall, smoothWall, steelFence, stoneStep, stoneWall, moreCourses, terraceWall, HIGH_DOWN, MORE, PAINT, STEEL, TERRACE } from '../yards/plot-models.js';
 import { plotLook } from '../yards/plot-look.js';
+import { EVEN, RIM } from './terrain-ledges.js';
 import { cornersOf } from '../yards/wall-corners.js';
 
 const REACH = { standard: 120, cinematic: 260 }, ROOM = { standard: 1500, cinematic: 4800 }; // m; pieces of each kind at once, twice as many of the simple ones. Round Överåsgatan (1800, 800), where most walls stand, that is as far as 100 m in Standard
@@ -12,7 +13,7 @@ const STEP = 6, MAX_ABOVE = 60; // m
 const REST = 7.5; // m: half of the longest row (14.4 m), and a little
 const WALL = 0.51, TALL = 0.7; // m: how high stoneWall() is, and from where on a wall is a plain one
 const CLOSE = { standard: 35, cinematic: 90 }; // m: further off simpler shapes will do
-const HELD = 0.6, NEXT = [0.8, 2.2], OVER = 0.12, EVEN = 1.5, INTO_ROCK = 0.8; // m: from this step in the ground on a wall holds a terrace back; where the ground on its lower and on its higher side is read; how far it stands out over that; how far to both sides its top is made even; how deep one stands in the rock at a brink
+const HELD = 0.6, NEXT = [0.8, RIM], OVER = 0.12, INTO_ROCK = 1.4; // m: from this step in the ground on a wall holds a terrace back; where the ground on its lower and on its higher side is read; how far it stands out over that; how deep one stands in the rock at a brink
 const RENDER = [[0.6, 0.59, 0.56], [0.33, 0.32, 0.3], [0.4, 0.38, 0.34], [0.25, 0.25, 0.24]]; // of plain walls. Linear.
 const shapeOf = (r) => (r.planks ? 'planks' : r.rough === 'brick' ? 'brick' : r.tall > TALL && r.kind === 'wall' ? { terrace: 'terrace', stretched: 'wall', ribbed: 'ribbed' }[r.rough] ?? 'plain' : r.kind);
 const scaleOf = { plain: 1, brick: 1, ribbed: 1, planks: 1, terrace: 1 / TERRACE }; // of a wall one metre high
@@ -45,7 +46,7 @@ export default {
       const front = beside(0, NEXT[0]), back = beside(0, -NEXT[0]), up = front < back ? -1 : 1;
       const brim = (a) => beside(a, up * NEXT[1]), foot = onRock ? brim : (a) => beside(a, -up * NEXT[0]); // onRock: it stands on the brink and leaves the rock below it open
       const low = Math.max(Math.min(front, back, ground(x, z)), onRock ? brim(0) - INTO_ROCK : -Infinity);
-      if (brim(0) - low < HELD && !onRock || r.rough === 'foot') return null;
+      if (brim(0) - low < HELD && !onRock) return null;
       const even = (f, a) => (f(a - EVEN) + f(a) + f(a + EVEN)) / 3; // the same for two pieces that meet there: their tops make one line
       const [from, to] = [-long / 2, long / 2].map((a) => { const b = even(brim, a); return Math.max(b + OVER, (b + even(foot, a)) / 2 + (r.tall ?? WALL)); });
       const top = (from + to) / 2, solid = onRock ? 'ribbed' : r.rough === 'brick' ? 'brick' : shapeOf(r) === 'plain' || r.rough === 'plain' ? 'plain' : null, list = [], k = 0.9 + 0.2 * hash(z, x);
@@ -67,7 +68,7 @@ export default {
         // At a corner the piece reaches further, on the same slope.
         const before = i ? 0 : atStart, after = i < many - 1 ? 0 : atEnd, long = l + before + after, a = (i + 0.5) * l - r.len / 2 + (after - before) / 2, x = r.x + dx * a, z = r.z + dz * a;
         const y0 = ground(x - (dx * long) / 2, z - (dz * long) / 2), y1 = ground(x + (dx * long) / 2, z + (dz * long) / 2);
-        const held = !r.planks && (r.kind === 'wall' || r.kind === 'blocks') && T && onSharp(T, x, z) ? heldBack(r, x, z, dx, dz, long, ground) : null;
+        const held = !r.planks && r.rough !== 'foot' && (r.kind === 'wall' || r.kind === 'blocks') && T && onSharp(T, x, z) ? heldBack(r, x, z, dx, dz, long, ground) : null;
         if (held) { list.push(...held); continue; }
         const turn = r.kind === 'wall' && !r.planks && hash(x, z) < 0.5 ? -1 : 1, k = 0.9 + 0.2 * hash(z, x); // half the pieces of a wall stand the other way round
         // Where the ground sags between its ends, a piece goes down with it.
