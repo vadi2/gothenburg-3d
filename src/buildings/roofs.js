@@ -418,7 +418,8 @@ export function wallNear(ring, cx, cy, w) {
  * floors left out at the foot,
  * metres it ends above the eaves,
  * metres it stands out; with this and no floor left out it has the plinth of the walls beside it,
- * its own colour instead of that of the walls].
+ * its own colour instead of that of the walls,
+ * the colour of its sheet instead of that of the roof].
  * It stands half a metre out and ends one floor above the eaves if nothing else is said, so its windows
  * line up with those beside it.
  */

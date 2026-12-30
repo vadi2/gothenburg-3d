@@ -72,11 +72,12 @@ const ENG = [
 
 // The students' house, two outlines on the map: a high flat square across both, lower wings with little gables north of it, a lean-to of glass, and on the western outline a long roof of pale sheet.
 const STUDENTS = [
+  { at: [454.4, 1163.9, 466.2, 1178.4, 483.4, 1165.7, 470, 1150.2], skin: 'dark', walls: LOW + 5 }, // stands on this outline, the lower of the two, and rises 1.4 m over the western one
   { at: [444.9, 1148.8, 468.5, 1127.3, 470, 1150.5, 455, 1163.5], skin: 'zinc', walls: LOW, rise: 1.7, ridge: 0.3 }, { at: [468.5, 1127.3, 495.7, 1162.6, 483.2, 1166, 470, 1150.5], skin: 'zinc', walls: LOW, rise: 1.9, ridge: 0.36 },
   { at: [487.6, 1171.6, 470.8, 1184.6, 466.2, 1178.6, 483.4, 1165.9], skin: 'glass', walls: LOW, rise: 2.4, ...UP },
   ...[[471.8, 1131.6], [476.2, 1137.3], [480.6, 1143], [485, 1148.8], [489.4, 1154.5]].map(([x, z]) => ({ at: frame(x, z, -21.5, 16.5).quad(0, -1.3, 0, 1.3, 7, 1.3, 7, -1.3).flatMap((v, i, a) => a[(i + 2) % 8]), skin: 'dull', walls: LOW + 0.3, rise: 1.5, ridge: 0.5 })),
 ];
-const STUDENTS_WEST = [{ at: [454.4, 1163.9, 466.2, 1178.4, 483.4, 1165.7, 470, 1150.2], skin: 'dark', walls: LOW + 1.4 }, { at: [445.8, 1161.4, 461.6, 1182.2, 466, 1178.6, 450.2, 1157.8], skin: 'innerSage', walls: LOW + 1.7, rise: 0.9, ...UP }];
+const STUDENTS_WEST = [{ at: [445.8, 1161.4, 461.6, 1182.2, 466, 1178.6, 450.2, 1157.8], skin: 'innerSage', walls: LOW + 1.7, rise: 0.9, ...UP }];
 
 // The small house by Vasa Kyrkoplan: green sheet over two gabled wings that make a T.
 const CHAPEL = [
@@ -108,14 +109,32 @@ const ROOFS = [
   [470.3, 1156.4, flat(STUDENTS, '#7b8381')],
   [549.3, 1130.2, flat(CHAPEL, '#88a48a')],
   [1145.4, -116.05, { tops: STAMP }],
-  [346.4, 887, { rc: '#bb7465', clay: [0.68, 0.8], works: [gotaberg.along('link', 5, [-21, -1.2], [3.4, 9.2], { rise: 0.4 })] }], // a long box under pale sheet on red
-  [360.55, 904.9, { tops: [{ kind: 'solar', at: gotaberg.at(14, 13.4), w: 11, d: 4 }, { kind: 'solar', at: [363.4, 893.4], w: 9, d: 3.4 }, { kind: 'pane', at: gotaberg.at(4.4, 13.4), w: 6, d: 4, col: '#cfcac0' }] }],
+  [346.4, 887, { rc: '#bb7465', clay: [0.68, 0.8], tops: [], works: [gotaberg.along('link', 5, [-21, -1.2], [3.4, 9.2], { rise: 0.4 })] }], // a long box under pale sheet on red
+  [360.55, 904.9, { tops: [{ kind: 'solar', at: gotaberg.at(14, 11.2), w: 9.6, d: 2.4 }, { kind: 'solar', at: [363.4, 893.4], w: 8, d: 1.7 }, { kind: 'pane', at: gotaberg.at(7.2, 11.2), w: 3, d: 2.4, col: '#cfcac0' }] }],
   [-399.7, 417.8, { rc: '#9c524c' }], // Kungsgatan, under solar cells
-  [129.4, 903.85, { rc: '#c26460', tops: [{ kind: 'slope', at: [142, 899.6], col: '#8fae9c' }] }],
+  // Vasaplatsen: red round the yard, green behind the gabled front
+  [129.4, 903.85, { rc: '#c26460', tops: [{ kind: 'slope', at: [142, 899.6, 139, 902], col: '#8fae9c', end: [134.2, 894.4, 138.5, 908.8] }] }],
   [376.7, 929.5, { tops: [{ kind: 'tiles', col: '#6f5648', at: gotaberg.quad(22.9, 8.5, 45.5, 8.5, 45.5, 18.4, 22.9, 18.4) }, { kind: 'tiles', col: '#6f5648', at: corner.quad(6, 7.6, 27.8, 7.6, 27.8, 17, 6, 17) }] }],
 ];
 
 export const LOOKS = {};
+
+/** Corners on the outline `ring` of the house, or up to 0.8 m past it, a hand's breadth inside: else the sides of a piece lie in the same plane as the wall under them, and both flicker. */
+function within(works, ring) {
+  const p = ring.map((n, i) => (i % 2 ? -n : n) / 10), n = p.length, IN = 0.06;
+  let area = 0;
+  for (let i = 0; i < n; i += 2) area += p[i] * p[(i + 3) % n] - p[(i + 2) % n] * p[i + 1];
+  return works.map((o) => {
+    const at = [...o.at];
+    for (let k = 0; k < 16; k += 2) for (let i = 0; i < n; i += 2) { // twice round, for corners where two walls meet
+      const c = k % 8, dx = p[(i + 2) % n] - p[i], dz = p[(i + 3) % n] - p[i + 1], l = Math.hypot(dx, dz), ex = dx / l, ez = dz / l, s = Math.sign(area);
+      const along = (at[c] - p[i]) * ex + (at[c + 1] - p[i + 1]) * ez, inside = ((at[c + 1] - p[i + 1]) * ex - (at[c] - p[i]) * ez) * s;
+      if (along < -0.8 || along > l + 0.8 || inside < -0.8 || inside >= IN) continue;
+      at[c] -= ez * s * (IN - inside); at[c + 1] += ex * s * (IN - inside);
+    }
+    return { ...o, at };
+  });
+}
 
 export function settle(buildings) {
   let n = 0;
@@ -123,7 +142,7 @@ export function settle(buildings) {
     const place = houseAt(ROOFS, b.r[0]);
     if (!place) continue;
     const { open = [], ...set } = place[2];
-    Object.assign(b, set);
+    Object.assign(b, set, set.works && { works: within(set.works, b.r[0]) });
     if (b.r.length === 1) for (const ring of open) b.r.push(ring.map((n, i) => Math.round(i % 2 ? -n * 10 : n * 10)));
     n++;
   }
