@@ -1,10 +1,10 @@
 // Streets, footways, cycleways and tram/rail tracks as flat ribbons.
 import { offTheStreet } from '../core/stair-steps.js';
 import { flatToXZArray, pooled, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue, footpathColor } from '../core/geo.js';
-import { packRibbons } from '../core/ribbons.js';
+import { miter, packRibbons } from '../core/ribbons.js';
 import { pathRise } from '../core/path-rise.js';
 import { COLORS } from '../core/landuse-mesh.js';
-import { KERBED, ROAD_WIDTH, isHighway, isRamp, roadWidth } from '../core/road-width.js';
+import { KERBED, ROAD_WIDTH, dividedPath, isHighway, isRamp, roadWidth } from '../core/road-width.js';
 import { halfAt, roadTapers, tapered } from '../core/road-taper.js';
 import { carriagewayRed, settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
@@ -94,10 +94,16 @@ export default {
             }
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
             for (const run of splitRuns(line, onWalk)) if (!run.on) {
-              roads.push({ xz: run.xz, ...(!s.br && rise.shape(run.xz, w)), width: w, y: top, color, tips: s.e });
+              const climb = s.br ? null : rise.shape(run.xz, w), walk = s.s && dividedPath(s)?.walk, kind = s.s === 7 ? 8 : 1; // of slabs or reddish asphalt beside the asphalt for bikes: pipeline/walk_sides.py
+              if (walk) {
+                const { xz, lifts } = climb ?? run, { ride } = dividedPath(s), beside = partOf(xz, lifts, w, walk);
+                roads.push({ ...partOf(xz, lifts, w, ride), y: top, color });
+                paths.push({ ...beside, y: top, colors: pieces(beside, kind) });
+              } else roads.push({ xz: run.xz, ...climb, width: w, y: top, color, tips: s.e });
               if (climbs) for (const strip of rise.strips(run.xz, w)) {
                 const y = top - 0.004, p = strip.xz;
-                roads.push({ ...strip, y, color });
+                if (walk && strip.side === Math.sign(walk.off)) paths.push({ ...strip, y, colors: pieces(strip, kind) });
+                else roads.push({ ...strip, y, color });
                 for (let i = 0; i + 3 < p.length; i += 2) {
                   const [ax, az, bx, bz] = p.subarray(i, i + 4), half = Math.max(strip.halves[i / 2], strip.halves[i / 2 + 1]);
                   strips.insert({ ax, az, bx, bz, half, y: y + strip.lifts[i] }, Math.min(ax, bx) - half, Math.min(az, bz) - half, Math.max(ax, bx) + half, Math.max(az, bz) + half);
@@ -339,6 +345,14 @@ function footpath(ctx, line, width, y, kind = null, s = null, rise = null, onSto
     colors.push(footpathColor(xz[i], xz[i + 1], xz[i + 2], xz[i + 3], width, made));
   }
   return { xz, ...(lifts && { lifts }), width, y, colors, kind };
+}
+
+const pieces = ({ xz, width }, kind) => Array.from({ length: xz.length / 2 - 1 }, (_, k) => footpathColor(...xz.subarray(2 * k, 2 * k + 4), width, kind));
+/** One side of a divided path along xz, `width` m wide in all: off, w as in dividedPath(). Its edges and heights are those of the whole path there. */
+function partOf(xz, lifts, width, { off, w }) {
+  const line = pooled(xz.length), across = (k, o) => lifts[2 * k + 1] + (lifts[2 * k] - lifts[2 * k + 1]) * (0.5 + o / width); // lifts: on the right, on the left
+  for (let k = 0; 2 * k < xz.length; k++) { const [nx, nz] = miter(xz, k); line[2 * k] = xz[2 * k] + nx * off; line[2 * k + 1] = xz[2 * k + 1] + nz * off; }
+  return { xz: line, width: w, ...(lifts && { lifts: Array.from(lifts, (_, i) => across(i >> 1, off + (i % 2 ? -w : w) / 2)) }) };
 }
 
 /** The granite edging of a path, as a wider ribbon just below it: where paths meet, the gravel of one covers the stones of the other. */
