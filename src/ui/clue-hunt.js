@@ -279,10 +279,10 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
     for (const { id, place: { parts: [{ x, z }] } } of known) {
       const find = album.find(id);
       if (!find) continue;
-      const left = (x - view.x) * view.px - 4, top = (z - view.z) * view.px - 5;
-      g.strokeRect(left, top, 8, 10);
+      const left = (x - view.x) * view.px - 5, top = (z - view.z) * view.px - 22; // above the sign of a landmark
+      g.strokeRect(left, top, 10, 13);
       g.fillStyle = METAL[GRADES[find.hints - 1]];
-      g.fillRect(left, top, 8, 10);
+      g.fillRect(left, top, 10, 13);
     }
     if (!clue || album.hints(clue.id) < HINTS) return;
     const [{ x, z }] = clue.place.parts, turn = [...clue.id].reduce((sum, c) => sum * 31 + c.charCodeAt(0), 7) % 360; // beside the building, always the same way
