@@ -413,6 +413,8 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | posthotel-2009 | [Commons: 090628 Gamla posthuset](https://commons.wikimedia.org/wiki/File:090628_Gamla_posthuset.jpg) | Fluff, CC BY-SA 3.0 | 28 June 2009, sun | South side and front of the old post office, from across the canal | about 420,0 / 60 (a) |
 | posthotel-day | [encirclephotos.com](https://www.encirclephotos.com/image/clarion-hotel-post-in-gothenburg-sweden/) | not noted, © | a summer evening, after 2012 (a) | The front from the south: columns, terrace, roof | about 440,-45 / 20 (a) |
 | posthotel-2012 | [Commons: Clarion Hotel Post (Gamla posthuset)](https://commons.wikimedia.org/wiki/File:Clarion_Hotel_Post_(Gamla_posthuset),_G%C3%B6teborg.jpg) | Jens Hunt, CC BY-SA 3.0 | 29 Sep 2012, low sun after rain | The square, its paving and benches | about 370,-70 / 100 (a) |
+| floras-kulle | [Flickr, sin lobo](https://www.flickr.com/photos/30522062@N03/14907981727/) | sin lobo, © | 24 Aug 2011 | The fountain *Flickan och sjötrollen* on Floras kulle, Kungsparken: basin, trolls, girl, setts, Allén behind | 6,575 / about 170 (a) |
+| floras-kulle-girl | [Flickr, SPNR](https://www.flickr.com/photos/mouse-e/6953835326/) | SPNR, CC BY 2.0 | April 2012 | The girl on her pillar, bare trees, low sun | 6,575 / 170 (a) |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)
