@@ -48,6 +48,8 @@ BANK = (5.0, 14.0)   # m wide, by the height it has to climb: 2.2 times that for
 FILL = (5.0, 19.0)   # and 4.5 times for what is filled up, gentle enough for grass
 KEEP = {"bridge": (0.0, 2.0), "landing": (0.0, 2.0), "tunnel": (5.0, 12.0), "underpass": (5.0, 12.0), "water": (4.0, 12.0), "pool": (4.0, 12.0), "tram": (8.0, 36.0)}  # m round these, of bridges their ends: nothing moves within the first, all may beyond the second. An underpass holds only cycle paths, unless a bridge is near
 SHORE = (1.0, 5.0)  # m from water, instead of that, for rock faces and yards: the cliffs at the old dry dock at Lindholmen stand right beside it, but not on the path along the quay
+# Along Mölndalsån the scan has the cycle path level up to the brink, 4 m from the water: within the first distance of this line (x, y) KEEP["water"] is the two after it
+BRINK = LineString([(2010, -2616), (2023, -2652), (2034, -2694), (2046, -2723), (2067, -2788), (2096, -2867), (2114, -2916), (2133, -2958), (2152, -3003)]), 7.0, 0.5, 3.0
 LANDS = (2.0, 8.0)  # m of a bridge from its end: within the first nothing moves, within the second nothing rises, or it would come through the deck. Paths pass below that near
 MOUTH = 50.0     # m of a tunnel from either end: farther in it lies deep below the streets
 UNDER = (12.0, 45.0)  # m from the middle of a bridge: roads there lie as low as they were measured, and beyond the second as the grid says. Likewise streets round an underpass, by their distance from it, but they take longer if they are far off; none if a bridge's edge is nearer to the underpass than the first
@@ -554,6 +556,9 @@ def main(data, raw):
         for k in kinds:
             none, full = water if k == "water" else KEEP[k]
             i, far = shapely.STRtree(keep[k]).query_nearest(points, max_distance=full, return_distance=True, all_matches=False)
+            if k == "water":
+                brink = shapely.distance(points[i[0]], BRINK[0]) < BRINK[1]
+                none, full = np.where(brink, BRINK[2], none), np.where(brink, BRINK[3], full)
             much = smooth((far - none) / (full - none))
             if k == "tram":
                 much = np.maximum(much, courts(*p[i[0]].T))

@@ -12,6 +12,7 @@ const SKIN = {
   landalaBrown: ['#7d625b', ROOF_METAL], pinkSheet: ['#a56a5e', ROOF_METAL],
   estrid: ['#bcc6cd', ROOF_METAL], copper: ['#a9c8b9', ROOF_METAL], zinc: ['#6c7680', ROOF_METAL], ash: ['#706e6b', ROOF_FLAT], straw: ['#a88d5c', PLAIN],
   redTile: ['#b0654a', ROOF_TILE], tanTile: ['#a5764c', ROOF_TILE], deepTile: ['#7a4334', ROOF_TILE], oldTile: ['#69463a', ROOF_TILE], soot: ['#2f3337', ROOF_FLAT],
+  quaySheet: ['#4b5359', ROOF_METAL],
   turf: ['#3f7a4c', ROOF_FLAT],
   paleBlue: ['#8fa6b0', ROOF_METAL], link: ['#ccd0c4', ROOF_METAL], copperPale: ['#a9c5b3', ROOF_METAL], stone: ['#b2b3a5', ROOF_METAL],
   verdigris: ['#86aa9b', ROOF_METAL], rust: ['#9a6c42', ROOF_METAL], rustPale: ['#b09a7c', ROOF_METAL], dull: ['#84888a', ROOF_METAL],
