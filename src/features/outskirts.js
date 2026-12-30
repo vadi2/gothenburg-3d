@@ -593,7 +593,8 @@ const besideHedges = (rows) => (t) => stepAside(t, rows);
 /** A Grid of the hedges as [x0, z0, x1, z1, m from that line to the middle of a trunk at least]. */
 function hedgeRows(hedges) {
   const rows = new Grid(4);
-  for (const { x, z, rot, len, wide = 0.6 } of hedges) {
+  for (const { x, z, rot, len, wide = 0.6, under } of hedges) {
+    if (under) continue; // the shrubs of a thicket, yards/thickets.js
     const dx = Math.sin(rot) * len / 2, dz = Math.cos(rot) * len / 2, far = wide / 2 + BY_HEDGE;
     rows.insert([x - dx, z - dz, x + dx, z + dz, far], x - Math.abs(dx) - far, z - Math.abs(dz) - far, x + Math.abs(dx) + far, z + Math.abs(dz) + far);
   }

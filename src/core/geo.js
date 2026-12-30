@@ -135,8 +135,8 @@ function ringToV2(flat) {
  * Build flat ribbons (roads, rails, paths) along polylines: see ribbons.js for the items.
  * Returns a non-indexed BufferGeometry with position + color + normal.
  */
-export function buildRibbons(items, heightAt) {
-  const { position, color } = ribbonMesh(packRibbons(items), heightAt), g = new THREE.BufferGeometry();
+export function buildRibbons(items, heightAt, others) {
+  const { position, color } = ribbonMesh({ ...packRibbons(items), ...others }, heightAt), g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(position, 3));
   g.setAttribute('color', new THREE.BufferAttribute(color, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(flatNormals(position), 3));
