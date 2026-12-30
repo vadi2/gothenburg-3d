@@ -30,7 +30,7 @@ In 2025 a building site with a fence stands in the middle, x 129 to 145, z 38 to
 - **Paths** 3 to 5 m wide between the beds, grey, `#b1b3b2` in 2021. Its pattern cannot be seen from the air; it is [setts in fans](sodra-hamngatan-ostra-larmgatan.md), as in the game.
 - **Trees**: three, and large. One east of the fountain, trunk about (114,54.5), crown about 14 m across; one hangs over the canal by the footbridge (134,27); one at the east end (172,37). The game's fifteen are small and spread evenly.
 - **Seats**: long dark benches along the canal and at the edges of the beds, one 10 m long at (164,23).
-- **West of Palacehuset's glass veranda** (188,19) a field of orange café tables, about 9 x 13 m. In the game empty paving with two trees (180,22).
+- **West of Palacehuset's glass veranda** (188,19) a field of orange café tables, about 9 x 13 m. In the game empty paving with two trees (183,19 and 184,24).
 
 ## Kungstorget (row 181)
 Game: 30,455 facing yaw 60; 60,480 from 25 m up facing yaw 20; 45,455 from 187 m up, straight down. The rows of cars are right.
@@ -64,7 +64,7 @@ Game: 650,1250 from 30 m up facing yaw 30; 720,1255 facing yaw 340.
 - **One weathered copper roof**, dark blue-green, mostly `#4e636a` to `#5c747c`, in lighter places `#728c8b` to `#7e9595`, with pale streaks, over the hall's raised part too. The raised part steps out towards the south-east, with low red-brown walls between the steps. In the game the flat part is pale mint (about `#a3b2a5`) and the raised one nearly black-green (`#4f5b50`).
 - **At the south-west end stands a lower extension**, 39 x 8 m, corners (656,1174), (662,1169), (686,1200), (679,1206), with a flat dark grey roof and pale walls. In the game the main house reaches that far, with brick and mint roof all the way.
 - The chimney (687,1192) is a low red-brown stub, in the game a tall pipe of yellow brick.
-- **The slope south of it** is a closed thicket of thin trees with brown undergrowth, right up to the lane by the house: x 678 to 711 from z 1210 to 1236, and north of that eastwards to about x 745. Open lawn lies only at x 711 to 727, z 1210 to 1228, beside the paved drive from (715,1233) to (735,1208). In the game lawn everywhere with about eleven single trees.
+- **The slope south of it** is a closed thicket of thin trees with brown undergrowth, right up to the lane by the house: x 678 to 711 from z 1210 to 1236, and north of that eastwards to about x 745, but not on the paved parking place x 723 to 738, z 1200 to 1213, at the upper end of the drive from (715,1233) to (735,1208). Open lawn lies on both sides of that drive. In the game lawn everywhere with about eleven single trees.
 
 ## The marina at Lilla Bommen and the opera's quay (row 184)
 Game: -165,-460 facing yaw 215; -120,-420 from 30 m up facing yaw 300. Piers, ships and the row of trees stand right. The passenger boats: [Lilla Bommen](lilla-bommen-boats.md).
