@@ -63,9 +63,20 @@ export function createLater(ctx) {
     const data = download(path).then((r) => r.arrayBuffer());
     data.catch(() => {}); // reported below
     loader ??= Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')])
-      .then(([{ GLTFLoader }, { MeshoptDecoder }]) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
+      .then(([{ GLTFLoader }, { MeshoptDecoder }]) => (manager) => new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder));
     loader.catch(() => { loader = null; }); // the next model tries again
-    return (await loader).parseAsync(await data, '');
+    const loaderFor = await loader, file = await data;
+    // A picture in the file that the browser cannot unpack, perhaps for want of memory, is only left out, with a line on the console: once in CI, for everybody in the street at the same moment.
+    // A second later it may have room.
+    for (let again = false; ; again = true) {
+      const manager = new THREE.LoadingManager(), lost = [];
+      manager.onError = (picture) => lost.push(picture);
+      const made = await loaderFor(manager).parseAsync(file, '');
+      if (!lost.length) return made;
+      if (again) throw new Error(`${path}: ${lost.length} of its pictures cannot be unpacked`);
+      console.warn(`[later] ${path}: ${lost.length} of its pictures could not be unpacked, trying once more`);
+      await new Promise((r) => { setTimeout(r, 1000); });
+    }
   }
 
   /** Puts an object in the scene once its shaders and textures are on the graphics card, to avoid a stutter. */
