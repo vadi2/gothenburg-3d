@@ -18,8 +18,8 @@ const row = (x, z, bays, way) => {
 const LINES = [...row(-2764.2, 1214.4, 6, 1), ...row(-2782.3, 1227.1, 6, 1), ...row(-2775.2, 1241.7, 20, -1)];
 
 export const LOOKS = {
-  parkFour: open('#968f83', { hall: 4, bands: { col: CONCRETE, from: 0, to: 0.4 }, tower: stairs(13, [-2930.7, 764.7, -2926.3, 764.7, -2926.3, 761.2, -2930.7, 761.2]) }),
-  parkTwo: open('#8a8784', { hall: 2, bands: { col: CONCRETE, from: 0, to: 0.4 }, tower: stairs(7.4, [-3925.9, 2307.8, -3917, 2307.8, -3917.9, 2300.6, -3921.4, 2300.6, -3921.8, 2296.1, -3932.6, 2297.8, -3932, 2303.7, -3926.1, 2303.3], [-3935.9, 2280.3, -3924.8, 2278.9, -3925.4, 2273, -3936.2, 2274.4]) }),
+  parkFour: open('#968f83', { hall: 4, bands: { col: CONCRETE, from: 0, to: 0.4 }, tower: stairs(15.8, [-2930.7, 764.7, -2926.3, 764.7, -2926.3, 761.2, -2930.7, 761.2]) }),
+  parkTwo: open('#8a8784', { hall: 2, bands: { col: CONCRETE, from: 0, to: 0.4 }, tower: stairs(9.6, [-3925.9, 2307.8, -3917, 2307.8, -3917.9, 2300.6, -3921.4, 2300.6, -3921.8, 2296.1, -3932.6, 2297.8, -3932, 2303.7, -3926.1, 2303.3], [-3935.9, 2280.3, -3924.8, 2278.9, -3925.4, 2273, -3936.2, 2274.4]) }),
   parkSmall: open('#8a8784'),
   parkOscarsleden: open('#8d8c89', { works: LINES }),
   // Under the rock at Lundby: two decks, the southern one a floor lower. By Wieselgrensplatsen: one deck level with the streets round it but for its north side, with a stair house and a dark roof let into it.
@@ -32,9 +32,9 @@ export const LOOKS = {
   parkMoss: closed('#4f4a2e', { gable: CONCRETE, walls: [CONCRETE], board: 0.4 }), // a closed garage under moss, one even olive-brown
 };
 
-// [x east, y north, look, height in m where the map only guesses it], see settlePostwar()
+// [x east, y north, look, height in m where the map only guesses it, 1 to use it even so], see settlePostwar()
 const HOUSES = [
-  [-2912, 790, 'parkFour'], [-3925, 2300, 'parkTwo'], [-3847, 2246, 'parkSmall'], [-2642, -400, 'parkMoss'],
+  [-2912, 790, 'parkFour', 13.4, 1], [-3925, 2300, 'parkTwo', 6.8, 1], [-3847, 2246, 'parkSmall'], [-2642, -400, 'parkMoss'],
   [-2820, -1720, 'parkSmall', 4], [-2755, -1222, 'parkOscarsleden', 4.7], // Majorna: as high as the street behind the first, and as the slope to Oscarsleden behind the second
   [-2543, -1102, 'parkSmall'], [-2324.8, -1077, 'parkGreenStairs'], [-3205, -1862, 'parkShops'], [-1926.7, -1149.5, 'parkTibergs', 3.2],
   [-2475, 665, 'parkHill'], [-2465, 620, 'parkHillLow'], [-1743, 1555, 'parkSquare', 3.6, 1], // the top as in the survey, but by the square a metre higher, as high as the game's street west of it

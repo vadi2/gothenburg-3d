@@ -5,6 +5,7 @@
 // From the air core/sun-shadow.js has a shade of its own instead. A part of the environment feature, in both levels.
 import * as THREE from 'three';
 import './sky-bounce.js'; // it changes the same line: the light from sunlit walls stays as it is
+import { onCardOnly } from '../core/let-go.js';
 import { overGround } from '../core/sun-shadow.js';
 import { CELL, GROUND_BASE, GROUND_CELL, GROUND_STEP, SIDE, TOP_STEP, gridOf } from '../core/open-sky.js';
 
@@ -82,6 +83,7 @@ async function make(ctx) {
   const data = await inWorker({ grid, houses, ground: levels });
   map.dispose(); // another size
   map.image = { data, width: w, height: h * 1.5 };
+  onCardOnly(ctx.renderer, map);
   map.needsUpdate = true;
   place.set([x0, z0, 1 / (w * CELL), 1 / (h * CELL)]);
 }

@@ -119,6 +119,7 @@ import * as haga from './haga.js';
 import * as hagaSheds from './haga-sheds.js';
 import * as handelshogskolan from './handelshogskolan.js';
 import * as kommendantsangen from './kommendantsangen.js';
+import * as linneSolar from './linne-solar.js';
 import * as idegranen from './idegranen.js';
 import * as annedalSlabs from './annedalSlabs.js';
 import * as konstepidemin from './konstepidemin.js';
@@ -178,6 +179,8 @@ import * as kvarteretVarnamo from './varnamo.js';
 import * as storaNygatan from './stora-nygatan.js';
 import * as opalen from './opalen.js';
 import * as violetOffice from './violet-office.js';
+import * as kristusNeighbours from './kristus-neighbours.js';
+import * as artisten from './artisten.js';
 import * as engelbrektsgatan from './engelbrektsgatan.js';
 import * as hokegardsgatan from './hokegardsgatan.js';
 import * as toltorpSouth from './toltorp-south.js';
@@ -295,6 +298,7 @@ import * as parkingWest from './parking-west.js';
 import * as parks from './parks.js';
 import * as railwayWorks from './railway-works.js';
 import * as railwayWorksNorth from './railway-works-north.js';
+import * as gullbergHalls from './gullberg-halls.js';
 import * as ringon from './ringon.js';
 import * as gullbergRoofs from './gullberg-roofs.js';
 import * as rosendal from './rosendal.js';
@@ -730,7 +734,7 @@ const DISTRICTS = [
   kiosks, cityHuts,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, violetOffice, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, kanold, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, otterhallan, vasagatanSouth, foreningsgatan, fairHall,
+  kvarteretVarnamo, storaNygatan, opalen, violetOffice, kristusNeighbours, artisten, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, kanold, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, otterhallan, vasagatanSouth, foreningsgatan, fairHall,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, lundbyWorks, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
@@ -779,7 +783,7 @@ const DISTRICTS = [
   molndalTops,
   molndal,
   porslinsfabriken,
-  ringon, gullbergRoofs,
+  ringon, gullbergHalls, gullbergRoofs,
   rosendal,
   sahlgrenskaSouth,
   sandarna,
@@ -852,6 +856,7 @@ const DISTRICTS = [
   hagaSheds,
   konstepidemin,
   kommendantsangen,
+  linneSolar, // only solar panels, for houses of any table
   handelshogskolan,
   idegranen,
   vasaHedenRoofs, // a few roofs; the walls stay

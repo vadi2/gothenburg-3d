@@ -11,11 +11,11 @@ a photo of 1907 on konstepidemin.se; the city's aerial photo of 2025 for outline
 | Isolation ward -525,1906 | Same brick (1907), green roof | photo of 1907, aerial |
 | Konstepidemins väg 6, -589,1912 | Grey upright boards with battens above dark grey pebble-dash, red tiles, gable to the road | colour photo |
 | The Blue House -580,1832 | Timber: dark blue boards with white battens, white roof. In 1907 a dark barrack | colour photo, name on the map |
-| Pavilions of 1906, -544,1853 and -533,1834 | Timber, one floor, a door to each room, pale walls; white roof and green roof | programme, aerial |
+| Pavilions of 1906, -544,1853 and -533,1834 | Timber, one floor, a door to each room, pale walls; white roof and green roof. The white one is two halls in line and a third across them, up to the green one | programme, aerial, the city's base map (eaves about 4.2 m) |
 | House at the lower gate -472,1868 | Pale brick, one floor, four slopes; now red tiles | photo of 1907, aerial |
 | Staff homes -460,1849 | A free-standing landshövdingehus of 1920, hipped roof | programme |
 | Lying-in hospital -744,1822 | 1896 to 1900: three floors over a high cellar, red brick, brown-black glazed bricks in the top floor, a gable with a round window, dark roof | programme with photo |
-| Its court -707,1852 | Red brick, two floors in a U, joined to the street house by a passage on tall columns | programme |
+| Its court -722,1852 | Red brick, two floors in a U, joined to the street house by a passage on tall columns | programme |
 | Seminary's caretaker and head, -738,1768 and -672,1733 | 1912, one to two floors, roughcast, steep broken roofs of red tiles | programme |
 | Its gymnasium -638,1753 | About 1900, red brick | programme |
 
@@ -24,5 +24,5 @@ a photo of 1907 on konstepidemin.se; the city's aerial photo of 2025 for outline
 Heights where the map has none are estimates from the number of floors in the photos.
 **Not built.** The small gable of the main building, the gable and the glazed bricks of the lying-in hospital, white battens on the Blue House,
 the outside stairs, broken roofs on the two garden houses.
-**Wrong in the outlines.** The student home of 1921 (red-brown brick, two floors, broken roof of red tiles, middle about -678,1854) is one
-outline with the court of the lying-in hospital, and so has its walls and roof. The low additions at the north end of the street house are as high as the house.
+**Cut out of the court's outline** (`pipeline/blocks/annedal_roofs.py`): the student home of 1921, middle -678,1854: red-brown brick, two floors, red tiles, hipped with a gable across the middle, four chimneys, small dormers to the north. Its broken slope is drawn as
+one plain slope, and the terrace at its western end is missing. The low additions at the north end of the street house are as high as the house.

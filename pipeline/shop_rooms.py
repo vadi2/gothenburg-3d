@@ -34,7 +34,7 @@ ROOMS = [
     ('parlour', 'photo_studio_loft_hall', 0.18), ('bistro', 'bush_restaurant', 0.20), ('cabin', 'studio_country_hall', 0.04), ('lounge', 'wooden_lounge', 0.17),
 ]
 SPACES = room_depth.spaces()
-STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 'toys', 'screens', 'pharmacy', 'glasses', 'tools', 'music', 'pets', 'tables', 'desks', 'waiting', 'guests', 'company', 'interior']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
+STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 'toys', 'screens', 'pharmacy', 'glasses', 'tools', 'music', 'pets', 'tables', 'desks', 'waiting', 'guests', 'company', 'interior', 'footwear']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
 
 
 # How much of the colour cast to take out: tungsten light is far more orange in a photo than to the eye.
@@ -101,6 +101,9 @@ SUN = {'parlour': [(0.0, 0.450, 0.200, 1, 72), (0.600, 0.620, 0.700, 0.780, 95),
 DIM = {'kitchen': [(0.449, 0.288, 0.548, 0.525, 0.3), (0.757, 0.255, 0.788, 0.545, 0.35), (0.897, 0.187, 0.957, 0.570, 0.35)], 'bikes': [(0.206, 0.312, 0.277, 0.560, 0.3)],
        'parlour': [(0.930, 0.100, 1, 0.590, 0.3)], 'bistro': [(0.472, 0.285, 0.525, 0.435, 0.4), (0.525, 0.265, 0.580, 0.435, 0.4), (0.638, 0.215, 0.770, 0.440, 0.4), (0.770, 0.180, 0.900, 0.440, 0.4), (0.955, 0.140, 1, 0.600, 0.4)], 'cabin': [(0.883, 0.190, 0.903, 0.560, 0.35), (0.963, 0.190, 1, 0.600, 0.3)],
        'lounge': [(0.303, 0.330, 0.357, 0.475, 0.4), (0.753, 0.322, 0.815, 0.482, 0.4), (0.955, 0.355, 0.978, 0.465, 0.4)]}
+
+# What lies on the walls, however near it is: left, top, right, bottom. A lattice right beside the lens, seen between its bars, would tear the room to shreds, and slats and a screen would get ragged edges.
+FLAT = {'shoes': [(0.870, 0, 1, 1), (0.105, 0.100, 0.335, 0.440)]}
 
 
 def panorama(name):
@@ -261,6 +264,9 @@ def depth(room, name, middle, w, h, picture):
     near, far = (np.asarray(seen.filter(f(5))) / 255 for f in (ImageFilter.MinFilter, ImageFilter.MaxFilter))
     r = np.where(far - near < 0.16, r, np.where(r - near < 0.7 * (far - near), near, far))
     r = by_colour(r, picture, round(w / 160))
+    for box in FLAT.get(room, []):
+        left, top, right, bottom = pixels(box, w, h)
+        r[top:bottom, left:right] = 1
     k = np.exp(-0.5 * (np.arange(-3, 4) / (w / 640)) ** 2)
     k /= k.sum()
     for axis in (0, 1):

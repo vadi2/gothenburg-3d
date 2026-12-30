@@ -10,6 +10,7 @@ const LOOKS = {
   snabbmat: ['#923f32 #fff6df lobster pizza', '#d9a62e #2a1a12 oswald sausage', '#23262a #f4c542 rokkitt burger', '#2f6a4a #fdf4dc josefin wrap', '#d4cebe #a32c22 abril pizza'],
   bar: ['#1f2a24 #e8b84a berkshire glass', '#17181b #e9e4d8 limelight wine', '#5a1f24 #f0d9a8 playfair glass', '#c7beab #1c2d3d rokkitt glass', '#223a52 #f0cf7c lobster wine'],
   mode: ['#22242b #ffffff montserrat shirt', '#d3d0c9 #1c1c1e playfair hanger', '#7c6a62 #fbf4ea josefin button', '#c9b5a8 #2b2220 abril hanger', '#1d3a3a #e9e2cf cinzel shirt'],
+  skor: ['#5b3a29 #f6e7cc playfair shoe', '#cfc6b6 #3a2a22 josefin bag', '#23303a #ecdcb8 abril shoe', '#3f4636 #f0e6cf rokkitt hat'],
   frisor: ['#cac4b7 #7c2f45 berkshire scissors', '#1e1f22 #f1efe9 oswald pole', '#c4a3a0 #2a1c20 josefin comb', '#2c4a4c #f0e6d2 playfair scissors'],
   halsa: ['#c1c9ba #33543c josefin leaf', '#5d7463 #f6f3e6 berkshire leaf'],
   livs: ['#326838 #fff8dc rokkitt apple', '#e9b93b #23381f oswald apple', '#d4d0c2 #2f5a33 abril leaf'],
@@ -37,7 +38,7 @@ const LOOKS = {
 };
 const CLUES = [[/^Pizz/, 'pizza'], [/^Korv/, 'sausage'], [/^Burg/, 'burger'], [/^Falaf/, 'wrap'], [/^Vin/, 'wine'], [/^(Pub|Öl|Humle)/, 'glass'], [/Kummel|Räkan|Lax|Sill|mussla/, 'fish'],
   [/kök|Curry|Nudel|gryt|kastrull|Köttbull|soppa/i, 'pot'], [/^Barb/, 'pole'], [/^Tandv|^Tandl/, 'tooth'], [/^(Mottag|Klinik)/, 'cross'], [/Snöret|Knapp|Nål|Tråd/, 'button'],
-  [/^(Lamp|Belys)/, 'lamp'], [/^Matt/, 'rug'], [/^Möb/, 'chair']];
+  [/^(Lamp|Belys)/, 'lamp'], [/^Matt/, 'rug'], [/^Möb/, 'chair'], [/^Sko/, 'shoe'], [/^Väsk/, 'bag'], [/^Hatt/, 'hat']];
 
 // Typefaces: size on a sign 57 px high, capitals, space between letters. All SIL Open Font License, see pipeline/sign_fonts.py and credits/t15.html.
 const FACES = {
@@ -120,6 +121,9 @@ export const ICONS = {
   lamp(c) { line(c, 0, -46, 0, -22); c.beginPath(); c.moveTo(-14, -22); c.lineTo(14, -22); c.lineTo(36, 14); c.lineTo(-36, 14); c.fill(); c.beginPath(); c.arc(0, 18, 12, 0, Math.PI); c.fill(); },
   chair(c) { c.fillRect(-22, 0, 46, 11); line(c, -20, -42, -20, 40); line(c, 21, 8, 21, 40); line(c, -20, -38, 6, -38, 6, 0); line(c, -20, -19, 6, -19); },
   rug(c) { c.strokeRect(-24, -32, 48, 64); c.beginPath(); c.moveTo(0, -20); c.lineTo(14, 0); c.lineTo(0, 20); c.lineTo(-14, 0); c.fill(); c.lineWidth = 4; for (let x = -20; x <= 20; x += 10) for (const e of [-1, 1]) line(c, x, e * 34, x, e * 44); },
+  shoe(c) { c.beginPath(); c.moveTo(-36, -22); c.quadraticCurveTo(-24, -14, -12, -20); c.quadraticCurveTo(0, 4, 24, 6); c.quadraticCurveTo(42, 8, 40, 20); c.lineTo(-38, 20); c.quadraticCurveTo(-32, 0, -36, -22); c.fill(); c.fillRect(-38, 23, 22, 11); c.fillRect(-8, 23, 48, 5); },
+  bag(c, t) { poly(c, -26, -8, 26, -8, 34, 34, -34, 34); c.beginPath(); c.arc(0, -10, 17, Math.PI, 0); c.stroke(); c.fillStyle = t.bg; c.fillRect(-29, 6, 58, 4); circle(c, 0, 10, 6); },
+  hat(c, t) { oval(c, 0, 18, 42, 11); c.beginPath(); c.moveTo(-23, 16); c.quadraticCurveTo(-24, -28, -8, -24); c.quadraticCurveTo(0, -18, 8, -24); c.quadraticCurveTo(24, -28, 23, 16); c.fill(); c.fillStyle = t.bg; c.fillRect(-24, 2, 48, 7); },
   hammer(c) { c.save(); c.rotate(0.6); c.fillRect(-6, -20, 12, 60); c.fillRect(-26, -36, 52, 20); c.restore(); },
   bolt(c) { poly(c, 8, -40, -24, 8, -2, 8, -8, 40, 24, -8, 2, -8); },
   cross(c) { c.fillRect(-12, -36, 24, 72); c.fillRect(-36, -12, 72, 24); },
