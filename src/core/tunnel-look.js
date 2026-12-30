@@ -4,7 +4,7 @@
 export const SKIN = { plain: 0, road: 1, wall: 2, panel: 3, bed: 4, ceiling: 5, paint: 6 }; // paint: takes the light, but has no photo
 
 export function tunnelLook(ctx, material, lamp) {
-  const photo = ctx.materials.use(['asphalt-worn', 'concrete', 'gravel'], { pick: 'inside' });
+  const photo = ctx.materials.use(['asphalt-worn', 'concrete', 'ballast'], { pick: 'inside' });
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, photo.uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 skin; varying vec4 vSkin;')
