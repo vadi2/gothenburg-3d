@@ -54,7 +54,7 @@ Built 1907 (w), Hans Hedlund (w), power station until 1960, now a school (w). It
 1967 (w), by Backström and Reinius (w), nine floors, one more since 2006 (w).
 - **Hard-burnt dark brown brick** (w: Helsingborg brick). Narrow windows close together, level with the wall, so that they nearly form bands. A strip of green copper along the roof edge.
 - In the middle of the entrance front a pale part in glass and stone with two emblems. A straight drive with strips of setts leads to it between two rows of young trees, lawn on both sides; open car park at the corner of Smålandsgatan.
-- *Game*: not looked at from this side yet.
+- *Game*, and the house part by part: [police-headquarters.md](police-headquarters.md).
 
 ## Round about
 - **Smålandsgatan's north side** by Gamla Ullevi: a long blank wall in pale grey-pink render `#847c78`, about 3 m (a), behind a row of street trees that turn orange-red in autumn; grass strip with brown leaves.

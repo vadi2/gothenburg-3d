@@ -140,10 +140,10 @@ export function createPins(ctx) {
     ctx.pinWords = taken.slice(others);
   }
 
-  /** What go() leads through, the newest first: each place of the changes of the last hour, or else of the last hours, that can be seen in this version. If none can: all of them. */
+  /** What go() leads through, the newest first: each place of the changes of the last hour, or else of the last hours, that can be seen in this version. If none can: the same of those in the next one. */
   function stops() {
-    const late = items.filter((i) => i.update.at > Date.now() - HOUR), all = late.length ? late : items, now = all.filter((i) => isHere(i.update));
-    return now.length ? now : all;
+    const isLate = (i) => i.update.at > Date.now() - HOUR, now = items.filter((i) => isHere(i.update)), all = now.length ? now : items, late = all.filter(isLate);
+    return late.length ? late : all;
   }
   /** On the button: "Show", or where one is, "Next (2 of 11)". */
   function label(list) {
@@ -290,7 +290,8 @@ export function createPins(ctx) {
     head.append(el('span', 'room'), button('', '×', t('Close'), () => close()));
     more.href = `${PAGE}#u${u.id}`;
     more.target = '_blank';
-    const go = (words, walking) => button('ride', words, '', () => { close(true); ctx.player.walk(walking); ctx.land(x, z); });
+    more.rel = 'opener'; // so that it finds its way back here: ride-there.js
+    const go = (words, walking) => button('ride', words, '', () => { close(true); ctx.player.walk(walking); ctx.land(x, z, false, null, true); });
     if (isHere(u)) foot.append(go(t('Ride there'), false), go(t('Walk there'), true));
     else foot.append(el('em', '', t('Finished, and in the next version of the game')));
     foot.append(more);

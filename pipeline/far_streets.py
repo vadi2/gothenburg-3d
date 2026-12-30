@@ -22,6 +22,8 @@ THERE = 4.0  # m from a line that is there already: the same street
 LEAST = 6.0  # m: shorter rests are left out
 ON_FOOT = {"path", "walk"}
 NARROW = {*ON_FOOT, "service"}  # these keep their whole width clear of a house; a street that has one close by goes on
+THROUGH = {*STREETS} - {*NARROW, "hedge", "bed"}  # these must not have a hole: only what lies on traced paving is left out, or beside some that is broad enough to be the street
+BROAD = 4.4  # m
 ROOM = 0.3   # m between a street and a house
 WIDE = 7.0       # m: where paving traced off the photo is narrower it is a walk or a lane, not a yard
 SHORT = 20.0     # m: a shorter rest between two such, or on one, is nothing
@@ -109,20 +111,29 @@ def main(raw, data):
     ways = shapely.STRtree([part for g in paved for part in ([g] if 2 * g.area < WIDE * g.length else shapely.get_parts(g.difference(g.buffer(-WIDE / 2).buffer(WIDE / 2 + 0.1)))) if part.length / 2 > CROSSING])
     paved = shapely.STRtree(paved)
     near = lambda things, line, room: shapely.union_all(things.geometries[things.query(line, "dwithin", room)])
+    ways = shapely.STRtree([g for g in ways.geometries if near(bays, g, 0).buffer(1.3, cap_style="flat").intersection(g.buffer(0)).area < 0.5 * g.area])  # a row of parked cars is no walk
+    broad = shapely.STRtree([part for g in ways.geometries for part in shapely.get_parts(g.buffer(0).buffer(-BROAD / 2).buffer(BROAD / 2)) if part.length / 2 > CROSSING])
 
     # far-yards.js lays these paths, as surveyed
     graves = shapely.union_all([shapely.Polygon(np.reshape(ring, (-1, 2)) / 10).buffer(0) for place in json.loads((data / "far-cemeteries.json").read_text())["places"] for ring in place["land"]])
 
     def clear(line, name):
-        """The parts of the line that lie in no cemetery and no house and do not run along a walk or lane traced off the photo; one of YARDS also not across the bays that someone traced off the photo: there the map's aisles are metres off."""
+        """The parts of the line that lie in no cemetery and no house and do not run along a walk or lane traced off the photo; one of YARDS also not across the bays that someone traced off the photo: there the map's aisles are metres off. One on foot may cross a row of bays, but not run along it."""
         half, room, line = STREETS[name] / 2, BESIDE[name in ON_FOOT], line.difference(graves)
-        along = shapely.union_all([g for g in shapely.get_parts(line.intersection(near(ways, line, room).buffer(room))) if g.length > CROSSING])
+        traced = near(broad if name in THROUGH else ways, line, room)
+        on = near(ways, line, 0)
+        # Between the paths to two rows of front doors, a line that touches none and only passes the end of each is a walk of its own.
+        passes = lambda g: not g.intersects(on) and all(shapely.length(g.intersection(way.buffer(room))) < CROSSING + room for way in shapely.get_parts(traced))
+        along = shapely.union_all([g for g in shapely.get_parts(line.intersection(traced.buffer(room) | on)) if g.length > CROSSING and not passes(g)])
         line = line.difference(along.buffer(0.1))
         if name == "service":
             line = line.difference(TRACED)
-        for things, room in ((walls, half + ROOM if name in NARROW else 0), *([(bays, half)] if name in YARDS else [])):
+        if name in ON_FOOT:
+            line = line.difference(shapely.union_all([g for g in shapely.get_parts(line.intersection(near(bays, line, 0).buffer(1.5))) if len(bays.query(g, "intersects")) > 3]).buffer(0.1))
+        clearance = half + ROOM if name in NARROW else 0
+        for things, room in ((walls, clearance), *([(bays, clearance or half)] if name in YARDS else [])):
             line = line.difference(near(things, line, room).buffer(room))
-        rest = lambda g: g.length < SHORT and (all(along.dwithin(shapely.Point(g.coords[i]), 0.2) for i in (0, -1)) and near(paved, g, ASIDE).buffer(ASIDE).covers(g) or g.intersection(near(paved, g, 0)).length > 0.8 * g.length)
+        rest = lambda g: g.length < SHORT and (name not in THROUGH and all(along.dwithin(shapely.Point(g.coords[i]), 0.2) for i in (0, -1)) and near(paved, g, ASIDE).buffer(ASIDE).covers(g) or g.intersection(near(paved, g, 0)).length > 0.8 * g.length)
         return [g for g in shapely.get_parts(line) if g.length and not rest(g)]
 
     def end(part, i, name):
@@ -146,7 +157,7 @@ def main(raw, data):
     def join(line, name):
         """The parts of the line that are not there already, up to what they come from and go to."""
         for part in shapely.get_parts(line.difference(there[name in ON_FOOT])):
-            if part.length >= LEAST:
+            if part.length >= (THERE / 2 if name in THROUGH else LEAST) or part.length > 1 and all(len(maps[name in ON_FOOT].query(shapely.Point(part.coords[i]), "dwithin", 0.3)) > 1 for i in (0, -1)):  # or a link between two
                 yield shapely.LineString([*end(part, 0, name), *part.coords, *end(part, -1, name)])
 
     maps = {on: shapely.STRtree([g for k, _, g in known if (names[k] in ON_FOOT) == on]) for on in (True, False)}

@@ -24,7 +24,7 @@ from real_ground import PITS  # noqa: E402
 N = 15          # steps per cell of 16 m, a multiple of those in level_streets.py
 ASIDE = 1.2     # m from a wall or house to where the ground at its foot is measured
 STEP = 1.3      # m that the ground has to differ between the two sides of a wall
-WRONG = 0.8     # m that the foot has to be too high in the game
+WRONG = 0.6     # m that the foot has to be too high in the game
 MOST = 8.0      # m: more is a pit that was being dug in 2022, not a wall
 PIT = (-1.0, 25.0)  # below that height the scan shows a pit too: no wall within so many m of one counts
 MOST_OFF = 2.5  # m that lanes may be off the scan for that: more, and they pass over or under something

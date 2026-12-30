@@ -4,9 +4,9 @@ level_streets.py makes the whole file, also from streets that others have change
 public/data: once as `main` has it, once with your change. This adds the difference between the two to the file in public/data, also to its patches with steps of 1 m
 (sharp_steps.py), which stay where they are: for new ones run that script afterwards.
 
-Usage: python3 -I pipeline/fine_change.py WITHOUT WITH public/data   (three folders, each with a terrain-fine.bin)
+Usage: python3 -I pipeline/fine_change.py WITHOUT WITH public/data   (three folders, each with a terrain-fine.bin; the last also with terrain.json)
 """
-import gzip, pathlib, sys
+import gzip, json, pathlib, sys
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -55,6 +55,21 @@ def finer(patch, n, m):
     return share @ patch @ share.T
 
 
+def sealed(fine, n, cols):
+    """The same patches without the cracks that a change leaves where it stops at LEAST: along a cell without a patch they are 0 there, and two that meet have the mean of both."""
+    out = {c: v.copy() for c, v in fine.items()}
+    for cell, patch in fine.items():
+        for j, i in np.ndindex(patch.shape):
+            if 0 < j < n and 0 < i < n:
+                continue
+            downs, rights = ([k for k in (-1, 0, 1) if k == 0 or a == {-1: 0, 1: n}[k]] for a in (j, i))
+            there = [fine[c][j - n * k, i - n * m] if (c := cell + k * cols + m) in fine else 0 for k in downs for m in rights]
+            low, high = min(there), max(there)
+            if low < high <= low + LEAST:
+                out[cell][j, i] = 0 if low <= 0 <= high else round((low + high) / 2)
+    return out
+
+
 def main(without, with_, target):
     sharp, m = read(target / "terrain-fine.bin", sharp=True)
     (a, n), (b, _), (now, _) = (read(folder / "terrain-fine.bin") for folder in (without, with_, target))
@@ -62,13 +77,12 @@ def main(without, with_, target):
     moved = [c for c in a.keys() | b.keys() if np.abs(b.get(c, none) - a.get(c, none)).max() > LEAST]
     if any(np.array_equal(now.get(c, none), b.get(c, none)) for c in moved):
         sys.exit("your change is in the target already: a second time would double it")
-    for cell in moved:
-        by = b.get(cell, none) - a.get(cell, none)
-        now[cell] = now.get(cell, none) + by
-        if cell in sharp:
-            sharp[cell] = np.round(sharp[cell] + finer(by, n, m)).astype(int)
-    write(target / "terrain-fine.bin", now, n, sharp, m)
-    print(f"{len(moved)} of {len(now)} patches changed")
+    new = sealed({**now, **{c: now.get(c, none) + b.get(c, none) - a.get(c, none) for c in moved}}, n, json.loads((target / "terrain.json").read_text())["cols"])
+    for cell in sharp:
+        by = new.get(cell, none) - now.get(cell, none)
+        sharp[cell] = np.round(sharp[cell] + finer(by, n, m)).astype(int)
+    write(target / "terrain-fine.bin", new, n, sharp, m)
+    print(f"{len(moved)} of {len(new)} patches changed")
 
 
 if __name__ == "__main__":

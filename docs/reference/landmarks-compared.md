@@ -88,7 +88,7 @@ Photos domkyrkan-west and domkyrkan-roof; game -182,300 facing yaw 85, and -100,
 | Nave roof | Grey sheet laid in **slanting plates**, small dark dormers; side roofs green | Large, flat, pale green |
 | Yard | Warm **pink-beige gravel** `#ebccb4`, thick lilac and bushes `#3e411f`, benches; hardly any lawn by the front | Open lawn, thin paths, few trees |
 
-**Looked at again on bf81771a, after #830** (Standard): front, four columns, balustrade, clock storey, dome and lantern are right, and the path is pale gravel. The "in the game" column above describes the time before. Left: the brick reads as smooth plaster from the square (in the photo rough, spotted from `#9f8b75` to dark brown), and the yard was still an open lawn without lilac or bushes (dense bushes stand on both sides of a broad gravel path since #958; seen on 1e02b8447). Not looked at in Cinematic.
+**Looked at again on bf81771a, after #830** (Standard): front, four columns, balustrade, clock storey, dome and lantern are right, and the path is pale gravel. The "in the game" column above describes the time before. Left: the brick reads as smooth plaster from the square (in the photo rough, spotted from `#9f8b75` to dark brown), and the yard was still an open lawn without lilac or bushes (dense bushes stand on both sides of a broad gravel path since #958; seen on 1e02b8447). Not looked at in Cinematic. The nave's roof is green next to the tower and grey beyond, and gravel lies round the whole church: [row 199](cathedral-station-museum-from-above.md).
 
 Seen from the tower, the roofs around are bright red tile and green copper with many dormers, not large pale green areas.
 
@@ -141,7 +141,7 @@ Photo jubileumsbadet, June 2023; game -520,-1000 from 28 m up facing yaw 318. Mo
 The outlines are the map's, except the stair: on the map it begins in the middle of the walkway, here it runs beside it from a landing, so that it can be reached. Assumed: heights (boards 0.7 m, walkway 2.9 m above those; ±0.3 m), the dolphin's place (±2 m), the mast's height (28 m), where people sit. Left out: a pier the map draws east of the long pool, because the photo shows a single arm there. Still to do: the changing houses in grey sheet.
 
 ## The maritime museum and its tower, -2068,893 and -2037,856
-Photo [sjofart-front], November 2025; game -2067,932 facing yaw 12 (fdd8836). **Built since #888 and right (0f80d1c6); the table describes the game before. Real: yellow brick on a foot of dark grey stone. In the game: red brick with a white stone entrance two storeys high.** Street side (south-east):
+Photo [sjofart-front], spring (a); game -2067,932 facing yaw 12 (fdd8836). **Built since #888 and right (0f80d1c6); the table describes the game before. Real: yellow brick on a foot of dark grey stone. In the game: red brick with a white stone entrance two storeys high.** Street side (south-east):
 
 | Part | Real | In the game |
 |---|---|---|
@@ -151,7 +151,7 @@ Photo [sjofart-front], November 2025; game -2067,932 facing yaw 12 (fdd8836). **
 | Middle | **No portal.** The wall runs on past the photo's edge. Bronze-green letters (leave out or invent) and a banner hanging over two floors | White portal, tall windows, steps |
 | Edge of the roof | Thin dark cornice, brown; the roof cannot be seen from the street | White cornice, green roof |
 | Rain pipes | **Brown, from the roof to the foot**, one for every fourth window, with a bend at the top | At the corners |
-| In front | A low entrance box of **rust-brown pierced metal** by the left half; beds edged in rusty steel with tall dry grass; grey bollards with a lamp in them; asphalt paths | Lawn, straight pale path |
+| In front | A low entrance box of **rust-brown pierced metal** by the left half; beds edged in rusty steel with grasses and white flowers; grey bollards with a lamp in them; a broad forecourt of gravel ([measured](squares-and-gardens-from-above.md)) | Lawn, straight pale path |
 
 **The tower** (Sjömanstornet). Shape and height are close; the material is not: a smooth round shaft in the **same yellow brick**, `#b99767`, no joints of pale stone, no slit windows on this side.
 Above it a **wide round gallery, about 1.4 times the shaft**, on a dark underside, with a **light green copper parapet** `#95a89b`; on it a copper drum in two or three steps, then the woman in green bronze. In the game a pale stone lantern with open pillars.

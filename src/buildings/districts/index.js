@@ -139,6 +139,9 @@ import * as godhemsBacke from './godhems-backe.js';
 import * as borgen from './borgen.js';
 import * as masthuggetHeights from './masthugget-heights.js';
 import * as masthuggetRoofs from './masthugget-roofs.js';
+import * as majornaRoofs from './majorna-roofs.js';
+import * as sandarnaWorks from './sandarna-works.js';
+import * as majornaSolar from './majorna-solar.js';
 import * as majnabbe from './majnabbe.js';
 import * as hangmattanWest from './hangmattan-west.js';
 import * as amiralitetsgatan from './amiralitetsgatan.js';
@@ -271,6 +274,7 @@ import * as olofshojd from './olofshojd.js';
 import * as orgryte from './orgryte.js';
 import * as oldVillas from './old-villas.js';
 import * as vasaHedenRoofs from './vasa-heden-roofs.js';
+import * as seenFromAbove from './seen-from-above.js';
 import * as olskroken from './olskroken.js';
 import * as olskrokstorget from './olskrokstorget.js';
 import * as osterOmHeden from './osterOmHeden.js';
@@ -734,7 +738,7 @@ const DISTRICTS = [
   majberget,
   majorna,
   majornaParts,
-  masthuggetBend, masthuggetRoofs,
+  masthuggetBend, masthuggetRoofs, majornaRoofs, sandarnaWorks, majornaSolar,
   linnegatan,
   lunden,
   lundenHill,
@@ -839,6 +843,7 @@ const DISTRICTS = [
   handelshogskolan,
   idegranen,
   vasaHedenRoofs, // a few roofs; the walls stay
+  seenFromAbove,
   oldVillas, // no looks, only roofs, after every table with villas
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];

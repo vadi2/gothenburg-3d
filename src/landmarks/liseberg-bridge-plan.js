@@ -12,7 +12,7 @@ export const local = ([x, z]) => [(x - X) * cos - (z - Z) * sin, (x - X) * sin +
 export const FROM = -5, TO = 54.4, HALF = 1.9;             // it begins inside the slanting head on the gallery, and ends at the stair tower
 export const UNDER = 5.9, FLOOR = 6.35, EAVE = 9.6, TOP = 9.95;
 export const JOINT = 18.9, BAY = 5;                        // the open joint, and from one node of the lattice to the next
-export const POST = 16.5;                                  // the square posts: 2 m further than on the photo, where the map has the lane of Mässans Gata
+export const POST = 15.7;                                  // the square posts: 1.2 m further than on the photo, where the map has the lane of Mässans Gata
 /** What it stands on: how far along, half their width, how high; one on either side, `out` from the middle. */
 export const LEGS = [[POST, 0.28, TOP + 1.15], [47, 0.17, UNDER]], out = (r) => HALF + 0.18 + r;
 
