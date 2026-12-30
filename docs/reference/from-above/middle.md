@@ -276,10 +276,10 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(-761, 837)** 56 x 50 m: in the game Folkets hus is one closed flat pale-green slab with five boxes; in the photo copper roofs surround an open courtyard with terraces, and the top floor steps back from the street.
 - **(-407, 1605)** 80 x 75 m: in the game a flat black roof with double white edges all round the U; in the photo pitched roofs: red tile with grey-green lower edge and chimneys on both arms, dark metal on the north wing.
 - **(-666, 1853)** 32 x 14 m: in the game the whole long house has one light grey roof; in the photo its eastern half is a separate house with a hipped red tile roof with dormers.
-- (-1089, 873) 75 x 65 m: in the game the block is one flat mint-white slab in a U; in the photo only the east and south parts are pale green, with a pitched roof with dormers, the north side is several houses with dark and blue-grey roofs, and the south wing has a glazed strip with roof terrace behind.
 - (-745, 1250) two of 12 x 60 m: Skansberget: in the game two smooth blurred grey-green bands with jagged black edges lie on the lawn like folded cloth; in the photo a rough outcrop of rock 10 x 30 m among bushes and trees.
 - (-706, 1352) 60 x 25 m: foot of Skansberget: in the game lawn and trees; in the photo two terraces full of small allotment or excavation-like beds with stone edges (20 x 22 m and 30 x 15 m).
 - (-655, 1680) 16 x 55 m: in the game the red roof runs on to the street corner; in the photo the last 55 m is another house with a pale blue-white metal roof.
 - (-550, 1610) 16 x 50 m, two houses: in the game flat wine-red roofs with a cream inner edge; in the photo hipped roofs in grey-brown, no edge. The next house south (-578,1660) is the same.
+- (-422, 1364) the long curved dark slab north of Övre Husargatan: two rows of solar panels nearly from end to end in the photo of 2025, none in the game.
 - (-333, 1290) 17 x 50 m: the carport's ribbed roof is right (in the photo of 2025 it covers the west half); the open half beside it is asphalt with bay lines in the photo, pale slabs in the game.
 - (-545, 1850) 60 x 20 m: in the game one long white hall (62 m); in the photo two halls set against each other, with a third across that joins them to the green-roofed house in the north.

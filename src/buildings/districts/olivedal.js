@@ -33,7 +33,9 @@ export const LOOKS = {
   ol1970: later('#96705a'), ol1970Brown: later('#96705a', { sheet: GREY_BROWN }),
   ol1956: later('#a98a5f'),
   ol1971: later('#96705a', { roof: 'flat', felt: '#7d8184' }),
-  ol1981: later('#9a6652', { sheet: '#a5604a' }),
+  // Its round bays rise about 2 m over the eaves (base map) under white domes (aerial photo of 2025); the brick up there is a guess.
+  ol1981: later('#9a6652', { sheet: '#a5604a', towers: [[-875.2, 1505], [-870.4, 1532.4], [-869.4, 1540.1], [-868, 1555.9], [-867.3, 1563.4], [-866.9, 1579.3], [-866.7, 1587], [-867.6, 1615], [-892.2, 1614.4]]
+    .map(([x, z]) => [x, -z, 1.95, 'dome', 2, 0, '#e2e3df', '#9a6652']) }),
   olSlab: later('#cdbf98', { brick: 0, sheet: '#5f6a70' }),
 };
 

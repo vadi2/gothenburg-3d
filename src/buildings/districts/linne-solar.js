@@ -12,7 +12,7 @@ const ROOFS = [
   [-883, 1560, [2.5, 2.7], [
     field(-879.9, 1516, 11, 2.2), field(-878.1, 1525.5, 5, 2.2), field(-876.9, 1537.5, 15, 2.2), field(-875.8, 1549.2, 5.5, 2.2), field(-874.8, 1561, 14.5, 2.2),
     field(-874.2, 1573, 6, 2.2), field(-873.9, 1584, 14, 2.2), field(-873.7, 1596.3, 5.5, 2.2),
-    field(-881.3, 1527, 5.5, 1.7), field(-880, 1538.5, 14, 1.7), field(-878.8, 1550, 6.5, 1.7), field(-878.2, 1561.5, 14, 1.7), field(-877.3, 1573, 6.5, 1.7), field(-877, 1585.5, 14, 1.7),
+    field(-882.2, 1527, 5.5, 1.7), field(-880, 1538.5, 14, 1.7), field(-878.8, 1550, 6.5, 1.7), field(-878.2, 1561.5, 14, 1.7), field(-877.3, 1573, 6.5, 1.7), field(-877, 1585.5, 14, 1.7),
     field(-891.7, 1509.5, 16.5, 3.2), field(-890, 1512, 10, 1.7), field(-889.5, 1608.5, 18, 4), field(-889, 1605, 20, 1.7),
   ]],
   // The brown pair of the 1970s and their arm.
@@ -37,7 +37,7 @@ export function settle(buildings) {
     const roof = houseAt(ROOFS, b.r[0]);
     if (!roof) continue;
     const [, , [dx, dz], fields, stacks = []] = roof;
-    b.tops = fields.map(({ x, z, ...size }) => ({ kind: 'solar', at: [x + dx, z + dz], ...size }));
+    b.tops = fields.map(({ x, z, ...size }) => ({ kind: 'solar', at: [x + dx, z + dz], fit: 1, ...size }));
     if (stacks.length) b.tops.push({ kind: 'stack', at: stacks.map((q, i) => q + (i % 2 ? dz : dx)), w: 0.9, d: 0.9 });
     b.panes = '';
     found++;

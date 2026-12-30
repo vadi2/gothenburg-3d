@@ -14,7 +14,13 @@ const COPPER_OFFICE = { style: LAMELLA, walls: ['#b39a72'], brick: 1, plain: 1, 
 
 export const LOOKS = {
   // Första Långgatan's offices of 1950 to 1985.
-  gridBrick: { style: MODERN, walls: ['#6b483c'], brick: 1, seed: 40, roof: 'flat', cap: '#a9a9a4', board: 0.9, deck: [COPPER], bands: { col: '#a3a29c', from: 0.9, to: 1 } }, // brown-red brick between floors of grey concrete
+  // The block at Järnvågsgatan's end, cut in pipeline/blocks/forsta_langgatan_south.py. Its walls to the street and the yard are taken over from the photo of 2012 of the row; those of the high house are a guess.
+  laPaleOffice: { style: MODERN, homes: 0, walls: ['#c6c9c6'], seed: 50, roof: 'flat', felt: '#8b97a8', cap: '#d3d6d3', set: [2.4, 2, '#5b6a68'] },
+  laCornerOffice: { style: MODERN, homes: 0, walls: ['#6b483c'], brick: 1, seed: 40, roof: 'flat', cap: '#a9a9a4', felt: '#abc6ba', set: [2.4, 2, '#4a5552'], bands: { col: '#a3a29c', from: 0.9, to: 1 } },
+  laCopperBlock: { style: MODERN, homes: 0, walls: ['#6b483c'], brick: 1, seed: 40, roof: 'hipped', pitch: 0.3, sheet: '#b7cbbb', stack: 0, bands: { col: '#a3a29c', from: 0.9, to: 1 } },
+  laFlatBack: { style: MODERN, homes: 0, walls: ['#6b483c'], brick: 1, seed: 40, roof: 'flat', cap: '#a9a9a4', felt: '#5f6462', noPlant: 1, bands: { col: '#a3a29c', from: 0.9, to: 1 } },
+  laHighYard: { style: MODERN, homes: 0, walls: ['#8f9291'], seed: 50, roof: 'flat', cap: '#c9c9c4', felt: '#b9b0ac' },
+  laYardRoofs: { style: MODERN, homes: 0, walls: ['#8f9291'], hall: 1, roof: 'flat', cap: '#6f7674', felt: '#4d5154', noPlant: 1 },
   greySheet: { style: MODERN, walls: ['#c3c6c5'], seed: 50, roof: 'flat', cap: '#aeb2b2', deck: GREY },
   darkPanels: { style: MODERN, walls: ['#3a4650'], seed: 30, roof: 'flat', cap: '#c9cac6', board: 0.7, deck: [COPPER] },
   redRoof: later('#99624e', { roof: 'flat', felt: '#9a5848', plain: 1 }),
@@ -60,7 +66,7 @@ export const LOOKS = {
 
 // A point inside each house (metres east and north), its look, its height in metres where the map has none.
 const OFFICES = [
-  [-1070, -838, 'gridBrick'], [-1096, -865, 'gridBrick'],
+  [-1104, -838, 'laPaleOffice'], [-1072, -834, 'laCornerOffice'], [-1090, -885, 'laCopperBlock'], [-1115, -879, 'laFlatBack'], [-1090, -871, 'laHighYard'], [-1090, -855, 'laYardRoofs'],
   [-1127, -844, 'redRoof'], [-1146, -847, 'greySheet'], [-1190, -858, 'darkPanels'],
   // The comb of the 1950s: pipeline/blocks/forsta_langgatan_offices.py. Three high bars, the wings between them, the hall, and the part by the green tower.
   ...[[-939, -746], [-979, -754], [-1020, -762]].map((p) => [...p, 'copperBar']),
@@ -96,5 +102,23 @@ const HOUSES = [
   [-1066, 1076, 'laYellow'],
 ];
 
-/** Sets look and height of the houses above. Returns how many were found. */
-export const settle = (buildings) => settlePostwar(buildings, OFFICES) + settleHouses(buildings, HOUSES, LOOKS);
+// What lies on roofs, read off the aerial photo of 2025. ALONG [east, north]: away from Andra Långgatan, for flat roofs.
+const ALONG = [-0.19, 0.98];
+const TOPS = {
+  laCopperBlock: [
+    { kind: 'pane', at: [-1110.7, 890.9, -1104.9, 889.7, -1098.8, 888.5, -1092.6, 887.4, -1086.6, 886.3, -1080.5, 885.1, -1074.6, 884], w: 4.4, d: 3.4, col: '#8d8672' }, // ribbed fields towards the street
+    { kind: 'pane', at: [-1108.8, 887.2, -1105.6, 886.5, -1102.3, 885.8, -1098.1, 884, -1093.6, 883.1, -1090.2, 882.6, -1086.6, 881.9, -1083.2, 881.1], w: 1.4, d: 1.6, col: '#5f7f9c' },
+  ],
+  laFlatBack: [{ kind: 'pane', at: [-1072, 872.6], w: 13, d: 3, col: '#3f6596', way: ALONG }], // a strip of glass
+  laYardRoofs: [
+    { kind: 'pane', at: [-1088, 855, -1087, 863], w: 33, d: 2.4, col: '#7d9a8b', way: ALONG }, // two ridges of green sheet with rows of dark roof lights
+    { kind: 'solar', at: [-1099.5, 857.6, -1086.5, 854.8, -1076, 852.4, -1096.5, 865, -1088, 863.2, -1078.5, 861], w: 6, d: 1.7, way: ALONG },
+  ],
+};
+
+/** Sets look and height of the houses above, and what lies on some roofs. Returns how many were found. */
+export const settle = (buildings) => {
+  const found = settlePostwar(buildings, OFFICES) + settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (TOPS[b.look]) Object.assign(b, { tops: TOPS[b.look], panes: '' }); // no roof windows by lot
+  return found;
+};

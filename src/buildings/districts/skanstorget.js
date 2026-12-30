@@ -35,8 +35,8 @@ export const LOOKS = {
   // Annedal
   anSlab: block('#80563e', '#dfe2e2', { felt: '#5a5f64' }),
   anBrown: { style: LAMELLA, walls: ['#7f5a44'], brick: 1, roof: 'flat', felt: '#5f5a57', cap: '#d9d8d0', balcony: { cols: ['#d8d6cc'], every: 3, min: 14 } },
-  anYellow: block('#a59377', '#e4e5e2', { bands: { col: '#5d4a45', from: 0.16, to: 0.27 }, cap: '#3f3a38', solar: { at: [[-493.3, 1348.8, -503.7, 1388.4, 3.2, TOP], [-509.7, 1407.5, -520.3, 1447.7, 3.2, TOP]] } }), // its arm on columns is a model, landmarks/annedal-slabs.js
-  anTan: block('#978060', '#cfc6a6', { solar: { at: [[-318.8, 1341.1, -319.6, 1358.5, 3, TOP], [-319.0, 1358.8, -319.6, 1370.8, 5, TOP], [-320.8, 1371.3, -321.2, 1381.3, 3, TOP], [-320.9, 1381.5, -321.1, 1387.7, 4.8, TOP], [-325.4, 1399.6, -341.6, 1411.4, 3, TOP], [-342.6, 1411.7, -358.0, 1422.9, 3.8, TOP]] } }),
+  anYellow: block('#a59377', '#e4e5e2', { bands: { col: '#5d4a45', from: 0.16, to: 0.27 }, cap: '#3f3a38', solar: { at: [[-492.6, 1348.8, -503, 1388.4, 3.2, TOP], [-509.1, 1407.5, -519.7, 1447.7, 3.2, TOP]] } }), // its arm on columns is a model, landmarks/annedal-slabs.js
+  anTan: block('#978060', '#cfc6a6', { solar: { at: [[-318.8, 1341.1, -319.6, 1358.5, 3, TOP], [-320.6, 1358.8, -321.2, 1370.8, 5, TOP], [-320.8, 1371.3, -321.2, 1381.3, 3, TOP], [-322.5, 1381.5, -322.7, 1387.7, 4.8, TOP], [-325.4, 1399.6, -341.6, 1411.4, 3, TOP], [-342.6, 1411.7, -358.0, 1422.9, 3.8, TOP]] } }),
   anTiled: { style: LAMELLA, plain: 1, walls: ['#b08258'], brick: 1, roof: 'gabled', felt: CLAY },
 };
 

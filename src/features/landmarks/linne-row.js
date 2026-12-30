@@ -305,7 +305,7 @@ function no33(p, f, drop, q, Y) {
   // Roof windows on the flat middle, read off the aerial photo.
   for (const [x, z] of [[-923, 1332.5], [-920.7, 1332], [-922.5, 1334.7], [-920.1, 1334.5], [-916.8, 1333.5], [-916.3, 1336], [-916.1, 1337.5], [-919.8, 1336.7], [-914, 1346.5]]) f.block(...L(x, z), ...M.n, 1.15, EAVE + 2.9, EAVE + 3.12, 0.95, DARK);
   for (const t of [2.4, 12, 14.6]) dormer(p, f, M, t, EAVE, MINT, SASH); for (const t of [0.25, M.len - 0.2]) F.drain(t, p.ground(...at(M, t)), EAVE - 0.8, PIPE, 0.16);
-  for (const [t, b] of [[2, 6], [14, 7], [26, 6]]) { const c = off(at(M, t), M.n, -b); f.chimney(...c, EAVE + 2.7, EAVE + 5, 1.3, 0.8, CHIMNEY); }
+  for (const [t, b] of [[2, 6], [18, 7], [26, 6]]) { const c = off(at(M, t), M.n, -b); f.chimney(...c, EAVE + 2.7, EAVE + 5, 1.3, 0.8, CHIMNEY); }
   yard(f, q, Y, SILL, SASH, LINE);
 }
 /** No. 25, built in 1986: six low floors of brown-yellow brick on a plastered foot with arches, a slanted bay with wide windows, a red mansard. */
