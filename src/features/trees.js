@@ -21,7 +21,7 @@ import { CLEAR } from '../core/tall-fog.js';
 import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
-import { BIRCH, BIRCHES, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, LEAF, NAMES, OVAL, PINE, PINE_STEM, shapeOf, SPECIES } from './trees/close-up.js';
+import { BIRCH, BIRCHES, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, LEAF, NAMES, OVAL, PINE, PINE_STEM, shapeOf, SPECIES, WOODLAND, WOODLAND_STEM } from './trees/close-up.js';
 import { singleTrees } from './trees/singles.js';
 import { plantVerges } from './trees/verges.js';
 import { onPaddock } from '../yards/karralund-paddocks.js';
@@ -43,6 +43,7 @@ const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]]
 const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false], gean: [0.95, 0.5, 1.0], lime: [1.48, 0.9, 0.85], willow: [1.66, 3.1, 0.98, true] };
 const PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const BAYS = 8;          // m from the middle of a car park's lane to the back of its bays (parked.js)
+const SLIM = 0.66;       // the share of slim, leaning stems among the trees inside a wood
 const THIN_SOIL = 9;     // m: lower woods than this
 // m, x0, z0, x1, z1: the parks of the inner city, and Slottsskogen. What is written about them names few birches (docs/reference/city-parks.md, slottsskogen-parts.md)
 const FEW_BIRCHES = [[-1300, -700, 1500, 1700], [-1990, 1800, -1250, 3250]];
@@ -292,7 +293,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     const hit = wallAt(x, z);
     if (hit && hit.kind !== 'water') return;
     const wood = mask.at(x, z) === WOOD; // darker there
-    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: 1, high: 0, street: false, next: undefined };
+    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.75 : 1), wide: 1, high: 0, street: false, next: undefined };
     if (inRack(x, z)) return;
     trees.push(t);
     if (sunk !== undefined) { t.next = null; return; } // null: not in a bucket yet
@@ -327,6 +328,13 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     const low = mask.at(t.x, t.z) === WOOD ? Math.min(WIDER, Math.max(1, CLOSES / t.high)) : 1;
     t.wide = Math.max(NARROWEST, Math.min(WIDEST[t.sp] * (t.street ? CUT_BACK : t.closed ? SPREADING : low), t.room));
   }
+  /** Beside a path through a wood the raster has no wood: there the ground 12 m around decides. */
+  function inWood(x, z) {
+    if (mask.at(x, z) === WOOD) return true;
+    let n = 0;
+    for (let k = 0; k < 8; k++) n += mask.at(x + Math.cos(k * Math.PI / 4) * 12, z + Math.sin(k * Math.PI / 4) * 12) === WOOD;
+    return n > 4;
+  }
   /**
    * Which of the broad-leaved shapes it has. A tree with room around it, or at the edge of a wood, has leaves almost to the ground; inside a wood
    * stems are bare. Not where a path runs below the crown.
@@ -338,6 +346,9 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     const wood = mask.at(t.x, t.z) === WOOD, light = (t.room ?? 1) > ROOMY[+wood] || (wood && around(9, (v) => v === 0));
     const r = REACH[LINDEN] * t.s * t.wide, overPath = () => around(r * 0.4, (v) => v > WOOD) || around(r * 0.8, (v) => v > WOOD);
     if (light && lot < 0.8 && !overPath()) t.form = FULL;
+    else if (t.high && lot < SLIM && inWood(t.x, t.z)) { // it stands on the ground with its whole stem, see grow()
+      const s = t.high / TOP[LINDEN]; t.wide *= t.s / s; t.s = s; t.sunk = 0; t.form = WOODLAND; t.slim = 0.55;
+    }
     else if (lot > 0.7) t.form = OVAL; // the others: see buildTiles
   }
   /** Off these streets and paths? stem: its radius, m, where it is known. */
@@ -492,7 +503,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     if (kind === 'pine') t.wide = 2;
     if (kind === 'scotspine') { t.pine = true; t.wide = 0.62 + rand() * 0.2; }
     if (kind === 'scrub' || kind === 'pine') continue;
-    t.street = kind === 'broad';
+    t.street = kind === 'broad' && !inWood(x, z);
     t.closed = kind === 'belt' || (kind === 'leafy' && inBelt.has(cell(mx, mz)));
     const h = t.closed ? closed(mx, mz) : tall(mx, mz);
     if (h && (kind !== 'old' || h > 8)) grow(t, h); else shape(t); // the canopy map misses some old ones: what stands low there has grown over 13 m all the same. The shape of the grown ones follows when their width is known
@@ -694,14 +705,15 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         if (aUv.x >= 0.0 && dot(aOut, toEye) < -0.3 - 1.2 * max(0.0, -toEye.y)) transformed = vec3(0.0);` : ''}
         ${close ? `if (vClose <= 0.0) transformed = vec3(0.0);
         vLeaf = vec4(position, step(0.0, aUv.x)); vCard = aUv; vKind = iKind.x;${shadow ? '' : `
-        if (abs(iKind.x - 0.4) < 0.05) vLeaf.xz -= (1.0 - vLeaf.w) * ${PINE_STEM}; // the bark goes round the stem, not round the tree's axis`}` : ''}
+        if (abs(iKind.x - 0.4) < 0.05) vLeaf.xz -= (1.0 - vLeaf.w) * ${PINE_STEM};
+        if (iKind.x < -0.42) vLeaf.xz -= (1.0 - vLeaf.w) * ${WOODLAND_STEM}; // the bark goes round the stem, not round the tree's axis`}` : ''}
         ${close && shadow ? `// Where in the crown's shadow this lands: the same for all leaves along a ray of sun, and no matter where the camera is.
         vec3 sun = normalize(vec3(viewMatrix[0].z, viewMatrix[1].z, viewMatrix[2].z)), across = normalize(vec3(sun.z, 0.0, -sun.x) + 1e-4);
         vec3 spot = mat3(instanceMatrix) * transformed;
         vRay = vec3(dot(spot, across) + iKind.y * 37.0, dot(spot, cross(sun, across)) + iKind.y * 61.0, 0.5);` : ''}
         transformed.x += sin(uTime * 1.3 + iKind.y * 40.0 + transformed.y * 0.35) * 0.0012 * transformed.y * transformed.y;
-        ${near || far ? '// The simple model of a Scots pine is a linden with a longer stem and a crown that starts high.\nif (abs(iKind.x - 0.4) < 0.05) transformed.y = aCrown > 0.5 ? 9.95 - 0.62 * (9.95 - transformed.y) : 1.3 * transformed.y;' : ''}
-        ${shadow || card ? '' : 'if (abs(iKind.x - 0.4) < 0.05) vColor.rgb *= mix(mix(vec3(1.15, 1.08, 1.05), vec3(1.9, 1.05, 0.62), smoothstep(2.6, 5.5, position.y)), vec3(0.8, 0.74, 1.3), vLeaf.w); // PINE: grey-brown plates at the foot, orange further up; needles that are more grey than green'}`)
+        ${near || far ? '// The simple model of a Scots pine is a linden with a longer stem and a crown that starts high.\nif (abs(iKind.x - 0.4) < 0.05) transformed.y = aCrown > 0.5 ? 9.95 - 0.62 * (9.95 - transformed.y) : 1.3 * transformed.y;\n// So is a tree inside a wood, with a stem half as thick.\nif (iKind.x < -0.42) transformed = aCrown > 0.5 ? vec3(transformed.x, 9.95 - 0.8 * (9.95 - transformed.y), transformed.z) : transformed * vec3(0.5, 1.35, 0.5);' : ''}
+        ${shadow || card ? '' : 'if (abs(iKind.x - 0.4) < 0.05) vColor.rgb *= mix(mix(vec3(1.15, 1.08, 1.05), vec3(1.9, 1.05, 0.62), smoothstep(2.6, 5.5, position.y)), vec3(0.8, 0.74, 1.3), vLeaf.w); // PINE: grey-brown plates at the foot, orange further up; needles that are more grey than green\nif (iKind.x < -0.42) vColor.rgb *= mix(vec3(1.7, 1.6, 1.35) * mix(vec3(1.0), vec3(0.72, 0.95, 0.45), smoothstep(0.0, 0.8, -(mat3(instanceMatrix) * normal).z / length(instanceMatrix[0].xyz)) * smoothstep(4.5, 0.8, position.y)), vec3(1.0), clamp(vLeaf.w, 0.0, 1.0)); // WOODLAND: grey-brown, with moss on the north side of the foot'}`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         ${far ? `vColor.rgb = ${pick('color', 'color1', 'color2')};` : ''}
         // No two trees alike: from deep blue-green to olive, and lighter or darker regardless of that.

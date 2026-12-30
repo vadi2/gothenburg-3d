@@ -17,7 +17,7 @@ const HEADROOM = 2.5;                     // m; a bike this far above or below p
 const SQUARES = 2 ** 24;                  // hashed square metres, one bit each (2 MB): does anything stand near?
 const FIELDS = 2 ** 17;                   // hashed 8 m cells, 32 bits each (512 kB): which lists have anything there?
 const SLICE = 8192;                       // bars per step
-export const TRUNK = [0.24, 0.16, 0.2];          // m, per species, as drawn by trees.js
+export const TRUNK = [0.24, 0.16, 0.2];          // m, per species, as drawn by trees.js; t.slim: this share of it
 
 export default {
   name: 'posts',
@@ -30,7 +30,7 @@ export default {
     // False while postAt does not know all of them yet. Worked out when asked: a list may have come earlier in the same frame, and who starts then would build into it.
     Object.defineProperty(ctx, 'postsIndexed', { get: () => !work && taken === ctx.posts.length && trees === !!ctx.trees && docks === !!ctx.bikeShare });
     ctx.onUpdate(() => {
-      if (!trees && ctx.trees) { trees = true; ctx.posts.push({ kind: 'tree', foot: streetY, items: ctx.trees.list, parts: (t) => t.crown ? [] : [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }); }
+      if (!trees && ctx.trees) { trees = true; ctx.posts.push({ kind: 'tree', foot: streetY, items: ctx.trees.list, parts: (t) => t.crown ? [] : [[0, 0, 0, 0, TRUNK[t.sp] * t.s * (t.slim ?? 1)]] }); }
       if (!docks && ctx.bikeShare) { docks = true; ctx.posts.push(dockRows(ctx.bikeShare)); }
       if (ctx.postsIndexed) return;
       const { kind, items, parts, onDeck, away, foot } = ctx.posts[work ? taken - 1 : taken++]; // one list at a time

@@ -1,6 +1,6 @@
 """Pictures of trees with real leaves, for the middle distance in the game (src/features/trees/cards.js). See docs/blender.md.
 
-  python pipeline/blender/tree_pictures.py linden|birch|spruce|pine tree.bin out-prefix [--samples 48] [--views 8] [--up 5,22,42,66]
+  python pipeline/blender/tree_pictures.py linden|birch|spruce|pine|woodland tree.bin out-prefix [--samples 48] [--views 8] [--up 5,22,42,66]
 
 tree.bin comes from export-trees.mjs: the wood of the game's tree, and its cards with leaves on them. In the place of every card grows a
 twig with single leaves, scanned ones; a spruce and a pine keep their scanned boughs, and get twice as many. Cycles then takes one picture per side, framed as in src/features/trees/cards.js:
@@ -30,6 +30,7 @@ SQUARE, PIXELS = 13.6, 192  # m as in above.js; pack_pictures.py makes 128 pixel
 # Colours: pack_pictures.py turns them into those of trees.js. long: a leaf with its stalk, m; gap: between leaves on a twig, m; hang: how much twigs bend down; through: light through a leaf.
 KINDS = {
     'linden': dict(leaf='#4f6b38', bark='#5d574e', scan='LeafSet004', long=(0.085, 0.135), gap=0.055, hang=0.012, through=(1.1, 1.05, 0.5)),
+    'woodland': dict(leaf='#4f6b38', bark='#746d59', scan='LeafSet004', long=(0.085, 0.135), gap=0.055, hang=0.012, through=(1.1, 1.05, 0.5)),
     'birch': dict(leaf='#6b8149', bark='#d2cfc6', scan='LeafSet024', long=(0.05, 0.085), gap=0.045, hang=0.045, through=(1.1, 1.05, 0.5)),
     'spruce': dict(leaf='#384e37', bark='#54483c', through=(0.2, 0.2, 0.1)),
     'pine': dict(leaf='#46543c', bark='#655b51', high='#8f5f3c', through=(0.2, 0.2, 0.1)),  # high: from 5.5 m up the bark is thin and orange
