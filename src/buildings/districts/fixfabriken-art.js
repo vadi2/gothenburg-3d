@@ -56,9 +56,9 @@ export const FIXFABRIKEN = {
     paint('#d8d5cc'); for (let i = 0; i < 10; i++) drum(dark - 0.12 - i * 1.05, dark - i * 1.05, r + 0.13);
   },
 
-  /** A painting that fills a gable from the height `from` up to a white border `brim` metres wide under the roof: a tangle of short crooked strokes in turquoise, white and grey-violet, a pattern of our own. */
-  tangle({ paint, quad, flat }, { brim, from }, { L, eaves }) {
-    const top = (u) => eaves + 0.72 * Math.min(u, L - u) - brim * 1.3, a = brim, b = L - brim, W = 0.62;
+  /** A painting that fills a gable from the height `from` up to a white border `brim` metres wide under a roof with that `slope`: a tangle of short crooked strokes in turquoise, white and grey-violet, a pattern of our own. */
+  tangle({ paint, quad }, { brim, from, slope }, { L, eaves }) {
+    const top = (u) => eaves + slope * Math.min(u, L - u) - brim * 1.3, a = brim, b = L - brim, W = 0.62;
     paint('#8f8fa8'); const steps = 12;
     for (let i = 0; i < steps; i++) { const u = a + ((b - a) * i) / steps, v = a + ((b - a) * (i + 1)) / steps; quad([[u, from], [v, from], [v, top(v)], [u, top(u)]], 0.03); }
     const INKS = ['#3f8f8c', '#5fb0a6', '#e6e6de', '#2f6f73', '#6fb9b4', '#a9a4bd'];

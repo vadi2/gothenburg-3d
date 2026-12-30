@@ -2,15 +2,15 @@
 // Photos, roofs and the city's surveyed roof edges: docs/reference/fixfabriken.md. Each block has two pairs of tall houses under steep gables, one pair at its western corner and one at its eastern, and low rows
 // between them whose ridge turns with the street. The walls of the southern block are only known from the air and from afar, and how steep the rows' roofs are is a guess.
 import { INDUSTRY, LAMELLA } from '../styles.js';
-import { keepDecks, settleHouses } from './settle.js';
+import { houseAt, keepDecks, settleHouses } from './settle.js';
 
 const NW = [-0.74, 0.67], SE = [0.74, -0.67], SW = [-0.67, -0.74], NE = [0.67, 0.74]; // [east, north]
 const SANNA = ['#9c7664', '#8b8f9a'], WEST = ['#925f4d', '#969da2'], SOUTH = ['#a37562', '#a35a49']; // brick, sheet
 const GREY = { cols: ['#8d9395'], every: 3, from: 1, both: 1, min: 12 };
 
 const brick = ([wall, sheet], more) => ({ style: LAMELLA, walls: [wall], brick: 1, fresh: 1, sober: 1, stack: 0, roof: 'gabled', sheet, cap: sheet, eaves: 0.15, balcony: GREY, ...more });
-/** A tall house: its ridge from [x, y] to [-x, y] and so on, metres from the middle of the box round it, `up` over the eaves; dormers on the fronts that look towards `to`. */
-const tall = (skin, ends, up, ...to) => brick(skin, { fold: ends.map((p) => [...p, up]), art: to.map((way) => ({ kind: 'brickDormer', to: way, min: 13, hex: skin[0], lid: skin[1] })) });
+/** A tall house: its ridge from [x, y] to [-x, y] and so on, metres from the middle of the box round it, `up` over the eaves; a dormer on the front that looks towards `to` and is `min` metres long. */
+const tall = (skin, ends, up, to, min = 13) => brick(skin, { fold: ends.map((p) => [...p, up]), art: [{ kind: 'brickDormer', to, min, hex: skin[0], lid: skin[1] }] });
 /** A low row round a corner: where its ridge begins, turns and ends, [x, z], and half its width. */
 const row = (skin, points, half, more) => brick(skin, { turn: [...points.map(([x, z]) => [x, -z]), half], pitch: 0.62, ...more });
 
@@ -24,20 +24,20 @@ export const LOOKS = {
   sannaWestHigh: tall(SANNA, [[6.1, 7.1], [-6.2, -6.8]], 6.6, NW),
   sannaWestLow: tall(SANNA, [[6.9, -3.9], [-6.8, 7.8]], 7.4, SW),
   sannaEastHigh: tall(SANNA, [[-6.2, 5.7], [6.2, -5.7]], 7, SW),
-  sannaEastLow: tall(SANNA, [[6, 8.9], [-6, -4.5]], 6.8, SE),
+  sannaEastLow: tall(SANNA, [[6, 8.9], [-6, -4.5]], 6.8, NW, 9),
   sannaNorth: row(SANNA, [[-3367.2, 2337.8], [-3352.2, 2321.2], [-3327.3, 2343.8]], 6.7),
   sannaSouth: row(SANNA, [[-3365.2, 2362.9], [-3344.5, 2381.1], [-3326.3, 2368]], 7, { cells: [{ at: [[-3362, 2371.3], [-3350.7, 2381.2], [-3348.7, 2379], [-3360, 2369.1]], rows: 3, cols: 14, fill: [0.96, 0.97] }] }),
   sannaShed: { style: LAMELLA, walls: ['#7d6048'], blind: 'boards', gable: '#7d6048', shut: 1, plain: 1, noPlant: 1, stack: 0, roof: 'flat', cap: '#6d5a48', deck: ['#7b6a55'] },
   fixWestHigh: tall(WEST, [[-6, -6.6], [6, 6.5]], 6.8, NW),
   fixWestLow: tall(WEST, [[6, -3.3], [-6, 7.5]], 7.5, SW),
   fixEastHigh: tall(WEST, [[6.3, -5.7], [-6.2, 5.8]], 6.9, SW),
-  fixEastLow: tall(WEST, [[6, 8.8], [-5.9, -4.5]], 6.8, NW),
+  fixEastLow: tall(WEST, [[6, 8.8], [-5.9, -4.5]], 6.8, NW, 9),
   fixNorth: row(WEST, [[-3470.1, 2338.4], [-3449.5, 2315.5], [-3428.4, 2334.1]], 6.9),
   fixSouth: row(WEST, [[-3469, 2361.8], [-3444, 2377], [-3427.3, 2358.4]], 7),
   redWestHigh: tall(SOUTH, [[4.9, 5.5], [-4.9, -5.5]], 6.4, NW),
   redWestLow: tall(SOUTH, [[6.8, -4], [-6.8, 8.4]], 6.5, SW),
   redEastHigh: tall(SOUTH, [[-5.3, 4.8], [5.3, -4.9]], 6.6, SW),
-  redEastLow: tall(SOUTH, [[5.7, 8.3], [-5.7, -4.2]], 6.5, NW),
+  redEastLow: tall(SOUTH, [[5.7, 8.3], [-5.7, -4.2]], 6.5, NW, 9),
   redNorth: brick(SOUTH, { fold: [[7.4, 8.3, 3.9], [-7.3, -8.1, 3.9]] }),
   redNorthEast: brick(SOUTH, { fold: [[-14.7, 11.3, 4], [10.6, -11.3, 4]] }),
   redSouth: row(SOUTH, [[-3410.8, 2402], [-3392.2, 2418.8], [-3375.3, 2406.8]], 6.5),
@@ -61,9 +61,13 @@ const HOUSES = [
   [-3514.8, 2318.3, 'wireLarge'], [-3476, 2292.7, 'wireHall'], [-3460, 2273.3, 'wireEnd'], [-3461.4, 2287.9, 'wireLow'], [-3484.9, 2275.9, 'wireShed'],
 ];
 
+const SURVEYED = HOUSES.filter((h) => h[3]);
 const FLOORS = { wireHall: 18.4, wireEnd: 17.1, wireLow: 17.1 }; // m over the game's sea, by the surveyed feet of the walls
 
 export function settle(buildings) {
   settleHouses(buildings, HOUSES, LOOKS); keepDecks(buildings, LOOKS);
-  for (const b of buildings) if (b.look in FLOORS) { b.floor = FLOORS[b.look]; b.exact = 1; }
+  for (const b of buildings) {
+    if (houseAt(SURVEYED, b.r[0])) b.e = b.h; // measured at the eaves: a pitched roof starts there, see isMeasured()
+    if (b.look in FLOORS) { b.floor = FLOORS[b.look]; b.exact = 1; }
+  }
 }
