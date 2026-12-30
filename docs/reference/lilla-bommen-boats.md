@@ -1,0 +1,8 @@
+# Lilla Bommen: the boats at the east quay
+
+Aerial photos of the city from 2023 and 2025 (0.1 m a pixel) and two photos on Commons, [2016](https://commons.wikimedia.org/wiki/File:0_7883_G%C3%B6teborg_-_Hafen_Lilla_Bommen,_Skanskaskrapan,_und_Viermastbark.jpg) and [December 2019](https://commons.wikimedia.org/wiki/File:G%C3%B6teborg_20191210_135807_(ubt).jpg), all used as reference only.
+
+- **Passenger boats, bow to the quay.** April 2025: four of about 31 × 6.6 m between Barken Viking and the second jetty, one of them along the quay, and one of 21 m at the third. Three have a pale roof nearly from end to end, one a dark sun deck with white benches; the foredecks are green, one orange-brown. In 2023 only two of the large ones lay there: they come and go.
+- White hulls with a row of small portholes, the after half of the main deck glazed in tall panes, the forward half white with a few small windows; upper deck with varnished houses, white rails, life rafts in white drums, red lifebuoys, a black funnel with red.
+- *Game* (`src/landmarks/passenger-boats.js`): so, in the places of 2025. Heights, the inside of the upper decks and which side belongs to which roof are guesses; no names or shipping line's marks. The third lies half a metre further south and the small one a metre, as the map's jetties lie a little off the photo's.
+- **The floating car park beside the red-and-white tower has left**: P-Arken, on the photos of 2023 and 2025, was towed away in January 2026 ([Swedish Wikipedia](https://sv.wikipedia.org/wiki/P-Arken), [Uddevallabloggen](https://www.uddevallabloggen.se/2026/01/p-arken-lamnar-goteborg-pa-vag-mot.html)). The open water there is right: do not build it.
