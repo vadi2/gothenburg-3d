@@ -196,7 +196,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (487, 805) 45 x 75 m: in the photo a closed roof with plant covers the northern third of the yard behind Avenyn 21 and 23; in the game that part of the yard is open.
 - (830, 1185) 75 x 30 m: in the game the roof of the art museum is brown-grey stone slabs; in the photo smooth light grey metal with a long glass roof light along it.
 - (930, 1115) 60 x 70 m: in the game the hill behind Götaplatsen is a flat yard with a patch of grass and grey spots; in the photo a ridge of bare rock with deep cuts, 60 m long.
-- (1200, 720) 25 x 25 m: in the game a lawn; in the photo a school yard with a round green artificial pitch in pale paving with a star pattern.
+- (1200, 720) 25 x 25 m: in the game a lawn; in the photo a school yard with a round green artificial pitch in pale paving with a star pattern. On 0c2560a76 a hexagon of meadow in asphalt: [row 192](../parks-and-yards-from-above.md).
 - (368, 1265) 18 x 110 m: in the game the strip between the parked cars and the university house is bare paving; in the photo a grass slope with bushes behind a wall.
 - (1078, 1435) 70 x 75 m: in the game the roof of Humanisten is bare with a dozen boxes; in the photo it carries fields of solar panels (about 1000 m2) and three rows of glass roof lights.
 
