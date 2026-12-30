@@ -1,6 +1,6 @@
 // Houses of 1980 to 2020: by the river and in Kvillebäcken, one by one or by the block, in the way of ../postwar.js. The ones with a shape of their own are models
 // in src/features/landmarks/: hisingsbron.js, tradriket.js, cyklisten.js. Read off a photo of July 2026 from the quay east of Kaj 16.
-import { LAMELLA, MODERN } from '../styles.js';
+import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
 const GREY = ['#565d62', '#5f6465', '#6a6c6b'], SEDUM = ['#5f5a48', '#5c6045', '#66614c'];
@@ -43,6 +43,9 @@ export const LOOKS = {
   kvilleSolar: { ...kville, walls: ['#d6d8d6'], deck: ['#2f4c66'] },                                                // a roof full of solar cells
   kvilleOld: { style: LAMELLA, walls: ['#d3bf92'], roof: 'hipped', pitch: 0.6, tiles: 1, plain: 1 },                 // the one that was there before
   kvilleTower: { ...kville, walls: ['#dadbd7', '#c9cdce'], cap: '#7a8286' },
+  // The boat yard beside Hisingsbron, from the aerial photo of 2025: a hall under blue tarpaulin and the long shed beside it, grey sheet.
+  tarpaulinHall: { style: INDUSTRY, hall: 1, walls: ['#2467a6'], roof: 'gabled', sheet: '#1f72b8' },
+  boatShed: { style: INDUSTRY, hall: 1, walls: ['#8d9698'], roof: 'gabled', pitch: 0.2, sheet: '#828e94' },
   // Two blocks round open courts between Kvillebäcken and the motorway (pipeline/blocks/kvillebacken_courts.py), off the city's aerial photo of 2025: peach-coloured walls,
   // the lower one's roof with steep dark slopes round a flat top. The kind of wall and the balconies are guesses.
   motorwayCourt: { ...kville, walls: ['#cfae8c'], cap: '#59636a', felt: '#4a5258', noPlant: 1, solar: { at: [[-421.2, -1999.8, -399.8, -1989.2, 6], [-392.1, -1985.3, -366.7, -1970.7, 6], [-445.2, -1944.4, -414.4, -1921.8, 4], [-401.2, -1919.8, -371.8, -1941.8, 4], [-361.7, -1968.5, -352.4, -1955.5, 5]] } },
@@ -64,6 +67,8 @@ const HOUSES = [
   [20, 512, 'quayOffice'],
   [3, 587, 'quayOffice'],
   [-8, 544, 'quayOffice'],
+  [62, 1033, 'tarpaulinHall', 6.5],
+  [28, 1037, 'boatShed', 5],
   [-391, 1984, 'motorwayCourt'], [-303, 2022, 'motorwayWedge'],
   [-1186, 1533, 'glasshouse'],
   [-1085, 1532, 'kvilleGrey'],
@@ -81,10 +86,10 @@ const HOUSES = [
   [-1310, 1757, 'kvilleSheet'], [-1323, 1717, 'kvilleSheet'], [-1298, 1724, 'kvilleSolar'],
   [-1255, 1734, 'kvilleGrey'], [-1220, 1754, 'kvilleSedum'], [-1208, 1710, 'kvilleBeige'], [-1179, 1739, 'kvilleClay'],
   [-1074, 1705, 'kvilleSand'], [-1060, 1737, 'kvilleTower'],
-  // North of Rundbäcksgatan; Cyklisten is a model (cyklisten.js)
+  // North of Rundbäcksgatan; Cyklisten and the tower with the houses beside it are models (cyklisten.js, kvillebacken-tower.js)
   [-1319, 1824, 'kvilleTower'], [-1296, 1807, 'kvilleSlate'],
   [-1249, 1804, 'kvilleBeige'], [-1221, 1781, 'kvilleRidge'], [-1212, 1824, 'kvilleSand'], [-1190, 1793, 'kvilleSlate'],
-  [-1163, 1809, 'kvillePlain'], [-1136, 1825, 'kvillePlain'], [-1130, 1779, 'kvillePink'], [-1093, 1819, 'kvilleWhite'],
+  [-1130, 1779, 'kvillePink'], [-1093, 1819, 'kvilleWhite'],
   [-1057, 1808, 'kvilleTower'],
 ];
 
