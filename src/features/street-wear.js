@@ -367,8 +367,8 @@ export function* createWear(ctx, streets) {
         s = k;
       }
     }
-    if (!highway && !(p.ramp && (p.cls === 'motorway' || p.cls === 'trunk'))) manholes(p, out);
-    if (!p.worn) return;
+    const covers = () => { if (!highway && !(p.ramp && (p.cls === 'motorway' || p.cls === 'trunk'))) manholes(p, out); }; // last: they lie on top
+    if (!p.worn) return covers();
     // The seam where two widths of asphalt meet.
     if (p.hw > 2.9 && !highway) for (let t = 0, k = 0; t < p.len; t += 7, k++) {
       const e = Math.min(p.len, t + 7), h = hash01(`s${p.id}:${p.i}:${k}`);
@@ -397,6 +397,7 @@ export function* createWear(ctx, streets) {
       const d = (h[1] > 0.5 ? 1 : -1) * p.hw * 0.5 + (h[3] - 0.5) * 0.8;
       if (h[0] < 0.4 && clear(p, t, d)) item(out, ...at(p, t, d), h[2] - 0.5, 0.5, 0.5 + h[4], 0.5 + h[4], 'stain', { a: 0.4 + 0.4 * h[2] });
     });
+    covers();
   }
 
   function manholes(p, out) {

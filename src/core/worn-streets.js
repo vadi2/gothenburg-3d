@@ -5,7 +5,7 @@ import { Grid } from './spatial.js';
 import { inInnerCity } from './street-stone.js';
 
 const WORKS = new Set(['industrial', 'railway', 'brownfield', 'construction', 'marina']); // of the landuse layer: works and the harbour
-const NOT_DRIVEN = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'cycleway', 'service', 'track', 'unknown']); // street-wear.js draws nothing there
+const NOT_DRIVEN = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'cycleway', 'service', 'track', 'unknown', 'layby']); // street-wear.js draws nothing there; a lay-by is as its street
 /** How likely a stretch is worn: at works, on a back lane without a name, on other small streets, and on main streets and in the inner city, which people know. */
 const SHARE = { works: 0.75, lane: 0.4, small: 0.13, known: 0 };
 const KNOWN = new Set(['motorway', 'trunk', 'primary', 'secondary']);

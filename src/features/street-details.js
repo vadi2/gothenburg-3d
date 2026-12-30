@@ -69,6 +69,7 @@ export default {
       const worn = yield* wornStreets(segments, landuse);
       state.wornAt = (x, z) => streets.nearest(x, z, 12, M_MAJOR)?.worn; // for tests and pictures
       for (const list of [streets.worn, streets.kerbed, streets.marked]) for (const p of list) p.worn ??= worn(segments[p.id - 1]);
+      for (const p of streets.worn) if (p.cls === 'layby') p.worn = !!p.street?.worn; // as the street it belongs to
       streets.shops = new Grid(16); // from the map: ctx.shops comes later, and the paving may not change once tables stand on it
       for (const [x, y, category] of places) if (typeFor(category, 0)) streets.shops.insert([x / 10, -y / 10], x / 10, -y / 10, x / 10, -y / 10);
       /** For tests: the lines of the street at x,z and its bike lanes, see bike-lanes.js. */

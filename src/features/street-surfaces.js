@@ -482,8 +482,8 @@ const COMMON = (deep) => /* glsl */`
   }`;
 
 /**
- * Two textures of N x N px for 2.4 m. The first: red = stones in the asphalt, green = unused, blue = 10 cm
- * granite setts, alpha = cracks. The second: how the ground slopes, red/green for asphalt, blue/alpha for setts.
+ * Two textures of N x N px for 2.4 m. The first: red = stones in the asphalt, blue = 10 cm
+ * granite setts, green and alpha unused. The second: how the ground slopes, red/green for asphalt, blue/alpha for setts.
  */
 function patternTextures(THREE, anisotropy) {
   const n = N, rows = 24, rand = rng(7);
@@ -491,11 +491,8 @@ function patternTextures(THREE, anisotropy) {
   const tone = Array.from({ length: rows * rows }, () => 0.55 + 0.45 * rand()), shift = Array.from({ length: rows }, rand);
   // Stones: grit of two sizes, on a finer and a coarser grid.
   const speck = Float32Array.from({ length: n * n }, rand), half = n / 2;
-  // Cracks: along the borders of cells around random points, as dried mud has them.
-  const cr = 5, px = Array.from({ length: cr * cr }, rand), py = Array.from({ length: cr * cr }, rand);
   for (let y = 0, i = 0; y < n; y++) {
     const w = (y / n) * rows, row = Math.floor(w), ry = w - row;
-    const cv = (y / n) * cr, cy = Math.floor(cv);
     for (let x = 0; x < n; x++, i++) {
       const k = 4 * i, grit = 0.55 * speck[i] + 0.45 * speck[(y >> 1) * half + (x >> 1)];
       d[k] = 255 * (0.18 + 0.64 * grit);
@@ -505,15 +502,7 @@ function patternTextures(THREE, anisotropy) {
       const dome = Math.min(1, Math.max(0, (edge - 0.05) / 0.2));
       stone[i] = Math.sqrt(dome) + 0.12 * speck[i];
       d[k + 2] = 255 * Math.min(1, edge < 0.07 ? 0.26 + 0.1 * speck[i] : tone[row * rows + (col % rows)] * (0.78 + 0.16 * dome + 0.12 * speck[i]));
-      // Distance to the two nearest points; equal means on a border.
-      const cu = (x / n) * cr, cx = Math.floor(cu);
-      let near = 9, next = 9;
-      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
-        const c = ((cy + b + cr) % cr) * cr + ((cx + a + cr) % cr), dx = cx + a + px[c] - cu, dy = cy + b + py[c] - cv, dd = dx * dx + dy * dy;
-        if (dd < near) { next = near; near = dd; } else if (dd < next) next = dd;
-      }
-      const gap = Math.sqrt(next) - Math.sqrt(near);
-      d[k + 3] = 255 * Math.max(0, 1 - gap / (0.012 + 0.03 * speck[(y >> 3) * half + (x >> 3)]));
+      d[k + 3] = 255;
     }
   }
   for (let y = 0, i = 0; y < n; y++) {

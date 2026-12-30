@@ -451,7 +451,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
   const mat = new THREE[real ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({ vertexColors: true, side: THREE.DoubleSide, name: 'bridge-stone' });
   const horizon = ctx.sky?.uniforms?.horizon ?? { value: new THREE.Vector3(0.7, 0.8, 0.9) };
   // The streets' textures (street-surfaces.js) are made after the bridges, and shaders are compiled feature by feature: hand them over later.
-  // pattern = grit, -, setts, cracks; blotches = four soft random patterns.
+  // pattern = grit, -, setts, -; blotches = four soft random patterns.
   const flat = (...v) => { const t = new THREE.DataTexture(new Uint8Array(v), 1, 1); t.needsUpdate = true; return { value: t }; };
   const pattern = flat(128, 0, 160, 0), blotches = flat(128, 128, 128, 128);
   const photo = ctx.materials.use(PHOTOS);
