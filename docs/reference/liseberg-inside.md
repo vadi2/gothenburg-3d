@@ -44,7 +44,7 @@ Named in the report and on its map, but without a photo: an old **storehouse of 
 
 | Ride | Where (x, z) | Colours (a) |
 |---|---|---|
-| Wooden, 1070 m | 1709 to 1779, 1479 to 1596, on the east side, over its own white station house | Pale tan timber, grey steel on the rails |
+| Wooden, 1070 m | 1709 to 1779, 1479 to 1596, on the east side, over its own white station house | Weathered grey-brown timber in the frame, pale boards only along the track ([from the air](liseberg-south.md); "pale tan" here before was a guess), grey steel on the rails |
 | The one that falls straight down, 700 m | 1615 to 1718, 1499 to 1664, west of the wooden one, with tunnel mouths at 1621,1544 and 1621,1512 | Track golden sand `#d8b47c`, supports pale blue-grey `#a6bfca` |
 | Down the hill, 1340 m | 1433 to 1576, 1355 to 1547, on the hill | Track and supports nearly white |
 | Shot up the hill, 1381 m, seven times upside down | 1397 to 1584, 1233 to 1506, along the hill and past the wheel | Track grey-green `#7b8c7f`, supports cream `#dde1d3` |

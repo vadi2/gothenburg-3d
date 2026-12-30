@@ -16,7 +16,7 @@ export const TRADES = {
   'Haga Nygata/Sprängkullsgatan, south corner': HAGA, 'Haga Nygata, south side by Husargatan': HAGA, 'Haga Nygata/Husargatan, north-west corner': HAGA, 'Haga Nygata, south side west of Husargatan': HAGA,
   'Haga Nygata, north side from Skolgatan to Östra Skansgatan': HAGA, 'Haga Nygata, south side from Skolgatan to Östra Skansgatan': HAGA, 'Haga Nygata 25, old free church': ['galleri', 'second'],
   'Haga, block of 1898, west side': HAGA, 'Haga, block of 1898, north-east corner': HAGA, 'Haga, block of 1898, east side': HAGA, 'Haga, block of 1898, south-east corner': HAGA, 'Haga, block of 1898, south side': HAGA,
-  'Södra Allégatan/Husargatan': HAGA, 'Sprängkullsgatan 1': HAGA, 'Sprängkullsgatan 7-13': HAGA,
+  'Haga Nygata 15': ['kafe', 'blommor'], 'Södra Allégatan/Husargatan': HAGA, 'Sprängkullsgatan 1': HAGA, 'Sprängkullsgatan 7-13': HAGA,
   'Stora Saluhallen': ['livs', 'bageri', 'kafe', 'blommor', 'livs', 'restaurang'],
   'Centrumhuset': TOWN, 'Corner house on Magasinsgatan': TOWN, 'Stable on Magasinsgatan': ['kafe', 'mode', 'jarn'], 'Hertziahuset': WORK, 'Sveahuset': WORK, 'Hotel Eggers': STAY, 'Göta Källare': ['hotell', 'restaurang', 'bar'], 'Hotel at Kungstorget': STAY,
   'Hernhutaren': ['mode'], 'Offices at Hvitfeldtsplatsen': TOWN, 'Hästkvarnen, offices': WORK, 'Sidenvävaren': TOWN, 'Betlehemskyrkan': LOCAL, 'Kochska huset': EAT, 'Strömshuset': TOWN, 'Södra Hamngatan 45': TOWN, 'Palacehuset': TOWN, 'Merkurhuset, the new part': WORK,

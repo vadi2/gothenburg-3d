@@ -52,6 +52,18 @@ const LONG_SHADOW = 12.0;
   var count = 0.0; var countSun = 0.0;
   if (sum > 0.05) { a /= sum; b /= sum; count = min(a.a, LONG); countSun = min(b.b, LONG_SHADOW); }
   if (w.z > 0.5) { count = min(count, 8.0); countSun = min(countSun, 3.0); }
+  // The shadow of something that moves (the rider, a car) has come here, or gone, if the past was sure and the rays of the pixels round here on this surface say something quite different. Then the past is over at
+  // once, or the shadow would only be a faint smear behind what throws it. Where the past itself is torn, as in soft edges, it takes more than nine rays can say by chance.
+  if (countSun > 0.0 && abs(b.r - sun) > 0.45) {
+    var here = sun; var asked = 1.0;
+    for (var i = 0; i < 9; i++) {
+      let r = p + vec2i(i % 3, i / 3) - 1;
+      if (i == 4 || any(r < vec2i(0)) || any(r >= size) || abs(ahead(textureLoad(depth, r, 0)) - metres) > 0.03 * metres + 0.05 || dot(unfold(textureLoad(shape, r, 0).xy), n) < 0.85) { continue; }
+      asked += 1.0; here += textureLoad(sunny, r, 0).r;
+    }
+    here /= asked;
+    if (asked > 4.0 && abs(b.r - here) > 0.4 + 0.5 * sqrt(max(0.0, b.g - b.r * b.r))) { b.r = here; b.g = here; countSun = min(countSun, 4.0); }
+  }
   let share = known / (count + 1.0);
   textureStore(aroundNow, p, vec4f(mix(a.rgb, ray, share), count + known));
   let power = sqrt(mix(b.a * b.a, square, share));

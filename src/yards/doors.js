@@ -7,7 +7,7 @@ import { orient } from '../buildings/shapes.js';
 import { estates, OTHERS } from './estates.js';
 import { placeCourts } from './courts.js';
 import { KARL_GUSTAV_BENCHES } from './karl-gustavsgatan-yard.js';
-import { HEDEN_BENCHES } from './seen-yards.js';
+import { BURGARDEN_BENCHES, HEDEN_BENCHES } from './seen-yards.js';
 import { SCHOOL_STANDS, SCHOOL_BENCHES } from './johannebergsskolan-yard.js';
 import { LAWN_GRILL } from './johanneberg-lawns.js';
 import { KERBED, roadWidth } from '../core/road-width.js';
@@ -123,7 +123,7 @@ export function* placeDoorThings(ctx) {
 
   // Known from a photo.
   for (const [x, z, rot, full] of SCHOOL_STANDS) park(x, z, rot, full);
-  for (const [x, z, rot, up] of [...SCHOOL_BENCHES, ...KARL_GUSTAV_BENCHES, ...HEDEN_BENCHES]) add('bench', x, z, rot, 0.95, { up });
+  for (const [x, z, rot, up] of [...SCHOOL_BENCHES, ...KARL_GUSTAV_BENCHES, ...HEDEN_BENCHES, ...BURGARDEN_BENCHES]) add('bench', x, z, rot, 0.95, { up });
   add('grill', ...LAWN_GRILL, 1);
 
   // At the doors. One landlord per house: stands beside every door or none.

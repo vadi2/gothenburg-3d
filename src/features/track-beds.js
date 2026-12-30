@@ -47,6 +47,8 @@ const STREETLIKE = [[-1925, 3650, 78], [-2326, 3882, 32], [165, -420, 140], [234
 // And the only tram bridges over water with ballast: over Säveån and beside the motorway on Hisingen. On the others the tracks lie in a street.
 const LOOSE_OVER_WATER = [[2224, -2142, 90], [-768, -1218, 30]];
 export const BED_PHOTOS = ['ballast', 'setts', 'asphalt-worn', 'lawn', 'soil', 'concrete']; // the shader below knows them by their places
+// Tram depots whose asphalt is red-brown in the same photo: Majorna's. x, z, radius.
+const RED_YARDS = [[-3168, 2196, 60]];
 const HALF = { tram: 1.5, standard_gauge: 2.1, unknown: 1.9, narrow_gauge: 1 };
 
 export default {
@@ -653,6 +655,7 @@ function tramPlaces(ctx) {
   };
   for (const [x, z, r] of GREEN) put(x, z, r, GRASS);
   for (const [x, z, r] of STREET_TRACKS) put(x, z, r, ASPHALT);
+  for (const [x, z, r] of RED_YARDS) put(x, z, r, RED);
   for (const [x, z] of PAVED) put(x, z, 22, RED); // also where no tram of the game stops
   for (const e of ctx.trams?.network.edges || []) {
     for (const { s } of e.stops) add(e, Math.max(0, s - 16), 22, RED); // a tram stands with its nose at s

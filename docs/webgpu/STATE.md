@@ -152,6 +152,20 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **Shade without a milky veil** (30 December, side by side with three.js at eleven places): the rays took a material's colour for what its shader draws (hedges 3 times too bright, soil white, walls without their windows, asphalt half as bright),
   so shade was full of light, green beside a hedge. `DYES` in `scene/casters/kinds.js` corrects it (casters.md: measured). And lifted shade gets one stop at most, its darkest parts less. The darkest 1 % of the picture: Eriksberg's road
   21 (before 37, three.js 14), a yard by Heden 24 (37, 21), a preschool in Kålltorp 32 (42, 22). A white fence beside the hedge is grey-white again.
+- **Sunlit walls behind a street in shade** (30 December, Götaplatsen 20:18): the art museum and the sky were nearly white, as the exposure followed the shade (16). The bright part of the view now holds it back (`meter.wgsl`, sky-and-film.md): 10, the
+  museum golden. Avenyn at 19:15 9.1 instead of 12.3, its
+  sunlit houses less white. Kålltorp at noon, Majorna 18:00, a slope at 9:00, a yard by Heden at 13:00 and Brunnsparken looked at: right.
+- **Eight more places beside three.js** (30 December): Haga Nygata 12:00 and 22:00, Järntorget, Feskekörka, Lilla Bommen, Kungstorget in snow, Gamlestaden's mill in fog, Lindholmen 21:00: no new fault seen; dusk, night and glass better than there.
+- **Haze in rain** a third thinner (`sky/index.js`): one sees 4.3 km instead of 3; Liseberg's hill from Korsvägen was too pale.
+- **The picture while riding** (30 December; 8 m/s, 60 pictures a second, held against the same view standing still). The rider had no shadow, by day or under a lamp: shadows keep 12 pictures, and one that moves along was only a faint smear.
+  Now the past is over at once where the rays round a pixel say something quite different (`gather.wgsl`). Setts, signs and boards were blurred: every pixel followed the fastest of its neighbours, which on a road is always
+  the one below, and the history was read softly. Now each follows its own surface, and the read is sharper (`crisp`, `taa.wgsl`). Haga and Avenyn at 640x360: fine detail 0.87 and 0.90 of the still picture's, before 0.84 and 0.85; flicker as before. With 67 % of the pixels 0.82 and 0.85, before 0.77 and 0.79.
+  (Recorded once with `film.draw` wrapped, then played back through eight versions of the film in two minutes; the review found that nine rays alone would make soft shadows restless, so the past must have been sure.) Left: drops of rain are fainter in motion, the seams of a driving car's doors go, and the dark under it is missing below its front (light from all round keeps 40 pictures; the rest is there: too little to pay for a second mean).
+- **What moves by itself** (30 December): every instance whose buffer may change was marked as moving: hedges, trees, benches, bins, parked cars. So no snow lay on them, and their light and shadows were kept for 8 and 3 pictures
+  only. Now a mesh moves if its places are written anew in this picture or the two before it (`moves` in `scene/raster.js`; after 30 in a row for good). Measured in four places over 30 pictures each: traffic, trams, boats,
+  prams and people are, and by their code the cyclists, the big wheel's cabins and the coasters' trains. A copy of those in view (`core/perf-instances.js`) asks the mesh it is made from.
+- **Wheels** (30 December): the rider's wheels broke up into specks while riding. Each point was followed round the hub, so its past was looked for behind the mudguard. Now a round thing that turns more than 2.6 degrees in a picture is
+  taken for one that does not turn (`unspun` in `scene/raster.js`): a clean rim, and spokes that run into each other.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
