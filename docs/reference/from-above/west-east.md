@@ -131,13 +131,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-4045, 3098) 280 x 4 m: in the game nothing stands between tram and motorway; in the photo a long wall or screen with a sharp black shadow runs all along, from about -4150,3190 to -3930,3010.
 - (-3985, 3000) 30 x 60 m: in the game the street bends with kerbs and lawn wedges and a hooked lane at the tram loop; in the photo one broad asphalt surface, about 25 m wide, up to the tram loop.
 
-## T36: Kvillebäcken (5)
-- **(-2290, -1480)** 75 x 110 m: in the game the large school has a plain dark flat roof with skylight strips; in the photo a large brown sedum triangle, a sedum-covered inner court and over 1000 m2 of solar panels.
-- (-2252, -1857) 45 x 30 m: in the game lawn in the angle of the preschool; in the photo sand and paving with play equipment, a second play yard to the west.
-- (-2365, -1800) 28 x 50 m: in the game the open-air theatre is an empty lawn with thin paths; in the photo a half-circle of about ten stepped rows of seats faces the stage.
-- (-2262, -1455) 45 x 40 m: in the game bare paving with scattered trees; in the photo a designed schoolyard: round play areas, orange rubber fields, planted islands.
-- (-2177, -1605) 13 x 55 m: in the game plain smooth gabled roofs; in the photo two rows of six to seven large orange dormers on a brown roof. The same on the blocks at (-2120,-1605) and the two north of it at (-2190,-1650), (-2125,-1650).
-
 ## T39: Majorna, Masthugget, Kungsladugård (27)
 - **(-3880, 990)** 60 x 70 m: in the game the school yard is a lawn with one thin path; in the photo it is paved in pink and grey, with a round seating ring, play equipment and a fenced green play court.
 - **(-3738, 1412)** 55 x 28 m: in the game the Färjenäs waterfront is a waste of scrubby earth with a patch of slabs; in the photo a pink paved terrace with stone benches along the edge and two square planted gardens with pavilions.
