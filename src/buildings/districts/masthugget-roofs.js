@@ -2,7 +2,7 @@
 // floor, the hips of the school at Fjällgatan, and the older house at the northern end of Bangatan's long brown one. Guesses: the colour of the walls of all but the school, which
 // the photo shows from above only.
 import { LAMELLA } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { keepDecks, settleHouses } from './settle.js';
 import { BANGATAN_BROWN } from './stigbergstorget.js';
 
 /** Solid boxes on the roof along a line: middle of one end to that of the other, how wide, how high, of what. */
@@ -28,17 +28,17 @@ export const LOOKS = {
   },
   // One long house with seven stair heads, the cells between them
   sevenStairs: {
-    style: LAMELLA, walls: ['#e6e4df'], foot: [3.6, '#8b8a86'], roof: 'flat', cap: '#c9cccd', deck: ['#5f6f80'], noPlant: 1,
+    style: LAMELLA, walls: ['#e6e4df'], foot: [3.6, '#8b8a86'], roof: 'flat', cap: '#c9cccd', deck: ['#4a5663'], noPlant: 1,
     solar: { at: [
-      [-1224.6, 1498, -1214.6, 1496.3, 3.8], [-1233.6, 1504.5, -1223, 1503, 5],
+      [-1224.4, 1499.2, -1214.4, 1497.5, 3.6], [-1233.6, 1504.5, -1223, 1503, 5],
       [-1213.4, 1508.4, -1212.4, 1515, 4.6], [-1211.6, 1520.6, -1209.8, 1533, 4.8], [-1209, 1539, -1207.4, 1551.2, 4.8], [-1206.4, 1557.2, -1204.8, 1569.4, 4.8], [-1204, 1575.2, -1202.2, 1587.4, 4.8], [-1201.6, 1593.2, -1200, 1604, 4.8], [-1199, 1612, -1197, 1618, 4.4],
       [-1208.2, 1512.6, -1206.7, 1521.3, 2.3], [-1205.6, 1530.4, -1204, 1539.6, 2.3], [-1202.8, 1548.7, -1201, 1557.8, 2.3], [-1200.3, 1566.7, -1198.6, 1575.8, 2.3], [-1197.9, 1584.7, -1196.3, 1593.6, 2.3], [-1195, 1603.6, -1193.6, 1611, 2.3],
     ] },
-    works: [[-1216.3, 1502.8], [-1212.3, 1518.6], [-1209.7, 1536.8], [-1207, 1554.8], [-1204.5, 1572.7], [-1201.8, 1591], [-1199.8, 1606.9]].map(([x, z]) => box(x - 1.7, z - 0.25, x + 1.7, z + 0.25, 2.8, 1.5, 'sheet')).concat(box(-1229.6, 1496.6, -1227.2, 1496.3, 3, 1.2, 'pale')),
+    works: [[-1216.3, 1502.8], [-1212.3, 1518.6], [-1209.7, 1536.8], [-1207, 1554.8], [-1204.5, 1572.7], [-1201.8, 1591], [-1199.8, 1606.9]].map(([x, z]) => box(x - 1.7, z - 0.25, x + 1.7, z + 0.25, 2.8, 1.5, 'sheet')).concat(box(-1229.2, 1499.4, -1226.8, 1499.1, 2.8, 1.2, 'pale')),
   },
   // Low, under gravel and moss, with a narrow floor along the middle and a taller part in the north
   gravelRoof: {
-    style: LAMELLA, walls: ['#d8cba6'], plain: 1, roof: 'flat', cap: '#a7b8ae', deck: ['#8a7d68'], noPlant: 1,
+    style: LAMELLA, walls: ['#d8cba6'], plain: 1, roof: 'flat', cap: '#a7b8ae', deck: ['#605a4f'], noPlant: 1,
     works: [
       box(-1141, 1843, -1141, 1890, 6.6, 3.4, 'ash'), box(-1153.6, 1831.3, -1134.8, 1831.3, 9.4, 3.8, 'tarred'), box(-1140, 1860, -1140, 1864.3, 4.3, 5.8, 'green'),
       ...[[-1146.6, 1838.4], [-1145, 1846.4], [-1149.7, 1855.4]].map(([x, z]) => box(x - 0.6, z, x + 0.6, z, 1.1, 1, 'pale')),
@@ -53,7 +53,7 @@ export const LOOKS = {
   fjallLow: { style: LAMELLA, plain: 1, walls: ['#80493b'], brick: 1, hall: 2, roof: 'hipped', wings: 1, pitch: 0.25, sheet: '#5f4a4b', cap: '#6d6a66' },
   // Bangatan's long brown house; its walls are told in stigbergstorget.js. Pale sheet towards the street, darker felt with cells behind
   bangatanBrown: {
-    ...BANGATAN_BROWN, deck: ['#54575a'], noPlant: 1, works: [box(-1850.7, 1196, -1835.6, 1273.6, 4.6, 0.1, 'steel')],
+    ...BANGATAN_BROWN, deck: ['#54575a'], noPlant: 1, works: [box(-1850.3, 1196.4, -1835.5, 1273.2, 4.3, 0.1, 'steel')],
     solar: { at: [
       [-1845.4, 1202, -1843.4, 1212.5, 2.2], [-1842, 1218, -1840.6, 1225, 2.2], [-1836.8, 1245, -1834.8, 1255, 2.2], [-1833.8, 1260, -1831.4, 1271, 2.2],
       [-1841.4, 1195.6, -1839.6, 1205, 2.2], [-1839, 1208, -1835.4, 1228, 2.2], [-1834.6, 1237, -1830.6, 1258, 2.2], [-1829.6, 1262.4, -1828.2, 1271.4, 2.2],
@@ -67,4 +67,7 @@ const HOUSES = [
   [-1774.6, 1568.9, 'cemeterySlabs'], [-1215, 1558.1, 'sevenStairs'], [-1150.7, 1862.7, 'gravelRoof'], [-1848.3, 1184.7, 'bangatanOrange'], [-1839, 1233.5, 'bangatanBrown'],
   [-1639.1, 1387.9, 'fjallHips'], [-1628.7, 1356.1, 'fjallLow'],
 ];
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export function settle(buildings) {
+  settleHouses(buildings, HOUSES, LOOKS);
+  keepDecks(buildings, LOOKS);
+}

@@ -1,5 +1,5 @@
 // Four playgrounds in Masthugget and Majorna and the garden on the terrace behind Bangatan's long brown house (T39), after the city's aerial photo of 2025 (CC0), to about half a metre.
-// Seen from above only: which sort a thing on the sand is, is often a guess, and so is the way through the maze.
+// Seen from above only: which sort a thing on the sand is, is often a guess.
 import { placesOf } from './skar-play.js';
 
 // The square maze of hedges in the park west of Bangatan: a point `u` metres along its north-western side from the western corner, and `v` in from it.
@@ -47,10 +47,14 @@ const PLACES = [
 ];
 export const masthuggetPlay = (ctx) => placesOf(ctx, PLACES);
 
-const walls = [ // of the maze, [u, v, u, v]
-  [0, 0, WIDE, 0], [WIDE, 0, WIDE, DEEP], [0, 0, 0, DEEP], [0, DEEP, 4.4, DEEP], [6, DEEP, WIDE, DEEP],
-  [1.8, 1.8, 7.4, 1.8], [9.4, 0.6, 9.4, 5], [1.8, 1.8, 1.8, 6.8], [1.8, 6.8, 7.6, 6.8], [9.4, 6.8, 9.4, 8], [3.6, 3.5, 7.6, 3.5], [7.6, 3.5, 7.6, 5.2], [3.6, 3.5, 3.6, 5.2], [3.6, 5.2, 6, 5.2],
+// The maze: the hedge round it off the photo; within it the lines that the city's survey has as railings (yards/surveyed-edges.js leaves them to this), and two more that the photo shows.
+const ROUND_MAZE = [[0, 0, WIDE, 0], [WIDE, 0, WIDE, DEEP], [0, 0, 0, DEEP], [0, DEEP, 4.4, DEEP], [6, DEEP, WIDE, DEEP]]; // [u, v, u, v]
+const IN_MAZE = [
+  [[-2041.8, 1105.3], [-2041.2, 1106.2]], [[-2041, 1111.5], [-2044.9, 1108.6], [-2045.9, 1109.3], [-2046.4, 1108.4], [-2048.5, 1109.8]], [[-2040.4, 1107.1], [-2041.8, 1107.7], [-2042.2, 1106.7], [-2043.9, 1107.8]],
+  [[-2040.2, 1105.9], [-2038.1, 1109.6], [-2040.4, 1111.1]], [[-2047, 1111], [-2044.2, 1113.2], [-2042.2, 1112.6]], [[-2045.6, 1110.8], [-2043.6, 1111.8]],
 ];
+/** [x0, z0, x1, z1] */
+export const MAZE_BOX = [-2050, 1103, -2036.5, 1114.5];
 const line = (a, b, wide, h, kind = 'shrubs') => ({ a, b, wide, h, kind });
 const bed = (x, z, long = 3) => line([x - long / 2, z], [x + long / 2, z], 2.6, 1.2);
 const round = COURT_PIT.map((p, i) => [p, COURT_PIT[(i + 1) % COURT_PIT.length]]);
@@ -58,7 +62,8 @@ const outward = ([x, z], d = 1.1) => { const l = Math.hypot(x + 1926.5, z - 1270
 
 /** Hedges and bushes, which yards.js plants: from, to, how wide and how high, m. */
 export const MASTHUGGET_PLAY_HEDGES = [
-  ...walls.map(([a, b, c, d], i) => line(maze(a, b), maze(c, d), 0.55, i < 5 ? 1.15 : 1, 'hedge')),
+  ...ROUND_MAZE.map(([a, b, c, d]) => line(maze(a, b), maze(c, d), 0.55, 1.15, 'hedge')),
+  ...IN_MAZE.flatMap((way) => way.slice(1).map((b, i) => line(way[i], b, 0.5, 1, 'hedge'))),
   ...round.filter((_, i) => i !== 0 && i !== 8).map(([a, b]) => line(outward(a), outward(b), 1.7, 1.15)), // open in the north-west and the south
   ...[[-1834, 1192.6], [-1834, 1197.6], [-1833, 1203.8], [-1829, 1210.6], [-1823.6, 1212, 3.4], [-1827.4, 1217.4], [-1822, 1221], [-1825.4, 1225, 3.6], [-1821.4, 1238.4, 4], [-1816, 1247.4, 3.6], [-1823, 1252.6, 3.6], [-1821, 1264, 3.6]].map((p) => bed(...p)),
   line([-1587, 1168], [-1582, 1165.6], 1.2, 0.9),

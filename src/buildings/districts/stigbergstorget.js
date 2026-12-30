@@ -11,7 +11,7 @@ const WHITE = '#e4e1d7', RUST = '#7b5c52', SHEET = '#4a312c', FELT = '#5d6063';
 // Strips the width of a window from the ground to the roof, in rust red, between white panels: [from, to] as parts of the wall.
 const strips = (n, wide) => Array.from({ length: n }, (_, i) => [(i + 0.5) / n - wide / 2, (i + 0.5) / n + wide / 2]);
 
-/** Bangatan's long brown house; its roof is told in masthugget-roofs.js. */
+/** Bangatan's long brown house, brown brick and darker bays by turns; its roof is told in masthugget-roofs.js. */
 export const BANGATAN_BROWN = { style: LAMELLA, plain: 1, walls: ['#76503f'], brick: 1, roof: 'flat', felt: FELT, cap: '#6b6e6e', foot: [3, '#8f897e'], streetFoot: 1, fields: { col: '#47403b', at: strips(6, 0.06) } };
 
 export const LOOKS = {
@@ -22,7 +22,6 @@ export const LOOKS = {
   vitaBjornPoint: { style: LAMELLA, walls: ['#e8e6de'], hall: 9, roof: 'flat', felt: FELT, cap: '#dedcd4', balcony: { cols: ['#d3d6d3'], min: 20, every: 2 } },
   // Kvarteret Signalen, 1966 to 1968: red-brown brick on the long sides, white panels with balconies towards the street, a top floor set back, shops below.
   signalen: { style: LAMELLA, walls: ['#775142'], brick: 1, hall: 6, roof: 'flat', felt: FELT, cap: '#c9cbc8', foot: [2.9, '#b9b2a4'], streetFoot: 1, clad: { col: '#e2e0d8', faces: [{ to: WEST }] }, set: [2.5, 2.4, '#775142'], balcony: { cols: ['#dcdad2'], to: WEST, min: 4, every: 2 } },
-  // The house of 100 m north of them: brown brick and darker bays by turns.
   // The square. North side, both of the 1940s: yellow brick with an old cinema in it, and orange-brown brick down the slope.
   stigbergNorth: { style: LAMELLA, plain: 1, walls: ['#c4a46a'], brick: 1, hall: 6, tight: 1, roof: 'gabled' },
   stigbergsliden: { style: LAMELLA, plain: 1, walls: ['#b08a63'], brick: 1, hall: 6, roof: 'hipped' },

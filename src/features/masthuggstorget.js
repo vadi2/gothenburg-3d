@@ -2,6 +2,7 @@
 // hedge, hedges and bushes. Where: src/yards/masthuggstorget.js. The masts in the middle are in landmarks-city/masterna.js.
 import { BoxGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { pointInRing } from '../core/geo.js';
 import { BEDS, HEDGES, LAWNS, ROUND } from '../yards/masthuggstorget.js';
 
 const KERB = '#a8a399', IRON = '#2b2d2f', WOOD = '#8c8071';
@@ -17,12 +18,20 @@ const pairs = (line, closed) => (closed ? line : line.slice(0, -1)).map((a, i) =
 const middle = (ring) => ring.reduce(([x, z], p) => [x + p[0] / ring.length, z + p[1] / ring.length], [0, 0]);
 const fromRound = ([x, z]) => Math.hypot(x - ROUND.x, z - ROUND.z);
 
-/** The planting of a bed: its outline drawn in towards the middle, so that nothing grows over the kerb. */
+const toEdge = (x, z, ring) => Math.min(...pairs(ring, true).map(([a, b]) => {
+  const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz)));
+  return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
+}));
+
+/** The planting of a bed: rows along its edge, one behind the other, of short pieces that all lie so deep in it, so that nothing grows over the kerb. */
 function rowsIn(ring) {
-  const [mx, mz] = middle(ring), out = [];
-  for (const deep of [0.75, 2.1, 3.4]) { // m from the kerb: one row behind the other, as far as there is room
-    const inwards = ring.map(([x, z]) => { const d = Math.hypot(mx - x, mz - z); return d > deep + 0.5 ? [x + ((mx - x) * deep) / d, z + ((mz - z) * deep) / d] : null; });
-    for (const [a, b] of pairs(inwards, true)) if (a && b && Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.7) out.push([a, b]);
+  const out = [], within = (deep) => ([x, z]) => pointInRing(x, z, ring.flat()) && toEdge(x, z, ring) > deep - 0.12;
+  for (const deep of [0.72, 1.7, 2.7, 3.7]) { // m from the kerb
+    for (const [a, b] of pairs(ring, true)) {
+      const long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(long / 1.1)), side = [-(b[1] - a[1]) / long, (b[0] - a[0]) / long].map((v) => v * deep);
+      const at = (k, s) => [a[0] + ((b[0] - a[0]) * k) / n + side[0] * s, a[1] + ((b[1] - a[1]) * k) / n + side[1] * s];
+      for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const piece = [at(i, s), at(i + 1, s)]; if ([...piece, middle(piece)].every(within(deep))) out.push(piece); }
+    }
   }
   return out;
 }
