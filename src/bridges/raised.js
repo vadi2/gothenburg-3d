@@ -76,21 +76,19 @@ export function findViaducts(segments) {
 /**
  * segments, boxes: all streets and their world bounds [x0, z0, x1, z1]. owned: those drawn as bridges over water, bridges:
  * their decks [{ s, pts, hw }], carryOn(pts): brings a raised track down along the bridge it leads to, viaducts: see above, fixed: the height of their vertices by key(). Cut streets are changed in place and their other parts appended to `segments`.
- * Returns { decks: [{ s, pts: [{ x, z, y, base }] }], cuts: [{ s, parts }], free(x, z, r) }, y being the height of the deck and free() whether
- * a column of radius r there stands clear of all streets on the ground.
+ * Returns { decks: [{ s, pts: [{ x, z, y, base }] }], cuts: [{ s, parts }] }, y being the height of the deck.
  */
 export function findRaised(city) {
   const decks = [], cuts = [], above = heights(), water = heights();
   for (const d of city.bridges) water.add(d, d.hw);
-  const frees = [], riders = findRiders(city);
+  const riders = findRiders(city);
   for (const kind of riders.size ? [KINDS[0], KINDS[1], RIDE, KINDS[2]] : KINDS) {
     const found = raise(kind, { ...city, riders }, above, water);
     for (const d of found.decks) { decks.push(d); above.add(d, widthOf(d.s) / 2); }
     cuts.push(...found.cuts);
     if (kind === KINDS[0]) for (const { s, pts } of found.decks) { city.carryOn(pts); riders.delete(s); } // up already, as part of a longer line
-    if (kind.on !== WALK && !kind.ride) frees.push(found.free);
   }
-  return { decks, cuts, free: (x, z, r) => frees.every((f) => f(x, z, r)) };
+  return { decks, cuts };
 }
 
 /** Tram bridges on land that lie in the bridge of a street, vertex on vertex, and the tracks that lead to them. */
@@ -855,8 +853,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     const q = pts[i - 1], l = q && Math.hypot(p.x - q.x, p.z - q.z);
     return l > 0.5 ? Math.max(most, Math.abs(p.y - q.y) / l - Math.max(steepest, Math.abs(p.base - q.base) / l) - 0.02) : most;
   }, 0);
-  const free = (x, z, r) => !streets(x, z).some((e) => !e.s.br && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < (r + widthOf(e.s) / 2) ** 2);
-  if (!any) return { decks: [], cuts, free };
+  if (!any) return { decks: [], cuts };
 
   // A small way that just ends, on a square or at a pavement, less than a storey up comes down there: from its last junction on, or if that is too steep or it is a bridge,
   // all that it comes down from gets steeper, unless a larger road does too. Not beside a raised road: it belongs to that one.
@@ -926,5 +923,5 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     cuts.push(cut);
     cutStreet(segments, s, cut.parts).forEach((part, k) => { if (cut.parts[k].up) out.push({ s: part, pts: cut.parts[k].own }); });
   }
-  return { decks: out, cuts, free };
+  return { decks: out, cuts };
 }

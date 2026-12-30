@@ -158,8 +158,10 @@ export async function createSky(device, { level = 'standard' } = {}) {
     bias: 0,
     /** 0..1: its meter looks at the street rather than at the sky. */
     low: 0,
-    /** 0..1: how far its white balance and exposure follow the light on what is in view, and how much less the sky counts for the meter: by day, in dry weather. Lower down the sun's height gives it (WHITE). */
+    /** 0..1: how far its white balance follows the light on what is in view, how much less the sky counts for the meter, and where shade begins to darken: by day, in dry weather. Lower down the sun's height gives it (WHITE). */
     adapt: 0,
+    /** 0..1: how far its exposure does: until sunset, in dry weather. */
+    shady: 0,
 
     /** Once a picture, before whatever reads the sky. See docs/webgpu/sky-and-film.md. */
     update(encoder, { sunDir: toSun, rain = 0, night = 0, fog = 0, snow = 0, seconds = 0, camera: eye = [0, 2, 0], moonDir = [-0.35, 0.55, 0.75], drift, end = 0, cover = 1 }) {
@@ -186,6 +188,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
       sky.bias = 0.35 * golden; // and a little brighter: the shade is most of what one sees then
       sky.low = dry * (1 - smooth(10, 25, el)) * (1 - night); // the meter looks at the street rather than at a sky that is far brighter
       sky.adapt = dry * smooth(8, 20, el) * (1 - night);
+      sky.shady = dry * smooth(0, 5, el) * (1 - night);
       const lid = (clearLux * 0.22 * 9) / (7 * 1e5);
       const lamps = mix(0.3, 1, night), glow = lamps * (1 + 1.6 * snow + 1.5 * fog); // a snowy city throws much more of its light back up, and fog keeps it over the streets
       const away = drift ?? [5.5 * seconds, -2.5 * seconds]; // the wind of sky-cloud-shade.js

@@ -3,7 +3,7 @@
 // Plan and heights from the city's base map, roofs from the aerial photos of 2021 and 2025; the north end read off one photo in the city's conservation programme
 // (docs/reference/lundby-works.md). Guesses: the number of bays on the long east side, everything on the west side, the windows of 1942, the entrance building's walls.
 import { paint } from '../../core/landmark-kit.js';
-import { edges, lid, LIT, ROOM, UNLIT, wall } from './facade.js';
+import { edges, lid, LIT, ROOM, threshold, UNLIT, wall } from './facade.js';
 import { spread } from './haga-corners.js';
 import { edge } from './linne-row.js';
 import { onWall } from './on-wall.js';
@@ -93,8 +93,8 @@ function office(p, f, foot, make) {
     pierced(w, 0, e.len, [[foot, g + 0.5, FOOT], [g + 0.5, OFFICE, BRICK]], places.map((t) => ({ t, w: wide, holes: e === north ? [[2.1, 3.6], [5.6, 7.4], [8.8, 10.3]] : [[8.8, 10.3]], pane: { widths: [1, 1] } })), SKIN);
     w.box(EDGE, 0, e.len, 4.3, 4.55, 0, 0.12);
     if (e !== north) for (const [k, t] of places.entries()) for (const [y, h] of [[2.1, 1.5], [5.5, 2.1]]) {
-      const [x, , z] = w.P(t, 0, 0), gate = e === east && k === 2 && y < 3; // the way in, under the middle window
-      f.window(x, z, ...e.n, gate ? g : y, wide, gate ? 2.9 : h, { arch: gate ? 0.7 : 0.5, frame: gate ? DOOR : WHITE, fw: 0.1, out: 0.04, depth: 0.12, bars: [1, 1], lit: 0.4, ...(gate && { glass: DOOR, bars: [1, 0] }) });
+      const [x, , z] = w.P(t, 0, 0), gate = e === east && k === 2 && y < 3, sill = threshold(p, x, z, ...e.n, wide); // the way in, under the middle window
+      f.window(x, z, ...e.n, gate ? sill : y, wide, gate ? g + 2.9 - sill : h, { arch: gate ? 0.7 : 0.5, frame: gate ? DOOR : WHITE, fw: 0.1, out: 0.04, depth: 0.12, bars: [1, 1], lit: 0.4, ...(gate && { glass: DOOR, bars: [1, 0] }) });
     }
   }
   const gable = make(north, 33); // balconies at the west end of the gable

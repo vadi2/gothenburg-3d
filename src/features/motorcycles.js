@@ -11,7 +11,7 @@ import { ROWS } from '../traffic/motorcycle-rows.js';
 import { barsOf, doorways } from './elbow-room.js';
 
 const LEVELS = { standard: { fine: 30, reach: 260 }, cinematic: { fine: 80, reach: 500 } }; // m with all details, m to the furthest
-const PATIENCE = 900; // frames to wait for the parked cars and the street furniture, which may have been left out
+const PATIENCE = 3000; // frames to wait, once the trees stand, for the parked cars and the street furniture, which may have been left out
 const STEP = 4;       // m the camera may move before the nearest are chosen again
 const APART = 1.05;   // m from bike to bike
 const TAKEN = 0.75;   // of the places
@@ -120,8 +120,8 @@ export default {
     ctx.onUpdate((dt) => {
       if (!groups) {
         if (!job) { // after the parked cars and the street furniture; posts.js sees new things a frame later
-          // The trees first, however long their download takes: 900 frames can be over in 9 s while the city loads.
-          const there = !ctx.treesComing && (((ctx.stats.parked || !ctx.traffic) && (ctx.stats.streetProps || !ctx.streetDetails)) || ++waited > PATIENCE);
+          if (ctx.treesComing) return; // however long they take, or bikes stand in them
+          const there = ((ctx.stats.parked || !ctx.traffic) && (ctx.stats.streetProps || !ctx.streetDetails)) || ++waited > PATIENCE;
           quiet = there && ctx.postsIndexed !== false ? quiet + 1 : 0;
           if (quiet < 3) return;
           job = build();
