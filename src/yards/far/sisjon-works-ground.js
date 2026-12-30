@@ -204,4 +204,4 @@ export const ROWS = [
   [-1124.5, 6686, -1124.5, 6712, 11, 0, 90],
 ];
 /** Cars at the kerb before the hall in the middle. */
-export const KERBS = [[-1236.9, 5919.2, -1233.7, 5930, 3, 95]];
+export const KERBS = [[-1236.7, 5919.2, -1232.9, 5930, 3, 95]];
