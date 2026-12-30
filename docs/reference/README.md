@@ -351,7 +351,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Arkitektgatan: Gegerfeltska villan | -286.6,599.1 | Built by hand since December (T23) | gegerfeltska-landsstatshuset |
 | Stora Badhusgatan: Landsstatshus B | -418,188 | Built by hand since December (T23) | gegerfeltska-landsstatshuset |
 | Stora Badhusgatan and Skeppsbron: Merkurhuset, new part and old | -682,406; -701,404 | Built by hand since December (T23) | merkurhuset-ekmansgatan |
-| Majorna: Fixfabriken's new blocks | -3405,2297; -3347,2350; -3495,2299 | Yellow for red-brown, a tower and all gables missing (rows 151 to 153) | fixfabriken |
+| Majorna: Fixfabriken's new blocks | -3405,2297; -3347,2350; -3495,2299 | Right since 30 December (#2598); before that yellow for red-brown, without a tower and gables | fixfabriken |
 | Ekmansgatan 5 | 721,1264 | Green boards, real neoclassical brick (row 154) | merkurhuset-ekmansgatan |
 | Röda Bryggan, Järntorgsgatan 2 to 6 and Brogatan 2 | -712,657; -694,656 | Right, built by hand since 30 December (T47) | roda-bryggan |
 | Kvarteret Johanna | 208,72 to 301,78 | Shapes right, the corner house of 1887 too since #2487; the other colours and details not (row 146) | kvarteret-johanna |
@@ -424,6 +424,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Lejontrappan, Brunnsparken | 18,62, 4 m up, facing 82 | A flat quay with a railing; real wide stairs down to a low quay between two lions (row 212) | lejontrappan-and-statues |
 | Bronzes: library, Kungsportsplatsen, Ullevi, Gamla Ullevi | see the page | Missing (row 213) | lejontrappan-and-statues |
 | Public art: Lilla Torget, Central Station, the opera, Haga, Kungstorget, Bastionsplatsen | see the page | Missing (rows 220 to 222) | public-art |
+| Bastionsplatsen's ground | 335,328 from 130 m up | Setts and asphalt the wrong way round (row 223) | stora-nygatan-ostra-hamngatan |
 | Kuggen | -1688,15 | Right since #889; the palace behind it should be plain red-brown brick | torget-library-kuggen |
 | The yard behind Magasinsgatan | -247,479 | Right since #1157; the second flower painting and the worn asphalt are left | curiosa-artilleriet-old-library |
 | Liseberg's pool: stage, restaurant, corner towers | 1562,1206; 1478,1224 | Right since #1522 and #1552 | liseberg-inside |
