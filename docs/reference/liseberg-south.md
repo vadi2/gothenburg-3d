@@ -39,7 +39,7 @@ Game: 1560,1660 from 60 m up facing yaw 0, pitch -25; 1510,1560 from 224 m up, s
 - **The merry-go-round north-east of it (1591.5,1568.5):** its tent is striped in cream `#edf1e5` and pale grey-green, in the game plain white.
 - South-east, past the road, a grey barrel roof (1595,1606) and a hall with a striped sheet roof in white `#eeede5` and grey-green `#b1bab7` (1597,1622), and its neighbour (1618,1619) the same. In the game the first two are pale grey with hips, the third a flat white roof with a brown edge.
 
-## Roofs: mint, orange and white, not pale grey (row 238)
+## Roofs: mint, orange and white, not pale grey (row 238, fixed since)
 Game: 1660,1420 from 224 m up, straight down; 1720,1500 from 50 m up facing yaw 280.
 
 **In the game nearly every roof between the hill and the river is the same pale grey sheet with small chimneys, over pale plaster with the windows of a block of flats.**

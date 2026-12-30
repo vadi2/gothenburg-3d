@@ -121,6 +121,13 @@ def fit(P, uv, E):
         p, n, _, _ = skull.find_nearest(Vector(q)); short = np.clip(d[i], .003, .006) - (Vector(q) - p).dot(n)
         if short > 0 and q[2] > crown: Q[i] += np.array(n) * short
     return Q
+def crop(P, most):
+    """Short hair lies on the head: what stands off it, like the peak of a cap over the forehead, is drawn in to less than `most` metres. Its layers keep their order."""
+    head = BVHTree.FromPolygons(posed['face'].tolist(), next(p[3] for p in parts if p[0] == 'face').tolist()); Q = P.copy(); most_ = 0
+    for i, p in enumerate(P):
+        q, n, _, d = head.find_nearest(Vector(p)); way = Vector(p) - q
+        if way.dot(n) > 1e-4: Q[i] = np.array(q) + np.array(way) * (most * (1 - np.exp(-d / most)) / d); most_ = max(most_, d)
+    print('crop', 'stood off', round(most_, 4), 'moved', np.abs(Q - P).max().round(4)); return Q
 def beneath(P, T, room=.008):
     """Shoes under trousers: what lies higher than the hem stays well behind the cloth, or tongue and laces come through it; then the faces that reach from there to below the hem, too."""
     legs = BVHTree.FromPolygons(posed['legs'].tolist(), next(p[3] for p in parts if p[0] == 'legs').tolist()); Q = P.copy(); left = P[:, 0] < 0
@@ -171,6 +178,7 @@ def add(o, spot, faces=None, window=None):
             up, fore, hand = (np.array(rig.pose.bones['mixamorig:' + side + n].head) for n in ('Arm', 'ForeArm', 'Hand')); way = (fore - up) / np.linalg.norm(fore - up) + (hand - fore) / np.linalg.norm(hand - fore)
             a, b = (names.index('mixamorig:' + side + n) for n in ('Arm', 'ForeArm')); both = S[:, a] + S[:, b]; q = np.clip((P - fore) @ way / np.linalg.norm(way) / .16 + .5, 0, 1); q = q * q * (3 - 2 * q); on = both > .5
             S[on, b] = both[on] * q[on]; S[on, a] = both[on] * (1 - q[on])
+    if spot == 'hair' and 'crop' in more: P = crop(P, more['crop'])
     if spot == 'hair' and 'bob' in more:
         l = np.array([l.vertex_index for l in me.loops]); q = np.array([d.uv[:] for d in me.uv_layers.active.data]); at = np.zeros((len(P), 2)); at[l] = q % 1; P = fit(P, np.stack([at[:, 0], 1 - at[:, 1]], 1), np.array([e.vertices[:] for e in me.edges]))
     if spot == 'shoes': P = beneath(P, np.array([t.vertices[:] for t in me.loop_triangles]))
@@ -495,7 +503,7 @@ def fade(far):
     colour = Image.fromarray(np.uint8(np.clip(a, 0, 255)), 'RGBA')
 
 # ---------- Hair ends in locks, not along a line cut with scissors: narrow pointed strips along every edge of the hair, and a few loose ones over it.
-def strands(combed, count=1500, loose=110, seed=4):
+def strands(combed, curly=False, count=1500, loose=110, tufts=2200, seed=4):
     """combed: long hair whose picture runs from root (top) to end; its strands follow it, and are this many times as long as usual (.3: cut sharp). Short hair just goes on over its edge."""
     rng = np.random.default_rng(seed); _, P, S, T, V, _ = next(p for p in parts if p[0] == 'hair')
     alpha = np.asarray(colour)[..., 3]
@@ -518,6 +526,12 @@ def strands(combed, count=1500, loose=110, seed=4):
         if np.cross(pts[1] - pts[0], pts[2] - pts[0]) @ n[i] < 0: faces = faces[:, ::-1]
         near = uv[inside] if np.abs(uv[inside] - uv[i]).max() < .02 else uv[i]; u = np.array([near, near, (near + uv[i]) / 2, (near + uv[i]) / 2, uv[i]])
         out[0].append(pts); out[1].append(np.repeat(skin_[i][None], 5, 0)); out[2].append(faces + out[4]); out[3].append(u[faces]); out[4] += 5
+    if not combed: # tufts all over the head, from the crown outwards, or every way where it curls: the roots darker than the ends
+        tone = np.asarray(colour)[np.clip((uv[:, 1] * H).astype(int), 0, H - 1), np.clip((uv[:, 0] * W).astype(int), 0, W - 1), :3].astype(int).sum(1)
+        for i in rng.permutation(len(at))[:tufts * (2 if curly else 1)]:
+            way = rng.normal(0, .3, 3) + (0 if curly else np.array([0, 0, -.6]) + (at[i] - middle) * (9, 9, 0)); way -= n[i] * (way @ n[i]); way /= np.linalg.norm(way) + 1e-9
+            some = rng.choice(len(at), 400); some = np.append(some[np.abs(uv[some] - uv[i]).max(1) < .02][:6], i); dark, light = some[tone[some].argmin()], some[tone[some].argmax()] # near it in the picture, or the tuft runs over clear places between them
+            strip(i, way, i, rng.uniform(.012, .024) * (.45 if curly else 1), rng.uniform(.0016, .0042), rng.uniform(.0015, .0045), 0); out[3][-1] = uv[[dark, dark, i, i, light]][out[2][-1] - out[4] + 5]
     made = 0
     for i in pick:
         around = [j for _, j, _ in k.find_range(at[i], .012)]; away = at[i] - at[around].mean(0); away -= n[i] * (away @ n[i]); far = np.linalg.norm(away)
@@ -529,7 +543,7 @@ def strands(combed, count=1500, loose=110, seed=4):
         else: strip(i, way, j, rng.uniform(.006, .012) + .012 * low * rng.random(), rng.uniform(.0012, .0036), rng.uniform(0, .0012), .12)
         made += 1
         if made == (count // 3 if combed else count): break
-    for i in pick[::-1][:loose]:
+    for i in pick[::-1][:0 if curly else loose]:
         down = np.array([0, 0, -1.]) + (at[i] - middle) * (2, 2, 0); down -= n[i] * (down @ n[i]); down /= np.linalg.norm(down) + 1e-9; strip(i, run[i] if combed else down, i, rng.uniform(.02, .04) * (combed or 1), rng.uniform(.001, .002), rng.uniform(.001, .003), 0)
     Q, X, G, U = np.concatenate(out[0]), np.concatenate(out[1]), np.concatenate(out[2]), np.concatenate(out[3]); parts.append(('strands', Q, X, G, U, np.zeros((len(Q), 8), np.float32))); print('strands', made, 'along edges')
 
@@ -575,7 +589,7 @@ if 'curls' not in more: # the scalp takes the colour of the hair over it: no dar
 colour = Image.fromarray(np.uint8(np.clip(c, 0, 255)), 'RGBA')
 if 'fade' in more: fade(more['fade'])
 wipe()
-if 'curls' not in more: strands(more.get('combed', 0))
+strands(more.get('combed', 0), 'curls' in more)
 colour.save(out + '/colour.png'); normal.save(out + '/normal.png')
 info = dict(name=CAST[who]['name'], sex=CAST[who]['sex'], bare=bare, bob='bob' in more, joints=joints, bones=[n.replace('mixamorig:', '') for n in names], parts=[]); data = b''
 for spot, P, S, T, V, F in parts:

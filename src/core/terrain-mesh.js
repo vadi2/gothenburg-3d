@@ -11,6 +11,11 @@ const TOWN = 0.9, STEEPER = 0.12; // from how paved on it is town, and how much 
 const AROUND = 12, LEVEL = [0.12, 0.17]; // m each way, and the slope across them up to which it is level ground: all of STEEPER, none of it
 const APRON = 1600;     // m of extra ground beyond the grid, hidden in the fog
 export const HILL = 35;  // m, height from which the grass has its hill colour
+/**
+ * Colour of the grass in the low districts, and from HILL m up. Parks and yards both lean on it, so that no seam shows between them.
+ * Turf reflects little light (some 14% of the red, 18% of the green and 6% of the blue here, still on the light side) and is more olive than one remembers.
+ */
+export const LAWN = ['#6a7744', '#717946'];
 export const NOISE_SIZE = 256; // pixels, both ways
 
 /** How many tiles terrainTiles() makes. */
