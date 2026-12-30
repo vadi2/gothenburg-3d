@@ -43,4 +43,4 @@ What went wrong on the way, so that nobody repeats it:
 - **Black blotches on trousers** came from their own normal map, not from the picture or the baked shade (only the dark spots right at the hem, on the shoe, were that; the lowest 10 cm are kept light): `calmer` in `export.py` limits how steep broad folds are, seams and weave stay.
 - **A hood** as modelled lies wide over the shoulders like two stiff wings: `hood=1` in `cast.py` draws it in round the neck.
 - **White shoes** vanish in the glare of the sun: they are made less white, and their parts clearer (`plain`). `shoes` gives them another colour.
-- **Dyeing hides signs from the search for loud colours** (`loud`): a shoe that gets `shoes` needs a window in `mend` for every maker's sign. Look at the tongue in `colour.png`.
+- **Dyeing hides signs from the search for loud colours** (`loud`): a shoe that gets `shoes` needs a window in `plain` for every maker's sign. Look at the tongue in `colour.png`.

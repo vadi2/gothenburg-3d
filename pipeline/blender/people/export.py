@@ -539,7 +539,7 @@ a = np.asarray(a.filter(ImageFilter.GaussianBlur(1)).resize((W, H), Image.BICUBI
 x, y, w, h = SPOT['legs']; low = np.zeros((h, w), np.float32); z = posed['legs'][:, 2] - posed['legs'][:, 2].min() # nor a spot where a trouser leg lies on the shoe: the lowest 10 cm stay light, gone at 20
 for t, where, on, m, n in texels('legs', *next(p[3:5] for p in parts if p[0] == 'legs')): low[where][on] = np.clip(2 - (z[t[0]] * (1 - m - n) + z[t[1]] * m + z[t[2]] * n)[on] / .1, 0, 1)
 low = np.asarray(Image.fromarray(np.uint8(low * 255)).filter(ImageFilter.MaxFilter(17)).filter(ImageFilter.GaussianBlur(4))).astype(np.float32)[..., None] / 255
-a[y:y + h, x:x + w] = np.maximum(a[y:y + h, x:x + w], .9 * low)
+a[y:y + h, x:x + w] += np.maximum(.9 - a[y:y + h, x:x + w], 0) * low
 x, y, w, h = SPOT['top']; a[y:y + h, x:x + w] = np.maximum(a[y:y + h, x:x + w], .5) # who sits lifts the arms: no black stain beside the chest then
 for spot in SPOT: # light goes through skin: its shade is red and weak
     x, y, w, h = SPOT[spot]; k[y:y + h, x:x + w] = (.35, .55, .6) if spot in SKIN or spot == 'vest' and bare else (.5, .5, .5) if spot in ('hair', 'eyes') else 0 if spot in ('lashes', 'brows') else (.7, .7, .7)
