@@ -21,6 +21,9 @@ export function districtOf({ area }, clues, album) {
 /** The stamp of a found clue, as SVG. */
 export const stampOf = (clue, { hints }) => stamp(clue, clue.place.story.years.en ?? clue.place.story.years, GRADES[hints - 1]);
 
+/** Without what its story says in brackets; Slottsskogsobservatoriet is wider than its stamp and may break. */
+export const nameOf = ({ place }) => place.story.name.replace(/ \(.*\)$/, '').replace(/(skogs)(?=o)/, '$1\u00ad');
+
 /** A distance in words. */
 export function metres(m) {
   const round = roughly(m);
@@ -67,7 +70,7 @@ export function createAlbumPage({ clues, album, far, effort, open, take }) {
     return box;
   }
   function pressed(clue) {
-    const { story } = clue.place, b = button('stamp', '', '', () => { dialog.close(); open(clue); }), name = el('span', '', story.name.replace(/(skogs)(?=o)/, '$1\u00ad')); // Slottsskogsobservatoriet is wider than its stamp
+    const b = button('stamp', '', '', () => { dialog.close(); open(clue); }), name = el('span', '', nameOf(clue));
     b.innerHTML = stampOf(clue, album.find(clue.id));
     name.lang = 'sv';
     b.append(name);
