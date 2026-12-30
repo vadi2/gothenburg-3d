@@ -22,7 +22,8 @@ pen.loft = (levels) => levels.forEach(([ring, y]) => pen.prism(ring, y, y));
 for (const name of ['tri', 'grid', 'beam', 'poly', 'windows', 'railing']) pen[name] = (...a) => a.forEach(note);
 pen.rope = (a, b) => ropes.push([world(a), world(b), place.every((q) => !q)]); // the last: drawn between ship and quay, not on a ship
 pen.quad = (...p) => { p.slice(0, 4).forEach(note); if (place.every((q) => !q)) planks.push(p.slice(0, 4)); };
-const models = [...GULLBERG_SHIPS, ...RINGON_SHIPS], hulls = models.flatMap((m) => m.build(pen)), name = (ring) => ['e', 'n'].map((_, i) => Math.round(ring.reduce((a, p) => a + p[i], 0) / ring.length)).join(' '), flat = (ring) => ring.flatMap(([e, n]) => [e, n]);
+const models = [...GULLBERG_SHIPS, ...RINGON_SHIPS], drawn = (set) => { const hulls = set.flatMap((m) => m.build(pen)); return [hulls, ropes.filter((q) => q[2]).length, planks.length]; };
+const [g, gLines, gPlanks] = drawn(GULLBERG_SHIPS), [r, allLines, allPlanks] = drawn(RINGON_SHIPS), hulls = [...g, ...r], name = (ring) => ['e', 'n'].map((_, i) => Math.round(ring.reduce((a, p) => a + p[i], 0) / ring.length)).join(' '), flat = (ring) => ring.flatMap(([e, n]) => [e, n]);
 check('Nothing is drawn at a broken place', [...points, ...blocks.flat(), ...ropes.flatMap((q) => q.slice(0, 2))].filter((p) => !p.every(Number.isFinite)).map(String), `${points.length} points, ${hulls.length} ships`);
 
 const edge = (ring) => ring.flatMap(([e, n], i) => { const [a, b] = ring[(i + 1) % ring.length]; return [0, 0.5].map((t) => [e + (a - e) * t, n + (b - n) * t]); });
@@ -36,9 +37,11 @@ check('What stands on deck stands within its hull', blocks.filter((b) => !b.ever
 const dry = ([e, n]) => !city.wetAt(e, -n), onShip = ([e, n], r) => hulls.some((h) => pointInRing(e, n, flat(h)) || edge(h).some(([a, b]) => Math.hypot(a - e, b - n) < r)), at = ([e, n]) => `${e.toFixed(1)},${(-n).toFixed(1)}`;
 const toHull = ([e, n]) => Math.min(...hulls.flatMap((h) => h.map(([x, y], i) => { const [p, q] = h[(i + 1) % h.length], dx = p - x, dy = q - y, t = Math.max(0, Math.min(1, ((e - x) * dx + (n - y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x + dx * t - e, y + dy * t - n); })));
 const byWater = ([e, n]) => [0, 1, 2, 3, 4, 5, 6, 7].some((i) => city.wetAt(e + Math.cos(i * 0.785), -n + Math.sin(i * 0.785)));
-const lineSet = ropes.filter((q) => q[2]);
-check('Every line runs from a ship to the quay', [...(lineSet.length > 100 ? [] : [`only ${lineSet.length}`]), ...lineSet.filter(([a, b]) => toHull(a) > 0.3 || a[2] < 0.8 || a[2] > 5 || !dry(b) || !byWater(b)).map(([, b]) => at(b))], `${lineSet.length} lines`);
-check('Every plank leads from the quay onto a ship', [...(planks.length > 25 ? [] : [`only ${planks.length}`]), ...planks.filter((q) => q.filter(dry).length !== 2 || q.filter((p) => onShip(p, 0)).length !== 2).map(([a]) => at(a))], `${planks.length} planks`);
+const lineSet = ropes.filter((q) => q[2]), few = (what, at, ringon, least) => [...(at < least[0] ? [`only ${at} ${what} at Gullbergskajen`] : []), ...(ringon < least[1] ? [`only ${ringon} ${what} on Ringön`] : [])];
+check('Every line runs from a ship to the quay', [...few('lines', gLines, allLines - gLines, [54, 54]), ...lineSet.filter(([a, b], i) => toHull(a) > 0.3 || a[2] < 0.8 || a[2] > (i < gLines ? 4 : 5) || !dry(b) || !byWater(b)).map(([, b]) => at(b))], `${lineSet.length} lines`);
+const passes = ([a, b], h) => Array.from({ length: 40 }, (_, i) => i / 40).some((t) => pointInRing(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, flat(h)));
+check('None of Ringön\'s lines runs over another vessel', lineSet.slice(gLines).filter((q) => hulls.filter((h) => passes(q, h)).length > 1).map(([, b]) => at(b)), `${allLines - gLines} lines`);
+check('Every plank leads from the quay onto a ship', [...few('planks', gPlanks, allPlanks - gPlanks, [27, 4]), ...planks.filter((q) => q.filter(dry).length !== 2 || q.filter((p) => onShip(p, 0)).length !== 2).map(([a]) => at(a))], `${planks.length} planks`);
 const { moored } = JSON.parse(readFileSync(new URL('../src/features/boats.data.json', import.meta.url))), among = [];
 for (let i = 0; i < moored.length; i += 4) { const e = moored[i + 1] / 10, n = moored[i + 2] / 10; if (onShip([e, n], 9)) among.push(at([e, n])); }
 check('No small boat of boats.data.json moors among them', among, `${moored.length / 4} boats`);
