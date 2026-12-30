@@ -1,11 +1,11 @@
 // Pedestrian streets stay free of cars: nothing drives or is parked on a street that is closed to motor traffic, and only
 // buses use the bus streets. On one-way streets everybody drives the right way, nobody vanishes where a street ends, and nobody drives into a parked car at the kerb or on a square. First the data (the main shopping streets by name), then the traffic: it lands beside every
 // closed street in the city, watches for a minute of game time and measures where the vehicles are. How the parked ones stand: parked-cars.mjs. Draws nothing.
-// Build first (npm run build). Usage: node tests/closed-streets.mjs [outDir] [--part=1/2]
+// Build first (npm run build). Usage: node tests/closed-streets.mjs [--part=1/2]
 // --part=1/2 lands in every second place, 2/2 in the others; run-all.mjs runs both.
 // run-all: 65 s
-import { roadWidth } from '../src/core/road-width.js';
 import { cityPage } from './lib/city-page.mjs';
+import { closed, closedFinder, roads, STREET_LINES } from './lib/closed-at.mjs';
 import { readLayer, STREETS } from './lib/sense.mjs';
 
 const [part, parts] = process.argv.find((a) => a.startsWith('--part='))?.split('=')[1].split('/').map(Number) ?? [1, 1];
@@ -13,9 +13,7 @@ if (!(part >= 1 && part <= parts)) throw new Error('--part: expected 1/2 or 2/2'
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
 
-const roads = readLayer('roads').segments.filter((s) => s.t === 'road');
 const length = (p) => { let l = 0; for (let i = 0; i + 3 < p.length; i += 2) l += Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 10; return l; };
-const closed = (s) => s.c === 'pedestrian' || s.no === 1 || s.no === 3;
 // Metres that must be closed to cars within the city centre, a little less than today's map has.
 for (const [name, metres, kind = closed] of [['Kungsgatan', 550], ['Fredsgatan', 190], ['Korsgatan', 270], ['Haga Nygata', 440], ['Postgatan', 200],
   ['Haga Östergata', 40], ['Skolgatan', 110], ['Östra Larmgatan', 120], ['Vasabron', 60, (s) => s.no === 2]]) {
@@ -23,18 +21,13 @@ for (const [name, metres, kind = closed] of [['Kungsgatan', 550], ['Fredsgatan',
   check(`${name} is closed to cars`, is >= metres, `${Math.round(is)} m, at least ${metres}`);
 }
 
-const lines = (list) => list.map((s) => ({ p: s.p.map((v, i) => (i & 1 ? -v : v) / 10), half: roadWidth(s) / 2, name: s.n ?? s.c }));
-// Highways are left to the check by lane: where a closed ramp leaves one, the two lie on top of each other for a while.
-const flat = roads.filter((s) => !s.tu && !s.br && !s.lv && (!s.no || (s.c !== 'motorway' && s.c !== 'trunk')));
-const shut = lines(flat.filter(closed)), open = lines(flat.filter((s) => STREETS.has(s.c) && !closed(s))), busway = lines(flat.filter((s) => s.c === 'service' && s.no === 2));
-
 // Where to land: near every closed street that cars could be on, none of them more than 250 m away from the next. In the middle of
 // the street, or, if that is within 4 m of a street for cars, as far from it as the street goes: the rider stands still for a minute, and
 // drivers who creep round them in a bend get onto the closed street beside it.
 const CLEAR = 4;
 const toOpen = (x, z) => {
   let least = Infinity;
-  for (const { p, half } of open) for (let k = 0; k + 3 < p.length; k += 2) {
+  for (const { p, half } of STREET_LINES.open) for (let k = 0; k + 3 < p.length; k += 2) {
     const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], t = Math.max(0, Math.min(1, ((x - p[k]) * dx + (z - p[k + 1]) * dz) / (dx * dx + dz * dz || 1)));
     least = Math.min(least, Math.hypot(x - p[k] - dx * t, z - p[k + 1] - dz * t) - half);
   }
@@ -70,17 +63,9 @@ let city;
 try {
   city = await cityPage({ looks: false });
   const { page } = city;
-  const r = await page.evaluate(async ({ places, shut, open, busway, standsAt }) => {
+  const r = await page.evaluate(async ({ places, streets, finder, standsAt }) => {
     const { ctx, land } = window.__game, breathe = () => new Promise((q) => { setTimeout(q, 0); });
-    const CELL = 20, grid = new Map(), id = (i, j) => i * 100003 + j;
-    for (const [kind, list] of [['shut', shut], ['open', open], ['busway', busway]]) for (const { p, half, name } of list) for (let k = 0; k + 3 < p.length; k += 2) {
-      const e = { kind, half, name, ax: p[k], az: p[k + 1], bx: p[k + 2], bz: p[k + 3] };
-      for (let i = Math.floor((Math.min(e.ax, e.bx) - half) / CELL); i <= Math.floor((Math.max(e.ax, e.bx) + half) / CELL); i++)
-        for (let j = Math.floor((Math.min(e.az, e.bz) - half) / CELL); j <= Math.floor((Math.max(e.az, e.bz) + half) / CELL); j++) {
-          if (!grid.has(id(i, j))) grid.set(id(i, j), []);
-          grid.get(id(i, j)).push(e);
-        }
-    }
+    const id = (i, j) => i * 100003 + j, closedAt = (0, eval)(`(${finder})`)(streets);
     /** Does v drive against the direction of its one-way street? Measured at the piece of the street that it is on, a car's length from its corners. */
     const wrongWay = (v) => {
       const { p, ow } = v.lane.seg;
@@ -100,17 +85,6 @@ try {
       }
       return along * (ow === 1 ? 1 : -1) < -0.5;
     };
-    /** The closed street a point is on, unless a street for cars crosses it there, or for a bus on its own street that one. */
-    const closedAt = (x, z, bus = false) => {
-      let on = null;
-      for (const e of grid.get(id(Math.floor(x / CELL), Math.floor(z / CELL))) ?? []) {
-        const dx = e.bx - e.ax, dz = e.bz - e.az, t = Math.max(0, Math.min(1, ((x - e.ax) * dx + (z - e.az) * dz) / (dx * dx + dz * dz || 1)));
-        const d = Math.hypot(x - e.ax - dx * t, z - e.az - dz * t);
-        if ((e.kind === 'open' || (bus && e.kind === 'busway')) && d < e.half) return null;
-        if (e.kind === 'shut' && d < e.half - 0.4) on = e.name;
-      }
-      return on;
-    };
     const NEAR = 10, kerbs = new Map(); // the cars at the kerbs
     /** Do the outlines of two vehicles overlap by more than 5 cm? */
     const box = (o, turn) => ({ x: o.x, z: o.z, s: Math.sin(turn), c: Math.cos(turn), w: o.type.width / 2 - 0.025, l: o.type.length / 2 - 0.025 });
@@ -124,15 +98,12 @@ try {
         if (overlap(me, box(c, c.rot))) hits.set(`${Math.round(c.x)} ${Math.round(c.z)}`, `${v.type.name} in ${v.lane.seg.n ?? v.lane.seg.c}`);
       }
     };
-    const driving = new Map(), wrong = new Map(), against = new Map(), vanished = [], parked = [], stuck = new Map();
-    let seen = 0, oneway = 0, buses = 0, own = 0, cars = 0, lot = 0, passed = 0;
+    const driving = new Map(), wrong = new Map(), against = new Map(), vanished = [], stuck = new Map();
+    let seen = 0, oneway = 0, buses = 0, own = 0, lot = 0, passed = 0;
     const standing = ctx.posts.filter((p) => p.kind === 'vehicle' && !p.onDeck).flatMap((p) => p.items);
     for (const c of standing) {
-      cars++;
       if (c.lot) lot++;
       if (c.kerb || c.quay || c.lot) { const k = id(Math.floor(c.x / NEAR), Math.floor(c.z / NEAR)); if (!kerbs.has(k)) kerbs.set(k, []); kerbs.get(k).push(c); }
-      const on = closedAt(c.x, c.z);
-      if (on) parked.push(`${on} ${Math.round(c.x)} ${Math.round(c.z)}`);
     }
     for (const [x, z] of places) {
       land(x, z);
@@ -196,13 +167,12 @@ try {
       }
       round[name] = (round[name] ?? 0) + went.size;
     }
-    return { busways, own, hairpins, islands, crowded, driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: atStreet, round, stranded, hitsRound: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, lot, passed, errors: window.__game.errors };
-  }, { places, shut, open, busway, standsAt: STANDS_AT });
+    return { busways, own, hairpins, islands, crowded, driving: [...driving], wrong: [...wrong], against: [...against], vanished, oneway, stuck: [...stuck], hits: atStreet, round, stranded, hitsRound: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars: standing.length, lot, passed, errors: window.__game.errors };
+  }, { places, streets: STREET_LINES, finder: `${closedFinder}`, standsAt: STANDS_AT });
   console.log(`Watched ${r.seen} vehicles for a minute each in ${places.length} of ${all.length} places, and ${r.cars} parked cars`);
   check('vehicles were about', r.seen > places.length * 10 && r.cars > 500);
   check('nobody drives on a closed street', !r.driving.length, r.driving.map((d) => d.join(' ')).join('; '));
   check('nobody takes a closed street, and only buses a bus street', !r.wrong.length, r.wrong.map((d) => d.join(' ')).join('; '));
-  check('no car is parked on a closed street', !r.parked.length, r.parked.slice(0, 30).join('; '));
   check('nobody drives the wrong way in a one-way street', !r.against.length && r.oneway > 10_000, `${r.oneway} sightings ${r.against.map((d) => d.join(' ')).join('; ')}`);
   check('nobody drives into a parked car', !r.hits.length && r.atKerb > 1000 && r.lot > 200 && r.passed > 0, `${r.atKerb} cars, ${r.lot} of them on squares; ${r.passed} sightings among those on Kungstorget; ${r.hits.map((d) => d.join(' ')).join('; ')}`);
   check('nor to get round a bike that stands in the lane', !r.hitsRound.length && r.round['Järntorget'] > 0, `${Object.entries(r.round).map(([at, n]) => `${n} went round at ${at}`).join(', ')}; ${r.hitsRound.map((d) => d.join(' ')).join('; ')}`);

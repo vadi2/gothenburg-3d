@@ -14,7 +14,7 @@ const sum = { poses: 0, off: 0, left: 0, wall: 0, car: 0, each: 0, foot: 0, post
 
 let city;
 try {
-  city = await cityPage({ looks: false });
+  city = await cityPage();
   await city.page.evaluate(`window.__beside = ${beside}`);
   for (const [name, x, z, least] of PLACES) {
     const r = await city.page.evaluate(async ({ x, z }) => {

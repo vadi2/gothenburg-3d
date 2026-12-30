@@ -8,7 +8,7 @@
 const HOUSES = [
   /^(docs|credits|pipeline(?!\/pack\.py))\/|^[^/]+\.md$|^public\/credits\.html$/, // pack.py: the build makes the .bin files with it
   /^tests\/(?!run-all\.)[a-z0-9-]+\.mjs$/,
-  /^public\/data\/(?!roads|terrain|water|beyond-rails|tram-lines|train-platforms|furniture|stop-ground|road-asphalt|highway-signs|kerb-parking|bays)/, // the bike, the traffic and the trams go by these
+  /^public\/data\/(?!roads|terrain|water|beyond-rails|tram-lines|train-platforms|furniture|trees|stop-ground|road-asphalt|highway-signs|kerb-parking|bays)/, // the bike, the traffic and the trams go by these, and no tree may stand in the racks of the bike-share
   /^src\/(buildings\/districts|yards|landmarks|features\/landmarks)\/|^src\/buildings\/suburbs\.js$/,
   /^src\/features\/(outskirts|far-yards|pitches|eastern-estates|terrain-yards|landmarks-city|landmarks-buildings)\.js$/,
 ];

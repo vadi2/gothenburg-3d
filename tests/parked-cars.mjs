@@ -1,19 +1,20 @@
 // Parked cars and motorcycles: they stand on what is drawn under them, streets, squares and roofs alike, fill the car parks as on the aerial photos, and show from the air.
-// Where nothing may be parked: closed-streets.mjs, beside how the traffic goes. Draws nothing.
+// None on a street that is closed to cars. How the traffic goes there: closed-streets.mjs. Draws nothing.
 // Build first (npm run build). Usage: node tests/parked-cars.mjs
 // run-all: 10 s
 import { STONE_RED, squareRed } from '../src/core/street-stone.js';
-import { distSqToSegment, pointInRing } from '../src/core/geo.js';
+import { distSqToSegment, flatToXZArray, pointInRing } from '../src/core/geo.js';
 import { fillKey } from '../src/traffic/car-park-fill.js';
 import { cityPage } from './lib/city-page.mjs';
+import { closedFinder, STREET_LINES } from './lib/closed-at.mjs';
 import { readLayer } from './lib/sense.mjs';
 
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
 
 // Under the cars on Kungstorget (kungstorget.js) lie setts in arcs (pipeline/market_square.py), not the garden of the map.
-const under = readLayer('landuse').landuse.filter((a) => pointInRing(80, 480, a.r[0].map((v, i) => (i & 1 ? -v : v) / 10)));
-const setts = under.filter((a) => a.c === 'plaza' && squareRed(a.r[0].map((v, i) => (i & 1 ? -v : v) / 10), 0) === STONE_RED.haga);
+const under = readLayer('landuse').landuse.filter((a) => pointInRing(80, 480, flatToXZArray(a.r[0])));
+const setts = under.filter((a) => a.c === 'plaza' && squareRed(flatToXZArray(a.r[0]), 0) === STONE_RED.haga);
 check('Kungstorget is paved with setts', setts.length === 1 && under.length === 1, under.map((a) => a.c).join(', '));
 
 // How full the car parks are was counted for these very aisles and rows: whoever changes them runs pipeline/car_park_bays.mjs and car_park_fill.py again.
@@ -32,7 +33,7 @@ try {
   city = await cityPage();
   const r = await city.page.evaluate(() => {
     const { ctx } = window.__game, raised = [], lined = { 'Linnégatan': 0, 'Ekedalsgatan': 0, 'Slottsskogsgatan': 0, 'Västra Hamngatan': 0 };
-    const standing = ctx.posts.filter((p) => p.kind === 'vehicle' && !p.onDeck).flatMap((p) => p.items);
+    const vehicles = ctx.posts.filter((p) => p.kind === 'vehicle'), standing = vehicles.filter((p) => !p.onDeck).flatMap((p) => p.items);
     for (const c of standing) {
       const street = c.kerb && ctx.nearestRoad(c.x, c.z, 6, (s) => s.name in lined && s.cls !== 'residential')?.seg.name;
       if (street) lined[street]++;
@@ -51,13 +52,13 @@ try {
     ctx.camera.lookAt(2222, 0, 2756.01);
     ctx._update(0.01);
     const eye = ctx.camera.position;
-    air.close = ctx.posts.filter((p) => p.kind === 'vehicle').flatMap((p) => p.items).filter((c) => Math.hypot(c.x - eye.x, c.y - eye.y, c.z - eye.z) < 250).length;
+    air.close = vehicles.flatMap((p) => p.items).filter((c) => Math.hypot(c.x - eye.x, c.y - eye.y, c.z - eye.z) < 250).length;
     air.drawn = ctx.stats.parkedDrawn;
     window.__game.land(0, 0);
     const deck = standing.filter((c) => Math.hypot(c.x + 3314, c.z - 3866) < 60 && ctx.terraceAt(c.x, c.z)).map((c) => c.y + 0.08 - ctx.heightAt(c.x, c.z)); // 0.08: LIFT in parked.js
     ctx.scene.updateMatrixWorld();
     const ray = new ctx.THREE.Raycaster(), down = new ctx.THREE.Vector3(0, -1, 0);
-    const roofs = ctx.posts.filter((p) => p.kind === 'vehicle' && p.onDeck).flatMap((p) => p.items).map((c) => { // how far each car on a roof stands above it, wheels at LIFT over y
+    const roofs = vehicles.filter((p) => p.onDeck).flatMap((p) => p.items).map((c) => { // how far each car on a roof stands above it, wheels at LIFT over y
       ray.set(new ctx.THREE.Vector3(c.x, c.y + 1, c.z), down);
       const hits = [];
       for (const m of [...ctx.buildings.group.children, ...ctx.scene.getObjectByName('eastern-estates')?.children ?? []]) if (m.geometry?.attributes.aFac && !m.isInstancedMesh) m.raycast(ray, hits); // not intersectObject(): far houses are on no layer
@@ -76,8 +77,10 @@ try {
       return { at: `${Math.round(x)} ${Math.round(z)}`, ends, room, inside: ends.some(([ex, ez]) => ctx.blockedAt(ex, ez) || ctx.parkedAt(ex, ez, ctx.heightAt(ex, ez))) };
     });
     const { x0, z0, cols, rows, cell } = ctx.terrain, ground = [x0, z0, x0 + (cols - 1) * cell, z0 + (rows - 1) * cell];
-    return { ground, motorcycles, air, deck, roofs, cars: standing.length, quay: standing.filter((c) => c.quay).length, raised, lined, square: ctx.stats.skanstorget?.cars ?? 0, market: ctx.stats.kungstorget?.cars ?? 0 };
+    return { ground, motorcycles, air, deck, roofs, cars: standing.map((c) => [Math.round(c.x * 100) / 100, Math.round(c.z * 100) / 100]), quay: standing.filter((c) => c.quay).length, raised, lined, square: ctx.stats.skanstorget?.cars ?? 0, market: ctx.stats.kungstorget?.cars ?? 0 };
   });
+  const closedAt = closedFinder(STREET_LINES), amid = r.cars.flatMap(([x, z]) => { const on = closedAt(x, z); return on ? `${on} ${Math.round(x)} ${Math.round(z)}` : []; });
+  check('no car is parked on a closed street', r.cars.length > 500 && !amid.length, amid.slice(0, 30).join('; '));
   check('Skanstorget is a nearly full car park', r.square >= 110, `${r.square} cars, at least 110`); // skanstorget.js, from the city's plan
   check('Kungstorget is full of cars', r.market >= 120, `${r.market} cars, at least 120`); // kungstorget.js, as on the aerial photo
   check('cars stand on the parking deck of Högsbohöjd, not under it', r.deck.length >= 33 && r.deck.every((d) => Math.abs(d) < 0.05), `${r.deck.length} cars, at least 33, ${Math.max(...r.deck.map(Math.abs)).toFixed(2)} m off its floor at most`); // hogsbo-deck.js
@@ -88,7 +91,7 @@ try {
   const outside = laid.filter((p) => p.some((v, i) => (i & 1 ? -v / 10 < gz0 - PAST || -v / 10 > gz1 + PAST : v / 10 < gx0 - PAST || v / 10 > gx1 + PAST))).map((p) => `${p[0] / 10} ${-p[1] / 10}`);
   check('every car park lies on the height grid', laid.length > 4000 && !outside.length, `${laid.length} of them; beyond it: ${outside.slice(0, 5).join('; ')}`);
   check('cars stand on the roofs of the parking decks of western Hisingen', r.roofs.length >= 80 && !floating.length, `${r.roofs.length} cars, at least 80; ${floating.length} off the roof by 0.05 m or more: ${floating.slice(0, 30).map((c) => `(${c.x}, ${c.z}) ${c.off ?? 'no roof'} m`).join(', ')}`); // roof-cars.js
-  const rails = readLayer('roads').segments.filter((s) => s.t === 'rail' && !s.tu).map((s) => s.p.map((v, i) => (i & 1 ? -v : v) / 10));
+  const rails = readLayer('roads').segments.filter((s) => s.t === 'rail' && !s.tu).map((s) => flatToXZArray(s.p));
   const toRail = ([x, z]) => Math.min(...rails.flatMap((p) => Array.from({ length: p.length / 2 - 1 }, (_, i) => distSqToSegment(x, z, p[2 * i], p[2 * i + 1], p[2 * i + 2], p[2 * i + 3])))) ** 0.5;
   // 1.4 m: half a car, and some air; 2 m: half a tram, and some air.
   const amiss = r.motorcycles.filter((m) => m.inside || m.room < 1.4 || m.ends.some((e) => toRail(e) < 2)).map((m) => `${m.at} (${m.inside ? 'in something' : `${m.room.toFixed(1)} m from a lane`})`);
@@ -96,7 +99,7 @@ try {
   check('no pavement runs under the cars on Kungstorget', !r.raised.length, r.raised.join('; '));
   check('cars line the quay across from Feskekörka', r.quay >= 40, `${r.quay}, at least 40`); // quay-row.js, as on the photo
   check('cars stand along the main streets where the map records them', Object.values(r.lined).every((n) => n >= 10), Object.entries(r.lined).map((d) => d.join(' ')).join(', ')); // kerb-parking.js
-  check('parked cars show from the air', r.air.about > 1000 && r.air.shown >= r.air.about && r.air.all >= r.cars * 0.9, `${r.air.shown} of ${r.air.all}, ${r.air.about} of them within 1.5 km`); // parked-far.js
+  check('parked cars show from the air', r.air.about > 1000 && r.air.shown >= r.air.about && r.air.all >= r.cars.length * 0.9, `${r.air.shown} of ${r.air.all}, ${r.air.about} of them within 1.5 km`); // parked-far.js
   check('and all of those near by', r.air.close > 600 && r.air.drawn === r.air.close, `${r.air.drawn} of ${r.air.close}`);
   check("Chalmers' car park is as full as on the aerial photo", r.air.chalmers >= 95, `${r.air.chalmers} cars, at least 95`); // car-park-fill.json
   const errors = await city.errors();
