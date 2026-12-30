@@ -9,7 +9,7 @@ const AHEAD = {
     'park-hedges.json', 'park-walls.json', 'pitches.json', 'plot-edges.json', 'soil.json', 'tram-lines.json', 'trees.bin'],
   models: ['bench.glb', 'house-kit.glb', 'lime-wood.glb', 'shelter.glb'],
   materials: ['leaves.webp', 'trees-above-colour.webp', 'trees-above-sun.webp', 'trees-colour.webp', 'trees-sun.webp'],
-  shops: ['rooms.webp'],
+  shops: ['people.webp', 'rooms.webp'],
 };
 /** The same for Standard alone: Cinematic has larger ones of its own. Not the materials that are only fetched `near` a place that has them. */
 const STANDARD = {
