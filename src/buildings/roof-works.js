@@ -14,7 +14,7 @@ const SKIN = {
   redTile: ['#b0654a', ROOF_TILE], tanTile: ['#a5764c', ROOF_TILE], deepTile: ['#7a4334', ROOF_TILE], oldTile: ['#69463a', ROOF_TILE], soot: ['#2f3337', ROOF_FLAT],
   turf: ['#3f7a4c', ROOF_FLAT],
   paleBlue: ['#8fa6b0', ROOF_METAL], link: ['#ccd0c4', ROOF_METAL], copperPale: ['#a9c5b3', ROOF_METAL], stone: ['#b2b3a5', ROOF_METAL],
-  verdigris: ['#86aa9b', ROOF_METAL],
+  verdigris: ['#86aa9b', ROOF_METAL], rust: ['#9a6c42', ROOF_METAL], rustPale: ['#b09a7c', ROOF_METAL], dull: ['#84888a', ROOF_METAL],
   glass: ['#8fa5ac', ROOF_GLASS], deepGlass: ['#1d4655', ROOF_GLASS], green: ['#8fb8ab', ROOF_GLASS], panel: ['#2a333f', ROOF_GLASS], blueglass: ['#3d6d9c', ROOF_GLASS],
 };
 

@@ -1,5 +1,5 @@
 // The offices of about 1990 between Lilla Bommens torg and the bridge ramp: the long pale house with round bays along the street (no. 6), the
-// nine-floor one with glass stairs behind it (no. 4), and the house that closes their inner street with a gateway. Outlines and heights from
+// five-floor one with glass stairs behind it (no. 4), and the house that closes their inner street with a gateway. Outlines and heights from
 // the map, floors, bays, columns and colours read off photos; the backs nobody photographed follow the fronts.
 import { ShapeUtils, Vector2 } from 'three';
 import { paint } from '../../core/landmark-kit.js';
@@ -9,7 +9,7 @@ import { SEAM, flatRoof, onWall, rod } from './on-wall.js';
 const flat = (hex) => paint(hex, 0), concrete = (hex) => paint(hex, 'concrete');
 const UP = [0, 1, 0], DOWN = [0, -1, 0];
 const PALE = concrete('#cdc9c4'), BEIGE = concrete('#b8b4ac'), BAND = concrete('#8d7a70'), BASE = concrete('#9f978e'), COLUMN = flat('#a39385'), JOINT = flat('#aba6a0'), COPING = flat('#bfc4c5');
-const WHITE = flat('#dedfdc'), BROWN = flat('#62504a'), STEEL = flat('#4b4f53'), METAL = flat('#6c7177'), SOFFIT = flat('#b7b0a8'), BLACK = flat('#202224'), DOOR = flat('#8f9596'), RAIL = flat('#7f8a8f'), SLABS = paint('#99948c', 'paving');
+const WHITE = flat('#dedfdc'), BROWN = flat('#62504a'), STEEL = flat('#4b4f53'), METAL = flat('#6c7177'), SOFFIT = flat('#b7b0a8'), BLACK = flat('#202224'), DOOR = flat('#8f9596'), RAIL = flat('#7f8a8f'), SLABS = paint('#99948c', 'paving'), SNOW = flat('#dfe1de'), BLUE = paint('#3f6f9e', 'pane');
 
 /** Metres east and north to the site's own frame. */
 const local = ([e0, n0]) => (list) => list.map(([e, n]) => [e - e0, n0 - n]);
@@ -31,6 +31,19 @@ const sideOf = (a, b, from) => { const len = Math.hypot(b[0] - a[0], b[1] - a[1]
 function joints(w, y0, y1, F, step, d = 0.012) {
   for (let y = y0 + F; y < y1 - 0.5; y += F) w.quad(JOINT, 0, w.len, y - 0.015, y + 0.015, d);
   const n = Math.round(w.len / step); for (let i = 1; i < n; i++) w.quad(JOINT, (w.len * i) / n - 0.015, (w.len * i) / n + 0.015, y0, y1, d);
+}
+
+/** Box on a roof. */
+const block = (f, ring, y0, y1, hex) => { f.walls(ring, y0, y1, hex); over(f, ring, y1, hex, UP); };
+/** Glass over the four corners a, b, c, d, with a ridge from the middle of a-b to the middle of c-d and white bars. */
+function glassRoof(f, [a, b, c, d], y, h) {
+  const at = ([x, z], k) => [x, y + k, z], p = mix(a, b, 0.5), q = mix(d, c, 0.5), ring = [a, b, c, d], m = mix(p, q, 0.5);
+  f.walls(ring, y, y + 0.3, SNOW);
+  for (const [s, t] of [[a, d], [b, c]]) {
+    f.quad(BLUE, at(s, 0.3), at(t, 0.3), at(q, h), at(p, h), [s[0] - p[0], 2, s[1] - p[1]]);
+    for (let i = 0; i <= 8; i++) rod(f, at(mix(s, t, i / 8), 0.33), at(mix(p, q, i / 8), h + 0.03), 0.05, SNOW);
+  }
+  for (const [s, t, k] of [[a, b, p], [d, c, q]]) f.tri(BLUE, at(s, 0.3), at(t, 0.3), at(k, h), [k[0] - m[0], 0, k[1] - m[1]]);
 }
 
 // ---------- No. 6
@@ -101,7 +114,12 @@ function number6(p, f) {
   const attic = six([[92, 599.5], [106.5, 604], [109.5, 598], [111.5, 590], [115.5, 575], [118.5, 565], [122.5, 549], [125, 542], [123.5, 536.5], [119.5, 534], [113.5, 533], [109.8, 547], [104, 562], [97, 586]]);
   const H = EDGE + 2.4;
   for (const e of edges(attic)) { const w = onWall(f, e, 0, seed++); w.quad(METAL, 0, w.len, TOP, EDGE); w.pane(0, w.len, EDGE, H - 0.2, { depth: 0.02, n: Math.max(1, Math.round(w.len / 1.9)), frame: STEEL, bar: 0.09, blinds: 0, lit: 0.3 }); w.box(COPING, 0, w.len, H - 0.2, H + 0.1, 0, 0.35); }
-  flatRoof(p, f, outline, EDGE, { up: 0.7, edge: 0.3, coping: COPING, inside: BASE, busy: 0 }); flatRoof(p, f, attic, H + 0.1, { up: 0.15, coping: COPING, busy: 0.7 });
+  flatRoof(p, f, outline, EDGE, { up: 0.7, edge: 0.3, coping: COPING, inside: BASE, busy: 0 }); flatRoof(p, f, attic, H + 0.1, { up: 0.15, coping: SNOW, busy: 0, deck: SNOW });
+  // White from end to end, as the aerial photo of 2025 shows it: two long lights of glass, white boxes in rows between them, a low round one in the south
+  const Y = H - 0.05;
+  for (const [a, b, c, d] of [[[98.6, 591.6], [104.1, 592.6], [106.4, 581.7], [101.1, 580.4]], [[107.8, 558.2], [113.4, 559.4], [116.6, 547], [111.4, 545.2]]]) glassRoof(f, six([a, b, c, d]), Y, 1.5);
+  for (const [u, v] of [[97.4, 575.2], [98.5, 570.8], [99.7, 566.2]]) block(f, six([[u, v], [u + 7.6, v + 1.9], [u + 8.3, v - 0.8], [u + 0.7, v - 2.7]]), Y, Y + 1.5, SNOW);
+  const [DRUM] = six([[118.8, 541]]); block(f, Array.from({ length: 20 }, (_, i) => [DRUM[0] + Math.cos((i * Math.PI) / 10) * 4.4, DRUM[1] + Math.sin((i * Math.PI) / 10) * 4.4]), Y, Y + 0.9, SNOW);
   // Street level. The upper floors rest on columns: over the passage in the south, and along the footway in the north.
   over(f, outline, G - 0.3, SOFFIT, DOWN);
   for (const q of POSTS) { const [x, z] = q; p.cyl(0.42, 0.42, G + 1.2, 14, COLUMN, x, (G - 1.6) / 2 , z); p.cyl(0.5, 0.5, 0.35, 14, BASE, x, 0.12, z); }
@@ -187,15 +205,22 @@ function steelBay(f, w, t0, t1, d, y0, floors, F) {
 // ---------- No. 4
 const FOUR = [65, 560], four = local(FOUR);
 const R4 = four([[78.7, 599.9], [94.4, 543.1], [93.8, 542.9], [91.5, 539.3], [84, 537.2], [83.2, 540.2], [68.9, 536.3], [47.2, 530.1], [47.9, 527.2], [40.6, 525.2], [40.2, 525.7], [36.9, 527.3], [36.2, 527], [34.4, 534.5], [64.9, 587.4], [62.9, 595.8], [65.3, 596.3], [67.2, 598.4], [67, 599.8], [73.3, 601.4], [73.7, 600.4], [76.7, 599.4]]);
-const HEAD = four([[90.4, 557.5], [94.4, 543.1], [93.8, 542.9], [91.5, 539.3], [84, 537.2], [83.2, 540.2], [80.9, 539.57], [76.9, 553.8]]);
+// Two triangles of glass in its roof, the tip first, and what stands in a row between them
+const LIGHTS4 = [[[73.2, 581], [66.3, 567.7], [79.1, 560.3]], [[55.7, 550.6], [48.7, 537.9], [69, 543]]].map((r) => four(r)), ROW4 = [[65.2, 565.6], [62.6, 561], [60, 556.6], [57.6, 552.4]];
 function number4(p, f) {
-  const G = 4.2, F = 3.3, top = G + 6 * F, crown = top + 2 * F;
-  plinth(f, R4, G, BASE, 601); office(f, R4, G, 6, F, BEIGE, { seed: 631, strips: true }); office(f, HEAD, top, 2, F, BEIGE, { seed: 661 });
+  const G = 4.2, F = 3, top = G + 4 * F; // the eaves lie 16 m over the street in the city's base map, and its shadow says the same
+  plinth(f, R4, G, BASE, 601); office(f, R4, G, 4, F, BEIGE, { seed: 631, strips: true });
   f.band(R4, G - 0.1, G + 0.1, 0.05, BAND);
-  flatRoof(p, f, R4, top + 0.7, { coping: COPING, inside: BASE, taken: HEAD.flat() }); flatRoof(p, f, HEAD, crown + 0.7, { coping: COPING, inside: BASE, busy: 0.6 });
+  flatRoof(p, f, R4, top + 0.7, { coping: SNOW, inside: SNOW, busy: 0, deck: SNOW });
+  for (const r of LIGHTS4) { // a low pyramid of glass on a white kerb
+    const c = [0, 1].map((i) => (r[0][i] + r[1][i] + r[2][i]) / 3), P = ([x, z], y) => [x, top + y, z];
+    f.walls(r, top, top + 0.35, SNOW);
+    r.forEach((a, i) => { const b = r[(i + 1) % 3], m = mix(a, b, 0.5); f.tri(BLUE, P(a, 0.35), P(b, 0.35), P(c, 2.6), [m[0] - c[0], 6, m[1] - c[1]]); for (let k = 0; k < 7; k++) rod(f, P(mix(a, b, k / 7), 0.38), P(c, 2.63), 0.05, SNOW); });
+  }
+  for (const q of ROW4) { const [x, y] = q; block(f, four([[x, y], [x + 4.4, y - 2.6], [x + 3.7, y - 3.8], [x - 0.7, y - 1.2]]), top, top + 1.3, METAL); }
   const w = onWall(f, edges(R4)[0], 0, 691); // the inner street
-  steelBay(f, w, 52.6, 57.4, 1.35, G + F, 7, F); stair(f, w, 46.4, 51.2, 1, crown + 2.4);
-  steelBay(f, w, 1.4, 6.2, 1.35, G + F, 5, F); stair(f, w, 7.6, 12.4, 1, top + 2.4);
+  steelBay(f, w, 52.6, 57.4, 1.35, G + F, 3, F); stair(f, w, 46.4, 51.2, 1, top + 2.4);
+  steelBay(f, w, 1.4, 6.2, 1.35, G + F, 3, F); stair(f, w, 7.6, 12.4, 1, top + 2.4);
   for (const t of [18.6, 31.4, 44.2]) rod(f, w.P(t, 0, 0.13), w.P(t, top + 0.3, 0.13), 0.07, STEEL);
 }
 

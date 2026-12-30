@@ -12,6 +12,7 @@ import * as bagaregarden from './bagaregarden.js';
 import * as backaRiver from './backa-river.js';
 import * as backaWorks from './backa-works.js';
 import * as stampen from './stampen.js';
+import * as quayTops from './quay-tops.js';
 import * as stationTops from './station-tops.js';
 import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
@@ -469,7 +470,7 @@ const DISTRICTS = [
   avenyn,
   bagaregarden,
   stampen,
-  stationTops, // only what stands on the roofs
+  quayTops, stationTops, // only what stands on the roofs
   strommensberg,
   slattaDammWorks, backaplan,
   brackeVillas,
