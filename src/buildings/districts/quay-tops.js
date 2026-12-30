@@ -11,7 +11,7 @@ const HALL = [0.525, 0.851], OFFICE = [0.828, 0.561];
 
 // The hall's ridges, its slope along the quay, and the two ends of the valley. Its sheet stands 0.1 m out over the walls.
 const FIRST = { rise: 2.6, ridge: 1 }, SECOND = { rise: 1.4, ridge: 1 };
-const QUAY = [-426.34, 140.07, -387.83, 202.44, -383.55, 199.69, -418.25, 134.92], SOUTH = [-413.75, 132.2], NORTH = [-375.7, 194.68];
+const QUAY = [-426.34, 140.07, -387.83, 202.44, -383.55, 199.69, -418.25, 134.92], SOUTH = [-413.75, 132.2], NORTH = [-375.29, 194.45];
 /** A roof light in the slope along the quay, `u` of its length from the south. */
 function skylight(u) {
   const at = (a, v) => [0, 1].map((i) => (QUAY[i] * (1 - a) + QUAY[2 + i] * a) * (1 - v) + (QUAY[6 + i] * (1 - a) + QUAY[4 + i] * a) * v), d = 0.018, [low, high] = [0.6, 0.92];
