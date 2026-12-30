@@ -2,6 +2,7 @@
 // The ground is cut open for it (core/low-water.js); here are its water, banks, sills, the steel edges of the channel below, and the slabs that lead over it.
 import { SLABS, SILLS, CHANNEL, GRAVEL, SPIRAL, alongBrook, isBrook, outline } from '../bridges/park-brook-plan.js';
 import { flatToXZArray, hash01 } from '../core/geo.js';
+import { groundSink } from '../core/terrain-mesh.js';
 
 const HEAD = 0.3, FOOT = 0.14; // m that the water lies below the lawn just below a sill, and just above the next
 const FLOW = 0.05; // m that the water stands above a sill's notch
@@ -15,13 +16,14 @@ export default {
   order: 16, // after the water, whose material it takes, and before the trees, which look where water is
   async init(ctx) {
     const { water } = await ctx.load('water'), brook = water.find(isBrook);
-    if (brook && ctx.water) build(ctx, alongBrook(brook));
-    stones(ctx, water);
+    const sink = ctx.terrain ? groundSink(ctx.terrain) : () => 0, drawn = (x, z) => ctx.heightAt(x, z) - sink(x, z); // where one sees the lawn, 10 to 40 cm lower than the map has it: landuse.js
+    if (brook && ctx.water) build(ctx, alongBrook(brook), drawn);
+    stones(ctx, water, sink);
   },
 };
 
-function build(ctx, line) {
-  const { THREE } = ctx, high = ctx.heightAt, inch = 0.02;
+function build(ctx, line, high) {
+  const { THREE } = ctx, inch = 0.02;
   // The water falls from sill to sill, and never rises.
   let level = Infinity;
   for (const p of line) {
@@ -78,8 +80,8 @@ function build(ctx, line) {
     box(p, 0.24, notch, mid, p.level - 0.5, before.level - FLOW * 0.2, damp);
   }
   for (const [s, long, wide, path] of SLABS) {
-    const p = near(s), across = Math.max(wide, p.west + p.east + 0.9), ground = high(p.x, p.z), top = path ? ground - 0.04 : Math.max(p.wy, p.ey) + 0.07;
-    box(p, long, across, (p.west - p.east) / 2, top - 0.2, top, pale);
+    const p = near(s), across = Math.max(wide, p.west + p.east + 0.9), top = path ? ctx.heightAt(p.x, p.z) - 0.04 : Math.max(p.wy, p.ey) + 0.07;
+    box(p, long, across, (p.west - p.east) / 2, top - (path ? 0.45 : 0.2), top, pale);
   }
 
   const { materials } = ctx, mesh = (name, { pos, col }, material, size = 3) => {
@@ -113,7 +115,7 @@ function build(ctx, line) {
 }
 
 /** Boulders of a hand to half a metre along both sides of the small brooks by the big pond, and heaped up where one comes out of the ground. */
-function stones(ctx, water) {
+function stones(ctx, water, sink) {
   const { THREE } = ctx, spots = [];
   STONY.forEach(([start, gap, off, heap], k) => {
     const w = water.find((o) => o.l && `${o.l[0]},${o.l[1]}` === start);
@@ -145,7 +147,8 @@ function stones(ctx, water) {
   const m = new THREE.Matrix4(), turn = new THREE.Quaternion(), tilt = new THREE.Euler(), tint = new THREE.Color();
   spots.forEach(([x, z, r, n], i) => {
     turn.setFromEuler(tilt.set(0.3 * (hash01(n * 23) - 0.5), hash01(n * 29) * 6.283, 0.3 * (hash01(n * 31) - 0.5)));
-    mesh.setMatrixAt(i, m.compose(new THREE.Vector3(x, ctx.heightAt(x, z) + r * 0.2, z), turn, new THREE.Vector3(r * (1 + 0.4 * hash01(n * 37)), r * 0.75, r)));
+    const top = r * (0.45 + 0.35 * hash01(n * 43)), foot = -sink(x, z) - 0.04, tall = (top - foot) / 1.32; // from the ground one sees to a little above the water, which lies as high as the map's lawn; the shape reaches from -0.6 to 0.72
+    mesh.setMatrixAt(i, m.compose(new THREE.Vector3(x, ctx.heightAt(x, z) + foot + 0.6 * tall, z), turn, new THREE.Vector3(r * (1 + 0.4 * hash01(n * 37)), tall, r)));
     mesh.setColorAt(i, tint.set('#8a7f70').multiplyScalar(0.5 + 0.6 * hash01(n * 41)));
   });
   mesh.name = 'brook-stones';
