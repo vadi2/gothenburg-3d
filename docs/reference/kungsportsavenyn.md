@@ -11,7 +11,7 @@ Every other front seen is one of the game's general looks: a flat plaster or bri
 **Built since** (T40, 29 December, `src/features/landmarks/avenyn-*.js`): every house from no. 1 to nos 31 to 35 on the west side and nos 2 to 16 on the east side, each as a model of its own; the *Game* lines below describe what stood there before.
 Outlines and eaves come from the city's base map, roofs from its aerial photo of 2025, fronts from the photos named here. **Still guesses, for whoever finds a better photo**: the south and east fronts of no. 2 (drawn alike, without ornaments);
 nos 7 to 15 window by window; Valandhuset's front on Vasagatan, its porch and its yard; the order of the windows of nos 31 to 35 and the southern end of no. 25 (drawn from the words below); the number of windows of nos 4 and 6 to 8; every front towards a yard or Teatergatan; how the shops are divided.
-Left: no. 37 (no photo found) and the long block between Engelbrektsgatan and Kristinelundsgatan on the east side, 610,850.
+The long block of nos 24 to 34 on the east side followed (`avenyn-34.js`); its guesses are at its own heading below. Left: no. 37 (no photo found).
 
 **What makes the avenue look like itself**: tall old palaces only at a few corners, and between them white and grey houses of 1939 to 1970 with six or seven low floors. The old ones have upright windows with frames and crowns; the new ones wide ones without (nos 4, 14, 25) or narrow slits between concrete (nos 6 to 8, 21, 31 to 35).
 Nearly every ground floor is glass behind a glazed veranda or awning. The fronts of the west side have sun in the morning, those of the east side in the afternoon.
@@ -81,10 +81,15 @@ Bays at the corners on carved stone feet, half-round and pointed crowns in grey 
 
 **Nos 16 to 22** [av-20, av-22]: built by T40, see [Lorensbergsgatan](lorensbergsgatan.md). No. 22 closes the row at Kristinelundsgatan: off-white `#e5e0db` in sun, a cut corner under a curved gable with a dark many-sided cap. The game was not set beside that photo.
 
+**Nos 24 to 34, 600,822.** One block from Kristinelundsgatan to Engelbrektsgatan. The southern corner, no. 34, is an office house of 1962 by Helge Zimdal: slabs of pale polished concrete, teak windows, a first floor behind upright teak posts, bays of one or two steps and a stack of balconies towards both streets. Its northern neighbour has bands of windows between thin upright ribs over beige fields.
+Source: photo in the city's book *Moderna Göteborg*, part Centrum, printed page 252 (City museum). Outline, bays and eave (29.8 m above the sea) from the base map, roofs and yard from the aerial photo of 2025: sheet of green copper rising from the avenue to the yard, dark cells on both flat roofs in the south.
+**Guesses**: the fronts of the white offices north of x = 612, Engelbrektsgatan east of its balconies, Kristinelundsgatan, Lorensbergsgatan, the yard, the shops.
+*Game before*: one long house of yellow-brown brick, seven floors, white balconies.
+
 ## In front of the houses
 - Limes with tall stems and small round crowns, 8 to 10 m tall (a, by the people beside them), about 12 m apart, each in a ring of small setts; black iron lamp posts with **five clear globes**, white dome lamps on wires over the middle.
 - Verandas to about 5 m from the wall: glass sides, a cloth roof, a wooden foot, a rail. Colours in 2011: white, black, wine red, dark green, blue. (Shop names in the photos are real: none of them in the game.)
 - Bollards of pale granite at the crossings, dark benches in pairs, black posts with bicycles between, tall advertising pillars.
 - *Game*: verandas, benches, bicycles and shop life are there and good, the white dome lamps on wires too. The trees are of several kinds with low, wide crowns (a birch at 451,699); **the lamps on poles are plain grey ones with one arm, no five-globe posts seen**.
 
-**Not seen**: nos 7 to 15 one by one; the east side south of Kristinelundsgatan and no. 37 (Commons stopped answering); the game has at 610,850 a long house of yellow-brown brick, seven floors, white balconies; how much has changed since 2011: awnings, shops and terraces surely, the walls (a) little.
+**Not seen**: nos 7 to 15 one by one; the east side south of Kristinelundsgatan and no. 37 (Commons stopped answering); how much has changed since 2011: awnings, shops and terraces surely, the walls (a) little.
