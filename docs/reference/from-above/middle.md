@@ -76,11 +76,8 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (1680, 1520) 25 x 30 m: in the game a pale green roof; in the photo orange tile in the middle, brown planted roof in the west, blue-grey copper in the east.
 - (1780, 1560) 80 x 110 m: in the game the wooden roller coaster Balder stands on a clean bright lawn; in the photo on gravel and paving, dark with timber, with sheds, a wall and trees along the street.
 
-## T08: river, quays, boats, ponds (25)
+## T08: river, quays, boats, ponds (21)
 - **(1640, -2540)** 3 jetties, 45 to 95 m each: in the game the three long guide jetties north of the railway bridge are cut off on one straight line at z -2538; in the photo they go on to z -2595, -2628 and -2593.
-- **(1690, -1265)** 3 x 50 m: in the game a dead straight dark green stripe crosses the gravel and lawn from the street to the pond; in the photo there is only bare ground (the stream is under it).
-- **(1729, -1035)** 3 x 90 m: in the game a dead straight dark green stripe runs across tracks, lawn and the strip between the carriageways; in the photo nothing of the kind.
-- **(1360, -60)** 22 x 25 m: in the game still water flows on below the footbridge, with boats on it; in the photo a weir with white water and a stepped fish ladder.
 - **(-810, 2624)** 110 m long: in the game an open stream runs straight through the gardens and under the corners of two villas; in the photo there is no water, only gardens and a building site.
 - **(1238, 3965)** 110 x 155 m: in the game a full, even grey-green lake with a smooth shore; in the photo (2021) a bog: about two thirds brown reed or moss, with one narrow black pool and thin channels round the edge.
 - (1580, -2600) 60 x 90 m: in the game the quay has a strip of scrub along the edge and no jetties; in the photo there are timber jetties (at 1605,-2580 and 1590,-2608), a planked quay and about eight boats.
@@ -93,7 +90,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-777, -1175) 100 m of creek: in the game the creek is a notched trench with vertical walls; in the photo it has curved banks with reeds.
 - (-98, -883) 35 x 15 m: in the game a straight walled edge with a strip of scrub; in the photo a concrete platform stands in the water and the rest is a sloping stone shore with bushes.
 - (-397, -541) 240 x 5 m: in the game a bare quay edge; in the photo a dark pile jetty runs along the whole quay, a few metres out.
-- (1430, -200) 300 m of river: in the game small white motor boats lie along the narrow river above the weir and in the canal; in the photo there is not one boat here.
 - (1318, 1170) 40 x 14 m: in the game there is a pond at the foot of Liseberg's hill; in the photo there is a path and bare ground, no water.
 - (1556, 1592) 30 x 35 m: in the game a green pond with a plain grey disc of a roof; in the photo the ride has a sandy scenery with a curved boat track round a big grey and white tent roof, no pond.
 - (1735, 1425) 75 x 90 m: in the game there is a maze of winding channels 5 to 10 m wide with bare banks; in the photo the channels are hardly seen under thick conifers and bushes, and are turquoise in the south.
