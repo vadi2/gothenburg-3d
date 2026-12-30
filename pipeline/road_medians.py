@@ -107,7 +107,7 @@ def width(s):
 def chinks(segments):
     """The small holes that streets of asphalt leave between them where they meet."""
     named = stone_names()
-    asphalt, other, drives = [], [], []
+    asphalt, other, drives, bikes = [], [], [], []
     for s, g in segments:
         if s.get("tu") or s.get("br"):
             continue
@@ -116,11 +116,13 @@ def chinks(segments):
                 other.append(g.buffer(TRAM, cap_style="flat"))
         elif s["c"] in USUAL:
             stone = s.get("s") in (2, 4, 5, 6) or s.get("no") == 1 or s["c"] == "pedestrian" or s.get("n") in named
-            (other if stone else asphalt).append(g.buffer(width(s) / 2, cap_style="flat"))
+            (other if stone else bikes if s["c"] == "cycleway" else asphalt).append(g.buffer(width(s) / 2, cap_style="flat"))
             if s["c"] == "service" and not stone:
                 drives.append(asphalt[-1])
-    ground = shapely.union_all(asphalt + other)
-    closed = ground.buffer(SLIT / 2, quad_segs=2).buffer(-SLIT / 2, quad_segs=2)
+    streets = shapely.union_all(asphalt + other)
+    ground = streets.union(shapely.union_all(bikes))
+    close = lambda g: g.buffer(SLIT / 2, quad_segs=2).buffer(-SLIT / 2, quad_segs=2)
+    closed = close(ground)
     tree, found, seen = shapely.STRtree(asphalt), [], [plot(ring) for ring in JUNCTIONS.values()]
     for hole in (shapely.Polygon(ring) for p in polygons(closed) for ring in p.interiors):
         if hole.area > CHINK and not any(p.contains(hole.centroid) for p in seen):
@@ -129,9 +131,9 @@ def chinks(segments):
         if hole.exterior.intersection(near).length > ASPHALT * hole.exterior.length:
             found.append(hole.buffer(SLIT / 2, join_style="mitre"))  # a little under the streets, so that no line of ground stays along them
     found += [g.intersection(p) for p in seen for g in drives if g.intersects(p)]
-    # The thin ends of a hole count as closed; they belong to it.
+    # The thin ends of a hole count as closed; they belong to it. Not between a street and a cycle path: there stands the kerb.
     tree = shapely.STRtree(found)
-    found += [slit.buffer(0.1) for slit in polygons(closed.difference(ground)) if slit.area > 0.3 and len(tree.query(slit, predicate="intersects"))]
+    found += [slit.buffer(0.1) for slit in polygons(close(streets).difference(ground)) if slit.area > 0.3 and len(tree.query(slit, predicate="intersects"))]
     return polygons(shapely.union_all(found))
 
 
