@@ -3,6 +3,7 @@
 import { nameOf } from '../roles.js';
 
 const SKIP = /^(trees-|prams|suitcases|outskirts-near-hedges)/; // trees: casters/trees.js; prams, suitcases: too small; those hedges fade near the eye, where yards.js has plants instead
+const SHEET = 'tree-bed'; // terrain-tree-beds.js: its shader leaves only ragged soil of a flat plate, 4 m wide. All of it kept the light from the ground beside the soil, where that falls away under it
 const night = (r, g, b) => (env) => [r * env.night, g * env.night, b * env.night];
 const HOUSE_WINDOWS = night(0.045, 0.03, 0.016); // lit windows spread over the wall: about a fifth of it glass, a third of that lit
 const glares = (m) => m.customProgramCacheKey?.().includes('|shining'); // furniture-fine.js: lamps, by a colour above 1
@@ -11,7 +12,7 @@ const glares = (m) => m.customProgramCacheKey?.().includes('|shining'); // furni
 // (green) light. Measured: the drawn colour in the picture against that which rays from the camera find in the same places (docs/webgpu/casters.md).
 const DYES = [ // the mesh's name | the material's | its cache key
   [/\|yard-plant\|/, [0.35, 0.34, 0.32]], [/\|yard-spray\|/, [0.75, 0.75, 0.7]], [/\|yard-wild\|/, [0.68, 0.72, 0.58]],
-  [/\|tree-bed\|/, [0.13, 0.13, 0.07]], [/\|yard-soil\|/, [0.15, 0.14, 0.07]],
+  [/\|yard-soil\|/, [0.15, 0.14, 0.07]],
   [/^roads\|.*\|street-surface/, [0.25, 0.25, 0.25], [0.135, 0.135, 0.135]], // asphalt has its colour from a photo, almost whatever the street's is
   [/^paths\|.*\|street-surface/, [0.7, 0.75, 0.95]], [/^landuse\|.*\|street-surface/, [0.6, 0.56, 0.52]],
 ];
@@ -21,7 +22,7 @@ const dyeOf = (o, m) => { const name = `${nameOf(o)}|${m.name}|${m.customProgram
 /** null: not for the rays. people: 'built' | 'scanned'. */
 export function describe(o, m) {
   const name = nameOf(o);
-  if (SKIP.test(name)) return null;
+  if (SKIP.test(name) || m.name === SHEET) return null;
   const g = o.geometry, at = g.attributes;
   if (at.aJoint && at.aWho) return { people: 'scanned' };
   if (at.aAnim && at.aCol) return { people: 'built', riding: /cyclist/.test(name), seated: /wheel/.test(name) };
