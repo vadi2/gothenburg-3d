@@ -16,8 +16,8 @@ from scipy.ndimage import gaussian_filter1d, map_coordinates
 from scipy.spatial import Delaunay
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-from fine_change import read  # noqa: E402
-from level_streets import N, QUAY, heights, pack_patches, smooth  # noqa: E402
+from fine_change import read, write  # noqa: E402
+from level_streets import N, QUAY, heights, smooth  # noqa: E402
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE, TO_CITY  # noqa: E402
 
 # x, z in m
@@ -66,8 +66,7 @@ def level_ground(data, real, area):
     if moved <= 1:  # cm: done before. Another time the slope round it would come nearer to the measured one again
         whole = found
     patches |= {r * cols + c: v for (r, c), v in whole.items()}
-    cells = np.array(sorted(c for c, v in patches.items() if v.any()))
-    (data / "terrain-fine.bin").write_bytes(pack_patches(cells, np.array([patches[c] for c in cells]), N))
+    write(data / "terrain-fine.bin", patches, N, *read(data / "terrain-fine.bin", sharp=True))
     rows = np.vstack([np.hstack([(under[r, c] + whole[r, c] / 100)[:N, :N] for c in range(c0 - 1, c1 + 2)]) for r in range(r0 - 1, r1 + 2)])
     xs, zs = head["x0"] + (c0 - 1) * size + np.arange(rows.shape[1]) * fine, head["z0"] + (r0 - 1) * size + np.arange(rows.shape[0]) * fine
     at = RegularGridInterpolator((zs, xs), rows)

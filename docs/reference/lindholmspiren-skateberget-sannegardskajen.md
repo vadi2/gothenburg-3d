@@ -88,7 +88,9 @@ Game: -2480,60 from 224 m up, straight down; -2448,95 facing yaw 275; -2452,90 f
 - **The quay, real, is one continuous strip:** by the houses pale yellow-grey slabs about 8 m wide, `#bbb9ac` (air), then a low wall with benches, a lower pale strip of 3 to 4 m, and the wooden walkway, which the game has right. In the game the upper strip changes between asphalt, slabs and a small lawn.
 - **The square between the houses (-2477,83), about 18 by 30 m, is pinkish-red gravel**, `#ab9892` (air), with two or three big trees in the south and tables in the north-eastern corner. In the game pale slabs with six trees in rows.
 - The street ends towards the quay are closed by black posts; the streets are dark with a pattern of pale rectangles.
-- The houses have balconies and terraces all along their south sides, the southern row a set-back top floor; the roof of the one at (-2510,53) is covered with solar panels. In the game most of the balconies are missing.
+- The houses have balconies and terraces all along their south sides, one above the other, under a terrace on the top floor; between the terraces a path leads to each entrance. The roofs of the two houses
+  with an orange-brown top floor, at (-2495,54) and (-2575,30) with its wing along the street, are covered with solar panels, and go on over the terrace. In the game since 30 December: nine houses, stack by
+  stack (`src/buildings/districts/sannegard-balconies.js`). Not seen in the photo: the fronts north of z -10, and the plain house at (-2576,81) between x -2582 and -2573.
 
 ## Looked at and nearly right
 - **Eriksberg's yards (-3280,300)**: right. **Jättesten's centre (-3640,-1250)**: the boiler house and its neighbours are right; the big car park lacks its painted bays.

@@ -1,12 +1,11 @@
-// What years of traffic leave on a street: polished wheel tracks, repaired patches, cracks, gutters with dirt and
-// leaves, manholes, drains, and the setts and grooves that tram rails lie in. Used by street-details.js.
+// What lies on a street: soft wheel tracks, manholes, drains, paint, and the setts and grooves that tram rails lie in. And, on the tenth of the streets that
+// core/worn-streets.js picks (p.worn), what years of traffic leave: repaired patches, cracks, oil, chipped paint, gutters with dirt and leaves. Used by street-details.js.
 //
 // Two see-through meshes per tile, drawn after the ground in the order things were added and without writing depth, so
 // layers that overlap never flicker through each other. `solid` has things with a colour of their own. `tint` only makes
 // what is below it darker or lighter: it needs no light or shadow of its own, which makes it cheap although it is big.
 import { hash01, pointInRing } from '../core/geo.js';
 import { NumberList } from '../core/number-list.js';
-import { dirtyEdges } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
 import { MAJOR, RAIL, CARS, M_RAIL } from './street-index.js';
 import { underStreet } from '../core/street-height.js';
@@ -33,7 +32,7 @@ const ITEM = {
 // These only tint what they lie on, which is cheap. Told apart by their left edge, so nothing else may begin at one of these.
 const TINT = new Set([STRIP.dust, STRIP.lane, STRIP.gutter, STRIP.seam, ITEM.stain, ITEM.crack, ITEM.leaves].map((r) => r[0]));
 const CRACKS = ['crack', 'seam', 'net', 'sealed'];
-const WHITE = [1, 1, 1], GRANITE = [1.35, 1.33, 1.3];
+const WHITE = [1, 1, 1], CHIPPED = [1, 1, 0.98], GRANITE = [1.35, 1.33, 1.3];
 const OLD_TOWN = DISTRICTS.find(([name]) => name === 'Inom Vallgraven')[1];
 
 /**
@@ -78,7 +77,7 @@ export function* createWear(ctx, streets) {
   mat.name = 'street wear';
   const photo = ctx.materials.use(['setts', 'asphalt-new']);
   // Rails are bare steel, manhole covers and drains worn iron; of the rest, what is light is also worn smooth.
-  // Paint is worn here and not in the texture: its strip is stretched to any width, and chips have to be as long as wide.
+  // Paint is chipped here and not in the texture: its strip is stretched to any width, and chips have to be as long as wide.
   // Its normals don't point up but out of the line, so that a line can be drawn about a pixel wide however far away it is:
   // from above, thinner ones broke up into crumbs.
   mat.onBeforeCompile = (s) => {
@@ -94,11 +93,14 @@ export function* createWear(ctx, streets) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${CHIPS}\n${photo.glsl}\n#define PATCH_GREY (0.7 * ${ASPHALT_GREY})`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       if (vMapUv.x > ${((STRIP.paint[0] - 6) / SIZE).toFixed(5)} && vMapUv.x < ${((STRIP.paint[1] + 6) / SIZE).toFixed(5)}) {
+        if (vColor.b > 0.99) diffuseColor.rgb *= 0.94 + 0.06 * soften(vStreet * 4.0 + 7.0); // whole: CHIPPED is what tells the rest
+        else {
         float soft = fwidth(vStreet.x) + fwidth(vStreet.y), old = 0.65 * soften(vStreet * 1.7) + 0.35 * soften(vStreet * 9.0);
         float gone = 0.06 + 0.85 * smoothstep(0.42, 0.78, old); // how much of the paint is gone around here
         float chip = 0.6 * soften(vStreet * 85.0) + 0.4 * soften(vStreet * 33.0);
         diffuseColor.a *= mix(smoothstep(gone - 0.1, gone + 0.1, 0.12 + chip), 1.0 - 0.45 * gone, smoothstep(0.012, 0.05, soft));
         diffuseColor.rgb *= 0.78 + 0.22 * soften(vStreet * 4.0 + 7.0); // tyre dirt
+        }
       }
       // Repaired asphalt, cut out here in metres: a texture stretched to size had an edge as thick as a mat's. put() has the colour's
       // place for the size: r is the tone, g and b are the width and length in units of ${PATCH_MAX} m.
@@ -209,9 +211,9 @@ export function* createWear(ctx, streets) {
   }
 
   const at = (p, t, d) => [p.ax + p.ux * t - p.uz * d, p.az + p.uz * t + p.ux * d];
-  const clear = (p, t, d, isEdge) => t > 0 && t < p.len && !streets.unpainted(p, ...at(p, t, d), isEdge);
+  const clear = (p, t, d) => t > 0 && t < p.len && !streets.unpainted(p, ...at(p, t, d));
 
-  /** Where the piece of track p lies in a street: [from, to, whether in setts], in metres along it. */
+  /** Where the piece of track p lies in a street: [from, to, whether in setts, whether that is worn], in metres along it. */
   function inStreet(p) {
     if (p.inStreet) return p.inStreet;
     const n = Math.max(1, Math.round(p.len / 4)), beds = p.inStreet = [];
@@ -219,8 +221,8 @@ export function* createWear(ctx, streets) {
       const s = (k / n) * p.len, e = ((k + 1) / n) * p.len;
       const under = [s + 0.05, e - 0.05].map((t) => [-1.1, 1.1].map((d) => streets.covering(...at(p, t, d), CARS))).flat();
       if (!under.every(Boolean)) continue;
-      const setts = !!under[0].stone || pointInRing(...at(p, (s + e) / 2, 0), OLD_TOWN);
-      if (beds.at(-1)?.[1] === s && beds.at(-1)[2] === setts) beds.at(-1)[1] = e; else beds.push([s, e, setts]);
+      const worn = under.some((q) => q.worn), setts = !!under[0].stone || pointInRing(...at(p, (s + e) / 2, 0), OLD_TOWN);
+      if (beds.at(-1)?.[1] === s && beds.at(-1)[2] === setts && beds.at(-1)[3] === worn) beds.at(-1)[1] = e; else beds.push([s, e, setts, worn]);
     }
     return beds;
   }
@@ -250,10 +252,10 @@ export function* createWear(ctx, streets) {
   function track(p, out, crossings) {
     const loose = (s, e) => !!ctx.looseBedAt?.(...at(p, (s + e) / 2, 0));
     const beds = inStreet(p), runs = [];
-    for (const [s, e, setts] of beds) {
+    for (const [s, e, setts, worn] of beds) {
       if (runs.at(-1)?.[1] === s) runs.at(-1)[1] = e; else runs.push([s, e]);
       const n = Math.max(1, Math.round((e - s) / 4));
-      if (!setts) for (let k = 0; k < n; k++) between(p, s + (e - s) * k / n, s + (e - s) * (k + 1) / n, out, crossings);
+      if (!setts) for (let k = 0; k < n; k++) between(p, s + (e - s) * k / n, s + (e - s) * (k + 1) / n, worn, out, crossings);
     }
     /** Calls fn(from, to, height at from, height at to) for a stretch in the street: 1 is that of the track outside it, 0 its own. */
     const slopes = (s, e, rust, fn) => {
@@ -262,15 +264,14 @@ export function* createWear(ctx, streets) {
       if (e - s > l * (up + down) + 0.01) fn(up ? s + l : s, down ? e - l : e, 0, 0);
       if (down) fn(e - l, e, 0, 1);
     };
-    for (const [s, e, setts] of beds) {
+    for (const [s, e, setts, worn] of beds) {
       if (setts) {
         strip(out, p, s, e, -1.19, 0, 'setts', { col: GRANITE });
         strip(out, p, s, e, 0, 1.19, 'setts', { col: GRANITE, from: p.from + 1.75 });
         continue;
       }
       slopes(s, e, true, (t0, t1, h0, h1) => strip(out, p, t0, t1, -1.25, 1.25, 'dust', { a0: 1 - h0, a1: 1 - h1 })); // the wheels carry it out of the street only so far
-      // The asphalt cracks along the rails.
-      for (const side of [-1, 1]) for (let t = s, k = 0; e - t > 1; t += 5, k++) {
+      if (worn) for (const side of [-1, 1]) for (let t = s, k = 0; e - t > 1; t += 5, k++) {
         if (hash01(`t${p.id}:${p.i}:${side}:${s | 0}:${k}`) < 0.4 && !loose(t, Math.min(e, t + 5))) strip(out, p, t, Math.min(e, t + 5), side * 0.98 - 0.11, side * 0.98 + 0.11, 'seam');
       }
     }
@@ -310,7 +311,7 @@ export function* createWear(ctx, streets) {
   }
 
   /** The double white line between two tracks that run side by side in a street, from s to e metres along p. */
-  function between(p, s, e, out, crossings) {
+  function between(p, s, e, worn, out, crossings) {
     const ends = [s, e].map((t) => {
       for (const o of streets.around(...at(p, t, 0))) {
         if (!(M_RAIL & (1 << o.kind)) || o.id <= p.id || Math.abs(o.ux * p.ux + o.uz * p.uz) < 0.99) continue; // of a pair, one draws the line
@@ -332,10 +333,10 @@ export function* createWear(ctx, streets) {
       }
     }
     const pt = (t, d) => { const [x, z] = at(p, t, d); return [x, underStreet(ctx, x, z, ROAD_Y + LIFT) + ROAD_Y + LIFT, z]; };
-    for (const o of [-0.12, 0.12]) paint(out, pt(s, ends[0] + o - 0.05), pt(e, ends[1] + o - 0.05), pt(e, ends[1] + o + 0.05), pt(s, ends[0] + o + 0.05), e - s, hash01(p.id + s));
+    for (const o of [-0.12, 0.12]) paint(out, pt(s, ends[0] + o - 0.05), pt(e, ends[1] + o - 0.05), pt(e, ends[1] + o + 0.05), pt(s, ends[0] + o + 0.05), e - s, hash01(p.id + s), worn);
   }
 
-  /** Wheel tracks, seams, patches, manholes on one piece of street. */
+  /** Wheel tracks and manholes on one piece of street, and its wear if it is worn. */
   function street(p, out) {
     if (p.kind !== MAJOR) return;
     if (p.stone) return manholes(p, out);
@@ -343,27 +344,27 @@ export function* createWear(ctx, streets) {
     // Every street has its age: a third are new enough to be whole, and some have had their cracks sealed with tar.
     const age = Math.max(0, hash01(`age${p.id}`) * 1.5 - 0.5), sealed = hash01(`tar${p.id}`) < 0.3;
     const w = Math.min(2.5, (p.driven?.w ?? p.hw) * 0.86), n = Math.max(1, Math.round(p.len / step));
-    const bands = lanes.map((d) => [d - w / 2, d + w / 2, 'lane']);
-    if (highway) for (const [d0, d1] of dirtyEdges(p.lines, p.hw)) bands.push([d0, d1, 'gutter']);
-    for (const [d0, d1, name] of bands) {
-      const on = [], d = (d0 + d1) / 2, isEdge = name === 'gutter'; // no grit where ramps join: everybody drives there
-      for (let k = 0; k <= n; k++) on.push(clear(p, Math.min(p.len - 0.02, Math.max(0.02, (k / n) * p.len)), d, isEdge) ? 1 : 0);
+    for (const d of lanes) {
+      const on = [];
+      for (let k = 0; k <= n; k++) on.push(clear(p, Math.min(p.len - 0.02, Math.max(0.02, (k / n) * p.len)), d) ? 1 : 0);
       let s = 0;
       for (let k = 1; k <= n; k++) {
         // Long even stretches become one strip.
         if (k < n && on[k] === on[k - 1] && on[k + 1] === on[k] && on[s] === on[k]) continue;
-        if (on[s] || on[k]) strip(out, p, (s / n) * p.len, (k / n) * p.len, d0, d1, name, { a0: on[s], a1: on[k] });
+        if (on[s] || on[k]) strip(out, p, (s / n) * p.len, (k / n) * p.len, d - w / 2, d + w / 2, 'lane', { a0: on[s], a1: on[k] });
         s = k;
       }
     }
+    const covers = () => { if (!highway && !(p.ramp && (p.cls === 'motorway' || p.cls === 'trunk'))) manholes(p, out); }; // last: they lie on top of the patches
+    if (!p.worn) return covers(); // highways are never worn (worn-streets.js)
     // The seam where two widths of asphalt meet.
-    if (p.hw > 2.9 && !highway) for (let t = 0, k = 0; t < p.len; t += 7, k++) {
+    if (p.hw > 2.9) for (let t = 0, k = 0; t < p.len; t += 7, k++) {
       const e = Math.min(p.len, t + 7), h = hash01(`s${p.id}:${p.i}:${k}`);
       if (h < 0.5 * age && e - t > 1 && clear(p, t + 0.02, 0.28) && clear(p, e - 0.02, 0.28)) crack(out, p, (t + e) / 2, 0.28, false, 0.4, e - t, sealed && h < 0.25 ? 'sealed' : 'seam', h * 2);
     }
     every(p, 17, 'p', (t, h, k) => {
       const w1 = 1.1 + 1.6 * h[1], l = 1.4 + 5 * h[2] * h[2], d = (h[3] - 0.5) * 2 * (p.hw - w1 / 2 - 0.4);
-      if (h[0] > (highway ? 0.12 : 0.5) || !clear(p, t - l / 2, d) || !clear(p, t + l / 2, d)) return;
+      if (h[0] > 0.5 || !clear(p, t - l / 2, d) || !clear(p, t + l / 2, d)) return;
       const c = h[4] < 0.6 ? 0.84 + 0.35 * h[4] : 1.05 + 0.35 * h[4]; // new asphalt is darker, old lighter
       item(out, ...at(p, t, d), p.ux, p.uz, w1, l, 'patch', { col: [c, w1 / PATCH_MAX, l / PATCH_MAX], a: 0.78 }); // the wear of the street goes on over it
     });
@@ -384,7 +385,7 @@ export function* createWear(ctx, streets) {
       const d = (h[1] > 0.5 ? 1 : -1) * p.hw * 0.5 + (h[3] - 0.5) * 0.8;
       if (h[0] < 0.4 && clear(p, t, d)) item(out, ...at(p, t, d), h[2] - 0.5, 0.5, 0.5 + h[4], 0.5 + h[4], 'stain', { a: 0.4 + 0.4 * h[2] });
     });
-    if (!highway && !(p.ramp && (p.cls === 'motorway' || p.cls === 'trunk'))) manholes(p, out);
+    covers();
   }
 
   function manholes(p, out) {
@@ -404,15 +405,14 @@ export function* createWear(ctx, streets) {
     }
   }
 
-  /** Dirt, drains and leaves along a kerb: side is 1 or -1, t0..t1 metres along p. */
+  /** Drains along a kerb, and dirt and leaves where the street is worn: side is 1 or -1, t0..t1 metres along p. */
   function gutter(p, side, t0, t1, out) {
-    strip(out, p, t0, t1, side * (p.hw - 0.32), side * p.hw, 'gutter');
+    if (p.worn) strip(out, p, t0, t1, side * (p.hw - 0.32), side * p.hw, 'gutter');
     every(p, 26, side > 0 ? 'dr' : 'dl', (t, h) => {
       if (h[0] < 0.7 && t > t0 + 0.4 && t < t1 - 0.4) item(out, ...at(p, t, side * (p.hw - 0.2)), p.ux, p.uz, 0.4, 0.3, 'drain');
     });
-    every(p, 3.1, side > 0 ? 'lr' : 'll', (t, h, k) => {
-      // One stretch of some 60 m in ten; the others are swept.
-      if (h[0] > 0.6 || hash01(`unswept${p.id}:${Math.floor(k / 20)}`) > 0.1 || t < t0 + 0.5 || t > t1 - 0.5) return;
+    if (p.worn) every(p, 3.1, side > 0 ? 'lr' : 'll', (t, h) => { // the other streets are swept
+      if (h[0] > 0.6 || t < t0 + 0.5 || t > t1 - 0.5) return;
       const [x, z] = at(p, t, side * (p.hw - LITTER[0] / 2 - 0.02));
       if (underTrees(x, z)) item(out, x, z, side * p.ux, side * p.uz, LITTER[0], LITTER[1] * (0.8 + h[1] * 0.4), 'leaves', { a: 0.95 });
     });
@@ -452,10 +452,10 @@ export function* createWear(ctx, streets) {
     return m;
   }
 
-  /** Paint: a quad between offsets d0 and d1, worn like the rest. `v` picks which part of the strip is used. */
-  function paint(out, a, b, c, d, len, v = 0) {
+  /** Paint: a quad between offsets d0 and d1. worn: chipped. `v` picks which part of the strip is used. */
+  function paint(out, a, b, c, d, len, v = 0, worn = false) {
     const [u0, u1] = STRIP.paint, v0 = v * SIZE, v1 = v0 + (len / M) * SIZE;
-    const at = out.solid.pos.length, order = put(out, a, b, c, d, [u0, v0, u0, v1, u1, v1, u1, v0], WHITE), x = (d[0] - a[0]) / 2, z = (d[2] - a[2]) / 2;
+    const at = out.solid.pos.length, order = put(out, a, b, c, d, [u0, v0, u0, v1, u1, v1, u1, v0], worn ? CHIPPED : WHITE), x = (d[0] - a[0]) / 2, z = (d[2] - a[2]) / 2;
     out.solid.out.push([at, ...order.flatMap((k) => (k < 2 ? [-x, 0, -z] : [x, 0, z]))]);
   }
 
@@ -576,10 +576,10 @@ function* wearTexture({ THREE, quality }) {
     g.fillStyle = band; g.fillRect(x0, 0, w, SIZE);
   }
   yield;
-  // Lane: two wheel tracks and the dark, oily middle between them.
+  // Lane: two wheel tracks and the slightly darker middle between them.
   {
     const [x0, x1] = STRIP.lane, w = x1 - x0, band = g.createLinearGradient(x0, 0, x1, 0);
-    for (const [t, v, a] of [[0, 215, 0], [0.12, 215, 0.1], [0.2, 215, 0.17], [0.3, 215, 0.1], [0.4, 10, 0.02], [0.5, 10, 0.17], [0.6, 10, 0.02], [0.7, 215, 0.1], [0.8, 215, 0.17], [0.88, 215, 0.1], [1, 215, 0]]) band.addColorStop(t, grey(v, a, 2));
+    for (const [t, v, a] of [[0, 215, 0], [0.12, 215, 0.1], [0.2, 215, 0.17], [0.3, 215, 0.1], [0.4, 10, 0.02], [0.5, 10, 0.09], [0.6, 10, 0.02], [0.7, 215, 0.1], [0.8, 215, 0.17], [0.88, 215, 0.1], [1, 215, 0]]) band.addColorStop(t, grey(v, a, 2));
     g.fillStyle = band; g.fillRect(x0, 0, w, SIZE);
   }
   yield;
@@ -703,27 +703,21 @@ export function* pavementTexture({ THREE, quality }) {
   }
   g.fillStyle = '#6b665d'; g.fillRect(px, 0, 4, SIZE);
   yield;
-  // Slabs, 35 x 40 cm, every other row shifted by half. A few are new, a few cracked.
+  // Slabs, 35 x 40 cm, every other row shifted by half.
   for (let k = 0; k < 4; k++) for (let r = 0; r < 10; r++) {
-    const w = 0.35 * px, h = 0.4 * px, x = 1.0 * px + k * w, y = ((r + (k % 2) * 0.5) * h) % SIZE, v = 186 + (R() - 0.5) * 34 + (R() < 0.05 ? 34 : 0), warm = 3 + R() * 5;
+    const w = 0.35 * px, h = 0.4 * px, x = 1.0 * px + k * w, y = ((r + (k % 2) * 0.5) * h) % SIZE, v = 186 + (R() - 0.5) * 34, warm = 3 + R() * 5;
     for (const yy of y + h > SIZE ? [y, y - SIZE] : [y]) {
       g.fillStyle = tone(v * 0.86, warm); g.fillRect(x + 1.5, yy + 1.5, w - 3, h - 3);
       g.fillStyle = tone(v, warm); g.fillRect(x + 3, yy + 3, w - 7, h - 7);
     }
-    if (R() < 0.08 && y + h < SIZE) { g.strokeStyle = 'rgba(50,46,40,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + w * R(), y + 2); g.lineTo(x + w * (0.3 + 0.4 * R()), y + h * 0.5); g.lineTo(x + w * R(), y + h - 2); g.stroke(); }
   }
   yield;
   // Long granite slabs, 0.9 x 1.33 m.
   g.fillStyle = '#6b665d'; g.fillRect(2.5 * px, 0, 1.5 * px, SIZE);
   for (let r = 0; r < 3; r++) { g.fillStyle = tone(150 + R() * 24, R() * 3); g.fillRect(2.6 * px, (r * SIZE) / 3 + 2, px, SIZE / 3 - 4); }
   yield;
-  // Grit, chewing gum and damp patches.
+  // Grit.
   for (let i = 0; i < 16000; i++) { if (i % 4000 === 3999) yield; g.fillStyle = R() < 0.5 ? 'rgba(60,54,46,.22)' : 'rgba(255,252,244,.2)'; const s = 1 + R() * 2; g.fillRect(R() * SIZE, R() * SIZE, s, s); }
-  for (let i = 0; i < 46; i++) { g.fillStyle = 'rgba(70,64,58,.45)'; g.beginPath(); g.ellipse((1 + 3 * R()) * px, R() * SIZE, 2.5 + R() * 2.5, 2.5 + R() * 2, 0, 0, 7); g.fill(); }
-  for (let i = 0; i < 16; i++) {
-    const x = (1 + 3 * R()) * px, y = 90 + R() * (SIZE - 180), r = 30 + R() * 60, s = g.createRadialGradient(x, y, 0, x, y, r);
-    s.addColorStop(0, 'rgba(66,58,48,.22)'); s.addColorStop(1, 'rgba(66,58,48,0)'); g.fillStyle = s; g.fillRect(x - r, y - r, 2 * r, 2 * r);
-  }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;

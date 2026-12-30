@@ -5,8 +5,8 @@ import { C, KIND, kindOf, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { inBlocks } from '../../landmarks/gateways.js';
 
-// Same glass by day; at night a lit hall, a lit room with furniture, or dark.
-export const LIT = paint('#36454f', 'paneLit'), ROOM = paint('#36454e', 'paneRoom'), UNLIT = paint('#35444e', 'pane');
+// Same glass by day; at night lit, a lit room with furniture, a lit hall two storeys high and more, or dark.
+export const LIT = paint('#36454f', 'paneLit'), LIT_HALL = paint('#36454d', 'paneHall'), ROOM = paint('#36454e', 'paneRoom'), UNLIT = paint('#35444e', 'pane');
 const BRASS = paint('#8d7747', 0), IRONWORK = paint('#1f2122', 0), SEAM = paint('#15110e', 0), PIPE = paint('#4a4f50', 0), DIAL = paint('#f4f1e6', 'smooth');
 
 /** The same timber, planed and varnished: a little lighter and without the pattern of boards. */
@@ -94,7 +94,9 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       for (let i = 0; i < 4; i++) { const k = (i + 1) % 4; f.quad(hex, at(...A[i], da), at(...A[k], da), at(...B[k], dc), at(...B[i], dc), N); }
     };
     const raised = (hex, u0, u1, v0, v1, d, d0 = g) => { flat(hex, u0, u1, v0, v1, d); slope(hex, [u0, u1, v0, v1], d, [u0 - 0.004, u1 + 0.004, v0 - 0.004, v1 + 0.004], d0); };
-    const oak = joinery(wood);
+    const oak = joinery(wood), foot = at(0, 0, 0.6), street = f.panes && foot[1] < p.ground(foot[0], foot[2]) + 1.35;
+    // The glass of a door to the street, told like a shop window's, with the door it belongs to ([metres from its middle, its width]): shops.js puts a room or a hall behind it.
+    const tell = (u0, u1, v0, v1, d) => { if (street) { const [x, y, z] = at((u0 + u1) / 2, v0, d); f.panes.push({ x, y, z, nx: N[0], nz: N[2], w: u1 - u0, h: v1 - v0, door: [(u0 + u1) / 2, w] }); } };
     flat(SEAM, -hw, hw, 0, top, g);
     for (let k = 0; k < n; k++) {
       const u0 = -hw + k * lw + 0.012, u1 = u0 + lw - 0.024, m = Math.min(0.13, lw * 0.16), rails = [0.24, 1.0, top - m]; // tops of: bottom rail, lock rail; underside of the top rail
@@ -111,7 +113,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       for (const [v0, v1, pane] of [[rails[0], rails[1] - 0.14, false], [rails[1], rails[2], panes]]) {
         const a = [u0 + m, u1 - m, v0, v1], b = [a[0] + 0.03, a[1] - 0.03, v0 + 0.03, v1 - 0.03];
         slope(oak, a, face, b, g + 0.025);
-        if (pane) { flat(LIT, b[0], b[1], b[2], b[3], g + 0.025); continue; }
+        if (pane) { flat(LIT, ...b, g + 0.025); tell(...b, g + 0.025); continue; }
         const c = [b[0] + 0.05, b[1] - 0.05, b[2] + 0.05, b[3] - 0.05];
         flat(oak, ...b, g + 0.025); slope(oak, c, g + 0.055, b, g + 0.027); flat(oak, ...c, g + 0.056);
       }
@@ -122,6 +124,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
     // Above the leaves: the rest of the outline, from the transom up.
     const clip = line.map(([u, v]) => [Math.max(-hw, Math.min(hw, u)), Math.max(top, v)]), d = g + 0.02;
     for (let i = 1; i + 1 < clip.length; i++) if (clip[i][1] > top || clip[i + 1][1] > top) f.tri(fan ? LIT : wood, at(...clip[0], d), at(...clip[i], d), at(...clip[i + 1], d), N);
+    if (fan && panes && (g < 0 || !(arch || point))) tell(-hw, hw, top + 0.1, h, d);
     raised(planks ? wood : oak, -hw, hw, top - 0.05, top + 0.1, g + 0.1);
     const spoke = (u0, v0, u1, v1, r = 0.028) => { const l = Math.hypot(u1 - u0, v1 - v0), a = (-(v1 - v0) / l) * r, b = ((u1 - u0) / l) * r; f.quad(planks ? IRONWORK : bar === wood ? oak : bar, at(u0 - a, v0 - b, d + 0.03), at(u0 + a, v0 + b, d + 0.03), at(u1 + a, v1 + b, d + 0.03), at(u1 - a, v1 - b, d + 0.03), N); };
     const edge = (u) => (point ? rise + Math.sqrt(Math.max(0, w * w - (Math.abs(u) + hw) ** 2)) : arch ? rise + (h - rise) * Math.sqrt(1 - (u / hw) ** 2) : h);
@@ -211,7 +214,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       // The hole is a little larger than the opening: its edge hides behind the frame.
       openings.push({ x, y, z, nx, nz, depth, line: crown ? hull(line(fw * 0.4)) : line(fw * 0.4), set: (g) => { // g = where the glass stands: 0.02 = flat
       // A shop window: `shop`, or always lit, wide, and near the pavement. shops.js puts a room behind it, as wide as the glass: the wall before it hides the corners of an arched one.
-      if (f.panes && !door && (g < 0 || !(arch || o.point)) && (o.shop ?? ((o.lit >= 0.8 || kindOf(glass) === KIND.paneLit) && w >= 1.1 && h >= 1.5 && y < p.ground(x + nx * 0.6, z + nz * 0.6) + 1.35))) f.panes.push({ x: x + nx * g, y, z: z + nz * g, nx, nz, w, h });
+      if (f.panes && !door && (g < 0 || !(arch || o.point)) && (o.shop ?? ((o.lit >= 0.8 || [KIND.paneLit, KIND.paneHall].includes(kindOf(glass))) && w >= 1.1 && h >= 1.5 && y < p.ground(x + nx * 0.6, z + nz * 0.6) + 1.35))) f.panes.push({ x: x + nx * g, y, z: z + nz * g, nx, nz, w, h });
       if (!door) for (let i = 1; i + 1 < inn.length; i++) f.tri(glass, pt(inn[0], g), pt(inn[i], g), pt(inn[i + 1], g), N);
       if (g < 0 && sash) sash.forEach((a, i) => { const k = (i + 1) % sash.length; f.quad(joiner, pt(a, g + 0.04), pt(sash[k], g + 0.04), pt(inn[k], g + 0.04), pt(inn[i], g + 0.04), N); });
       if (fw) {
