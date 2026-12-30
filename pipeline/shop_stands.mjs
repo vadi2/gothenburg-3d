@@ -1,9 +1,10 @@
-// Pictures of what stands in shop windows, each 3.9 m wide and 2.4375 m high with the floor as its lower edge, in studio
+// Pictures of what stands in shop windows, each 3.9 m wide and 2.4375 m high (shoppers: 6.4 and 2 m) with the floor as its lower edge, in studio
 // light on a transparent background. pipeline/shop_rooms.py puts them on the sheet with the rooms.
 //   bikes.png    three places of 1.3 m: the game's own model (src/bike/electric-bike.js) in three colours
 //   clothes.png  six places of 0.65 m: people of Microsoft Rocketbox (MIT, public/cinematic/people) as mannequins without a head
 //   tables.png   two places of 1.95 m: laid tables with chairs, see shop_goods.js
 //   guests.png, company.png   the same tables with two people of Microsoft Rocketbox at each
+//   shoppers0.png, shoppers1.png   eight places of 0.8 m, 2 m high: people of Microsoft Rocketbox standing about, eight beside each other
 //   desks.png    two places of 1.95 m: a desk with screens and a swivel chair, and binders on a shelf with a plant beside it
 //   waiting.png two places of 1.95 m: a reception desk, and two armchairs with magazines and a plant
 //   chairs.png   three places of 1.3 m: Poly Haven's "Barber Shop Chair 01" (CC0), from three sides
@@ -42,14 +43,14 @@ try {
   await page.goto(`${base}/studio`);
   const pictures = await page.evaluate(async ({ only, CHAIR, MODELS }) => {
     const [THREE, { RoomEnvironment }, { GLTFLoader }, { MeshoptDecoder }, bike, { bikeMaterials }, { createGoods }] = await Promise.all(['/@id/three', '/@id/three/examples/jsm/environments/RoomEnvironment.js', '/@id/three/examples/jsm/loaders/GLTFLoader.js', '/@id/three/examples/jsm/libs/meshopt_decoder.module.js', '/src/bike/electric-bike.js', '/src/bike/materials.js', '/pipeline/shop_goods.js'].map((f) => import(f)));
-    const H = 2.4375, WIDE = 3.9, PX = 3072, loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const WIDE = 3.9, PX = 3072, loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-    renderer.setSize(PX, Math.round(PX * H / WIDE));
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
     const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.02).texture;
 
-    /** The picture of `things`, with a soft shadow of `r` metres on the floor at each x of `feet`. shade: they throw shadows on each other, under a stronger main light and dimmer surroundings. */
-    const picture = (things, feet, r, shade = false) => {
+    /** The picture of `things`, with a soft shadow of `r` metres on the floor at each x of `feet`. shade: they throw shadows on each other, under a stronger main light and dimmer surroundings. wide, high: metres in the picture. */
+    const picture = (things, feet, r, shade = false, wide = WIDE, high = 2.4375) => {
+      renderer.setSize(PX, Math.round(PX * high / wide));
       const scene = new THREE.Scene();
       scene.environment = env; scene.environmentIntensity = 0.5;
       for (const [x, y, z, power] of [[2, 5, 4, 1.6], [-4, 3, 2, 0.5]]) { const l = new THREE.DirectionalLight('#fff3e2', power); l.position.set(x, y, z); scene.add(l); }
@@ -62,16 +63,16 @@ try {
         key.position.set(1.2, 5, 4.5); key.intensity = 2.6; scene.environmentIntensity = 0.28;
         scene.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
       }
-      const camera = new THREE.OrthographicCamera(-WIDE / 2, WIDE / 2, H, 0, 0.1, 30), tip = 0.09; // from a little above; the floor under the things is 7.5 cm above the lower edge
+      const camera = new THREE.OrthographicCamera(-wide / 2, wide / 2, high, 0, 0.1, 30), tip = 0.09; // from a little above; the floor under the things is 7.5 cm above the lower edge
       camera.position.set(0, 10 * Math.sin(tip) - 0.075, 10 * Math.cos(tip)); camera.rotation.x = -tip;
       renderer.render(scene, camera);
       if (renderer.getContext().isContextLost()) throw new Error('the graphics context was lost');
       const out = document.createElement('canvas'); out.width = renderer.domElement.width; out.height = renderer.domElement.height;
-      const c = out.getContext('2d'), m = PX / WIDE;
+      const c = out.getContext('2d'), m = PX / wide;
       c.drawImage(renderer.domElement, 0, 0);
       c.globalCompositeOperation = 'destination-over';
       for (const x of feet) {
-        c.save(); c.translate((x + WIDE / 2) * m, out.height - 0.075 * m); c.scale(1, 0.07 / r);
+        c.save(); c.translate((x + wide / 2) * m, out.height - 0.075 * m); c.scale(1, 0.07 / r);
         const f = c.createRadialGradient(0, 0, 0.17 * r * m, 0, 0, r * m); f.addColorStop(0, 'rgba(12,10,8,.6)'); f.addColorStop(1, 'rgba(12,10,8,0)');
         c.fillStyle = f; c.beginPath(); c.arc(0, 0, r * m, 0, 7); c.fill(); c.restore();
       }
@@ -187,7 +188,24 @@ try {
       }));
     };
 
-    const middles = (n) => Array.from({ length: n }, (_, i) => ((i + 0.5) / n - 0.5) * WIDE);
+    const middles = (n, wide = WIDE) => Array.from({ length: n }, (_, i) => ((i + 0.5) / n - 0.5) * wide);
+    /** People who stand about in a shop: who, how they stand, and how far they are turned from the street. */
+    const shoppers = (who) => async () => {
+      const DIR = '/cinematic/people/', PLACE = 0.8, wide = who.length * PLACE, at = middles(who.length, wide), moves = await loader.loadAsync(`${DIR}moves.glb`);
+      const people = await Promise.all(who.map(async ([name, move, turn], i) => {
+        const { scene: body } = await loader.loadAsync(`${DIR}${name}.glb`), mixer = new THREE.AnimationMixer(body);
+        mixer.clipAction(moves.animations.find((a) => a.name === `${/female|woman/.test(name) ? 'f' : 'm'}_${move}`)).play(); mixer.update(0.5);
+        for (const n of ['level1', 'level2']) body.getObjectByName(n).visible = false;
+        body.traverse((o) => { o.frustumCulled = false; });
+        body.rotation.y = turn; body.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(body.getObjectByName('level0'), true); // an arm sticks out: the middle of the whole person to the middle of the place
+        const size = Math.min(1, 1.86 / (box.max.y - box.min.y)); // some are nearly two metres tall
+        body.scale.multiplyScalar(size); body.position.set(at[i] - size * (box.min.x + box.max.x) / 2, -size * box.min.y, 0);
+        if (box.max.x - box.min.x > PLACE * 0.97) throw new Error(`${name} is ${(box.max.x - box.min.x).toFixed(2)} m wide, too much for the place`);
+        return body;
+      }));
+      return picture(people, at, 0.3, true, wide, 2);
+    };
     const goods = (kind, many = 3, people = () => []) => async () => {
       const models = Object.fromEntries(await Promise.all(MODELS.map(async (m) => [m, (await loader.loadAsync(`/models/${m}/model.gltf`)).scene])));
       const timber = await new THREE.TextureLoader().loadAsync('/materials/timber-colour.webp');
@@ -197,7 +215,11 @@ try {
     // Who sits there (left and right at the square table, then at the round one), which way of sitting, where the left and the right hand are (none: on the thigh), and how far the head is turned.
     const GUESTS = [[['woman_03', 1, [[0.36, -0.1, 0.03], [0.36, 0.14, 0.05]]], ['business_male_04', 2, [[0.36, 0.15, 0.03], null], -0.15]], [['female_05', 2, [null, [0.34, 0.12, 0.17]], -0.2], ['woman_05', 1, [[0.4, 0.14, 0.03], [0.4, -0.1, 0.03]]]]];
     const COMPANY = [[['man_04', 1, [null, [0.36, 0.16, 0.03]], -0.3], ['female_14', 3, [[0.33, 0.16, 0.14], [0.37, -0.12, 0.03]]]], [['male_07', 3, [[0.38, -0.12, 0.03], [0.38, 0.12, 0.03]]], ['man_02', 2, [[0.42, 0.14, 0.03], null], 0.2]]];
+    const SHOPPERS = [
+      [['woman_01', 'idle1', 0.5], ['man_01', 'idle2', -0.6], ['female_04', 'phone1', 0.9], ['male_04', 'listen1', 2.6], ['woman_04', 'listen2', -1.2], ['man_05', 'idle3', 1.3], ['female_09', 'idle4', -2.7], ['male_11', 'idle1', 0.2]],
+      [['woman_02', 'talk1', -0.9], ['man_03', 'phone1', -0.4], ['female_13', 'idle2', 2.4], ['male_14', 'idle4', 1], ['woman_06', 'idle3', 0.8], ['man_06', 'listen2', -2.3], ['female_06', 'listen1', 1.4], ['male_13', 'idle2', -1.4]]];
     const makers = {
+      shoppers0: shoppers(SHOPPERS[0]), shoppers1: shoppers(SHOPPERS[1]),
       bikes: () => picture(bikes(), middles(3), 0.58),
       clothes: async () => picture(await clothes(), middles(6), 0.3),
       chairs: async () => { const seats = await chairs(); return picture(seats, seats.map((s) => s.position.x), 0.5); },

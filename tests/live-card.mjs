@@ -147,6 +147,28 @@ async function large(name, page, asked, opener, { touch = false, place = 'Haga' 
   await shut('a click beside it', () => (touch ? page.touchscreen.tap(size.width / 2, 3) : page.mouse.click(size.width / 2, 3)));
   await shut('Back', () => page.goBack());
   await shut('its button', () => act(viewer.getByRole('button', { name: 'Close' })));
+  // Opened again before the step back in the history has arrived, as happens on a slow computer: it stays, and Back closes it.
+  await act(opener);
+  await viewer.waitFor({ state: 'visible' });
+  const again = await opener.evaluate((small) => new Promise((done) => {
+    const large = document.getElementById('viewer');
+    addEventListener('popstate', () => setTimeout(() => done([large.open, !!history.state?.viewer])), { once: true });
+    large.addEventListener('close', () => small.click(), { once: true });
+    large.close();
+  }));
+  same(`${name}: opened again at once, it stays open`, again, [true, true]);
+  await shut('Back, after that,', () => page.goBack());
+  // Both clicks at once, before the page heard of the closing: no step in the history too many, on which Back would do nothing.
+  await act(opener);
+  await viewer.waitFor({ state: 'visible' });
+  const steps = await opener.evaluate((small) => new Promise((done) => {
+    const large = document.getElementById('viewer'), were = history.length;
+    large.addEventListener('close', () => setTimeout(() => done([large.open, history.length - were]), 300), { once: true });
+    large.close();
+    small.click();
+  }));
+  same(`${name}: closed and opened in one go, it stays open`, steps, [true, 0]);
+  await shut('its button, after that,', () => act(viewer.getByRole('button', { name: 'Close' })));
   await opener.focus(); // with the keyboard: there and back
   await page.keyboard.press('Enter');
   await viewer.waitFor({ state: 'visible' });
@@ -404,6 +426,7 @@ async function pins() {
   // News while a large picture is open waits: the panel it was opened from is still there.
   await panel.locator('.pair').focus();
   await page.keyboard.press('Enter');
+  await page.locator('#viewer').waitFor({ state: 'visible' });
   answers.closed = [{ ...pull(20, 'Meanwhile', 1), body: `![Before and after: Haga](${RAW}20.jpg#at=-200,60)` }];
   const questions = asked.length, windows = () => page.locator('#change-pins .pin[title^="2 improvements here, the latest: Meanwhile"]').count();
   await later(page, 4);
