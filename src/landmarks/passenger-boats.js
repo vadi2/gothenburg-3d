@@ -17,7 +17,7 @@ const BOATS = [
   const [e0, n0] = b.stern, [e1, n1] = b.bow;
   return { ...b, e: (e0 + e1) / 2, n: (n0 + n1) / 2, angle: Math.atan2(n1 - n0, e1 - e0), half: Math.hypot(e1 - e0, n1 - n0) / 2 };
 });
-const SPEC = { deck: 2.1, bow: 1.4, stern: 0.35, hull: WHITE, boot: BOOT, transom: 0.35, bulwark: 0.7, fine: 2.4 };
+const SPEC = { deck: 2.1, bow: 1.4, stern: 0.35, hull: WHITE, boot: BOOT, transom: 0.22, bulwark: 0.7, fine: 2.4 };
 
 /** Whether something at world x, z would lie in or right beside one of them: the small boats that boats.data.json has there give way. */
 export const byPassengerBoats = (x, z) => BOATS.some((b) => {
