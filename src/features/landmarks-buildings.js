@@ -57,6 +57,7 @@ export default {
         data.carved = true; // so passages.js keeps it
         for (const run of open.runs) gates.push({ ...run, h: passageHeight(run.h, data.h / 10), outline });
       }
+      for (const [x, z] of b.covers ?? []) { const r = replace(x, z, { reach: 150, solid: false }); if (r) (ctx.modelled ??= []).push(taken.get(r)); } // the model stands there too, within its own `solids`: no door of a neighbour, no tree
       for (const [x, z] of b.gone ?? []) replace(x, z, { solid: false }); // pulled down since the map was drawn
       if (b.lampsGone) ctx.load('furniture').then(({ points }) => clearLamps(points.street_lamp, b.lampsGone), () => {}); // reported by the furniture feature
       const [x, z] = b.origin, rot = (b.heading * Math.PI) / 180, [lx, lz] = b.door ?? [0, 0];
