@@ -20,7 +20,7 @@ const LEAVES = ['#4d6b36', '#5d7d40', '#3f5a2f', '#6b7f45'];
 export function* furnishFields(ctx, mat, paved) {
   const { THREE } = ctx, room = ctx.furniture?.room, fields = new Map();
   const things = [...TABLES.map((t) => ({ ...t, parts: CROSS })), ...LOUNGES.map(([x, z]) => ({ x, z, rot: 0, look: 'lounge', field: 'lounges', parts: ROUND })), ...TUBS.map(([x, z]) => ({ x, z, rot: 0, look: 'tub', field: 'tubs', parts: TUB }))];
-  // First who has room between the lamps, trees and doors, then all of them take their places: chairs of one field stand closer to each other than strangers' things may.
+  // The trees are in ctx.postAt only. First who has room between the lamps, trees and doors, then all of them take their places: chairs of one field stand closer to each other than strangers' things may.
   const solid = [];
   for (const [i, it] of things.entries()) {
     if (i % 8 === 7) yield;
@@ -28,8 +28,9 @@ export function* furnishFields(ctx, mat, paved) {
     if (it.parts === CROSS) { it.x += 0.16 * (r('x') - 0.5); it.z += 0.16 * (r('z') - 0.5); }
     it.rot += (Math.floor(r('q') * 4) * Math.PI) / 2 + 0.16 * (r('t') - 0.5);
     const under = [[0, 0], [0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]].map(([a, b]) => [it.x + a, it.z + b]), high = under.map(([x, z]) => { const y = ctx.heightAt(x, z); return y + paved(x, z, y); });
-    if (Math.max(...high) - Math.min(...high) > (it.look === 'lounge' ? SKIRT : 0.25) || under.some(([x, z]) => ctx.blockedAt(x, z)) || room?.fits(it, it.parts) === false) continue;
-    it.y = high[0];
+    const low = Math.min(...high), slope = Math.max(...high) - low;
+    if (slope > (it.look === 'lounge' ? SKIRT : 0.16) || under.some(([x, z]) => ctx.blockedAt(x, z) || ctx.postAt?.(x, z, 0.3)) || room?.fits(it, it.parts) === false) continue;
+    it.y = it.look === 'lounge' ? high[0] : low + 0.35 * slope; // as the shops' own tables
     it.tint = 0.86 + 0.22 * r('c');
     if (it.look !== 'tub' && r('g') < GUESTS) Object.assign(it, { group: 0, shuts: 0, top: TOP, seats: it.look !== 'lounge' && r('s') < 0.5 ? FOUR : [FOUR[2], FOUR[3], FOUR[0]] }); // not in the way into a lounge
     solid.push(it);
