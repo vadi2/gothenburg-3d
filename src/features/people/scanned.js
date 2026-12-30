@@ -781,7 +781,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   let frame = 0, dt = 0, moved = false, open = false; // open: this frame's people are drawn, riders may join them
   // sky-contact.js puts a soft shadow under everybody listed here, and traffic.js stops for them.
   const feet = Object.assign(new THREE.Object3D(), { name: 'people-scanned', count: 0, instanceMatrix: { array: new Float32Array(ROWS * 16), count: ROWS } });
-  feet.userData.bones = { joints, data, stride: WIDE * 4 }; // for tests/people-feet.mjs
+  feet.userData.bones = { joints, data, stride: WIDE * 4, get frame() { return frame; } }; // for tests/people-feet.mjs and cyclists.mjs
   /** Takes a row of bones for s, or keeps its own. Returns whether it has one. */
   function board(s) {
     if (s.row < 0) { if (!free.length) return false; s.row = free.pop(); s.raise[0] = s.raise[1] = -1; s.clip = null; holders.add(s); }
