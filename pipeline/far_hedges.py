@@ -22,6 +22,7 @@ BOXES = [(-6050, -6750, -5008, -2400), (-5008, -6750, -4000, -5168)]  # m east a
 OPEN = shapely.box(-5340, -5428, -5333, -5424)  # the hedge of the survey has gone before the gate of a garage since: photo of 2025
 UNIT = 0.5  # m
 SHORTEST = 2  # m
+WALK = 1.2  # m from the middle of a path to its edge, as drawn: many a hedge stands right beside one
 WIDER = {"utby-west": [(4400, -3900, 5000, -2670)],
          "bjorkekarr-villas": [(5000, -1870, 5572, -1495), (5000, -1495, 5630, -1330), (5000, -1330, 5728, -1145), (5000, -1145, 5745, -1110), (5000, -1110, 5800, -400)]}  # x0, z0, x1, z1, m: hedges in more than the "boxes" of the place, where others have built the houses already
 
@@ -49,7 +50,7 @@ def main(raw="data-raw", out="public/data", *only):
     for place in dict.fromkeys([*only, *(["west"] if any(lands[p].intersects(west) for p in only) else [])]) or lands:
         land, rows = lands[place], []
         lines = [] if place in traced else [g.simplify(0.2) for g in everything if g.intersects(land)]
-        in_the_way = shapely.union_all([g for g in houses if g.intersects(land)]).buffer(0.4) | outskirts(out, land)
+        in_the_way = shapely.union_all([g for g in houses if g.intersects(land)]).buffer(0.4) | outskirts(out, land, WALK)
         for g in sorted(once(cut(cut(lines, land, True) + traced.get(place, []), in_the_way, False), 0.8), key=lambda g: g.coords[0]):
             if any(g.distance(spot) < 1 for spot in gone.get(place, [])):
                 continue
