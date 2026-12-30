@@ -98,7 +98,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
       title.textContent = t('Clue');
       texts.replaceChildren(el('p', 'far'));
       acts.replaceChildren(act(t('Take me closer'), 'I', 'RS', jump, true), act(t('I’ll ride there'), '', '', () => give(offer)));
-      more.replaceChildren(link(t('Another clue'), swap), link(t('Just explore'), leave));
+      more.replaceChildren(...others(), link(t('Just explore'), leave));
       where();
     } else {
       title.textContent = t('All found');
@@ -108,6 +108,8 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
     }
     room();
   }
+  const left = () => known.filter(({ id }) => !album.has(id)).length;
+  const others = () => (left() > 1 ? [link(t('Another clue'), swap)] : []); // of the last one there is no other
   function drawClue() {
     const n = album.hints(clue.id);
     title.textContent = t('Clue');
@@ -115,7 +117,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
     if (n > 1) texts.append(el('p', 'where'));
     acts.replaceChildren(act(t('This is it'), 'X', 'LB', guess, true));
     if (n < HINTS) acts.append(act(t('Hint'), 'I', 'RS', hint));
-    more.replaceChildren(link(t('Another clue'), swap), link(t('Just explore'), leave));
+    more.replaceChildren(...others(), link(t('Just explore'), leave));
     where();
   }
   function drawFind() {
@@ -128,7 +130,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
     texts.replaceChildren(picture, words);
     toStory = act(t('Its story'), '', '', (e) => tales.tell(won.clue.place, !e.detail));
     toStory.hidden = tales.tells(won.clue.place);
-    acts.replaceChildren(act(t('Next clue'), 'I', 'RS', next, true), toStory);
+    acts.replaceChildren(left() ? act(t('Next clue'), 'I', 'RS', next, true) : act(t('Look at the album'), 'J', '☰', () => { next(); page.open(); }, true), toStory);
     more.replaceChildren();
   }
   const direction = ({ place: { parts: [{ x, z }] } }) => said[towards(x - player.position.x, z - player.position.z)]();
@@ -185,9 +187,10 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
   /** To a street not far from the clue on offer, and there it is. */
   function jump() {
     if (!riding()) return; // while another place is being prepared nobody can be put down
+    const it = offer, spot = closer(it.place.parts[0], player.position, (x, z, r) => ctx.nearestRoad(x, z, r, stops) ?? ctx.minimap?.engine.nearestFar(x, z, r)); // the land round the city has its streets in the map
+    if (!spot) { tell(t('The way there isn’t ready yet. Try again in a moment.')); return; }
     aside.clear(); // what was far off when it was put aside may be near there
-    const it = offer, spot = closer(it.place.parts[0], player.position, (x, z, r) => ctx.nearestRoad(x, z, r, stops));
-    if (spot) ctx.land(spot.x, spot.z, true); // the bike is there at once, what stands around it a moment later
+    ctx.land(spot.x, spot.z, true, spot.along); // the bike is there at once, what stands around it a moment later
     give(it);
   }
   /** The next clue: what the album says one was at, if it is not far, or the nearest. */
@@ -204,8 +207,8 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
     const old = clue ?? offer;
     if (!old) return;
     aside.add(old.id);
-    const left = known.filter(({ id }) => !album.has(id)), here = left.filter((c) => effort(c) <= FAR), all = (list) => list.every(({ id }) => aside.has(id));
-    if (all(left) || (here.length > 1 && all(here))) { aside.clear(); aside.add(old.id); } // once round: they come again
+    const open = known.filter(({ id }) => !album.has(id)), here = open.filter((c) => effort(c) <= FAR), all = (list) => list.every(({ id }) => aside.has(id));
+    if (all(open) || (here.length > 1 && all(here))) { aside.clear(); aside.add(old.id); } // once round: they come again
     album.now = null;
     next();
   }

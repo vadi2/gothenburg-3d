@@ -16,13 +16,13 @@ const SQUARE = [[-1436, 2400], [-1427, 2398], [-1424, 2408], [-1420.6, 2417], [-
   [-1424, 2461], [-1421, 2468], [-1414, 2475], [-1415.6, 2480.4], [-1419, 2479], [-1425, 2471.5], [-1430.4, 2470.6], [-1433, 2467], [-1432.4, 2464], [-1430.2, 2460], [-1429, 2456], [-1427.6, 2447.6],
   [-1427.2, 2443.4], [-1427.4, 2439.3], [-1428.5, 2434.4], [-1431, 2429], [-1436, 2422], [-1440, 2418.4], [-1444, 2418], [-1449, 2426], [-1449, 2434], [-1454, 2438], [-1456, 2430], [-1450, 2421], [-1444, 2409]];
 
-const band = (line, half) => { // one side of the line there, and the other back
+export const band = (line, half) => { // one side of the line there, and the other back
   const side = (s) => line.map(([x, z], i) => { const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) / half; return [x - (s * (b[1] - a[1])) / l, z + (s * (b[0] - a[0])) / l]; });
   return [...side(1), ...side(-1).reverse()];
 };
 
 /** A ring with its corners rounded off, twice; or a line, which keeps its ends. */
-const soft = (ring, open = false) => {
+export const soft = (ring, open = false) => {
   for (let n = 0; n < 2; n++) {
     const cut = (open ? ring.slice(0, -1) : ring).flatMap(([x, z], i) => { const [a, b] = ring[(i + 1) % ring.length]; return [[0.75 * x + 0.25 * a, 0.75 * z + 0.25 * b], [0.25 * x + 0.75 * a, 0.25 * z + 0.75 * b]]; });
     ring = open ? [ring[0], ...cut.slice(1, -1), ring.at(-1)] : cut;

@@ -20,7 +20,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, bridge_ramps, bridges_over_streets, busways, car_parks, clear_doorsteps, cycle_paths, flex_stops, future_roads, kerbs_by_paths, lay_bys, new_cycle_paths, no_pavements, one_way_paths, pack, path_edges, path_room, path_surfaces, pavement_widths, planned_tracks, ride_side, road_ends, road_widths, round_bends, seen_streets, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, streets_off_paths, tram_stop_decks, walk_sides, yard_ways
+import around_houses, bridge_ramps, bridges_over_streets, busways, car_parks, clear_doorsteps, cycle_paths, flex_stops, future_roads, kerbs_by_paths, lay_bys, new_cycle_paths, no_pavements, one_way_paths, pack, path_edges, path_room, path_surfaces, pavement_widths, planned_tracks, ride_side, road_ends, road_widths, round_bends, seen_streets, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, streets_off_paths, tram_stop_decks, walk_sides, whole_paths, yard_ways
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -324,8 +324,12 @@ def main(raw, out):
                 water.append({"r": rg, "c": r.get("class"), "n": (r.get("names") or {}).get("primary")})
         for ln in lines(g):
             water.append({"l": dm(ln.coords), "c": r.get("class")})
-    COVERED = [24081, -34221, 22931, -32841]  # under Grafiska vägen in Mölndal the river runs in a culvert (aerial photo of 2021)
-    water = [w for w in water if w.get("l") != COVERED]
+    COVERED = [[24081, -34221, 22931, -32841],  # under Grafiska vägen in Mölndal the river runs in a culvert (aerial photo of 2021)
+               # Gullbergsån under the motorway at Gårda, under Olskroksmotet and under Partihandelsgatan (aerial photo of 2025)
+               [16704, 12374, 16996, 13100],
+               [17051, 11041, 16727, 11355, 16583, 11646, 16570, 11968, 16704, 12374],
+               [16278, 6173, 17328, 10074, 17282, 10861, 17051, 11041]]
+    water = [w for w in water if w.get("l") not in COVERED]
     for w in water:  # the basin at the north end of Lindholmen's dock holds the dock's water (aerial photo of 2025), it is no pond
         if w["c"] == "water" and w.get("r") and any(abs(x + 14600) < 150 and abs(y - 730) < 150 for x, y in zip(w["r"][0][::2], w["r"][0][1::2])):
             w["c"] = "canal"
@@ -343,6 +347,8 @@ def main(raw, out):
         slid, slid_again = {}, {}
         path_edges.fix(segs, layout[1], blds, slid)  # once the streets lie where they are
         ride_side.fix(segs, layout[1], blds, slid_again)
+        slid_whole = {}
+        whole_paths.fix(segs, layout[1], blds, slid_whole)
         road_widths.beside_ramps(segs)  # needs the measured widths
         path_room.fix(segs, blds)
         seen_streets.fix(segs)  # what only the eye finds
@@ -394,6 +400,7 @@ def main(raw, out):
             seen_streets.take_along(pts.get(name, []))
         path_edges.take_along(pts, slid)
         path_edges.take_along(pts, slid_again)
+        path_edges.take_along(pts, slid_whole)
         for name in street_middles.ON_STREETS:
             along_kerbs(pts.get(name, []))
             along_paths(pts.get(name, []))
