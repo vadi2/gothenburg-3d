@@ -10,7 +10,7 @@ from build_boats import MOORED, hull
 OUT = "src/features/boats.data.json"
 START, LENGTH = Point(252, 903), 600  # m east and north, along the shore to the north-east
 OPEN = 26                             # m of river needed beside the quay
-GONE = {"Astoria"}                    # as LEFT in src/landmarks/afloat.js
+FIRST = Point(406, 1032)              # from here on they lie: the hotel ship is at the quay before it, and west of her there is nothing
 
 
 # Old wooden boats, as in the photos of the quay: a fishing boat and a two-master. Kinds from 4 on are written as 8, 9...
@@ -29,7 +29,7 @@ def main():
     river = max((w for w in load("water", "water") if w["c"] == "river" and w.get("r")), key=lambda w: poly(w["r"][0]).distance(START) * -1)
     around = START.buffer(900)
     water = poly(river["r"][0]).intersection(around)
-    houses = [poly(b["r"][0]) for b in load("buildings", "buildings") if b.get("n") not in GONE and abs(b["r"][0][0] - 5000) < 6000 and abs(b["r"][0][1] - 11000) < 6000]
+    houses = [poly(b["r"][0]) for b in load("buildings", "buildings") if abs(b["r"][0][0] - 5000) < 6000 and abs(b["r"][0][1] - 11000) < 6000]
     ways = [LineString([(p[i] / 10, p[i + 1] / 10) for i in range(0, len(p), 2)]) for p in (s["p"] for s in load("roads", "segments")) if abs(p[0] - 5000) < 6000 and abs(p[1] - 11000) < 6000 and len(p) > 3]
     free = water.buffer(-.1).difference(unary_union([h.buffer(3) for h in houses] + [w.buffer(3) for w in ways]))
 
@@ -44,7 +44,7 @@ def main():
     rows = [m[i:i + 4] for i in range(0, len(m), 4)]
     strip = line.buffer(14)
     rows = [r for r in rows if not strip.contains(Point(r[1] / 10, r[2] / 10))]
-    rnd, placed, s = random.Random(5), [], 2.0
+    rnd, placed, s = random.Random(5), [], line.project(FIRST)
     while s < line.length - 20:
         k = rnd.choice([1, 2, 2, 3, 4, 4, 4, 5, 5])
         length, beam = BOATS[k]

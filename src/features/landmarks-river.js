@@ -215,7 +215,7 @@ export default {
       solid(ring, b);
       const key = ring[0].map((c) => Math.round(c / 600)).join();
       if (!fleet.has(key)) fleet.set(key, sculptor(THREE));
-      buildShip(fleet.get(key), b, ring, { cabin: GLASS });
+      for (const r of buildShip(fleet.get(key), b, ring, { cabin: GLASS })) solid(ccw(r));
     }
     const museum = sculptor(THREE);
     for (const r of museumDecks(museum)) solid(ccw(r));

@@ -6,9 +6,8 @@ import { isShip } from './ships.js';
 /** Moored ships that landmarks-river.js models by itself: middle in metres, east and north. */
 export const VIKING = { e: -86.5, n: 616 }, EIRA = { e: -612.2, n: -202.6 };
 
-/** Ships that the map still has but that have left: the hotel ship Astoria was towed from Gullbergskajen to Sundsvall in September 2017.
- *  Kalmarsund is on none of the aerial photos of 2021, 2023 and 2025. */
-const LEFT = new Set(['Astoria', 'Kalmarsund']);
+/** Ships that the map still has but that have left: Kalmarsund is on none of the aerial photos of 2021, 2023 and 2025. */
+const LEFT = new Set(['Kalmarsund']);
 
 /** Ships that lie elsewhere than the map has them, with their outline there, off the aerial photos of 2023 and 2025: the patrol boat is outside the monitor Sölve. */
 const MOVED = { 'HMS Hugin': [-4277, 2021, -4299, 2003, -4350, 1955, -4434, 1842, -4492, 1735, -4464, 1708, -4398, 1794, -4327, 1896, -4288, 1959] };
