@@ -33,7 +33,7 @@ function build(p, f, drop) {
   const dress = (ring, top, ...stripes) => { f.walls(ring, foot, STONE, GRANITE); f.walls(ring, STONE, top, BRICK); for (const y of stripes) f.band(ring, y, y + 0.1, 0.02, RED); };
   nave(p, f, dress, foot);
   for (const s of [-1, 1]) { side(p, f, s, dress); wing(p, f, s, dress); }
-  court(p, f, foot); tower(p, f, dress);
+  court(p, f, foot); tower(p, f);
 }
 
 const round = (p, x, y, z, nx, r) => { p.disc(r + 0.09, BLACK, x, y, z, nx, 0, 0.03); p.disc(r, SKY, x, y, z, nx, 0, 0.05); };
@@ -58,13 +58,13 @@ function nave(p, f, dress, foot) {
   for (const s of [-1, 1]) {
     f.quad(GRANITE, [AISLE.end, foot, s * Z], [b, foot, s * Z], [b, STONE, s * Z], [AISLE.end, STONE, s * Z], [0, 0, s]); f.quad(BRICK, [AISLE.end, STONE, s * Z], [b, STONE, s * Z], [b, low, s * Z], [AISLE.end, low, s * Z], [0, 0, s]);
     f.quad(BLACK, [a, low, s * Z], [b, low, s * Z], [b, EAVE, s * Z], [a, EAVE, s * Z], [0, 0, s]);
-    for (let i = 0; i <= n; i++) { const x = a + i * pitch; if (i && i < n) f.block(x, s * Z, 0, s, 0.3, low, EAVE - 0.06, 0.24, BLACK); if (i < n) f.window(x + pitch / 2, s * Z, 0, s, 7.6, 0.62, 1.75, { frame: EDGE, bar: EDGE, bars: [0, 0], fw: 0.05, out: 0.03, depth: 0.05, lit: 0.8, glass: undefined }); }
+    for (let i = 0; i <= n; i++) { const x = a + i * pitch; if (i && i < n) f.block(x, s * Z, 0, s, 0.3, low, EAVE - 0.06, 0.24, BLACK); if (i < n) f.window(x + pitch / 2, s * Z, 0, s, 7.6, 0.62, 1.75, { frame: EDGE, bar: EDGE, bars: [0, 0], fw: 0.05, out: 0.03, depth: 0.05, lit: 0.8 }); }
     f.quad(SHEET, [a, EAVE, s * (HALF + 0.15)], [b, EAVE, s * (HALF + 0.15)], [b, RIDGE, 0], [a, RIDGE, 0], [0, 1, s]);
     f.block((a + b) / 2, s * (HALF - 0.05), 0, s, b - a, EAVE - 0.18, EAVE + 0.02, 0.24, EDGE); f.quad(EDGE, [a, EAVE - 0.18, s * Z], [b, EAVE - 0.18, s * Z], [b, EAVE - 0.18, s * HALF], [a, EAVE - 0.18, s * HALF], [0, -1, 0]);
   }
   p.block(a, b, RIDGE - 0.08, RIDGE + 0.09, -0.14, 0.14, EDGE);
   // The apse under half a cone
-  const ring = apse(), high = EAVE + 0.02, lip = apse().map(([x, z]) => [LONG + (x - LONG) * 1.05, -0.2 + (z + 0.2) * 1.05]);
+  const ring = apse(), high = EAVE + 0.02, lip = ring.map(([x, z]) => [LONG + (x - LONG) * 1.05, -0.2 + (z + 0.2) * 1.05]);
   dress(ring, high, ...bands); f.band(ring, high - 0.14, high + 0.02, 0.12, EDGE);
   for (let i = 0; i < 12; i++) f.tri(SHEET, [lip[i][0], high, lip[i][1]], [lip[i + 1][0], high, lip[i + 1][1]], [LONG, high + 1.25, -0.2], [lip[i][0] - LONG, 4, lip[i][1]]);
 }
@@ -93,11 +93,11 @@ function side(p, f, s, dress) {
   f.window(20.6, s * WING.z1, 0, s, 0.3, 1.5, 2.1, { ...pane, bars: [2, 1] });
   { const at = [OUT.x0, s * 13.2]; f.quad(BLACK, ...[[-0.6, 0.1], [0.6, 0.1], [0.6, 2.1], [-0.6, 2.1]].map(([u, y]) => [at[0] - 0.02, y, at[1] + u]), [-1, 0, 0]); for (let i = 0; i < 5; i++) f.block(at[0], at[1] - 0.6 + i * 0.3, -1, 0, 0.12, 0.1, 2.1, 0.05, BRICK); for (let i = 0; i < 7; i++) f.block(...at, -1, 0, 1.2, 0.1 + i * 0.32, 0.18 + i * 0.32, 0.05, BRICK); } // a lattice of bricks
   for (const [x, q] of [[OUT.x0 + 0.2, OUT.z - 0.3], [OUT.x1 - 0.2, OUT.z]]) p.limb([x, -2, s * (q + 0.08)], [x, lean(q) - 0.2, s * (q + 0.08)], 0.05, 0.05, EDGE, 6);
-  bay(p, f, s, dress);
+  bay(p, f, s);
 }
 
 /** A bay of glass in frames of oak under a rounded lid: in the north a window from the floor to the roof, in the south the way in. */
-function bay(p, f, s, dress) {
+function bay(p, f, s) {
   const [x0, x1, z0, z1, y] = [7.9, 11.1, OUT.z, 16.5, 4.05], ring = half(s, x0, x1, z0, z1), door = s > 0;
   f.walls(ring, -3.5, STONE, GRANITE);
   for (const e of edges(ring)) {
@@ -135,7 +135,7 @@ function wing(p, f, s, dress) {
   for (const t of [2.4, 6.2, 10]) f.window(x + t, s * z0, 0, -s, 0.5, 2.4, 2.1, { ...pane, bars: [2, 0] }); // towards the court
 }
 
-/** The open court between the wings, a storey's foot above the graves, with steps to the west and the north and a slope to the south. */
+/** The open court between the wings, 1.3 m above the paths, with steps to the west and the north and a slope to the south. */
 function court(p, f, foot) {
   f.quad(PAVING, [COURT, 0, -4.4], [0, 0, -4.4], [0, 0, 4.4], [COURT, 0, 4.4], [0, 1, 0]);
   f.walls(rect(COURT, WING.x, -4.4, 4.4), foot, 0, STEP);
@@ -154,7 +154,7 @@ function court(p, f, foot) {
   f.window(0, 0, -1, 0, 0.03, 3.4, 2.5, { frame: EDGE, glass: OAK, bar: OAK, bars: [3, 0], door: true, panes: true, fan: false, fw: 0.14, out: 0.05, depth: 0.35, lit: 0.6 });
 }
 
-function tower(p, f, dress) {
+function tower(p, f) {
   const [[x0, z0], , [x1, z1]] = TOWER, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   f.walls(TOWER, -4, BRICKTOP, BRICK);
   for (let i = -1; i < 10; i++) f.band(TOWER, 2.1 + i * 1.3, 2.24 + i * 1.3, 0.02, RED);

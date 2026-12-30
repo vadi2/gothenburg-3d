@@ -1,7 +1,7 @@
 # Lundby nya kyrka, the Catholic church, the chapels on Västra kyrkogården, Tabernaklet
 
 For T23, T46. Twenty-six churches and chapels were compared with the city's aerial photos (Ortofoto, CC0, April 2025 and 2021). These four differ most; Sankt Pauli kyrka is in [its own page](st-pauli-and-four-places.md).
-**Seen** unless marked (w) = written, (a) = assumed, (m) = measured by fitting a camera to the photo and the map's outline, good to about a metre. Photos: [lundby-sw], [lundby-nw], [kristus-ne], [lukas-book] in [photos.md](photos.md). Places in metres, x east, z south.
+**Seen** unless marked (w) = written, (a) = assumed, (m) = measured by fitting a camera to the photo and the map's outline, good to about a metre. Photos: [lundby-sw], [lundby-nw], [kristus-ne], [lukas-book], [tabernaklet-corner] in [photos.md](photos.md). Places in metres, x east, z south.
 The game was looked at in Standard on 7dc4dff26, 14:00.
 
 ## Lundby nya kyrka (-3073,2), row 257
@@ -13,9 +13,9 @@ Game: -3135,-38 facing yaw 133; -3114,24 facing yaw 42.
 - **Heights** (m): wings 5.3 m to the eaves and 6.2 m at the ridge; nave 11.7 m to the eaves and 14.8 m at the ridge. All roofs are shallow.
 - **Brick**: warm orange-red, `#d57b59` in full sun, `#c0948a` hazy, in long thin bricks with pale joints. **Thin smooth bands of a flatter red `#c87658`** cross the walls, on the nave's gable too. A low foot of pale rough granite.
 - **Roofs**: pale green-grey standing-seam metal, `#bbcac2` on the nave's sunny side, `#8c9393` on the wings. Dark metal edges and gutters. Not slate.
-- **The nave's long sides have one continuous black band of windows under the eaves**, 12 on each side (24 in all, w), with black posts. Its west gable: one large round window, a small gilded cross on the tip.
+- **The nave's long sides have one continuous black band of windows under the eaves**, 21 bays on each side with black posts between them, the last three before the west gable dark (counted in the photo; the parish writes of 24 windows in all). Its west gable: one large round window, a small gilded cross on the tip.
 - **Wings**: plain walls with upright windows in brown frames, alone or two to three together; a small round window in each west gable, below it in the southern one five narrow slits. On the north side a glazed bay with a rounded top stands out by some 3 m, x -3075 to -3072, to about z -16.
-- **The tower** stands alone before the southern wing's west end, corner to corner x -3100.8 to -3097.3, z 7.5 to 11 (a, half a metre), **3.5 m square**. Brick to 18.7 m, on top a slightly narrower black metal lantern with level louvres to 22.2 m (m), then a **gilded cockerel** nearly 2 m high. The brick is divided by the red bands into fields of nearly 2 m; four of the middle ones have one narrow dark slit on each side.
+- **The tower** stands alone before the southern wing's west end, corner to corner x -3100.8 to -3097.3, z 7.5 to 11 (a, half a metre), **3.5 m square**. Brick to 18.7 m, on top a slightly narrower black metal lantern with level louvres to 22.2 m (m), then a **gilded cockerel** nearly 2 m high. The brick is divided by the red bands into fields of some 1.3 m; every second of the upper ones, four in all, has one narrow dark slit on each side.
   Near the top a round white clock, about 1.9 m across, plain strokes, no numerals (seen on three sides, the fourth a).
 - **Round it**: gravel and asphalt paths, graves with grey granite kerbs close up to the church on the north side, a wall of large rough dark blocks along the slope in the south-west with a climbing hydrangea over it.
 

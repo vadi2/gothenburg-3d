@@ -3,7 +3,7 @@
 // Outlines and the heights of the roofs: the city's survey. Roof lights, chimneys, hatches and the white wall: its aerial photo of 2025. The southern fronts, the rows of slits,
 // the porch and the chimney: a photo in the city museum's conservation programme (looked at only). Nobody photographed the east: its narrow windows are described, their number is a guess.
 import { paint } from '../../core/landmark-kit.js';
-import { rect } from './facade.js';
+import { edges, rect, wall } from './facade.js';
 
 const MARBLE = paint('#d9dad6', 'step'), WHITE = paint('#dcdbd5', 'ochre'), COPPER = paint('#7fb4a7', 'copper'), GREEN = paint('#6d9c90', 0), BROWN = paint('#988783', 'copper'), EDGE = paint('#3b3a38', 0), BLACK = paint('#1f2224', 0);
 const GLASS = paint('#39444a', 'pane'), FLUE = paint('#6d5a50', 0), STONE = paint('#a9a8a3', 'granite'), OAK = paint('#6d5139', 'wood'), POST = paint('#e2e1dc', 0);
@@ -20,13 +20,10 @@ export default [
   { ...at, name: 'Västra kyrkogården, long building', at: [-3061, 3080], door: [-17.6, 20], open: true, solids: [SHED, CHIMNEY], build: shed },
 ];
 
-/** Edge of a flat roof round a ring: a strip of metal and the lid. */
-function lid(p, ring, y, high, edge, top) { p.prism(p.grow(ring, 0.12), y - high, y, edge, top); }
 
 function chapels(p, f, drop) {
   const foot = -drop - 1.5, house = [[DEEP, 0], [WIDE, 0], [WIDE, LONG], [DEEP, LONG], [DEEP, LONG - SIDE], [0, LONG - SIDE], [0, SIDE], [DEEP, SIDE]];
-  f.walls(house, foot, 0.12, STONE); f.walls(house, 0.12, LOW - 0.2, WHITE); lid(p, house, LOW, 0.24, GREEN, COPPER);
-  for (const [ring, y, edge, top] of [[rect(...EAST), LOW - 0.25, GREEN, COPPER], [rect(...WEST), LOW - 0.35, EDGE, BROWN]]) { f.walls(ring, foot, 0.12, STONE); f.walls(ring, 0.12, y - 0.2, WHITE); lid(p, ring, y, 0.24, edge, top); }
+  for (const [ring, y, edge, top] of [[house, LOW, GREEN, COPPER], [rect(...EAST), LOW - 0.25, GREEN, COPPER], [rect(...WEST), LOW - 0.35, EDGE, BROWN]]) { f.walls(ring, foot, 0.12, STONE); f.walls(ring, 0.12, y - 0.2, WHITE); p.prism(p.grow(ring, 0.12), y - 0.24, y, edge, top); }
   chapel(p, f, 0, -1, foot); chapel(p, f, LONG, 1, foot);
   roof(p, f);
 
@@ -68,7 +65,7 @@ function roof(p, f) {
 function shed(p, f, drop) {
   const foot = -drop - 1.5, high = (x) => 3.3 + (x + 17.8) * 0.13, end = 53.5; // the roof falls to the west
   f.walls(SHED, foot, 0.12, STONE);
-  SHED.forEach((a, i) => { const b = SHED[(i + 1) % SHED.length], n = [b[1] - a[1], a[0] - b[0]]; f.quad(WHITE, [a[0], 0.12, a[1]], [b[0], 0.12, b[1]], [b[0], high(b[0]) - 0.1, b[1]], [a[0], high(a[0]) - 0.1, a[1]], [-n[0], 0, -n[1]]); });
+  for (const e of edges(SHED)) wall(f, e, 0.12, (x) => high(x) - 0.1, WHITE);
   const slab = (x0, x1, z0, z1) => {
     const P = (x, z, d) => [x, high(x) - d, z], q = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
     f.quad(BROWN, ...q.map(([x, z]) => P(x, z, 0)), [0, 1, 0]); f.quad(WHITE, ...q.map(([x, z]) => P(x, z, 0.26)), [0, -1, 0]);
@@ -78,7 +75,7 @@ function shed(p, f, drop) {
   for (const x of [-23.4, -18.1]) for (const z of [48.7, 51, 53.2]) p.box(0.09, high(x) - 0.2 + 1.5, 0.09, POST, x, (high(x) - 0.2 - 1.5) / 2, z);
   f.quad(STONE, [-23.6, 0.02, 46.5], [-18, 0.02, 46.5], [-18, 0.02, end], [-23.6, 0.02, end], [0, 1, 0]);
   const pane = { frame: EDGE, bar: EDGE, bars: [1, 0], fw: 0.06, out: 0.02, depth: 0.14, lit: 0.3 }, leaf = { frame: POST, glass: OAK, bar: OAK, bars: [1, 0], panes: false, fan: false, fw: 0.09, out: 0.03, depth: 0.15 };
-  const east = (z) => -17.6 - ((z + 12.1) / 58.6) * 0.4, tilt = Math.hypot(1, 0.4 / 58.6), n = [1 / tilt, 0.4 / 58.6 / tilt];
+  const east = (z) => -17.6 - ((z + 12.1) / 58.6) * 0.4, { n } = edges(SHED)[2];
   for (let z = -10.5; z < 45; z += 2.4) f.window(east(z), z, ...n, 1.75, 1.7, 0.75, pane);
   for (let z = 13; z < 45; z += 2.4) f.window(-23.6, z, -1, 0, 1.6, 1.7, 0.7, pane);
   for (let z = -10.5; z < 11; z += 2.4) f.window(-25, z, -1, 0, 1.5, 1.7, 0.6, pane);

@@ -3,7 +3,7 @@
 // Outline: the city's survey. Fronts, storeys and heights: the photo in the congregation's own letterhead (looked at only), measured from the height the map gives. Roofs: the
 // city's aerial photo of 2025. Götabergsgatan can be read well in the photo; Storgatan is seen at a flat angle: its bays east of the gable are a guess, like the walls to the yard.
 import { paint } from '../../core/landmark-kit.js';
-import { at, edges } from './facade.js';
+import { at, edges, wall } from './facade.js';
 
 const CREAM = paint('#d3c8b2', 'ochre'), TRIM = paint('#ddd4c1', 0), FOOT = paint('#a39c8e', 'granite'), SHEET = paint('#ab5145', 'copper'), LIP = paint('#93443a', 0), RED = paint('#93432f', 0), DOOR = paint('#a5402c', 'wood');
 const DARK = paint('#26282a', 0), GOLD = paint('#d8ab45', 'gold'), YARD = paint('#c4b9a4', 'ochre'), LAMP = paint('#7fae9f', 0), LIT = paint('#f0d79a', 'paneLit');
@@ -23,8 +23,8 @@ export default [
 function build(p, f, drop) {
   const foot = -drop - 1.2, [cut, storgatan, step, last, party, yard, court, end, side] = edges(RING);
   f.walls(RING, foot, 0.7, FOOT);
-  for (const e of [cut, storgatan, step, last, side]) f.quad(CREAM, [e.a[0], 0.7, e.a[1]], [e.b[0], 0.7, e.b[1]], [e.b[0], TOP, e.b[1]], [e.a[0], TOP, e.a[1]], [e.n[0], 0, e.n[1]]);
-  for (const e of [party, yard, court, end]) f.quad(YARD, [e.a[0], 0.7, e.a[1]], [e.b[0], 0.7, e.b[1]], [e.b[0], TOP, e.b[1]], [e.a[0], TOP, e.a[1]], [e.n[0], 0, e.n[1]]);
+  for (const e of [cut, storgatan, step, last, side]) wall(f, e, 0.7, TOP, CREAM);
+  for (const e of [party, yard, court, end]) wall(f, e, 0.7, TOP, YARD);
   roofs(p, f);
 
   // Distances along the two street walls, measured from the tower
@@ -122,9 +122,9 @@ function roofs(p, f) {
   for (const [x, z, h] of [[12.5, 8, 22], [6, 19.5, 20.4], [22, 14, 20.6]]) { p.block(x - 0.45, x + 0.45, h - 3.4, h, z - 0.75, z + 0.75, YARD); p.block(x - 0.52, x + 0.52, h, h + 0.12, z - 0.82, z + 0.82, DARK); }
 }
 
-/** The tower: the way in, a stair's windows, an arcade all round, over the roofs a ring of upright windows, a dome of red sheet and a gilded cross. */
+/** The tower: the way in, a stair's windows, an arcade on the sides to the streets, over the roofs a ring of upright windows all round, a dome of red sheet and a gilded cross. */
 function tower(p, f, foot) {
-  const ring = drum(R), wide = (r, y0, y1, d) => f.band(drum(r), y0, y1, d, TRIM), side = (k) => { const a = Math.PI * (1.25 + (2 * k) / SIDES), n = [Math.cos(a), Math.sin(a)]; return [C + n[0] * R, C + n[1] * R, ...n]; };
+  const ring = drum(R), side = (k) => { const a = Math.PI * (1.25 + (2 * k) / SIDES), n = [Math.cos(a), Math.sin(a)]; return [C + n[0] * R, C + n[1] * R, ...n]; };
   f.walls(ring, foot, 0.7, FOOT); f.walls(ring, 0.7, 19.9, CREAM);
   f.band(ring, LOW - 0.25, LOW + 0.1, 0.18, TRIM); f.band(ring, 12, 12.22, 0.12, TRIM); f.band(ring, CORNICE, CORNICE + 0.18, 0.1, TRIM); f.band(ring, CORNICE + 0.5, CORNICE + 0.8, 0.34, TRIM); f.band(ring, 16.9, 17.02, 0.08, TRIM); f.band(ring, 19.2, 19.35, 0.08, TRIM); f.band(ring, 19.6, 19.95, 0.42, TRIM);
   const pane = { frame: RED, bar: RED, fw: 0.07, out: 0.02, depth: 0.16, lit: 0.6 };
