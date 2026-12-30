@@ -1,5 +1,5 @@
 // Roofs in western Majorna (T39), read off the city's aerial photo of 2025 with the city's roof outlines (CC0): the tram depot's four ridges with their lanterns and vents, and the
-// raised middle of the care home on Gråberget. How high the ridges stand over the eaves is a guess from their shadows.
+// raised middle of the care home on Gråberget, Oscar Fredrik's parish hall under its sedum, and the terrace behind the red house at Karl Johansgatan. How high the ridges stand over the eaves is a guess from their shadows.
 import { LAMELLA, MODERN } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 
@@ -21,7 +21,15 @@ const hall = (s0, s1, deep, v0, n, skins) => RIDGES.flatMap((t, i) => {
 
 const depot = { style: MODERN, walls: ['#8f7a6a'], brick: 1, plain: 1, hall: 1, roof: 'flat', cap: '#5b656d', deck: ['#545d67'], noPlant: 1 };
 
+/** A square roof light or planter with its middle at x, z, `half` as wide. */
+const square = (x, z, half, skin, walls) => ({ at: [x - half, z - half, x + half, z - half, x + half, z + half, x - half, z + half], skin, walls });
+const LOW_WALL = { style: LAMELLA, plain: 1, stack: 0, lights: 0, roof: 'flat', noPlant: 1 };
+
 export const LOOKS = {
+  oscarFredrikHall: { ...LOW_WALL, walls: ['#8d7a69'], cap: '#6a5c50', deck: ['#6f6440'], works: [
+    { at: [-1198.6, 1125.4, -1190, 1125.4, -1193.6, 1134.6, -1202.2, 1134.2], skin: 'slate', walls: 0.15 }, square(-1200, 1143.7, 1.8, 'pale', 0.7),
+    ...[[-1201, 1136], [-1197.6, 1137.2], [-1199.9, 1151.6], [-1200.6, 1154.6], [-1204.9, 1156], [-1201, 1157.3], [-1207.2, 1159.1], [-1204.4, 1159.7], [-1208, 1162.8], [-1209, 1166], [-1210.7, 1173.8]].map(([x, z]) => square(x, z, 0.6, 'pale', 0.4)),
+  ] },
   tramDepotEast: { ...depot, works: hall(0, 58.2, 89.3, 3, 5, ['slate', 'slate', 'slate', 'slate']) },
   tramDepotWest: { ...depot, works: hall(-84.3, 0, 88.2, -79, 7, ['slate', 'slate', ['slate', 'link'], 'paleBlue']) },
   grabergetHome: { // 1979: yellow brick, brown sheet, glazed balconies
@@ -33,6 +41,14 @@ export const LOOKS = {
   },
 };
 
-const HOUSES = [[-3204.1, 2176.7, 'tramDepotEast'], [-3257.2, 2129.5, 'tramDepotWest'], [-2639.8, 1943.1, 'grabergetHome']];
+const HOUSES = [[-3204.1, 2176.7, 'tramDepotEast'], [-3257.2, 2129.5, 'tramDepotWest'], [-2639.8, 1943.1, 'grabergetHome'],
+  [-1200.4, 1154.5, 'oscarFredrikHall', 60, 1, undefined, 1]];
 
-export function settle(buildings) { settleHouses(buildings, HOUSES, LOOKS); keepDecks(buildings, LOOKS); }
+const LEVELS = { oscarFredrikHall: 18.8 }; // m over the game's sea: it goes into a slope, and its roof lies a little higher than the city measured it (or the ground would come through it)
+/** For tests/solar-panels.mjs: the houses whose floors are set here. */
+export const FLOORS = HOUSES.filter(([, , look]) => look in LEVELS).map(([x, z, look]) => [x, z, LEVELS[look]]);
+
+export function settle(buildings) {
+  settleHouses(buildings, HOUSES, LOOKS); keepDecks(buildings, LOOKS);
+  for (const b of buildings) if (b.look in LEVELS) { b.e = b.h; b.floor = LEVELS[b.look]; b.exact = 1; } // the heights in the list are measured: see isMeasured()
+}
