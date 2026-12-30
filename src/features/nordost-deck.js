@@ -1,6 +1,7 @@
-// Playhouses and roofs on posts in the garden and the yards at Nordostpassagen (T42), and the shrubs there, which yards.js draws. Where: src/yards/nordost-deck.js.
+// Playhouses and roofs on posts in the garden and the yards at Nordostpassagen (T42), and the shrubs there and in Annedal, which yards.js draws. Where: src/yards/nordost-deck.js and seen-yards.js.
 import { BoxGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { SEEN_SHRUBS } from '../yards/seen-yards.js';
 import { BAY_WALLS, DECK, NORDOST_SHRUBS, ON_DECK, ON_GROUND, RAILS, SHEDS } from '../yards/nordost-deck.js';
 
 const CONCRETE = '#a9a79f', FOOT = 0.4; // m into the ground
@@ -10,7 +11,7 @@ export default {
   name: 'nordost-deck',
   order: 44, // after the ground, before yards.js
   init(ctx) {
-    (ctx.gardenHedges ??= []).push(...NORDOST_SHRUBS);
+    (ctx.gardenHedges ??= []).push(...NORDOST_SHRUBS, ...SEEN_SHRUBS);
     for (const [x, z, w, d] of SHEDS) ctx.addCollider(Float64Array.of(x - w / 2, z - d / 2, x + w / 2, z - d / 2, x + w / 2, z + d / 2, x - w / 2, z + d / 2), 'landmark');
     let mesh = null;
     ctx.onUpdate(() => {

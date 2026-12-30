@@ -83,6 +83,14 @@ GROUND = {
     "yard behind the long house at Nordostpassagen": [(GRAVEL, [
         (-1218, 1661), (-1218.6, 1667), (-1216.5, 1671), (-1215.2, 1676), (-1215.6, 1686), (-1217, 1689), (-1218.8, 1692), (-1218.9, 1702), (-1221.5, 1703.5), (-1221.7, 1712), (-1224.4, 1715.4), (-1225.6, 1719),
         (-1226.4, 1730), (-1228, 1736), (-1229.4, 1742), (-1231, 1748), (-1231.5, 1758), (-1216, 1758), (-1204, 1661)])],
+    "between the car park by Valhalla and the football ground": [  # up to the edge of the car park's area in car-parks.json
+        (LAWN, [(1380.5, 574.6), (1395, 572.2), (1396.3, 579.4), (1382, 581.5)]),
+        (ASPHALT, [(1360, 542.5), (1366, 541), (1370.3, 566.5), (1365.1, 567), (1366, 572.1), (1412.6, 564.9), (1411.6, 556.4), (1426, 552.6), (1425, 563), (1425.5, 577), (1381, 581.6), (1359, 586), (1356, 580), (1358, 573.5), (1362, 573)])],
+    "the strip with birches on the edge of Heden": [(GRAVEL, [  # between the two paths as roads.json has them, about 2 m south-west of where the photo has them
+        (536.6, 576.4), (530, 573), (524, 577), (520.9, 580), (567, 622.2), (572.6, 624.4)])],
+    "beds before the red brick house in Annedal": [  # the second one lay in shadow: that it is planted is a guess, its outline is the low wall of the survey
+        (LAWN, [(-447, 1363), (-434, 1358), (-431.5, 1360.5), (-440.3, 1369.5), (-441.3, 1377), (-446, 1377.4)]),
+        (LAWN, [(-448.2, 1383.4), (-445, 1384.6), (-444.2, 1381.9), (-442.5, 1382.5), (-445.2, 1392), (-450.8, 1394.4), (-453, 1385)])],
 }
 # A shallow basin that lay empty in April, with sand in half of it; the map has a pond (x, z)
 NO_POND = [(-1145, 1543)]

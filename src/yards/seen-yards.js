@@ -1,4 +1,4 @@
-// Rubber and toys in two yards of the inner city (T42), read off the city's aerial photo of 2025 (CC0) to about half a metre: the oval court on Kvarnberget (-443, 331) and
+// Rubber, toys, benches and shrubs in yards of the inner city (T42), read off the city's aerial photo of 2025 (CC0) to about half a metre: the oval court on Kvarnberget (-443, 331) and
 // the blue playground by Lilla Bommen (40, -575). The ground round them is in pipeline/seen_ground.py, the trees in pipeline/yard_trees.py. What each toy is, is a guess. Metres, x east and z south.
 import { onGround } from './skar-play.js';
 
@@ -28,6 +28,13 @@ export const seenPlay = (ctx) => [
     ['rocker', 41.6, -583.2, 0.8, 0.5], ['swings', 47.6, -580.6, 1.2, 0.5], ['rocker', 41.4, -576.6, 0.4, 0.6], ['bar', 29, -575.6, 1.2, 0.8], ['bar', 31, -566.6, 1.3, 0.8], ['rocker', 40.6, -569.2, 0.9, 0.4],
     ['rocker', 35, -566, 0.2, 0.8], ['swings', 39.2, -556, 0.52, 0.7]].map((thing) => [...thing, 'blue'])) },
 ];
+
+/** Benches on the strip with birches on the edge of Heden, as doors.js takes them. That they look out over Heden is a guess. */
+export const HEDEN_BENCHES = [[544.8, 588], [551.3, 596.5], [557.8, 605], [565.4, 615]].map(([x, z]) => [x, z, 2.25]);
+
+/** Rows of shrubs, as ctx.gardenHedges takes them (from x, z to x, z and how wide), in the beds before the red brick house in Annedal (-446, 1370). Those of the last two lay in shadow on the photo: a guess. */
+export const SEEN_SHRUBS = [[-444, 1365, -436.6, 1360.6, 2], [-443.6, 1367.4, -438.4, 1364, 1.8], [-444.4, 1370, -443.8, 1376.4, 1.8], [-442, 1370.4, -441.9, 1376, 1.6], [-447, 1386, -449.4, 1392, 2], [-444.6, 1385.4, -446.6, 1391, 1.6]].map(
+  ([x0, z0, x1, z1, wide], i) => ({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, rot: Math.atan2(x1 - x0, z1 - z0), len: Math.hypot(x1 - x0, z1 - z0), wide, kind: 'shrubs', h: 0.7 + 0.5 * ((i * 0.618) % 1), luck: (i * 0.382) % 1 }));
 
 /** For traced-fences.js: walls, low walls round beds, and railings of the oval court, as the city's survey has them (Baskarta, CC0), which pipeline/plot_edges.py does not read here: dm, x east and y north; a wall's height first. */
 export const OVAL_EDGES = {
