@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/build_boats.py [DATA_DIR]     (default public/data; n
 
 Input is the already built water/buildings/roads layers. Everything here is checked with the real hull
 outline against water minus buildings, so "boats move on water only" holds by construction:
-  loop    closed sightseeing route Vallgraven -> river -> Stora Hamnkanalen, points at equal spacing
+  loop    closed sightseeing route Vallgraven -> river -> Stora Hamnkanalen, points about 4 m apart
   under   [from, to] metres along the loop that are beneath a bridge
   ferries the ferry lines Overture maps from Stenpiren, trimmed so the hull stops at the pier
   moored  flat [type, x, y, heading in 1/100 rad, ...] berths alongside quays; type + 4 = quay to starboard. Take those out again that

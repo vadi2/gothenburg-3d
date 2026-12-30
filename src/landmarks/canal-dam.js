@@ -36,10 +36,10 @@ function piles(s, a, b, y0, y1, seed, cap = true) {
   if (cap) s.beam(P(0, 0.4, y1 - 0.45), P(long, 0.4, y1 - 0.45), 0.16, 0.16, BEAM, 4);
 }
 
-/** Loose ground over the part of a rectangle where `high(u, v)` says how high it lies. */
+/** Loose ground, `high(u, v)` over the water; its southern edge v0 may be a function of u. */
 function soil(s, [u0, u1], [v0, v1], high, seed, step = 1.1) {
-  const nu = Math.round((u1 - u0) / step), nv = Math.max(2, Math.round((v1 - v0) / step));
-  const at = (i, j) => { const u = u0 + ((u1 - u0) * i) / nu, v = v0 + ((v1 - v0) * j) / nv, edge = !i || !j || i === nu || j === nv, off = (n) => (edge ? 0 : hash01(seed + i * 57 + j * 131 + n) - 0.5); return [u + off(3) * step * 0.7, v + off(5) * step * 0.7, high(u, v) + off(0) * 0.2]; };
+  const south = typeof v0 === 'function' ? v0 : () => v0, nu = Math.round((u1 - u0) / step), nv = Math.max(2, Math.round((v1 - south(u0)) / step));
+  const at = (i, j) => { const u = u0 + ((u1 - u0) * i) / nu, v = south(u) + ((v1 - south(u)) * j) / nv, edge = !i || !j || i === nu || j === nv, off = (n) => (edge ? 0 : hash01(seed + i * 57 + j * 131 + n) - 0.5); return [u + off(3) * step * 0.7, v + off(5) * step * 0.7, high(u, v) + off(0) * 0.2]; };
   s.grid(range(nv + 1).map((j) => range(nu + 1).map((i) => at(i, j))), (r, c) => pick(EARTH, seed + r * 91 + c * 17), true);
 }
 const heap = (u, v, [cu, cv, ru, rv, h]) => h * Math.max(0, 1 - Math.hypot((u - cu) / ru, (v - cv) / rv)) ** 1.15;
@@ -59,7 +59,7 @@ function trough(s) {
   const { u: [u0, u1], v: [v0, v1], wall: t, top, under, deck } = TROUGH, inside = [v0 + t, v1 - t];
   for (const [a, b] of [[v0, inside[0]], [inside[1], v1]]) s.box(u0, u1, a, b, BED, top, WALL);
   for (const [v, d] of [[inside[0], 1], [inside[1], -1]]) { // the yellow stripe that the helmsman sees
-    const y = [0.85, 1.25], x = v + d * 0.012, p = [[u0, x, y[0]], [u1, x, y[0]], [u1, x, y[1]], [u0, x, y[1]]];
+    const y = [0.85, 1.25], x = v + d * 0.03, p = [[u0, x, y[0]], [u1, x, y[0]], [u1, x, y[1]], [u0, x, y[1]]];
     s.poly(d < 0 ? p : p.reverse(), STRIPE);
   }
   for (const i of range(9)) { // posts and beams that carry the deck
@@ -94,9 +94,8 @@ function ladder(s, a, b) {
 /** The ground filled in on both sides, the pit, and what holds them. */
 function dam(s) {
   const { north, south, bank } = FILL, { u: [t0, t1], v: [v0, v1] } = TROUGH;
-  soil(s, north, [v1 - 0.02, 0.35], (u, v) => 1.62 + heap(u, v, [21, -1.6, 7.5, 3, 1.7]) - (v < v1 + 0.5 ? 0.1 : 0), 11);
-  soil(s, [t0 - 0.6, 31.5], [v0 - 4, v0 + 0.02], (u, v) => 1.45 - 0.25 * Math.sin(u * 0.4), 211); // between the trough and the pit
-  soil(s, [t1, 31.5], [v1 - 0.4, v1], () => 1.5, 5);
+  soil(s, north, [v1 - 0.02, 0.35], (u, v) => 1.62 + heap(u, v, [21, -2, 7.5, 2.3, 1.5]) - (v < v1 + 0.5 ? 0.1 : 0), 11);
+  soil(s, [6, 31.5], [(u) => PIT[3][1] + ((u - 6) / 23) * (PIT[2][1] - PIT[3][1]), v0 + 0.02], (u, v) => 1.45 - 0.25 * Math.sin(u * 0.4), 211); // between the trough and the pit
   soil(s, south, [bank, PIT[0][1]], (u, v) => 1.52 + heap(u, v, [15, -31.5, 5, 2.6, 0.5]), 311);
   soil(s, [28.8, 31.5], [PIT[0][1], v0 - 0.4], () => 1.3, 411);
   // Steel walls: at the western end round both mouths of the ground, along the pit, and at the eastern end, where the boats come out between them.
@@ -118,13 +117,13 @@ function dam(s) {
   for (const i of range(8)) s.beam([12 + i * 1.95, -15, 1.75], [12.9 + i * 1.95, -15.9, 1.75], 0.07, 0.07, YELLOW, 4);
   s.box(6.5, 11.4, -18.8, -14.7, 1.25, 1.55, DARK, '#57504a'); // what the digger stands on
   // Steel pipes drilled down to the rock, their tops standing out of the ground.
-  for (const i of range(13)) pipe(s, 9.2 + i * 1.5, v0 - 1.15, 1.2, 1.95 + 0.12 * hash01(i * 5), i);
-  for (const i of range(9)) pipe(s, 8.4 + i * 3.9, -29.4, 1.3, 2.15 + 0.5 * hash01(i * 11), i + 40);
-  for (const i of range(3)) pipe(s, 6.6, -1 - i * 1.1, 1.3, 2.1, i + 70);
+  for (const i of range(13)) pipe(s, 9.2 + i * 1.5, v0 - 1.15, 0.9, 1.95 + 0.12 * hash01(i * 5), i);
+  for (const i of range(6)) pipe(s, 8.4 + i * 3.9, -29.4, 0.9, 2.15 + 0.5 * hash01(i * 11), i + 40);
+  for (const i of range(3)) pipe(s, 6.6, -1 - i * 1.1, 0.9, 2.1, i + 70);
 }
 function pipe(s, u, v, y0, y1, i) {
   s.beam([u, v, y0], [u, v, y1], 0.4, 0.4, pick(RUST, i + 3), 10, true);
-  s.poly(range(10).map((k) => [u + 0.33 * Math.cos((k / 5) * Math.PI), v + 0.33 * Math.sin((k / 5) * Math.PI), y1 + 0.01]), i % 3 ? STRIPE : DARK);
+  s.poly(range(10).map((k) => [u + 0.33 * Math.cos((k / 5) * Math.PI), v + 0.33 * Math.sin((k / 5) * Math.PI), y1 + 0.03]), i % 3 ? STRIPE : DARK);
 }
 
 /** Timber that keeps the boats off, on posts in the water, and floating booms against what gets into it. */
@@ -151,19 +150,19 @@ function workingBridge(s) {
     s.box(u - 1.7, u + 1.7, v - 0.25, v + 0.25, under - 0.2, under, BEAM);
   }
   fence(s, [[u0 + 0.06, v0 + 0.4], [u0 + 0.06, v1]], deck); fence(s, [[u1 - 0.06, v1], [u1 - 0.06, v0]], deck);
-  // From the ground up onto it, in the south; in the north it meets the quay with a ramp of planks.
+  // From the ground up onto it, in the south; in the north it ends in a step behind its fence, as the path is close.
   s.quad([u0 + 0.6, v0 - 2.4, 1.6], [u1 - 0.6, v0 - 2.4, 1.6], [u1 - 0.6, v0, deck], [u0 + 0.6, v0, deck], EARTH[1]);
   for (const [u, d] of [[u0 + 0.6, 1], [u1 - 0.6, -1]]) { const p = [[u, v0 - 2.4, 1.5], [u, v0, 1.5], [u, v0, deck], [u, v0 - 2.4, 1.6]]; s.poly(d > 0 ? p.reverse() : p, EARTH[0]); }
   s.box(u0 + 7, u0 + 9.4, -5.4, -2.9, deck, deck + 0.9, RUST[2]); for (const i of range(4)) s.box(u0 + 7.4, u0 + 10.4, -11 + i * 0.34, -10.76 + i * 0.34, deck, deck + 0.3, BEAM); // a crate, and beams laid ready
 }
 
 /** The crane on tracks: blue house, yellow weights and an open boom that stands steeply over the pit's corner. */
-const CRANE = { e: world([37, -17.5])[0], n: world([37, -17.5])[1], rail: TURN + Math.PI / 2, slew: 1.02, luff: 1.24, jib: JIB, legs: CAB, long: 36 };
+const CRANE = { e: world([36, -17.5])[0], n: world([36, -17.5])[1], rail: TURN + Math.PI / 2, slew: 1.02, luff: 1.24, jib: JIB, legs: CAB, long: 36 };
 function crane(s) {
   const c = CRANE, t = parts(s, c, () => 0), D = BRIDGE.deck;
   s.at(c.e, c.n, c.rail);
   for (const v of [-2.7, 2.7]) {
-    const r = [[-4, D + 0.55], [-3.6, D + 0.12], [3.6, D + 0.12], [4, D + 0.55], [3.6, D + 1.05], [-3.6, D + 1.05]], W = 0.45;
+    const r = [[-4, D + 0.5], [-3.6, D + 0.01], [3.6, D + 0.01], [4, D + 0.5], [3.6, D + 1.05], [-3.6, D + 1.05]], W = 0.45;
     s.poly(r.map(([u, y]) => [u, v - W, y]), DARK); s.poly(r.map(([u, y]) => [u, v + W, y]).reverse(), DARK);
     r.forEach(([u, y], i) => { const [p, q] = r[(i + 1) % 6]; s.quad([u, v + W, y], [p, v + W, q], [p, v - W, q], [u, v - W, y], pick(['#3a3a38', '#4b4844'], i)); });
     for (const i of range(26)) { const u = -3.6 + i * 0.29; s.box(u, u + 0.12, v - W - 0.03, v + W + 0.03, D + 1.04, D + 1.09, '#55524d'); }
@@ -186,10 +185,10 @@ function crane(s) {
   return t.tips.map(([u, , y]) => [c.e + u * Math.cos(c.rail + c.slew), y, c.n + u * Math.sin(c.rail + c.slew)]);
 }
 
-/** A plate cut out along points [u, y], anticlockwise seen from the right, from v0 to v1. */
+/** A plate cut out along points [u, y], anticlockwise seen from the right, from v0 to v1. If it is hollow somewhere, its first point must see all the others. */
 function plate(s, v0, v1, p, k, top = k) {
   s.poly(p.map(([a, b]) => [a, v0, b]), k); s.poly(p.map(([a, b]) => [a, v1, b]).reverse(), k);
-  p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; s.quad([a, v0, b], [a, v1, b], [c, v1, d], [c, v0, d], top, true); });
+  p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; s.quad([a, v0, b], [a, v1, b], [c, v1, d], [c, v0, d], top); });
 }
 
 /** A digger of the given size, its arm along +u: rounded tracks, a house with an engine behind the cab, and a bent boom. */
@@ -198,11 +197,12 @@ function digger(s, u, v, y, turn, hex, size) {
   s.at(e, n, TURN + turn);
   const side = (v0, v1, pts, k, top) => plate(s, v0 * size, v1 * size, pts.map(([a, b]) => [a * size, Z(b)]), k, top);
   for (const w of [-0.95, 0.95]) side(w - 0.24, w + 0.24, [[-1.75, 0.38], [-1.45, 0.02], [1.45, 0.02], [1.75, 0.38], [1.45, 0.74], [-1.45, 0.74]], DARK, '#45433f');
+  side(-0.75, 0.75, [[-0.6, 0.35], [0.6, 0.35], [0.6, 0.86], [-0.6, 0.86]], DARK); // between the tracks
   side(-1.1, 1.1, [[-1.5, 0.85], [1.1, 0.85], [1.1, 1.1], [-1.9, 1.1]], DARK);
   side(-1.15, 1.15, [[-2, 1.1], [-0.3, 1.1], [-0.3, 2], [-1.6, 2.02], [-2.05, 1.7]], hex); side(-1.12, 0.05, [[-0.3, 1.1], [1, 1.1], [0.9, 1.55], [-0.3, 1.75]], hex);
   side(0.12, 1.1, [[-0.3, 1.1], [1.05, 1.1], [1.1, 1.6], [0.8, 2.6], [-0.3, 2.65]], hex); side(0.09, 1.13, [[-0.12, 1.6], [0.98, 1.6], [0.72, 2.5], [-0.12, 2.52]], dark);
   s.quad([1.115 * size, 0.2 * size, Z(1.62)], [1.115 * size, 1.02 * size, Z(1.62)], [0.83 * size, 1.02 * size, Z(2.52)], [0.83 * size, 0.2 * size, Z(2.52)], dark, true);
-  side(-0.42, -0.12, [[0.7, 1.2], [1.05, 1.15], [2.2, 2.75], [3.6, 2.95], [3.65, 3.2], [2, 3.2]], hex); // the boom, thickest at its knee
+  side(-0.42, -0.12, [[2.2, 2.75], [3.6, 2.95], [3.65, 3.2], [2, 3.2], [0.7, 1.2], [1.05, 1.15]], hex); // the boom, thickest at its knee
   side(-0.39, -0.15, [[3.3, 3.5], [3.45, 2.85], [4.3, 0.95], [4.55, 1], [3.85, 3.1], [3.6, 3.6]], hex);
   side(-0.8, 0.25, [[4.3, 0.98], [3.75, 0.65], [3.8, 0.2], [4.3, 0], [4.75, 0.15], [4.65, 0.95]], DARK);
   s.beam([1.3 * size, -0.27 * size, Z(1.3)], [2.35 * size, -0.27 * size, Z(2.6)], 0.07, 0.05, STEEL, 6); s.beam([2.4 * size, -0.27 * size, Z(3.3)], [3.5 * size, -0.27 * size, Z(3.5)], 0.06, 0.05, STEEL, 6);
@@ -241,16 +241,16 @@ function yard(s, h) {
   cut(-0.85, 0.85, [[-3, 0.9], [-0.4, 0.7], [-0.4, 1.75], [-1.1, 2], [-2.8, 1.85], [-3.05, 1.5]], YELLOW); cut(-0.45, 0.45, [[-0.4, 0.6], [2, 0.6], [2.1, 1.2], [1.5, 1.75], [0.6, 1.3], [-0.4, 1.3]], YELLOW);
   cut(-0.72, 0.72, [[-1.1, 1.9], [-0.4, 1.4], [0.45, 1.4], [0.5, 2], [0.25, 3.05], [-1, 3.05]], '#34424a'); s.box(-1.1, 0.35, -0.78, 0.78, y + 3.05, y + 3.17, YELLOW);
   for (const v of [-1, 1]) for (const x of [-1.5, 1.6]) cut(v * 0.98 - 0.32, v * 0.98 + 0.32, [[x - 0.85, 1.15], [x + 0.85, 1.15], [x + 0.6, 1.62], [x - 0.6, 1.62]], DARK);
-  for (const v of [-0.55, 0.55]) cut(v - 0.09, v + 0.09, [[0.9, 1.45], [2, 1.05], [3, 0.35], [3.1, 0.6], [2.2, 1.5], [1, 1.8]], YELLOW);
-  cut(-1.4, 1.4, [[2.95, 0.12], [4.1, 0.05], [4.1, 0.12], [3.3, 0.3], [3.1, 0.7], [3.35, 1.3], [3.2, 1.35], [2.9, 0.75]], STEEL);
+  for (const v of [-0.55, 0.55]) cut(v - 0.09, v + 0.09, [[2, 1.05], [3, 0.35], [3.1, 0.6], [2.2, 1.5], [1, 1.8], [0.9, 1.45]], YELLOW);
+  cut(-1.4, 1.4, [[2.95, 0.12], [4.1, 0.05], [4.1, 0.12], [3.3, 0.3], [3.1, 0.7], [2.9, 0.75]], STEEL); cut(-1.4, 1.4, [[2.9, 0.75], [3.1, 0.7], [3.35, 1.3], [3.2, 1.35]], STEEL);
   y = put(4.5, 33, 1.75); block(4.5, 33, 4.4, 1.3, 1.75); // lorry with a white body and a blue cab
   for (const x of [-3, -1.8, 2.9]) for (const v of [-1, 1]) s.beam([x, v - 0.16, y + 0.5], [x, v + 0.16, y + 0.5], 0.5, 0.5, DARK, 12, true);
   s.box(-4.3, 4.1, -0.5, 0.5, y + 0.6, y + 0.95, DARK); s.box(-4.3, 1.7, -1.25, 1.25, y + 0.95, y + 3, PALE); s.box(2, 4.3, -1.22, 1.22, y + 0.55, y + 2.9, CAB, PALE); s.box(3.4, 4.32, -1.1, 1.1, y + 1.7, y + 2.6, '#2a343a');
   y = put(27.6, 15.6, 0.1); block(27.6, 15.6, 3.1, 1.25, 0.1); // open skip
   for (const r of [[-3, 3, -1.2, -1.1], [-3, 3, 1.1, 1.2], [-3, -2.9, -1.1, 1.1], [2.9, 3, -1.1, 1.1]]) s.box(...r, y + 0.15, y + 1.5, RUST[2]); s.box(-2.9, 2.9, -1.1, 1.1, y + 0.1, y + 0.7, EARTH[0]);
-  for (const [u, v, turn, k] of [[2.5, 47, 1.7, '#48688a'], [22.5, 47.5, 1.5, '#48688a'], [25.5, 47.3, 1.5, PALE], [22.5, 54.5, 1.5, '#b08a3a']]) { // containers, plain
+  for (const [u, v, turn, k, rib] of [[2.5, 47, 1.7, '#48688a', '#41607f'], [22.5, 47.5, 1.5, '#48688a', '#41607f'], [25.5, 47.3, 1.5, PALE, '#c6c3b6'], [22.5, 54.5, 1.5, '#b08a3a', '#9f7c33']]) { // containers, plain
     y = put(u, v, turn); block(u, v, 3.05, 1.25, turn);
-    s.box(-3.03, 3.03, -1.22, 1.22, y + 0.12, y + 2.7, k); for (const i of range(13)) for (const o of [-1.24, 1.24]) s.box(-2.9 + i * 0.47, -2.72 + i * 0.47, Math.min(o, o * 0.98), Math.max(o, o * 0.98) , y + 0.2, y + 2.6, k);
+    s.box(-3.03, 3.03, -1.22, 1.22, y + 0.12, y + 2.7, k); for (const i of range(13)) for (const d of [-1, 1]) { const a = -2.81 + i * 0.47, w = 0.09 * d; s.quad([a - w, -1.25 * d, y + 0.2], [a + w, -1.25 * d, y + 0.2], [a + w, -1.25 * d, y + 2.6], [a - w, -1.25 * d, y + 2.6], rib); }
   }
   y = put(12.5, 42, 0.2); block(12.5, 42, 6.2, 1.6, 0.2); // steel pipes in store
   for (const [i, [v, up]] of [[-1.2, 0], [-0.4, 0], [0.4, 0], [1.2, 0], [-0.8, 0.68], [0, 0.68], [0.8, 0.68]].entries()) s.beam([-6 + hash01(i) * 0.5, v, y + 0.5 + up], [6 - hash01(i + 9) * 0.7, v, y + 0.5 + up], 0.39, 0.39, pick(RUST, i), 10, true);
@@ -267,10 +267,10 @@ function yard(s, h) {
 /** Builder; `tips` collects where the red lamps go, as in shipyard-cranes.js. */
 export const canalDam = (tips) => (s, _ring, ground) => {
   s.at(E, N, TURN);
-  s.finish([...RUST, BEAM], 0.75); s.finish([YELLOW, STRIPE, JIB, CAB], 0.45); s.finish([...SHEET], 0.4); s.finish([...EARTH], 0.95); s.finish([PUDDLE], 0.12); s.finish([MUD], 0.4); s.finish([RED, PALE], 0.5); s.finish([STEEL], 0.5);
+  s.finish([...RUST, BEAM], 0.75); s.finish([YELLOW, STRIPE, CAB], 0.45); s.finish([...SHEET], 0.4); s.finish([...EARTH], 0.95); s.finish([PUDDLE], 0.12); s.finish([MUD], 0.4); s.finish([RED, PALE], 0.5); s.finish([STEEL], 0.5);
   s.photo([WALL], 'concrete'); s.photo([...TIMBER, ...DECK, PLANK], 'wood-panel');
   dam(s); trough(s); booms(s); workingBridge(s);
-  digger(s, 24, -31, 1.55, 2.5, '#3b4044', 1.1); digger(s, 9, -16.8, 1.55, -0.9, '#c8562c', 0.85);
+  digger(s, 22.1, -31.2, 1.55, 2.5, '#3b4044', 1.1); digger(s, 9, -16.8, 1.55, -0.9, '#c8562c', 0.85);
   fence(s, [[1, 0.2], [BRIDGE.u[0], 0.2]], QUAY + 0.05); fence(s, [[BRIDGE.u[0], 0.5], [BRIDGE.u[1], 0.5]], BRIDGE.deck);
   const solids = yard(s, (u, v) => ground(...world([u, v])));
   tips.push(...crane(s));
