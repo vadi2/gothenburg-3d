@@ -52,7 +52,8 @@ export function createPins(ctx) {
   const idOf = ({ update, x, z }) => `${update.id} ${x} ${z}`; // a change at one of its places
   let shown = null; // the open panel: { pin, item, back, w, h, under }; `back`: where the keyboard goes afterwards, if not to the pin
   const spot = {};
-  const looking = () => ctx.mode === 'fly' && !ctx.covered;
+  let on = false; // the news are
+  const looking = () => on && ctx.mode === 'fly' && !ctx.covered;
   const feed = joinFeed({ onChange: arrange, wanted: () => looking() && !gone });
   hide(false);
 
@@ -220,9 +221,9 @@ export function createPins(ctx) {
 
   /** Called in every frame. */
   function follow(dt) {
-    const on = looking();
-    if (root.hidden === on) { root.hidden = !on; if (on) feed.again(); else { close(); stay(); ctx.pinWords = []; } }
-    if (!on || gone) return;
+    const look = looking();
+    if (root.hidden === look) { root.hidden = !look; if (look) feed.again(); else { close(); stay(); ctx.pinWords = []; } }
+    if (!look || gone) return;
     const gliding = !!goal, there = goal?.there; // since the frame before: the camera follows a frame later
     if (gliding && !there) glide(dt);
     ctx.camera.updateMatrixWorld();
@@ -316,5 +317,7 @@ export function createPins(ctx) {
     onward.hidden = true;
     ctx.pinWords = [];
   }
-  return { follow };
+  /** The news are switched on or off. */
+  function turn(now) { on = now; if (!on) follow(0); }
+  return { follow, turn };
 }

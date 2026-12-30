@@ -115,11 +115,15 @@ export function createFeed(base, { onChange, every = EVERY, tested = true, needs
   }
 
   let timer = 0;
+  /** Done when the copy has been read, or did not come: then it may be called again. */
   function start() {
     saved = readCopy().catch(() => {});
     if (needsCopy) saved.then(again); else look();
-    timer = setInterval(again, 30_000);
-    document.addEventListener('visibilitychange', again);
+    if (!timer) {
+      timer = setInterval(again, 30_000);
+      document.addEventListener('visibilitychange', again);
+    }
+    return saved;
   }
   /** Asks if it is time to. */
   function again() {

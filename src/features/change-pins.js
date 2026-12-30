@@ -1,16 +1,5 @@
-// Pins on the city seen from above, where the agents changed something in the last hours: see src/ui/change-pins.js.
-// Like the card (live-card.js) only in the published game, and only once the city can be played.
-export default {
-  name: 'change-pins',
-  order: 96,
-  init(ctx) {
-    if (!document.querySelector('meta[name=updates]')) return;
-    let wait = 2, pins = null;
-    ctx.onUpdate((dt) => {
-      if (pins) pins.follow(dt);
-      else if (!ctx.loading.active && wait > 0 && (wait -= dt) <= 0) {
-        import('../ui/change-pins.js').then(({ createPins }) => { pins = createPins(ctx); }).catch((err) => console.warn('[change-pins]', err.message)); // the city is whole without them
-      }
-    });
-  },
-};
+// Pins on the city seen from above, where something changed in the last hours (src/ui/change-pins.js), one part of the news: src/ui/news.js.
+import { createPins } from '../ui/change-pins.js';
+import { addNews } from '../ui/news.js';
+
+export default { name: 'change-pins', order: 96, init: (ctx) => addNews(ctx, createPins) };

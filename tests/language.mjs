@@ -79,6 +79,7 @@ async function visit(path, { languages = ['sv-SE', 'en'], before, ...options } =
     const answer = await route.fetch();
     return route.fulfill({ response: answer, body: (await answer.text()).replace('</head>', `<meta name="updates" content="${new Date(now - 20 * 60_000).toISOString()}"></head>`) });
   });
+  await context.addInitScript(() => localStorage.setItem('g3d-news', 'on')); // with all there is to read
   await before?.(context);
   await page.goto(`http://localhost:${PORT}/${path}`, { waitUntil: before ? 'commit' : 'load' });
   return { page, context, said };
