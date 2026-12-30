@@ -4,7 +4,7 @@
 import { model, box, cyl } from '../features/street-models.js';
 
 // open: m between the outer edges, less what the fences keep off; room: how much of a fence the gate takes the place of.
-export const GARDEN_GATE = { x: 353.93, z: 438.05, rot: Math.atan2(-0.794, 0.608), garden: true, open: 7.4, room: 4.2 };
+export const GARDEN_GATE = { x: 353.93, z: 438.05, rot: Math.atan2(-0.794, 0.608), build: gardenGate, open: 7.4, room: 4.2 };
 const WIDE = 3, SIDE = 1.2;                    // m, the openings
 const TALL = [0.85, 0.45, 6, 0.27], LOW = [0.55, 0.35, 5, 0.25]; // of a post: m wide, m of its foot, courses of brick, m each
 const BAND = 0.14;                             // m of limestone between them
@@ -31,7 +31,7 @@ function post(T, brick, stone, x, [w, foot, courses, h], buttress = 0) {
 }
 
 /** A wing of the gate, its hinge at x = 0. */
-function leaf(T, w, high) {
+export function leaf(T, w, high) {
   const parts = [], bars = Math.round(w / 0.13);
   for (const y of [0.1, 0.24, high * 0.45, high - 0.24, high - 0.06]) parts.push([box(T, w, 0.035, 0.025, w / 2, y, 0), IRON]);
   for (let i = 0; i <= bars; i++) { const edge = i === 0 || i === bars; parts.push([box(T, edge ? 0.045 : 0.02, high - 0.08, edge ? 0.045 : 0.02, (w * i) / bars, high / 2 + 0.04, 0), IRON]); }
