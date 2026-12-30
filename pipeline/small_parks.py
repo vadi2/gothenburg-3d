@@ -1,9 +1,9 @@
-"""Small green places that the map has wrong or not at all (T46): the entrance park of Slottsskogsvallen, Fjärdingsparken, two woods, a gravel pitch and a nursery, and some places in the west of Slottsskogen.
+"""Small green places that the map has wrong or not at all (T46): the entrance park of Slottsskogsvallen, Fjärdingsparken, some woods, thickets and gaps in them, a gravel pitch and a nursery, the paths of a cemetery, and some places in the west of Slottsskogen.
 
 Usage: python3 -I pipeline/small_parks.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pillow, pyproj, pyshp, scipy, shapely, tifffile)
 Run it after all other scripts that change landuse, roads, trees, cemetery-walls, park-hedges, park-fences or canopy. Running it again changes nothing.
 Sources, all by Göteborgs Stad, CC0, no account needed: the aerial photos of 2023 (the entrance park) and 2025, outlines read off them to about half a metre,
-and the survey of the ground (Baskarta SHP) for the entrance park's walls (lines "Mur", with the height of the top) and its hedges, which the survey outlines as fences ("Staket"). How tall the two woods are: canopy.py.
+and the survey of the ground (Baskarta SHP) for the entrance park's walls (lines "Mur", with the height of the top) and its hedges, which the survey outlines as fences ("Staket"). How tall the woods are: canopy.py.
 
 The entrance park was built in 2021, after the map's outlines: a triangle of rolled pink gravel round the old basin, a labyrinth of hedges, a yard of asphalt with
 a stage and a court of concrete steps. src/features/entrance-park.js sets the stage, the steps and the mirrors, src/yards/entrance-ground.js the pads and lines on the ground.
@@ -65,6 +65,9 @@ PATHS = {
     (-16744, -30608, -16644, -30741): [(-1674.4, 3060.8), BASIN[0]],
     (-14553, 18648, -13360, 18467): [(-1455.3, -1864.8), (-1443, -1868.7), (-1429, -1870.4), (-1413, -1870.6), (-1398, -1870), (-1386, -1867.6), (-1368, -1863), (-1353, -1858), (-1336, -1846.7)],  # in Fjärdingsparken
     (-16222, -31769, -15669, -30425): None,  # a drive
+    (3976, -2308, 3657, -4176): [(397.6, 230.8), (393.7, 232.9), (389.2, 236.1), (386.9, 238.3), (384.6, 240.9), (383.7, 242.8), (383.2, 244.8), (383.2, 246.7), (383.5, 251.8), (384, 254.5), (385.3, 259),
+                                 (385.7, 268.2), (384, 275.8), (386, 288.3), (391.3, 327.8), (392.5, 341.2), (392.9, 344.9), (391, 357.8), (379.8, 378.9), (374.3, 386), (362.7, 398.1),
+                                 (362.8, 406), (364.1, 411.9), (365.7, 417.6)],  # in Trädgårdsföreningen: the map had it 1.5 m too far east, on the surveyed fence beside it
     (-15439, -30508, -15670, -31037): None,  # across the pads and walls of the yard
     (-1320, -3071, -218, -3072): [(-132, 307.1), (-117.7, 314.7), (-102.7, 314), (-97.9, 316.3), (-93.2, 318.1), (-86.9, 318.4), (-78.5, 316.7), (-72.6, 312.6), (-57.4, 305.8), (-52.5, 297.6), (-37.3, 302.6), (-33.9, 303.7)],  # by the cathedral: up to the paving
     (-18557, -27418, -18364, -27482): None,  # in the orchard, see ROUNDS
@@ -78,20 +81,44 @@ PATHS = {
 CUT, LANES_END = (-15783, -30979, -16946, -32186), (-1560.4, 3137)
 PLOTS = (-1158, 3468)  # the kitchen gardens in Änggården: the shade of the wood on them had been taken for evergreens
 PAVED = [[(-1571.9, 3046.1), (-1577, 3052.5)], [(-1624.3, 3176.9), (-1624.2, 3189.3)]]  # both ends of the walk, across the pavement and the lane: asphalt
+CROSSED = [[(1371.5, -572.5), (1366, -577), (1352, -588), (1344, -594.4), (1335, -602.5)], [(1351, -588.8), (1340, -578), (1330, -568), (1321.5, -560.5)]]  # the gravel paths of the walled cemetery by the railway at Svingeln, by the photo: its graves stand along them
 BIRCHES = [(-1655, 3090), (-1640, 3070), (-1613, 3066), (-1600, 3086), (-1613, 3114), (-1636, 3118)]  # weeping birches round the basin, older than the park
 MORE = [(-1649.8, 3090.2)]
 FELLED = [(-1579.2, 3100.4), (-1589.6, 3120.4), (-1620, 2363.6), (-1640, 2204.8), (-651.6, 2740.4), (-650, 2745.2)]  # on the lane and beside it, in the pens, and on the lawn by Botaniska's glasshouses: nothing stands there
 
-# Woods up to the street and the plots, where the map's wood ends too early. The second one's western side is the edge of the map.
+# Woods up to the street and the plots, where the map's wood ends too early, and gaps in it. The western side of Sanna is the edge of the map.
 WOODS = {
     "Eklandagatan": [(1143, 1524), (1147, 1528), (1157.6, 1536), (1165.6, 1549), (1172, 1563.6), (1176, 1577), (1174, 1584), (1162, 1594), (1157.6, 1608), (1145, 1623), (1132, 1629), (1100, 1640), (1100, 1500), (1114, 1506), (1130, 1529)],
+    "Jungmansgatan": [(-1300, 1580), (-1229, 1580), (-1225, 1619), (-1211, 1640), (-1229, 1649), (-1228, 1661), (-1214, 1670), (-1213, 1678), (-1217, 1692), (-1219, 1713), (-1225.5, 1722), (-1228, 1735), (-1230.5, 1750), (-1235, 1762), (-1239, 1771), (-1274, 1775), (-1300, 1775)],
+    "Toltorp, a ravine": [(405, 4060), (440, 4060), (455, 4100), (458, 4141), (425, 4141), (412, 4100)],  # and on, beyond the edge: SEEN in outer_woods.py
+    "Toltorp, a thicket": [(1722, 4133), (1815, 4136), (1820, 4141), (1722, 4141)],
+    "A slip road in the east": [(3202, -1933), (3375, -1936), (3381, -1930), (3361, -1916), (3346, -1910), (3302, -1911), (3232, -1919), (3204, -1924)],  # between the railway yard and the slip road
+    "Lundby": [(-2455, -468), (-2440, -470), (-2420, -476), (-2408, -474), (-2407, -468), (-2409, -453), (-2416, -436), (-2391, -433), (-2386, -430), (-2386, -416), (-2396, -403), (-2427, -403), (-2453, -416), (-2468, -434), (-2467, -438), (-2452, -439), (-2451, -460)],
+    "Säveån": [(3413, -2495), (3444, -2507), (3478, -2515), (3530, -2517), (3574, -2522), (3622, -2538), (3649, -2526), (3632, -2495), (3601, -2488), (3574, -2461), (3543, -2480), (3523, -2483), (3489, -2470), (3471, -2471), (3448, -2451), (3410, -2451)],  # the southern bank
     "Sanna": [(-3892, 2522), (-3914, 2523), (-3935, 2538), (-3950, 2555), (-3936, 2572), (-3934, 2590), (-3946, 2612), (-3962, 2630), (-3971, 2638), (-3971, 2694), (-3902, 2654)],
 }
-# Beyond the eastern edge: a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
+# Slopes under brushwood of some 1 to 4 m on the photo, too low for the heights of canopy.py: they were lawns with a few trees. Between two rows of
+# houses in the west of Masthugget, on both sides of the rock on Skansberget, and inside a turning loop of the trams.
+# Then the hill of Skansen Lejonet, west and north of the tower, and the edge of the reed bed at (1480, 2505).
+THICKETS = [
+    [(-1275, 1372), (-1259, 1372), (-1256, 1386), (-1252, 1400), (-1252, 1425), (-1249, 1440), (-1247, 1465), (-1261, 1465), (-1266, 1440), (-1270, 1415)],
+    [(-772, 1202), (-764, 1200), (-753, 1212), (-740, 1226), (-737, 1234), (-745, 1240), (-748, 1250), (-757, 1252), (-772, 1264), (-779, 1256), (-783, 1246), (-776, 1228)],
+    [(-737, 1240), (-722, 1244), (-710, 1262), (-711, 1288), (-740, 1288), (-746, 1262), (-738, 1254)],
+    [(523, 2911), (530, 2918), (531, 2945), (527, 2958), (505, 2960), (495, 2946), (505, 2937), (516, 2922)],
+    [(1283, -795), (1300, -812), (1318, -822), (1330, -826), (1332, -812), (1322, -803), (1313, -790), (1310, -778), (1300, -772), (1285, -776)],
+    [(1340, -836), (1362, -834), (1380, -826), (1384, -818), (1366, -816), (1354, -820), (1345, -824)],
+    [(1500, 2482), (1512, 2478), (1520, 2500), (1518, 2530), (1505, 2535), (1500, 2520), (1505, 2505)],
+]
+STEMS = 3.6  # m between two bushes in them
+ROUGH = [(-1984, -499), (-1978, -512), (-1960, -522), (-1900, -521), (-1822, -529), (-1822, -492), (-1900, -484), (-1984, -478)]  # long dry grass between the motorway and the port railway below Ramberget
+UNMOWN = 12  # src/core/landuse-mesh.js
+OPENED = [(-1990, -560), (-1822, -560), (-1822, -480), (-1990, -480)]  # no wood any more: rough grass between the motorway and the railway, and a few saplings
+# Beyond the eastern edge, but for the one behind a block: a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
 GROUND = [
     ("gravel", [(4273.5, -309), (4302, -323), (4307, -320), (4316, -308), (4323, -287), (4329, -273), (4333.5, -261), (4327, -257), (4315, -257), (4301, -244), (4296, -251), (4293, -268), (4287, -288), (4280, -303)]),
     ("gravel", [(4044, -563), (4051, -554), (4056, -556), (4076, -544), (4071.5, -537.5), (4078, -520), (4082, -513), (4076, -508), (4066, -514), (4030.5, -542)]),
     ("allotments", [(4044, -563), (4050, -551), (4046, -544), (4059, -538), (4054, -532), (4070, -520), (4066, -514), (4048, -526), (4030.5, -542)]),
+    ("gravel", [(-1213, 1678), (-1211.5, 1667), (-1224.5, 1772), (-1239, 1771), (-1235, 1762), (-1230.5, 1750), (-1228, 1735), (-1225.5, 1722), (-1219, 1713), (-1217, 1692)]),  # the yard behind the long block, up to the wood
     ("allotments", [(4056, -556), (4076, -544), (4071.5, -537.5), (4053, -550)]),
 ]
 
@@ -142,6 +169,14 @@ def ring(points):
     return shapely.Polygon([(x, -z) for x, z in points])
 
 
+def bushes(area):
+    """Places all over an area, STEMS apart but in no rows, in dm."""
+    x0, y0, x1, y1 = area.bounds
+    x, y = (v.ravel() for v in np.meshgrid(np.arange(x0, x1, STEMS), np.arange(y0, y1, STEMS)))
+    at = np.c_[x, y] + np.random.default_rng(46).uniform(0, STEMS * 0.8, (len(x), 2))
+    return [tuple(dm([p])) for p in at[shapely.contains_xy(area, at)]]
+
+
 def main(raw="data-raw", data="public/data"):
     data = pathlib.Path(data)
     load = lambda name: json.loads((data / f"{name}.json").read_text())
@@ -154,6 +189,7 @@ def main(raw="data-raw", data="public/data"):
     ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
     in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]
     ours += [{"r": [flat(shapely.Point(at).buffer(r, 6).exterior.coords[:-1])], "c": "gravel", "yard": 9, "new": 1} for at, r in ROUNDS]
+    ours += [{"r": [flat(ROUGH)], "c": "meadow", "yard": UNMOWN, "new": 1}]
     lawns = shapely.union_all([outline(o["r"]) for o in layer["landuse"] if o["c"] == "grass"])
     ours += [{"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)], "c": "gravel", "new": 1} for p in FIELD for g in shapely.get_parts(ring(p).difference(lawns)) if g.area > 20]
     ours += [{"r": o["r"], "c": "gravel", "new": 1} for o in layer["landuse"] if o["c"] == "dog_park" and outline(o["r"]).intersects(ring(DOGS))]
@@ -185,7 +221,7 @@ def main(raw="data-raw", data="public/data"):
             at = next(i for i in range(0, len(s["p"]), 2) if tuple(s["p"][i:i + 2]) == STARTS[key[:2]])
             s = s | {"p": s["p"][at:]}
         segments.append(s | {"p": flat(PATHS[key])} if key in PATHS else s)
-    ends = [{"t": "road", "c": "footway", "p": flat(p), "s": 1, "new": 1} for p in PAVED]
+    ends = [{"t": "road", "c": "footway", "p": flat(p), "s": kind, "new": 1} for kind, lines in ((1, PAVED), (3, CROSSED)) for p in lines]
     layer["segments"] = segments + [s for s in ends if s not in segments]
     pack.write_layer(data / "roads.json", layer)
 
@@ -201,13 +237,19 @@ def main(raw="data-raw", data="public/data"):
         stands = {k: [q for q in s if q not in here] if k != kind else s + [q for q in here if q not in s] for k, s in stands.items()}
     known = set(stands["birch"])
     stands["birch"] += [q for q in birches + more if q not in known]
+    known = {q for here in stands.values() for q in here}
+    stands["scrub"] += [q for p in THICKETS for q in bushes(ring(p)) if q not in known]
     layer["trees"] = {kind: [v for q in here for v in q] for kind, here in stands.items()}
+    layer["groves"] += [w for p in THICKETS if (w := {"r": [flat(p)]}) not in layer["groves"]]  # brown leaves on the ground, not lawn
     for name, points in WOODS.items():
         wood = ring(points)
         near = [g for w in layer["woods"] if (g := outline(w["r"])).dwithin(wood, 1) and not g.equals_exact(wood, 0.1)]
         print(name, "touches", len(near), "woods")
         parts = [g for g in shapely.get_parts(wood.difference(shapely.union_all(near))) if g.area > 100]
         layer["woods"] += [w for g in parts if (w := {"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)]}) not in layer["woods"]]
+    for w in layer["woods"]:
+        if (g := outline(w["r"])).intersects(ring(OPENED).buffer(-1)):
+            w["r"] = [dm(g.difference(ring(OPENED)).exterior.coords[:-1])]
     pack.write_layer(data / "trees.json", layer)
 
     layer = load("canopy")  # it leaves out what no map called a wood
