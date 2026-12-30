@@ -326,7 +326,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Majorna: Fixfabriken's new blocks | -3405,2297; -3347,2350; -3495,2299 | Yellow for red-brown, a tower and all gables missing (rows 151 to 153) | fixfabriken |
 | Ekmansgatan 5 | 721,1264 | Green boards, real neoclassical brick (row 154) | merkurhuset-ekmansgatan |
 | Röda Bryggan, Järntorgsgatan 2 to 6 and Brogatan 2 | -712,657; -694,656 | One white house for three of stone, plaster and brick (row 155); modern windows in the old warehouse (row 156) | roda-bryggan |
-| Kvarteret Johanna | 208,72 to 301,78 | Shapes right, colours and details not (rows 146, 147) | kvarteret-johanna |
+| Kvarteret Johanna | 208,72 to 301,78 | Shapes right, the corner house of 1887 too since #2487; the other colours and details not (row 146) | kvarteret-johanna |
 | Kungsgatan: Strömshuset, Hernhutaren | -146,360; 94,285; 99,330 | Strömshuset is built by hand (T23); Hernhutaren still an old brick house (row 140) | kungsgatan-rebuilt |
 | The auction house, Klippan | -3692,2018 | Right since #1509 | sveahuset |
 | The street at Klippan | -3637,2036 | The sugar works is right since #1509; the cycle track pale grey, real black; the flats built from photos since #1616 | klippan-karl |
@@ -381,7 +381,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Seminarieparken | -712,1757 | The house right since #865, tunnel and beds since #1111, its glass drops since T02's round 41 | playgrounds-and-small-places |
 | Röhsska museet | 366,772 | Right since #1058 | playgrounds-and-small-places |
 | Uni3 with Hotel The Pier, Lindholmen | -1130,-440 | Five houses built by hand (T43), the golden footbridge too; no signs | uni3 |
-| Götaplatsen at dusk | 686,1019 | No lines of light; Poseidon lit since #875 and #1200 | gotaplatsen-pier-scandinavium |
+| Götaplatsen at dusk | 686,1019 | Lines of light and a green Poseidon since #875 and #1200 | gotaplatsen-pier-scandinavium |
 | Scandinavium's entrance | 1198,772 | Fixed (T16 round 28): open floor of slabs, no spruces at the doors; the low steps and a real pine model are missing | gotaplatsen-pier-scandinavium |
 | Gustaf Adolfs torg, north side | 8,43 | The houses right since #883, the statue since #1058 | torget-library-kuggen |
 | City library | 752,1136 | Right since #980: pale upright fins, dark glass foot | torget-library-kuggen |
@@ -456,7 +456,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | The Book, Lisebergsgatan | 1665,1775 | Built since (#964) | moat-boat-and-the-book |
 | Gathenhielmska huset | -1935,985; -1920,943 | Shape right since #994, roof too even an orange | moat-boat-and-the-book, stigbergstorget |
 | Linnégatan from Järntorget | -889,930 | Right since #854 and #880, Viktoriahuset at the end has its red roof; limes on both sides since #1405 | linnegatan |
-| Olivedal, Dahlins äng | -990,1106; -966,1214 | Open: worst-first 123, 124 | olivedal-fronts |
+| Olivedal, Dahlins äng | -990,1106; -966,1214 | Right since #2030 | olivedal-fronts |
 | Hisingsbron, Älvsborgsbron | -130,-790; -4350,2000 | Fixed in #491; Älvsborgsbron's towers a little pale | bridges |
 | Packhusplatsen, river front | -442,-49 to -407,162 | Hertziahuset and the court of appeal right since #465, Stora Tullhuset since #1408, Skeppsbrohuset since #1538, the edge of Packhuskajen since #1589 | river-front, houses |
 | Kämpebron, west end of Stora Hamnkanalen | -227,150 | Right since #1538 | river-front, kronhusparken-smedjegatan |

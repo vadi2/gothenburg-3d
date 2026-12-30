@@ -39,7 +39,7 @@ Photos [gotaplatsen-theatre] and [library-front]. **Built since** (#980, looked 
 **Checked again on 30 December** (same picture): the brick, nine bays, red letters, doors, stone figures and copper edge are there. Still different:
 - The **columns** are pale like the piers; real dark brown-grey stone with only the carved head pale.
 - The wall between the two canopies is a black board; real the **grey marble with veins runs over the whole width**, small thin letters on it.
-- Black board of ticket windows; real nine small panes in a pale green frame. The fir trees on the black wall are not in the photo.
+- Black board of ticket windows; real twelve small panes in a pale green frame. The fir trees on the black wall are not in the photo.
 - Both round and upright windows on the brick have white crosses; real one pane in a pale ring. The brick has long dark runs from the eaves; real none, but every brick its own shade.
 - **Steps round Poseidon**: three, cream `#c7c0b1`; real two low ones, `#a39994`. The **bowl** is one pale green `#828c76`; real streaked green, gold-brown and black, `#6e7462`.
 - The planters are boxes of planks with greens; in this photo **black round bowls**, 1 to 1.5 m wide (a), with heather, and pale stone blocks beside them.
@@ -99,7 +99,7 @@ Photo [andra-pubs], September 2024 (a), low sun. As in [Långgatorna](langgatorn
 
 ## Magasinsgatan's corner house, house 15963, from -205,560, 48 m up, facing yaw 342
 **Built since** (#915, looked at in Standard on 8a857466 from -212,548, 22 m up): dome, lantern, stone bands, balcony, awnings.
-**But one plot too far east**, seen on 8d39c58d1 on 30 December: the model stands on the house at (-171,487), its dome at (-183,498). Real, in [magasin-air] and the city's aerial photo of 2025, the dome is at (-212,512), on the corner of Magasinsgatan itself, over the house at (-205,495). What was wrong before:
+**But one plot too far east**, seen on 8d39c58d1 on 30 December: the model stands on the house at (-171,487), its dome at (-183,498). Real, in [magasin-air] and the city's aerial photo of 2025, the dome is at (-212,512), on the corner of Magasinsgatan itself, over the house at (-212,505), which also has a wing of about 31 m back along Magasinsgatan. What was wrong before:
 
 Seen again in [magasin-air]: the most striking house in the street is still missing. **Round corner tower with a pale green copper dome** `#b9d8b8` and lantern, a ring of small windows under it; walls in **bands of red brick and pale stone** `#a79f97`, stone ground floor with round arches and black awnings, a stone railing along the eaves, green roof with round-headed dormers. In the game a yellow plaster house with a green roof and a cut corner.
 

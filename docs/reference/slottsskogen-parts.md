@@ -39,7 +39,7 @@ South of the zoo, pond after pond along the lane: rhododendrons on the slope dow
 
 ## Azaleadalen (-1770,2340)
 A valley between the lawn and the zoo with about 60 kinds of azalea, planted in 1966 after drawings by the garden architect Magnus Johnsson; they flower from the end of May to the beginning of June (w). (air): small winding paths, evergreen bushes round -1772,2334, a few large trees standing free.
-*Game*: from above a closed roof of trees like everywhere else on the hill; no bushes were seen between them, and `trees.json` has no `scrub` there. No photo of it in flower could be opened: don't invent the colours.
+*Game*: from above a closed roof of trees like everywhere else on the hill; no bushes can be seen between them; `trees.json` has five `scrub` there since #1960. No photo of it in flower could be opened: don't invent the colours.
 
 ## The orchard by Vedbacken (-1865,2755)
 *Real*: young fruit trees with a round of bark at the foot; a path of grey gravel, 2 m, that winds from the lane in the north (-1848,2712) to a round place in the south (-1870,2820). Beside it **a round of grey gravel, 8 m wide, at -1856,2741, with nine or so single seats**: dark steel, wooden seat and back, each on one post, round small tables on one post. A second round of 6 m at -1883,2756 (air). Three red wooden tables with benches on the grass (air). Along the west and north a strip of tall yellow-brown weeds.
