@@ -530,7 +530,8 @@ def strands(combed, curly=False, count=1500, loose=110, tufts=2200, seed=4):
         tone = np.asarray(colour)[np.clip((uv[:, 1] * H).astype(int), 0, H - 1), np.clip((uv[:, 0] * W).astype(int), 0, W - 1), :3].astype(int).sum(1)
         for i in rng.permutation(len(at))[:tufts * (2 if curly else 1)]:
             way = rng.normal(0, .3, 3) + (0 if curly else np.array([0, 0, -.6]) + (at[i] - middle) * (9, 9, 0)); way -= n[i] * (way @ n[i]); way /= np.linalg.norm(way) + 1e-9
-            dark, light = sorted(rng.choice(len(at), 2), key=tone.__getitem__); strip(i, way, i, rng.uniform(.012, .024) * (.45 if curly else 1), rng.uniform(.0016, .0042), rng.uniform(.0015, .0045), 0); out[3][-1] = uv[[dark, dark, i, i, light]][out[2][-1] - out[4] + 5]
+            some = rng.choice(len(at), 400); some = np.append(some[np.abs(uv[some] - uv[i]).max(1) < .02][:6], i); dark, light = some[tone[some].argmin()], some[tone[some].argmax()] # near it in the picture, or the tuft runs over clear places between them
+            strip(i, way, i, rng.uniform(.012, .024) * (.45 if curly else 1), rng.uniform(.0016, .0042), rng.uniform(.0015, .0045), 0); out[3][-1] = uv[[dark, dark, i, i, light]][out[2][-1] - out[4] + 5]
     made = 0
     for i in pick:
         around = [j for _, j, _ in k.find_range(at[i], .012)]; away = at[i] - at[around].mean(0); away -= n[i] * (away @ n[i]); far = np.linalg.norm(away)
