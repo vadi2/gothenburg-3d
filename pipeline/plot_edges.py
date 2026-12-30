@@ -330,7 +330,7 @@ def wall_measures(g, height):
 def links(lines):
     """What closes the slits between the ends of lines, LINK m wide at most: the ground would run out through them."""
     ends = [(g.coords[k], g) for g in lines for k in (0, -1)]
-    near = lambda i: min((math.dist(ends[i][0][:2], p[:2]), k) for k, (p, g) in enumerate(ends) if g is not ends[i][1])
+    near = lambda i: min(((math.dist(ends[i][0][:2], p[:2]), k) for k, (p, g) in enumerate(ends) if g is not ends[i][1]), default=(math.inf, i))
     pairs = {tuple(sorted((i, k))) for i in range(len(ends)) for d, k in [near(i)] if SLIT < d < LINK}
     return [shapely.LineString([ends[i][0], ends[k][0]]) for i, k in sorted(pairs)]
 

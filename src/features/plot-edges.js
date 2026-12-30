@@ -48,11 +48,12 @@ export default {
       const even = (f, a) => (f(a - EVEN) + f(a) + f(a + EVEN)) / 3; // the same for two pieces that meet there: their tops make one line
       const [from, to] = [-long / 2, long / 2].map((a) => { const b = even(brim, a); return Math.max(b + OVER, (b + even(foot, a)) / 2 + (r.tall ?? WALL)); });
       const top = (from + to) / 2, plain = shapeOf(r) === 'plain' || r.rough === 'plain', list = [], k = 0.9 + 0.2 * hash(z, x);
-      for (let y = top, shape = plain ? 'plain' : 'terrace'; y > low; shape = 'more') { // y: the top of the next piece
+      for (let y = top, shape = plain ? 'plain' : 'terrace'; y > low + 0.01; shape = 'more') { // y: the top of the next piece
         const tall = plain ? top - low : 1, turn = hash(x + y, z) < 0.5 ? -1 : 1, under = shape === 'terrace' ? HIGH_DOWN : 0;
         y -= { plain: tall, terrace: TERRACE, more: MORE }[shape];
         m.makeBasis(X.set(dz * turn, 0, -dx * turn), Y.set(0, tall, 0), Z.set(dx * long * turn, (to - from) * turn, dz * long * turn)).setPosition(x, y, z);
         list.push({ x, z, d: 0, shape, place: Float32Array.from(m.elements), tint: plain ? pick(RENDER, r.luck) : [0.7 * k, 0.695 * k, 0.685 * k] });
+        if (plain) break;
         y += under;
       }
       return list;

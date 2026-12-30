@@ -29,8 +29,8 @@ const STAIR = 5; // m: shorter railings belong to stairs
 const ALONE = 2.4; // m: a fence of which a part is missing goes if what stands is shorter than this,
 const JOINT = 0.6, BEFORE = 2.6; // joins no other fence, hedge or wall within so many metres, and has a door within so many
 const DROP = 2; // m
-const CONCRETE = new Set(['Heden', 'Stampen']); // the same, but plain ones, also the low
 const OLD_TOWN = new Set(['Inom Vallgraven', 'Otterhällan', 'Kvarnberget']); // only the walls that hold a terrace back (HELD in pipeline/plot_edges.py): of granite blocks
+const CONCRETE = new Set(['Heden', 'Stampen']); // the same walls: smooth, also the low ones where the ground steps
 const LONE = 3, GAP = 1, AT_HOUSE = 0.6; // m: a railing shorter than this goes without a door too, if nothing stands within GAP of its ends and no house within AT_HOUSE: what is left beyond a path that the game leads through it. Pickets may stand between a gate and a drive
 const TO_GATE = 3.5, STUB = 0.6; // m from where it was thought to be to the surveyed line; of a row beside a gate, at least
 const ROUND = Array.from({ length: 8 }, (_, k) => [0.9 * Math.cos((k * Math.PI) / 4), 0.9 * Math.sin((k * Math.PI) / 4)]); // m; further than ASIDE
@@ -100,7 +100,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
   /** Does the ground drop by more than DROP here, along a wall? No way leads through that to a door. */
   const atDrop = (x, z) => {
     if (!ctx.terrain || !onSharp(ctx.terrain, x, z)) return false;
-    const y = ROUND.map(([a, b]) => ctx.heightAt(x + 1.5 * a, z + 1.5 * b));
+    const y = ROUND.map(([a, b]) => ctx.terrain.heightAt(x + 1.5 * a, z + 1.5 * b));
     return Math.max(...y) - Math.min(...y) > DROP;
   };
   const atDoor = (x, z, half) => doors.near(x, z, 3).some((d) => {

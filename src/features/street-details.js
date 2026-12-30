@@ -387,12 +387,12 @@ function bridgeOver(ctx, x, z) {
 }
 /** Height below the paving. It stays on the ground beside a ramp, up to its wall, and doesn't climb it. */
 const paveY = (ctx, x, z) => { const on = bridgeOver(ctx, x, z); return on && !ctx.bridges.inWater(x, z) ? ctx.groundAt(x, z) : streetY(ctx, x, z); };
-/** Does the ground at x,z lie more than a metre above y, behind a wall that holds it back (pipeline/sharp_steps.py)? */
-const heldBack = (ctx, x, z, y) => !!ctx.terrain && onSharp(ctx.terrain, x, z) && ctx.heightAt(x, z) > y + 1;
-/** The same `d` metres from the middle of the street, on the side of ex, ez, whose kerb is hw from it: paving that reaches into a wall that holds the ground back stays as low as its kerb. */
+/** Is the ground at x,z held back by a wall (pipeline/sharp_steps.py), more than a metre above what y() gives? */
+const heldBack = (ctx, x, z, y) => !!ctx.terrain && onSharp(ctx.terrain, x, z) && ctx.terrain.heightAt(x, z) > y() + 1;
+/** paveY() `d` metres from the middle of the street, on the side of ex, ez, whose kerb is hw from it: paving that reaches into a wall that holds the ground back stays as low as its kerb. */
 function paveAt(ctx, x, z, ex, ez, hw, d) {
-  const kerb = d > hw ? paveY(ctx, x + ex * hw, z + ez * hw) : Infinity;
-  return heldBack(ctx, x + ex * d, z + ez * d, kerb) ? kerb : paveY(ctx, x + ex * d, z + ez * d);
+  const kerb = () => paveY(ctx, x + ex * hw, z + ez * hw);
+  return d > hw && heldBack(ctx, x + ex * d, z + ez * d, kerb) ? kerb() : paveY(ctx, x + ex * d, z + ez * d);
 }
 
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
@@ -446,7 +446,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
     if (streets.covering(x1, z1, M_ALL)) break;
     const wall = ctx.blockedAt(x1, z1);
     if (wall) return wall.kind === 'building' && !hasGarden(streets, wall, p, k, x1, z1) ? state | (k << 3) : state | OPEN;
-    if (heldBack(ctx, x1, z1, ctx.heightAt(qx(near), qz(near)))) break; // the house stands on a terrace, behind a wall
+    if (heldBack(ctx, x1, z1, () => ctx.terrain.heightAt(qx(near), qz(near)))) break; // the house stands on a terrace, behind a wall
   }
   return state | OPEN;
 }
