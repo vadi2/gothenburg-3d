@@ -74,6 +74,12 @@ COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlandersk
           (698, -2345, 768, -2268),  # the street above the parking deck at (730, 2330), and its bend
           (-1948, -3664, -1912, -3636),  # the triangle of tracks at Marklandsgatan
           (-1978, -238, -1912, -166)]  # the bank beside Plejadgatan, down to the dock
+# What stands here was built for the ground as it was until 29 December, up to 7 m off: it keeps that until the thing itself is moved, likewise. docs/found has each. New rules (a tram's measured
+# height, ground far off anywhere in the play area or by a house beyond it, MISSED) leave these places out; take one out here to get its measured ground.
+SPARED = [(1470, -1620, 1545, -1540),  # Liseberg's flume, at heights of its own
+          (-500, -1594, -448, -1542), (-736, -2292, -676, -2212), (42, -1480, 88, -1434), (-2602, -5036, -2538, -4990),  # doors of Saronkyrkan, the old children's hospital, Fjäderborgen, Kaverös kyrka
+          (-4982, -2824, -4868, -2706), (-384, -4224, -328, -4162),  # ponds, which lie as high as the ground round them
+          (2212, 2396, 2304, 2556)]  # tram decks beside the railway in Kviberg
 SOFT = 6.0        # m along which that ends
 FIRM = 40.0       # how much more a street there keeps to its measured height, which is ironed out elsewhere: a short drive over a crest would lose a metre
 DECKS = (2.0, 10.0)  # m from the edge of a bridge, likewise: riders pass below it, and its railings end on that ground
@@ -234,6 +240,7 @@ def below(P, K, segments, y0, ends, under_streets, data, raw):
     parked = shapely.STRtree(car_parks(data)).query_nearest(shapely.points(P), return_distance=True, all_matches=False)[1] < AISLE
     bays = known & parked & (np.ptp(np.vstack([beside, z]), axis=0) < CAR_PARK[1])
     bike, tram = (np.array(a)[K] for a in ([for_bikes(s) for s in segments], [s["t"] == "rail" and s["c"] == "tram" for s in segments]))
+    tram &= courts(*P.T, SPARED) == 0
     some, full = np.where(bays, np.reshape(BAYS, (2, 1)), np.where(level | bike | tram, np.reshape(BUMP, (2, 1)), np.reshape(WRONG, (2, 1))))
     rail, train, low = (np.array(a)[K] for a in ([s["t"] == "rail" for s in segments], [s["c"] == "standard_gauge" for s in segments], [s.get("lv", 0) < 0 for s in segments]))
     low &= rail
@@ -308,9 +315,9 @@ def eased(tree, P, much, reach):
     return out
 
 
-def courts(x, y):
-    """How far each place is inside one of COURTS, 0..1."""
-    return np.max([smooth(np.minimum.reduce([x - w, e - x, y - s, n - y]) / SOFT) for w, s, e, n in COURTS], axis=0)
+def courts(x, y, boxes=COURTS):
+    """How far each place is inside one of these, 0..1."""
+    return np.max([smooth(np.minimum.reduce([x - w, e - x, y - s, n - y]) / SOFT) for w, s, e, n in boxes], axis=0)
 
 
 def car_parks(data):
@@ -358,8 +365,10 @@ def crags(head, ground, data, raw, right):
     to_house = ndi.distance_transform_edt(~np.array(houses)) * fine
     amiss = large(known & (ndi.gaussian_filter(np.abs(off), 0.8) > OFF), LAWN)
     part, _ = ndi.label(amiss)
+    spared = courts(X, Y, SPARED)
     amiss &= np.isin(part, part[(to_house < YARD) | (X > west) & (X < east) & (Y > south) & (Y < north)])
-    inner *= np.maximum.reduce([done, smooth(1 - (to_house - OUTER[0]) / OUTER[1]), smooth(1 - ndi.distance_transform_edt(~amiss) * fine / FADE)])
+    amiss &= (spared == 0) | large(amiss & (to_house < YARD), LAWN)
+    inner *= np.maximum(done, (1 - spared) * np.maximum(smooth(1 - (to_house - OUTER[0]) / OUTER[1]), smooth(1 - ndi.distance_transform_edt(~amiss) * fine / FADE)))
     much = np.maximum(much * inner, court * known)
     top = Image.new("F", X.shape[::-1], 1e4)  # how high the ground may lie at low houses; where two meet, the lower counts
     for up, q in sorted(sheds, reverse=True): ImageDraw.Draw(top).polygon(q, fill=up, outline=up)
@@ -591,7 +600,7 @@ def main(data, raw):
     move *= (1 - smooth(least / wide)) * free(Q, move > 0)
     row, col = np.clip(L[:, 1], 0, much.shape[0] - 1), np.clip(L[:, 0], 0, much.shape[1] - 1)
     rock = much[row, col] * smooth((least - BESIDE[0]) / (BESIDE[1] - BESIDE[0]))
-    rock = np.maximum(rock, yard[row, col] * smooth((least - BESIDE[0]) / np.maximum(BESIDE[1] - BESIDE[0], MEET * np.minimum(np.abs(off[row, col] - move), MISSED * missed))))
+    rock = np.maximum(rock, yard[row, col] * smooth((least - BESIDE[0]) / np.maximum(BESIDE[1] - BESIDE[0], MEET * np.minimum(np.abs(off[row, col] - move), MISSED * missed + CLIMB * courts(*Q.T, SPARED)))))
     paths = [LineString(np.reshape(s["p"], (-1, 2)) / 10).buffer((s["w"] / 10 if s.get("w") else 3) / 2) for s in segments
              if s["t"] == "road" and s["c"] not in WIDTH and s["c"] != "steps" and not s.get("br") and not s.get("tu")]
     clear = smooth((shapely.STRtree(paths).query_nearest(shapely.points(Q), return_distance=True, all_matches=False)[1] - BESIDE[0]) / (BESIDE[1] - BESIDE[0]))
