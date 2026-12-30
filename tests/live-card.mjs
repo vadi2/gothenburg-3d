@@ -59,9 +59,9 @@ const pull = (number, title, age) => ({ number, title, body: `Secret words ![Bef
 const EVIL = 'Roofs <img src=x onerror="window.hacked=1">';
 const copy = { at: at(20),  from: at(3000), scanned: 100, open: [], updates: [saved(5, 'T07', EVIL, 30), saved(4, 'T22', 'No picture', 40, 0), saved(3, 'T02', 'Trees', 50), saved(2, 'T02', 'More trees', 60), saved(1, 'T16', 'Kerbs', 70)] };
 
-async function visit({ published = true, closed = [pull(5, EVIL, 30)], status = 200, headers = {}, pictures = true, saves = copy, only = 'roads,live-card,touch-controls,sky,audio', ...options } = {}) {
+async function visit({ published = true, closed = [pull(5, EVIL, 30)], status = 200, headers = {}, pictures = true, saves = copy, news = true, only = 'roads,live-card,touch-controls,sky,audio', ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options });
-  const page = await context.newPage(), asked = [], errors = [], answers = { closed, status, held: [] }; // broken: no picture comes; held: pictures that never come, or not yet
+  const page = await context.newPage(), asked = [], errors = [], answers = { closed, status, held: [] }; // lost: the list of the build does not come; broken: no picture comes; held: pictures that never come, or not yet
   page.on('pageerror', (e) => errors.push(String(e)));
   await context.route(/^https?:\/\/(?!localhost)/, (route) => {
     const url = route.request().url();
@@ -71,7 +71,8 @@ async function visit({ published = true, closed = [pull(5, EVIL, 30)], status = 
     if (url.startsWith(RAW)) return route.fulfill({ contentType: 'image/svg+xml', body: PAIR });
     return url.startsWith(API) ? route.fulfill({ status: answers.status, headers: { 'access-control-allow-origin': '*', ...headers }, json: answers.closed }) : route.abort();
   });
-  await context.route('**/updates.json', (route) => { asked.push('updates.json'); return route.fulfill({ json: saves }); });
+  await context.route('**/updates.json', (route) => { asked.push('updates.json'); return answers.lost ? route.abort() : route.fulfill({ json: saves }); });
+  if (news) await context.addInitScript(() => localStorage.setItem('g3d-news', 'on')); // as somebody who switched them on
   if (published) {
     await context.route((url) => url.pathname === '/', async (route) => { // the mark scripts/updates-copy.mjs leaves
       const answer = await route.fetch();
@@ -307,10 +308,56 @@ async function desktop() {
   await page.context().close();
 }
 
+/** Off until somebody asks for them in the menu, and then as they were left. */
+async function switched() {
+  const { page, asked, errors, answers, load } = await visit({ news: false, only: 'roads,live-card,change-pins', saves: { ...copy, updates: [...copy.updates, { ...saved(6, 'T09', 'Statue', 25), pictures: [{ src: `${RAW}6.jpg`, place: 'Haga', detail: '', at: { x: 0, z: 0 } }] }] } });
+  const word = page.locator('#news-toggle'), there = () => page.evaluate(() => ['#live-card', '#change-pins'].map((q) => !!document.querySelector(q)?.checkVisibility()));
+  const nothing = async (when) => {
+    await played(page, 3);
+    same(`${when}: no card, no pins, and nothing is asked`, [await there(), await word.getAttribute('aria-pressed'), asked.splice(0)], [[false, false], 'false', []]);
+  };
+  await nothing('a first visit');
+  check('but the way to all changes', await page.locator('#updates-link').isVisible());
+  await page.evaluate(() => window.__game.land(0, 0));
+  await nothing('riding');
+  answers.lost = true;
+  await word.click();
+  await until(async () => await word.textContent() !== 'News');
+  same('without the list the word says so', [await word.textContent(), await word.getAttribute('aria-pressed'), await there()], ['Try again', 'false', [false, false]]);
+  answers.lost = false;
+  await word.click();
+  await page.waitForSelector('#live-card .badge', { state: 'visible' });
+  same('a click brings the news, and gives the keys back', [await word.textContent(), await word.getAttribute('aria-pressed'), await page.evaluate(() => document.activeElement === document.body)], ['News', 'true', true]);
+  await page.evaluate(() => { window.__game.ctx.mode = 'fly'; });
+  await three(page);
+  await page.waitForSelector('#change-pins .note', { state: 'visible' });
+  same('from the air the card and the pins', await there(), [true, true]);
+  await word.click();
+  asked.length = 0;
+  await later(page, 10);
+  await nothing('switched off');
+  await word.click();
+  await until(async () => (await there()).every(Boolean));
+  same('switched on again they are back', await there(), [true, true]);
+  await load();
+  await three(page);
+  same('and at the next visit', [await word.getAttribute('aria-pressed'), await there()], ['true', [true, true]]);
+  await word.click();
+  asked.length = 0;
+  await load();
+  await nothing('the next visit after they were switched off');
+  await page.setViewportSize({ width: 800, height: 700 }); // no room for the open card, which would ask by itself
+  await word.click();
+  await until(async () => asked.some((u) => u.includes('api.github.com')));
+  check('the pins alone ask for what is new as soon as they are switched on', asked.some((u) => u.includes('api.github.com')) && !await page.locator('#live-card .card').isVisible(), asked.join(' '));
+  same('no errors (switched)', errors, []);
+  await page.context().close();
+}
+
 async function unpublished() {
   const { page, asked, errors } = await visit({ published: false });
   await played(page, 3);
-  check('a build without a list: no card, no questions, only "Made with AI"', !(await page.locator('#live-card').count()) && !asked.length && await page.locator('#updates-link').isVisible(), asked.join(' '));
+  check('a build without a list: no card, no word for it, no questions, only "Made with AI"', !(await page.locator('#live-card, #news-toggle').count()) && !asked.length && await page.locator('#updates-link').isVisible(), asked.join(' '));
   same('no errors (unpublished)', errors, []);
   await page.context().close();
 }
@@ -739,7 +786,7 @@ async function pins() {
   same('no errors (pins)', errors, []);
 }
 
-for (const r of await Promise.allSettled([desktop(), unpublished(), phone(), tablet(), pins()])) if (r.status === 'rejected') { console.error(r.reason); failed++; }
+for (const r of await Promise.allSettled([desktop(), unpublished().finally(switched), phone(), tablet(), pins()])) if (r.status === 'rejected') { console.error(r.reason); failed++; }
 await browser.close();
 server.removeAllListeners('exit');
 server.kill();
