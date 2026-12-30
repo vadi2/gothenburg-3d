@@ -8,8 +8,8 @@ import { GRADES, stamp } from './clue-hunt-stamps.js';
 
 /** In the order of the album. The names of districts are Swedish for everybody. */
 const GROUPS = {
-  area: [['nord', () => 'Nordstaden'], ['inom', () => 'Inom Vallgraven'], ['avenyn', () => t('Around Avenyn')], ['haga', () => 'Haga'], ['masthugget', () => 'Masthugget']],
-  theme: [['church', () => t('Churches')], ['trade', () => t('Trade and markets')], ['crown', () => t('Crown and defence')], ['stage', () => t('Theatre and opera')], ['sea', () => t('Ships and the sea')], ['daily', () => t('Baths, parks and travel')]],
+  area: [['nord', () => 'Nordstaden'], ['inom', () => 'Inom Vallgraven'], ['avenyn', () => t('Around Avenyn')], ['haga', () => 'Haga'], ['linne', () => 'Linnéstaden'], ['masthugget', () => t('Masthugget and Majorna')], ['ost', () => t('East of the centre')], ['hisingen', () => 'Hisingen']],
+  theme: [['church', () => t('Churches')], ['trade', () => t('Trade and markets')], ['crown', () => t('Crown and defence')], ['stage', () => t('Stage and sport')], ['sea', () => t('Ships and the sea')], ['daily', () => t('Everyday life')], ['learn', () => t('Museums and learning')]],
 };
 
 /** The stamp of a found clue, as SVG. */
@@ -42,7 +42,7 @@ export function createAlbumPage({ clues, album, far, open, take }) {
     bar.append(el('i'));
     bar.firstChild.style.width = `${100 * found / all}%`;
     choice.append(...tabs.map(([id, words]) => {
-      const b = button('', words(), '', () => { by = id; draw(); dialog.querySelector('.tabs [aria-pressed=true]').focus(); });
+      const b = button('', words(), '', () => { by = id; draw(); dialog.scrollTop = 0; dialog.querySelector('.tabs [aria-pressed=true]').focus(); });
       b.setAttribute('aria-pressed', String(by === id));
       return b;
     }));
@@ -62,7 +62,7 @@ export function createAlbumPage({ clues, album, far, open, take }) {
     return box;
   }
   function pressed(clue) {
-    const { story } = clue.place, b = button('stamp', '', '', () => { dialog.close(); open(clue); }), name = el('span', '', story.name);
+    const { story } = clue.place, b = button('stamp', '', '', () => { dialog.close(); open(clue); }), name = el('span', '', story.name.replace(/(skogs)(?=o)/, '$1\u00ad')); // Slottsskogsobservatoriet is wider than its stamp
     b.innerHTML = stampOf(clue, album.find(clue.id));
     name.lang = 'sv';
     b.append(name);

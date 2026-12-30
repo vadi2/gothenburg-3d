@@ -12,6 +12,7 @@ import * as bagaregarden from './bagaregarden.js';
 import * as backaRiver from './backa-river.js';
 import * as backaWorks from './backa-works.js';
 import * as stampen from './stampen.js';
+import * as stationTops from './station-tops.js';
 import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
 import * as brackeVillas from './bracke-villas.js';
@@ -253,6 +254,7 @@ import * as molndal from './molndal.js';
 import * as majberget from './majberget.js';
 import * as majorna from './majorna.js';
 import * as majornaParts from './majorna-parts.js';
+import * as masthuggetBend from './masthugget-bend.js';
 import * as lunden from './lunden.js';
 import * as lundenHill from './lundenHill.js';
 import * as lundenPark from './lundenPark.js';
@@ -466,6 +468,7 @@ const DISTRICTS = [
   avenyn,
   bagaregarden,
   stampen,
+  stationTops, // only what stands on the roofs
   strommensberg,
   slattaDammWorks, backaplan,
   brackeVillas,
@@ -726,6 +729,7 @@ const DISTRICTS = [
   majberget,
   majorna,
   majornaParts,
+  masthuggetBend,
   linnegatan,
   lunden,
   lundenHill,
