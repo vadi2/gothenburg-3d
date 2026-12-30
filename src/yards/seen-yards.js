@@ -1,6 +1,7 @@
 // Rubber, toys, benches and shrubs in yards of the inner city (T42), read off the city's aerial photo of 2025 (CC0) to about half a metre: the oval court on Kvarnberget (-443, 331) and
 // the blue playground by Lilla Bommen (40, -575). The ground round them is in pipeline/seen_ground.py, the trees in pipeline/yard_trees.py. What each toy is, is a guess. Metres, x east and z south.
 import { ALLOTMENT_GROUND, ALLOTMENT_KEPT, allotmentPlay } from './allotment-square.js';
+import { COURTYARD_GROUND, COURTYARD_KEPT, courtyardPlay } from './brantings-courts.js';
 import { KLIPPAN_KEPT } from './klippan-garden.js';
 import { TERRACE_YARD_GROUND, TERRACE_YARD_KEPT, terraceBenches } from './masthugg-terrace-yard.js';
 import { onGround } from './skar-play.js';
@@ -23,11 +24,11 @@ export const SEEN_GROUND = [
   ...CROSS,
   ['blue', [[50.6, -576.8], [51.9, -576], [43.2, -560.6], [41.9, -561.3]]],
   ['blue', [[56.4, -593.4], [58.6, -593.8], [58.7, -589.5], [57.4, -585.8], [56.2, -586.2], [57.2, -589.8]]],
-  ...ALLOTMENT_GROUND, ...TERRACE_YARD_GROUND,
+  ...ALLOTMENT_GROUND, ...TERRACE_YARD_GROUND, ...COURTYARD_GROUND,
 ];
 const TRAM_LOOP = [[1547.7, -411.8], [1552, -428], [1556, -442.6], [1562, -439], [1574.5, -431.8], [1589, -424], [1584, -408], [1581, -392]]; // the open yard before Gårdahallen's northern gates, where the trams turn
 /** Rings in which nothing is planted or set out by chance. */
-export const SEEN_KEPT = [TRAM_LOOP, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERRACE_YARD_KEPT];
+export const SEEN_KEPT = [TRAM_LOOP, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERRACE_YARD_KEPT, ...COURTYARD_KEPT];
 
 /** For placePlay(). */
 export const seenPlay = (ctx) => [
@@ -36,7 +37,7 @@ export const seenPlay = (ctx) => [
     ['tower', 26, -586.2, 0.3, 0.6], ['tower', 25.2, -581.6, 1.57, 0.4], ['bar', 34.3, -584.6, 0.2, 0.3], ['nest', 45, -586, 0.2, 0.4], ['rocker', 36.5, -582.2, 0.4, 0.3], ['rocker', 39, -583.2, 1.3, 0.7],
     ['rocker', 41.6, -583.2, 0.8, 0.5], ['swings', 47.6, -580.6, 1.2, 0.5], ['rocker', 41.4, -576.6, 0.4, 0.6], ['bar', 29, -575.6, 1.2, 0.8], ['bar', 31, -566.6, 1.3, 0.8], ['rocker', 40.6, -569.2, 0.9, 0.4],
     ['rocker', 35, -566, 0.2, 0.8], ['swings', 39.2, -556, 0.52, 0.7]].map((thing) => [...thing, 'blue'])) },
-  ...allotmentPlay(ctx), ...terraceBenches(ctx),
+  ...allotmentPlay(ctx), ...terraceBenches(ctx), ...courtyardPlay(ctx),
 ];
 
 /** Benches on the strip with birches on the edge of Heden, as doors.js takes them. That they look out over Heden is a guess. */

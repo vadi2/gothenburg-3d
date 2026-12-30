@@ -2,7 +2,7 @@
 // after drawings by I. Burman.
 // Known from the city museum's programme: year, builder, nine houses, four to five floors, fronts of brick in slightly different colours.
 // Read off the city's aerial photo: the fire walls that part the houses, four floors with seven windows on the north fronts, the steep lower slope of the
-// roofs, red sheet on seven houses and orange tiles on the two in the east. Read off two photos of the city guide: the walls, windows, bands and
+// roofs, red sheet on all nine houses, a little more orange on the two in the east. Read off two photos of the city guide: the walls, windows, bands and
 // ground floor of the north-west corner, the south front and the south-east corner, and the colour of the south-west corner.
 // Guesses: heights to about a metre, the walls of the other five houses (NOT_SEEN below), all their doors, and the yards. Names and signs are left out.
 import { paint } from '../../core/landmark-kit.js';
@@ -16,7 +16,7 @@ import { at } from './school-jarntorget.js';
 
 const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), flat = (h) => paint(h, 0);
 const O = [-588, 940], plan = (ring) => ring.map(([x, z]) => [x - O[0], z - O[1]]);
-const SHEET = sheet('#a0655f'), SKIRT = sheet('#7d413f'), TILE = paint('#b9684a', 'tile'), YARD = plaster('#b7b3a8'), GREY = plaster('#c2bdb0'), WHITE = plaster('#e4e0d6'), PIPE = flat('#4b4f55'), CHIM = brick('#96625a');
+const SHEET = sheet('#a0655f'), SKIRT = sheet('#7d413f'), WARM = sheet('#a26a55'), YARD = plaster('#b7b3a8'), GREY = plaster('#c2bdb0'), WHITE = plaster('#e4e0d6'), PIPE = flat('#4b4f55'), CHIM = brick('#96625a');
 const STRIPE = flat('#2d2e31'), OAK = paint('#5a3a2a', 'wood');
 const EAVE = 13.5, SHOPS = 3.75, SILLS = [4.75, 7.85, 10.85], TALL = 1.75, FLAT = 0.1; // eaves, top of the ground floor, window sills, height of a window, and how flat their arches are
 const ROOF = [[0.75, 1.35], [4.1, 3.3]]; // steep over the eaves, then flatter: [distance in from the wall, height]. Further in, the south-west corner's short wall folds
@@ -45,8 +45,8 @@ const HOUSES = {
   southWest: { look: 'pink', ring: [C, [-612.7, 962.9], [-610.9, 966], [-594.8, 969.2], [-593.2, 959], [-601, 957.3], [-598.2, 950.7]], street: { 0: 6, 2: 7 }, cut: 1, party: [3, 6], doors: { 0: [2] } },
   south: { look: 'amber', ring: [[-594.8, 969.2], [-584, 970], [-583.4, 958.7], [-593.1, 958.5]], street: { 0: 5 }, party: [1, 3], doors: { 0: [0] } },
   southEast: { look: 'orange', ring: [[-584, 970], [-569.4, 971.1], [-566.3, 968.6], [-565.4, 953.1], [-575.4, 952.5], [-575.8, 960], [-583.4, 959.6]], street: { 0: 6, 2: 7 }, cut: 1, party: [3, 6], doors: { 2: [3] }, raspberry: 1 },
-  eastSouth: { look: 'brown', tile: 1, ring: [[-565.4, 953.1], EAST, MID, [-585.8, 946.1], [-576.5, 946.5], [-576.5, 952.4]], street: { 0: 6 }, party: [1, 2, 5], doors: { 0: [3] } },
-  eastNorth: { look: 'russet', tile: 1, ring: [EAST, [-563.7, 928.1], [-575.4, 927.5], [-575.6, 934], [-585.2, 933.5], MID], street: { 0: 5 }, party: [1, 4, 5], doors: { 0: [2] } },
+  eastSouth: { look: 'brown', warm: 1, ring: [[-565.4, 953.1], EAST, MID, [-585.8, 946.1], [-576.5, 946.5], [-576.5, 952.4]], street: { 0: 6 }, party: [1, 2, 5], doors: { 0: [3] } },
+  eastNorth: { look: 'russet', warm: 1, ring: [EAST, [-563.7, 928.1], [-575.4, 927.5], [-575.6, 934], [-585.2, 933.5], MID], street: { 0: 5 }, party: [1, 4, 5], doors: { 0: [2] } },
   northEast: { look: 'sand', ring: [[-563.7, 928.1], [-562.7, 912.6], [-565.5, 909.9], [-581.1, 908.9], [-581.9, 920], [-574.2, 920.2], [-574.3, 927.6]], street: { 0: 7, 2: 7 }, cut: 1, party: [3, 6], doors: { 2: [3] } },
 };
 const SOUTH = edge(...plan(HOUSES.south.ring)), AXES = spread(0.45, SOUTH.len - 0.45, HOUSES.south.street[0]);
@@ -111,10 +111,10 @@ function arches(f, F, cols, w, [red, light, dark], sill) {
   }
 }
 
-function house(p, f, drop, { look, ring, street, cut, party, doors, tile, green, raspberry }) {
+function house(p, f, drop, { look, ring, street, cut, party, doors, warm, green, raspberry }) {
   const K = LOOKS[look], plain = K.low === GREY, fronts = Object.keys(street).map(Number), yard = ring.map((_, i) => i).filter((i) => i !== cut && !party.includes(i) && !fronts.includes(i));
   // The map's outlines run into each other's corners by centimetres, so all nine stand on the block's own plan.
-  const E = shell(p, f, plan(ring), -drop, EAVE, ROOF, { wall: K.wall, side: YARD, foot: K.low, footTop: SHOPS, roof: tile ? TILE : SHEET, party, yard });
+  const E = shell(p, f, plan(ring), -drop, EAVE, ROOF, { wall: K.wall, side: YARD, foot: K.low, footTop: SHOPS, roof: warm ? WARM : SHEET, party, yard });
   const free = (k) => !party.includes((k + E.length) % E.length); for (const i of party) fire(f, E[i], [free(i - 1), free(i + 1)]);
   const o = { frame: K.side ?? K.wall, bar: K.sash, bars: [1, K.arches ? 0 : 1], fw: K.side ? 0.17 : 0.05, out: 0.03, depth: 0.2, lit: 0.4, arch: 0.1 }, glass = { ...o, frame: K.panes ?? K.low, bar: K.panes ?? K.sash, fw: 0.06, arch: undefined };
   for (const i of [...fronts, ...(cut === undefined ? [] : [cut])]) {
