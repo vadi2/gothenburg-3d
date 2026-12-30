@@ -1,6 +1,6 @@
 # The city library's roof, Heden's worn pitch, the round place in Kungsparken
 
-Read off the city's aerial photos of April 2025 and of 2021 (Ortofoto, CC0), the fountain also from photos on the ground; compared in Standard on 99aea72a0, 14:00. **Seen** unless marked (a) = assumed or (d) = in the map or the source.
+Read off the city's aerial photos of April 2025 and of 2021 (Ortofoto, CC0), the fountain also from photos on the ground; compared in Standard on 99aea72a0, 14:00. **Seen** unless marked (a) = assumed or (d) = in the map or the source code, (w) = written in the source named.
 Places in metres, x east, z south.
 
 ## The city library on Götaplatsen, roof (755,1035; row 209)
@@ -39,8 +39,8 @@ In the middle stands **a fountain**, *Flickan och sjötrollen* (the girl and the
 
 - **Basin**: round, speckled grey granite, lip in the light `#a6a0a9`, trolls `#6a6a71`, the side in shade `#3e3c3f` to `#545157`, waisted like a bell upside down, about 2.3 m across at the rim (measured on its shadow) and 1.2 m high (a), on a low plain ring of granite blocks. A rounded lip.
   Three **sea trolls** of the same stone hang over the rim at equal distances: a bearded head on the lip, folded cloth under it, a scroll at the foot. Water is said to run from their mouths into the basin (w); none runs in the photo.
-- **Pillar and girl**: out of the middle rises an eight-sided pillar with a moulded cap, some 0.4 m above the rim; on it a girl of dark, smooth **diabase** (w), `#525568` where it shines, `#252b3b` in shade, a little under life size, 1.5 m (a): bobbed hair, head bent, one hand at her chin, a long cloth from the hip.
-  All of it about 3.3 m high (a; its shadow gives 3.5). She seems to face the moat, north (a). **A figure of our own in this manner, no copy**: the artist died in 1970, so the work is still protected.
-- **Floor**: one round of stone about 13 m across, no lawn in it, `#a49c96` in 2025, `#b0aea6` in 2021 from the air, `#a6a5a2` in the photo. **Setts in rows with bands of larger rounded stones between them**, grass and moss in the joints. Round the foot of the basin a ring of smooth grey slabs, `#8b929c` to `#9ea3af`, darker where wet, about 3.3 m across (a).
+- **Pillar and girl**: out of the middle rises an eight-sided pillar, broad and narrow faces by turns, like a square with its corners cut off, darker and browner than the basin (`#59535e` in the light, `#333039` in shade), some 0.4 m above the rim; the moulding under its cap hangs in a shallow arch over each face; on it a girl of dark, smooth **diabase** (w), `#525568` where it shines, `#252b3b` in shade, a little under life size, 1.5 m (a): bobbed hair, head bent, one hand at her chin, a long cloth from the hip.
+  All of it about 3.1 m high (a; its shadow gives up to 3.5). She seems to face the moat, north (a). **A figure of our own in this manner, no copy**: the artist died in 1970, so the work is still protected.
+- **Floor**: one round of stone about 13 m across, no lawn in it, `#a49c96` in 2025, `#b0aea6` in 2021 from the air, `#a6a5a2` in the photo. **Setts in rows with bands of larger rounded stones between them**, grass and moss in the joints. Round the foot of the basin a ring of smooth grey slabs, `#8b929c` to `#9ea3af`, darker where wet, about 3.5 m across (a).
   The paths that run into it are dark asphalt, with lawn between.
 - **Benches** along its eastern edge: at least two, about (12.5,579) and (12.3,583), perhaps four (a), z 575 to 584. Big old trees stand close to the western half.
