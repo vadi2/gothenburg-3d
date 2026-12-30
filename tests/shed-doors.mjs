@@ -1,7 +1,6 @@
 // Every garage, shed and service building without a look of its own has its door, and garages look towards their lane, also beyond the streets of roads.json. Without a browser.
 // Usage: node tests/shed-doors.mjs
 import { readFileSync } from 'node:fs';
-import { driveEnds } from '../pipeline/drive_garages.mjs';
 import { settleHeights } from '../src/buildings/classify.js';
 import { findLanes } from '../src/buildings/garage-lanes.js';
 import { GARAGE_DOORS, PLAIN, SHED_DOOR, WALL } from '../src/buildings/styles.js';
@@ -10,6 +9,7 @@ import { orient, signedArea } from '../src/buildings/shapes.js';
 import { stepCityRows, stepRows } from '../src/buildings/stepped-rows.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
+import { driveEnds } from './lib/drive-ends.mjs';
 import { readLayer } from './lib/sense.mjs';
 
 const KINDS = new Set(['garage', 'garages', 'shed', 'service']), SMALL = 60; // decimetres, as isLow() in classify.js
