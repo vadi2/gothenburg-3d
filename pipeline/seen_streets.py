@@ -43,7 +43,7 @@ SEEN = [
     {"ends": [(-586.4, -1798.2), (-572.4, -1789.8)], "np": [0, 7]},
     # its slip lane to the south runs between islands; the map has the middle piece twice
     {"ends": [(-587.3, -1791.3), (-584.0, -1783.5)], "drop": True, "twice": True},
-    {"ends": [(-587.3, -1791.3), (-584.0, -1783.5)], "np": [0, 1]},
+    {"ends": [(-587.3, -1791.3), (-584.0, -1783.5)], "np": [0, 5]},
     {"ends": [(-619.3, -1823.8), (-587.3, -1791.3)], "np": [0, 1]},
     {"ends": [(-584.0, -1783.5), (-582.4, -1769.7)], "np": [0, 3]},
     {"ends": [(-582.4, -1769.7), (-577.8, -1779.2)], "np": [0, 3]},
@@ -53,6 +53,11 @@ SEEN = [
     # and Olof Wijksgatan closed along the music school's east wall, from Johannebergsgatan to the drive south of the pit
     {"ends": [(978.4, 1242.3), (986.1, 1149.4)], "split": (982.8, 1229.0)},
     {"ends": [(982.8, 1229.0), (986.1, 1149.4)], "drop": True},
+    # The two paths of slabs along the south-western edge of Heden (the gravel, birches and benches between them: seen_ground.py, yard_trees.py, src/yards/seen-yards.js)
+    {"ends": [(576.8, 632.7), (510.4, 559.6)],
+     "line": [(576.8, 632.7), (568.3, 625.0), (563.8, 620.2), (559.8, 616.0), (555.2, 612.0), (543.0, 600.2), (532.0, 590.2), (522.0, 580.6), (516.3, 574.0), (513.0, 569.6), (510.9, 564.8), (510.4, 559.6)]},
+    {"ends": [(579.8, 630.6), (606.2, 510.9)], "w": 40,
+     "line": [(581.5, 629.4), (575.0, 620.0), (567.0, 610.0), (559.5, 600.0), (551.5, 590.0), (543.0, 580.0), (538.5, 574.8), (611.7, 517.3), (606.2, 510.9)]},
     # Sanna: the footway goes round the preschool's small green pitch, trodden in the grass, not across it (src/yards/school-yards.js)
     {"ends": [(-3258.1, 2430.9), (-3134.5, 2408.5)], "split": (-3173.8, 2425.4)},
     {"ends": [(-3173.8, 2425.4), (-3134.5, 2408.5)], "c": "path",

@@ -110,8 +110,8 @@ GROUND = {
         (18.7, -445.5), (17.8, -435), (18, -427), (19.6, -423.2), (9, -423.6), (-11.2, -416.2), (-17, -414.3), (-17, -416.9), (-10.7, -420.8), (-0.3, -430.4), (15.1, -442.7)])],
     "the crossroads of Backavägen and Södra Deltavägen": [({**ASPHALT, "edges": 1}, [
         (-587, -1799), (-584.5, -1786), (-578, -1777), (-572, -1774.5), (-563, -1779), (-558, -1786), (-557.5, -1797), (-558.5, -1808), (-568, -1808.5), (-580, -1807)])],
-    "the strip with birches on the edge of Heden": [(GRAVEL, [  # between the two paths as roads.json has them, about 2 m south-west of where the photo has them
-        (536.6, 576.4), (530, 573), (524, 577), (520.9, 580), (567, 622.2), (572.6, 624.4)])],
+    "the strip with birches on the edge of Heden": [(GRAVEL, [  # between the two paths
+        (538, 575.8), (530, 573), (524, 577), (522.5, 579.5), (532.5, 589), (543.5, 599), (555.8, 611), (564.3, 619), (569, 623.5), (574.5, 623), (566.5, 612.5), (558, 602), (550, 592), (541.5, 582)])],
     "beds before the red brick house in Annedal": [  # the second one lay in shadow: that it is planted is a guess, its outline is the low wall of the survey
         (LAWN, [(-447, 1363), (-434, 1358), (-431.5, 1360.5), (-440.3, 1369.5), (-441.3, 1377), (-446, 1377.4)]),
         (LAWN, [(-448.2, 1383.4), (-445, 1384.6), (-444.2, 1381.9), (-442.5, 1382.5), (-445.2, 1392), (-450.8, 1394.4), (-453, 1385)])],
