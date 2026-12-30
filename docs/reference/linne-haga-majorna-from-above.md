@@ -71,7 +71,7 @@ Game: -2650,2500 from 224 m up, straight down; -2640,2560 from 45 m up facing ya
 - On its south-west side two small fields of green artificial turf with play things, (-2734,2538) and (-2727,2549).
 
 ## The block at Sannaplan, with the yard like a triangle (-2945,2575; row 229)
-**Built (T39)**: pale walls, fourteen dormers to the yard, whose places the city's survey gives, and five to the streets. Left: fire walls, dark sheet on the chimneys, the small gardens (T42). "Game" below is the state before.
+**Built (T39)**: pale walls, twelve dormers to the yard, whose places the city's survey gives, and five to the streets. Left: fire walls, dark sheet on the chimneys, the small gardens (T42). "Game" below is the state before.
 
 Game: -2900,2630 from 30 m up facing yaw 315; -3012,2592 from 224 m up, straight down.
 
