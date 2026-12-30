@@ -232,7 +232,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [heden.md](heden.md) | Heden's southern end from the air: the brick front on Engelbrektsgatan, a playground with a blue ball court, groves, the low pink hotel, the brick and glass court on Sten Sturegatan, the pale hotel tower at Opalen |
 | [skanegatan.md](skanegatan.md) | The rust-brown towers Skånegatan 1-3, the three-cornered office and the parking deck at Bohusgatan, Burgårdens gymnasium with its glass street |
 | [churches-stampen-heden.md](churches-stampen-heden.md) | Mariakyrkan in yellow brick under copper, Sankt Jakobs kyrka in grey render under red sheet |
-| [kristus-konungens-kyrka.md](kristus-konungens-kyrka.md) | The Catholic parish church at Parkgatan: red-orange brick, a front with three deep arches, a bell tower without a spire, grey-violet and red sheet roofs |
+| [kristus-konungens-kyrka.md](kristus-konungens-kyrka.md) | The Catholic parish church at Parkgatan and its two neighbours: mixed yellow and pink brick, a front with three deep arches over six steps, a bell tower without a spire, violet-brown and red sheet roofs |
 | [stampgatan-barnhuset.md](stampgatan-barnhuset.md) | The old orphanage on Stampgatan in yellow brick with two gables, and the cream office house at Polhemsplatsen with a glass storey on top |
 | [churches-compared.md](churches-compared.md) | Lundby nya kyrka of 1996 with its free-standing tower, the Catholic church on Parkgatan, the marble chapels on Västra kyrkogården, Tabernaklet's roof and corner tower |
 | [norges-hus.md](norges-hus.md) | The Norwegian seamen's church on Skånegatan: sand-coloured plaster, slabs of slate, a tarred bell tower |
@@ -480,7 +480,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Olskroken's schools, railway house; Flamman | 2163,-1262; 2168,-942; 1997,-1118; 2042,-852 | Right since T41 built towers, gables, patterned brick and the band of windows; heights partly guessed | olskroken-gardahallen |
 | Sankt Pauli kyrka | 2130,-752, 26 m up | Cream plaster and grey roof, real red brick and green copper (row 251); no round place before it (row 252) | pauli-west, pauli-south, st-pauli-and-four-places |
 | Lundby nya kyrka | -3135,-38 | The church that burned down in 1993 (row 257) | lundby-sw, lundby-nw, churches-compared |
-| The Catholic church, Parkgatan | 705,314 facing 263 | Its shape is right since #2657; the brick too red, no open arches, no steps (row 258) | kristus-ne, churches-compared |
+| The Catholic church, Parkgatan | 705,314 facing 263 | Built after the photo: brick, open arches, steps, the houses beside it (row 258) | kristus-ne, churches-compared |
 | Chapels, Västra kyrkogården | -3072,3140 | A plaster hall, real two white marble boxes (row 259) | lukas-book, churches-compared |
 | Botanical Garden, entrance and glasshouses | -1010,2690; -930,2660 | Lawn where the real floor is paved; ships right in plan, not in height | botanic-ships, botanical-entrance-glasshouses |
 | Dag Hammarskjöldsleden by the garden | -990,2625 | No barrier between the directions (row 261) | botanical-entrance-glasshouses |
