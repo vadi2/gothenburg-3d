@@ -10,7 +10,7 @@
 //   clean    0..1: how much of its stains and patches is taken out too. Wear is drawn where a house is meant to have it, not repeated on every wall
 //   grain    for a photo of nothing but fine grain, 0..1: how much of its contrast and relief is laid. Standard then takes away more at a low angle
 //   flush    bricks whose joints were raked out deep, which Gothenburg's are not: fills them nearly up to the face, and makes the mortar
-//            this much lighter in red, green and blue
+//            this many times as bright in red, green and blue
 //   lift     0..1: how much of what is much darker than the rest is taken out, as single bricks burnt nearly black, which would show where the picture repeats
 //   busy     true: so full of small stones that a lower quality of the relief does not show in Standard, which may fetch 8 MB in all
 //   near     true: only fetched once the camera comes near a place that has it. The feature that lays it says where:
