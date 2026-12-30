@@ -107,7 +107,7 @@ Seen [gotaplatsen], against the game at 800,1130:
   doors between pale stone piers. The house behind has red tiles, the next one along Avenyn pale balconies. Before it stand limes cut to **one closed box**, about 3 m high on bare trunks (a).
   *Game* (7997a383a): smooth cream plaster, five rows of small paired windows 3 m apart, a brown-grey ground floor with a wide glass entrance on the side street, no balconies, brick chimneys, five round trees that stand apart.
 - The edge of the square has **bell-shaped dark green cast-iron bollards** with a blue band and a gilded medallion, joined by heavy chain.
-- Planting: tubs of yellow-green flowers in rows, clipped hedge behind Poseidon. Paving is pale warm grey, `#d7cec3` in sun: the game is right here.
+- Planting: tubs of yellow-green flowers in rows, clipped hedge behind Poseidon. Paving is pale warm grey, `#d7cec3` in sun, the same up to the houses and the stairs, outside the dark field round the fountain; the game has brown-pink setts and asphalt lanes ([from above](gotaplatsen-drottningtorget-from-above.md)).
 
 **Konstmuseet** [night-ljus, night-guide, bf A3]: one tall, plain, straight block of yellowish brick with **seven high round arches** in a row, close together, filling about the middle
 half of the height; no windows between; a flat cornice; a low terrace with granite walls in front. Game at 800,1130: long and low, with small pale arches.
@@ -131,4 +131,4 @@ Seen [lindholmen, lindholmen-air]:
 ## The glass block at Hisingsbron
 Seen [hising-lift, hising-build]: beside the bridge's south end stands a wide office block in **blue-green glass**, stepped back in blocks towards the top, with thin
 light floor lines. It is probably Platinan (assumed; the page gives no name), which the game's data has at 260,-688. The game drew a dark brown cube of
-brick there until #591; now it is a glass block in shifted layers.
+brick there until #591; since 30 December it is built in its real steps, see [platinan.md](platinan.md).

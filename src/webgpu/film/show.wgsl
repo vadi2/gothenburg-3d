@@ -37,14 +37,15 @@ fn agx(colour: vec3f, steep: f32, punch: f32) -> vec3f {
   return clamp(from2020 * c, vec3f(0.0), vec3f(1.0));
 }
 
-// By day the eye, and the camera of a phone, see into the shade while the sun stands beside it. So what belongs to a dark surface (lift.wgsl) is brightened,
-// by up to one and a half stops; the surface as a whole, so that what is on it keeps its contrast. Night stays as it is.
+// By day the eye, and the camera of a phone, see into the shade while the sun stands beside it. So what belongs to a dark surface (lift.wgsl) is brightened, by up to one stop;
+// the surface as a whole, so that what is on it keeps its contrast, but the darkest on it less: without real black a picture looks as through a veil. Night stays as it is.
 fn lifted(c: vec3f, uv: vec2f) -> vec3f {
   let grid = vec3f(textureDimensions(surfaces));
   let high = clamp(log2(max(dot(c, vec3f(0.2126, 0.7152, 0.0722)), 1e-6) / 0.18) + 10.0, 0.0, grid.z - 1.0); // 10: LOWEST in lift.wgsl
   let s = textureSampleLevel(surfaces, smooth_, (vec3f(uv * (grid.xy - 1.0), high) + 0.5) / grid, 0.0).rg;
   let surface = (s.g + 1e-4 * high) / (s.r + 1e-4) - 10.0; // where the grid knows nothing (a thin bright wire): the pixel itself
-  return c * exp2(clamp((-0.3 - surface) * 0.6, 0.0, 1.5) * (1.0 - F.night));
+  let up = clamp((-0.3 - surface) * 0.6, 0.0, 1.0) * (1.0 - F.night);
+  return c * exp2(up * clamp(1.0 + 0.3 * (high - 10.0 - surface), 0.0, 1.0));
 }
 
 fn srgb(c: vec3f) -> vec3f { return select(1.055 * pow(c, vec3f(1.0 / 2.4)) - 0.055, c * 12.92, c <= vec3f(0.0031308)); }

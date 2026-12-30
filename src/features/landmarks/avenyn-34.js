@@ -89,7 +89,7 @@ function build(p, f, drop) {
     for (const i of range(n)) for (const s of [13.95, ...ROWS]) band(P, w * i + 0.5, w * (i + 1) - 0.5, s, s < 14 ? 1.9 : 1.6, 1.4, DARK);
     course(P, WHITE, 0, len, E - 0.02, E + 0.3, 0.12);
   }
-  for (const i of range(16)) win(L, 5 + 7.3 * i, i % 4 === 2 ? [8.07, 8.16, 8.43, 8.64][(i - 2) / 4] : 8.75, i % 4 === 2 ? 3.4 : 2.4, i % 4 === 2 ? 2.6 : 1.7, { frame: BROWN, bar: BROWN, glass: i % 4 === 2 ? BROWN : GLASS, bars: [1, 0] });
+  for (const i of range(16)) win(L, 5 + 7.3 * i, i % 4 === 2 ? [8.07, 8.16, 8.43, 8.64][(i - 2) / 4] : 8.75, i % 4 === 2 ? 3.4 : 2.4, i % 4 === 2 ? 2.6 : 1.7, { frame: BROWN, bar: BROWN, glass: i % 4 === 2 ? BROWN : GLASS, bars: [1, 0], shop: false });
 
   // Yard: walls with bands of windows, a floor of felt over the garage.
   const roof = E + 0.15;
