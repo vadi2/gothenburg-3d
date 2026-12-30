@@ -8,6 +8,7 @@ import { BELLEVUE_JETTIES } from './bellevue-jetties.js';
 import { ERIKSBERG_DECK } from './eriksberg-deck.js';
 import { byHouseboats } from '../landmarks/ringon-houseboats.js';
 import { HARBOUR_MOUTH, REPLACED } from './harbour-mouth.js';
+import { BY_HISINGSBRON } from './by-hisingsbron.js';
 
 const ABOVE = 0.2;    // m over the quay, below the platforms round houses and the jetties with a footpath
 const HALF = 1.2;     // half the width of a pier that is only a line
@@ -40,7 +41,7 @@ function* spread(r, step) {
 /** Every pier that stands in water and is not drawn as a jetty with a path on it already. */
 export function planPiers(lines, shore, deckAt, ground) {
   const list = [];
-  for (const { c, p, colour, solid } of lines ? [...lines, ...HARBOUR_MOUTH, ...BELLEVUE_JETTIES, ...ERIKSBERG_DECK] : []) {
+  for (const { c, p, colour, solid, up = 0, free } of lines ? [...lines, ...HARBOUR_MOUTH, ...BELLEVUE_JETTIES, ...ERIKSBERG_DECK, ...BY_HISINGSBRON] : []) {
     if (c !== 'pier' || p.length < 4) continue;
     const xz = [...flatToXZArray(p)], n = xz.length, closed = n > 6 && Math.hypot(xz[0] - xz[n - 2], xz[1] - xz[n - 1]) < 0.2;
     if (inDock((xz[0] + xz[n - 2]) / 2, (xz[1] + xz[n - 1]) / 2)) continue; // afloat: pontoons.js
@@ -57,8 +58,8 @@ export function planPiers(lines, shore, deckAt, ground) {
     if (!all || wet < all * 0.5 || (!closed && decked > all * 0.5)) continue;
     if (areaOf(edge) < 0) edge = turned(edge);
     // Where two piers overlap, the later one lies a hair lower
-    const y = level + ABOVE - (list.length % 7) * 0.006;
-    list.push({ pier: true, edge, y, foot: pileFoot(level), gangway: null, box: null, wide, colour: colour ?? (wide > BROAD ? 'pier' : 'wood'), solid });
+    const y = level + ABOVE + up - (list.length % 7) * 0.006;
+    list.push({ pier: true, edge, y, foot: pileFoot(level), gangway: null, box: null, wide, colour: colour ?? (wide > BROAD ? 'pier' : 'wood'), solid, up, free });
   }
   return list;
 }

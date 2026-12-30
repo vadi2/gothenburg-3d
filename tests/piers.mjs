@@ -19,7 +19,7 @@ const area = (r) => { let a = 0; for (let i = 0, j = r.length - 2; i < r.length;
 const off = piers.filter((p) => { const sum = pieces(p.edge).reduce((s, q) => s + Math.abs(area(q.flat())), 0); return Math.abs(sum - Math.abs(area(p.edge))) > Math.max(1, Math.abs(area(p.edge)) * 0.03); });
 check('The pieces of a deck fill its outline', !off.length, `${off.length} do not`);
 check('Every outline turns the same way, so that its sides face outwards', piers.every((p) => area(p.edge) > 0), `${piers.length} piers`);
-check('Decks lie just above the quay, piles reach into the water', piers.every((p) => p.y > 1.2 && p.y < 1.4 && p.foot < p.y - 1.5), `${Math.min(...piers.map((p) => p.y)).toFixed(2)} to ${Math.max(...piers.map((p) => p.y)).toFixed(2)} m`);
+check('Decks lie just above the quay, piles reach into the water', piers.every((p) => p.y - p.up > 1.2 && p.y - p.up < 1.4 && p.foot < p.y - 1.5), `${Math.min(...piers.map((p) => p.y)).toFixed(2)} to ${Math.max(...piers.map((p) => p.y)).toFixed(2)} m`);
 
 // From a quay you can ride on to it: some point of its edge has land, or another pier, within a metre.
 const near = (p) => { for (let i = 0; i < p.edge.length; i += 2) { const j = (i + 2) % p.edge.length, l = Math.hypot(p.edge[j] - p.edge[i], p.edge[j + 1] - p.edge[i + 1]); for (let s = 0; s <= l; s += 0.5) { const x = p.edge[i] + ((p.edge[j] - p.edge[i]) * s) / (l || 1), z = p.edge[i + 1] + ((p.edge[j + 1] - p.edge[i + 1]) * s) / (l || 1); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]]) if (!shore.inWater(x + a, z + b) || piers.some((q) => q !== p && pointInRing(x + a, z + b, q.edge))) return true; } } return false; };
