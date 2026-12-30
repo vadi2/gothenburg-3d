@@ -172,6 +172,9 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   (`trees.js`): a dark green tree in the puddle, shade with flecks of sun. The path in the park at 12:00: 166 before (green, of 255), 154 with 1.6 times and 147 with 2.4 times the area, so about 150 now; the crowns themselves as bright as before. Counted at three places: steps of the rays -5 to +2 %, triangles tried -1 to +13 %.
 - **Soft shadows without dots** (30 December, seen in pictures of 1280 x 720): in the soft edge of a tree's shadow some pixels had drawn nothing but shade by chance, took themselves for sure and stayed out of the smoothing, as dark
   dots all over a wall. Now a pixel is as unsure as those round it (`torn` in `smooth.wgsl`; nothing more is read). Specks on the hut at Vasaplatsen, 19:15: 1.2 instead of 1.8 of 255; the thin shadow of a litter bin on Avenyn as sharp as before.
+- **No black patches in lawns** (30 December, seen in pictures of 1280 x 720 at Haga and Vasaplatsen), three causes. Soil round trees and plants is a flat plate of which the shader leaves a ragged middle: the
+  rays had all of it, now none (`SHEETS` in `casters/kinds.js`). Lawns write no depth (the game's own way), so the light on them begins on the ground below, 0.1 to 0.25 m lower, and the lawn itself or the pavement beside it was in
+  the way: what counts as ground is now measured by area, not by the number of triangles (a pavement has more of them in its kerbs), and everything solid that writes no depth counts (`casters.js`, `level`).
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
