@@ -59,7 +59,7 @@ import { EARTH, LEVEL, houseDoors, groundBends, farBelow, atStreet, stairsDown, 
 
 const LOW_ROW = 1.05; // m, a storey of cellar windows
 const ROUND = 116; // the seed that rounds windows in facade-shader.js (districts/farjenas.js); a landshövdingehus that draws it by lot gets the next one
-const KNOWN = 1500; // m round Gustaf Adolfs torg where hardly a house looks worn
+const KNOWN = 2000; // m round Gustaf Adolfs torg, as far as Haga, Linnéstaden and Avenyn reach: only works, and what a look has chosen, are worn there
 const SMALLEST_VILLA = 45, LARGEST_VILLA = 300; // m² of a house that gets windows in its gables though nobody has looked at it
 const ROUGH = 0.5; // m that the ground may stray from a straight line before the wall follows it
 const WIDEST = 13, HIGHEST = 5, HIGHEST_TOP = 2.6; // m from a wall to its ridge; of a roof, and of its upper part on a stone house
@@ -226,8 +226,8 @@ export const extruder = {
       const floors = (look?.hall ? look.hall : style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : storeys(b, roof.eaves, style, seen || look, look?.set?.[0])) + Math.round(deeper / FLOOR);
       const seeds = look?.seeds ?? quarter?.seeds;
       let seed = seen?.seed ?? look?.seed ?? seeds?.[Math.floor(j3 * seeds.length)] ?? Math.floor(j3 * 255) + (style === LANDSHOVDING && Math.floor(j3 * 255) === ROUND ? 1 : 0);
-      // In the streets people know, four in five of the houses that drew a worn wall get the next one that is not.
-      if (isWorn(seed, style) && !seen && look?.seed === undefined && !seeds && (style === STONE || style === LANDSHOVDING || Math.hypot(x0, y0n) < KNOWN) && (j * 7877) % 1 < 0.8) while (isWorn(seed, style) || (style === LANDSHOVDING && seed === ROUND)) seed = (seed + 1) % 255;
+      // In the streets people know, a house that drew a worn wall gets the next one that is not. Works there keep theirs.
+      if (isWorn(seed, style) && !seen && look?.seed === undefined && !seeds && style !== INDUSTRY && Math.hypot(x0, y0n) < KNOWN) while (isWorn(seed, style) || (style === LANDSHOVDING && seed === ROUND)) seed = (seed + 1) % 255;
 
       const ov = roof.kind !== 'flat' && area > 40 && !look?.trim && (look?.eaves ?? EAVES[style]) || 0;
       const over = ov ? rings.map((r) => (roof.joined ? insetFree(r, -ov, roof.joined) : shrunk(r, -ov, r === outer && roof.party))) : NO_RINGS;

@@ -7,8 +7,8 @@ import { LOOKS } from '../src/buildings/suburbs.js';
 import { readLayer } from './lib/sense.mjs';
 
 const HOUSES = 40000;            // that there must be at least
-const SOME = 0.04, MOST = 0.12;  // share of all houses that look worn: 8.7 % on 30 December
-const KNOWN = 1500, FEW = 0.04;  // m round Gustaf Adolfs torg, and the share there: 2.1 %
+const SOME = 0.05, MOST = 0.15;  // share of all houses that look worn, as the owner wants it
+const KNOWN = 2000, FEW = 0.03;  // m round Gustaf Adolfs torg, and the share there
 const ESTATE = 12, HALF = 0.5;   // houses of one look that count as an estate, and the share of them that may be worn
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
