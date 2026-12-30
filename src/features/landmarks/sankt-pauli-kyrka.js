@@ -1,6 +1,6 @@
 // Sankt Pauli kyrka of 1880-1882 on the hill at Redbergslid (Adrian Crispin Peterson): red brick with friezes of teeth and stepped arches, green copper on every roof, four
 // corner houses under low pyramids, a round apse, and before the west front a tower with clock gables, four thin turrets and an eight-sided spire over a lantern.
-// Plan: the contours of the city's survey, which are symmetrical about the axis within 0.1 m. Heights: a camera laid over a photo on the parish's page (looked at only); its
+// Plan: the contours of the city's survey, which are symmetrical about the axis within 0.1 m, laid on the map's outline (1.3 m further south-east), where the paths are. Heights: a camera laid over a photo on the parish's page (looked at only); its
 // eaves agree with the survey's. Roofs: the city's aerial photo of 2025. The photo shows the west front and the north side: the south side is taken to be the same, and the
 // windows of the apse, the eastern houses and the low annex are a guess.
 import { paint } from '../../core/landmark-kit.js';
@@ -19,7 +19,7 @@ const body = rect(NAVE.x0, NAVE.x1, -NAVE.z, NAVE.z), tower = rect(0, DEEP, -T, 
 const round = Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (i / 12 - 0.5); return [CHOIR.x + CHOIR.z * Math.cos(a), CHOIR.z * Math.sin(a)]; });
 
 export default [
-  { name: 'Sankt Pauli kyrka', at: [2184.9, -797.5], origin: [2163.67, -794.62], heading: 9.1, sea: 19.9, door: [-0.5, 0], fine: true, hall: true, open: true,
+  { name: 'Sankt Pauli kyrka', at: [2184.9, -797.5], origin: [2164.57, -793.72], heading: 9.1, sea: 19.9, door: [-0.5, 0], fine: true, hall: true, open: true,
     solids: [tower, front, body, choir, round, ANNEX, ...[-1, 1].flatMap((s) => [both(s, HOUSE), both(s, EAST)])], build },
 ];
 

@@ -9,15 +9,15 @@ const MARBLE = paint('#d9dad6', 'step'), WHITE = paint('#dcdbd5', 'ochre'), COPP
 const GLASS = paint('#39444a', 'pane'), FLUE = paint('#6d5a50', 0), STONE = paint('#a9a8a3', 'granite'), OAK = paint('#6d5139', 'wood'), POST = paint('#e2e1dc', 0);
 
 // x to the east, z to the south along the house, y = 0 at its floor.
-const at = { origin: [-3037.6, 3055.2], heading: -10.08, sea: 28.45, fine: true };
+const at = { origin: [-3035.9, 3055.9], heading: -10.08, sea: 28.45, fine: true };
 const LONG = 53.65, WIDE = 22.6, LOW = 3.35, TALL = 9.75, DEEP = 15.6, SIDE = 8.45; // the house, the eaves of both roofs, the chapels
 const EAST = [WIDE, 27.5, 30.5, 42.3], WEST = [-5.5, 0, 18.9, 31.4];
-const WALL = [rect(32.3, 32.6, 8.7, 45.4), rect(26.2, 32.3, 8.7, 9), rect(26.2, 26.5, 9, 11.4), rect(29.4, 32.3, 45.1, 45.4)];
+const WALL = [rect(32.3, 32.6, 8.7, 45.4), rect(26.2, 32.3, 8.7, 9), rect(26.2, 26.5, 9, 11.4), rect(30.9, 32.3, 45.1, 45.4)];
 const SHED = [[-23.6, 11.6], [-23.6, 46.5], [-18, 46.5], [-17.6, -12.1], [-25, -12.1], [-25, 11.6]], CHIMNEY = rect(-22.45, -20.35, 31.25, 31.75);
 
 export default [
   { ...at, name: 'S:t Lukas and S:t Markus kapell', at: [-3030, 3083], door: [WIDE, 4], open: true, solids: [rect(0, WIDE, 0, LONG), rect(...EAST), rect(...WEST), ...WALL], build: chapels },
-  { ...at, name: 'Västra kyrkogården, long building', at: [-3061, 3080], door: [-17.6, 20], open: true, solids: [SHED, CHIMNEY], build: shed },
+  { ...at, name: 'Västra kyrkogården, long building', at: [-3061, 3080], door: [-17.6, 20], open: true, solids: [SHED, CHIMNEY], roofs: [{ ring: rect(-23.6, -18, 46.5, 53.5), under: 2.3, top: 3.4 }], build: shed },
 ];
 
 

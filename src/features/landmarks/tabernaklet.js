@@ -1,6 +1,6 @@
 // Tabernaklet, the baptists' church of 1884 on the corner of Storgatan and Götabergsgatan (J. A. Westerberg): cream plaster, a round tower on the corner under a smooth red
 // dome, on both streets a gable over a great round-headed window, and along Götabergsgatan a plainer wing with a row of arches.
-// Outline: the city's survey. Fronts, storeys and heights: the photo in the congregation's own letterhead (looked at only), measured from the height the map gives. Roofs: the
+// Outline: the city's survey, laid on the map's (about 1 m further south), where the streets and the next house are. Fronts, storeys and heights: the photo in the congregation's own letterhead (looked at only), measured from the height the map gives. Roofs: the
 // city's aerial photo of 2025. Götabergsgatan can be read well in the photo; Storgatan is seen at a flat angle: its bays east of the gable are a guess, like the walls to the yard.
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, wall } from './facade.js';
@@ -17,7 +17,7 @@ const FRONT = 14.2, SIDE = 9.5; // the middle of the two gables
 const SIDES = 16, drum = (r) => Array.from({ length: SIDES }, (_, i) => { const a = Math.PI * (1.25 + (2 * i - 1) / SIDES), k = r / Math.cos(Math.PI / SIDES); return [C + k * Math.cos(a), C + k * Math.sin(a)]; });
 
 export default [
-  { name: 'Tabernaklet', at: [237, 751], origin: [221.91, 747.74], heading: 37.2, sea: 8.1, door: [-0.5, -0.5], hall: true, open: true, solids: [RING, drum(R)], build },
+  { name: 'Tabernaklet', at: [237, 751], origin: [222.1, 748.85], heading: 37.2, sea: 8.1, door: [-0.5, -0.5], hall: true, open: true, solids: [RING, drum(R)], build },
 ];
 
 function build(p, f, drop) {
@@ -90,7 +90,7 @@ function street(f, wall, t0, t1, mid, piers) {
   const lift = (t) => Math.max(0, 1 - Math.abs(t - mid) / half) * (PEAK - TOP), line = [t0, mid - half, mid, mid + half, t1];
   for (let i = 0; i < 4; i++) {
     const [a, b] = [line[i], line[i + 1]], [u, v] = [lift(a), lift(b)];
-    if (u || v) f.quad(CREAM, P(a, TOP, 0), P(b, TOP, 0), P(b, TOP + v, 0), P(a, TOP + u, 0), N), f.quad(CREAM, P(a, TOP - 0.6, -0.3), P(b, TOP - 0.6, -0.3), P(b, TOP + v, -0.3), P(a, TOP + u, -0.3), [-nx, 0, -nz]);
+    if (u || v) f.quad(CREAM, P(a, TOP, 0), P(b, TOP, 0), P(b, TOP + v, 0), P(a, TOP + u, 0), N), f.quad(CREAM, P(a, TOP, -0.3), P(b, TOP, -0.3), P(b, TOP + v, -0.3), P(a, TOP + u, -0.3), [-nx, 0, -nz]);
     for (const [y0, y1, d, hex] of [[CORNICE, CORNICE + 0.18, 0.14, TRIM], [CORNICE + 0.5, CORNICE + 0.72, 0.4, TRIM], [TOP - 0.14, TOP + 0.01, 0.12, LIP]]) {
       f.quad(hex, P(a, y0 + u, d), P(b, y0 + v, d), P(b, y1 + v, d), P(a, y1 + u, d), N);
       f.quad(hex, P(a, y1 + u, d), P(b, y1 + v, d), P(b, y1 + v, -0.3 * (hex === LIP)), P(a, y1 + u, -0.3 * (hex === LIP)), [0, 1, 0]); f.quad(hex, P(a, y0 + u, d), P(b, y0 + v, d), P(b, y0 + v, 0), P(a, y0 + u, 0), [0, -1, 0]);

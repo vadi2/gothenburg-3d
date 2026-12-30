@@ -23,7 +23,7 @@ export default [
       flight: { from: [COURT, 0], to: [COURT - RUN, 0], half: [[RUN, 4.4]], line: [[0, 0], [RUN, FOOT]] },
       ramps: [{ from: [-15.35, -4.4], to: [-15.35, -4.4 - RUN], half: [[RUN, 1.05]], line: [[0, 0], [RUN, FOOT]] }, { from: [-15.15, 4.4], to: [-15.15, 8.4], half: [[4, 0.85]], line: [[0, 0], [4, -0.7]] }],
     },
-    solids: [rect(0, LONG, -AISLE.z, AISLE.z), apse(), TOWER, ...[-1, 1].flatMap((s) => [half(s, WING.x, 0, WING.z0, WING.z1), half(s, OUT.x0, OUT.x1, AISLE.z, OUT.z), half(s, OUT.x1, OUT.x2, AISLE.z, WING.z1), half(s, 7.9, 11.1, OUT.z, 16.5)])], build },
+    solids: [rect(0, AISLE.end, -AISLE.z, AISLE.z), rect(0, LONG, -5, 5), apse(), TOWER, ...[-1, 1].flatMap((s) => [half(s, WING.x, 0, WING.z0, WING.z1), half(s, OUT.x0, OUT.x1, AISLE.z, OUT.z), half(s, OUT.x1, OUT.x2, AISLE.z, WING.z1), half(s, 7.9, 11.1, OUT.z, 16.5)])], build },
 ];
 
 function apse() { return Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (i / 12 - 0.5); return [LONG + 3.4 * Math.cos(a), -0.2 + 3.4 * Math.sin(a)]; }); }
