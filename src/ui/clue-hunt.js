@@ -117,7 +117,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     const line = texts.querySelector('.where, .far'), it = clue ?? offer;
     if (!line) return;
     const about = { far: metres(away(it)), direction: direction(it) }, text = clue ? t('From here: about {far} {direction}.', about)
-      : [t('The nearest clue left is {far} away, {direction}.', about), across(it) ? overTheRiver() : ''].join(' ').trim();
+      : t('The next clue is {far} away, {direction}.', about) + (across(it) ? ` ${overTheRiver()}` : '');
     if (line.textContent !== text) line.textContent = text;
   }
   const tell = (text) => { say.textContent = text; shut = false; };
@@ -138,7 +138,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     const kept = known.find(({ id }) => id === album.now && !album.has(id));
     if (won) tales.close(); // its story
     won = clue = offer = null;
-    if (kept && !aside.has(kept.id) && effort(kept) <= FAR) { give(kept); return; }
+    if (kept && !aside.has(kept.id) && away(kept) <= FAR) { give(kept); return; }
     const found = pick();
     if (found && found.far <= FAR) { give(found.clue); return; }
     offer = found?.clue ?? null;
@@ -148,7 +148,8 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
   function swap() {
     if (!clue) return;
     aside.add(clue.id);
-    if (known.every(({ id }) => album.has(id) || aside.has(id))) { aside.clear(); aside.add(clue.id); } // once round: they come again
+    const left = known.filter(({ id }) => !album.has(id)), here = left.filter((c) => effort(c) <= FAR), all = (list) => list.every(({ id }) => aside.has(id));
+    if (all(left) || (here.length > 1 && all(here))) { aside.clear(); aside.add(clue.id); } // once round: they come again
     album.now = null;
     next();
   }

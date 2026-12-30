@@ -64,6 +64,7 @@ same('?hunt wins', starts('?hunt', true, 'off'), true);
   }
   const list = [{ id: 'near' }, { id: 'easy', easy: true }, { id: 'far' }], far = ({ id }) => ({ near: 300, easy: 900, far: 5000 })[id], fresh = createAlbum(memory());
   same('the first is an easy one', choose(list, fresh, far).clue.id, 'easy');
+  same('but not from the other end of the city', choose([{ id: 'near' }, { id: 'easy', easy: true }], fresh, ({ id }) => ({ near: 300, easy: 4000 })[id]).clue.id, 'near');
   fresh.add('easy', '');
   same('then the nearest', choose(list, fresh, far).clue.id, 'near');
   same('not the one put aside', choose(list, fresh, far, new Set(['near'])).clue.id, 'far');
@@ -100,9 +101,9 @@ async function visitor({ person = false, storage = {}, ...options } = {}) {
   if (storage === null) await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } }));
   await paceFrames(page);
   await startUndrawn(page);
-  const open = async (query = '', houses = true) => { // most of it needs no houses, and is there sooner without
+  const open = async (query = '', houses = true, at = 'x=0&z=0') => { // most of it needs no houses, and is there sooner without
     const only = `${houses ? 'roads,buildings,' : ''}histories,clue-hunt,touch-controls,look-around,map-gestures,minimap,audio,sky,skyline`;
-    await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0&t=14&lang=en&only=${only}${query}`, { waitUntil: 'commit' });
+    await page.goto(`http://localhost:${PORT}/?ride&${at}&t=14&lang=en&only=${only}${query}`, { waitUntil: 'commit' });
     await gameReady(page);
     await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); })); // the game is made in the first frame
   };
@@ -280,11 +281,19 @@ async function without() { // Somebody who does not want it
   await page.click('#clue-hunt-toggle');
   // Far from everything, and nothing left to find.
   await page.evaluate(() => { const { ctx } = window.__game; ctx.player.position.x += 9000; [...document.querySelectorAll('#clue-hunt button')].find((b) => b.textContent === 'Another clue').click(); });
-  check('a clue far away is only offered', /^Clue[^]*The nearest clue left is \d+(\.\d)? km away, to the west\./.test(await card(page)) && await placeOf(page) === null, await card(page));
+  check('a clue far away is only offered', /^Clue[^]*The next clue is \d+(\.\d)? km away, to the west\./.test(await card(page)) && await placeOf(page) === null, await card(page));
   const fill = (list) => page.evaluate((found) => localStorage.setItem('g3d-hunt-album', JSON.stringify({ found })), Object.fromEntries(list.map(({ id }) => [id, [1, '2026-01-02']])));
   await fill(clues.filter(({ area }) => area !== 'hisingen'));
   await open('', false);
   check('a clue over the river is only offered', (await card(page)).includes('That is across the river.') && await placeOf(page) === null, await card(page));
+  await page.evaluate(() => localStorage.setItem('g3d-hunt-album', JSON.stringify({ now: 'karlatornet' })));
+  await open('', false);
+  same('but one that somebody chose is kept', await placeOf(page), 'karlatornet');
+  await page.evaluate(() => localStorage.removeItem('g3d-hunt-album'));
+  await open('', false, 'x=-1950&z=100');
+  const swapped = [];
+  for (let i = 0; i < 5; i++) { swapped.push(await placeOf(page)); await click(page, 'Another clue'); }
+  same('on Hisingen its own clues come, round and round', swapped.map((id) => clues.find((c) => c.id === id)?.area), Array(5).fill('hisingen'));
   await fill(clues);
   await open('', false);
   check('all found', (await card(page)).includes(`You have found all ${clues.length} buildings.`), await card(page));

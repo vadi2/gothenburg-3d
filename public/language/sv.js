@@ -160,7 +160,7 @@ export default {
   'Another clue': 'En annan ledtråd',
   'Just explore': 'Bara utforska',
   'Show me the clue': 'Visa ledtråden',
-  'The nearest clue left is {far} away, {direction}.': 'Den närmaste ledtråden som är kvar ligger {far} bort, {direction}.',
+  'The next clue is {far} away, {direction}.': 'Nästa ledtråd ligger {far} bort, {direction}.',
   'That is across the river: a ferry goes from {stage}.': 'Den ligger på andra sidan älven: en färja går från {stage}.',
   'That is across the river.': 'Den ligger på andra sidan älven.',
   'You have found all {all} buildings. Your album is full.': 'Du har hittat alla {all} husen. Albumet är fullt.',
