@@ -151,14 +151,18 @@ export function drawTowers({ list }, structure, triangles, solid) {
       for (const u of [from + WALL, to]) wall([v0, u], [v1, u], below, [y0 + PARAPET - 0.1, y1 + PARAPET - 0.1]); // drawn inwards, so its slab lies to the south
     }
     const [pv, pu] = t.path;
-    if (foot > pv) quad('paving', [foot, from, low + 0.03], [foot, to, low + 0.03], [pv, pu + STAIR / 2, low + 0.03], [pv, pu - STAIR / 2, low + 0.03]);
+    if (foot > pv) { // paving from the foot to that way, which lies a little higher, with sides that go into the ground
+      const y0 = low + 0.03, y1 = low + 0.09, sides = [[from, pu - STAIR / 2], [to, pu + STAIR / 2]], [[a, b], [c, d]] = sides;
+      quad('paving', [foot, a, y0], [foot, c, y0], [pv, d, y1], [pv, b, y1]);
+      for (const [u0, u1] of sides) quad('paving', [foot, u0, low - 0.3], [pv, u1, low - 0.3], [pv, u1, y1], [foot, u0, y0]);
+    }
     // ---------- What it stands on.
     const pier = (v0, v1, u0, u1, y) => {
       box(v0, v1, u0, u1, low - 0.3, y, 'fresh');
       solid([[v0, u0], [v1, u0], [v1, u1], [v0, u1]].flatMap(([v, u]) => world(v, u)), low);
     };
     pier(turn - REST / 2 - 0.2, turn - REST / 2 + 0.2, from + 0.3, to - 0.3, landing - SLAB);
-    for (const [v0, v1, u0, u1] of t.legs) pier(v0, v1, u0, u1, (u0 > from && v0 < head ? stairAt(t, v0) : level) - SLAB);
+    for (const [v0, v1, u0, u1] of t.legs) pier(v0, v1, u0, u1, (u0 > from && v0 < head ? stairAt(t, v1) : level) - SLAB);
     if (!lift) continue;
     // ---------- The lift: concrete walls to the passage and the stair, glass towards the quay and the bridge, a door on every floor.
     const [v0, v1] = lift, roof = top + ROOF, FIN = 0.4;
