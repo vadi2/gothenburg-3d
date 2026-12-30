@@ -1,6 +1,6 @@
 // The concrete works in Gullbergsvass, between the motorway and the goods railway: a mixing tower with a lift of buckets up its north-west end, a low hall with three pale blue silos on its roof, and a
 // slender lift tower at the other end. Outlines and heights: the city's base map; silos, conveyors and colours: its aerial photo of 2025 (both CC0). What the walls look like, how wide and high the silos
-// are, and how the gravel gets from the bins to the lift: assumed.
+// are, and how the gravel gets from the bins to the lift: assumed. The yard with its heaps and lorries: yards/gullberg-concrete.js.
 import { paint } from '../../core/landmark-kit.js';
 import { bar, conveyor, trestle } from './concrete-works.js';
 
@@ -57,7 +57,6 @@ function works(p, _, f) {
   conveyor(p, [hx - 1.6, 2.4, hz + 1.2], [-1, 9.4, 0.4]); trestle(p, 3.2, -6.2, 0.7, 5.8);
   // Bins for sand on the yard side: walls of concrete, open to the south-east
   for (const [a, b] of [[[-9.1, 13.3], [-7.6, 9.6]], [[-7.6, 9.6], [1.1, 13.2]], [[-9.1, 13.3], [-0.1, 15.9]]]) bar(p, [a[0], 1.9, a[1]], [b[0], 1.9, b[1]], 0.35, 5, CAST);
-  p.cyl(0.4, 1.9, 1.7, 14, SAND, -5.6, 0.85, 12.6); p.cyl(0.3, 1.7, 1.4, 14, SAND, -2.4, 0.7, 13.3);
 }
 
 const box = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];

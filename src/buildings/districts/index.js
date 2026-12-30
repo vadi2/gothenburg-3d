@@ -293,6 +293,7 @@ import * as parkingWest from './parking-west.js';
 import * as parks from './parks.js';
 import * as railwayWorks from './railway-works.js';
 import * as railwayWorksNorth from './railway-works-north.js';
+import * as gullbergHalls from './gullberg-halls.js';
 import * as ringon from './ringon.js';
 import * as rosendal from './rosendal.js';
 import * as sahlgrenskaRoofs from './sahlgrenska-roofs.js';
@@ -775,6 +776,7 @@ const DISTRICTS = [
   molndalTops,
   molndal,
   porslinsfabriken,
+  gullbergHalls,
   ringon,
   rosendal,
   sahlgrenskaSouth,

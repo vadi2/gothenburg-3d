@@ -13,6 +13,7 @@ import { WORKS as LAST_WORKS } from '../yards/slatta-damm-last-yards.js';
 import { SCHOOL } from '../yards/krokslatt-courts.js';
 import { WORKS as TUVE_WORKS } from '../yards/tuve-works-yard.js';
 import { WORKS as RINGON_YARD_WORKS } from '../yards/ringon-yards.js';
+import { WORKS as GULLBERG_WORKS } from '../yards/gullberg-concrete.js';
 import { WORKS as TUVEVAGEN_WORKS } from '../yards/tuvevagen-works-yard.js';
 import { barsOf, doorways } from '../features/elbow-room.js';
 import { PART } from './models.js';
@@ -45,7 +46,7 @@ const STRIP_MOST = 5;                    // m: no wider than this, what lies bet
 const OPEN = [[[1334, 720], [1352, 716], [1353, 700], [1378, 703], [1440, 694.5], [1453, 693], [1456, 711], [1477, 708], [1479, 742], [1457, 745], [1455, 757], [1354, 772], [1320, 768], [1320, 760], [1334, 748]]]; // Valhallagatan, south of Valhalla IP
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']), PATH_HALF = 1.3;
 
-const TRACED = [...RINGON_YARD_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...LAST_WORKS, CAR_PARK_GROUND, SCHOOL.flat()]; // yards where slatta-damm-yard.js and karralund-cars.js set out the cars that a photo shows, and that of a school
+const TRACED = [...RINGON_YARD_WORKS, ...GULLBERG_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...LAST_WORKS, CAR_PARK_GROUND, SCHOOL.flat()]; // yards where slatta-damm-yard.js and karralund-cars.js set out the cars that a photo shows, and that of a school
 
 /** What chance starts from in the street or aisle xz: its place and which way it sets off, not its number, or one more anywhere would change the cars in all that come after it. */
 const placeSeed = (h, xz) => (Math.imul(h, 31) + Math.round(xz[0]) * 8191 + Math.round(xz[1]) + Math.round(xz[2]) * 131 + Math.round(xz[3]) * 524287) >>> 0;
