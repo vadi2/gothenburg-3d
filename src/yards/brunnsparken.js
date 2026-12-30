@@ -8,7 +8,7 @@ export const BEDS = [
   [[105.2, 40.1], [124, 34.4], [124.6, 37.2], [111.6, 42.5]],
   [[99.3, 57.9], [104, 57.1], [104.7, 60], [100.5, 61.6]],
   [[113.3, 44.1], [123.1, 41.6], [121.7, 46.4], [115.1, 50.4]],
-  [[125.2, 40.6], [127.6, 39.9], [128.6, 44], [127.6, 47.2], [124, 47.7]],
+  [[125.8, 40.5], [127.6, 39.9], [128.6, 44], [127.6, 47.2], [124, 47.7]],
   [[121.4, 52.3], [125.4, 51], [129.1, 49.6], [130, 52.7], [121.4, 55.3]],
   [[131.1, 32], [133.7, 31.6], [136.6, 34.5], [131.7, 35.8]],
   [[135.4, 31.4], [142.3, 29], [148.5, 30.9], [138.9, 33.7]],
@@ -19,10 +19,11 @@ export const BEDS = [
   [[155.7, 45.1], [158.4, 40.8], [171.7, 37.6], [177.1, 39], [165.7, 43.1]],
 ];
 export const HIGH = 0.42, THICK = 0.3; // m, the rim
-/** The tree in the bed by the footbridge ("quay" in pipeline/small_parks.py), and how far the shrubs keep from it, m. */
-const TREE = { x: 137.6, z: 31.2, room: 1.4 };
+/** What stands among the shrubs, and how far they keep from it, m: the tree by the footbridge ("quay" in pipeline/small_parks.py) and two street lamps. */
+const STANDING = [[137.6, 31.2, 1.4], [97.5, 44.1, 0.7], [102, 59.3, 0.7]];
 /** Long benches without a back, from end to end. */
 export const LONG_BENCHES = [[[158.5, 24.5], [168.3, 21.5]], [[157.8, 31], [161.2, 30]]];
+const SHORT = 1; // m
 const HALF = 0.95, OUT = 0.42, REACH = 1.3; // m: half a bench, from the rim to its middle, and from the rim to where the map has it
 
 /** Sides of a ring: from, to, direction, length and which way is out. */
@@ -31,11 +32,13 @@ export const sidesOf = (ring) => ring.map((a, i) => {
   return { a, b, dx, dz, long, nx: dz, nz: -dx }; // the rings run clockwise on the map
 });
 
-/** Rows of shrubs as from bedRows(), cut off where the tree stands; it is at their western ends. */
-export const besideTree = (rows) => rows.map(([x, z, dx, dz, len]) => {
-  const u = (TREE.x - x) * dx + (TREE.z - z) * dz, v = (TREE.x - x) * dz - (TREE.z - z) * dx, cut = u + TREE.room + len / 2; // the tree along the row, and beside it
-  return Math.abs(v) < TREE.room && cut > 0 && cut < len ? [x + (dx * cut) / 2, z + (dz * cut) / 2, dx, dz, len - cut] : [x, z, dx, dz, len];
-});
+/** Rows of shrubs as from bedRows(), with a gap round everything in STANDING; what is left of a row and shorter than SHORT is dropped. */
+export const besideStanding = (rows) => STANDING.reduce((left, [sx, sz, room]) => left.flatMap((row) => {
+  const [x, z, dx, dz, len] = row, along = (sx - x) * dx + (sz - z) * dz, beside = Math.abs((sx - x) * dz - (sz - z) * dx);
+  if (beside > room || Math.abs(along) > len / 2 + room) return [row];
+  return [[-len / 2, along - room], [along + room, len / 2]].filter(([from, to]) => to - from >= SHORT)
+    .map(([from, to]) => [x + (dx * (from + to)) / 2, z + (dz * (from + to)) / 2, dx, dz, to - from]);
+}), rows);
 
 /** Does the map have a bench here that is one of LONG_BENCHES? */
 export const onLongBench = (x, z) => LONG_BENCHES.some(([a, b]) => distSqToSegment(x, z, ...a, ...b) < 2.5 ** 2);

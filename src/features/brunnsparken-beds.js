@@ -1,6 +1,6 @@
 // The raised beds of Brunnsparken: rims of granite at the height of a seat, soil, shrubs, and two long benches. Where: src/yards/brunnsparken.js.
 import { bedRows } from '../yards/bed-rows.js';
-import { BEDS, besideTree, HIGH, LONG_BENCHES, sidesOf, THICK } from '../yards/brunnsparken.js';
+import { BEDS, besideStanding, HIGH, LONG_BENCHES, sidesOf, THICK } from '../yards/brunnsparken.js';
 
 const STONE = '#9a968e', SOIL = '#403c2c', WOOD = '#7d6a55';
 const SINK = 0.3, SOIL_LOW = 0.07; // m: how deep a rim goes into the ground, and the soil below its top
@@ -22,15 +22,15 @@ export default {
         return [s.a[0] - k * (p.nx + s.nx), s.a[1] - k * (p.nz + s.nz)];
       });
       const mid = ring.reduce(([x, z], p) => [x + p[0] / ring.length, z + p[1] / ring.length], [0, 0]), at = ([x, z], y) => [x, y, z];
-      sides.forEach(({ a, b, dx, dz, long }, i) => {
+      sides.forEach(({ a, b, dx, dz, nx, nz, long }, i) => {
         const p = inner[i], q = inner[(i + 1) % ring.length], foot = Math.min(heightAt(...a), heightAt(...b)) - SINK, soil = top - SOIL_LOW;
         quad(STONE, at(b, foot), at(a, foot), at(a, top), at(b, top));
         quad(STONE, at(a, top), at(p, top), at(q, top), at(b, top));
         quad(STONE, at(p, soil), at(q, soil), at(q, top), at(p, top));
         face(SOIL, at(p, soil), at(mid, soil), at(q, soil));
-        solid.push({ x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, rot: Math.atan2(dx, dz), len: long, r: THICK / 2 });
+        solid.push({ x: (a[0] + b[0] - nx * THICK) / 2, z: (a[1] + b[1] - nz * THICK) / 2, rot: Math.atan2(dx, dz), len: long, r: THICK / 2 });
       });
-      return besideTree(bedRows([inner])).map(([x, z, dx, dz, len], i) => {
+      return besideStanding(bedRows([inner])).map(([x, z, dx, dz, len], i) => {
         const rot = Math.atan2(dx, dz), luck = (n * 0.382 + i * 0.618) % 1;
         solid.push({ x, z, rot, len, r: 0.5 });
         return { x, z, rot, len, wide: 1, h: 0.45 + 0.35 * luck, kind: 'shrubs', luck, loose: true, top: top - SOIL_LOW - 0.04 };

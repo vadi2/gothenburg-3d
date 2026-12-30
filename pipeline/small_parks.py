@@ -336,7 +336,9 @@ def main(raw="data-raw", data="public/data"):
     save = lambda name, layer: (data / f"{name}.json").write_text(json.dumps(layer, separators=(",", ":")))
 
     layer = load("water")
-    haga = next(w for w in layer["water"] if "r" in w and w["r"][0][:2] == flat([HAGA_BASIN]))
+    haga = next((w for w in layer["water"] if "r" in w and w["r"][0][:2] == flat([HAGA_BASIN])), None)
+    if not haga:
+        raise SystemExit("water.json has no outline that begins at HAGA_BASIN")
     haga |= {"c": "reflecting_pool", "n": "Hagabassängen"}  # our own name for it: src/features/pond-shores.js
     pack.write_layer(data / "water.json", layer)
     paving = [(x, -y) for x, y in outline(haga["r"]).buffer(HAGA_PAVED).simplify(0.2).exterior.coords[:-1]]
@@ -434,7 +436,7 @@ def main(raw="data-raw", data="public/data"):
     layer = load("furniture")
     benches, new = layer["points"]["bench"], flat([BENCH])
     if new not in [benches[i:i + 2] for i in range(0, len(benches), 2)]:
-        benches[len(benches) // 4 * 2:len(benches) // 4 * 2] = new  # not at the end, where other sessions add theirs
+        benches += new
         pack.write_layer(data / "furniture.json", layer)
 
     layer = load("cemetery-walls")
