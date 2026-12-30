@@ -227,6 +227,22 @@ try {
       }
       return res;
     });
+    // Whoever rides along a bridge to a door upstairs doesn't get through it: how near to the wall the middle of the bike comes, m, negative inside.
+    below.doors = await street.evaluate((doors) => {
+      const { ctx, player: p } = window.__game;
+      return doors.map(([x, z, x1, z1]) => {
+        const ox = z1 - z, oz = x - x1;
+        let least = Infinity;
+        for (const aside of [-0.8, 0, 0.8]) {
+          const px = x + ox * 1.6 + (x1 - x) * aside, pz = z + oz * 1.6 + (z1 - z) * aside, d = ctx.bridges.deckAt(px, pz, 6);
+          if (!d) continue;
+          p.spawn(px, pz, Math.atan2(-ox, -oz)); p.position.y = d.y; p.speed = 5; p.autopilot = { throttle: 1, steer: 0 };
+          for (let n = 0; n < 90; n++) { ctx._update(1 / 60); if (Math.abs((p.position.x - x) * (x1 - x) + (p.position.z - z) * (z1 - z)) < 1.5) least = Math.min(least, (p.position.x - x) * ox + (p.position.z - z) * oz); }
+        }
+        p.autopilot = null;
+        return +least.toFixed(2);
+      });
+    }, DOORS);
     // Road bridges pass high over the railways and tram lines below them: Flöjelbergsgatan, Sankt Sigfridsgatan,
     // Högsboleden, Sävenäsleden, Margretebergsgatan.
     below.over = await street.evaluate(() => {
@@ -672,6 +688,7 @@ try {
     check('the low corner by the moat is shut like water, the square beside it open', below.corner[0] === 'water' && below.corner[1] === null, below.corner.join(' '));
     check('no holes in ramps and bridges, and no way off over their edge', below.holes.rides > 5000 && below.holes.shut === 0 && below.holes.edges > 1000 && below.holes.open === 0,
       `${below.holes.shut} of ${below.holes.rides} rides shut ${below.holes.at}, ${below.holes.open} of ${below.holes.edges} edges open`);
+    check('one cannot ride through the doors at the end of a bridge', below.doors.every((out) => out > 0.1 && out < 1.5), `${below.doors.join(', ')} m from the wall`);
     check('footbridges do not end in the air', below.loose.length <= 10, `${below.loose.length}: ${below.loose.join(' ')}`);
     check('ramps and stairs lead up to Hisingsbron, a footbridge and Sankt Sigfridsgatan, and down again', below.ramps.every((r, i) => r.there && (i % 2 ? r.y < 0.5 : r.y > 4)), below.ramps.map((r) => `${r.there ? 'arrived' : 'stuck'} ${r.y} m up`).join(', '));
     check('Älvsborgsbron carries you high over the river', below.high.every((r) => r.metres > r.of - 10 && r.top > 40 && r.steep < 0.15), JSON.stringify(below.high));

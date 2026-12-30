@@ -42,7 +42,7 @@ import { FENCE_ITEMS, atFence, booms, drawBoom, drawLedge } from '../bridges/doc
 import { drawEdges, onPierDeck, PARAPET, planEdges } from '../bridges/edges.js';
 import { drawBikeDeck, widenBikeDeck } from '../bridges/bike-deck.js';
 import { bandDepth, liftTowers, LIFT_HALF, nightLines, suspension, wedgePier } from '../bridges/great.js';
-import { drawDoors, isIndoors } from '../bridges/indoors.js';
+import { atDoor, doorBlocks, drawDoors, isIndoors } from '../bridges/indoors.js';
 import { footEdge, footLegs, isFootbridge } from '../bridges/footbridge.js';
 import { floorAt, inPool, poolStreet, shutAt } from '../bridges/own-floors.js';
 import { drawPiers, planPiers } from '../bridges/piers.js';
@@ -188,6 +188,7 @@ export default {
     for (const ring of vasa.walls) ctx.addCollider(ring, 'landmark');
     points.catenary_mast?.push(...masts.flatMap((p) => [Math.round(p.x * 10), Math.round(-p.z * 10)])); // catenary.js hangs the tram wires from them
     drawDoors(structure, deckAt);
+    for (const ring of doorBlocks()) ctx.addCollider(ring, 'door');
     drawPlatforms(platforms, structure, posts, (x, z) => inWater(x, z) && !deckAt(x, z));
     drawPiers(piers, structure, piles, inWater, (x, z, self) => platforms.at(x, z, self) ?? deckAt(x, z)?.y ?? null);
     const legs = [];
@@ -804,7 +805,7 @@ export class Soup {
 /** Railing across the end of a footbridge that stops high up, at a corner or at the head of stairs. Tracks go on, beyond the edge of the map too (beyond-rails.js). */
 function closeEnds(d, structure, bars, deckAt, coveredAt) {
   for (const [p, q] of [[d.pts[0], d.pts[1]], [d.pts[d.pts.length - 1], d.pts[d.pts.length - 2]]]) {
-    if (p.h < 0.6) continue;
+    if (p.h < 0.6 || atDoor(p.x, p.z)) continue;
     const l = Math.hypot(p.x - q.x, p.z - q.z) || 1, ux = (p.x - q.x) / l, uz = (p.z - q.z) / l, w = d.hw + 0.4;
     const x = p.x + ux * w, z = p.z + uz * w;
     if (deckAt(x, z, p.y + 1, d) || deckAt(x - ux * w * 0.6, z - uz * w * 0.6, p.y + 1, d) || noRailAt(coveredAt, p.x, p.z, p.y, d)) continue;
