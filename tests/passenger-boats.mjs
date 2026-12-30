@@ -24,14 +24,14 @@ check('No boat lies in a jetty', jetty.flatMap((d, i) => (d < 0.1 ? [`boat ${i +
 // The model itself, piece by piece: every point as [east, north] but for the flag astern, and roofs, which are flat prisms.
 const drawn = [], roofs = [];
 let at = [0, 0, 0];
-const put = (...points) => { const [e, n, turn] = at, c = Math.cos(turn), k = Math.sin(turn); half = Math.hypot(boats[drawn.length - 1][0][0] - e, boats[drawn.length - 1][0][1] - n); for (const [u, v] of points) if (u > -half) drawn.at(-1).push([e + u * c - v * k, n + u * k + v * c]); };
+const put = (...points) => { const [e, n, turn] = at, c = Math.cos(turn), k = Math.sin(turn), half = Math.hypot(boats[drawn.length - 1][0][0] - e, boats[drawn.length - 1][0][1] - n); for (const [u, v] of points) if (u > -half) drawn.at(-1).push([e + u * c - v * k, n + u * k + v * c]); };
 PASSENGER_BOATS.build({
   at: (...a) => { at = a; drawn.push([]); }, finish() {}, rope() {}, poly: (ring) => put(...ring), quad: (a, b, c, d) => put(a, b, c, d), beam: (a, b) => put(a, b), grid: (rows) => rows.forEach((r) => put(...r)),
   box: (u0, u1, v0, v1, y0) => put([u0, v0, y0], [u1, v0, y0], [u1, v1, y0], [u0, v1, y0]),
   prism: (ring, y0, y1, wall, top, under) => { put(...ring.map(([u, v]) => [u, v, y0])); if (y1 - y0 < 0.3) roofs.push(under); },
 });
 const out = drawn.map((points, i) => Math.max(...points.map((p) => away(p, boats[i]))));
-check('Nothing sticks out over the side', out.flatMap((d, i) => (d > 0.4 ? [`boat ${i + 1}: ${d.toFixed(2)} m`] : [])), `fenders and roofs at most ${Math.max(...out).toFixed(2)} m`);
+check('Nothing sticks out over the side', out.flatMap((d, i) => (d > 0.2 ? [`boat ${i + 1}: ${d.toFixed(2)} m`] : [])), `fenders and roofs at most ${Math.max(...out).toFixed(2)} m`);
 check('Roofs can be seen from below', roofs.length === boats.length && roofs.every(Boolean) ? [] : [`${roofs.filter(Boolean).length} of ${roofs.length}`], `${roofs.length} roofs`);
 const { loop, ferries, moored } = JSON.parse(readFileSync('src/features/boats.data.json', 'utf8'));
 const courses = [loop, ...ferries].map((l) => Math.min(...boats.map((r) => toLine(r, l.p, 10))));
