@@ -927,7 +927,7 @@ export default {
     };
     /** For tests and other features (minimap, audio). */
     ctx.parking = []; // generators that add parked cars, see car-meets.js
-    ctx.traffic = { types: TYPES, vehicles, vehicleAt, pointOnLane, network: null };
+    ctx.traffic = { types: TYPES, vehicles, vehicleAt, pointOnLane, wayAcross, network: null };
 
     ctx.onUpdate((dt) => {
       // street-details.js starts its lamp clock in the frame in which it sets this, and updates before us.
