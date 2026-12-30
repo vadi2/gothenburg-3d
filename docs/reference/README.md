@@ -70,6 +70,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [aby-east.md](aby-east.md) | Åby in Mölndal, z 6000 to 6750: the rows of the 1960s, the yellow blocks, two schools, the race track's hotel and grandstand, the new flats: what is known, and what is a guess |
 | [hisingen-churches.md](hisingen-churches.md) | Biskopsgården's white concrete tent with its two fins, Länsmansgården's black tent, Tolered's white render with a slate spire: what is measured, what is guessed |
 | [langstromsgatan.md](langstromsgatan.md) | Grey slabs with a red, green or pale end each since 2023; white point houses; the red brick hotel |
+| [platinan.md](platinan.md) | The glass house by Hisingsbron: every roof with its height, the boxes over the corner, skin, roof terrace |
 | [post-war-buildings.md](post-war-buildings.md) | Material and floors of the big houses after 1940; the worst ones are fixed since #600 |
 | [roofs.md](roofs.md) | Bright, varied and full of objects: chimneys, skylights, dormers, plant |
 | [streets-and-paving.md](streets-and-paving.md) | Haga and Magasinsgatan are setts from wall to wall; Gustaf Adolfs torg is red-brown |
@@ -260,6 +261,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [cathedral-station-museum-from-above.md](cathedral-station-museum-from-above.md) | The cathedral's roof in green and grey and the gravel all round it; the central station's low grey hall roof; the city museum's one court with what stands in it |
 | [kopmansgatan-residenset.md](kopmansgatan-residenset.md) | The city's brick offices of 1976–78 on Köpmansgatan, front and roof; the fence and old trees of the German church's garden; Residenset's court with its garden |
 | [police-headquarters.md](police-headquarters.md) | The police headquarters on Skånegatan: which part of the block is a bar, a hall, a court or a garden; the front with its stone porch; the square Ernst Fontells plats; the foot of the violet office house on Södra Vägen |
+| [library-roof-heden-kungsparken.md](library-roof-heden-kungsparken.md) | The city library's roof on Götaplatsen with its seventy domes, eight roof lights and terrace; Heden's worn north-eastern pitch and its lamp masts; the fountain with a girl and three trolls on Floras kulle in Kungsparken |
 | [frihamnen-shore.md](frihamnen-shore.md) | Loose stones, a wild bank with willows, a concrete deck under two slopes of broken slabs |
 | [haga-cafe-frihamnen-bjorngardsvillan.md](haga-cafe-frihamnen-bjorngardsvillan.md) | Björngårdsvillan is a long glazed room over a terrace at the end of a straight walk; dark reflections and a stony shore in Frihamnen; red and yellow brick with awnings in Haga; the pool on the hotel tower; the Palm House and the villa are right |
 | [sveahuset-dickson-auction-house.md](sveahuset-dickson-auction-house.md) | A pink-brown stone palace on Västra Hamngatan; glass verandas on Dicksonska palatset; Victoriapassagen's cream front and painted frieze; a red brick auction house at Klippan; the moat's rough wall |
@@ -409,7 +411,9 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Köpmansgatan, the German church's garden | -137,18.5 facing 72 | Setts and brick right; the offices' front, the fence and the trees wrong (rows 202, 203) | kopmansgatan-residenset |
 | Residenset's court | -407,176, 12 m up | Fronts right; blank walls to the court, no garden (row 204) | kopmansgatan-residenset |
 | Universeum | 1300,1395, 35 m up; 1286,1372 | The dome and wing of 2023 are missing, the glass hall is in the wrong place (row 196) | lejonet-universeum-roofs |
-| City library | 752,1136 | Right since #980: pale upright fins, dark glass foot | torget-library-kuggen |
+| City library | 752,1136 | Right since #980: pale upright fins, dark glass foot. **The roof is a plain lid** (row 209) | torget-library-kuggen, library-roof-heden-kungsparken |
+| Heden, north-eastern pitch | 790,520 facing 315, 45 m up | Fresh striped lawn; real gravel with one worn piece of turf, and lamp masts (row 210) | library-roof-heden-kungsparken |
+| Kungsparken, Floras kulle | 12,592 facing 335 | A lawn with a ring of path; real a floor of setts with a granite fountain (row 211) | library-roof-heden-kungsparken |
 | Kuggen | -1688,15 | Right since #889; the palace behind it should be plain red-brown brick | torget-library-kuggen |
 | The yard behind Magasinsgatan | -247,479 | Right since #1157; the second flower painting and the worn asphalt are left | curiosa-artilleriet-old-library |
 | Liseberg's pool: stage, restaurant, corner towers | 1562,1206; 1478,1224 | Right since #1522 and #1552 | liseberg-inside |
@@ -466,6 +470,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Klippan: the manor house and the yard | -3328,1868; -3400,1935 | The manor is built since (T23); the gravel yard too (T42); office, flats and the quarter behind them built from photos (T39) | klippan-manor |
 | Eriksberg's slope from the south | -3043,1002, 432 m up | Place and heights right; balconies, mill tower and curved office right since #1547 | eriksberg |
 | Kvarteret Barken's corners on Värmlandsgatan | -1198,975; -1180,1066 | Right since #1413 | langgatorna |
+| Platinan by Hisingsbron | 225,-570; 252,-615; 345,-640 | Built from aerial photos and one photo of its corner (T36, 30 December); ground floor assumed | platinan |
 | Ringön, the quay park | 494,-1553; 541,-1590; 490,-1592 | Deck, sidings, fences, painted hall, green house and boathouses are built (#2042, #2465) | ringon-park |
 | Ringön, three yards | 357,-1820; 150,-1290; 975,-1690 | Built from the aerial photos (T36, 30 December); not seen from the street | ringon-works |
 | Heden, Engelbrektsgatan, Opalen | 783,832 to 965,688; 1055,625 | The playground is right since #1382; the brick front is right since #1361, Opalen since #1347, the hotel since #1369. The court (865,470) is white, real brick (row 144) | heden |

@@ -135,6 +135,12 @@ def beside(tiles, west, north):
     return sides
 
 
+def ground_beside(raw):
+    """beside() in the city's height model."""
+    download(raw / "city")
+    return beside(np.vstack([tifffile.imread(raw / "city" / f"ground-{k}.tif") for k in "ns"]).astype(float), WEST, NORTH)
+
+
 def packed(p, thick, made, sides, edge, fence=None):
     """A wall as it stands in the layer, or None if it is a kerb or no wall."""
     low, high = sides(p)
@@ -151,8 +157,7 @@ def packed(p, thick, made, sides, edge, fence=None):
 
 def main(raw="data-raw", out="public/data"):
     raw, out = pathlib.Path(raw), pathlib.Path(out)
-    download(raw / "city")
-    sides = beside(np.vstack([tifffile.imread(raw / "city" / f"ground-{k}.tif") for k in "ns"]).astype(float), WEST, NORTH)
+    sides = ground_beside(raw)
     yards = [outline(l["r"]) for l in json.loads((out / "landuse.json").read_text())["landuse"] if l["c"] in CEMETERY]
     houses = np.array([outline(b["r"]) for b in json.loads((out / "buildings.json").read_text())["buildings"]])
     land = shapely.union_all(yards).buffer(EDGE)
