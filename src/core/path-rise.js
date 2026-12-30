@@ -9,7 +9,7 @@ import { Grid } from './spatial.js';
 const WALK = new Set(['footway', 'path', 'cycleway', 'pedestrian', 'steps', 'bridleway', 'track']); // no carriageways
 const TOP = 0.095;                     // m above the path's own height: just over the dropped kerb, and over the street's edge
 const UNDER = 0.035, DEEP = 0.012;     // m: at the edge of a lane without a kerb, and further in, where the path lies so far below the asphalt that it stays hidden on bumpy ground too
-const BELOW = -0.02, BESIDE = 0.6;     // m: the same in a carriageway without kerbs, as the asphalt of drives and service lanes lies lower; and m beside it, for a path that runs along it and is a little wider
+const BELOW = -0.02, OVERHANG = 0.6;     // m: the same in a carriageway without kerbs, as the asphalt of drives and service lanes lies lower; and m beside it, for a path that runs along it and is a little wider
 const IN = -0.3, OUT = 0.05;           // m from the street's edge, between which it comes down
 const PAVED = 2.3, LEVEL = 4.5;        // m from the street's edge: as far as the paving reaches, and where the path lies on the ground again
 const BED = { tram: 1.5, standard_gauge: 2.1 }, FLAT = 0.4, FOOT = 2.8, ACROSS = 0.4; // m from the middle of a track to the edge of its bed; m from there: as far as a path lies as high as the bed, and on the ground again; sine of the angle from which it crosses
@@ -56,7 +56,7 @@ export function pathRise(segments, owns = () => false, onGround = () => [], hidd
       if (q.lane) {
         const off = Math.sqrt(d2) - q.hw;
         lane = Math.min(lane, off);
-        under = Math.min(under, off - (Math.abs(ux * q.uz - uz * q.ux) < ACROSS ? BESIDE : 0));
+        under = Math.min(under, off - (Math.abs(ux * q.uz - uz * q.ux) < ACROSS ? OVERHANG : 0));
         continue;
       }
       if (d2 < far * far) { over = Math.sqrt(d2) - q.hw; level = noPavement(q.np, q.from + t) > 3; }
@@ -93,7 +93,7 @@ export function pathRise(segments, owns = () => false, onGround = () => [], hidd
       const near = span(q.hw + LEVEL + reach);
       if (!near) continue;
       streets.add(q);
-      const part = q.lane ? span(q.hw + BESIDE + reach) : near; // further from a lane it stays as it is
+      const part = q.lane ? span(q.hw + OVERHANG + reach) : near; // further from a lane it stays as it is
       if (part) { spans.push(part); if (Math.abs(turn) > 0.2) step = EVERY; }
     }
     const parts = [];
