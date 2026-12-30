@@ -15,7 +15,7 @@ Sources: [tradgard-air], [tradgard-fountain], [tradgard-gate], 2023 and 2026, an
 | **Greenhouse** | 569,129 | A row of low glasshouses with white frames and **white-shaded glass roofs**, one taller square house with a hipped roof and lantern | A beige box without windows |
 | Palm House | 534,182 | White iron, clear to milky glass. The north side stands on a red brick base | Right since #1087 |
 | **Fountain square** | round basin, about 497,260 (a) | A jet and small bowl in the middle, a low clipped hedge round it, then lawn with **round and oval beds in pink, red and white** `#a16354`, palms in the grass in summer. Round the edge a ring of white benches | A flat grey disc in the lawn |
-| Old rose garden | between villa and Palm House | Waist to man-high rose bushes in long beds, narrow straight gravel paths | Lawn |
+| Old rose garden | between villa and Palm House | Waist to man-high rose bushes in long beds, narrow straight gravel paths | Lawn (built since: both rose gardens are pink gravel with beds between the paths, `pipeline/garden_yard.py`, by the photos of 2021 and 2025) |
 | Shore path along the moat | 395,250 | A winding path under willows and poplars leaning over the water, gaps in the trees since the 2000s (w) | Paths on a green slope; trees along the water since (43847963) |
 
 ## The restaurant Trädgår'n: the largest fault left
@@ -25,7 +25,7 @@ Real (w, no photo seen): a **low restaurant and concert hall of about 2000 with 
 ## What the photos of 2023 and 2026 add
 - **From the air** [tradgard-air], from above Nya Allén looking north-west: between the allé and the Palm House the crowns **close into one belt 30 to 50 m deep**, no ground to be seen; a second belt along the moat. `#3a3e11` in shade, `#6a6c32` middle, `#8e9050` in sun, each tree a slightly different green, one chestnut in flower. The middle stays open: two smooth oval lawns with a flower bed cut into them. In the game: see "Looked at again" below.
 - **Paths** are few and wide, 4 to 6 m, pink-grey; round the greenhouse whole yards of the same gravel.
-- **The café buildings** by the villa: long, one floor, orange-red roofs, pink parasols in front; next to them a dark red wooden house `#935b46` with a pale green sheet roof.
+- **The café buildings** by the villa: long, one floor, orange-red roofs, pink parasols in front; next to them a dark red wooden house `#935b46` with a pale green sheet roof. **Built since**: the gravel terrace west of the café and along its front, with tables (`src/yards/rose-cafe.js`). A house the map had on that terrace stands on neither photo and is gone.
 - **The villa's long side is green** up to the eaves with climbers.
 - **The fountain by the Palm House** [tradgard-fountain]: round the basin **a ring of large-leaved plants with pale lilac flowers, waist-high, about 3 m deep**, in July 2023, with a thin rope on short posts round it. The clipped hedge the game now has is what the photos of 2005 show round the other basin; which basin the game's stands on I have not checked.
 - **Behind it two groups of old trees** about 20 m high with dark closed crowns that begin 3 m up; the Palm House shows only between them.
