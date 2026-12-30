@@ -27,7 +27,7 @@ BY_EYE = [arc(965.4, 562.5, 4.4, -60, 40), arc(965.4, 562.5, 4.4, 70, 170), arc(
           [(-276.1, -48.1), (-277.2, -51.8), (-275.8, -54.3), (-225.9, -69.3)],
           [(-249.1, -17.1), (-263.2, -13.1), (-266.5, -14.9), (-275.9, -47.3)],
           [(-224.7, -23.7), (-227.0, -32.1)],
-          [(350.5, -549.6), (356.6, -559.4)]]  # by Avenyn, between the benches
+          [(350.5, -549.6), (356.6, -559.4)], [(340.8, -538.7), (347.2, -547.4)]]  # by Avenyn, between the benches
 
 GROWN = shapely.box(562, -119, 579, -100)  # the small garden by the Palm House: its hedge had gaps when it was surveyed, none in 2025. src/yards/rose-garden.js has it
 
