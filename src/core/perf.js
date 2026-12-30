@@ -25,6 +25,7 @@ import { splitTiles } from './tile-split.js';
 import { createSharpness } from './sharpness.js';
 import { depthFirst } from './depth-first.js';
 import { FAR, coarse } from './far-models.js';
+import { oneCopy } from './one-copy.js';
 import { packed, shared, toAttribute } from './pack-geometry.js';
 import { HANDOVER, SIGHT, markTall } from './tall-fog.js';
 
@@ -75,10 +76,10 @@ export function optimiseScene(ctx, warm) {
   function pack(g) {
     const { attributes } = g, still = (a) => !a.isInstancedBufferAttribute && !a.isInterleavedBufferAttribute && !a.version && a.usage === THREE.StaticDrawUsage;
     if (attributes.aKind && !g.index && !g.isInstancedBufferGeometry && Object.values(attributes).every(still)) {
-      const once = shared(attributes);
-      if (once) {
-        for (const name in once.attributes) attributes[name] = toAttribute(THREE, once.attributes[name]);
-        g.setIndex(new THREE.BufferAttribute(once.index, 1));
+      const fewer = shared(attributes);
+      if (fewer) {
+        for (const name in fewer.attributes) attributes[name] = toAttribute(THREE, fewer.attributes[name]);
+        g.setIndex(new THREE.BufferAttribute(fewer.index, 1));
       }
     }
     for (const name in attributes) {
@@ -88,8 +89,11 @@ export function optimiseScene(ctx, warm) {
       attributes[name] = smaller.get(a);
     }
   }
+  const once = renderer.isWebGLRenderer ? oneCopy(renderer.getContext()) : null; // our WebGPU renderer reads the arrays, for its rays
+  ctx.whenBuilt(() => once?.again());
   function adopt(mesh) {
-    if (ctx.loading.active) pack(mesh.geometry); // what comes while riding is little, and goes again: not worth making a frame longer
+    const { active } = ctx.loading; // what comes while riding is little, and goes again: not worth making a frame longer
+    if (active) { pack(mesh.geometry); once?.keep(mesh.geometry); }
     if (mesh.userData.farVersion) fine.push(mesh);
     const first = walls.add(mesh);
     if (first) { seen.add(first); warm.add(first); }
@@ -109,7 +113,7 @@ export function optimiseScene(ctx, warm) {
         seen.add(t.object);
         const c = { ...t, mask: entry.mask };
         culled.push(c);
-        if (!t.object.isInstancedMesh) unmeasured.push(c);
+        if (!t.object.isInstancedMesh) { unmeasured.push(c); if (active) once?.keep(t.object.geometry); }
       }
       tiled.push(entry);
       stats.tiledMeshes++; stats.tiles += entry.tiles.length;
@@ -173,8 +177,9 @@ export function optimiseScene(ctx, warm) {
   /** Looks for the tall ones among the rest, a little per frame. */
   function* tallOnes() {
     while (unmeasured.length) {
-      const c = unmeasured.pop();
-      if (c.object.parent && (yield* markTall(c.object.geometry, c.object.matrixWorld, ctx.heightAt))) { c.tall = true; c.until = 0; lastFog = -1; }
+      const c = unmeasured.pop(), { geometry } = c.object;
+      if (c.object.parent && (yield* markTall(geometry, c.object.matrixWorld, ctx.heightAt))) { c.tall = true; c.until = 0; lastFog = -1; }
+      if (unmeasured.at(-1)?.object.geometry.attributes.position !== geometry.attributes.position) once?.again(geometry); // the last tile that shares these corners
       yield;
     }
   }
