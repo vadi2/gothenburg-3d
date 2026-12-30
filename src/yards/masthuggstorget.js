@@ -35,3 +35,5 @@ export const MASTHUGG_GROUND = [
 ];
 /** Nobody sets up planters in here (KEPT there). */
 export const MASTHUGG_GARDEN = [[-1424.7, 908.7], [-1422, 907.6], [-1410, 906.6], [-1395.2, 902.8], [-1390, 901.3], [-1386.3, 929.4], [-1392.7, 929.7], [-1397.6, 931.6], [-1404.7, 934.5], [-1410, 933.4], [-1416.3, 936], [-1420.1, 936]];
+/** For a bench the map has at x,z in the garden: it looks at the round, with its back to the hedge or the lawn. Otherwise null. */
+export const gardenBench = (x, z) => (Math.hypot(x - ROUND.x, z - ROUND.z) < 20 ? { x, z, rot: Math.atan2(ROUND.x - x, ROUND.z - z) } : null);
