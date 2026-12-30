@@ -14,6 +14,9 @@ export const SILLS = [0.6, 21, 24, 27, 30, 33, 37, 40, 44, 47, 50, 66, 72, 80, 8
 export const SILL_WALLS = [-1186, 2246, -1158, 2388];
 // Where one walks over it: [along, m along it, m across it, a path leads over it]
 export const SLABS = [[13.5, 2.6, 3.6, 1], [109.9, 3, 3.4, 1], [199.9, 1.5, 1.9], [254.8, 1.5, 1.9], [303.8, 1.4, 1.9], [364.3, 2.4, 2, 1]];
+const LONE = new Set(['-11664,-24134', '-11601,-24666', '-11643,-25116']); // how the footways begin (roads.json, dm) that are nothing but such a slab, without a path to it
+/** Is the way s of the map only a slab over the brook? roads.js draws no path there. */
+export const isSlab = (s) => LONE.has(`${s.p[0]},${s.p[1]}`);
 
 const STEP = 1; // m between points along it
 const between = (rows, s, k) => { let i = 1; while (i < rows.length - 1 && rows[i][0] < s) i++; const [a, b] = [rows[i - 1], rows[i]], t = Math.max(0, Math.min(1, (s - a[0]) / (b[0] - a[0]))); return a[k] + (b[k] - a[k]) * t; };

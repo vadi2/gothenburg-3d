@@ -1,7 +1,7 @@
 // The brook across the big lawn in Slottsskogen: its water never runs uphill or over the lawn, paths and slabs lead over it, and a bike stops at the wide part, but rides over paths and channel.
 // Build first (npm run build). Usage: node tests/park-brook.mjs
 // run-all: 20 s
-import { CHANNEL, SILLS, SILL_WALLS, SLABS, alongBrook, isBrook } from '../src/bridges/park-brook-plan.js';
+import { CHANNEL, SILLS, SILL_WALLS, SLABS, alongBrook, isBrook, isSlab } from '../src/bridges/park-brook-plan.js';
 import { lowRings } from '../src/core/low-water.js';
 import { pointInRing } from '../src/core/geo.js';
 import { readLayer } from './lib/sense.mjs';
@@ -20,6 +20,8 @@ check('its edges do not cross themselves', folds.every((n) => !n), folds);
 check('sills and slabs lie on it, in order', [SILLS, SLABS.map(([s]) => s)].every((l) => l.every((s, i) => s < line.at(-1).s && (!i || s > l[i - 1]))), `${SILLS.length} sills, ${SLABS.length} slabs`);
 const holes = lowRings(brooks, []), open = line.slice(1, -1).filter(({ x, z }) => holes.some(([ring]) => pointInRing(x, z, ring))).length;
 check('the ground is cut open all along it', open === line.length - 2, `${open} of ${line.length - 2} points`);
+const lone = readLayer('roads').segments.filter(isSlab), far = Math.max(...lone.map(({ p }) => Math.min(...SLABS.filter(([, , , path]) => !path).map(([s]) => Math.hypot(at(s).x - (p[0] + p[2]) / 20, at(s).z + (p[1] + p[3]) / 20)))));
+check('the three slabs without a path are three footways of the map', lone.length === 3 && far < 1, `${lone.length}, at most ${far.toFixed(1)} m from their slab`);
 let city;
 try {
   city = await cityPage({ x: -1190, z: 2300 });
@@ -43,7 +45,7 @@ try {
     const walls = Object.values(others).flatMap((d) => d.wall ?? []).filter(inside).map((row) => { const [x, z] = [(row[1] + row.at(-2)) / 20, -(row[2] + row.at(-1)) / 20]; return Math.min(...line.map((q) => Math.hypot(q.x - x, q.z - z))); });
     const beside = (q, m) => [[q.west, 1], [q.east, -1]].map(([w, side]) => [q.x + side * q.nx * (w + m), q.z + side * q.nz * (w + m)]);
     const wide = line.filter((q) => q.s < 390), wet = wide.filter((q) => beside(q, 0.5).every(([x, z]) => ctx.brookAt(x, z, 1.5))).length, dry = wide.filter((q) => beside(q, 9).some(([x, z]) => !ctx.brookAt(x, z, 1.5))).length;
-    const rows = ctx.plotEdges.filter((e) => e.kind === 'wall'), built = rows.filter((e) => line.some((q) => Math.hypot(q.x - e.x, q.z - e.z) < 1.2)).length; // what plot-edges.js draws
+    const rows = ctx.plotEdges.filter((e) => e.kind === 'wall'), built = rows.filter((e) => e.x > box[0] && e.x < box[2] && e.z > box[1] && e.z < box[3]).length; // what plot-edges.js draws
     land(-1190, 2300);
     return { reached, heights, walls, wet, dry, wide: wide.length, built, rows: rows.length };
   }, { spots, box: SILL_WALLS, line });
@@ -54,7 +56,7 @@ try {
   check(`a bike stops at the wide part, above ${CHANNEL} m`, r.reached.lawn.near > 0.7 && r.reached.lawn.near < 3, `${m(r.reached.lawn.near)} m from its middle`);
   check('it rides over the path and over the channel', r.reached.path.past > 5 && r.reached.channel.past > 5, `${m(r.reached.path.past)} and ${m(r.reached.channel.past)} m past the middle`);
   check('the surveyed walls left out are all sills of the brook', r.walls.length === 21 && r.walls.every((d) => d < 1), `${r.walls.length}, at most ${m(Math.max(...r.walls))} m from its middle`);
-  check('and are not built twice', !r.built && r.rows > 100, `${r.built} of ${r.rows} walls stand on it`);
+  check('and are not built twice', !r.built && r.rows > 100, `${r.built} of ${r.rows} walls stand there`);
   check('who looks for a dry place finds it beside the brook, not on its edge', r.wet === r.wide && r.dry === r.wide, `${r.wet} wet, ${r.dry} dry, of ${r.wide} points`);
   const errors = await city.errors();
   check('no errors', !errors.length, errors.join('\n'));

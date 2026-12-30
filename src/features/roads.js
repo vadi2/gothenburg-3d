@@ -1,6 +1,7 @@
 // Streets, footways, cycleways and tram/rail tracks as flat ribbons.
 import { offTheStreet } from '../core/stair-steps.js';
 import { flatToXZArray, pooled, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue, footpathColor } from '../core/geo.js';
+import { isSlab } from '../bridges/park-brook-plan.js';
 import { packRibbons } from '../core/ribbons.js';
 import { pathRise } from '../core/path-rise.js';
 import { COLORS } from '../core/landuse-mesh.js';
@@ -107,6 +108,7 @@ export default {
           }
           else if (s.c === 'pedestrian') paths.push({ xz: line, width: w, y: top, colors: laid(line, squares, plaza) });
           else if (isPath && s.br && squares((line[0] + line[line.length - 2]) / 2, (line[1] + line[line.length - 1]) / 2)?.r === STONE_RED.kuggen) continue; // Kuggen's closed footbridges (landmarks/kuggen.js) leave no path on the ground
+          else if (isPath && s.br && isSlab(s)) continue; // park-brook.js
           else if (s.c === 'steps' && !s.br) later.push(() => { // features/stairs.js puts the stones on it
             const parts = offTheStreet(ctx, line, w / 2);
             seg.drawn = seg.drawn.flatMap((l) => (l === line ? parts : [l]));
