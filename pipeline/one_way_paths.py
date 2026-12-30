@@ -16,6 +16,9 @@ from shapely import STRtree
 
 EVERY = 5      # m between the places along a path that are looked at
 MOST = 0.75    # of them that must lie beside such a way
+NOT = {  # by their ends, dm: stay as they are
+    (-31033, -17419, -29381, -15814),   # Karl Johansgatan, by (-3020, 1662): the path on the other side has the same direction there, and this one would run against the cars beside it
+}
 
 
 def one_way(tags):
@@ -29,7 +32,7 @@ def fix(segs, ways):
     shapes = [line_of(w["g"]) for w in ways]
     tree, found = STRtree(shapes), []
     for k, s in enumerate(segs):
-        if s["t"] != "road" or "ow" in s or not (s["c"] == "cycleway" or s["c"] == "path" and s.get("w")):
+        if s["t"] != "road" or "ow" in s or (*s["p"][:2], *s["p"][-2:]) in NOT or not (s["c"] == "cycleway" or s["c"] == "path" and s.get("w")):
             continue
         line = line_of(s["p"], 0.1)
         n = max(3, int(line.length / EVERY))

@@ -35,6 +35,7 @@ WHOLE = {
 }
 NOT = {  # stay as they are
     (15043, -7506, 15021, -7554),   # by (1503, 753), a corner of 15 m: what lies beside the side for bikes is planting
+    (-5940, -14908, -4608, -12423),   # Sprängkullsgatan, by (-540, 1400): no side for bikes to be seen in the photo, only slabs from wall to kerb
 }
 # One edge, and it is the line between the two sides: (m to ride, m to walk on), as wide as the photo shows them. "wk" in roads.json is the side to walk on, in dm, where it is not as usual.
 DIVIDER = {
