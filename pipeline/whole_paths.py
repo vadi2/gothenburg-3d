@@ -1,6 +1,6 @@
 """Divided cycle paths that are wider than the two measured edges beside their line (T49).
 
-Usage: python3 -I pipeline/whole_paths.py data-raw public/data [--list]     moves them in place, once; then level_streets.py. --list: only say which
+Usage: python3 -I pipeline/whole_paths.py data-raw public/data [--list]     moves them in place, once; then level_streets.py and fine_change.py. --list: only say which
 After ride_side.py, and before walk_sides.py. data-raw holds kerbs.json of extract_layout.py.
 
 cycle_paths.py takes the nearest edge on either side for those of the whole path. Where a line divides the path, one of them is often that line, or the other edge of the side for bikes, and
@@ -14,7 +14,7 @@ import json, pathlib, statistics, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import pack, path_room
 from cycle_paths import Lines, line_of
-from path_edges import bridged, median, room, take_along, STEADY
+from path_edges import bridged, median, take_along, STEADY
 from ride_side import LEAST_WALK, REACH, WALK, parts, side
 from shapely import STRtree
 from shapely.geometry import LineString, Point
@@ -25,13 +25,15 @@ WIDE = 38                # dm: a divided path of this width has room for both
 SAME = 0.5               # m between two lines that are one edge: the path's own and the kerb beside it
 RIDE, BESIDE = (1.8, 3.7), (1.2, 2.7)  # m of a side for bikes and of one to walk on, between two edges
 NARROW = 3.0             # m: less than this is the side for bikes alone
-LEAST = 30               # m that a part of a path must be long
+NEAR = 4.0               # m: a cut goes to a point of the path that is so near, and leaves no short bend beside it
+LEAST = 30               # m from a cut to the end of a path or the next cut
+SHORT = LEAST - NEAR     # m that a path must be long: a cut may have gone that much nearer to its end
 MOST = 0.5               # of the places along a part that must have the same edges
 # x, z of places where the city's aerial photo of 2025 shows grass, planting or a crossing between the edges, or where trees and shadow leave it open: these stay as they are
 NOT = [Point(x, -z) for x, z in [
     (-3765, -45), (-3891, -1), (-152, 2603), (1387, -93), (2256, 1987), (3669, -420), (3532, -422), (3491, -423), (1523, -272), (1910, 890), (1428, -683),
     (-2883, 164), (-2775, 119), (-2946, 571), (-3352, 678), (2387, -1071), (2354, 266),
-    (313, -661), (275, -636), (628, -112), (600, -126), (544, -153), (-1585, -392), (-1132, -676), (-1331, -1518)]]
+    (230, 1619), (313, -661), (275, -636), (628, -112), (600, -126), (544, -153), (-1585, -392), (-1132, -676), (-1331, -1518)]]
 
 
 def edges_at(place, edges, tree, to):
@@ -71,7 +73,7 @@ def looked_at(s, edges, tree):
 
 
 def cut(segs, edges, tree):
-    """Cuts the paths where a third edge begins or ends. Returns the pairs of parts that lie one after the other."""
+    """Cuts the paths where a third edge begins or ends. Returns [(part, the next, is the point between them one of the path's own)]."""
     k, pairs = 0, []
     while k < len(segs):
         s = segs[k]
@@ -80,14 +82,19 @@ def cut(segs, edges, tree):
             third = [kind(f) == "third" for f in found]
             third = [sum(near := third[max(0, i - 3):i + 4]) * 2 > len(near) for i in range(len(third))]
             for i in range(1, len(at)):
-                if third[i] != third[i - 1] and at[i] >= LEAST and line.length - at[i] >= LEAST:
-                    d = (at[i] + at[i - 1]) / 2
-                    p = line.interpolate(d)
-                    new, flat = [round(p.x * 10), round(p.y * 10)], s["p"]
-                    n = next(j for j in range(2, len(flat), 2) if j == len(flat) - 2 or line_of(flat[:j + 2], 0.1).length > d)
+                if third[i] != third[i - 1] and at[i - 1] >= LEAST and line.length - at[i] >= LEAST:
+                    d, flat = (at[i] + at[i - 1]) / 2, s["p"]
+                    along = [line.project(Point(x / 10, y / 10)) for x, y in zip(flat[2:-2:2], flat[3:-2:2])]
+                    near = [j for j, a in enumerate(along) if abs(a - d) < NEAR and SHORT <= a <= line.length - SHORT]
+                    if near:  # a point of the path itself, else a new one
+                        n = 2 * min(near, key=lambda j: abs(along[j] - d)) + 2
+                        new, rest = flat[n:n + 2], flat[n + 2:]
+                    else:
+                        p, n = line.interpolate(d), 2 * sum(a < d for a in along) + 2
+                        new, rest = [round(p.x * 10), round(p.y * 10)], flat[n:]
                     s["p"] = flat[:n] + new  # the same object: a pair may name it already
-                    segs.insert(k + 1, {**s, "p": new + flat[n:]})
-                    pairs.append((s, segs[k + 1]))
+                    segs.insert(k + 1, {**s, "p": new + rest})
+                    pairs.append((s, segs[k + 1], bool(near)))
                     break
         k += 1
     return pairs
@@ -96,15 +103,15 @@ def cut(segs, edges, tree):
 def join(segs, pairs, changed):
     """Puts the parts together again of which neither has changed. changed: their id()."""
     gone = set()
-    for a, b in reversed(pairs):
+    for a, b, own in reversed(pairs):
         if not {id(a), id(b)} & changed:
-            a["p"] += b["p"][2:]
+            a["p"] = a["p"][:None if own else -2] + b["p"][2:]
             gone.add(id(b))
     segs[:] = [s for s in segs if id(s) not in gone]
 
 
 def wanted(s):
-    return s["t"] == "road" and s["c"] == "cycleway" and s.get("f", 0) > 1 and s.get("w", WIDE) < WIDE and path_room.ground(s) and line_of(s["p"], 0.1).length >= LEAST and (
+    return s["t"] == "road" and s["c"] == "cycleway" and s.get("f", 0) > 1 and s.get("w", WIDE) < WIDE and path_room.ground(s) and line_of(s["p"], 0.1).length >= SHORT and (
         tuple(s["p"][:2] + s["p"][-2:]) not in path_room.WIDTHS)
 
 
@@ -137,14 +144,23 @@ def fix(segs, kerbs, buildings, slid=None):
             walk = beside[len(beside) // 5]  # as in ride_side.py
             if walk < LEAST_WALK:
                 continue
+        near = [[(walls.beside((p.x, p.y, *left), way, REACH) or REACH) - path_room.WALL for way in (1, -1)] for p, left in rows]
+        near = [[min(n[way] for n in near[max(0, i - 1):i + 2]) for way in (0, 1)] for i in range(len(near))]  # m free to the left and to the right
         wide = ride + walk
         want = [None if f is None else to * (f[1] + (walk - ride) / 2) for f in found]
         want = bridged([median(want[max(0, i - STEADY // 2):i + STEADY // 2 + 1]) for i in range(len(want))])
-        near = [room(walls, (p.x, p.y, *left), wide / 2) for p, left in rows]
-        limits = [(max(low for low, _ in near[max(0, i - 1):i + 2]), min(high for _, high in near[max(0, i - 1):i + 2])) for i in range(len(near))]
+        limits = [(wide / 2 - r, l - wide / 2) for l, r in near]  # away from a wall that it would touch
         plans[k] = line, at, rows, path_room.steps(want, limits)
         done.append((s, s["w"], round(wide * 10), round(walk * 10), what))
         s["w"], s["wk"] = done[-1][2:4]
+    index = {id(s): k for k, s in enumerate(segs)}
+    for a, b, _ in pairs:  # the part that stays as it is bends gently to the end of the other
+        for s, other in ((a, b), (b, a)):
+            k = index[id(s)]
+            if k not in plans and "wk" in other:
+                line = path_room.line_of(segs[k])
+                at, rows = path_room.along_it(line)
+                plans[k] = line, at, rows, [0.0] * len(at)
     path_room.move(segs, plans, {} if slid is None else slid)
     join(segs, pairs, {id(d[0]) for d in done})
     return done
