@@ -2,7 +2,7 @@
 // between them: the shade under a tree is dappled and the outer leaves are in the light. Sizes as the shapes in features/trees/close-up.js, height at size 1.
 import { shapeOf } from '../../../features/trees/close-up.js';
 
-const SHAPES = [ // crown: middle height, half width, half height; trunk: radius; lean: m to the side per m up; leaf colour (LEAF there)
+const SHAPES = [ // crown: middle height, half width, half height; trunk: radius; lean: m to the side per m up; leaf colour (LEAF there, darkened by SHADY)
   { crown: [6.3, 2.9, 3.5], trunk: 0.25, leaf: 0x566b38, bark: 0x5d574e }, // linden
   { crown: [6.9, 1.7, 4.2], trunk: 0.16, leaf: 0x6f7f49, bark: 0xd2cfc6 }, // birch
   { crown: [6.6, 2.2, 5.0], trunk: 0.2, leaf: 0x384e37, bark: 0x54483c, cone: true }, // spruce
@@ -14,6 +14,7 @@ const SHAPES = [ // crown: middle height, half width, half height; trunk: radius
 ];
 const FAR = 600, DETAIL = [25, 45, 120]; // m: no trees beyond; fewer and larger clumps beyond each of these. The nearest are seen in puddles and panes
 const CLUMPS = [2400, 800, 120, 30];
+const SHADY = 0.82; // in sRGB: the drawn leaves are a third darker than their colour, measured as DYES in kinds.js
 const AIR = 0.15; // share of light that passes a clump
 const SHELL = 1 / 255; // rays from inside come out (docs/webgpu/rays.md): the drawn trunk bends a little, and its bark may lie inside this straight one
 
@@ -28,7 +29,7 @@ function crown(THREE, { crown: [cy, rx, ry], trunk, lean = 0, leaf, bark, cone }
     positions.push(...p(a, 0, trunk), ...p(b, high, trunk * 0.6), ...p(b, 0, trunk), ...p(a, 0, trunk), ...p(a, high, trunk * 0.6), ...p(b, high, trunk * 0.6)); // facing outward
     colours.push(srgb(bark, SHELL), srgb(bark, SHELL));
   }
-  const u = new THREE.Vector3(), v = new THREE.Vector3(), n = new THREE.Vector3();
+  const shade = [16, 8, 0].reduce((all, at) => all | Math.round((leaf >> at & 255) * SHADY) << at, 0), u = new THREE.Vector3(), v = new THREE.Vector3(), n = new THREE.Vector3();
   for (let i = 0; i < clumps; i++) {
     let x, y, z;
     do { x = rand() * 2 - 1; y = rand() * 2 - 1; z = rand() * 2 - 1; } while (cone ? Math.hypot(x, z) > (1 - y) * 0.5 : x * x + y * y + z * z > 1);
@@ -40,7 +41,7 @@ function crown(THREE, { crown: [cy, rx, ry], trunk, lean = 0, leaf, bark, cone }
       const c = Math.cos(turn + k * 2.094) * r, d = Math.sin(turn + k * 2.094) * r;
       positions.push(x + u.x * c + v.x * d, y + u.y * c + v.y * d, z + u.z * c + v.z * d);
     }
-    colours.push(srgb(leaf, AIR));
+    colours.push(srgb(shade, AIR));
   }
   return { positions: new Float32Array(positions), colours: new Uint32Array(colours) };
 }
