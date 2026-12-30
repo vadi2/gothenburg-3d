@@ -31,7 +31,7 @@ const HOUSES = [
   [-1242.6, 980.4, 'roofGarden', 2.2, 9.8],
   [-1159.8, 1685.5, 'nordostStrip', 28, 32.5], [-1155.4, 1691.7, 'roofWalk', 28, 32.5], [-1161.7, 1740.5, 'nordostSouth', 28, 32.5],
   // The courts by Majviken, whose middles are those in pipeline/blocks/majviken_decks.py
-  [-2655.3, 1340.7, 'majvikenPaved', 8.3, LEVELS.paved + ON], [-2636.7, 1333.2, 'majvikenHall', 9, LEVELS.hall + ON], [-2642.5, 1324.2, 'majvikenSmall', 9.5, LEVELS.small + ON], [-2623.2, 1319.6, 'majvikenLarge', 10.5, LEVELS.large + ON],
+  [-2655.8, 1339, 'majvikenPaved', 8.3, LEVELS.paved + ON], [-2636.7, 1333.2, 'majvikenHall', 9, LEVELS.hall + ON], [-2642.5, 1324.2, 'majvikenSmall', 9.5, LEVELS.small + ON], [-2623.2, 1319.6, 'majvikenLarge', 10.5, LEVELS.large + ON],
   [-3490.9, 2833.6, 0, 28.2, 34], [-3526.3, 2835, 0, 28.2, 34.7], [-3512.7, 2842.3, 0, 28.2, 31.3],
   [-2886, 1949, 0, 10.2, 25],
   // Djurgårdsgatan 47, then Oljekvarnsgatan 8, 10, 12, 14 A and 14 B

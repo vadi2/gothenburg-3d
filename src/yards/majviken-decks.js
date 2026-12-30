@@ -23,7 +23,7 @@ export const LARGE_WORKS = [
 ];
 
 /** What stands there, as [x, z, m along, m across, m from the court's floor, m high, colour, turn]; a round thing has one width and no turn. */
-const WHITE = '#dedbd2', DARK = '#3d4347', SHEET = '#8d9498', GREY = '#8a857b', RAIL = '#55585a', WOOD = '#86694e', RED = '#b4605a', WATER = '#4fa9b2';
+const WHITE = '#dedbd2', DARK = '#3d4347', SHEET = '#8d9498', GREY = '#8a857b', RAIL = '#55585a', WOOD = '#86694e', RED = '#b4605a', WATER = '#4fa9b2', WALL = '#a9a79f';
 const stands = (at, turn) => (a0, a1, b0, b1, from, high, colour) => [...at((a0 + a1) / 2, (b0 + b1) / 2), Math.abs(a1 - a0), Math.abs(b1 - b0), from, high, colour, turn];
 const onPaved = stands(paved, PAVED_TURN), onLarge = stands(large, LARGE_TURN), onSmall = stands(small, SMALL_TURN);
 /** A railing along a line of corners. */
@@ -56,6 +56,10 @@ export const MAJVIKEN_DECKS = [
     ...table(onLarge)(2.6, 10), ...table(onLarge)(2.6, 13), ...railing(large, LARGE_TURN)(-0.2, 22, 12.6, 22),
   ] },
 ];
+/** The hall's southern corner lies up to 2 m in the hill: there the ground is left open over its roof (ctx.groundHoles), and a low wall, a guess, holds the hill back. */
+export const HALL_HOLE = [-2630.6, 1340.3, -2625.3, 1337.3, -2627.5, 1333.4, -2632.8, 1336.4];
+const wall = (x0, z0, x1, z1, high) => [(x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0), 0.3, 0, high, WALL, -Math.atan2(z1 - z0, x1 - x0)];
+MAJVIKEN_DECKS.push({ floor: LEVELS.hall, things: [wall(-2630.7, 1340.4, -2627.9, 1338.8, 1.4), wall(-2627.9, 1338.8, -2625, 1337.2, 2.2), wall(-2625.1, 1337.3, -2626.3, 1335.1, 2.2)] });
 /** The door of the garage, in the wall at the foot of the ramp, on the ground: that it is there is a guess, from where the ramp ends. */
 export const GARAGE_DOOR = [[-2659.1, 1347.6, 4.6, 0.16, -0.3, 2.7, DARK, 0.319], [-2659.1, 1347.6, 5, 0.12, -0.3, 2.9, SHEET, 0.319]];
 

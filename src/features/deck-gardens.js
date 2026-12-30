@@ -2,7 +2,7 @@
 // yards.js draws. Where: src/yards/nordost-deck.js, majviken-decks.js and seen-yards.js.
 import { BoxGeometry, Color, CylinderGeometry, Float32BufferAttribute, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { GARAGE_DOOR, MAJVIKEN_DECKS, MAJVIKEN_SHRUBS } from '../yards/majviken-decks.js';
+import { GARAGE_DOOR, HALL_HOLE, MAJVIKEN_DECKS, MAJVIKEN_SHRUBS } from '../yards/majviken-decks.js';
 import { SEEN_SHRUBS } from '../yards/seen-yards.js';
 import { BAY_WALLS, DECK, NORDOST_SHRUBS, ON_DECK, ON_GROUND, RAILS, SHEDS } from '../yards/nordost-deck.js';
 
@@ -22,6 +22,7 @@ export default {
   init(ctx) {
     (ctx.gardenHedges ??= []).push(...NORDOST_SHRUBS, ...SEEN_SHRUBS, ...MAJVIKEN_SHRUBS);
     for (const [x, z, w, d] of SHEDS) ctx.addCollider(Float64Array.of(x - w / 2, z - d / 2, x + w / 2, z - d / 2, x + w / 2, z + d / 2, x - w / 2, z + d / 2), 'landmark');
+    (ctx.groundHoles ??= []).push(HALL_HOLE); // terrain-trenches.js opens the ground
     const meshes = {};
     ctx.onUpdate(() => {
       const { x, z } = ctx.camera.position;
