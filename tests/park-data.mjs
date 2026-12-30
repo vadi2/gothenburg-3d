@@ -66,6 +66,16 @@ const { HEDEN_GROUND, hedenPlay, hedenYard } = await import('../src/yards/heden-
 const lamps = readLayer('furniture').points.street_lamp, trunks = Object.values(readLayer('trees').trees).flat(), posts = [lamps, trunks].flatMap((l) => l.flatMap((v, i) => (i % 2 ? [] : [[v / 10, -l[i + 1] / 10]])));
 const hit = [...hedenPlay(level).things, ...hedenYard(level, () => true)].filter((t) => posts.some(([x, z]) => Math.hypot(x - t.x, z - t.z) < 1.5));
 check('No lamp or tree stands in anything on that playground, nor in its sand', !hit.length && !HEDEN_GROUND.some(([kind, ring]) => kind === 'sand' && posts.some(([x, z]) => inside(x, z, ring.flat()))), hit.map((t) => t.sort).join(', '));
+// The playground by Näckrosdammen, the bank by the station and the thicket by Avenyn, all three off the city's aerial photos.
+const { NACKROS_BEACH, nackrosPlay } = await import('../src/yards/nackros-play.js');
+const [play] = nackrosPlay(level), struck = play.things.filter((t) => posts.some(([x, z]) => Math.hypot(x - t.x, z - t.z) < 1.2));
+check('No lamp or tree stands in anything on the playground by Näckrosdammen, nor in its beach', !struck.length && !posts.some(([x, z]) => inside(x, z, NACKROS_BEACH.flat())), struck.map((t) => t.sort).join(', ') || `${play.things.length} things`);
+check('That playground has no ground of the map under it', !landuse.some((l) => l.c === 'playground' && on(9656, -12993, l)), 'landuse.json');
+const bank = readLayer('trees').trees.bank ?? [];
+check('Fifteen young trees stand along the canal by the station', bank.length === 30 && bank.every((v, i) => (i % 2 ? v > 370 && v < 395 : v > 5300 && v < 6200)), `${bank.length / 2} trees`);
+const { thicketBushes } = await import('../src/yards/thickets.js');
+const shrubs = thicketBushes({ blockedAt: () => null, nearestRoad: () => null }).filter((b) => b.x > 370 && b.x < 395 && b.z > 505 && b.z < 548);
+check('Trees may stand among the shrubs of the thicket by Avenyn', shrubs.length > 20 && shrubs.every((b) => b.under), `${shrubs.length} shrubs`);
 const paths = readLayer('roads').segments.filter((s) => s.t === 'road');
 for (const [x, y] of [[-9883, -27076], [-9340, -27411], [-9270, -27460]]) {
   check(`The mirror pool has its bed at ${x / 10}, ${-y / 10}, and paving round it, not under it`, landuse.some((l) => l.c === 'flowerbed' && on(x, y, l)) && !landuse.some((l) => l.c === 'plaza' && on(x, y, l)), 'landuse.json');

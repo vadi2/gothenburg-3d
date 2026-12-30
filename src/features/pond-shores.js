@@ -4,12 +4,14 @@ import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../core
 import { isSunk } from '../core/low-water.js';
 import { poolWater } from '../bridges/harbour-pool.js';
 import { PLASKIS } from './paddling-pool.js';
+import { NACKROS_BEACH } from '../yards/nackros-play.js';
 import { REED_BEDS } from '../yards/park-ground.js';
 import { gardenPool } from '../yards/pools.js';
 
 const NATURAL = new Set(['pond', 'lake', 'reservoir']), BUILT = new Set(['reflecting_pool', 'swimming_pool']);
 export const UP = 0.05; // m that the water of the city lies above the ground
 const STEP = 2.2;       // m between points along the shore
+const BEACH = NACKROS_BEACH.flat(); // no reeds here
 const CLUMPS = 0.75;    // m from one clump to the next in a bed away from the shore
 const RIM = 0.35, RIM_UP = 0.1, HIGH_RIM = { Spegeldammen: 0.2, Hagabassängen: 0.35 }; // m, width and height of a stone rim
 // Across the wet edge, from the water to the land: [m outwards, how much it hides, brightness].
@@ -199,7 +201,7 @@ function plant(ctx, shore, stands, rnd) {
   shore.forEach((p, i) => {
     const m = i * STEP, bed = Math.sin(m * 0.11 + phase) + 0.7 * Math.sin(m * 0.043 + 2 * phase) + 0.3 * Math.sin(m * 0.7);
     const kind = bed > 0.75 ? 0 : bed > -0.45 ? 1 : -1;
-    if (kind < 0 || p.path < 1.3) return;
+    if (kind < 0 || p.path < 1.3 || pointInRing(p.x + p.nx * 0.5, p.z + p.nz * 0.5, BEACH)) return;
     for (let k = kind ? 2 : 7; k > 0; k--) {
       if (kind && rnd() < 0.35) continue;
       const out = kind ? 0.35 * (rnd() - 0.5) : 0.1 - 1.7 * rnd(), along = (rnd() - 0.5) * STEP;
