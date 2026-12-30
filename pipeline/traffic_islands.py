@@ -94,7 +94,7 @@ def main(raw, data):
     ground = read("road-asphalt")
     paved += [shape(a) for key in ("areas", "chinks") for a in ground[key]]
     away += [shape(b["r"]).buffer(0.3) for b in read("buildings")["buildings"]] + [shape(w["r"]) for w in read("water")["water"] if w.get("r")]
-    ways = [shapely.LineString(np.array(p).reshape(-1, 2) * (1, -1)).buffer(half + BODY, cap_style="flat", quad_segs=3) for half, p in json.loads((raw / "car-ways.json").read_text()) if p[:2] != p[-2:] or len(p) > 4]
+    ways = [shapely.LineString(np.array(p).reshape(-1, 2) * (1, -1)).buffer(half + BODY, quad_segs=3) for half, p in json.loads((raw / "car-ways.json").read_text()) if p[:2] != p[-2:] or len(p) > 4]
     paved, taken, away = Near(paved), Near(ways + tracks), Near(away)
     islands, lost = [], {"on a bridge or in a house": 0, "in a lane": 0}
     for p in survey(raw / "survey-kerbs"):
