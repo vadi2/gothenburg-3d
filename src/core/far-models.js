@@ -23,14 +23,15 @@ export async function coarse(geometries) {
     asked.set(id, { parts, resolve, reject });
     send(id, parts);
   });
-  return made.map((attributes, k) => {
-    if (!attributes) return null;
+  return made.map((one, k) => {
+    if (!one) return null;
     const far = new THREE.BufferGeometry();
-    for (const name in attributes) {
-      const a = toAttribute(THREE, attributes[name]);
+    for (const name in one.attributes) {
+      const a = toAttribute(THREE, one.attributes[name]);
       (a.data ?? a).onUpload(release); // only the graphics card needs it
       far.setAttribute(name, a);
     }
+    if (one.index) far.setIndex(new THREE.BufferAttribute(one.index, 1).onUpload(release));
     far.boundingSphere = geometries[k].boundingSphere; // to the metre, and both change over at the same distance
     return far;
   });
