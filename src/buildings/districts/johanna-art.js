@@ -57,7 +57,7 @@ export const JOHANNA = {
       paint('#4c3a31'); flat(m - R, m + R, foot, spring, 0.06); for (let k = 0; k < N; k++) quad([[P(k)[0], spring], [P(k + 1)[0], spring], P(k + 1), P(k)], 0.06);
       paint('#57666b'); flat(m - R + 0.09, m + R - 0.09, high + 0.08, spring, 0.07); for (let k = 0; k < N; k++) quad([[P(k, R - 0.09)[0], spring], [P(k + 1, R - 0.09)[0], spring], P(k + 1, R - 0.09), P(k, R - 0.09)], 0.07);
       paint(copper); flat(m - R, m + R, low, high, 0.1); paint('#4a2c25'); for (let u = m - R + 0.1; u < m + R - 0.05; u += 0.14) flat(u, u + 0.035, low, high, 0.106);
-      paint(wood); for (const s of [-1, 1]) { const a = m + (s < 0 ? -R + 0.1 : 0.03), b = a + R - 0.13; flat(a, b, foot, low - 0.08, 0.07); pane(a + 0.12, b - 0.12, 0.35, low - 0.25, 0.08); }
+      for (const s of [-1, 1]) { const a = m + (s < 0 ? -R + 0.1 : 0.03), b = a + R - 0.13; paint(wood); flat(a, b, foot, low - 0.08, 0.07); pane(a + 0.12, b - 0.12, 0.35, low - 0.25, 0.08); }
     }
     marble(stone); for (let i = 0; i <= n; i++) { const a = i ? first + step * (i - 1) + w : first - (step - w) / 2, b = i < n ? first + step * i : a + (step - w) / 2; box(a, b, foot, spring, 0.2); }
     paint('#8f9190'); for (let i = 0; i <= n; i++) { const a = i ? first + step * (i - 1) + w : first - (step - w) / 2, b = i < n ? first + step * i : a + (step - w) / 2; box(a - 0.02, b + 0.02, foot, 0.45, 0.23); }
