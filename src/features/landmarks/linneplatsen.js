@@ -72,7 +72,7 @@ function malmgarden(p, f, drop) {
     const [x, z] = off(at(e, TOWER), N, -2.35), A = around(p, { x, z, n: N }, 8), y1 = EAVE + 7, r = 3.1;
     f.walls(A.ring(r), top - 1, y1, WALL); A.faces(r, -2, (q) => { const H = front(f, q), c = q.len / 2; H.window(c, y1 - 1.45, 0.55, 0.55, { ...o, arch: true, bars: [0, 0], fw: 0.12, frame: WALL, glass: DARK, door: false }); corbels(f, q, y1, WOOD, { pitch: 0.55, w: 0.24, h: 0.3, d: 0.16 }); });
     f.walls(A.ring(r + 0.18), y1, y1 + 1, WOOD); f.band(A.ring(r + 0.18), y1 - 0.05, y1 + 0.1, 0.1, WOOD); A.faces(r + 0.18, -2, (q) => { for (const u of [0.28, 0.72]) front(f, q).window(q.len * u, y1 + 0.28, 0.75, 0.5, { ...o, bars: [1, 0], frame: SASH, fw: 0.03, depth: 0.05 }); });
-    A.stack([[r + 0.55, y1 + 0.95], [r + 0.5, y1 + 1.1], [0.12, y1 + 4.7]], GREEN); under(f, WOOD, y1 + 0.95, ...A.ring(r + 0.55)); p.limb([x, y1 + 4.5, z], [x, y1 + 5.4, z], 0.07, 0.03, DARK, 6);
+    A.stack([[r + 0.55, y1 + 0.95], [r + 0.5, y1 + 1.1], [0.12, y1 + 4.7]], GREEN); under(f, WOOD, y1 + 0.935, ...A.ring(r + 0.55)); p.limb([x, y1 + 4.5, z], [x, y1 + 5.4, z], 0.07, 0.03, DARK, 6);
   }
 
   // Slim turrets with green caps at both ends of the side to Linnégatan and at the west end of Rosengatan.
@@ -82,13 +82,13 @@ function malmgarden(p, f, drop) {
     A.faces(r, 0.3, (q) => { const H = front(f, q); for (const s of S) H.window(q.len / 2, s, 0.72, 1.75, o); });
     A.faces(r, -2, (q) => corbels(f, q, y1, WOOD, { pitch: 0.5, w: 0.2, h: 0.35, d: 0.14 }));
     f.walls(A.ring(r + 0.12), y1, y1 + 1.5, WOOD); A.faces(r + 0.12, -0.8, (q) => front(f, q).window(q.len / 2, y1 + 0.25, 1, 1, { ...o, bars: [1, 1], frame: WOOD, depth: 0.05 }));
-    A.stack([[r + 0.4, y1 + 1.45], [r + 0.3, y1 + 1.6], [0.1, y1 + 4.8]], GREEN); under(f, WOOD, y1 + 1.45, ...A.ring(r + 0.4));
+    A.stack([[r + 0.4, y1 + 1.45], [r + 0.3, y1 + 1.6], [0.1, y1 + 4.8]], GREEN); under(f, WOOD, y1 + 1.435, ...A.ring(r + 0.4));
   }
   // The south corner: a wide bay, its top floor all dark glass, under a hip of tiles that runs into the roof.
   { const A = around(p, nook(E[8], E[9], 3), 8), r = BAY, y1 = EAVE + 0.4;
     f.walls(A.ring(r), -drop, y1, WALL); A.faces(r, 0.3, (q) => { const H = front(f, q); H.trim = TRIM; S.forEach((s, k) => { if (s > p.ground(...at(q, q.len / 2)) + 0.6) H.window(q.len / 2, s, 1.05, 1.8, { ...o, arch: k === 4 }); }); arch(H, q.len / 2, 1.5); foot(p, H, GRANITE, 0.6); });
     f.walls(A.ring(r + 0.1), y1, y1 + 1.75, WOOD); f.band(A.ring(r), y1 - 0.12, y1 + 0.1, 0.25, WOOD); A.faces(r + 0.1, -0.2, (q) => front(f, q).window(q.len / 2, y1 + 0.4, q.len - 0.35, 1.1, { ...o, bars: [4, 1], frame: WOOD, depth: 0.06, lit: 0.6 }));
-    A.stack([[r + 0.45, y1 + 1.7], [r + 0.4, y1 + 1.85], [0.1, y1 + 6.2]], TILE); under(f, WOOD, y1 + 1.7, ...A.ring(r + 0.45));
+    A.stack([[r + 0.45, y1 + 1.7], [r + 0.4, y1 + 1.85], [0.1, y1 + 6.2]], TILE); under(f, WOOD, y1 + 1.685, ...A.ring(r + 0.45));
   }
 
   // Towards Linnégatan: four balconies with pale stone parapets, large arches on the ground floor.
