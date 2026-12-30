@@ -1,4 +1,4 @@
-// The cars on the roofs of parking decks. Where they stand: buildings/districts/parking-west.js, south-of-the-hospital.js, works-roofs.js, molndal-south-roofs.js, krokslatt-north-offices.js, lorensberg-deck.js, biskopsgarden-decks.js, fyrklover.js and hogsbo-tops.js. src/traffic/parked.js draws them with all others.
+// The cars on the roofs of parking decks. Where they stand: buildings/districts/parking-west.js, south-of-the-hospital.js, works-roofs.js, molndal-south-roofs.js, krokslatt-north-offices.js, lorensberg-deck.js, biskopsgarden-decks.js, fyrklover.js, hogsbo-tops.js and landmarks/focushuset.js. src/traffic/parked.js draws them with all others.
 import { flatToXZArray, pointInRing, rng } from '../core/geo.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { CARS as WEST_CARS } from '../buildings/districts/parking-west.js';
@@ -46,7 +46,7 @@ export default {
           park(row, Math.max(low, b.floor ?? -Infinity) + (row.rise ?? 0) + b.h / 10 - PARAPET - LIFT + CLEAR);
         }
       }
-      for (const row of [...left]) if (row.top !== undefined) { left.delete(row); park(row, row.top - LIFT + CLEAR); } // the deck of a landmark, which is not in the list
+      if (ctx.landmarksReady) for (const row of [...left]) if (row.top !== undefined) { left.delete(row); park(row, row.top - LIFT + CLEAR); } // the deck of a landmark, which is not in the list
       ctx.stats.roofCars = CARS.reduce((n, row) => n + (left.has(row) ? 0 : row.cars.length), 0);
       yield;
     });
