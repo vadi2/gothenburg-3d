@@ -114,7 +114,9 @@ export function createHud(ctx) {
       set(district, area);
     } else {
       const name = ctx.ferry?.aboard ? 'Göta älv' : streetName();
-      set(street, name || area || 'Göteborg');
+      const text = name || area || 'Göteborg';
+      set(street, text);
+      street.style.setProperty('--longest', String(Math.max(...text.split(/[ -]/).map((word) => word.length)))); // on a phone: style.css
       set(district, name ? area : '');
       set(speed.firstElementChild, String(Math.round(Math.abs(ctx.player.speed) * 3.6)));
     }
