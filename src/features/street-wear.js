@@ -251,10 +251,10 @@ export function* createWear(ctx, streets) {
   function track(p, out, crossings) {
     const loose = (s, e) => !!ctx.looseBedAt?.(...at(p, (s + e) / 2, 0));
     const beds = inStreet(p), runs = [];
-    for (const [s, e, setts] of beds) {
+    for (const [s, e, setts, worn] of beds) {
       if (runs.at(-1)?.[1] === s) runs.at(-1)[1] = e; else runs.push([s, e]);
       const n = Math.max(1, Math.round((e - s) / 4));
-      if (!setts) for (let k = 0; k < n; k++) between(p, s + (e - s) * k / n, s + (e - s) * (k + 1) / n, out, crossings);
+      if (!setts) for (let k = 0; k < n; k++) between(p, s + (e - s) * k / n, s + (e - s) * (k + 1) / n, worn, out, crossings);
     }
     /** Calls fn(from, to, height at from, height at to) for a stretch in the street: 1 is that of the track outside it, 0 its own. */
     const slopes = (s, e, rust, fn) => {
@@ -310,7 +310,7 @@ export function* createWear(ctx, streets) {
   }
 
   /** The double white line between two tracks that run side by side in a street, from s to e metres along p. */
-  function between(p, s, e, out, crossings) {
+  function between(p, s, e, worn, out, crossings) {
     const ends = [s, e].map((t) => {
       for (const o of streets.around(...at(p, t, 0))) {
         if (!(M_RAIL & (1 << o.kind)) || o.id <= p.id || Math.abs(o.ux * p.ux + o.uz * p.uz) < 0.99) continue; // of a pair, one draws the line
@@ -332,7 +332,7 @@ export function* createWear(ctx, streets) {
       }
     }
     const pt = (t, d) => { const [x, z] = at(p, t, d); return [x, underStreet(ctx, x, z, ROAD_Y + LIFT) + ROAD_Y + LIFT, z]; };
-    for (const o of [-0.12, 0.12]) paint(out, pt(s, ends[0] + o - 0.05), pt(e, ends[1] + o - 0.05), pt(e, ends[1] + o + 0.05), pt(s, ends[0] + o + 0.05), e - s, hash01(p.id + s), p.worn);
+    for (const o of [-0.12, 0.12]) paint(out, pt(s, ends[0] + o - 0.05), pt(e, ends[1] + o - 0.05), pt(e, ends[1] + o + 0.05), pt(s, ends[0] + o + 0.05), e - s, hash01(p.id + s), worn);
   }
 
   /** Wheel tracks and manholes on one piece of street, and its wear if it is worn. */
