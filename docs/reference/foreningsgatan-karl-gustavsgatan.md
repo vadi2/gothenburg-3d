@@ -44,6 +44,11 @@ Between the villas and the pavement: granite posts with iron fences, low stone w
 - **-83,1324**, behind it: **pale grey concrete**, eight floors, flat roof, balconies set into the wall in one stack, windows in level rows. *Game*: white plaster with small windows, seven floors; no balconies towards the street
 - **The yellow blocks of the 1970s** (-28,1300; 50,1311; 0 to 68,1268): yellow brick, **long bands of windows with white frames**, boxy brown balconies at the corners, five to seven floors that step down with the street, a dark ground floor set back, brown sheet along the roof edge. *Game*: three different houses. -28,1300 is an old one: yellow brick with red-brown patterns over the windows, a green copper roof. 40,1315 has the right brick but single windows and **pale blue balconies** under a red roof. 34,1270, on Karl Gustavsgatan, is **cream plaster over a stone ground floor with round arches**, like a palace of 1890
 
+**Built on 30 December (T40), row 84.** Fig. 51 of [karl-gustav-2015] looks down Södra Viktoriagatan between two of the blocks (game: -13,1352 facing north). *Seen*: ochre brick in bands with a dark strip along the lower edge of each; white windows of three
+unequal panes that go on round the corners behind a broad white post; high brick at the top; four floors over the ground floor. The west block has a cut corner with openings behind the brick and a dark shop floor on a grey foot; the block at 40,1315 has a stack of
+brown sheet balconies on its west end over grey concrete, and a way in for cars next to the corner on Föreningsgatan. On the city's aerial photo of 2025 the balconies towards the north are 8 m wide and 18 m apart, the two eastern roofs are red sheet, and **the green
+copper with its dormers on -28,1300 is right**: earlier notes called it a fault. *Assumed*: the entrances, the windows of the ground floors away from Föreningsgatan, and the balconies of the sides that neither picture shows.
+
 ## Södra Viktoriagatan, left side (-27,1361 to -27,1428)
 *Real*: pale grey-white wooden houses of the late 1800s with gables, behind stone walls and bushes.
 *Game*: three to four big blocks close to the street: cream boards, white plaster, green boards over cream, yellow brick (-27,1363). Smooth concrete walls in front.
