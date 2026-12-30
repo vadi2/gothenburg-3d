@@ -113,6 +113,9 @@ createServer(async (req, res) => {
   if (own) {
     const path = inside(roots.get(own[1]) ?? home, decodeURIComponent(own[2]));
     if (raw && existsSync(path)) { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end(`export default ${JSON.stringify(readFileSync(path, 'utf8'))};`); return; } // as Vite does with ?raw
+    // What the features share with us may import three.js: it gets the game's own copy.
+    const code = /\.m?js$/.test(path) && existsSync(path) ? readFileSync(path, 'utf8') : '';
+    if (/ from 'three';/.test(code)) { res.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' }); res.end(code.replace(/^import \* as (\w+) from 'three';/gm, 'const $1 = window.__game.ctx.THREE;')); return; }
     file(res, path, { 'Cache-Control': 'no-store' });
     return;
   }

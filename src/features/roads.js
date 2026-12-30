@@ -38,6 +38,7 @@ export default {
     const squares = indexSquares(landuse, new THREE.Color('#b9b0a0'));
     const parks = await carParks(landuse).catch((e) => console.warn('car-parks.json, for the edges of the lanes:', e.message));
     hard = parks ? (x, z) => parks.on(x, z) > 0 : indexSquares(landuse, new THREE.Color(), ['asphalt']); // without the file, the fields of asphalt alone
+    ctx.onMedian = (x, z) => parks?.onMedian(x, z) ?? false; // the asphalt between the carriageways of main roads
     ctx.inChink = (x, z) => parks?.inChink(x, z) ?? false; // a small hole between streets that meet: street-details.js lays no kerb there
     ctx.progress('Paving the streets');
     const roads = [], paths = [], rails = [];
@@ -320,10 +321,23 @@ function footpath(ctx, line, width, y, kind = null, s = null, rise = null, onSto
   if (s && kind === null && gardenPath(s)) { kind = 4; line = curved(line); }
   if (s && kind === null && seminaryPath(s)) { kind = 6; line = curved(line); }
   if (s && kind === null && openWalk(s)) kind = 6;
-  const smooth = kind === 2 ? line : rounded(line), { xz, lifts } = (rise && rise.shape(smooth, width)) || { xz: smooth }, n = xz.length / 2 - 1, m = 2 * (n >> 1), colors = [];
+  const even = (x, z) => (s ? pavedAt(ctx, x, z) > 0.5 : !!hard?.(x, z)); // no grass grows at its sides there
+  const evenHere = (x, z, i) => { // or just beside it on both sides, where it fills the gap between two such grounds
+    const dx = xz[i + 2] - xz[i], dz = xz[i + 3] - xz[i + 1], o = (width / 2 + 0.5) / (Math.hypot(dx, dz) || 1);
+    return even(x, z) || (even(x - dz * o, z + dx * o) && even(x + dz * o, z - dx * o));
+  };
+  let smooth = kind === 2 ? line : rounded(line);
+  const shaped = () => (rise && rise.shape(smooth, width)) || { xz: smooth };
+  let { xz, lifts } = shaped();
+  const m = 2 * ((xz.length / 2 - 1) >> 1);
   if (s?.s > 1) kind ??= { 2: 1, 7: 8 }[s.s] ?? 0; // 7: reddish asphalt, REDDISH in pipeline/seen_streets.py
   kind ??= pavedAt(ctx, (xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, line)) ? 1 : s && (s.s === 1 || s.c === 'footway') ? 3 : 0;
-  for (let i = 0; i < 2 * n; i += 2) colors.push(footpathColor(xz[i], xz[i + 1], xz[i + 2], xz[i + 3], width, onStone?.((xz[i] + xz[i + 2]) / 2, (xz[i + 1] + xz[i + 3]) / 2) ? 1 : kind));
+  if (!s || kind === 3) { smooth = cutAtEdges(smooth, even, 2); ({ xz, lifts } = shaped()); } // its sides change there
+  const n = xz.length / 2 - 1, colors = [];
+  for (let i = 0; i < 2 * n; i += 2) {
+    const x = (xz[i] + xz[i + 2]) / 2, z = (xz[i + 1] + xz[i + 3]) / 2, made = (!s || kind === 3) && evenHere(x, z, i) ? 9 : onStone?.(x, z) ? 1 : kind;
+    colors.push(footpathColor(xz[i], xz[i + 1], xz[i + 2], xz[i + 3], width, made));
+  }
   return { xz, ...(lifts && { lifts }), width, y, colors, kind };
 }
 
@@ -376,10 +390,16 @@ function toTheDoor(ctx, p, ends) {
 }
 const DOOR = 8; // m
 
+const FLAT = 0.02; // m that the ground at the end of a drive may lie above or below the middle between two points up to 2 m away
 /** Where a drive ends on grass, cars that turn have worn a rim of gravel around the end. */
 function trodden(ctx, p, end, width, paths) {
   const i = end === 1 ? 0 : p.length - 2, j = end === 1 ? 2 : i - 2, x = p[i], z = p[i + 1], l = Math.hypot(x - p[j], z - p[j + 1]);
   if (l < 3 || ctx.blockedAt(x, z) || !(pavedAt(ctx, x, z) < 0.5)) return;
+  // Not where asphalt goes on beside its end, nor on bumpy ground, which would come up through the drive.
+  if ([[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([dx, dz]) => hard?.(x + dx, z + dz))) return;
+  for (const [dx, dz] of [[1, 0], [0, 1], [0.7, 0.7], [0.7, -0.7]]) for (const d of [1, 2]) {
+    if (Math.abs((ctx.heightAt(x + d * dx, z + d * dz) + ctx.heightAt(x - d * dx, z - d * dz)) / 2 - ctx.heightAt(x, z)) > FLAT) return;
+  }
   // Never quite in line with the drive, and more to one side: turning cars are not that neat.
   const odd = (k) => { const s = Math.sin(x * 12.9898 * k + z * 78.233) * 43758.5; return s - Math.floor(s) - 0.5; };
   const a = Math.atan2(z - p[j + 1], x - p[j]) + 0.5 * odd(1), ux = Math.cos(a), uz = Math.sin(a), side = 0.9 * odd(2), back = Math.min(2.6 + 2 * odd(3), l), on = 0.5 + odd(4);

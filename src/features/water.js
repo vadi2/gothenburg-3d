@@ -5,6 +5,8 @@ import { isLow, isSunk } from '../core/low-water.js';
 import { SPANS_GLSL, mirrorSpans } from '../bridges/mirrored.js';
 import { poolWater } from '../bridges/harbour-pool.js';
 import { PLASKIS } from './paddling-pool.js';
+import { resample } from './passages.js';
+import { brookHalves, isBrook } from '../yards/stora-mattan-brook.js';
 import { gardenPool } from '../yards/pools.js';
 import { BANKS_GLSL, mirrorBanks } from '../core/water-banks.js';
 import { SHORE_GLSL, shoreLights } from '../core/shore-lights.js';
@@ -26,7 +28,7 @@ export default {
     const deep = new THREE.Color('#38443a'); // the river carries clay: bottle green where you look down into it from the air
     // The vertex colour is not a colour: r = still water (between 0 and 1: a canal or small river, half sheltered), g = a pool with painted walls (SHALLOW: a pale one, a hand deep; BLACK: a black floor),
     // b = lies lower than the streets (low-water.js), 0.8: a brook, 0.3: a pond below its rim. Draping to the hills keeps it.
-    const flowing = new THREE.Color(0, 0, 0);
+    const flowing = new THREE.Color(0, 0, 0), shaded = new THREE.Color(1, BLACK, 0); // a brook too narrow for waves, over a dark bed
     for (const w of water) {
       const pool = poolWater(w); // the harbour pool
       if (pool === 'river' || gardenPool(w)) continue; // garden-pools.js
@@ -35,7 +37,8 @@ export default {
         while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : DARK.has(w.n) || isSunk(w) ? BLACK : 0, isLow(w) || pool ? (w.c === 'stream' ? 0.8 : 1) : isSunk(w) ? 0.3 : 0);
         ctx.addCollider(flatToXZArray(w.r[0]), 'water', w);
       } else if (w.l) {
-        lines.push({ xz: flatToXZArray(w.l), width: 2, y: 0.05, color: flowing });
+        const brook = isBrook(w), xz = brook ? resample(flatToXZArray(w.l), 1.2).flat() : flatToXZArray(w.l); // its edge follows the ground so closely, and so must the water
+        lines.push({ xz, width: 2, y: 0.05, color: brook ? shaded : flowing, halves: brook ? brookHalves(xz) : undefined });
       }
     }
     const g = new THREE.BufferGeometry();
@@ -50,7 +53,11 @@ export default {
     mesh.name = 'water';
     mesh.receiveShadow = true;
     ctx.scene.add(mesh);
-    if (lines.length) ctx.scene.add(new THREE.Mesh(buildRibbons(lines), mat));
+    if (lines.length) {
+      const streams = new THREE.Mesh(buildRibbons(lines), mat);
+      streams.name = 'streams'; // terrain-grass.js: no grass in them
+      ctx.scene.add(streams);
+    }
     ctx.water = { mesh, material: mat, banks };
   },
 };

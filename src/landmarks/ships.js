@@ -6,6 +6,7 @@
 // Same local frame as the other river models: u points to the bow, v to port, y up from the water.
 
 import * as museum from './museum-ships.js';
+import { HOTEL_PAINT, hotelShip } from './hotel-ship.js';
 import { largeDock, smallDock } from './floating-docks.js';
 import { ANTIFOUL, BLACK, BUFF, CREAM, DARK, GREY, PLANK, RED, STEEL, WOOD, axis, ensign, funnel, hatch, house, hull, lifeboat, mast, ports } from './ship-parts.js';
 
@@ -19,6 +20,7 @@ const SHIPS = {
   'M/S Fryken': [coaster, { deck: 2.5, bow: 2.1, stern: 1.2, hull: BLACK, boot: ANTIFOUL, floor: '#7a4a38', transom: 0.45, bulwark: 0.9, fine: 3.2 }],
   'S/S Marieholm': [steamer, { deck: 3.9, bow: 2, stern: 0.9, hull: CREAM, boot: ANTIFOUL, floor: PLANK, transom: 0.4, bulwark: 1 }],
   Betelskeppet: [steamer, { deck: 3.6, bow: 1.9, stern: 0.8, hull: '#26384a', boot: ANTIFOUL, floor: PLANK, transom: 0.45, bulwark: 1 }],
+  Astoria: [hotelShip],
   Fladen: [museum.lightship, museum.LIGHTSHIP],
   'Flodsprutan II': [museum.fireBoat, museum.FIREBOAT],
   Herkules: [museum.herkules, museum.TUG],
@@ -38,12 +40,12 @@ const SHIPS = {
 export const DECKS = new Set(['Ada I', 'Ada II']);
 
 /** Everything painted; planks and wood stay matte. */
-const PAINT = [GREY, DARK, BLACK, CREAM, RED, STEEL, ANTIFOUL, BUFF, '#26384a', ...museum.MUSEUM_PAINT];
+const PAINT = [GREY, DARK, BLACK, CREAM, RED, STEEL, ANTIFOUL, BUFF, '#26384a', ...HOTEL_PAINT, ...museum.MUSEUM_PAINT];
 
 /** Whether this data building is one of ours. */
 export const isShip = (b) => (b.n in SHIPS && Math.abs(b.r[0][0]) < 9000 && Math.abs(b.r[0][1]) < 14000) || b.c === 'houseboat';
 
-/** Draws the vessel whose outline (metres, east/north) is `ring`. `glass` = { cabin } pane colour. */
+/** Draws the vessel whose outline (metres, east/north) is `ring`. `glass` = { cabin } pane colour. Returns the outlines of what it has on the quay. */
 export function buildShip(s, b, ring, glass) {
   const { e, n, angle, half, beam } = axis(ring);
   s.at(e, n, angle);
@@ -51,8 +53,9 @@ export function buildShip(s, b, ring, glass) {
   const [draw, spec] = SHIPS[b.n] ?? [houseboat];
   const ship = { s, L: half, B: beam, glass: glass.cabin, e, n, angle };
   if (spec) Object.assign(ship, hull(s, half, beam, spec));
-  draw(ship, Math.abs(Math.round(e * 7 + n)));
+  const ashore = draw(ship, Math.abs(Math.round(e * 7 + n))) ?? [], c = Math.cos(angle), k = Math.sin(angle);
   s.at(0, 0, 0);
+  return ashore.map((r) => r.map(([u, v]) => [e + u * c - v * k, n + u * k + v * c]));
 }
 
 // ---------- Ships ----------

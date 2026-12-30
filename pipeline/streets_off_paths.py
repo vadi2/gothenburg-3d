@@ -32,7 +32,7 @@ AT_KERB = 0.6     # m between a kerb and the edge of the street that lies right 
 OWN_EDGE = ("3071", "3072")  # the edges of footpaths and cycle paths in the city's survey
 PAST = 0.3        # m that a path may go past its own measured edge: the lines are no better than that
 INSIDE = 1.2      # m by which that edge may lie inside the path as it is drawn: further in it is the line between bikes and walkers
-STRIP = 1.0       # m from the street within which a line is the near edge of the path, not the far one
+STRIP = 1.0       # m from the kerb within which a line is the near edge of the path, not the far one
 ALONG = 0.3       # how much a path may turn away from the street and still go along it
 ON_STREET = {"Kungsportsavenyen"}  # there bikes ride on the carriageway along the kerb, and behind the kerb stand the trees (aerial photo of 2025)
 STEADY = 5        # places along a street of which the middle one counts
@@ -127,7 +127,7 @@ def paths_out(segs, kerbs, buildings, slid):
     tree, plans, done = STRtree([line for _, line in streets]), {}, {}
 
     def beside(p, left):
-        """[(how far away the middle of a street along the path is, m to the left of it, half its width, does its edge lie at a kerb there)]"""
+        """[(how far away the middle of a street along the path is, m to the left of it, half its width, does its edge lie at a kerb there, m from its middle to that kerb or its edge)]"""
         out, ray = [], LineString([(p.x - left[0] * REACH, p.y - left[1] * REACH), (p.x + left[0] * REACH, p.y + left[1] * REACH)])
         for i in tree.query(ray, predicate="intersects"):
             half, line = streets[i]
@@ -142,7 +142,8 @@ def paths_out(segs, kerbs, buildings, slid):
             if d is not None and d < half - AT_KERB:
                 further = kerbs.beside((q.x + left[0] * to * (d + 0.1), q.y + left[1] * to * (d + 0.1), *left), to, REACH)
                 d = further and d + 0.1 + further
-            out.append((away, half, d is not None and abs(d - half) <= AT_KERB))
+            right = d is not None and abs(d - half) <= AT_KERB
+            out.append((away, half, right, d if right else half))
         return out
 
     for k, s in enumerate(segs):
@@ -154,7 +155,7 @@ def paths_out(segs, kerbs, buildings, slid):
         at, rows = path_room.along_it(line)
         want, own = [], []
         for p, left in rows:
-            here = [(away, half + w / 2 - abs(away), right) for away, half, right in beside(p, left)]
+            here = [(away, half + w / 2 - abs(away), right, edge) for away, half, right, edge in beside(p, left)]
             over = [h for h in here if h[1] > COVERED]
             others = [-h[1] for h in here if h[1] <= COVERED and over and h[0] * over[0][0] < 0]  # room towards a street on the other side
             off = None
@@ -164,9 +165,10 @@ def paths_out(segs, kerbs, buildings, slid):
             elif not over:
                 off = 0.0
             low, high = -MOST, MOST
-            if off:  # no further than its own edge on the side away from the street
-                to = 1 if off > 0 else -1
-                start = max(over[0][1] - w / 2 + STRIP, w / 2 - INSIDE)
+            if len(over) == 1:  # no further than its own edge on the side away from the street, also where its neighbours make it move
+                away, _, _, edge = over[0]
+                to = -1 if away > 0 else 1
+                start = max(edge - abs(away) + STRIP, w / 2 - INSIDE)
                 d = edges.beside((p.x + left[0] * to * start, p.y + left[1] * to * start, *left), to, MOST)
                 free = max(0, start + d + PAST - w / 2) if d is not None else MOST
                 low, high = (low, free) if to > 0 else (-free, high)

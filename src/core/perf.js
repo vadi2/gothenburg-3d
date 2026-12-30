@@ -25,6 +25,7 @@ import { splitTiles } from './tile-split.js';
 import { createSharpness } from './sharpness.js';
 import { depthFirst } from './depth-first.js';
 import { FAR, coarse } from './far-models.js';
+import { oneCopy } from './one-copy.js';
 import { packed, shared, toAttribute } from './pack-geometry.js';
 import { CODED } from './ribbons.js';
 import { HANDOVER, SIGHT, markTall } from './tall-fog.js';
@@ -76,10 +77,10 @@ export function optimiseScene(ctx, warm) {
   function pack({ geometry: g, name: meshName }) {
     const { attributes } = g, still = (a) => !a.isInstancedBufferAttribute && !a.isInterleavedBufferAttribute && !a.version && a.usage === THREE.StaticDrawUsage;
     if (attributes.aKind && !g.index && !g.isInstancedBufferGeometry && Object.values(attributes).every(still)) {
-      const once = shared(attributes);
-      if (once) {
-        for (const name in once.attributes) attributes[name] = toAttribute(THREE, once.attributes[name]);
-        g.setIndex(new THREE.BufferAttribute(once.index, 1));
+      const fewer = shared(attributes);
+      if (fewer) {
+        for (const name in fewer.attributes) attributes[name] = toAttribute(THREE, fewer.attributes[name]);
+        g.setIndex(new THREE.BufferAttribute(fewer.index, 1));
       }
     }
     for (const name in attributes) {
@@ -89,8 +90,11 @@ export function optimiseScene(ctx, warm) {
       attributes[name] = smaller.get(a);
     }
   }
+  const once = renderer.isWebGLRenderer ? oneCopy(renderer.getContext()) : null; // our WebGPU renderer reads the arrays, for its rays
+  if (once) ctx.whenBuilt(() => once.again());
   function adopt(mesh) {
-    if (ctx.loading.active) pack(mesh); // what comes while riding is little, and goes again: not worth making a frame longer
+    const { active } = ctx.loading; // what comes while riding is little, and goes again: not worth making a frame longer
+    if (active) { pack(mesh); if (!mesh.userData.read) once?.keep(mesh.geometry); }
     if (mesh.userData.farVersion) fine.push(mesh);
     const first = walls.add(mesh);
     if (first) { seen.add(first); warm.add(first); }
@@ -110,7 +114,7 @@ export function optimiseScene(ctx, warm) {
         seen.add(t.object);
         const c = { ...t, mask: entry.mask };
         culled.push(c);
-        if (!t.object.isInstancedMesh) unmeasured.push(c);
+        if (!t.object.isInstancedMesh) { unmeasured.push(c); if (active && !mesh.userData.read) once?.keep(t.object.geometry); }
       }
       tiled.push(entry);
       stats.tiledMeshes++; stats.tiles += entry.tiles.length;
@@ -174,8 +178,10 @@ export function optimiseScene(ctx, warm) {
   /** Looks for the tall ones among the rest, a little per frame. */
   function* tallOnes() {
     while (unmeasured.length) {
-      const c = unmeasured.pop();
-      if (c.object.parent && (yield* markTall(c.object.geometry, c.object.matrixWorld, ctx.heightAt))) { c.tall = true; c.until = 0; lastFog = -1; }
+      const c = unmeasured.pop(), { geometry } = c.object;
+      if (c.object.parent && (yield* markTall(geometry, c.object.matrixWorld, ctx.heightAt))) { c.tall = true; c.until = 0; lastFog = -1; }
+      const next = unmeasured.at(-1)?.object.geometry;
+      if (next?.attributes.position !== geometry.attributes.position) once?.again(geometry); // the last tile that shares these corners
       yield;
     }
   }
@@ -343,6 +349,12 @@ function bucket(n, xOf, zOf, size) {
   return map.values();
 }
 
+/** Two corners further apart than its diameter prove that the sphere is too big, and are quickly found. Not inside tileGeometry: `same` there would keep `p` in memory. */
+function wide(p, stride) {
+  for (let i = stride; i < p.length; i += stride) if ((p[i] - p[0]) ** 2 + (p[i + 2] - p[2]) ** 2 > (2 * MIN_SPREAD) ** 2) return true;
+  return false;
+}
+
 /** Each tile shares the original vertex buffers and has its own small index. */
 function tileGeometry(mesh) {
   const g = mesh.geometry, pos = g.attributes.position;
@@ -350,12 +362,7 @@ function tileGeometry(mesh) {
   if (!mesh.frustumCulled || Array.isArray(mesh.material) || g.isInstancedBufferGeometry || Object.keys(g.morphAttributes).length) return null;
   if (g.drawRange.start !== 0 || g.drawRange.count !== Infinity || !usesFog(mesh)) return null;
   const p = pos.array, stride = pos.itemSize, idx = g.index?.array;
-  // Two corners further apart than its diameter prove that the sphere is too big, and are quickly found.
-  const wide = () => {
-    for (let i = stride, n = pos.count * stride; i < n; i += stride) if ((p[i] - p[0]) ** 2 + (p[i + 2] - p[2]) ** 2 > (2 * MIN_SPREAD) ** 2) return true;
-    return false;
-  };
-  if (g.boundingSphere || !wide()) {
+  if (g.boundingSphere || !wide(p, stride)) {
     if (!g.boundingSphere) g.computeBoundingSphere();
     if (!(g.boundingSphere.radius > MIN_SPREAD)) return null;
   }

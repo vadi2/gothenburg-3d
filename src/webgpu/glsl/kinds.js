@@ -120,6 +120,10 @@ fRound += (viewMatrix[1].xyz * tilt + right * (fract(id * 17.0) - 0.5)) * 0.025 
   ['day /= 1.0 + uNight * 5.0 * day.g;', [
     ['outgoingLight = totalEmissiveRadiance + mix(day, uHaze * street.rgb * paneMirror(V, normal), street.a) + uHaze * 0.012 * (1.0 - uNight);', 'if (vKind > 13.5) { outgoingLight *= mix(0.42, 1.0, uNight); gMirror = 1.0; gRough = 0.03; }'],
   ]],
+  // The wet bowl of a fountain: landmarks/fountain-bowl.js
+  ['float bowlOut', [
+    ['outgoingLight += airMirrored(R * mat3(viewMatrix), uHaze) * sheen;', 'gMirror = wet; gStraight = 0.02; gRough = mix(0.6, 0.08, wet);'],
+  ]],
   // Shop windows: the room behind (features/shops.js), lit by its own lamps.
   ['vec3 shopRoom()', [
     ['return mix(c, street, mirror);', 'gOwn = c; gMirror = 1.0; gRough = 0.03;\nreturn c * 0.35;'],
@@ -166,7 +170,7 @@ else if (vGloss > 0.0) gRough = 0.5;`],
   ['uMouths[', [
     ['vec3 eye = toEye / far;', 'if (isOrthographic) gl_FragColor.rgb = vec3(0.05, 0.05, 0.1);', `// Far off a pixel holds many waves: rougher there, more in wind and rain
 gStraight = 0.02; gMirror = 1.0; gRough = clamp(0.03 + smoothstep(30.0, 600.0, far) * (0.08 + 0.2 * wind) * (1.0 - 0.7 * still) + 0.08 * uRain, 0.03, 0.35);
-if (isOrthographic) diffuseColor.rgb = vec3(0.05, 0.05, 0.1); // the ground seen from above: no grass grows on blue`, 'span'],
+if (isOrthographic) plain_ = vec3(0.05, 0.05, 0.1); // the ground seen from above: no grass grows on blue`, 'span'],
   ]],
   // Dry streets (features/street-surfaces.js): the roughness their photos and stones have, also in Lambert; the trams' rails are polished steel.
   ['float rough = 0.95; // used in Cinematic only', [

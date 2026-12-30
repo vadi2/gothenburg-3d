@@ -73,7 +73,11 @@ COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlandersk
           (1108, -1726, 1184, -1648), (1210, -3240, 1266, -3190),  # the slope beside a house at (1155, 1707); the hill down from a wall at (1238, 3212)
           (698, -2345, 768, -2268),  # the street above the parking deck at (730, 2330), and its bend
           (-1948, -3664, -1912, -3636),  # the triangle of tracks at Marklandsgatan
+          (-1165, -1745, -1138, -1655),  # the yards below the garden deck at Nordostpassagen
+          (-1246, -1768, -1198, -1652),  # the level yard behind the long house there, and the rock face above it
           (-1978, -238, -1912, -166)]  # the bank beside Plejadgatan, down to the dock
+FLAT = [(-1156, -1728, -1149, -1677, 27.6),  # yards level up to a wall, where the grid of the scan makes a bank: nothing in them lies higher [west, south, east, north, m]. This one ends at the edge of a deck
+        (-1216.5, -1690, -1208, -1672, 37.6), (-1220, -1702, -1210, -1688, 37.6), (-1222.9, -1714, -1210, -1702, 37.6)]  # behind the long house there: gravel up to the foot of a cliff on the aerial photo
 # What stands here was built for the ground as it was until 29 December, up to 7 m off, and keeps that until it is moved itself: docs/found has the ride, the ponds and the decks; the doors, which
 # tests/house-doors.mjs measures, would lie deeper in the ground. New rules (a tram's measured height, ground far off anywhere in the play area or by a house beyond it, MISSED) don't reach
 # these places, but a tram beside one still eases into it. Take one out here to get its measured ground.
@@ -102,7 +106,10 @@ BAYS = (0.3, 0.7)  # m that the grid is off there, as for BUMP: a car does not s
 SQUARE = 40.0     # m2 off by that much, or it stays
 FADE = 18.0       # m beyond that along which it ends
 COARSE = 20       # cm: steps of the heights on a rock face; finer ones cost three times the space and don't show; yards that are this far off are slopes too
-FINE = 5          # cm: likewise on level ground and in COURTS
+FINE = 5          # cm: likewise on level ground and in COURTS and FLOORS
+# Built floors on a rock, each a circle (x, y, radius, m above the sea): the scan has a point every 4 m, too few for a floor of 17 m with a rock wall on one side.
+FLOORS = [(-2606.4, -512.1, 8.6, 16.0)]  # the round lookout above Sörhallsberget's stair, src/landmarks/lookout-court.js
+FLOOR_OUT = (1.6, 3.4)  # m beyond the radius that the points of the fine grid are still at that height, and that no rock stands above it: a cell is 4.5 m across
 FACE = 60.0       # m2 off by that much, or it is a boulder and no face
 RIM = 25.0        # m from the end of the scan where that begins
 MEET = 1.8        # m from the edge of a street over which a yard gets there, for every metre between its measured height and that of the ground it comes from, but no more for each metre than
@@ -322,6 +329,17 @@ def courts(x, y, boxes=COURTS):
     return np.max([smooth(np.minimum.reduce([x - w, e - x, y - s, n - y]) / SOFT) for w, s, e, n in boxes], axis=0)
 
 
+def floors(x, y, z):
+    """The ground z with FLOORS in it, and where they changed it."""
+    new = z.copy()
+    for e, n, r, level in FLOORS:
+        away = np.hypot(x - e, y - n) - r
+        new[away < FLOOR_OUT[0]] = level - QUAY
+        cut = away < FLOOR_OUT[1]
+        new[cut] = np.minimum(new[cut], level - QUAY)
+    return new, new != z
+
+
 def car_parks(data):
     """The car parks, and the rows of bays that lie outside of them. In whole decimetres a small hole can shrink to a point: left out."""
     areas, rows = json.loads((data / "car-parks.json").read_text())["areas"], json.loads((data / "bays.json").read_text())["rows"]
@@ -337,7 +355,7 @@ def crags(head, ground, data, raw, right):
     west, south, east, north = meta["extent_m"]
     X, Y = np.meshgrid(head["x0"] + np.arange((head["cols"] - 1) * N + 1) * fine, -(head["z0"] + np.arange((head["rows"] - 1) * N + 1) * fine))
     z, known = Ground(raw, meta["origin"]).at(X, Y, soft=False)
-    z = np.maximum(z - QUAY, 0)
+    z, floor = floors(X, Y, np.maximum(z - QUAY, 0))
     off = np.where(known, z - ground(np.stack([X.ravel(), Y.ravel()], axis=1)).reshape(X.shape), 0)
     side = np.minimum(np.minimum(X - X[0, 0], X[0, -1] - X), np.minimum(Y[0, 0] - Y, Y - Y[-1, 0]))
     inner = smooth(np.minimum(ndi.distance_transform_edt(known) * fine, side) / RIM)  # the scan ends at the city's border, and nothing moves where the height grid ends
@@ -348,7 +366,7 @@ def crags(head, ground, data, raw, right):
     much *= (np.bincount(part.ravel()) * fine * fine >= FACE)[part] * (part > 0)
     # The whole face, from below its foot to behind its edge, not only the spots that are off
     much = ndi.gaussian_filter(ndi.grey_dilation(much, footprint=np.hypot(*np.mgrid[-3:4, -3:4]) <= 3.2), 1.0)
-    court = courts(X, Y)
+    court = np.maximum(courts(X, Y), floor)
     grid, houses, tilted, plots, tall = z - off, *(Image.new("1", X.shape[::-1]) for _ in range(4))
     sheds = []
     for b in json.loads((data / "buildings.json").read_text())["buildings"]:
@@ -660,6 +678,9 @@ def main(data, raw):
     # Beside a bridge's ramp between walls the ground is flat; the big grid has a heap there.
     flat, y = bridge_ramps.beside(Q, lambda p: np.maximum(real.at(*p.T, soft=False)[0] - QUAY, 0))
     move += flat * (y - old - move)
+    for w, south, e, n, top in FLAT:
+        inside = (Q[:, 0] >= w) & (Q[:, 0] <= e) & (Q[:, 1] >= south) & (Q[:, 1] <= n)
+        move = np.where(inside, np.minimum(move, top - old), move)
     steps = np.where((rock > 0.02) & (least > BESIDE[0] + fine) & (flat == 0), steps[row, col], 1)
     cm = (np.round(move * 100 / steps) * steps).astype(int)
     cm[(steps == COARSE) & (np.abs(cm) <= COARSE)] = 0  # the last step at the rim: a tenth of all patches had nothing else

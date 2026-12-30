@@ -358,8 +358,8 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float ope
     float own = 1.0 - photoOn * groundPhotoOn; // the photo brings its own joints
     float joint = own * max(pLine(e.x, 0.007 + sett * 0.005, pixel), pLine(e.y, 0.007 + sett * 0.005, pixel)) * (1.0 - far);
     float inner = min(e.x, e.y);
-    vec3 slab = mix(vec3(0.232, 0.226, 0.214), vec3(0.25, 0.226, 0.2), other * 0.8) * (0.84 + 0.28 * mix(tone, 0.5, far));
-    slab *= 1.0 + (step(0.93, tone) * 0.22 - step(tone, 0.07) * 0.18) * (1.0 - far) * (1.0 - sett); // new ones, and old ones put back
+    vec3 slab = mix(vec3(0.262, 0.257, 0.246), vec3(0.27, 0.255, 0.235), other * 0.6) * (0.96 + 0.08 * mix(tone, 0.5, far)); // cast in one mould: hardly a shade between them, more made a chessboard
+    slab *= 1.0 + (step(0.97, tone) * 0.14 - step(tone, 0.03) * 0.1) * (1.0 - far) * (1.0 - sett); // new ones, and old ones put back
     slab = mix(slab, vec3(0.2, 0.186, 0.178) * (0.65 + 0.7 * mix(tone, 0.5, far)), sett);
     // A few are cracked right across.
     float split = abs(dot(fract(s) - 0.5, vec2(other - 0.5, 0.6)) + near.g * 0.12) * size.y;
@@ -529,7 +529,8 @@ export function groundSurface(ctx, material, wild) {
         other.a *= 1.0 - smoothstep(0.3, 0.6, lots);
         float laid = max(vGround.w, lots);
         // Paving starts and ends at a ragged edge, with grass left in the corners.
-        float yard = smoothstep(0.45, 0.55, laid + mid.g * 0.45 + near.g * 0.28 + near.r * 0.2) * (1.0 - smoothstep(0.2, 0.5, mapped.g));
+        float ragged = mid.g * 0.45 + near.g * 0.28 + near.r * 0.2, ends = min(laid + ragged - 0.5, 0.35 - mapped.g + ragged * 0.5);
+        float blur = clamp(fwidth(ends), 0.012, 0.15), yard = smoothstep(-blur, blur, ends); // a line, not a fade: slabs do not shine through grass
         if (yard > 0.0) base = mix(base, paving(p, px, py, near, mid, wide, max(vOpen, lots), laid), yard);
         if (yard < 0.5) { groundPhoto = G_LAWN; groundPhotoOn = 1.0; groundPhotoAt = alongStreets(p); }
         float natural = 1.0 - yard;` : `float natural = smoothstep(0.0, 0.04, base.g - max(base.r, base.b)); // from 0.04 it looks exactly like the terrain: drape.js counts on that
