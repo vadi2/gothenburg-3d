@@ -22,7 +22,7 @@ const RIDES = 200;             // landings
 const SAMPLES = 6000;          // points tried for the street check
 const MAX_STEP = 0.5;          // metres of climb between two 0.05 s steps (at most 0.43 m of riding)
 const MAX_BLOCKED = 0.01;      // share of street points inside an obstacle
-const MAX_KEPT = 20;           // MB
+const MAX_KEPT = 10;           // MB
 
 const out = process.argv[2] || 'test-results';
 mkdirSync(out, { recursive: true });
@@ -114,6 +114,8 @@ try {
 
   // Meshes that are out of the scene, but that something still holds on to.
   const cdp = await city.context.newCDPSession(page);
+  // In the game three.js goes through the scene before every picture, and what stands still in every eighth: only then skip-hidden.js forgets what was taken out. Nothing is drawn here.
+  await page.evaluate(() => { const { ctx } = window.__game; for (let i = 0; i < 9; i++) { ctx._update(0.05); ctx.scene.updateMatrixWorld(); } });
   await cdp.send('HeapProfiler.collectGarbage');
   Object.assign(r, await page.evaluate(async () => {
     const { scene } = window.__game.ctx, seen = new Set();
