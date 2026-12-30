@@ -15,6 +15,8 @@ export const ROAD_WIDTH = {
 const WIDE_BRIDGE = { 'Tyska Bron': 9 };
 /** Streets that street-details.js gives kerbs and pavements; a lay-by (pipeline/lay_bys.py) has those of the street it belongs to. */
 export const KERBED = new Set(['primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'layby']);
+/** Built like a trunk road, with edge lines, shoulders and a barrier in the middle, though the map calls it a main street (aerial photo of 2025). */
+const LIKE_HIGHWAY = new Set(['Dag Hammarskjöldsleden']);
 const HIGHWAY = new Set(['motorway', 'trunk']), MAIN = new Set(['primary', 'secondary', 'tertiary']);
 
 /** Width in m of street s, a segment of the roads layer. */
@@ -31,13 +33,14 @@ export function dividedPath(s) {
   return { walk: { off: (side * (w - walk)) / 2, w: walk }, ride: { off: (-side * walk) / 2, w: w - walk } };
 }
 export const isRamp = (s) => s.sc === 'link';
-/** A carriageway of a motorway or trunk road, all of it in one direction. */
-export const isHighway = (s) => HIGHWAY.has(s.c) && !isRamp(s);
+const likeHighway = (s) => HIGHWAY.has(s.c) || (s.c === 'primary' && !!s.ow && LIKE_HIGHWAY.has(s.n));
+/** A carriageway of a motorway or trunk road, or of a road built like one, all of it in one direction. */
+export const isHighway = (s) => likeHighway(s) && !isRamp(s);
 
 const INNER = 0.5; // m of asphalt outside the left edge line, where there is more to share
-/** Lanes of a highway carriageway: how many, how wide each is, and how far their middle lies right of the drawn line. The rest is asphalt outside the edge lines: on the right a shoulder. */
+/** Lanes of a highway carriageway: how many, how wide each is, and how far their middle lies right of the drawn line. The rest is asphalt outside the edge lines: on the right a shoulder. A main street built like one has as many as are mapped: by the photo two with a wide shoulder where it is 11 m wide. */
 export function highwayLanes(s) {
-  const w = roadWidth(s), lanes = w >= 11 ? 3 : 2, lane = Math.min(3.5, (w - 1) / lanes);
+  const w = roadWidth(s), lanes = s.c === 'primary' ? laneCount(s) : w >= 11 ? 3 : 2, lane = Math.min(3.5, (w - 1) / lanes);
   return { lanes, lane, off: Math.min(0, INNER - (w - lanes * lane) / 2) };
 }
 
@@ -52,7 +55,7 @@ export function dirtyEdges(lines, half) {
 
 export const DASH = { off: 0, w: 0.12, dash: 3, gap: 9 };
 // Trafikverket 2012:179, tables 7.2-1 and 7.2-2: how wide the lines of a highway are. A ramp has the edge lines of its highway.
-const EDGE = { motorway: 0.3, trunk: 0.2 }, LANE = 0.15;
+const EDGE = { motorway: 0.3, trunk: 0.2, primary: 0.2 }, LANE = 0.15;
 export const MERGE_LINE = 0.3; // m wide, the dashes between a highway and a lane that joins or leaves it
 /** After the city's technical handbook: dashes of 1 m every 4 m between the two directions, and an unbroken line towards those who walk. */
 function cycleLines(s) {
@@ -86,8 +89,8 @@ export function linesOf(s) {
   const edges = (off, w, mid = 0) => [mid - off, mid + off].map((o) => ({ off: o, w, dash: 4, gap: 0 }));
   if (s.c === 'cycleway') return cycleLines(s);
   if (s.c === 'service') return s.no === 2 && !s.ow && s.w >= 55 ? [{ ...DASH, off: 0 }] : []; // a busway for both directions, see pipeline/busways.py
-  if (isRamp(s) && HIGHWAY.has(s.c)) return [...laneLines(s, 0.6).map((l) => ({ ...l, w: LANE })), ...edges(roadWidth(s) / 2 - 0.6, EDGE[s.c])];
-  if (HIGHWAY.has(s.c)) {
+  if (isRamp(s) && likeHighway(s)) return [...laneLines(s, 0.6).map((l) => ({ ...l, w: LANE })), ...edges(roadWidth(s) / 2 - 0.6, EDGE[s.c])];
+  if (isHighway(s)) {
     const { lanes, lane, off } = highwayLanes(s);
     return [...Array.from({ length: lanes - 1 }, (_, i) => ({ ...DASH, w: LANE, off: off + (i + 1 - lanes / 2) * lane })), ...edges((lanes * lane) / 2, EDGE[s.c], off)];
   }
