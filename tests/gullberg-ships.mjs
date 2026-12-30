@@ -31,8 +31,10 @@ check('None lies in a jetty of the map', hulls.filter((h) => edge(h).some(([e, n
 check('What stands on deck stands within its hull', blocks.filter((b) => !b.every(([e, n]) => hulls.some((h) => pointInRing(e, n, flat(h))))).map((b) => b[0].slice(0, 2).map(Math.round).join(' ')), `${blocks.length} houses, hatches and chests`);
 // Between ship and quay: from a ship's rail to a place just inside the quay's edge.
 const dry = ([e, n]) => !city.wetAt(e, -n), onShip = ([e, n], r) => hulls.some((h) => pointInRing(e, n, flat(h)) || edge(h).some(([a, b]) => Math.hypot(a - e, b - n) < r)), at = ([e, n]) => `${e.toFixed(1)},${(-n).toFixed(1)}`;
+const toHull = ([e, n]) => Math.min(...hulls.flatMap((h) => h.map(([x, y], i) => { const [p, q] = h[(i + 1) % h.length], dx = p - x, dy = q - y, t = Math.max(0, Math.min(1, ((e - x) * dx + (n - y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x + dx * t - e, y + dy * t - n); })));
+const byWater = ([e, n]) => [0, 1, 2, 3, 4, 5, 6, 7].some((i) => city.wetAt(e + Math.cos(i * 0.785), -n + Math.sin(i * 0.785)));
 const lineSet = ropes.filter((q) => q[2]);
-check('Every line runs from a ship to the quay', [...(lineSet.length > 40 ? [] : [`only ${lineSet.length}`]), ...lineSet.filter(([a, b]) => !onShip(a, 1) || !dry(b)).map(([, b]) => at(b))], `${lineSet.length} lines`);
+check('Every line runs from a ship to the quay', [...(lineSet.length > 40 ? [] : [`only ${lineSet.length}`]), ...lineSet.filter(([a, b]) => toHull(a) > 0.3 || a[2] < 0.8 || a[2] > 4 || !dry(b) || !byWater(b)).map(([, b]) => at(b))], `${lineSet.length} lines`);
 check('Every plank leads from the quay onto a ship', [...(planks.length > 20 ? [] : [`only ${planks.length}`]), ...planks.filter(([a, b, c, d]) => !dry(a) || !dry(b) || !onShip(c, 0) || !onShip(d, 0)).map(([a]) => at(a))], `${planks.length} planks`);
 const { moored } = JSON.parse(readFileSync(new URL('../src/features/boats.data.json', import.meta.url))), among = [];
 for (let i = 0; i < moored.length; i += 4) { const e = moored[i + 1] / 10, n = moored[i + 2] / 10; if (onShip([e, n], 9)) among.push(at([e, n])); }

@@ -223,7 +223,8 @@ function threeMaster(m) {
   const { s, L, B, deck, rail, wall, roof } = m;
   house(m, -L * 0.8, -L * 0.5, B * 0.62, deck(-L * 0.6), 1.9, wall, roof, { step: 1.3 }); house(m, L * 0.02, L * 0.24, B * 0.45, deck(L * 0.1), 1.8, wall, roof, { step: 1.2 }); hatch(s, -L * 0.3, -L * 0.1, B * 0.4, deck(0) - 0.2, roof);
   for (const [u, h] of [[L * 0.52, 17], [-L * 0.03, 18], [-L * 0.55, 15.5]]) {
-    stays(m, u, mast(s, u, deck(u), h, SPAR, 0.17)); s.beam([u - 0.3, 0, deck(u) + 2.6], [u - L * 0.38, 0, deck(u) + 2.9], 0.15, 0.11, CANVAS, 7, true);
+    stays(m, u, mast(s, u, deck(u), h, SPAR, 0.17), u > 0 ? [-L * 0.05, 0, 12] : undefined); // from the foremast to the main mast, clear of the houses
+    s.beam([u - 0.3, 0, deck(u) + 2.6], [u - L * 0.38, 0, deck(u) + 2.9], 0.15, 0.11, CANVAS, 7, true);
   }
   s.beam([L * 0.8, 0, rail(L * 0.8)], [L + 8, 0, rail(L) + 1.8], 0.17, 0.08, SPAR, 7, true); things(m, L * 0.6, L * 0.85, B * 0.3, deck(L * 0.7)); rails(m, -L * 0.95, -L * 0.45, '#b9bdbb', 1.8);
 }
