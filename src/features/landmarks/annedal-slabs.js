@@ -101,7 +101,13 @@ function overTracks(p, f, drop) {
 
   // Ends and the garden, where only the upper floors stand clear of the ground.
   for (const [e, y] of [[east[0], HIGH], [east[2], HIGH], [west[1], LOW], [west[4], LOW]]) { if (e !== west[1]) upper(e, y, e.len / 2, 2); row(e, y, e.len / 2, 2); }
-  for (const [e, y] of [[east[3], HIGH], [north, LOW], [west[1], LOW]]) { const n = Math.floor(e.len / 3.6); if (n > 2) for (let i = 0; i < n; i++) upper(e, y, ((i + 0.5) * e.len) / n, i % 4 === 1 ? 1 : i % 4 === 3 ? 3 : 2); }
+  for (const [e, y] of [[east[3], HIGH], [north, LOW], [west[1], LOW]]) { const n = Math.floor(e.len / 3.6); if (n > 2) for (let i = 0; i < n - (e === north ? 1 : 0); i++) upper(e, y, ((i + 0.5) * e.len) / n, i % 4 === 1 ? 1 : i % 4 === 3 ? 3 : 2); }
+
+  { // The entrance from the garden, in the inner corner: the aerial photo of 2025 shows the path to it, not the door, which is made like the one in the open corner.
+    const t = north.len - 1.9, y = Math.max(...[-1, 0, 1].map((u) => p.ground(...at(north, t + u, 0.3)))) + 0.04;
+    f.window(...at(north, t), ...north.n, y, 1.9, 2.2, { frame: RED, fw: 0.12, out: 0.06, bars: [1, 1], bar: RED, thick: 0.07, lit: 1, depth: 0.12 }); f.block(...at(north, t), ...north.n, 2.5, y + 2.35, y + 2.5, 1.1, CAP);
+    for (const b of ups(LOW)) if (b + 0.85 > y + 2.6) pane(north, t, b + 0.85, 1.5, 1.45, 2);
+  }
 
   // The open corner: the ground floor stands back behind square posts of plain concrete, with the red entrance in it.
   {
