@@ -3,7 +3,7 @@
 // and the colours of roofs from the city's base map and its aerial photo of 2025, which also shows some of the walls that face south.
 // Not known, and a plain guess: the walls of Andra Långgatan 32 to 34, Bangatan 8, Karl Johansgatan 15 with the block behind it, the halls beside
 // the brewery, Koopmansgatan and Allmänna Vägen, and the colour of the boards on the landshövdingehus.
-import { LAMELLA, LANDSHOVDING, MODERN, STONE, WOOD } from '../styles.js';
+import { INDUSTRY, LAMELLA, LANDSHOVDING, MODERN, STONE, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const FELT = '#6a6d6e', PALE = ['#d8d4c8'], YELLOW = ['#b8975a'], SLATE = '#77736d';
