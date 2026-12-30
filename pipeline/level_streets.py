@@ -703,10 +703,14 @@ def main(data, raw):
     print(f"{len(at)} patches, {len(packed)} bytes, moved {np.abs(patch).max() / 100:.1f} m at most")
 
 
-if __name__ == "__main__":
-    folders = [pathlib.Path(a) for a in (sys.argv[1:] + ["public/data", "data-raw"][len(sys.argv) - 1:])[:2]]
-    main(*folders)
+def all_patches(data, raw):
+    """The whole of terrain-fine.bin, with what other files add to it."""
+    main(data, raw)
     import far_cuttings  # it imports this file
-    far_cuttings.main(*folders)
+    far_cuttings.main(data, raw)
     import sharp_steps  # and so does this
-    sharp_steps.main(*folders)
+    sharp_steps.main(data, raw)
+
+
+if __name__ == "__main__":
+    all_patches(*[pathlib.Path(a) for a in (sys.argv[1:] + ["public/data", "data-raw"][len(sys.argv) - 1:])[:2]])

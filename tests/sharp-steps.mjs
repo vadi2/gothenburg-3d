@@ -24,4 +24,15 @@ for (const [name, x, z, dx, dz, step] of [
   const at = (m) => T.heightAt(x + dx * m, z + dz * m), front = Array.from({ length: 2 * FRONT + 1 }, (_, n) => at(n / 2)), off = Math.max(...front) - Math.min(...front), up = at(-BACK) - at(0);
   check(name, onSharp(T, x, z) && off < LEVEL && up > step, `${off.toFixed(2)} m of difference over ${FRONT} m in front, ${up.toFixed(1)} m up behind`);
 }
+// The cells round one with sharp patches have patches of the other kind or none: a file that got only one of the two anew has a crack there.
+const { cols, cell, x0, z0, fine } = T, ASIDE = 1e-4;
+let crack = 0, cells = 0;
+fine.at.forEach((at, i) => {
+  if (at <= fine.sharpFrom) return;
+  cells++;
+  const x = x0 + (i % cols) * cell, z = z0 + Math.floor(i / cols) * cell;
+  for (let a = 0.1; a < cell; a += 0.4) for (const [px, pz, dx, dz] of [[x, z + a, ASIDE, 0], [x + cell, z + a, ASIDE, 0], [x + a, z, 0, ASIDE], [x + a, z + cell, 0, ASIDE]])
+    crack = Math.max(crack, Math.abs(T.heightAt(px - dx, pz - dz) - T.heightAt(px + dx, pz + dz)));
+});
+check('no crack round the cells with such steps', cells > 1000 && crack < 0.02, `${(crack * 100).toFixed(2)} cm at most, round ${cells} cells`);
 process.exit(failed ? 1 : 0);

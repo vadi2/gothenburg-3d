@@ -69,6 +69,8 @@ class Scan:
                 self.tiles[c, r] = plot_edges.ground(self.raw, (c * TILE, r * TILE, (c + 1) * TILE, (r + 1) * TILE))
             on = (key == (c, r)).all(axis=1)
             out[on] = self.tiles[c, r](p[on])
+        if not (np.abs(out) < 400).all():  # Gothenburg's highest hill is lower than that: the scan has no value there
+            raise ValueError(f"no height in the scan at {p[~(np.abs(out) < 400)][0]}")
         return out - QUAY
 
 

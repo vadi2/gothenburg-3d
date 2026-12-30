@@ -17,7 +17,7 @@ export const tileCount = ({ cols, rows }) => Math.ceil((rows + 1) / TILE) * Math
 /**
  * Height grid with bilinear sampling. Heights outside the grid repeat its edge. `buf` = terrain.bin, inflated: each height as
  * its difference from (left + up - up left), zigzag, all low bytes before all high bytes, then the map of the paving.
- * fine = terrain-fine.bin, inflated: the beds of streets on hillsides.
+ * fine = terrain-fine.bin, inflated: the beds of streets on hillsides, and the steps behind walls (height-field.js).
  */
 export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf, fine) {
   const bytes = cols * rows * 2 + paved.cols * paved.rows;

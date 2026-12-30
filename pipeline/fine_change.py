@@ -31,13 +31,20 @@ def read(path, sharp=False):
     return dict(zip(np.frombuffer(raw[8:8 + 4 * count], "<u4").cumsum().tolist(), patch)), n
 
 
+def patches(path):
+    """The patch that the game uses in a cell, in cm, and its steps, as a function of the cell: the sharp one if there is one."""
+    (fine, n), (sharp, m) = read(path), read(path, sharp=True)
+    none = np.zeros((n + 1, n + 1))
+    return lambda cell: (sharp[cell], m) if cell in sharp else (fine.get(cell, none), n)
+
+
 def write(path, fine, n, sharp={}, m=0):
     """The opposite of read(), for both kinds of patches."""
     out = b""
-    for patches, steps in ((fine, n), (sharp, m)):
-        cells = np.array(sorted(c for c, v in patches.items() if v.any()))
+    for kind, steps in ((fine, n), (sharp, m)):
+        cells = np.array(sorted(c for c, v in kind.items() if v.any()))
         if len(cells):
-            out += patch_bytes(cells, np.array([patches[c] for c in cells]), steps)
+            out += patch_bytes(cells, np.array([kind[c] for c in cells]), steps)
     path.write_bytes(pack(out))
 
 

@@ -43,8 +43,8 @@ def ground(out):
     z = b[n:2 * n].astype(np.int32) << 8 | b[:n]
     h = np.cumsum(np.cumsum(((z >> 1) ^ -(z & 1)).reshape(rows, cols), 0), 1) * head["scale"]
 
-    from fine_change import read
-    (fine, N), (sharp, M) = read(out / "terrain-fine.bin"), read(out / "terrain-fine.bin", sharp=True)
+    from fine_change import patches
+    patch_in = patches(out / "terrain-fine.bin")
 
     def between(h, u, v):
         i, j = min(int(u), h.shape[1] - 2), min(int(v), h.shape[0] - 2)
@@ -53,9 +53,8 @@ def ground(out):
 
     def at(x, y):
         u, v = (x - head["x0"]) / head["cell"], (-y - head["z0"]) / head["cell"]
-        cell = int(v) * cols + int(u)
-        patch, n = (sharp[cell], M) if cell in sharp else (fine.get(cell), N)
-        return between(h, u, v) + (between(patch / 100, u % 1 * n, v % 1 * n) if patch is not None else 0)
+        patch, n = patch_in(int(v) * cols + int(u))
+        return between(h, u, v) + between(patch / 100, u % 1 * n, v % 1 * n)
     return at
 
 
