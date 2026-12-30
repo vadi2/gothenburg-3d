@@ -91,6 +91,7 @@ GROUND = {
     "beds before the red brick house in Annedal": [  # the second one lay in shadow: that it is planted is a guess, its outline is the low wall of the survey
         (LAWN, [(-447, 1363), (-434, 1358), (-431.5, 1360.5), (-440.3, 1369.5), (-441.3, 1377), (-446, 1377.4)]),
         (LAWN, [(-448.2, 1383.4), (-445, 1384.6), (-444.2, 1381.9), (-442.5, 1382.5), (-445.2, 1392), (-450.8, 1394.4), (-453, 1385)])],
+    "round the tracks between the grass and the roundabout on Första Långgatan": [(ASPHALT, [(-1216.5, 828), (-1208.5, 828), (-1207, 840.5), (-1216.5, 840.5)])],  # T10
 }
 # A shallow basin that lay empty in April, with sand in half of it; the map has a pond (x, z)
 NO_POND = [(-1145, 1543)]
