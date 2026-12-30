@@ -65,4 +65,4 @@ try {
   const errors = await city.errors();
   check('no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally { await city.close(); }
-if (failed) process.exit(1);
+process.exit(failed ? 1 : 0); // also when all is well: on a shared city the connection to the browser would keep this running
