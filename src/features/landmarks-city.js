@@ -26,6 +26,7 @@ import { addVasaplatsen } from './landmarks-city/vasaplatsen.js';
 import { addDreamers } from './landmarks-city/dreamers.js';
 import { DONOR, addLindberg } from './landmarks-city/lindberg.js';
 import { addSplitGranite } from './landmarks-city/split-granite.js';
+import { addDragonHut } from './landmarks-city/dragon-hut.js';
 import { ERICSSON_BRONZES, addJohnEricsson } from './landmarks-city/john-ericsson.js';
 import { FISHER_BRONZES, FISHER_TONES, addFishers } from './landmarks-city/fisktorget.js';
 import { POLHEM_FIGURE, addPolhem } from './landmarks-city/polhem.js';
@@ -171,7 +172,7 @@ export default {
     addWaterPlay(ctx, sites);
     addRoseChannel(ctx, dark);
     const polhem = addPolhem(ctx, dark), fishers = addFishers(ctx, dark);
-    addSlussplatsen(ctx, dark); addSplitGranite(ctx, dark); addMasterna(dark); addMasthuggKiosk(dark);
+    addSlussplatsen(ctx, dark); addSplitGranite(ctx, dark); addDragonHut(dark); addMasterna(dark); addMasthuggKiosk(dark);
     const dreamers = addDreamers(ctx, dark), lindberg = addLindberg(ctx, dark);
     dark.noGrass();
     addVasaplatsen(ctx, sites);
