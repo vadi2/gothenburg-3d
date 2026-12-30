@@ -447,6 +447,15 @@ float rockAt(vec2 p, vec2 px, vec2 py) {
     textureGrad(groundNoise, rockTurn(p) * 0.027, rockTurn(px) * 0.027, rockTurn(py) * 0.027).rgb - 0.5).x;
 }
 #endif
+/** A steep face is split into blocks of 2 to 4 m by two sets of joints: how far this block leans (xy), its tone from 0 to 1 (z), how deep in a joint this is (w). */
+vec4 rockBlock(vec2 p, float pixel, vec3 n, vec3 m) {
+  vec2 q = vec2(dot(p, vec2(0.28, 0.1)), dot(p, vec2(-0.17, 0.36))) + m.rg * 0.9 + n.gr * 0.07;
+  q.x += floor(q.y) * 0.37;
+  vec2 cell = floor(q), off = min(q - cell, 1.0 - q + cell) * vec2(3.4, 2.5); // metres to the nearest joint
+  vec3 own = fract(sin(vec3(dot(cell, vec2(12.99, 78.23)), dot(cell, vec2(39.35, 11.14)), dot(cell, vec2(73.16, 52.24)))) * 437.58);
+  float wide = 0.05 + 0.1 * own.z;
+  return vec4(own.xy - 0.5, own.z, (1.0 - smoothstep(wide * 0.3, wide + pixel, min(off.x, off.y))) * wide / (wide + pixel));
+}
 /** Colour of the rock; tilt = its slope along x and z, for the light. */
 vec3 rock(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, out vec2 tilt) {
   float pixel = max(length(px), length(py));
@@ -464,7 +473,7 @@ vec3 rock(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, out vec2 tilt) {
   // In the aerial photo rock is 0.72 times as light as asphalt in the sun, and as grey: the asphalt here has 0.146 (core/asphalt-look.js).
   vec3 c = mix(vec3(0.128, 0.13, 0.126), vec3(0.108, 0.099, 0.093), smoothstep(-0.1, 0.35, mid.r + near.g * 0.3)); // grey to reddish gneiss
   c *= 1.0 + grit * 0.5 + near.r * 0.35 + mid.g * 0.3;
-  c = mix(c, vec3(0.19, 0.196, 0.172), smoothstep(0.16, 0.3, near.g + grit * 0.25) * (0.55 - 0.3 * photoOn * groundReady(G_ROCK))); // pale lichen
+  c = mix(c, vec3(0.19, 0.196, 0.172), smoothstep(0.16, 0.3, near.g + grit * 0.25) * 0.55); // pale lichen
   c = mix(c, vec3(0.06, 0.077, 0.034), smoothstep(0.1, 0.4, here.y * 0.7 - near.g * 0.8 - mid.g * 0.5)); // moss where it stays damp
   return c * (1.0 - 0.72 * here.y * (1.0 - 0.7 * smoothstep(0.02, 0.35, pixel)));
 }
@@ -599,9 +608,11 @@ export function groundSurface(ctx, material, wild) {
         float stone = max(smoothstep(0.7, 0.82, bare), outcrop);
         // On a steep side turf and heather hold on in the hollows and on ledges, less of it the steeper the side.
         float side = smoothstep(0.05, 0.09, slope);
+        vec4 block = vec4(0.0);
         if (side * stone > 0.0) {
+          block = rockBlock(p, max(length(px), length(py)), near, mid);
           float holds = mid.g * 1.1 + mid.r * 0.5 + near.g * 0.45 + near.r * 0.2 - wide * 0.3 - smoothstep(0.12, 0.45, slope) * 0.3;
-          holds = mix(holds, rockShape(p, near, mid).y * 0.45 + near.g * 0.35 - 0.22, smoothstep(0.15, 0.3, slope)); // a face is bare but for its cracks
+          holds = mix(holds, max(rockShape(p, near, mid).y * 0.45, block.w * 0.4) + near.g * 0.35 - 0.24, smoothstep(0.15, 0.3, slope)); // a face is bare but for its cracks
           vec3 heath = mix(vec3(0.185, 0.17, 0.08), vec3(0.1, 0.085, 0.055), smoothstep(-0.12, 0.2, near.b + mid.b)) * (1.0 + near.r * 1.1);
           grass = mix(grass, heath, side * stone * 0.85);
           stone *= 1.0 - side * smoothstep(0.05, 0.12, holds);
@@ -610,7 +621,8 @@ export function groundSurface(ctx, material, wild) {
           vec3 bed = rock(p, px, py, near, mid, rockTilt);
           // Steeper than the ice left it (from about 42 degrees, in full at 57): blasted or broken off, a little darker and browner, with a breath of rust.
           float broken = smoothstep(0.26, 0.46, slope);
-          bed = mix(bed, mix(bed * vec3(0.95, 0.91, 0.85), vec3(0.15, 0.12, 0.09), smoothstep(0.1, 0.24, mid.b + near.g * 0.3) * 0.3), broken);
+          bed = mix(bed, mix(bed * vec3(0.95, 0.91, 0.85), vec3(0.15, 0.12, 0.09), smoothstep(0.1, 0.24, mid.b + near.g * 0.3) * 0.3) * (0.84 + 0.32 * block.z) * (1.0 - 0.75 * block.w), broken);
+          rockTilt += block.xy * 0.5 * broken;
           grass = mix(grass, bed, stone);
           rockTilt *= stone * natural;
           if (stone * natural > 0.5) groundPhoto = G_ROCK;
