@@ -192,7 +192,7 @@ def slide(pt, m, streets):
     if not ways or any(abs(ways[0][0] * y - ways[0][1] * x) > STRAIGHT for x, y, _ in ways):
         return 0, 0
     x, y, l = max(ways, key=lambda w: w[0] * m[0] + w[1] * m[1])
-    d = max(0, min(m[0] * x + m[1] * y, l / 2 - 0.5))  # not past the next one, which may come nearer too
+    d = max(0, min(m[0] * x + m[1] * y, min(w[2] for w in ways) / 2 - 0.5))  # not past the next one, which may come nearer too
     return x * d, y * d
 
 

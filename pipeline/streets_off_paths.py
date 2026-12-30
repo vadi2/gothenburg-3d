@@ -30,6 +30,7 @@ SLANT = 12.0      # m along the street for each metre that it moves to the side
 BAY = 3.0         # m from the edge of the street to the middle of a lay-by beside it
 AT_KERB = 0.6     # m between a kerb and the edge of the street that lies right there
 ALONG = 0.3       # how much a path may turn away from the street and still go along it
+ON_STREET = {"Kungsportsavenyen"}  # there bikes ride on the carriageway along the kerb, and behind the kerb stand the trees (aerial photo of 2025)
 STEADY = 5        # places along a street of which the middle one counts
 
 
@@ -140,7 +141,7 @@ def paths_out(segs, kerbs, buildings, slid):
         return out
 
     for k, s in enumerate(segs):
-        if s["t"] != "road" or s["c"] != "cycleway" or not path_room.ground(s):
+        if s["t"] != "road" or s["c"] != "cycleway" or not path_room.ground(s) or s.get("n") in ON_STREET:
             continue
         line, w = path_room.line_of(s), s.get("w", 24) / 10
         if line.length < 2 * path_room.STEP:
