@@ -1,9 +1,16 @@
 // The villas in the west of Tuve, beyond the old edge of the map: x -4000 to -3250, z -3450 to -3200 (T60). Outlines and heights: pipeline/beyond_edge.py, the strip "tuvewest". Roofs and
 // panels are read off the city's aerial photo of 2025. No photo from the street was found: the pale walls are what villas on these hills mostly have, not what each of them has.
 import { settleVillas } from './brunnsbo-hills.js';
-import { boxMiddle } from './settle.js';
+import { LAMELLA, PLAIN } from '../styles.js';
+import { boxMiddle, houseAt } from './settle.js';
 
-export const LOOKS = {};
+// The corner shop: glass under a canopy towards the side street and the terrace, an entrance in each, and behind it a part with a flat roof and the door for goods. The photo of 2025 shows where cars and tables stand; walls and glass are a guess.
+const WALL = '#ddd8cb', DARK = '#434a4f', [STREET, TERRACE] = [[0.7, -0.7], [-0.7, -0.7]];
+export const LOOKS = {
+  tuveShop: { style: PLAIN, walls: [WALL], plain: 1, blind: 1, gable: WALL, roof: 'gabled', felt: DARK, noPlant: 1, stack: 0, shop: { to: [STREET, TERRACE], h: 2.6, canopy: DARK, portal: DARK, min: 9 } },
+  tuveShopStore: { style: LAMELLA, walls: [WALL], plain: 1, roof: 'flat', felt: '#6b7276', cap: DARK, noPlant: 1, stack: 0 },
+};
+const SHOPS = [[-3309.2, -3252.7, 'tuveShop'], [-3303.8, -3261.9, 'tuveShopStore', [-3300.5, -3258.3]]]; // x, z, look, its door
 const AREA = [-4000, -3450, -3250, -3191]; // m: x0, z0, x1, z1
 
 // [x, z of the middle of the house in metres, east and south, roof in the words of gables.js, panels in those of panels.js], from north to south. '' is a plain ridge along the house.
@@ -45,6 +52,10 @@ export const PANELS = ROOFS.filter((r) => r[3]).map(([x, z, , solar]) => [x, z, 
 /** Sets roofs, panels and walls; returns how many of the listed houses there are. */
 export function settle(buildings) {
   settleVillas(buildings, AREA, ROOFS, LEVEL);
+  for (const b of buildings) {
+    const shop = houseAt(SHOPS, b.r[0]);
+    if (shop) [, , b.look, b.doors] = shop;
+  }
   const listed = new Set([...ROOFS, ...LEVEL].map(([x, z]) => `${x},${z}`));
   return buildings.filter((b) => listed.has(boxMiddle(b.r[0]).map(Math.round).join())).length;
 }

@@ -10,6 +10,7 @@ const brick = (walls, more) => ({ style: STONE, walls, brick: 1, seed: 91, sheet
 const plaster = (walls, more) => ({ style: STONE, walls, sheet: RED, ...more });
 const later = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, sheet: RED, roof: 'gabled', ...more });
 const OCHRE = ['#a08b6c', '#9b866a', '#958066'], YELLOW = ['#bba983', '#b4a07a', '#c0b08c'], WHITE = ['#d9d6cd', '#d3d1ca'];
+const COPPER_OFFICE = { style: LAMELLA, walls: ['#b39a72'], brick: 1, plain: 1, tight: 1, roof: 'gabled', pitch: 0.14, sheet: '#a0c0b0', eaves: 0.3, soffit: '#9db8a9', stack: 0, lights: 0 };
 
 export const LOOKS = {
   // Första Långgatan's offices of 1950 to 1985.
@@ -17,7 +18,10 @@ export const LOOKS = {
   greySheet: { style: MODERN, walls: ['#c3c6c5'], seed: 50, roof: 'flat', cap: '#aeb2b2', deck: GREY },
   darkPanels: { style: MODERN, walls: ['#3a4650'], seed: 30, roof: 'flat', cap: '#c9cac6', board: 0.7, deck: [COPPER] },
   redRoof: later('#99624e', { roof: 'flat', felt: '#9a5848', plain: 1 }),
-  copperEdge: { style: LAMELLA, walls: ['#b39a72'], brick: 1, plain: 1, tight: 1, roof: 'flat', cap: '#9db8a9', board: 0.9, deck: GREY }, // five floors of yellow brick
+  // Yellow brick of the 1950s under pale green copper: the wings, and the high bars with a lift house each, where the aerial photo shows one.
+  copperWing: COPPER_OFFICE,
+  copperBar: { ...COPPER_OFFICE, chimneys: [{ at: [0.76], size: [3, 2.4], up: 1.7, col: '#9db8a9' }] },
+  copperHall: { style: MODERN, walls: ['#c9c5b8'], seed: 50, roof: 'hipped', pitch: 0.35, sheet: '#c9c5b8', lights: 0 }, // the pale hall in their east court
 
   // No. 12: two floors and an attic to the street, its yard house of 1918 behind has four
   laEmpire: plaster(['#c9c9c6'], { seed: 91, tower: { ring: [-995.5, -823.2, -1020.5, -828.2, -1016.8, -845.6, -986.6, -839.8], h: 17, wall: '#e0deda', cap: '#8a4f47' } }),
@@ -58,7 +62,10 @@ export const LOOKS = {
 const OFFICES = [
   [-1070, -838, 'gridBrick'], [-1096, -865, 'gridBrick'],
   [-1127, -844, 'redRoof'], [-1146, -847, 'greySheet'], [-1190, -858, 'darkPanels'],
-  [-987, -756, 'copperEdge', 18],
+  // The comb of the 1950s: pipeline/blocks/forsta_langgatan_offices.py. Three high bars, the wings between them, the hall, and the part by the green tower.
+  ...[[-939, -746], [-979, -754], [-1020, -762]].map((p) => [...p, 'copperBar']),
+  ...[[-1002, -746], [-997, -770], [-962, -738], [-957, -762], [-1036, -752], [-1034, -762], [-1031, -777]].map((p) => [...p, 'copperWing']),
+  [-959, -749, 'copperHall'],
 ];
 
 // Middle of each house on the map (x east, z south, metres), its look, its height in decimetres where the map is wrong.

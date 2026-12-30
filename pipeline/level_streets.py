@@ -40,6 +40,7 @@ TOGETHER = 60.0   # how firmly: between them the ground is too coarse for a step
 SMOOTH_PATH = 300.0  # the same for a cycle path as SMOOTH, below: it follows the ground more closely
 SMOOTH = 1500.0   # how even the street is along its length: larger = longer waves are ironed out
 SIDEWAYS = 11.0   # m between streets, or their two halves, that lie at the same height
+TERRACE = (0.25, 0.5)  # slope between two streets or tracks, by their measured heights, from which that holds less, and not at all: Masthuggsterrassen, 8 m higher, pulled Andra Långgatan up by 0.9 m
 MOST = 4.0        # m that a bed may rise or sink, about, from the ground down its middle or from its measured height
 EVEN = (12.0, 0.5)  # m along which it may lie as high and as low as that in a car park, and m beyond: ironed out, the slope of a lane that comes down to it went on to its end, 2 m into the ground
 BANK = (5.0, 14.0)   # m wide, by the height it has to climb: 2.2 times that for a cut, which is rock
@@ -67,6 +68,7 @@ COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlandersk
           (1448, -2902, 1552, -2812),  # the hill by the parking deck on Glasmästaregatan
           (-1246, -3000, -1192, -2950),  # the crossing above Dag Hammarskjöldsleden, where Margretebergsgatan's bridge ends
           (-3070, -4141, -2990, -4060),  # the terraces of the atrium homes in Högsbohöjd
+          (-3885, 688, -3800, 780),  # the cutting of Södra Sälöfjordsgatan, see bridges_over_streets.py
           (480, -1912, 538, -1854),  # the drive and the court between the houses of physics on Origovägen
           (1108, -1726, 1184, -1648), (1210, -3240, 1266, -3190),  # the slope beside a house at (1155, 1707); the hill down from a wall at (1238, 3212)
           (698, -2345, 768, -2268),  # the street above the parking deck at (730, 2330), and its bend
@@ -101,13 +103,14 @@ BY_STAIR = (4.0, 10.0)  # m from such a stair to where that ends, and to where C
 FORECOURT = 14.0  # m round the mouths of TUNNELS likewise: src/core/tram-courts.js has the ground there at one height, at Korsvägen 1.4 m above the scan's floor between the tracks
 STEPS = 0.9       # slope of a stair, over 2 m, that is too steep
 EDGE = 100.0      # m round the play area that is done too
+TIP = 15.0        # m of a street before a dead end whose bed ends there: it went on by half its width, out over the brink of a rock, or into the hill
 WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_street": 5, "service": 4}  # as src/core/road-width.js
 
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from real_ground import Ground  # noqa: E402
 from underpasses import STREETS, ways_down  # noqa: E402
-import bridge_ramps  # noqa: E402
+import bridge_ramps, bridges_over_streets  # noqa: E402
 
 
 def smooth(t):
@@ -138,8 +141,8 @@ def heights(data):
 
 
 def for_bikes(s):
-    """A cycle path, also one of slabs or gravel."""
-    return s["t"] == "road" and (s["c"] == "cycleway" or s["c"] == "path" and bool(s.get("w")))
+    """A cycle path, also one of slabs or gravel; and a footway that has to lie as level."""
+    return s["t"] == "road" and (s["c"] == "cycleway" or s["c"] == "path" and bool(s.get("w")) or bridges_over_streets.at_foot(s))
 
 
 def half_width(s):
@@ -161,6 +164,16 @@ def outside(line):
     return [line]
 
 
+def off_bridges(s, line):
+    """The pieces of a track without its bridges inside COURTS: the street below them lies as low as it was measured, whatever the track above it does."""
+    pieces, at = [], 0
+    for a, b in sorted(np.reshape(s.get("bs", []), (-1, 2)) / 10, key=lambda span: span[0]):
+        if courts(*line.interpolate((a + b) / 2).coords[0]) > 0:
+            pieces.append(substring(line, at, a))
+            at = b
+    return [piece for piece in [*pieces, substring(line, at, line.length)] if piece.length > STEP] if pieces else [line]
+
+
 def streets(segments, which):
     """Places every STEP m on which, the numbers of segments: where, which way, half the width of the bed and of the lanes, street number; and rows of three in a line, also over the joints between segments."""
     P, D, W, drive, K, triples, ends = [], [], [], [], [], [], {}
@@ -170,7 +183,7 @@ def streets(segments, which):
         if s.get("tu") or s.get("br") or not (s["t"] == "rail" or s["t"] == "road" and s["c"] in WIDTH or for_bikes(s)):
             continue
         line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
-        for line in outside(line) if s["t"] == "rail" else [line]:
+        for line in [part for piece in off_bridges(s, line) for part in outside(piece)] if s["t"] == "rail" else [line]:
             m = max(2, round(line.length / STEP))
             p = shapely.get_coordinates(shapely.line_interpolate_point(line, np.linspace(0, line.length, m + 1)))
             d = np.gradient(p, axis=0)
@@ -367,6 +380,22 @@ def crags(head, ground, data, raw, right):
     return c0, r0, np.where(much > 0.02, much, 0), np.where(yard > 0.02, yard, 0), np.clip(off, -most, most), np.where((court > 0) | ndi.binary_dilation(level, iterations=2), FINE, COARSE), np.array(houses)
 
 
+def dead_ends(segments, places):
+    """For each place near the end of a street where no other bed, bridge or tunnel goes on: where that end is, and which way out it points; no way elsewhere. Twice: a short street has two."""
+    P, D, _, _, K, _, _ = places
+    on = set(K.tolist()) | {k for k, s in enumerate(segments) if s.get("br") or s.get("tu")}
+    met = Counter(q for k in on for q in {tuple(q) for q in np.reshape(segments[k]["p"], (-1, 2))})
+    tip, out = np.stack([P, P]), np.zeros((2, *P.shape))
+    first = np.flatnonzero(np.r_[True, K[1:] != K[:-1]])
+    for a, b in zip(first, np.r_[first[1:], len(K)]):
+        line = np.reshape(segments[K[a]]["p"], (-1, 2))
+        for e, end, at, way in ((0, line[0], a, -1), (1, line[-1], b - 1, 1)):
+            if segments[K[a]]["t"] == "road" and met[tuple(end)] == 1 and np.hypot(*(P[at] - end / 10)) < 0.1:
+                near = np.arange(a, b)[np.abs(np.arange(a, b) - at) * STEP < TIP]
+                tip[e, near], out[e, near] = P[at], way * D[at]
+    return tip, out
+
+
 def beds(data, raw, ground, segments, places, free, ends, under_streets, solid):
     """How much each place asks to be levelled, how high its bed lies, and how much it needs its measured height.
     solid: these three for the first of the places, which stay as they are. ends, under_streets: as for below."""
@@ -414,7 +443,10 @@ def beds(data, raw, ground, segments, places, free, ends, under_streets, solid):
     across = np.abs((d * D[beside[:, 0]]).sum(axis=1)) < STEP * 0.6  # abreast, not one after the other
     beside = beside[across]
     firm = np.where(bike[beside].sum(axis=1) == 1, TOGETHER, 2)
-    weight = np.concatenate([np.full(len(same) + len(touch), SMOOTH), firm * np.clip(1.5 - np.hypot(*d[across].T) / SIDEWAYS, 0, 1), np.full(shared.sum(), 60.0)])
+    wide = np.hypot(*d[across].T)
+    steep = np.abs(np.diff(y0[beside], axis=1)[:, 0]) / np.maximum(wide, 1)
+    firm = firm * (1 - ~bike[beside].any(axis=1) * under[beside].min(axis=1) * smooth((steep - TERRACE[0]) / (TERRACE[1] - TERRACE[0])))
+    weight = np.concatenate([np.full(len(same) + len(touch), SMOOTH), firm * np.clip(1.5 - wide / SIDEWAYS, 0, 1), np.full(shared.sum(), 60.0)])
     tie = np.concatenate([same, touch, beside, np.stack([i, j], axis=1)[shared]])
     rows = np.arange(len(tie))
     link = sparse.csr_matrix((np.r_[np.ones(len(tie)), -np.ones(len(tie))], (np.tile(rows, 2), tie.T.ravel())), (len(tie), n))
@@ -450,7 +482,7 @@ def main(data, raw):
     # Where nothing moves
     keep, decks, tunnels, passages = {"bridge": [], "landing": [], "tunnel": [], "water": [], "pool": [], "tram": []}, [], [], []
     for s in segments:
-        if (s.get("br") or s.get("tu")) and len(s["p"]) > 2:
+        if (s.get("br") or s.get("tu")) and len(s["p"]) > 2 and not bridges_over_streets.over_cutting(s):
             line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
             if s.get("tu"):
                 (passages if s.get("fl") else tunnels).append(line)
@@ -493,6 +525,7 @@ def main(data, raw):
         solid = ask, y, under = beds(data, raw, ground, segments, places, free, keep["bridge"] + keep["tunnel"] + keep["pool"], keep["underpass"], solid)
     P, _, W, drive, K = places[:5]
     bike = of_bikes[K]
+    tip, out = dead_ends(segments, places)
 
     # The ground on the fine grid
     cell, cols, fine = head["cell"], head["cols"], head["cell"] / N
@@ -527,7 +560,7 @@ def main(data, raw):
     for part in np.array_split(np.arange(len(Q)), max(1, len(Q) // 20000)):
         m = cKDTree(Q[part]).sparse_distance_matrix(streets_, reach, output_type="coo_matrix")
         q, j, far = part[m.row], m.col, m.data
-        edge = np.maximum(far - W[j] - fine * 0.6, 0)  # the bed's own corners are level too
+        edge = np.maximum(np.maximum(far - W[j], ((Q[q] - tip[:, j]) * out[:, j]).sum(axis=2).max(axis=0)) - fine * 0.6, 0)  # the bed's own corners are level too
         w = 1 / (edge + 0.7) ** 3 / (far + 1.5) ** 3
         lanes = np.zeros(len(Q), bool)
         lanes[q[far < drive[j]]] = True
@@ -623,4 +656,7 @@ def main(data, raw):
 
 
 if __name__ == "__main__":
-    main(*(pathlib.Path(a) for a in (sys.argv[1:] + ["public/data", "data-raw"][len(sys.argv) - 1:])[:2]))
+    folders = [pathlib.Path(a) for a in (sys.argv[1:] + ["public/data", "data-raw"][len(sys.argv) - 1:])[:2]]
+    main(*folders)
+    import far_cuttings  # it imports this file
+    far_cuttings.main(*folders)

@@ -22,6 +22,14 @@ import { addParkTower } from './landmarks-city/park-tower.js';
 import { addRoseChannel } from './landmarks-city/rose-channel.js';
 import { addWaterPlay } from './landmarks-city/water-play.js';
 import { addVasaplatsen } from './landmarks-city/vasaplatsen.js';
+import { addDreamers } from './landmarks-city/dreamers.js';
+import { DONOR, addLindberg } from './landmarks-city/lindberg.js';
+import { addSplitGranite } from './landmarks-city/split-granite.js';
+import { ERICSSON_BRONZES, addJohnEricsson } from './landmarks-city/john-ericsson.js';
+import { FISHER_BRONZES, FISHER_TONES, addFishers } from './landmarks-city/fisktorget.js';
+import { POLHEM_FIGURE, addPolhem } from './landmarks-city/polhem.js';
+import { addSlussplatsen } from './landmarks-city/slussplatsen.js';
+import { SPRING_BRONZE, addSpring } from './landmarks-city/varen.js';
 import { addParkRides } from './landmarks-city/park-rides.js';
 import { addMilestone } from './landmarks-city/backaplan-milestone.js';
 import { addFogelbergTower } from './landmarks-city/fogelberg-tower.js';
@@ -158,11 +166,17 @@ export default {
     addLibraryLawn(ctx, sites);
     addWaterPlay(ctx, sites);
     addRoseChannel(ctx, dark);
+    const polhem = addPolhem(ctx, dark), fishers = addFishers(ctx, dark);
+    addSlussplatsen(ctx, dark); addSplitGranite(ctx, dark);
+    const dreamers = addDreamers(ctx, dark), lindberg = addLindberg(ctx, dark);
     dark.noGrass();
     addVasaplatsen(ctx, sites);
+    const ericsson = addJohnEricsson(ctx, sites);
     addFogelbergTower(ctx, sites);
     addMilestone(ctx, sites);
+    const spring = addSpring(sites);
     addLisebergBridge(ctx, site);
+    sites.noGrass();
     // They join the street lamps (halo, and real light near the rider) once sky-hung-lamps.js has made its list.
     ctx.onUpdate(() => {
       if (!lights.length || ctx.stats.hungLamps === undefined) return;
@@ -188,6 +202,12 @@ export default {
       park.add(statue(THREE, mat, figures.wrestlers, [wrestlersAt(ctx.heightAt)], '#7d9c8d'));
       for (const [name, places] of TOMB_BRONZES) tomb.add(statue(THREE, dark.mat, figures[name], places, '#66857a', UNLIT));
       karl.add(statue(THREE, mat, figures.mask, MASKS, '#82bda9'));
+      for (const [name, places] of ERICSSON_BRONZES) ericsson.add(statue(THREE, mat, figures[name], places, '#56665a', UNLIT));
+      for (const [name, places] of FISHER_BRONZES) fishers.add(statue(THREE, dark.mat, figures[name], places, FISHER_TONES[0], UNLIT, FISHER_TONES[1]));
+      dreamers(figures, statue);
+      lindberg.add(statue(THREE, dark.mat, figures[DONOR[0]], DONOR[1], '#5a6e63', UNLIT, '#303b35'));
+      polhem.add(statue(THREE, polhem.material, figures[POLHEM_FIGURE[0]], POLHEM_FIGURE[1], '#aca79c', KIND.granite, '#59544a'));
+      spring.add(statue(THREE, mat, figures[SPRING_BRONZE[0]], SPRING_BRONZE[1], '#56665a', UNLIT));
     } catch (e) { console.warn('[landmarks-city] no statues', e); }
     ctx.stats.landmarksCity = group.children.length;
 
@@ -428,9 +448,9 @@ async function loadStatues(THREE) {
   return out;
 }
 
-/** Bronzes of one kind in a single mesh: `k` metres per unit, feet at height y; a light version takes over from across the square. */
-function statue(THREE, mat, lods, places, hex, kind = KIND.bronze) {
-  const lod = new THREE.LOD(), patina = new THREE.Color(hex), metal = new THREE.Color('#33291c'), c = new THREE.Color(), move = new THREE.Matrix4(), one = new THREE.Matrix4();
+/** Bronzes of one kind in a single mesh: `k` metres per unit, feet at height y; a light version takes over from across the square. `deep`: the colour in the folds. */
+function statue(THREE, mat, lods, places, hex, kind = KIND.bronze, deep = '#33291c') {
+  const lod = new THREE.LOD(), patina = new THREE.Color(hex), metal = new THREE.Color(deep), c = new THREE.Color(), move = new THREE.Matrix4(), one = new THREE.Matrix4();
   lods.forEach((g, i) => {
     const { shade } = g.userData, n = g.attributes.normal, col = new Uint8Array(shade.length * 3), count = shade.length, all = new THREE.BufferGeometry();
     for (let v = 0; v < count; v++) { // green where rain reaches, dark metal in the folds and underneath

@@ -43,6 +43,8 @@ for (const [i, [x1, z1]] of HEDGE.slice(1).entries()) { // its kerb, in short pi
 
 // Where the bands cross, from the square to the south; and how far along each bed its round seat lies.
 const CROSSINGS = [[3870.9, -4974.2], [3866.3, -4951.3], [3861.5, -4929.5], [3856.6, -4907.0]], SEATS = [0.5, 0.5, 0.6];
+/** The outlines of the raised halves of the beds: from the pointed end to the round seat along one side, and back along the other. */
+export const HALVES = [];
 const WIDE = 4.6, BAND = 3.8, PLANTED = 3, SEAT = 2.5, STEPS = 16; // m: half a dark lens, a red band, half a bed, the radius of a seat
 for (const [k, seat] of SEATS.entries()) {
   const [[x0, z0], [x1, z1]] = [CROSSINGS[k], CROSSINGS[k + 1]], long = Math.hypot(x1 - x0, z1 - z0), ex = (x1 - x0) / long, ez = (z1 - z0) / long;
@@ -53,9 +55,10 @@ for (const [k, seat] of SEATS.entries()) {
   PATTERN[1].push([EDGE, lens(0, long, WIDE)]);
   const mid = seat * long, [x, z] = at(mid, 0);
   PATTERN[2].push([GREY, disc(x, z, SEAT - 0.1)]);
-  PATTERN[3].push([BED, lens(3, mid - SEAT, PLANTED)], [BED, lens(mid + SEAT, long - 3, PLANTED)]);
+  const halves = [lens(3, mid - SEAT, PLANTED), lens(mid + SEAT, long - 3, PLANTED)];
+  HALVES.push(...halves); PATTERN[3].push(...halves.map((ring) => [BED, ring]));
   for (const s of [0, Math.PI]) for (const turn of [-0.7, 0, 0.7]) {
-    const a = Math.atan2(ex, ez) + s + turn;
-    WALLS.push([x + Math.sin(a) * SEAT, z + Math.cos(a) * SEAT, 1.8, 0.35, 0.42, (a * 180) / Math.PI, '#8b8780']);
+    const a = Math.atan2(ex, ez) + s + turn, r = turn ? SEAT : SEAT - 0.33; // the middle one stands before the end wall of the bed
+    WALLS.push([x + Math.sin(a) * r, z + Math.cos(a) * r, 1.8, 0.35, 0.42, (a * 180) / Math.PI, '#8b8780']);
   }
 }

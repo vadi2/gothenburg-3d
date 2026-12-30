@@ -9,9 +9,10 @@ Sources, both by Göteborgs Stad, CC0, no account needed (that of the heights: c
   Baskarta SHP   48,500 surveyed trees on this map, most of them in parks, yards and streets
 
 groves: [{r: rings}]  woods that no map calls a wood, Ramberget the largest: closed crowns over brown ground in the photo, see GROVES;
-on the hills in OVERGROWN by the heights of the crowns seen from space.
-trees.scotspine: evergreens the photo shows in woods; the mappers left most of them out, because they mapped trunks between bare
-crowns. They stand on a grid of 5 m under every green patch. All are taken for pine, by far the commonest on
+on the hills in OVERGROWN, and round the points in WOODED and THINNER, by the heights of the crowns seen from space.
+trees.scotspine: evergreens the photo shows, most of them in woods; the mappers left most of them out, because they mapped trunks between bare
+crowns. They stand on a grid of 5 m under every green patch, outside woods only where standing() finds no mere shadow, and
+in the place of a mapped tree whose crown is green. All are taken for pine, by far the commonest on
 the rocky hills here: how dark a crown is does not tell a pine from a spruce in this photo.
 trees.city, trees.cityneedle: [...]  surveyed trees that OpenStreetMap doesn't have, broad-leaved ones and conifers.
 trees.seen, canopy.json: trees outside woods that nobody has mapped, and how tall trees are: see canopy.py.
@@ -31,7 +32,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves th
 import canopy
 from build_city import CLIP, polys, rings, write
 from level_streets import WIDTH  # noqa: E402
-from build_trees import BELT_ROOM, BELTS, FLANKS, GRID, HILLS, HOLLOWS, MIXED, ROWS, STRIP, THICKETS, TRAINED
+from build_trees import BELT_ROOM, BELTS, FLANKS, GRID, HILLS, HOLLOWS, MIXED, ROWS, SAPLINGS, STRIP, THICKETS, TRAINED
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote, SITE, TO_MAP
 
 PHOTO = f"{SITE}/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_2025&styles=&crs=CRS:84&format=image/jpeg&width=2000&height=2000&bbox="
@@ -41,7 +42,14 @@ SIDE = KM * 1000 // CELL
 FAR = 14                           # m from any mapped tree: a lawn there is open for certain
 SAME = 3.0                         # m between a surveyed tree and a mapped one that are the same tree
 WALL = 1.5                         # m from a house: nearer, a surveyed tree is taken for gone
-FELLED = [(-1844, -4083.2), (354.4, -441.2)]  # m, y north up: surveyed trees that the photo of 2025 no longer shows (a pit in a playground's paving; before the gate of Trädgårdsföreningen)
+# m, y north up: trees that the photo of 2025 no longer shows: a pit in a playground's paving; before the gate of Trädgårdsföreningen; three where houses and their car park
+# were built at Kålltorp; and two trunks of the old willow at the mosque, which stands in WILLOWS (build_trees.py)
+FELLED = [(-1844, -4083.2), (354.4, -441.2), (3799.2, 500.8), (3794.4, 510.4), (3783.6, 512.4), (-1344, 803.6), (-1348, 800.8), (-2224.4, 528.4), (-2218.4, 522.4), (-2214.4, 531.6)]
+# Gravel, rubble and building materials between the railway and the motorway at Mölndal, and mown grass across it, where the crowns seen from space still have trees
+CLEARED = shapely.union_all([shapely.Polygon(p) for p in (
+    [(2282, -2715), (2300, -2715), (2326, -2772), (2346, -2830), (2363, -2870), (2396, -2972), (2425, -3070), (2398, -3070), (2365, -2975), (2338, -2872), (2306, -2785)],
+    [(2425, -2940), (2440, -2940), (2460, -3010), (2445, -3010)], [(2329, -2698), (2339, -2698), (2339, -2711), (2329, -2711)])])
+SHADED = [(3253.6, 37.6), (3257.6, 38.4)]  # m, y north up: here the shadow of a house on gravel was taken for evergreens
 EDGE, ASIDE = 0.5, 7               # m: a crown's top this far inside the carriageway, this near to a mapped tree, is no tree of its own
 CRANES = [(-801, 146.8)]           # m, y north up: harbour cranes that the laser took for trees
 LEAST, HOLE = 500, 200             # m2: smaller patches of crowns are left out (single trees are surveyed, and shadows of houses look alike), and smaller gaps in them
@@ -79,6 +87,20 @@ OVERGROWN = [(-78, -2855, -48, -2846, -29, -2907, 17, -2961, 72, -2953, 65, -287
              (-2645, -3198, -2618, -3200, -2618, -3322, -2640, -3322, -2644, -3300, -2648, -3275, -2657, -3245, -2658, -3222),
              (-2822, -3232, -2808, -3262, -2792, -3286, -2776, -3310, -2770, -3338, -2750, -3345, -2738, -3322, -2718, -3352, -2716, -3378, -2740, -3392, -2800, -3396, -2824, -3396, -2866, -3396, -2874, -3372, -2860, -3340, -2860, -3300, -2856, -3262),
              (-3148, -3272, -3118, -3276, -3085, -3264, -3050, -3270, -2996, -3270, -2984, -3284, -2978, -3304, -2998, -3318, -2998, -3345, -2952, -3352, -2936, -3368, -2953, -3364, -3045, -3365, -3100, -3312)]
+# Closed woods between houses, beside main roads and in clearings of the map's woods, where the map has a lawn or nothing: a point in each, m, north up.
+# Found by the crowns seen from space (CANOPY) and each looked at in the photo; graves, lawns with old trees, building sites and shadows look alike from space.
+WOODED = [(-3943, -221), (-3697, -2207), (-3638, -2217), (-3606, -2274), (-3408, 2078), (-3235, -3008), (-3176, -3182), (-3139, 783), (-3119, 2305),
+          (-3072, 672), (-3018, 513), (-2797, -3950), (-2697, 2363), (-2612, 1587), (-2571, 2180), (-2269, 1549), (-2266, -3813), (-2124, 1932), (-1875, 634),
+          (-1753, -1477), (-1733, -1541), (-1716, -1653), (-1674, -2408), (-1606, -2137), (-1435, 1166), (-1236, -2262), (-891, -2798),
+          (-867, -3937), (-667, -4034), (-506, -3644), (-385, -4024), (-375, -1975), (-295, -3758), (-172, -3663), (348, -3128), (366, -2975),
+          (540, -3199), (639, -3266), (701, -1633), (790, 2002), (823, -1913), (870, -1962), (969, 1848), (1037, 1913), (1157, -2016),
+          (1166, -1869), (1186, -1709), (1199, -1781), (1236, -2168), (1262, -2079), (1317, -1525), (1410, -3108), (1497, -2948), (1529, -1967), (1587, -2114),
+          (1809, -1098), (1850, -355), (1894, -423), (2147, 2119), (2294, -993), (2308, 79), (2325, -930), (2502, 245), (2565, 290), (2608, 392), (2640, 514),
+          (2654, 327), (2777, 583), (3119, -3441), (3124, 1633), (3132, 1530), (3174, -38), (3302, 2228), (3363, 2300), (3384, 2428), (3452, 2337)]
+THINNER = [(655, -3023), (-1720, -1548), (-2421, 461), (-2836, -458), (432, -4103), (-3988, -1169)]  # the same, with lower crowns or more light between them. The photo of 2025 is blank
+# at (432, -4103): there one of 2021 has wood (docs/reference/from-above/middle.md)
+CANOPY = (4, 15, 0.75, 9)          # m, the lowest crown; m, the ground looked at; how much of it is under crowns; m, the narrowest wood
+CANOPY_THIN = (3, 13, 0.5, 9)      # the same for THINNER
 CLOSED = (2, 13, 0.3)              # m, the lowest crown (scrub counts); m, the ground looked at; how much of it is under crowns
 DEEP, GROVE, HILL = 4, 3500, 1000  # squares from the middle to the edge, and m2 (the last in OVERGROWN): narrower and smaller ones are rows and clumps
 SCRAP = 40                         # m2, the smallest rock, as in build_rocks.py
@@ -88,6 +110,7 @@ BRIGHT = 0.31                      # outside woods a green square this light is 
 STANDS = 8                         # squares, the smallest patch
 STAND = 5.0                        # m between evergreens
 SURE = 1.0                         # log odds from which a square counts as evergreen
+STANDING = 0.5                     # log odds from which it is an evergreen and not the shadow of a bare tree. By eye, in the photo: of 48 places taken out some 41 were shadows, of 48 left in some 35 are evergreens
 TENDED = {"railway", "industrial", "construction", "residential", "commercial", "greenfield", "allotments", "cemetery", "grave_yard", "retail"}  # no wild wood there
 BLANK = {"pitch", "plaza", "pedestrian", "playground"}
 # Lawn in the shade of bare trees and houses, m, north up: as dark and green as evergreens. The slope between Liseberg's round hall and its gate
@@ -176,6 +199,63 @@ def evergreen(yes, no):
     return lambda F: np.concatenate([terms(f) @ B > SURE for f in np.array_split(F.reshape(-1, n), 64)]).reshape(F.shape[:2])
 
 
+def pixels(raw, tall, q, west=WEST, north=NORTH):
+    """What the photo and the canopy's height tell of the ground round each place of q, m. The shadow of a bare tree falls north, in streaks, on
+    ground that grows nothing; an evergreen has a dark side and a sunlit one, and stands up."""
+    n, found = 11, np.zeros((len(q), 21), np.float32)  # pixels of half a metre to each side
+    dy, dx = np.mgrid[-n:n + 1, -n:n + 1]
+    far = np.hypot(dy, dx)
+    near, wide, south, above = far <= 5, (far <= 9)[:-1, :-1], (far <= 9) & (dy > 4), (far <= 11) & (dy < -4)
+    tile = np.floor(q / 1000).astype(int)
+    for i, j in np.unique(tile, axis=0):
+        a = np.pad(np.asarray(Image.open(raw / "orto-jpg" / f"2025_{i}_{j}.jpg").convert("RGB")), ((n, n), (n, n), (0, 0)), mode="edge")
+        for k in np.flatnonzero((tile == (i, j)).all(1)):
+            row, col = min(int(((j + 1) * 1000 - q[k, 1]) * 2), 1999), min(int((q[k, 0] - i * 1000) * 2), 1999)
+            w = a[row:row + 2 * n + 1, col:col + 2 * n + 1].astype(np.float32) / 255
+            light = w.mean(2) + 0.02
+            red, blue = (w[..., 1] - w[..., 0]) / light, (w[..., 1] - w[..., 2]) / light  # green over each
+            across, down = np.abs(np.diff(light, axis=1))[:-1][wide].mean() + 1e-3, np.abs(np.diff(light, axis=0))[:, :-1][wide].mean() + 1e-3
+            found[k, 3:] = [*(p for v in (light, red, blue) for p in np.percentile(v[near], (10, 50, 90))), np.log(across), np.log(down), np.log(across / down),
+                            light[south].mean() - light[near].mean(), light[above].mean() - light[near].mean(), red[south].mean(), blue[south].mean(), red[above].mean(), blue[above].mean()]
+    row, col = ((north - q[:, 1]).astype(int).clip(0, len(tall) - 1), (q[:, 0] - west).astype(int).clip(0, len(tall) - 1))
+    top, mean = ndimage.maximum_filter(tall, 5), ndimage.uniform_filter(tall.astype(np.float32), 9)
+    found[:, :3] = np.minimum(np.c_[top[row, col], mean[row, col], top[(row + 7).clip(0, len(tall) - 1), col]], 25)
+    return found
+
+
+def standing(raw, tall, city, needle, green, forest):
+    """Learns from the city's survey to tell an evergreen from the shadow of a bare tree on a lawn, both dark green: a function that is True
+    for the places, m, outside woods where an evergreen stands. green: True for the places that evergreen() takes for one."""
+    rand, leafy, conifers = np.random.default_rng(1621), city[~needle], cKDTree(city[needle])
+    open_ = lambda q: q[~shapely.contains_xy(forest, q) & green(q)]
+    patches = np.concatenate([np.c_[rand.uniform(q[0], q[2], 400), rand.uniform(q[1], q[3], 400)] for q in GREEN])
+    yes = [open_(city[needle]), rand.permutation(patches[green(patches)])[:900]]
+    no = open_(np.concatenate([leafy + (dx, dy) for dx in (-2, 0, 2) for dy in (5, 8, 11)]))  # m north of a trunk
+    no = rand.permutation(no[(conifers.query(no)[0] > 9) & (cKDTree(leafy).query(no)[0] > 4)])[:6000]
+    known, m = pixels(raw, tall, np.concatenate([*yes, no])), sum(map(len, yes))
+    mid, width = known.mean(0), known.std(0)
+    A, y = terms(known, mid, width), np.arange(len(known)) < m
+    w, B = np.where(y, 0.5 / m, 0.5 / (len(A) - m)) * len(A), np.zeros(A.shape[1])
+    for _ in range(15):
+        p = 1 / (1 + np.exp(-A @ B))
+        B -= np.linalg.solve((A * (w * p * (1 - p) + 1e-6)[:, None]).T @ A + 100 * np.eye(len(B)), A.T @ (w * (p - y)) + 100 * B)
+    print(f"on lawns: {(A[y] @ B > STANDING).mean():.0%} of {m} evergreens and {(A[~y] @ B <= STANDING).mean():.0%} of {len(A) - m} shadows are told right")
+    np.savez(raw / "standing.npz", B=B, mid=mid, width=width)  # for beyond_edge_green.py
+    return stands_by(raw, tall)
+
+
+def terms(f, mid, width):
+    z, (a, b) = np.clip((f - mid) / width, -4, 4), np.triu_indices(f.shape[1])
+    return np.c_[np.ones(len(z)), z, z[:, a] * z[:, b]]
+
+
+def stands_by(raw, tall, west=WEST, north=NORTH):
+    """What standing() has learnt, for places in the square that tall covers."""
+    learnt = np.load(raw / "standing.npz")
+    B, mid, width = (learnt[k] for k in ("B", "mid", "width"))
+    return lambda q: terms(pixels(raw, tall, q, west, north), mid, width) @ B > STANDING if len(q) else np.zeros(0, bool)
+
+
 def surveyed(raw):
     folder = raw / "city"
     folder.mkdir(parents=True, exist_ok=True)
@@ -229,6 +309,19 @@ def tidy(mask):
     return mask
 
 
+def wooded(tall, shut):
+    """The closed crowns round each point of WOODED and THINNER that no wood has yet, as squares of CELL"""
+    mine = np.zeros(tall.shape, np.float32)
+    for points, (low, wide, share, narrow) in ((WOODED, CANOPY), (THINNER, CANOPY_THIN)):
+        crowns = (ndimage.uniform_filter((tall >= low).astype(np.float32), wide) > share) & ~shut
+        parts, _ = ndimage.label(ndimage.binary_opening(crowns, np.ones((narrow, narrow))))
+        ids = np.array([parts[NORTH - y, x - WEST] for x, y in points])
+        if not ids.all():
+            print("no closed crowns at", [q for q, k in zip(points, ids) if not k])
+        mine[np.isin(parts, ids[ids > 0])] = 1
+    return mine.reshape(SIDE, CELL, SIDE, CELL).mean((1, 3)) >= 0.5
+
+
 def outlines(mask):
     """A mask of squares as polygons in metres."""
     rows = []
@@ -272,8 +365,8 @@ def main(raw="data-raw", out="public/data"):
     x0, y0, x1, y1 = (v / 10 if abs(v) > 9999 else v for v in layer("meta")["extent_m"])
     here = (city[:, 0] > x0) & (city[:, 0] < x1) & (city[:, 1] > y0) & (city[:, 1] < y1)
     city, needle = city[here], needle[here]
-    # On the hills that build_trees.py fills up, a surveyed tree takes the place of an added one
-    filled, real = shapely.union_all([MIXED[0], *(g for g, _ in HILLS)]), cKDTree(city)
+    # On the hills and the shore that build_trees.py fills up, a surveyed tree takes the place of an added one
+    filled, real = shapely.union_all([MIXED[0], *(g for g, _ in HILLS + SAPLINGS)]), cKDTree(city)
     for name in sorted(set(MIXED[1])):
         q = np.array(data["trees"][name]).reshape(-1, 2)
         data["trees"][name] = [int(v) for v in q[~(shapely.contains_xy(filled, q / 10) & (real.query(q / 10)[0] <= SAME))].ravel()]
@@ -296,9 +389,19 @@ def main(raw="data-raw", out="public/data"):
     square = lambda p: (((NORTH - p[:, 1]) // FINE).astype(int).clip(0, green.shape[0] - 1), ((p[:, 0] - WEST) // FINE).astype(int).clip(0, green.shape[0] - 1))
     under = ndimage.uniform_filter(green.astype(np.float32), 3) > 0.8
     conifers, dropped = cKDTree(city[needle]), 0
+    tall = canopy.heights(raw, WEST, NORTH, KM * 1000, ORIGIN, M_LON, M_LAT, Remote)
+    forest = shapely.union_all([shapely.make_valid(shapely.Polygon(np.reshape(w["r"][0], (-1, 2)) / 10)) for w in data["woods"] if len(w["r"][0]) > 6])
+    ringed = [[np.reshape(v, (-1, 2)) / 10 for v in w["r"]] for w in data["woods"] if len(w["r"][0]) > 6]
+    inner = shapely.union_all([shapely.make_valid(shapely.Polygon(v[0], [h for h in v[1:] if len(h) > 3])) for v in ringed])  # without the clearings
+    stands, turned = standing(raw, tall, city, needle, lambda q: green[square(q)], inner), []
     for name in ("any", "broad", "belt"):  # a trunk under a green crown, or beside a surveyed conifer, is that conifer
         q = np.array(data["trees"][name]).reshape(-1, 2)
-        wrong = (conifers.query(q / 10)[0] <= SAME) | (under[square(q / 10)] if name == "any" else False)
+        shaded = under[square(q / 10)] if name == "any" else np.zeros(len(q), bool)
+        lawn = shaded & ~shapely.contains_xy(inner, q / 10)
+        shaded[lawn] = stands(q[lawn] / 10)
+        beside = conifers.query(q / 10)[0] <= SAME
+        wrong = beside | shaded
+        turned += list(q[shaded & ~beside] / 10)  # it stays where it is mapped
         data["trees"][name], dropped = [int(v) for v in q[~wrong].ravel()], dropped + int(wrong.sum())
     belts = shapely.union_all(BELTS + [STRIP])
     for name in ("any", "broad"):  # the mapped ones in a belt: neither birch nor conifer, by the photo
@@ -306,7 +409,7 @@ def main(raw="data-raw", out="public/data"):
         inside = shapely.contains_xy(belts, q / 10)
         data["trees"][name] = [int(v) for v in q[~inside].ravel()]
         data["trees"]["leafy"] += [int(v) for v in q[inside].ravel()]
-    known = np.concatenate([np.array(v).reshape(-1, 2) / 10 for v in data["trees"].values()])
+    known = np.concatenate([np.array(v).reshape(-1, 2) / 10 for v in data["trees"].values()] + [np.reshape(turned, (-1, 2))])
 
     x, y = np.meshgrid(WEST + (np.arange(SIDE) + 0.5) * CELL, NORTH - (np.arange(SIDE) + 0.5) * CELL)
     away = cKDTree(np.concatenate([known, city])).query(np.c_[x.ravel(), y.ravel()])[0]
@@ -326,18 +429,25 @@ def main(raw="data-raw", out="public/data"):
     woods, looked = paint(w["r"] for w in data["woods"]), np.zeros((SIDE, SIDE), bool)
     for q in GROVES:
         looked[(NORTH - q[3]) // CELL:(NORTH - q[1]) // CELL + 1, max(0, (q[0] - WEST) // CELL):(q[2] - WEST) // CELL + 1] = True
-    tall = canopy.heights(raw, WEST, NORTH, KM * 1000, ORIGIN, M_LON, M_LAT, Remote)
     closed = ndimage.uniform_filter((tall >= CLOSED[0]).astype(np.float32), CLOSED[1])[CELL // 2::CELL, CELL // 2::CELL] > CLOSED[2]
     crowns[hills], looked[hills] = (closed & ~houses & ~water)[hills], True
     ours = crowns & ~woods & ~(paint(l["r"] for l in land if l["c"] in TENDED) & ~hills)
-    rails = [shapely.LineString(np.reshape(g["p"], (-1, 2)) / 10) for g in layer("roads")["segments"] if g["t"] == "rail" and not g.get("tu") and len(g["p"]) > 3]
-    ours &= ~paint([(np.reshape(ring.coords, (-1, 2)) * 10).ravel() for ring in (p.exterior, *p.interiors)] for p in polys(shapely.union_all(shapely.buffer(rails, RAILS))))  # boulders and logs lie about in a wood
+    rails = [shapely.LineString(np.reshape(g["p"], (-1, 2)) / 10) for g in layer("roads")["segments"] if g["t"] == "rail" and not g.get("tu") and g.get("lv", 0) >= 0 and len(g["p"]) > 3]
+    dm = lambda area: [[(np.reshape(ring.coords, (-1, 2)) * 10).ravel() for ring in (p.exterior, *p.interiors)] for p in polys(area)]
+    tracks = shapely.union_all(shapely.buffer(rails, RAILS))
+    ours &= ~paint(dm(tracks))  # boulders and logs lie about in a wood
     groves = ndimage.binary_opening(ndimage.binary_opening(ours | woods, disk(DEEP)) & ours & looked, disk(2)) | ndimage.binary_opening(ours & hills, disk(1))
     parts, _ = ndimage.label(groves)
     size = np.bincount(parts.ravel()) * CELL ** 2
     groves &= np.where(np.isin(parts, parts[hills]), size[parts] >= HILL, size[parts] >= GROVE)
+    metres, edge = lambda mask: np.kron(mask, np.ones((CELL,) * 2, bool)), y > y0
+    wide = lambda g: (g["w"] / 10 if g.get("w") else WIDTH[g["c"]]) / 2
+    roads = [(shapely.LineString(np.reshape(g["p"], (-1, 2)) / 10), wide(g)) for g in layer("roads")["segments"] if g["c"] in WIDTH and not g.get("tu") and not g.get("br") and len(g["p"]) > 3]
+    streets = shapely.union_all([line.buffer(w + 1) for line, w in roads])
+    groves |= wooded(tall, metres(woods | groves | water) | paint((b["r"] for b in layer("buildings")["buildings"]), True, 1) | paint(dm(tracks.union(streets)), True, 1) | metres(paint(l["r"] for l in land if l["c"] in BLANK) | ~edge))
     shapes = outlines(groves)
-    shapes = [p.simplify(5) for p in shapes]
+    walls = shapely.STRtree(solid := [shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for b in layer("buildings")["buildings"] if len(b["r"][0]) > 6 and len(b["r"]) == 1])
+    shapes = [q for p in (g.simplify(5) for g in shapes) for q in polys(p.difference(shapely.union_all([solid[k] for k in walls.query(p, "intersects")]))) if q.area > LEAST / 2]
     data["groves"] = [{"r": rg} for p in shapes if (rg := rings(p))]
     leaves, rocks = shapely.union_all(shapes).intersection(shapely.union_all([shapely.Polygon(np.reshape(q, (-1, 2))) for q in OVERGROWN]).buffer(10)).union(shapely.union_all(FLANKS + HOLLOWS).buffer(0.5)), []
     for rock in layer("rocks")["rocks"]:
@@ -360,7 +470,6 @@ def main(raw="data-raw", out="public/data"):
     # Where a house stands now, or right at its wall: the tree went when the house was built
     walls = shapely.STRtree([shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for b in layer("buildings")["buildings"] if b["h"] >= 30 and len(b["r"][0]) > 6])
     new[np.unique(walls.query(shapely.points(city), "dwithin", WALL)[0])] = False
-    forest = shapely.union_all([shapely.make_valid(shapely.Polygon(np.reshape(w["r"][0], (-1, 2)) / 10)) for w in data["woods"] if len(w["r"][0]) > 6])
     rand, side = np.random.default_rng(1621), int(KM * 1000 / STAND)
     x, y = np.meshgrid(np.arange(side), np.arange(side))
     spot = np.c_[WEST + (x.ravel() + rand.uniform(0.15, 0.85, side * side)) * STAND, NORTH - (y.ravel() + rand.uniform(0.15, 0.85, side * side)) * STAND]
@@ -368,26 +477,28 @@ def main(raw="data-raw", out="public/data"):
     spot = spot[cKDTree(np.concatenate([known, city[new]])).query(spot)[0] > 3.4]
     # Outside woods only where the photo also has the look of crowns: shadows of houses are as dark as spruces
     spot = spot[np.kron(crowns, np.ones((CELL // FINE,) * 2, bool))[square(spot)] | shapely.contains_xy(forest, spot)]
-    print(f"{dropped} mapped trees were evergreens; {len(spot)} added")
+    lawn = np.flatnonzero(~shapely.contains_xy(shapely.union_all([inner, *shapes]), spot))
+    shadow = lawn[~stands(spot[lawn])]
+    spot = np.delete(spot, shadow, 0)
+    spot = spot[cKDTree(SHADED).query(spot)[0] > 1]
+    print(f"{dropped} mapped trees were evergreens; {len(spot)} added; {len(shadow)} of {len(lawn)} outside woods were shadows")
     for sort, g in ROWS:  # a surveyed one that stands in such a row is one of it
         mine = new & ~needle & shapely.contains_xy(g, city)
         data["trees"].setdefault(sort, []).extend(int(v) for v in snapped(city[mine]).ravel())
         new &= ~mine
-    for name, found in (("city", city[new & ~needle]), ("cityneedle", city[new & needle]), ("scotspine", spot)):
+    for name, found in (("city", city[new & ~needle]), ("cityneedle", city[new & needle]), ("scotspine", np.concatenate([spot, np.reshape(turned, (-1, 2))]))):
         data["trees"][name] = [int(v) for v in snapped(found).ravel()]
     # What stands outside woods and is on no map: the tops of the crowns that a program saw from space
-    metres = lambda mask: np.kron(mask, np.ones((CELL,) * 2, bool))
     forest = metres(woods | groves)
     known = np.concatenate([np.array(v).reshape(-1, 2) / 10 for v in data["trees"].values()])
     shut = forest | paint((b["r"] for b in layer("buildings")["buildings"]), False, 1) | metres(water | paint(l["r"] for l in land if l["c"] in BLANK | {"construction"}))
     seen = canopy.tops(tall, known, shut, WEST, NORTH)
     seen = seen[(seen[:, 0] > x0) & (seen[:, 0] < x1) & (seen[:, 1] > y0) & (seen[:, 1] < y1) & ~shapely.contains_xy(shapely.union_all([*ROSES, by_hand, *(g for _, g in ROWS)]), seen)]
     # A top over the carriageway next to a mapped tree is the edge of that one's crown: so in a sample of 24 compared with the photo
-    streets = [shapely.LineString(np.reshape(g["p"], (-1, 2)) / 10).buffer((g["w"] / 10 if g.get("w") else WIDTH[g["c"]]) / 2 - EDGE) for g in layer("roads")["segments"]
-               if g["c"] in WIDTH and not g.get("tu") and not g.get("br") and len(g["p"]) > 3]
+    streets = [line.buffer(w - EDGE) for line, w in roads]
     seen = seen[(cKDTree(known).query(seen)[0] >= ASIDE) | ~np.isin(np.arange(len(seen)), shapely.STRtree(streets).query(shapely.points(seen), "within")[0])]
     seen = seen[cKDTree(CRANES).query(seen)[0] > 12]
-    seen = seen[cKDTree(FELLED).query(seen)[0] > 5]
+    seen = seen[(cKDTree(FELLED).query(seen)[0] > 5) & ~shapely.contains_xy(CLEARED, seen)]
     seen = snapped(seen)
     data["trees"]["seen"] = [int(v) for v in seen.ravel()]
     print(f"{len(seen)} trees on no map")

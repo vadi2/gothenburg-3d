@@ -42,6 +42,7 @@
 // Things made of single boards, posts and bars, lying or leaning any way: board-look.js cuts each from the photo `timber`, along its own grain.
 //
 // All pictures of a level share two texture arrays, so a material costs two samplers however many photos it uses.
+import { cardName } from './graphics-card.js';
 import { look, report } from './look.js';
 import { LEVELS, MATERIALS, MEAN, OPEN } from './material-table.js';
 
@@ -54,20 +55,27 @@ const float = (v) => v.toFixed(5);
 // Cinematic lets the graphics card follow the slant of a surface. Standard works out one mip level itself, between what the
 // long and the short side of the pixel ask for: a fraction of the cost, a little softer on surfaces seen at a sharp angle.
 // Where a pixel spans a sixteenth of the picture, only its mean is left: Standard then reads nothing at all.
-const SHARP = { level: '', far: '', none: '', tint: 'c', read: (map) => `textureGrad(${map}, vec3(at, layer), px, py)` };
+const SHARP = { level: '', far: '', none: '', calm: '', tint: 'c', read: (map) => `textureGrad(${map}, vec3(at, layer), px, py)` };
 const CHEAP = (size) => ({
   lod: `float photoLod(vec2 px, vec2 py) {
     float a = log2(max(dot(px, px), 1e-12)), b = log2(max(dot(py, py), 1e-12));
     return ${float(Math.log2(size))} + max(0.25 * (a + b), 0.5 * max(a, b) - 1.5);
+  }
+  // At a low angle that is too sharp along the line of sight: of a fine grain it leaves streaks across it. How much grain to lay, as if all the ground in
+  // a pixel counted, from where a pixel is as large as one of the photo.
+  float photoCalm(vec2 px, vec2 py) {
+    float a = log2(max(dot(px, px), 1e-12)), b = log2(max(dot(py, py), 1e-12));
+    return exp2(-0.7 * clamp(min(0.25 * abs(a - b), 0.5 * max(a, b) + ${float(Math.log2(size))}), 0.0, 1.5));
   }`,
   level: 'float lod = photoLod(px, py);\n    if (lod > 5.5) return PHOTO_NONE;',
+  calm: ' * photoCalm(px, py)',
   none: 'if (dot(px, px) + dot(py, py) > 0.0001 && photoLod(px, py) > 5.5) return PHOTO_NONE;',
   tint: 'mix(c, vec3(1.0), smoothstep(4.5, 5.5, lod))',
   far: `lod > 3.5 ? vec4(0.5, 0.5, ${float(OPEN)}, 0.85) : `, // nothing left of the relief there
   read: (map) => `textureLod(${map}, vec3(at, layer), lod)`,
 });
 
-const common = ({ lod = '', level, far, none, tint, read }) => /* glsl */`
+const common = ({ lod = '', level, far, none, calm, tint, read }) => /* glsl */`
   precision highp sampler2DArray;
   uniform sampler2DArray photoColour, photoRelief;
   uniform float photoOn; // 0 until the photos are there, then up to 1
@@ -86,6 +94,11 @@ const common = ({ lod = '', level, far, none, tint, read }) => /* glsl */`
   }
   Photo photoMix(Photo a, Photo b, float t) {
     return Photo(mix(a.tint, b.tint, t), mix(a.tilt, b.tilt, t), mix(a.occlusion, b.occlusion, t), mix(a.roughness, b.roughness, t));
+  }
+  /** For the photos with a \`grain\` in the table. */
+  Photo photoGrain(Photo p, float grain, vec2 px, vec2 py) {
+    float left = grain${calm};
+    return Photo(mix(vec3(1.0), p.tint, left), p.tilt * left, p.occlusion, p.roughness);
   }
   float photoBlotch(vec2 p) { return 0.5 + 0.25 * (sin(p.x * 2.3 + 1.9 * sin(p.y * 1.7)) + sin(p.y * 2.9 + 1.6 * sin(p.x * 1.3 + 2.0))); }
   // Two copies of a picture take turns in blotches; only on their borders are both read. The second one is moved along by
@@ -175,6 +188,7 @@ export function createMaterials(ctx) {
   // their layers stayed empty there (?look=report tells). So look at one texel of the picture itself and of its smallest copy: in the colour
   // alpha is 255 all over, in the relief the occlusion is OPEN on average.
   function lost(names, colour, relief) {
+    if (renderer.ours) return []; // the WebGPU renderer brings them there itself, and has no WebGL to look with
     const gl = renderer.getContext(), { state, properties } = renderer, buffer = gl.createFramebuffer(), texel = new Uint8Array(4);
     const small = Math.log2(level.px), read = (texture, name, mip, channel) => {
       gl.framebufferTextureLayer(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, properties.get(texture).__webglTexture, mip, layers.get(name));
@@ -226,8 +240,8 @@ export function createMaterials(ctx) {
   async function load(tools) {
     started = true;
     if (look('report')) {
-      const gl = renderer.getContext(), known = gl.getExtension('WEBGL_debug_renderer_info'), half = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.MEDIUM_FLOAT);
-      report({ browser: navigator.userAgent, card: gl.getParameter(known ? known.UNMASKED_RENDERER_WEBGL : gl.RENDERER), 'bits of a mediump float': half.precision, 'textures in one shader': renderer.capabilities.maxTextures, photos: `${layers.size} of ${level.px} px, in this order: ${[...layers.keys()].join(' ')}` });
+      const gl = renderer.getContext(), half = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.MEDIUM_FLOAT);
+      report({ browser: navigator.userAgent, card: cardName(renderer), 'bits of a mediump float': half.precision, 'textures in one shader': renderer.capabilities.maxTextures, photos: `${layers.size} of ${level.px} px, in this order: ${[...layers.keys()].join(' ')}` });
     }
     if (look('nophoto')) return;
     const colour = arrayTexture(true), relief = arrayTexture(false), waiting = new Set([...layers.keys()].filter((name) => !needed(name)));
@@ -258,20 +272,24 @@ export function createMaterials(ctx) {
     }, 'materials');
   }
 
-  /** Names -> { uniforms, glsl }: see the top of this file. */
-  function use(names, { pick: picker = 'photo' } = {}) {
+  /** Names -> { uniforms, glsl }: see the top of this file. grain: false lays all of a photo's grain, whatever the table says. */
+  function use(names, { pick: picker = 'photo', grain = true } = {}) {
+    const grainOf = (name) => (grain && MATERIALS[name].grain) || 0, some = names.some(grainOf);
     const functions = names.map((name) => {
       const layer = float(layerOf(name)), { size: [w, h], break: how, shift = 0.43 } = MATERIALS[name], id = camel(name), scale = `vec2(${float(1 / w)}, ${float(1 / h)})`;
+      const laid = (read) => (grainOf(name) ? `photoGrain(${read}, ${float(grainOf(name))}, px * s, py * s)` : read);
       return `#ifndef HAS_${id}
   #define HAS_${id}
-  Photo ${id}(vec2 p, vec2 px, vec2 py) { const vec2 s = ${scale}; return photoRead(${layer}, p * s, px * s, py * s); }
-  Photo ${id}Loose(vec2 p, vec2 px, vec2 py) { const vec2 s = ${scale}; return photoLoose(${layer}, p * s, px * s, py * s, ${float(how === 'turn' ? 0 : shift)}); }
+  Photo ${id}(vec2 p, vec2 px, vec2 py) { const vec2 s = ${scale}; return ${laid(`photoRead(${layer}, p * s, px * s, py * s)`)}; }
+  Photo ${id}Loose(vec2 p, vec2 px, vec2 py) { const vec2 s = ${scale}; return ${laid(`photoLoose(${layer}, p * s, px * s, py * s, ${float(how === 'turn' ? 0 : shift)})`)}; }
   #endif`;
     });
     const table = names.map((name) => { const { size: [w, h], break: how, shift = 0.43 } = MATERIALS[name]; return `vec4(${float(1 / w)}, ${float(1 / h)}, ${float(layerOf(name))}, ${float(how === 'turn' ? 0 : shift)})`; });
+    const grains = names.flatMap((name, i) => (grainOf(name) ? [`i == ${i} ? ${float(grainOf(name))} : `] : [])).join('');
+    const laid = (read) => (some ? `Photo p_ = ${read}; float grain = ${grains}0.0; if (grain > 0.0) p_ = photoGrain(p_, grain, px * m.xy, py * m.xy); return p_;` : `return ${read};`);
     const pick = `const vec4 ${picker}List[${names.length}] = vec4[](${table.join(', ')});
-  Photo ${picker}Pick(int i, vec2 p, vec2 px, vec2 py) { vec4 m = ${picker}List[i]; return photoLoose(m.z, p * m.xy, px * m.xy, py * m.xy, m.w); }
-  Photo ${picker}Fixed(int i, vec2 p, vec2 px, vec2 py) { vec4 m = ${picker}List[i]; return photoRead(m.z, p * m.xy, px * m.xy, py * m.xy); }`;
+  Photo ${picker}Pick(int i, vec2 p, vec2 px, vec2 py) { vec4 m = ${picker}List[i]; ${laid('photoLoose(m.z, p * m.xy, px * m.xy, py * m.xy, m.w)')} }
+  Photo ${picker}Fixed(int i, vec2 p, vec2 px, vec2 py) { vec4 m = ${picker}List[i]; ${laid('photoRead(m.z, p * m.xy, px * m.xy, py * m.xy)')} }`;
     const ready = names.flatMap((name, i) => (LATE.includes(name) ? [`i == ${i} ? photoLate[${LATE.indexOf(name)}] : `] : []));
     return { uniforms, glsl: `
 #ifndef HAS_PHOTOS

@@ -85,7 +85,7 @@ export function addReflections(ctx, dome, lights) {
     sky.onChange(() => { // calls back at once, so before the first draw
       const now = sky.time + 100 * sky.rain, jump = last === null || Math.abs(now - last) > 0.1;
       last = now;
-      if (!sky.running || jump) { wait = 0.25; jumped = true; } // once the time slider rests, not at every step
+      if (!sky.running || jump) { wait = 0.25; jumped = true; } // once the clock is let go, not at every step
       else if (!stale) wait = EVERY;
       stale = true;
     });

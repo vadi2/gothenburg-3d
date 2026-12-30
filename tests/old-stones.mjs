@@ -1,7 +1,8 @@
-// The lookout tower in Fogelbergsparken, the milestone at Backaplan, and the fountain and the Segerstedt monument on Vasaplatsen, without a browser: all stand clear of every path and street of the map, in the ground on all sides,
+// The lookout tower in Fogelbergsparken, the milestone at Backaplan, the fountain and the Segerstedt monument on Vasaplatsen, the monuments to John Ericsson and Christopher Polhem, and the fisherfolk on Fisktorget, without a browser: all stand clear of every path and street of the map, in the ground on all sides,
 // and every face of what they are made of looks outward.
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import * as THREE from 'three';
 import { createKit, modelSite } from '../src/core/landmark-kit.js';
 import { distSqToSegment, pointInRing } from '../src/core/geo.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
@@ -9,6 +10,9 @@ import { inflate } from '../src/core/unpack.js';
 import { TOWER, buildFogelbergTower, oldWall, rockOutline, shrubs, slabOutline } from '../src/features/landmarks-city/fogelberg-tower.js';
 import { POST, buildMilestone } from '../src/features/landmarks-city/backaplan-milestone.js';
 import { BASIN, PILLAR, buildBowl, buildPillar, buildPools, buildRim, pillarFoot } from '../src/features/landmarks-city/vasaplatsen.js';
+import { ERICSSON, buildEricsson, buildEricssonFloor, ericssonFloorAt, ericssonShrubs, ericssonSolids } from '../src/features/landmarks-city/john-ericsson.js';
+import { POLHEM, buildPolhem, buildPolhemBasin, buildPolhemPool, hedgeRing, polhemHedges, polhemHoles, polhemWater } from '../src/features/landmarks-city/polhem.js';
+import { FISHERS, FISHER_BRONZES, buildFishers, fishersRing } from '../src/features/landmarks-city/fisktorget.js';
 
 const file = (name) => readFileSync(new URL(`../public/data/${name}`, import.meta.url)), bytes = (name) => { const b = file(name); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const { heightAt } = terrainField(JSON.parse(file('terrain.json')), await bytes('terrain.bin'), await bytes('terrain-fine.bin'));
@@ -95,4 +99,59 @@ assert(faces(pillar).every(([m, n]) => n[1] > 0.99 || m[0] * n[0] + m[2] * n[2] 
 assert(Math.abs(Math.max(...bowl.pos.filter((_, i) => i % 3 === 1)) - 2.175) < 0.01, 'the bowl has another height');
 const floor = Math.min(...faces(pools).filter(([m, n]) => n[1] > 0.99 && Math.hypot(m[0], m[2]) < 4.4).map(([m]) => m[1]));
 assert(floor > 0.2 && floor < BASIN.over, 'the water does not stand between the ground and the rim');
-console.log(`ok   lookout tower ${tower.pos.length / 9} triangles, ${free.toFixed(1)} m from the path; milestone ${stone.pos.length / 9}, ${room(POST.x, POST.z).toFixed(1)} m; fountain ${(rim.pos.length + bowl.pos.length) / 9}, monument ${pillar.pos.length / 9}, ${pillarRoom.toFixed(1)} m`);
+// John Ericsson at the start of Avenyn
+const solidRings = ericssonSolids(), roundIt = Float64Array.from(solidRings.flatMap((r) => [...r])), cE = Math.cos(ERICSSON.rot), sE = Math.sin(ERICSSON.rot);
+const there = (x, z) => [ERICSSON.x + x * cE + z * sE, ERICSSON.z - x * sE + z * cE], pavement = heightAt(...there(0, 1.3)), onFloor = () => pavement + ERICSSON.rise;
+for (const r of solidRings) for (let i = 0; i < r.length; i += 2) assert(room(r[i], r[i + 1]) > 0.4, `the wall round Ericsson stands in a path at ${r[i].toFixed(1)}, ${r[i + 1].toFixed(1)}`);
+const [ericsson, floorE] = [buildEricsson, buildEricssonFloor].map((build) => shape(ERICSSON, roundIt, (p, drop) => build(THREE, p, drop), onFloor)), ys = ericsson.pos.filter((_, i) => i % 3 === 1);
+assert(ys.every(Number.isFinite) && floorE.pos.every(Number.isFinite) && Math.abs(Math.max(...ys) - ERICSSON.high) < 0.01);
+assert(faces(ericsson).filter(([m]) => m[1] > 1.7 && Math.hypot(m[0], m[2] + 4.33) < 1.3).every(([m, n]) => n[1] > 0.99 || m[0] * n[0] + (m[2] + 4.33) * n[2] > -0.01), 'faces of the pedestal look inward');
+// From wherever one stands round it, every line of sight meets a face that looks back: no gap to see through, nothing inside out.
+const stoneE = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(ericsson.pos, 3)), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), ray = new THREE.Raycaster();
+for (let k = 0; k < 400; k++) {
+  const a = k * 2.399, eye = new THREE.Vector3(Math.sin(a) * 12, 1.4, -4.33 + Math.cos(a) * 12), aim = new THREE.Vector3(Math.sin(k) * 0.4, 0.3 + (k / 400) * 5.6, -4.33);
+  ray.set(eye, aim.sub(eye).normalize());
+  const [hit] = ray.intersectObject(stoneE);
+  assert(hit && hit.face.normal.dot(ray.ray.direction) < 0.001, `one looks into the stone from ${eye.x.toFixed(1)}, ${eye.z.toFixed(1)}, at ${hit?.point.y.toFixed(2)} m`);
+}
+let stopped = 0;
+for (let i = 0; i < ericsson.pos.length; i += 3) { // a bike meets something wherever stone stands above the floor
+  const [x, y, z] = ericsson.pos.subarray(i, i + 3), at = there(x, z);
+  if (y < 0.3 || y > 1.5) continue;
+  stopped++;
+  assert(solidRings.some((r) => pointInRing(...at, r) || r.some((_, k) => k % 2 === 0 && distSqToSegment(...at, r[k], r[k + 1], r[(k + 2) % r.length], r[(k + 3) % r.length]) < 0.1 ** 2)), `nothing stops a bike at ${x.toFixed(2)}, ${z.toFixed(2)} of the monument`);
+}
+assert(stopped > 1000);
+for (const [x, z, y] of [[0, 0, ERICSSON.rise], [4, -2, ERICSSON.rise], [-3, 1.1, ERICSSON.rise / 2], [0, 1.4, 0], [5.3, 1, 0], [5, -3.4, 0]]) assert.equal(ericssonFloorAt(...there(x, z)), y, `the floor at ${x}, ${z}`);
+for (const h of ericssonShrubs()) for (const t of [-0.5, 0, 0.5]) {
+  const [x, z] = [h.x + Math.sin(h.rot) * h.len * t, h.z + Math.cos(h.rot) * h.len * t];
+  assert(room(x, z) > h.wide / 2, `a bush hangs over a path at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+  assert(!solidRings.some((r) => pointInRing(x, z, r)) && !ericssonFloorAt(x, z), 'a bush stands in the monument');
+}
+// Christopher Polhem's fountain in its round garden
+const roundP = Float64Array.from(Array.from({ length: 24 }, (_, i) => [POLHEM.x + (POLHEM.r + 0.02) * Math.sin((i / 12) * Math.PI), POLHEM.z + (POLHEM.r + 0.02) * Math.cos((i / 12) * Math.PI)]).flat());
+const basinP = shape(POLHEM, roundP, buildPolhemBasin, highest), [polhem, poolP] = [(p) => buildPolhem(THREE, p), buildPolhemPool].map((build) => shape(POLHEM, roundP, build, () => basinP.ground));
+const yp = polhem.pos.filter((_, i) => i % 3 === 1), top = Math.max(...yp);
+assert([basinP, polhem, poolP].every(({ pos }) => pos.every(Number.isFinite)) && top > 4.4 && top < 4.7, `the wheels reach ${top.toFixed(2)} m`);
+let proud = 0;
+for (let i = 0; i < roundP.length; i += 2) proud = Math.max(proud, basinP.ground - heightAt(roundP[i], roundP[i + 1]));
+assert(proud < 0.2, `the rim of the basin stands ${proud.toFixed(2)} m above the paving`);
+assert(faces(polhem).filter(([m]) => m[1] < 1.3 && Math.max(Math.abs(m[0]) / 0.62, Math.abs(m[2]) / 0.66) > 0.93).every(([m, n]) => Math.abs(n[1]) > 0.99 || m[0] * n[0] + m[2] * n[2] > -0.5), 'faces of the pillar look inward');
+assert(room(POLHEM.x, POLHEM.z, false) > POLHEM.r + 1.2, 'the path round the basin runs into it');
+for (const q of polhemHoles()) for (let i = 0; i < 8; i += 2) assert(Math.hypot(q[i] - POLHEM.x, q[i + 1] - POLHEM.z) < POLHEM.r - 0.1, 'the hole in the ground is wider than the basin');
+const drops = Array.from(polhemWater().list);
+assert(drops.length > 1000 && drops.every(Number.isFinite));
+const hedgesP = polhemHedges();
+let hedgeRoom = Infinity;
+for (const h of hedgesP) { const r = hedgeRing(h); for (let i = 0; i < 8; i += 2) hedgeRoom = Math.min(hedgeRoom, room(r[i], r[i + 1], false)); }
+assert(hedgeRoom > 0.6, `a hedge round Polhem stands ${hedgeRoom.toFixed(2)} m from the middle of a path`);
+// The fisherfolk on Fisktorget
+const frame = fishersRing(), fishers = shape(FISHERS, frame, (p) => buildFishers(THREE, p), highest), [halfX, halfZ] = FISHERS.half;
+let step = 0;
+for (let i = 0; i < 8; i += 2) { assert(room(frame[i], frame[i + 1]) > 1, 'the fisherfolk stand in a path'); step = Math.max(step, fishers.ground + FISHERS.top - heightAt(frame[i], frame[i + 1])); }
+assert(step < 0.25, `their frame is ${step.toFixed(2)} m high`);
+assert(fishers.pos.every((v, i) => Number.isFinite(v) && (i % 3 === 1 ? v < 2.8 : Math.abs(v) <= FISHERS.half[i % 3 ? 1 : 0] + 0.001)), 'something of the fisherfolk stands outside their frame');
+for (const [name, [{ x, z }]] of FISHER_BRONZES) assert(Math.abs(x) < halfX - 0.3 && Math.abs(z) < halfZ - 0.3, `${name} stands on the edge of the frame`);
+console.log(`ok   lookout tower ${tower.pos.length / 9} triangles, ${free.toFixed(1)} m from the path; milestone ${stone.pos.length / 9}, ${room(POST.x, POST.z).toFixed(1)} m; fountain ${(rim.pos.length + bowl.pos.length) / 9}, monument ${pillar.pos.length / 9}, ${pillarRoom.toFixed(1)} m; John Ericsson ${(ericsson.pos.length + floorE.pos.length) / 9}`);
+console.log(`ok   Polhem ${(polhem.pos.length + basinP.pos.length) / 9} triangles, ${hedgesP.length} pieces of hedge, ${hedgeRoom.toFixed(2)} m from the middle of a path, basin at most ${proud.toFixed(2)} m above the paving`);
+console.log(`ok   fisherfolk ${fishers.pos.length / 9} triangles, their frame at most ${step.toFixed(2)} m high`);

@@ -17,7 +17,7 @@ import { driveAt, highwayLanes, isHighway, isRamp, laneCount, roadWidth } from '
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
 import { busways } from '../traffic/busways.js';
 import { createParked } from '../traffic/parked.js';
-import { clearOfWalls } from '../traffic/walls.js';
+import { clearOfWalls, spread } from '../traffic/walls.js';
 import { LAMP_NORMAL, LAMP_VERTEX } from './cars/lamps.js';
 import { LIVERY_COLOUR, LIVERY_PARS, LIVERY_VERTEX, liveries } from './cars/liveries.js';
 import { PLATE_COLOUR, PLATE_PARS, PLATE_VERTEX, PLATE_VERTEX_PARS, plateSigns } from './cars/plates.js';
@@ -269,13 +269,14 @@ export default {
       out.gap = Infinity; out.speed = 0; out.who = null;
       inFront(v, out);
       // Where the road ahead forks, those on the other branch are in the way for as long as they are not clear of ours.
-      for (let k = -1, n = v.lane, d = -v.s; n?.highway && d < TAPER; d += n.length, n = v.route[++k]) {
-        if (n.from.out.length > 1) for (const m of n.from.out) if (m !== n && m.highway) for (let i = m.vehicles.length - 1; i >= 0; i--) {
+      for (let k = -1, n = v.lane, d = -v.s; n && d < (n.highway ? TAPER : MERGE); d += n.length, n = v.route[++k]) {
+        if (n.from.out.length > 1) for (const m of n.from.out) if (m !== n && m !== n.reverse && !m.highway === !n.highway) for (let i = m.vehicles.length - 1; i >= 0; i--) {
           const o = m.vehicles[i], tail = o.s - o.type.length / 2, gap = d + tail - v.type.length / 2;
           if (tail > 40) break;
-          if (d + o.s <= 0 || gap >= out.gap || o.heading === null) continue;
-          const p = pointOnLane(n, Math.max(0, tail), laneOffset(v) + v.lane.offset - n.offset, BESIDE), h = Math.max(0, tail) - o.s; // our way, beside its tail
-          if (Math.abs((o.x + Math.sin(o.heading) * h - p.x) * p.dz - (o.z + Math.cos(o.heading) * h - p.z) * p.dx) > (o.type.width + v.type.width) / 2 + 0.15) continue;
+          if (o === v || d + o.s <= 0 || gap >= out.gap || o.heading === null) continue;
+          const p = pointOnLane(n, Math.max(0, tail), n.highway ? laneOffset(v) + v.lane.offset - n.offset : offsetOn(v, n), BESIDE), h = Math.max(0, tail) - o.s; // our way, beside its tail
+          const x = o.x + Math.sin(o.heading) * h - p.x, z = o.z + Math.cos(o.heading) * h - p.z;
+          if (Math.abs(x * p.dz - z * p.dx) > (o.type.width + v.type.width) / 2 + 0.15 || Math.abs(x * p.dx + z * p.dz) > 4) continue; // the second: a branch may lead back the way we came
           out.gap = gap; out.speed = o.speed; out.who = o;
         }
       }
@@ -319,22 +320,39 @@ export default {
       let dist = v.lane.length - v.s;
       const next = dist < MERGE && !v.lane.highway ? v.route[0] : null;
       for (let i = q.indexOf(v) - 1; i >= 0; i--) {
-        const beside = v.lane.wide && !sameLane(v, q[i], v.side);
-        if (beside && !(next && (!next.wide || sideOn(q[i], next) === sideOn(v, next)))) continue;
-        out.gap = q[i].s - v.s - (q[i].type.length + v.type.length) / 2; out.speed = q[i].speed; out.who = q[i];
-        if (beside) out.gap = Math.max(out.gap, 1 + 0.8 * v.speed); // two lanes become one: drop back gently behind the other
-        return;
+        const o = q[i], beside = v.lane.wide && !sameLane(v, o, v.side);
+        if (beside && !(next && (!next.wide || sideOn(o, next) === sideOn(v, next))) && !narrows(v, o, o.s - v.s)) continue;
+        let gap = o.s - v.s - (o.type.length + v.type.length) / 2;
+        if (beside) gap = Math.max(gap, 1 + 0.8 * v.speed); // two lanes become one: drop back gently behind the other
+        if (gap < out.gap) { out.gap = gap; out.speed = o.speed; out.who = o; }
+        if (!beside) return;
       }
       for (const l of v.route) {
         if (dist > 90) return;
         for (let i = l.vehicles.length - 1; i >= 0; i--) {
           const o = l.vehicles[i];
-          if (o === v || (l.wide && !sameLane(v, o, sideOn(v, l)))) continue;
-          out.gap = dist + o.s - (o.type.length + v.type.length) / 2; out.speed = o.speed; out.who = o;
-          return;
+          if (o === v) continue;
+          const beside = l.wide && !sameLane(v, o, sideOn(v, l));
+          if (beside && !narrows(v, o, dist + o.s)) continue;
+          let gap = dist + o.s - (o.type.length + v.type.length) / 2;
+          if (beside) gap = Math.max(gap, 1 + 0.8 * v.speed);
+          if (gap < out.gap) { out.gap = gap; out.speed = o.speed; out.who = o; }
+          if (!beside) return;
         }
         dist += l.length;
       }
+    }
+
+    /** Do the lanes of v and of o, `ahead` metres further on, soon run too close together for both? Not where o is through already. */
+    function narrows(v, o, ahead) {
+      const need = (v.type.width + o.type.width) / 2 + 0.1, tail = ahead - o.type.length / 2;
+      for (let k = -1, l = v.lane, d = -v.s; l && !l.highway && d < MERGE; d += l.length, l = v.route[++k]) { // d: metres to the start of l
+        if (l.wide) for (const [from, to, room] of (l.close ??= tightPlaces(l))) {
+          if ((sideOn(v, l) && o.side ? room : room / 2) < need && d + to > 0 && d + from < MERGE && tail <= d + to) return true;
+        }
+        if (l === o.lane) return false;
+      }
+      return false;
     }
 
     /** Not now: v waits at crossing x for a gap to go along `path`. */
@@ -481,6 +499,15 @@ export default {
         break;
       }
 
+      // How far to the right and to the left there is room: up to the kerb, a row of parked cars, or those in a lay-by.
+      const carsLeft = !lane.reverse && lane.shift > 0;
+      let most = !lane.tight ? roomBeside(lane, v.type.width) : lane.shift < 0 || !lane.reverse ? 0.03 : 0.2, least = squeezed(lane) || carsLeft ? -0.03 : -Infinity;
+      for (const b of lane.bays ?? []) { // before going round somebody we look as far as it takes to be back in the lane
+        if (b.s < v.s - v.type.length / 2 - 3 || b.s > v.s + v.type.length * 1.5 + (v.dodge ? 3 : 12)) continue;
+        const free = Math.max(0, b.room - b.side * (lane.offset + laneOffset(v)) - v.type.width / 2 - 0.2 - Math.max(0, v.type.length - 5) * 0.035); // the tail of a long one swings out
+        if (b.side === 1) most = Math.min(most, free); else least = Math.max(least, -free);
+      }
+
       // The bike.
       let forBike = false;
       if (ctx.mode === 'ride' && v.heading !== null) {
@@ -488,13 +515,18 @@ export default {
         if (dx * dx + dz * dz < 2500 && Math.abs(p.y - v.y) < 3) { // not above or below it
           const sh = Math.sin(v.heading), ch = Math.cos(v.heading);
           const f = dx * sh + dz * ch - v.type.length / 2, side = dz * sh - dx * ch; // side > 0: on our right
-          const clear = v.type.width / 2 + (v.dodge ? 0.8 : 0.55); // going around it: a little more
+          const clear = v.type.width / 2 + (v.dodge && f > 0.9 ? 0.8 : 0.55); // going around it: a little more, until we are beside it
           if (f > -0.8 && Math.abs(side) < clear) {
             forBike = true;
             v.bikeWait = v.speed < 0.7 && Math.abs(ctx.player.speed) < 0.5 ? v.bikeWait + dt : 0;
-            if (v.bikeWait > 3 && !squeezed(v.lane) && f > 0.9 && lead.gap > 6 && (v.dodge || !oncoming(v))) { // parked in our way: creep around it
-              v.dodge = Math.max(-2.6, Math.min(2.6, v.dodge - Math.sign(side || 1) * 0.9 * dt));
-              a = Math.min(a, (0.6 - v.speed) * 4);
+            // Parked in our way: creep around it, where that takes least of the sides that have room, and no faster than we get aside.
+            // Who has begun may finish: 0.15 m more than it takes to begin, for in a bend the bike does not stay where it was beside us.
+            const pass = v.type.width / 2 + 0.82, slack = v.dodge ? 0.15 : 0;
+            const right = Math.min(2.6, carsLeft ? 2.6 : most) + slack - v.dodge, left = Math.max(-2.6, least) - slack - v.dodge;
+            const aside = v.dodge < 0 ? side - pass : side + pass > right ? side - pass : side - pass < left || side < 0 ? side + pass : side - pass;
+            if (v.bikeWait > 3 && aside <= right && aside >= left && f > 0.9 && lead.gap > 6 && (v.dodge || !oncoming(v))) {
+              v.dodge += Math.sign(aside) * Math.min(Math.abs(aside), 0.9 * dt);
+              a = Math.min(a, (Math.min(0.6, (f - 1) / (Math.abs(aside) + 0.1)) - v.speed) * 4);
             } else {
               const bikeSpeed = Math.max(0, ctx.player.speed * Math.cos(ctx.player.heading - v.heading));
               a = Math.min(a, follow(v, f - 0.6, bikeSpeed, desired));
@@ -525,10 +557,8 @@ export default {
         } else v.blocker = null;
       }
 
-      // How far to the right, or to the left between two rows of parked cars, there is room.
-      const most = !v.lane.tight ? roomBeside(v.lane, v.type.width) : v.lane.shift < 0 || !v.lane.reverse ? 0.03 : 0.2, least = squeezed(v.lane) ? -0.03 : -Infinity;
       if (!forBike) { v.bikeWait = 0; const d = Math.max(least, Math.min(most, v.squeeze)) - v.dodge; v.dodge += Math.sign(d) * Math.min(Math.abs(d), v.speed * (d > 0 ? 0.2 : 0.15) * dt); }
-      if (v.dodge > most) v.dodge = Math.max(most, v.dodge - 0.5 * dt); // the kerb right beside us, or parked cars
+      if (v.dodge > most && !(forBike && Math.abs(ctx.player.speed) < 0.5)) v.dodge = Math.max(most, v.dodge - 0.5 * dt); // the kerb right beside us, or parked cars
 
       a = Math.max(-8, Math.min(ACCEL, a));
       v.speed = Math.max(0, v.speed + a * dt);
@@ -675,7 +705,7 @@ export default {
         for (let j = Math.floor((cz - half) / CELL); j <= Math.floor((cz + half) / CELL); j++) for (const o of cells.get(i * 65537 + j) || []) consider(o);
       if (ctx.mode === 'ride' && !forBike && !v.dodge) {
         const b = ctx.player;
-        bikeBody.x = b.position.x; bikeBody.z = b.position.z; bikeBody.y = b.position.y; bikeBody.heading = b.heading; bikeBody.speed = b.speed;
+        bikeBody.x = b.position.x; bikeBody.z = b.position.z; bikeBody.y = b.position.y; bikeBody.heading = b.heading; bikeBody.speed = b.speed; bikeBody.type.length = b.walking ? 0.6 : 1.8;
         consider(bikeBody);
       }
       if (!around.length) return Infinity;
@@ -962,7 +992,7 @@ export default {
       for (let i = (parking?.moved.length ?? 0) - 1; i >= 0; i--) { // the lanes make room for them, gently
         const [lane, to, beside] = parking.moved[i], want = to - lane.offset, d = want - lane.shift;
         lane.tight = true; lane.beside = beside;
-        if (Math.abs(d) < 0.01) { lane.shift = want; parking.moved.splice(i, 1); } else lane.shift += Math.sign(d) * Math.min(Math.abs(d), 0.5 * dt);
+        if (Math.abs(d) < 0.01) { lane.shift = want; lane.close = null; parking.moved.splice(i, 1); } else lane.shift += Math.sign(d) * Math.min(Math.abs(d), 0.5 * dt);
       }
       if (parking && !parking.planning && !parking.told) { // after the lanes above have heard of their rows
         parking.told = true;
@@ -1144,6 +1174,7 @@ function makeLane(g, xz, from, to) {
     startDir: dirAt(xz, 0), endDir: dirAt(xz, n - 4), lampDir: dirAt(xz, n - 4),
     weight: length * cls.density, reverse: null, deadEnd: false, closed: false, busClosed: false, // closed: to cars; only buses if not busClosed
     splits: null, apart: null,               // see findSplits, keepApart
+    close: null,                             // see tightPlaces
     narrowEnd: false,                        // from here buses and lorries can only turn around
     narrow: false,                           // parked cars leave no room for buses and lorries, here or on every way on
     internal: false, stops: [], zebras: [], vehicles: [],
@@ -1158,25 +1189,29 @@ function* markRoundabouts(segs) {
   yield;
   for (const g of segs) {
     if (++count % 500 === 0) yield;
-    if (g.length > 150 || g.roundabout) continue;
-    const loop = [g];
-    let len = g.length, cur = g;
-    while (cur.b !== g.a && loop.length < 14 && len < 260) {
-      const d = dirAt(cur.xz, cur.xz.length - 4);
-      let best = null, bt = 1.2;
-      for (const o of out.get(cur.b) || []) {
-        const t = Math.abs(wrap(dirAt(o.xz, 0) - d));
-        if (t < bt && !loop.includes(o)) { bt = t; best = o; }
-      }
-      if (!best) break;
-      loop.push(best); len += best.length; cur = best;
-    }
-    if (cur.b !== g.a || len > 260) continue;
-    let area = 0;
-    for (const s of loop) for (let i = 0; i < s.xz.length - 2; i += 2) area += s.xz[i] * -s.xz[i + 3] - s.xz[i + 2] * -s.xz[i + 1];
-    area /= 2; // positive = counter-clockwise seen from above (x east, -z north)
-    if ((4 * Math.PI * area) / (len * len) > 0.75) for (const s of loop) s.oneway = s.roundabout = true;
+    // Mostly the way on that bends least; where a street that leaves the ring bends less than the ring itself, the one furthest left.
+    if (g.length <= 150 && !g.roundabout) for (const s of ringFrom(g, out, false) ?? ringFrom(g, out, true) ?? []) s.oneway = s.roundabout = true;
   }
+}
+/** The pieces of the roundabout that begins with g, or null if it is none. leftmost: at each joint take the way furthest left; then only for a small, truly round one. */
+function ringFrom(g, out, leftmost) {
+  const loop = [g];
+  let len = g.length, cur = g;
+  while (cur.b !== g.a && loop.length < 14 && len < 260) {
+    const d = dirAt(cur.xz, cur.xz.length - 4);
+    let best = null, bt = leftmost ? Infinity : 1.2;
+    for (const o of out.get(cur.b) || []) {
+      const turn = wrap(dirAt(o.xz, 0) - d), t = leftmost ? -turn : Math.abs(turn);
+      if (Math.abs(turn) < 1.2 && t < bt && !loop.includes(o)) { bt = t; best = o; }
+    }
+    if (!best) return null;
+    loop.push(best); len += best.length; cur = best;
+  }
+  if (cur.b !== g.a || len > (leftmost ? 130 : 260)) return null;
+  let area = 0;
+  for (const s of loop) for (let i = 0; i < s.xz.length - 2; i += 2) area += s.xz[i] * -s.xz[i + 3] - s.xz[i + 2] * -s.xz[i + 1];
+  area /= 2; // positive = counter-clockwise seen from above (x east, -z north)
+  return (4 * Math.PI * area) / (len * len) > (leftmost ? 0.85 : 0.75) ? loop : null;
 }
 
 /** Two lanes of one street, there and back: 25 m away from the roundabout they lie side by side. */
@@ -1209,7 +1244,7 @@ function chooseNext(lane, only, random, { tour, came, entry }) {
     if (lane.ring) k = o.ring ? pullAhead(o, only, entry) + 1e-9 : pullOf(o, only, entry);
     else if (o !== lane.reverse && !(only === 'bus' ? o.busClosed : o.closed)) {
       const turn = Math.abs(wrap(o.startDir - lane.endDir));
-      k = (1 + o.cls.rank * o.cls.rank) * (turn < 0.5 ? 3 : turn < 2 ? 1 : turn < 2.5 ? 0.05 : 0.002); // back the way it came only where there is no other way
+      k = (1 + o.cls.rank * o.cls.rank) * (turn < 0.5 ? 3 : turn < 2 ? 1 : turn < 2.5 ? 0.05 : o.internal ? 1e-5 : 0.002); // back the way it came only where there is no other way, and never by a hairpin within a crossing
       if (o.deadEnd || (only && o.narrowEnd)) k *= 0.03;
       if (lane.internal) { // two divided streets meet in a square: nobody drives round and round in it, and few turn back
         if (o.internal && tour.includes(o.to)) k *= 1e-4;
@@ -1555,13 +1590,28 @@ function pointOnLane(lane, s, right, out = {}) {
 
 /** `right` metres to the right of the middle of the lane, or as near to it as oncoming traffic and walls allow. */
 function roomFor(lane, s, right) {
+  right = spread(lane, s, right);
   if (lane.apart) {
     const at = s / APART, j = Math.min(lane.apart.length - 2, Math.floor(at)), a = lane.apart[j];
-    right = Math.max(right, a + (lane.apart[j + 1] - a) * (at - j) || -Infinity);
+    const least = a + (lane.apart[j + 1] - a) * (at - j);
+    if (least > right) right = least;
   }
   const split = lane.splits && splitAt(lane, s);
   if (split) right += (split.offset - right) * split.k;
   return clearOfWalls(lane, s, offsetAt(lane, s) + right); // to the right: Sweden drives on the right
+}
+
+/** Where walls, parked cars or the other half of the street push two lanes side by side together: [from, to, least room between the middles of two cars there], m. */
+function tightPlaces(lane) {
+  const found = [], a = {}, b = {}, STEP = 2, most = lane.mid === null ? 2.65 : 5.3; // two buses need no more, nor three
+  for (let s = 0; s <= lane.length; s += STEP) {
+    pointOnLane(lane, s, -lane.laneGap, a); pointOnLane(lane, s, lane.laneGap, b);
+    const room = Math.hypot(b.x - a.x, b.z - a.z), last = found[found.length - 1];
+    if (room > most) continue;
+    // Pieces of their own where the room differs much: a bus need not wait for where only it is too wide.
+    if (last && s - last[1] < 1.5 * STEP && Math.abs(last[2] - room) < 0.3) { last[1] = s; last[2] = Math.min(last[2], room); } else found.push([s, s, room]);
+  }
+  return found;
 }
 
 /** On which side the ramp l joins a highway: 1 = into its right lane, as nearly all do, -1 = into the left one. */
@@ -2039,7 +2089,7 @@ function createFleet(ctx) {
     m.instanceColor.setUsage(THREE.DynamicDrawUsage);
     m.count = 0;
     m.frustumCulled = false; // instances surround the player
-    m.castShadow = material !== pane && material !== paneNear;
+    m.castShadow = m.userData.moves = material !== pane && material !== paneNear;
     m.receiveShadow = true;
     if (m.castShadow) overLamplight(m); // or tyres look washed out under a street lamp
     ctx.scene.add(m);

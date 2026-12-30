@@ -55,7 +55,9 @@ const LAWN = 0.9;                    // groups sitting on the grass per 40 m cel
 const RUGS = ['#6b2f2c', '#2c3a52', '#3c4f3a', '#7a6a4c', '#4c4a4e'];
 const PRAMS = 0.04, PRAM_PLACES = [[-811, 920, 240, 0.1], [-235, 450, 240, 0.1]]; // share of the walking groups with a pram; more in Haga and around Magasinsgatan
 const STATION = [440, -170, 270, 0.3];  // x, z, m around it, share of the walking groups on their way to or from a train or coach
-const CLEAR = 3.7;                   // m in front of the camera that stay free of people (the rider is at 4.9)
+const CLEAR = [3.7, 0.6];            // m in front of the camera that stay free of people: behind a bike (the rider is at 4.9), and on foot, where one meets them face to face
+const CUPS = [3.2, 0.64];            // m from which lens-fade.js hides who sits at a table, in the same two cases
+const SHOULDERS = 0.65;               // m between the middle of a walker and a visitor on foot, at least: just beyond where lens-fade.js begins
 const LEFT = -0.25;                  // how far to the left of the middle of a path they walk at most, 1: its right edge
 const DARING = 0.6, USUAL = 1.3, BRISK = 1.8, RUN = 2.8; // share of the groups that cross at red when nothing comes; m/s
 const PATIENCE = 25;                // s that they wait for a car or tram in their way: longer than one stands at a stop
@@ -360,7 +362,7 @@ export default {
       if (legs === LEGS_IN.SHORTS) top = rand() < 0.75 ? TOP.TEE : TOP.SWEATER; // dressed for one kind of weather
       if (top === TOP.TEE) flags &= ~F_HAT;
       const tone = (rand() * SKINS.length) | 0, dark = SKINS.length - tone; // dark skin goes with dark hair
-      return { woman, child, gone: 0, near: 1, side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
+      return { woman, child, gone: 0, near: 1, x: 0, z: 0, side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
         hips: child ? 0.52 : woman ? between(0.75, 1) : between(0, 0.25), belly: child ? 0.15 : rand() ** 3, style, top, legs,
         shirt: packed(pick(top === TOP.COAT ? COATS : TOPS), 0.2), trousers: packed(pick(legs === LEGS_IN.JEANS ? JEANS : LEGS), 0.2), skin: packed(SKINS[tone], 0.08),
         hair: packed(dark > 4 ? pick(HAIRS) : pick(dark > 3 ? DARK_HAIRS : DARK_HAIRS.slice(2)), 0.2) };
@@ -402,7 +404,7 @@ export default {
     function addGroup(g) {
       if (count + g.members.length > MAX_PEOPLE) return;
       maybePram(g);
-      groups.push(Object.assign({ ...BLANK, kerb: 0, looks: 0, bold: null, hurry: 0, id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, hold: 9, over: 0, passing: 0, hemmed: 0, fresh: true, held: 0, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
+      groups.push(Object.assign({ ...BLANK, kerb: 0, looks: 0, bold: null, hurry: 0, id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, balk: 0, hold: 9, over: 0, passing: 0, hemmed: 0, fresh: true, held: 0, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
       count += g.members.length;
       if (scanned) embody(groups[groups.length - 1]);
       return groups[groups.length - 1];
@@ -663,7 +665,7 @@ export default {
       for (const v of ctx.traffic?.vehicles || []) if (!v.gone && v.heading !== null && comes(v.x, v.z, Math.sin(v.heading), Math.cos(v.heading), v.speed, v.type.length / 2)) return false;
       for (const t of ctx.trams?.list || []) if (t.state !== 'away') for (const c of t.cars) if (c.visible && c.depth <= 2 && comes(c.x, c.z, c.dx, c.dz, t.speed, 5.6)) return false;
       const { position, heading, speed: v } = ctx.player;
-      return !(bike.on && v > 0.5 && comes(position.x, position.z, Math.sin(heading), Math.cos(heading), v, 1));
+      return !(bike.on && !ctx.player.walking && v > 0.5 && comes(position.x, position.z, Math.sin(heading), Math.cos(heading), v, 1));
     }
     // At a junction the next path is picked in proportion to how busy it is, which keeps the crowd
     // where the density map wants it instead of letting it diffuse into the side streets.
@@ -695,8 +697,8 @@ export default {
     const turnTo = (h, want, k) => h + Math.atan2(Math.sin(want - h), Math.cos(want - h)) * k;
 
     /** Is there no room for group g, moved by dx,dz to x+dx,z+dz? Whoever walks on the outside must fit too. */
-    function tight(g, x, z, dx, dz) {
-      const d = Math.hypot(dx, dz) || 1, body = (g.members.length > 1 ? 0.7 : 0.3) / d;
+    function tight(g, x, z, dx, dz, half = g.members.length > 1 ? 0.7 : 0.3) {
+      const d = Math.hypot(dx, dz) || 1, body = half / d;
       return !!(inWay(x + dx, z + dz, dx, dz) || inWay(x + dx * (1 + body), z + dz * (1 + body), dx, dz));
     }
 
@@ -846,6 +848,8 @@ export default {
         } else if (!g.lit) g.held = 0;
       }
       if (g.pause > 0) g.pause -= dt;
+      g.balk -= dt; g.filing -= dt;
+      g.file += ((g.filing > 0 ? 0 : 1) - g.file) * Math.min(1, dt * 2);
       g.v += (go - g.v) * Math.min(1, dt * 4);
       let tx = g.x, tz = g.z;
       g.mx = null; // the middle of the path beside them, for those on one
@@ -871,11 +875,9 @@ export default {
           g.squeeze = g.hemmed > 0;
           if (g.fresh && g.squeeze) g.shrink = 0;
           if (!isOpen(g.e) && solidAt(cx + ux * 0.9, cz + uz * 0.9) && !solidAt(cx, cz)) g.dir = -g.dir; // a terrace went up here meanwhile
-          if (!g.fresh && !g.run && !g.e.cross && rand() < 0.0012 && !badSpot(cx, cz)) g.pause = between(3, 10);
+          if (!g.fresh && !g.run && !g.e.cross && rand() < 0.0012 && !g.lit && g.v > 0.5 && !badSpot(cx, cz)) g.pause = between(3, 10); // to look at something; not while they wait at a crossing, or they would miss the green
         }
         g.shrink += ((g.squeeze ? 0 : 1) - g.shrink) * Math.min(1, dt * 3);
-        g.filing -= dt;
-        g.file += ((g.filing > 0 ? 0 : 1) - g.file) * Math.min(1, dt * 2);
         tx = cx - uz * lat * g.shrink; tz = cz + ux * lat * g.shrink;
         const want = Math.atan2(ux, uz);
         g.h = g.fresh ? want : turnTo(g.h, want, Math.min(1, dt * 5));
@@ -905,18 +907,33 @@ export default {
       // Step aside for the bike.
       let flee = false, wx = g.ax, wz = g.az, quick = 2.5;
       if (bike.on && !g.table && !g.rise) { // a table is solid: the bike cannot get at them
-        const rx = g.x - bike.x, rz = g.z - bike.z, ahead = rx * bike.fx + rz * bike.fz;
-        if (ahead > -0.8 && ahead < bike.reach) {
-          const right = -rx * bike.fz + rz * bike.fx, room = g.members.length > 1 ? 1.7 : 1.3;
+        const rx = g.x - bike.x, rz = g.z - bike.z, onFoot = ctx.player.walking;
+        let { fx, fz, reach } = bike, ahead = rx * fx + rz * fz;
+        // Who walks up to somebody on foot walks round them in time, from whichever side they come: seen from them, then.
+        const meets = onFoot && g.mode !== 'sit' && g.v > 0.3 && Math.abs(rx * Math.cos(g.h) - rz * Math.sin(g.h)) < 1.3
+          && (g.members.length > 1 || rx * Math.sin(g.h) + rz * Math.cos(g.h) < 0.8 || ctx.player.speed < 0.3 || fx * Math.sin(g.h) + fz * Math.cos(g.h) < 0.5); // somebody alone who is overtaken: as for the bike
+        if (meets) { fx = -Math.sin(g.h); fz = -Math.cos(g.h); reach = (g.members.length > 1 ? 4 : 3) + Math.max(0, ctx.player.speed); ahead = rx * fx + rz * fz; }
+        if (ahead > (meets && g.members.length > 1 ? -3 : -0.8) && ahead < reach) { // the last of them has to be past
+          const right = -rx * fz + rz * fx, room = meets ? 0.9 : g.members.length > 1 ? 1.7 : 1.3;
+          if (meets && g.members.length > 1) g.filing = 1; // one behind the other, past the visitor
           if (Math.abs(right) < room) {
-            let sign = right < 0 ? -1 : 1;
-            const base = (tx - bike.x) * -bike.fz + (tz - bike.z) * bike.fx;
-            let push = sign * room - base;
-            if (tight(g, tx, tz, -bike.fz * push, bike.fx * push)) {
-              push = -sign * room - base;
-              if (tight(g, tx, tz, -bike.fz * push, bike.fx * push)) push = 0; // at the water's edge: rather stand still
+            const sign = right < 0 ? -1 : 1, base = (tx - bike.x) * -fz + (tz - bike.z) * fx;
+            // The side they are on, else the other. Past somebody on foot also closer where it is narrow, and in the last two metres they stay on their side.
+            const level = meets && ahead < 2;
+            let push = null, wall = true;
+            // Beside a kerb they rather take the side of the houses, and rather squeeze past than step into the road.
+            const pass = (to) => [bike.x - fz * sign * to, bike.z + fx * sign * to], road = (to) => +inLane(...pass(to));
+            const kerb = meets && !inLane(bike.x, bike.z) && road(room);
+            const sides = !meets ? [room, -room] : level ? [room, 0.65] : kerb && !road(-room) ? [-room, 0.65, -0.65, room] : [room, 0.65, -room, -0.65];
+            for (const to of kerb ? sides.sort((a, b) => road(a) - road(b)) : sides) {
+              const by = sign * to - base;
+              if (meets && inWay(...pass(to), -fx, -fz)) continue; // there is a wall where they would pass
+              wall = false;
+              if (!tight(g, tx, tz, -fz * by, fx * by, meets ? 0.3 : undefined)) { push = by; break; }
             }
-            flee = true; wx = -bike.fz * push; wz = bike.fx * push; quick = 5;
+            flee = true; quick = meets ? 2 : 5;
+            if (push !== null) { wx = -fz * push; wz = fx * push; } else if (level) { wx = g.px; wz = g.pz; } else wx = wz = 0; // at the water's edge: rather stand still
+            if (push === null && meets && ahead > 0.6 && ahead < 1.6 && (wall || Math.abs(right) < 0.6) && g.balk <= 0 && g.mode !== 'led') { g.balk = 3; g.dir = -g.dir; g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // no way past: back
           }
         }
       }
@@ -1111,7 +1128,7 @@ export default {
       bike.on = ctx.mode === 'ride';
       bike.x = pl.position.x; bike.z = pl.position.z;
       bike.fx = Math.sin(pl.heading); bike.fz = Math.cos(pl.heading);
-      bike.reach = 1.5 + Math.max(0, pl.speed) * 1.3;
+      bike.reach = pl.walking ? 1 + Math.max(0, pl.speed) * 0.6 : 1.5 + Math.max(0, pl.speed) * 1.3;
 
       cam.updateMatrixWorld();
       frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
@@ -1122,7 +1139,7 @@ export default {
       tableware.begin(); prams.begin(); luggage.begin();
       scanned?.begin(dt);
       let out = 0, small = 0, travel = 0;
-      const ride = ctx.mode === 'ride';
+      const ride = ctx.mode === 'ride', foot = pl.walking ? 1 : 0, clear = CLEAR[foot];
       cam.getWorldDirection(look);
       for (const g of groups) {
         // People dissolve into view and out of it, over about half a second.
@@ -1157,9 +1174,14 @@ export default {
             while (p.near > 0 && blocked(p.near)) p.near = Math.max(0, p.near - 0.2);
             x = g.x + (x - g.x) * p.near; z = g.z + (z - g.z) * p.near;
           }
+          if (foot && bike.on && !g.table && g.mode !== 'sit') { // a bend in the path, or a hurried visitor: shoulders slide past each other
+            const rx = x - bike.x, rz = z - bike.z, off = Math.hypot(rx, rz) || 1e-3, k = SHOULDERS / off;
+            if (k > 1 && !solidAt(bike.x + rx * k, bike.z + rz * k)) { x = bike.x + rx * k; z = bike.z + rz * k; }
+          }
+          p.x = x; p.z = z;
           // Nobody stands in a corner of the picture: who gets nearer to the lens than the rider is dissolves, quickly.
           const ahead = ride && d < 7 ? (x - cp.x) * look.x + (z - cp.z) * look.z : 9;
-          if (ahead < 9 || p.gone) p.gone = Math.max(0, Math.min(1, p.gone + dt * (ahead > -1 && ahead < (p.gone ? CLEAR + 0.4 : CLEAR) ? 6 : -4)));
+          if (ahead < 9 || p.gone) p.gone = Math.max(0, Math.min(1, p.gone + dt * (ahead > -1 && ahead < (p.gone && !foot ? clear + 0.4 : clear) && (!foot || Math.hypot(x - cp.x, z - cp.z) < clear) ? 6 : -4)));
           if (p.gone === 1) continue;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
           const ground = g.deck ?? (g.bench ? g.bench.y - g.bench.roll * side * p.near : null) ?? (c === far && !feet ? gy : ctx.heightAt(x, z, gy));
@@ -1169,7 +1191,7 @@ export default {
             if ((frame + g.id) % 6 === 0) p.step = floor.above(x, z, ground);
             p.lift += (p.step - p.lift) * Math.min(1, dt * 12); // up and down the kerb
           }
-          if (g.table && Math.hypot(x - cp.x, z - cp.z) > 3.2) tableware.add(g, p, x, z, d); // goes with its owner, whom lens-fade.js hides from there on
+          if (g.table && Math.hypot(x - cp.x, z - cp.z) > CUPS[foot]) tableware.add(g, p, x, z, d); // goes with its owner, whom lens-fade.js hides from there on
           let y = ground + (p.lift ?? g.y);
           if (g.rise) y += (g.deckY - y) * g.rise; // on the step of a tram
           if (p.pram || p.luggage) (p.pram ? prams : luggage).add(g, p, x, y, z, g.h + p.yaw, d, dt, (px, pz) => { const at = c === far && !feet ? gy : ctx.heightAt(px, pz, gy); return at + (feet ? floor.above(px, pz, at) : g.y); }, solidAt);

@@ -1,6 +1,6 @@
 // Makes the photographed materials of src/core/material-table.js: downloads each from Poly Haven (CC0), scales it down
 // and packs it as WebP into public/materials (Standard) and public/cinematic/materials (Cinematic).
-// Materials marked `own` come from photos of Gothenburg by the owner of this game. The photos stay with them; what is made
+// Materials marked `own` come from photos of Gothenburg by the owner of this game, and are CC BY 4.0. The photos stay with them; what is made
 // from the ground in them goes into data-raw/materials/own/<name>-Diffuse.png, -nor_gl.png and -arm.png before this runs.
 // Writes where everything came from to public/materials/SOURCES.md and to the list in public/credits.html.
 //
@@ -66,8 +66,26 @@ function evenColour(rgb, n, flat) {
   return out;
 }
 
+/** Fills raked joints (`flush` in the table) in the colour, the normals and the occlusion. Mortar is told from brick by its colour, more blue for its red, and by its depth. */
+function fillJoints(rgb, normal, arm, n, lighter) {
+  const FILLED = 0.75, blue = new Float32Array(n * n), step = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  let open = 0;
+  for (let i = 0; i < n * n; i++) { blue[i] = toLinear[rgb[3 * i + 2]] / Math.max(0.01, toLinear[rgb[3 * i]]); open += arm[3 * i] / (n * n); }
+  const usual = Float32Array.from(blue).sort()[(n * n) >> 1];
+  const joint = blue.map((v, i) => Math.max(step(1.1, 1.35, v / usual), step(0.75, 0.5, arm[3 * i] / open)));
+  const reach = Math.round(n / 512); // the edges of the bricks lean into the joint
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const i = y * n + x;
+    let edge = 0;
+    for (let v = -reach; v <= reach; v++) for (let u = -reach; u <= reach; u++) edge = Math.max(edge, joint[((y + v + n) % n) * n + ((x + u + n) % n)]);
+    for (let c = 0; c < 3; c++) rgb[3 * i + c] = Math.round(toSrgb(Math.min(1, toLinear[rgb[3 * i + c]] * (1 + (lighter[c] - 1) * joint[i]))));
+    for (let c = 0; c < 2; c++) normal[3 * i + c] += Math.round((127.5 - normal[3 * i + c]) * FILLED * edge);
+    arm[3 * i] += Math.round(Math.max(0, open - arm[3 * i]) * FILLED * edge);
+  }
+}
+
 async function make(name) {
-  const { source: id, own, flat, standard = true } = MATERIALS[name];
+  const { source: id, own, flat, flush, standard = true } = MATERIALS[name];
   const files = own ? null : await json(`https://api.polyhaven.com/files/${id}`), info = own ? null : await json(`https://api.polyhaven.com/info/${id}`);
   const get = own ? (kind) => mine(name, kind) : (kind) => map(id, files, kind);
   const [colour, normal, arm] = [await get('Diffuse'), await get('nor_gl'), await get('arm')];
@@ -75,6 +93,7 @@ async function make(name) {
   for (const [level, { px, dir, planes, quality }] of Object.entries(LEVELS)) {
     if (level === 'standard' && !standard) continue;
     const [rgb, n, a] = await Promise.all([colour, normal, arm].map((m) => pixels(m.data, px)));
+    if (flush) fillJoints(rgb, n, a, px, flush);
     const from = { x: [n, 0], y: [n, 1], occlusion: [a, 0], roughness: [a, 1] }, relief = Buffer.alloc(px * px * planes.length);
     planes.forEach((p, k) => {
       const [data, c] = from[p];
@@ -97,7 +116,7 @@ async function make(name) {
     sizes[level] = ['colour', 'relief'].map((w) => Math.round(statSync(path(w)).size / 1024));
   }
   console.log(name, own ?? id, JSON.stringify(sizes));
-  if (own) return `| ${name} | ${OWN}${own === 'Gothenburg' ? '' : `, ${own}`} | the owner of this game | for this game | ${colour.md5} | ${normal.md5} | ${arm.md5} |`;
+  if (own) return `| ${name} | ${OWN}${own === 'Gothenburg' ? '' : `, ${own}`} | the owner of this game | CC BY 4.0 | ${colour.md5} | ${normal.md5} | ${arm.md5} |`;
   return `| ${name} | [${info.name}](https://polyhaven.com/a/${id}) | ${Object.keys(info.authors).join(', ')} | CC0 1.0 | ${colour.md5} | ${normal.md5} | ${arm.md5} |`;
 }
 
@@ -123,4 +142,4 @@ ${names.map((n) => rows.get(n)).join('\n')}
 const links = names.filter((n) => !MATERIALS[n].own).map((n) => { const [, , texture, author] = rows.get(n).split('|'), [, title, url] = texture.match(/\[(.*)\]\((.*)\)/); return `<a href="${url}">${title}</a> by ${author.trim()}`; });
 const page = readFileSync('public/credits.html', 'utf8'), marks = /<!-- materials -->[\s\S]*?<!-- \/materials -->/;
 if (!marks.test(page)) throw new Error('public/credits.html lost its <!-- materials --> markers');
-writeFileSync('public/credits.html', page.replace(marks, `<!-- materials -->\n<li>Photographed materials from <a href="https://polyhaven.com">Poly Haven</a> (CC0): ${links.join(',\n')}.</li>\n<li>${names.filter((n) => MATERIALS[n].own).map((n) => `<code>${n}</code> (${MATERIALS[n].own})`).join(', ')}: made from photos of the ground in Gothenburg, taken by the owner of this game.</li>\n<!-- /materials -->`));
+writeFileSync('public/credits.html', page.replace(marks, `<!-- materials -->\n<li>Photographed materials from <a href="https://polyhaven.com">Poly Haven</a> (CC0): ${links.join(',\n')}.</li>\n<li>${names.filter((n) => MATERIALS[n].own).map((n) => `<code>${n}</code> (${MATERIALS[n].own})`).join(', ')}: made from photos of the ground in Gothenburg, taken by the owner of this game, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>\n<!-- /materials -->`));

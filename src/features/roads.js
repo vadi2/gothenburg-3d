@@ -69,6 +69,7 @@ export default {
             const runs = line.pieces.flatMap((l) => upToYard(splitRuns(cutAtEdges(l, squares), squares), squares)), inYard = (run) => run.on?.r > 0.75;
             if (runs.some(inYard)) line.pieces = runs.filter((run) => !inYard(run)).map((run) => run.xz); // there one stands on the gravel itself
             for (const run of runs) {
+              if (s.s === 8) continue; // over a yard of the same asphalt: BLACK in pipeline/seen_streets.py
               if (run.on?.r === STONE_RED.pier || inYard(run)) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
               else for (const { xz } of splitRuns(cutAtEdges(run.xz, onWalk, 1), onWalk).filter((r) => !r.on)) // a street for walking is of one stone from wall to wall
@@ -112,6 +113,7 @@ export default {
         // no: closed to cars, see pipeline/street_access.py. way: the street as loaded, by which bridges.js knows it. top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
         // made: once known, what a footpath is made of (kind in core/ribbons.js).
         const seg = { xz, cls: s.c, name: s.n || null, bridge: !!s.br, width: w, level: s.lv || 0, no: s.no, way: s, top, drawn: lines.flatMap((l) => (l.bare ? [] : l.pieces ?? [l])), climbs };
+        if (s.s === 8) seg.made = 3;
         if (taper) seg.halfAt = (x, z) => halfAt(taper, x, z); // where its width changes (road-taper.js); width is the usual one
         ctx.addRoad(seg);
         if (s.br) bridges.push(seg);
@@ -238,7 +240,7 @@ function laid(xz, squares, color, red = color.r) {
 }
 
 /**
- * A footpath: of what the map says (s.s, see pipeline/path_surfaces.py). Where it says nothing: slabs between houses, treads on steps,
+ * A footpath: of what the map says (s.s, see pipeline/path_surfaces.py; 7 by eye, pipeline/seen_streets.py). Where it says nothing: slabs between houses, treads on steps,
  * and over grass asphalt if people have laid it, gravel if they have only walked it. Or a driveway, over a yard or over grass.
  */
 function footpath(ctx, line, width, y, kind = null, s = null, rise = null, onStone = null) { // onStone(x, z): for a drive, where no soil lies beside it
@@ -246,7 +248,7 @@ function footpath(ctx, line, width, y, kind = null, s = null, rise = null, onSto
   if (s && kind === null && seminaryPath(s)) { kind = 6; line = curved(line); }
   if (s && kind === null && openWalk(s)) kind = 6;
   const smooth = kind === 2 ? line : rounded(line), { xz, lifts } = (rise && rise.shape(smooth, width)) || { xz: smooth }, n = xz.length / 2 - 1, m = 2 * (n >> 1), colors = [];
-  if (s?.s > 1) kind ??= s.s === 2 ? 1 : 0;
+  if (s?.s > 1) kind ??= { 2: 1, 7: 8 }[s.s] ?? 0; // 7: reddish asphalt, REDDISH in pipeline/seen_streets.py
   kind ??= pavedAt(ctx, (xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, line)) ? 1 : s && (s.s === 1 || s.c === 'footway') ? 3 : 0;
   for (let i = 0; i < 2 * n; i += 2) colors.push(footpathColor(xz[i], xz[i + 1], xz[i + 2], xz[i + 3], width, onStone?.((xz[i] + xz[i + 2]) / 2, (xz[i + 1] + xz[i + 3]) / 2) ? 1 : kind));
   return { xz, ...(lifts && { lifts }), width, y, colors, kind };

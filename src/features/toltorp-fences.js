@@ -6,6 +6,7 @@
 import { BLACK_ROW_BOARDS } from '../yards/black-rows.js';
 import { ROW_BOARDS } from '../yards/harlanda-rows.js';
 import { BARE, COVERED, PAINTED, boardLook } from '../core/board-look.js';
+import { slim } from '../yards/slim.js';
 
 // Kind, height in metres, and the line: x, z, x, z, ...
 const FENCES = [
@@ -132,7 +133,7 @@ export default {
       const mesh = new THREE.Mesh(g, material);
       Object.assign(mesh, { name: 'toltorp-fence', castShadow: true, receiveShadow: true });
       mesh.userData.noTile = true;
-      scene.add(mesh);
+      scene.add(slim(mesh));
       meshes.push(mesh);
     }
     parts.clear(); part = null; // or what is below would keep all these numbers

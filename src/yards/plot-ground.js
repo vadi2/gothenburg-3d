@@ -30,7 +30,7 @@ export function* plotGround(T, plots, h, x0, y0, z0) {
     for (let i = 0; i <= nu; i++) for (let j = 0; j <= nw; j++) {
       const [px, pz] = points[i * (nw + 1) + j], rim = !isOpen(i - 1, j) || !isOpen(i + 1, j) || !isOpen(i, j - 1) || !isOpen(i, j + 1);
       at.push(px - x0, h(px, pz) - y0 + 0.012, pz - z0);
-      const green = rim ? 0.75 : Math.max(0, (dug ? 0.3 : 0.75) * (hash(x + i, z + j, 2) - (dug ? 0.6 : 0.35))), light = 0.8 + 0.4 * hash(x + i, z + j, 3);
+      const green = rim ? 0.4 : Math.max(0, (dug ? 0.3 : 0.75) * (hash(x + i, z + j, 2) - (dug ? 0.6 : 0.35))), light = 0.8 + 0.4 * hash(x + i, z + j, 3);
       for (let q = 0; q < 3; q++) color.push((base[q] + (GRASS[q] - base[q]) * green) * light);
       if (isOpen(i, j) && isOpen(i + 1, j) && isOpen(i, j + 1) && isOpen(i + 1, j + 1)) { const n = first + i * (nw + 1) + j; index.push(n, n + 1, n + nw + 2, n, n + nw + 2, n + nw + 1); }
     }

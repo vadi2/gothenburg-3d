@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/extract_overture.py data-raw land land_cover land_use
        python3 -I pipeline/build_trees.py data-raw public/data
 
 Writes trees.json and its packed twin trees.bin:
-  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple", "poplar" (by hand: HORNBEAMS, MAPLES, POPLARS) | "pollard", "low", "gean", "lime" (ROWS) | "old" (ANCIENT) | "alder" (at the very edge of water: alders(), RIVERSIDE) | "any" (not mapped)
+  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple", "poplar" (by hand: HORNBEAMS, MAPLES, POPLARS) | "pollard", "low", "gean", "lime" (ROWS) | "old" (ANCIENT) | "willow" (WILLOWS) | "alder" (at the very edge of water: alders(), RIVERSIDE) | "any" (not mapped)
   woods: [{r: rings}]               forest and wood, which are only partly mapped tree by tree. After the mapped ones come
                                     those that only satellites have seen (ESA WorldCover 2021, 10 m), see seen_from_space()
 Mapped tree rows become single trees where nobody has drawn those one by one.
@@ -52,6 +52,8 @@ BELTS = [
     shapely.Polygon([(1471.5, -950), (1479, -950), (1478, -965), (1487, -985), (1491, -1000), (1498, -1020), (1505, -1030), (1510, -1042), (1515, -1055), (1523, -1066),
                      (1515, -1069), (1508, -1056), (1502, -1044), (1496, -1032), (1488, -1016), (1481, -1002), (1475, -986), (1472, -968)]),  # the bank before the exhibition hall, from its footbridge to Örgrytevägen
     shapely.Polygon([(1488, -1034), (1496, -1036), (1502, -1050), (1506, -1072), (1486, -1074), (1485, -1055)]),  # the grove at its south end
+    shapely.Polygon([(240, -1120), (250, -1115), (260, -1113), (271, -1114), (280, -1120), (286, -1128), (285, -1137), (279, -1139), (272, -1136), (262, -1139), (256, -1146), (249, -1149),
+                     (243, -1137)]),  # Molinsparken, north of its round lawn
 ]
 # Gibraltargatan: the strip between the large car park and the street, dense in the same photo; only every other tree of it is mapped
 STRIP = shapely.LineString([(785, -1962), (799, -1988), (814, -2021), (831, -2053), (846, -2087), (862, -2120), (872, -2145)]).buffer(3.8, cap_style="flat")
@@ -125,6 +127,8 @@ SKIRT_ROOM = 2.2  # m
 ANCIENT = [(-1211, -1984), (-1209, -1950), (-1243, -1973), (-1262, -1968), (-1239, -1928), (-1204, -1927)]
 # The grove between the exhibition hall opposite Liseberg and Örgrytevägen: where their shadows begin in the city's aerial photo of 2025, some 24 m long. The canopy map has them 4 to 8 m high
 ANCIENT += [(1487.5, -1062), (1491.5, -1064), (1496.3, -1064.5), (1501.8, -1061.5), (1494, -1043.5), (1490.3, -1047.5)]
+# Göteborgs moské: two old weeping willows outside the fence, wide, with several thick leaning limbs, about as high as the hall's dome
+WILLOWS = [(-1332.4, 818.4), (-1351.2, 799.6)]  # as surveyed
 # Plaskis: six limes behind the low rail on the long side of the pool, 8.7 m apart
 LIMES = [(-2793.1 + 6.33 * i, -2382 - 5.96 * i) for i in range(6)]
 # Seminarieparken: the Japanese cherries along the way in from the street (city's survey, photo of 2025; the last two only from the photo), and
@@ -289,9 +293,11 @@ def main(raw, out):
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not any(g.contains(shapely.Point(p)) for g in THICKETS)]))
     here = shapely.MultiPoint(LIMES + ANCIENT)
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.dwithin(shapely.Point(p), 4)]))
+    here = shapely.MultiPoint(WILLOWS)
+    pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.dwithin(shapely.Point(p), 5)]))
     here = shapely.MultiPoint(CHERRIES).buffer(2.9).union(TRAINED)
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.contains(shapely.Point(p))]))
-    pts += PINES + OLD + LIMES + ANCIENT + YARD + CHERRIES; kinds += ["pine"] * len(PINES) + ["broad"] * (len(OLD) + len(LIMES)) + ["old"] * len(ANCIENT) + ["birch"] * len(YARD) + ["cherry"] * len(CHERRIES)
+    pts += PINES + OLD + LIMES + ANCIENT + YARD + CHERRIES + WILLOWS; kinds += ["pine"] * len(PINES) + ["broad"] * (len(OLD) + len(LIMES)) + ["old"] * len(ANCIENT) + ["birch"] * len(YARD) + ["cherry"] * len(CHERRIES) + ["willow"] * len(WILLOWS)
 
     bank = alders(out) + RIVERSIDE  # in the place of what is mapped right beside them
     here = shapely.MultiPoint(bank)

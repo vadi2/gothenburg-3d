@@ -8,6 +8,7 @@ import { PER_METRE } from '../core/ribbons.js';
 import { KUGGEN_PAVING } from '../core/kuggen-paving.js';
 import { PIER_PAVING } from '../core/pier-paving.js';
 import { STIGBERG_PAVING } from '../core/stigberg-paving.js';
+import { ASPHALT_GREY, ASPHALT_TINT, asphaltAge } from '../core/asphalt-look.js';
 import { ARSENAL, fromArsenal, GREY_ARCS, settStreet } from '../core/street-stone.js';
 
 const N = 512; // px per side of the pattern
@@ -54,7 +55,7 @@ export default {
       mesh.material = mat;
     };
 
-    surface('roads', 'if (vColor.r > 0.3) diffuseColor.rgb = driveway(diffuseColor.rgb); else { diffuseColor.rgb *= vec3(2.35, 2.05, 1.68) * asphalt(1.0, 0); diffuseColor.rgb += stones; }');
+    surface('roads', `if (vColor.r > 0.3) diffuseColor.rgb = driveway(diffuseColor.rgb); else { diffuseColor.rgb *= ${ASPHALT_TINT} * asphalt(1.0, 1); diffuseColor.rgb += stones; }`);
     // roads.js paints plazas and pedestrian streets a little lighter than footpaths.
     surface('paths', 'if (vColor.r > 0.44) diffuseColor.rgb *= laid(diffuseColor.rgb); else diffuseColor.rgb = footpath(diffuseColor.rgb);');
     // Squares only: greyish, unlike lawns (green), playgrounds (little blue) and bunkers (brighter).
@@ -166,7 +167,7 @@ const COMMON = (deep) => /* glsl */`
     if (photoOn > 0.0) tone = mix(tone, ASPHALT * lay(made, vStreet, vec2(0.0, 1.0)), photoOn);
     cracks *= b.a;
     if (cracks > 0.0) cracks *= smoothstep(0.42, 0.62, textureLod(noise, vStreet * 0.047, 0.0).z); // open ends, not a net
-    return tone * (0.6 + 0.42 * far.x + 0.38 * close.x) * (1.0 - 0.5 * cracks);
+    return tone * (cracked > 0.0 ? ${asphaltAge('far.x', 'close.x')} : 0.6 + 0.42 * far.x + 0.38 * close.x) * (1.0 - 0.5 * cracks);
   }
   // Setts of their own colour in some places (STONE_RED in core/street-stone.js); all others as roads.js painted them.
   // Paving on a square or a street: which of the two and its direction are packed into the blue of the colour (see
@@ -250,7 +251,7 @@ const COMMON = (deep) => /* glsl */`
     float on = photoOn * photoReady(1);
     if (on > 0.0) { // the grain of fine asphalt, for that of concrete
       vec3 grain = ASPHALT * lay(1, at, dir);
-      tone = mix(tone, mix(vec3(1.0), grain, 0.45), on); slope *= 0.5; rough = mix(rough, 0.85, 0.5);
+      tone = mix(tone, mix(vec3(1.0), grain, 0.7), on); slope *= 0.77; rough = mix(rough, 0.85, 0.5);
     }
     return tone * joint * mix(1.0, 0.84 + 0.32 * pick, near) * (0.76 + 0.3 * dirt.x + 0.18 * lots.y) * (0.6 + 0.4 * trodden);
   }
@@ -346,17 +347,17 @@ const COMMON = (deep) => /* glsl */`
     float x, y, hw, kind; ribbon(code, x, y, hw, kind);
     float edge = hw - abs(x); vec3 tone = asphalt(1.0, 1);
     float ragged = 0.2 * textureLod(noise, vStreet * 0.021, 0.0).y + 0.16 * texture2D(noise, vStreet * 0.13).x + 0.14 * texture2D(noise, vStreet * 0.55).y;
-    vec3 c = vec3(0.164, 0.156, 0.146) * tone * (1.0 - 0.14 * (1.0 - smoothstep(0.1, 0.5, abs(abs(x) - 0.75)))) + stones;
+    vec3 c = ${ASPHALT_GREY} * tone * (1.0 - 0.14 * (1.0 - smoothstep(0.1, 0.5, abs(abs(x) - 0.75)))) + stones;
     if (kind > 0.5) return c * mix(0.68, 1.0, smoothstep(0.0, 0.3, edge + 0.25 - ragged)); // dirt where it meets a yard
     float rim = edge - ragged + 0.08;
     if (rim < 0.0) discard;
     return mix(vec3(0.17, 0.155, 0.09) * (0.45 + 0.6 * tone), c, smoothstep(0.05, 0.3, rim)); // grit and moss
   }
-  // Sand and grit, trodden dark in places. Where few children run, grass comes back: what is green here, terrain.js makes a lawn.
+  // Sand and grit, trodden dark in places, by the colours of 190 playgrounds on the aerial photo of 2025. In a few spots grass comes back: what is green here, terrain.js makes a lawn.
   vec3 playground() {
     vec4 far = textureLod(noise, vStreet * 0.0081, 0.0), mid = texture2D(noise, vStreet * 0.043), fine = texture2D(noise, vStreet * 0.21);
-    float green = smoothstep(0.57, 0.63, 0.5 * far.x + 0.35 * mid.y + 0.15 * fine.x);
-    vec3 sand = mix(vec3(0.2, 0.16, 0.108), vec3(0.3, 0.25, 0.172), smoothstep(0.3, 0.7, 0.6 * mid.x + 0.4 * fine.y)) * (0.85 + 0.3 * far.z);
+    float green = smoothstep(0.68, 0.73, 0.5 * far.x + 0.35 * mid.y + 0.15 * fine.x);
+    vec3 sand = mix(vec3(0.2, 0.164, 0.125), vec3(0.31, 0.258, 0.2), smoothstep(0.3, 0.7, 0.6 * mid.x + 0.4 * fine.y)) * (0.85 + 0.3 * far.z);
     return mix(sand, vec3(0.15, 0.22, 0.07), green);
   }
   // Gravel of a yard, raked and trodden, a little darker where it stays damp: pink-beige, or grey.
@@ -367,9 +368,10 @@ const COMMON = (deep) => /* glsl */`
     vec3 damp = pink ? vec3(0.4, 0.3, 0.22) : vec3(0.255, 0.235, 0.205), dry = pink ? vec3(0.56, 0.43, 0.325) : vec3(0.36, 0.335, 0.295);
     return mix(damp, dry, smoothstep(0.3, 0.65, 0.65 * far.x + 0.35 * mid.y)) * (0.42 + 0.6 * grain) * (0.92 + 0.16 * mid.z);
   }
-  // A courtyard among old houses: rolled gravel of one tone, a little darker where it stays damp, or setts with grit and moss in the joints.
+  // A courtyard among old houses: rolled gravel of one tone, a little darker where it stays damp, or setts with grit and moss in the joints. Or asphalt.
   // The dark is wide and soft, without an edge: from the air a yard is even ground, and stains with an outline look like camouflage.
   vec3 court(vec3 code) {
+    if (code.r < 0.87) return ${ASPHALT_GREY} * asphalt(1.0, 1) + stones; // as a street
     vec4 far = textureLod(noise, vStreet * 0.011, 0.0), mid = textureLod(noise, vStreet * 0.05, 0.0), fine = texture2D(noise, vStreet * 0.31);
     float damp = smoothstep(0.25, 0.85, 0.6 * far.y + 0.3 * mid.z + 0.1 * fine.y), shade = 0.92 + 0.16 * fine.x;
     vec3 grit = mix(vec3(0.296, 0.262, 0.217), vec3(0.232, 0.204, 0.168), damp) * shade;
@@ -406,6 +408,8 @@ const COMMON = (deep) => /* glsl */`
     vec2 px = fwidth(vStreet);
     float edge = hw - abs(x), soft = 0.5 * (px.x + px.y) + 0.003;
     vec4 blotch = textureLod(noise, vStreet * 0.021, 0.0), fine = texture2D(noise, vStreet * 0.13), tufts = texture2D(noise, vStreet * 0.55);
+    bool reddish = kind > 7.5; // asphalt: as kind 3, but for its colour, and without moss at the sides
+    if (reddish) kind = 3.0;
     bool crushed = kind > 6.5; // beside a highway: grey granite, dark with road dirt
     if (kind < 0.5 || crushed) { // gravel, trodden pale in the middle; soil and grass creep in from the sides
       vec3 grain = asphalt(0.0, 2); float rim = edge - 0.36 * blotch.y - 0.2 * fine.x - 0.22 * tufts.y + 0.14;
@@ -435,11 +439,11 @@ const COMMON = (deep) => /* glsl */`
       if (rim < 0.0) discard;
       return gardenStone(smoothstep(0.1, 1.2, edge - 0.5 * blotch.x), blotch.z) * mix(0.84, 1.0, smoothstep(0.02, 0.16 + soft, rim)); // in the shade of the cut edge; not darker, for paths cross each other
     }
-    if (kind > 2.5) { // asphalt, old and pale: grass creeps over its sides, and moss and grit lie where nobody walks
+    if (kind > 2.5) { // asphalt, a little warmer than that of the streets, as 666 of them are in the aerial photo of 2025, but not beige: grass creeps over its sides, and moss and grit lie where nobody walks
       vec3 tone = asphalt(1.0, 0); float rim = edge - 0.14 * blotch.y - 0.1 * fine.x - 0.12 * tufts.y + 0.1;
       if (rim < 0.0) discard;
-      vec3 c = vec3(0.225, 0.212, 0.196) * tone * mix(0.8, 1.06, smoothstep(0.1, 0.7, edge)) + stones;
-      return mix(vec3(0.15, 0.145, 0.08) * (0.45 + 0.6 * tone), c, smoothstep(0.0, 0.2, rim - 0.12 * tufts.x));
+      vec3 c = (reddish ? vec3(0.23, 0.172, 0.152) : vec3(0.168, 0.165, 0.159)) * tone * mix(0.8, 1.06, smoothstep(0.1, 0.7, edge)) + stones;
+      return reddish ? c : mix(vec3(0.15, 0.145, 0.08) * (0.45 + 0.6 * tone), c, smoothstep(0.0, 0.2, rim - 0.12 * tufts.x)); // no moss on the reddish: paving of the same colour goes on beside it
     }
     float grit = texture2D(pattern, vStreet * 0.71).r, wear = 0.72 + 0.3 * blotch.x + 0.26 * blotch.z;
     if (kind > 1.5) { // steps: treads of 32 cm, worn pale at the front, dark where one meets the next

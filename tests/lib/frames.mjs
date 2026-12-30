@@ -15,7 +15,12 @@ export const paceFrames = (page) => page.addInitScript(() => {
   const raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (fn) => {
     if (held) { held.push(fn); return 0; }
-    return raf((t) => { fn(t); gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); });
+    return raf((t) => {
+      fn(t);
+      if (window.__undrawn && !window.__drew) return; // nothing to wait for: 30 s less for the whole city
+      window.__drew = false;
+      gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    });
   };
   window.__holdFrames = (on) => {
     if (on) { held ??= []; return; }
@@ -35,8 +40,11 @@ export async function screenshot(page, options) {
 const draw = (on) => {
   const { renderer, camera } = window.__game.ctx;
   const render = window.__render ??= renderer.render;
+  window.__undrawn = !on;
   renderer.render = on ? render : function (scene, cam) {
-    if (cam !== camera && this.getRenderTarget()) render.call(this, scene, cam);
+    if (cam === camera || !this.getRenderTarget()) return;
+    window.__drew = true; // in Cinematic that is a dozen in every frame
+    render.call(this, scene, cam);
   };
 };
 
@@ -54,10 +62,12 @@ export const startUndrawn = (page) => page.addInitScript(`{
 /** With drawing off: draws one frame, which then stays on the screen, for a screenshot. Every frame more can take half a
  *  minute on a busy machine. Returns what was drawn: { drawCalls, triangles }. */
 export const drawOnce = (page) => page.evaluate(() => new Promise((done) => {
-  const { renderer } = window.__game.ctx, off = renderer.render;
+  const { renderer } = window.__game.ctx, off = renderer.render, undrawn = window.__undrawn;
   renderer.render = window.__render;
+  window.__undrawn = false;
   requestAnimationFrame(() => { // asked after the game loop, so it runs after it
     renderer.render = off;
+    window.__undrawn = undrawn;
     done({ drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles });
   });
 }));
@@ -71,10 +81,10 @@ export const hurry = (page, on) => page.evaluate((fast) => {
   performance.now = fast ? () => from + (now() - from) / 20 : now;
 }, on);
 
-/** After page.goto: waits until the city is finished. The limit is only for a game that hangs, just before run-all.mjs stops the
- *  test: how long the city takes depends on the machine and on what runs beside it. It says how far the loading screen was. */
+/** After page.goto: waits until the city is finished. The limit is only for a game that hangs, after it would have
+ *  given up itself (MOST in src/core/loading.js, which begins once the features are built) and before run-all.mjs stops the test: how long the city takes depends on the machine and on what runs beside it. It says how far the loading screen was. */
 export const gameReady = async (page, options = {}) => {
-  try { await page.waitForFunction(() => window.__game?.ready, null, { timeout: 540_000, ...options }); } catch (e) {
+  try { await page.waitForFunction(() => window.__game?.ready, null, { timeout: 900_000, ...options }); } catch (e) {
     const seen = await Promise.race([page.evaluate(() => `${document.querySelector('#loading-msg')?.textContent}, ${document.querySelector('#loading .bar')?.ariaValueNow}%`).catch(() => 'nothing'), new Promise((r) => { setTimeout(r, 5000, 'no answer'); })]);
     throw new Error(`the city was not finished; the loading screen: ${seen}`, { cause: e });
   }

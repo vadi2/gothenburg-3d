@@ -8,7 +8,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { edges, lid, rect, ROOM, UNLIT } from './facade.js';
 
 const BRICK = paint('#ada38c', 'brick'), BASE = paint('#9e937c', 'brick'), SOOT = paint('#8a7e67', 'brick'), FRAME = paint('#653830', 0), RED = paint('#7a4640', 'copper'), PIPE = paint('#6b3832', 0);
-const GLASSY = paint('#6d9d96', 'pane'), CONCRETE = paint('#aaa59b', 'step'), DARK = paint('#2b2e32', 0), EAVES = paint('#373a3c', 0), FELT = paint('#868f94', 'roofing'), RIM = paint('#3b4046', 0);
+const GLASSY = paint('#6d9d96', 'pane'), CONCRETE = paint('#aaa59b', 'concrete'), DARK = paint('#2b2e32', 0), EAVES = paint('#373a3c', 0), FELT = paint('#868f94', 'roofing'), RIM = paint('#3b4046', 0);
 const BARS = paint('#a18c72', 0), LEDGE = paint('#6e6a63', 0), CELLS = paint('#27394f', 0), CLEAR = paint('#566872', 'paneLit'), CLEARER = paint('#667a84', 'paneRoom'), LEAF = paint('#5b7347', 0), LEAF2 = paint('#74865a', 0), BLOOM = paint('#a5566b', 0), BLOOM2 = paint('#c8a14b', 0), TUB = paint('#4a4844', 0), SOIL = paint('#3d3327', 0), WHITE = paint('#cfd3d2', 0);
 
 const P3 = ([x, z], y) => [x, y, z], up = [0, 1, 0];

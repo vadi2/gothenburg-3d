@@ -80,14 +80,14 @@ export const inInnerCity = (x, z) => pointInRing(x, z, INNER);
 const TORGET = [-43, -4, 33, -25, 48, 28, -28, 50];
 export const onTorget = (x, z) => pointInRing(x, z, TORGET);
 
-/** The middles of Bältespännarparken, Brunnsparken and the square by the fish market: grey setts in arcs. */
-export const GREY_ARCS = [[300.5, 461], [141.2, 43.1], [-651.7, 536.3]];
+/** The middles of Bältespännarparken, Brunnsparken, the square by the fish market and Slussplatsen with its quay: grey setts in arcs. */
+export const GREY_ARCS = [[300.5, 461], [141.2, 43.1], [-651.7, 536.3], [400.2, -12.5]];
 /** Liseberg's paving as the map has it, a middle per piece: the floor between the houses, that before the gate, that on the hill and three small ones south of the pool. */
 const LISEBERG = [[1558.4, 1384.6], [1444.5, 1136.7], [1506.2, 1498.3], [1591.8, 1248.7], [1568.5, 1250.5], [1605.4, 1262.6]];
-/** Lindholmsplatsen round Kuggen has dark slabs with white lines, Kungstorget has setts in arcs, Gustaf Adolfs torg and Packhuskajen with the square behind it have red-brown setts, Bältespännarparken, Brunnsparken and the square by the fish market grey ones, Stenpiren slabs with dark bands, the floor in front of Scandinavium long narrow slabs, Kronhuset's yard setts and cobbles, Stigbergstorget setts with squares of cobbles, round its kiosks plain slabs, Liseberg pinkish pavers, the round place at Vasaplatsen setts in rows. ring: the outline of a square, x, z in metres. */
+/** Lindholmsplatsen round Kuggen has dark slabs with white lines, Kungstorget has setts in arcs, Gustaf Adolfs torg, Packhuskajen with the square behind it and the end of Stora Nygatan by the moat have red-brown setts, Bältespännarparken, Brunnsparken and the square by the fish market grey ones, Stenpiren slabs with dark bands, the floor in front of Scandinavium long narrow slabs, Kronhuset's yard setts and cobbles, Stigbergstorget setts with squares of cobbles, round its kiosks and before the park hotel plain slabs, Liseberg pinkish pavers, the round place at Vasaplatsen setts in rows. ring: the outline of a square, x, z in metres. */
 export function squareRed(ring, red) {
   let x = 0, z = 0;
   for (let i = 0; i < ring.length; i += 2) { x += ring[i]; z += ring[i + 1]; }
   const at = (cx, cz) => Math.hypot((x * 2) / ring.length - cx, (z * 2) / ring.length - cz) < 12;
-  return at(21, 14) ? STONE_RED.torg : at(120, 444.7) ? STONE_RED.haga : GREY_ARCS.some((m) => at(...m)) ? STONE_RED.dark : at(-431, -123) || at(-351.5, -236) ? STONE_RED.quay : at(...PIER_MIDDLE) ? STONE_RED.pier : at(...KUGGEN_MIDDLE) ? STONE_RED.kuggen : at(-1944.4, 935.4) ? STONE_RED.stigberg : at(-1981.5, 940) ? STONE_RED.slabs : at(1222, 823) ? STONE_RED.arena : at(-182, -55) ? STONE_RED.arsenal : LISEBERG.some((m) => at(...m)) ? STONE_RED.liseberg : at(174.5, 880.2) ? STONE_RED.rows : red;
+  return at(21, 14) ? STONE_RED.torg : at(120, 444.7) ? STONE_RED.haga : GREY_ARCS.some((m) => at(...m)) ? STONE_RED.dark : at(-431, -123) || at(-351.5, -236) || at(457.2, 61.8) ? STONE_RED.quay : at(...PIER_MIDDLE) ? STONE_RED.pier : at(...KUGGEN_MIDDLE) ? STONE_RED.kuggen : at(-1944.4, 935.4) ? STONE_RED.stigberg : at(-1981.5, 940) || at(1560.7, 1706.9) || at(1533.8, 1733.3) ? STONE_RED.slabs : at(1222, 823) ? STONE_RED.arena : at(-182, -55) ? STONE_RED.arsenal : LISEBERG.some((m) => at(...m)) ? STONE_RED.liseberg : at(174.5, 880.2) ? STONE_RED.rows : red;
 }

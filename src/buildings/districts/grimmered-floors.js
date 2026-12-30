@@ -1,5 +1,6 @@
 // Houses of Grimmered south of z 3650 and west of it that would sink into their slope: where their ground floor stands by the city's survey (pipeline/house_floors.py), and doors that stand on the ground.
 import DOORS from './doors-grimmered.js';
+import FRONT_DOORS from './hagen-east-doors.js';
 import SOUTH from './floors-grimmered-south.js';
 import WEST from './floors-grimmered-west.js';
 import { inside } from '../shapes.js';
@@ -22,5 +23,6 @@ export function settle(buildings) {
     if (floor) b.floor = floor[2];
     if (b.rc) b.rc = paler(b.rc, BLUE);
   }
+  giveDoors(own, FRONT_DOORS, 'pathDoors', { low: 26, short: 3 }); // as pipeline/garden_paths.py chose them
   return giveDoors(own, DOORS);
 }

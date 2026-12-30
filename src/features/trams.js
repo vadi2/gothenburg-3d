@@ -1,28 +1,35 @@
 // Trams: articulated blue-and-white trams running on the real track network.
 //
 // The rail/tram segments are digitised in the direction of travel (right-hand running), so they
-// form a directed graph. Trams wander it, stop at the real stops, slow down in curves, keep their
-// distance, give way at junctions and brake (ringing) for the bike. At the map edge they leave
-// and come back on the opposite track.
+// form a directed graph. Each tram follows its line there and back (trams/lines.js), with the number and
+// the destination of that way on its signs. Trams stop at the real stops, slow down in curves, keep their
+// distance, give way at junctions and brake (ringing) for the bike. They run on beyond the map for
+// REACH m (its rails: beyond-rails.js), leave there and come back on the opposite track.
 //
 // For other features:
-//   ctx.trams.list            [{ x, z, y, speed, state: 'run' | 'dwell' | 'away', cars }]
+//   ctx.trams.list            [{ x, z, y, speed, state: 'run' | 'dwell' | 'away', cars, line, way }]
+//                             line: { n, box, ink, ways: [{ to }, { to }] }, of public/data/tram-lines.json; way: 0 or 1, it goes to line.ways[way].to
+//   ctx.trams.lines           all lines, as above
+//   ctx.trams.platforms       [[x, y, letter]]: where trams stop, decimetres, y to the north
+//   ctx.trams.rounds          the way of each line: [{ n, len, steps }], see trams/lines.js
 //   ctx.trams.onBell(fn)      fn({ x, z, reason: 'depart' | 'warning', tram }) - the bell hook
 //                             (nearby bells also ring through ctx.audio.tramBell when the audio feature is there)
 //   ctx.trams.at(x, z, pad)   the tram car covering a point, or null
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { DM, ringBounds, rng } from '../core/geo.js';
+import { distSqToSegment, DM, ringBounds, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { TUBE } from '../core/trenches.js';
 import { nearestCourt } from '../core/tram-courts.js';
 import { tunnelIn } from '../core/tram-tunnels.js';
-import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, OLD_LAMPS, OLD_TAILS, ADVERT, oldFace } from './tram-model.js';
+import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, SIDE_SIGN, OLD_LAMPS, OLD_TAILS, ADVERT, oldFace } from './tram-model.js';
 import { bodyGeometry, dress } from './people-body.js';
 import { createBoarding } from './trams/boarding.js';
 import { ADVERTS, advertTexture } from './trams/adverts.js';
+import { farTracks, tramsBeyond } from './trams/beyond.js';
+import { rounds as roundsOf, wayAt } from './trams/lines.js';
 import { CAST_LIGHT, HANDED_OVER, HANDOVER, isRaised, lightFromAbove } from '../core/ground-light.js';
 
-const COUNT = 36;
+const COUNT = 40;
 const CARS = 3, PITCH = 10, LENGTH = CARS * PITCH; // three 10 m modules
 const HALF_W = 1.32, HALF_L = PITCH / 2;
 const VMAX = 12, ACCEL = 1.1, BRAKE = 1.3;         // m/s, m/s2
@@ -30,7 +37,8 @@ const LOOKAHEAD = 80;                              // must exceed VMAX^2 / (2 BR
 const DECK_LOW = 0.11;                             // on a bridge the rails lie this much nearer to the deck (0.13, bridges.js)
 const RAIL_Y = 0.24;                               // rail top above heightAt (roads.js 0.18 + terrain-drape.js 0.06)
 const MAX_TURN = 1.1;                              // rad; sharper joints are switches taken backwards
-const DOOR_TIME = 1.3, LINES = 12;                 // s to open or close; line numbers 1..12
+const DOOR_TIME = 1.3;                             // s to open or close
+const EVEN = 0.95, HELD = 120;                     // trams of a line keep their distance: who comes nearer to the one ahead than this much of the usual one stops longer, and off the map up to so many s
 const isOld = (id) => id % 5 === 1 || id % 5 === 3;    // two in five trams are of the older type (tram-model.js)
 const NEAR = 38, NEAR_TRAMS = 4;                    // m from the camera and how many trams show their inside
 const BEHIND = 150;                                  // m: trams further off are skipped when behind the camera or in full fog
@@ -38,6 +46,7 @@ const DETAIL = 90;                                 // m within which a tram show
 const TUNNEL_DEPTH = 8;                            // `depth` in the tunnel, out of sight; half of it in the 60 m at its ends that are drawn
 const PLAYER_CLEAR = 2.1;
 const CAR_CLEAR = 1.05, PATIENCE = 60;             // m beside the track's middle that a car may not touch; s to wait for it
+const REACH = 500;                                 // m beyond the old edge of the map up to which trams run
 export const TRACK_GAP = 2.95, SHIFT_STEP = 5;           // room two passing trams need; spacing of shift samples
 
 export default {
@@ -45,25 +54,31 @@ export default {
   order: 45,
   async init(ctx) {
     const { THREE } = ctx;
-    const [{ segments }, meta] = await Promise.all([ctx.load('roads'), ctx.load('meta')]);
-    const net = buildNetwork(segments, meta.extent_m);
+    const [{ segments }, meta, { lines, platforms = [] }] = await Promise.all([ctx.load('roads'), ctx.load('meta'), ctx.load('tram-lines').catch((e) => { console.warn(`trams: no lines, so no trams (${e.message})`); return { lines: [] }; })]); // the tracks, the platforms and the lights at the stops do without
+    const net = buildNetwork(segments, meta.extent_m, tramsBeyond(await farTracks(ctx), meta.extent_m, REACH));
     const rand = rng(1879); // the year Gothenburg's first tram ran
     const bellFns = [];
     const trams = [];
-    const trackY = (x, z) => { const y = ctx.bridges?.trackAt('tram', x, z); return y == null ? ctx.heightAt(x, z) : y - DECK_LOW; }; // raised on bridges over streets
+    const trackY = (x, z) => { const y = ctx.bridges?.trackAt('tram', x, z); return y == null ? ctx.farRailAt?.(x, z) ?? ctx.heightAt(x, z) : y - DECK_LOW; }; // raised on bridges over streets, evened out beyond the map
     /** In the tunnel the track is as high as at the nearer of its mouths, also past the part that is drawn: a tram that leaves it is still seen. */
     const railTop = ({ x, z, depth }) => (depth ? nearestCourt(ctx.tramCourts ?? [], x, z)?.level ?? trackY(x, z) - depth : trackY(x, z)) + RAIL_Y;
     const tmp = { x: 0, z: 0, dx: 0, dz: 0, depth: 0 }, front = new THREE.Vector3(), back = new THREE.Vector3();
 
-    for (let i = 0; i < COUNT; i++) {
-      const t = {
-        id: i, old: isOld(i), path: [], s: 0, total: 0, speed: 0, state: 'run', dwell: 0, lastStop: null,
-        stuck: 0, bellAt: 0, carSince: null, pushOn: 0, door: 0, brake: 0, brakeUntil: 0, x: 0, y: 0, z: 0, exit: null,
-        body: new Float64Array(2 * (LENGTH / 5 + 1)), // points every 5 m, front to back
-        cars: Array.from({ length: CARS }, () => ({ x: 0, z: 0, dx: 0, dz: 1, visible: false })),
-      };
-      if (placeRandomly(t)) trams.push(t);
-    }
+    const { rounds, lost } = roundsOf(net, lines);
+    for (const what of lost) console.warn(`trams: ${what}`);
+    share(rounds.map((r) => r.len), COUNT).forEach((count, k) => {
+      const round = rounds[k], line = lines.find((l) => l.n === round.n), first = rand();
+      round.count = count;
+      for (let i = 0; i < count; i++) {
+        const t = {
+          id: trams.length, old: isOld(trams.length), line, round, way: 0, first: 0, path: [], s: 0, total: 0, speed: 0, state: 'run', dwell: 0, extra: 0, lastStop: null,
+          stuck: 0, held: 0, bellAt: 0, carSince: null, pushOn: 0, door: 0, brake: 0, brakeUntil: 0, x: 0, y: 0, z: 0, exit: null,
+          body: new Float64Array(2 * (LENGTH / 5 + 1)), // points every 5 m, front to back
+          cars: Array.from({ length: CARS }, () => ({ x: 0, z: 0, dx: 0, dz: 1, visible: false })),
+        };
+        if (place(t, (first + i / count) * round.len)) trams.push(t);
+      }
+    });
 
     const model = tramModel(THREE), oldModel = tramModel(THREE, true);
     const instanced = (g, material, count, name) => {
@@ -93,7 +108,7 @@ export default {
         return m;
       };
       const meshes = model.body.map((g, i) => mesh(g, i, 's'));
-      for (const m of meshes) m.castShadow = true;
+      for (const m of meshes) m.castShadow = m.userData.moves = true;
       // Small parts, for the first slots only: flush() hands those to the closest trams. They share everything else with the bodies.
       const details = model.detail.map((g, i) => mesh(g, i, '-detail'));
       details.forEach((m, i) => { m.instanceMatrix = meshes[i].instanceMatrix; });
@@ -119,7 +134,7 @@ export default {
     const riders = instanced(riderBody, passengerMaterial(THREE, saloon, riderTime), maxRiders, 'tram-passengers');
     riders.count = 0; riders.receiveShadow = true;
     const nearTrams = []; // the trams that show their inside now
-    const signs = signMesh(THREE, trams);
+    const signs = signMesh(THREE, trams, lines);
     const numbers = numberMesh(THREE, trams);
     const beams = beamMesh(THREE, trams, lit);
     ctx.scene.add(signs, numbers, beams);
@@ -153,7 +168,7 @@ export default {
     const staticBlockedAt = ctx.blockedAt;
     ctx.blockedAt = (x, z) => staticBlockedAt(x, z) || (ctx.mode === 'ride' && !ctx.placing && carAt(x, z, 0, ctx.player.position.y)) || null;
 
-    ctx.trams = { list: trams, at: carAt, onBell(fn) { bellFns.push(fn); }, network: net };
+    ctx.trams = { list: trams, at: carAt, onBell(fn) { bellFns.push(fn); }, network: net, lines, platforms, rounds, lost };
     ctx.stats.trams = trams.length;
     ctx.stats.tramTrackKm = Math.round(net.edges.reduce((a, e) => a + e.len, 0) / 1000);
     ctx.stats.tramStops = net.stopCount;
@@ -162,10 +177,10 @@ export default {
 
     function drive(t, dt) {
       if (t.state === 'away') { // off the map: return when the opposite track is free
-        if ((t.dwell -= dt) > 0) return;
-        const e = t.exit.returnBy;
-        if (!isFree(e.pts[0], e.pts[1], LENGTH + 30, t)) return;
-        start(t, e, 0);
+        if ((t.dwell -= dt) > 0 || (gapAhead(t) < EVEN && (t.held += dt) < HELD)) return;
+        const at = (t.first + t.path.length) % t.round.steps.length, [x, z] = t.round.steps[at].e.pts;
+        if (!isFree(x, z, LENGTH + 30, t)) return;
+        start(t, at, 0);
         t.speed = 6;
       }
       extend(t);
@@ -189,7 +204,7 @@ export default {
         }
         for (const st of e.stops) {
           const d = base + st.s - t.s;
-          if (d > -1 && d < stopD && st.group !== t.lastStop) { stopD = d; stop = st; }
+          if (d > -1 && d < stopD && st.group !== t.lastStop && st.not !== t.line.n) { stopD = d; stop = st; }
         }
         base += e.len;
       }
@@ -201,15 +216,17 @@ export default {
       t.speed = v < t.speed ? Math.max(v, t.speed - 3 * dt) : Math.min(v, t.speed + ACCEL * dt);
       const step = Math.min(t.speed * dt, free);
       t.s += step;
+      turn(t);
 
       if (stop && stopD - step < 0.4) {
         t.state = 'dwell'; t.speed = 0; t.lastStop = stop.group;
-        t.dwell = 8 + rand() * 9;
+        const gap = gapAhead(t);
+        t.dwell = 8 + 9 * rand() ** (gap < EVEN ? 0.5 : gap > 2 - EVEN ? 2 : 1) + (t.extra = Math.max(0, Math.min(8, (EVEN - gap) * 25))); // much too near: up to 8 s more
       }
-      // Safety net: a tram that got gridlocked out of sight starts over somewhere else.
+      // Safety net: a tram that got gridlocked out of sight starts over elsewhere on its line.
       t.stuck = t.speed < 0.05 && t.state === 'run' ? t.stuck + dt : 0;
       const p = ctx.player?.position;
-      if (t.stuck > 45 && !(p && Math.hypot(p.x - t.x, p.z - t.z) < 400)) { ctx.trams.restarts = (ctx.trams.restarts || 0) + 1; placeRandomly(t); }
+      if (t.stuck > 45 && !(p && Math.hypot(p.x - t.x, p.z - t.z) < 400)) { ctx.trams.restarts = (ctx.trams.restarts || 0) + 1; place(t, widest(t)); }
 
       if (t.exit && t.s - LENGTH > t.total) { t.state = 'away'; t.dwell = 4 + rand() * 20; t.speed = 0; }
       pose(t);
@@ -293,6 +310,7 @@ export default {
           bo += o.path[j].len;
           if (o.path[j].b !== t.path[i].b) continue;
           if (o.path[j] === t.path[i]) return LOOKAHEAD; // already on the same track: plain following
+          if (o.path[j].single || t.path[i].single) continue; // one of them comes off a single track: giveWay sees that
           const od = bo - o.s;
           if (od < -LENGTH - 4 || od > LOOKAHEAD) continue;
           if (od < d || (od === d && o.id < t.id)) return Math.max(0, d - 14);
@@ -385,48 +403,67 @@ export default {
 
     // ---------- Paths
 
-    function start(t, edge, s) {
-      t.path = [edge]; t.total = edge.len; t.s = s;
-      t.speed = 0; t.state = 'run'; t.stuck = 0; t.lastStop = null; t.exit = null;
+    /** Puts a tram on step `at` of its round, s metres into that edge. */
+    function start(t, at, s) {
+      const { e } = t.round.steps[at];
+      Object.assign(t, { first: at, path: [e], total: e.len, s, speed: 0, state: 'run', stuck: 0, held: 0, lastStop: null, exit: null });
       extend(t);
+      turn(t);
     }
 
     /** Keep the path planned past the lookahead, and drop what the last car has left behind. */
     function extend(t) {
+      const { steps } = t.round;
       while (!t.exit && t.total < t.s + LOOKAHEAD + 10) {
-        const last = t.path[t.path.length - 1];
-        if (!last.next.length) { t.exit = last; break; }
-        const e = choose(last);
+        const last = steps[(t.first + t.path.length - 1) % steps.length];
+        if (last.leaves) { t.exit = last.e; break; }
+        const { e } = steps[(t.first + t.path.length) % steps.length];
         t.path.push(e); t.total += e.len;
       }
       while (t.path.length > 1 && t.path[0].len < t.s - LENGTH - 5) {
         const l = t.path.shift().len;
         t.s -= l; t.total -= l;
+        t.first = (t.first + 1) % steps.length;
       }
     }
 
-    function choose(e) {
-      if (e.next.length === 1) return e.next[0];
-      let sum = 0;
-      for (const n of e.next) sum += n.weight;
-      let r = rand() * sum;
-      for (const n of e.next) if ((r -= n.weight) <= 0) return n;
-      return e.next[0];
+    /** Which way the tram goes now: its signs change at the last stop. */
+    function turn(t) {
+      const { steps } = t.round;
+      let i = 0, s = t.s;
+      while (i < t.path.length - 1 && s > t.path[i].len) s -= t.path[i++].len;
+      t.way = wayAt(steps[(t.first + i) % steps.length], s);
     }
 
-    function placeRandomly(t) {
-      for (let k = 0; k < 200; k++) {
-        const e = net.edges[Math.floor(rand() * net.edges.length)];
-        if (e.tunnel || rand() > e.len / 300) continue;
-        // Busier in the centre, as in reality.
-        if (Math.hypot(e.pts[0], e.pts[1]) > 1800 && rand() > 0.35) continue;
-        start(t, e, LENGTH + rand() * e.len);
-        extend(t);
-        if (t.s > t.total) continue;
+    /** Puts a tram on its round, its front about `at` metres from the beginning, or as soon after that as there is room. */
+    function place(t, at) {
+      const { steps, len } = t.round;
+      for (let d = 0; d < len; d += 40) {
+        const tail = (at + d) % len, i = steps.findLastIndex((s) => s.from <= tail);
+        start(t, i, tail - steps[i].from + LENGTH);
+        if (t.s > t.total - LOOKAHEAD && t.exit) continue; // about to leave the map
         sample(t, t.s - LENGTH / 2, tmp);
-        if (isFree(tmp.x, tmp.z, 110, t)) { pose(t); return true; }
+        if (tmp.depth || !isFree(tmp.x, tmp.z, 110, t)) continue;
+        pose(t);
+        return true;
       }
       return false;
+    }
+
+    /** How far the next tram of the same line is ahead, 1 being the usual distance. */
+    function gapAhead(t) {
+      const { steps, len, count } = t.round, at = (o) => steps[o.first].from + o.s;
+      let gap = len;
+      for (const o of trams) if (o !== t && o.round === t.round) gap = Math.min(gap, (at(o) - at(t) + len) % len);
+      return gap * count / len;
+    }
+
+    /** The middle of the longest stretch of its round without another tram of its line, metres from the beginning. */
+    function widest(t) {
+      const { steps, len } = t.round, at = trams.filter((o) => o !== t && o.round === t.round).map((o) => (steps[o.first].from + o.s) % len).sort((a, b) => a - b);
+      let from = rand() * len, most = 0; // anywhere if it is the only one
+      at.forEach((a, i) => { const gap = (at[i + 1] ?? at[0] + len) - a; if (gap > most) { most = gap; from = a; } });
+      return (from + most / 2) % len;
     }
 
     function isFree(x, z, r, self) {
@@ -505,6 +542,7 @@ export default {
         if (t.old && t.slot >= 0 && own.array[t.slot] !== t.id) { own.array[t.slot] = t.id; own.needsUpdate = true; }
       }
       for (const f of fleets) for (const m of f.meshes) { m.count = f.slots; m.visible = f.slots > 0; }
+      trams.forEach((t, j) => signs.userData.show(j, t.way));
       for (let j = 0; j < trams.length; j++) for (let i = 0; i < CARS; i++) {
         const c = trams[j].cars[i], slot = trams[j].slot, { meshes } = fleetOf(trams[j]);
         const sign = i === 0 ? 2 * j : i === CARS - 1 ? 2 * j + 1 : -1;
@@ -545,12 +583,19 @@ export default {
 
 // ---------- Track network
 
-/** Depots, and two tracks that run into buildings: [minx, miny, maxx, maxy] in data decimetres. */
+/** Shares `count` trams out among the lines by their lengths, at least one each: so all of them run equally often, as in reality. */
+function share(lengths, count) {
+  if (!lengths.length) return [];
+  const all = lengths.reduce((a, l) => a + l, 0), out = lengths.map((l) => Math.max(1, Math.floor(l / all * count)));
+  const order = lengths.map((l, i) => [l / all * count - out[i], i]).sort((a, b) => b[0] - a[0]);
+  for (let left = count - out.reduce((a, n) => a + n, 0), k = 0; left > 0; left--) out[order[k++ % order.length][1]]++;
+  return out;
+}
+
+/** Depots: [minx, miny, maxx, maxy] in data decimetres. */
 const CLOSED = [
   [-4000, 15200, 4500, 20000],      // Ringön depot
   [15000, 1500, 18000, 4600],       // Gårda depot
-  [-24900, -41500, -23500, -39100], // through a car park south of Frölunda
-  [-9000, -26700, -2600, -25700],   // clips a house near Linnéplatsen
 ];
 const isClosed = (p) => {
   for (let i = 0; i < p.length; i += 2) {
@@ -561,23 +606,48 @@ const isClosed = (p) => {
   return false;
 };
 
-/** Directed graph of the tram tracks: only edges from which a tram can carry on forever. */
-export function buildNetwork(segments, extent) {
-  const tram = segments.filter((s) => s.t === 'rail' && s.c === 'tram');
+/** Tracks that trams use both ways [x, y, x, y, ...], in the direction of the data: over Slakthusgatan, on the way to and from Angered. */
+const SINGLE = [[22654, 25043, 22652, 25011, 22647, 24971, 22614, 24704, 22604, 24612, 22588, 24441, 22584, 24381, 22582, 24361]], SINGLE_ROOM = 14; // m from its switches at which a tram waits
+
+/** The tracks, each of SINGLE in one piece again: bridges.js cuts them where a bridge begins and ends. */
+function whole(tram) {
+  for (const line of SINGLE) {
+    const on = (p) => { for (let i = 0; i < p.length; i += 2) if (!line.some((x, k) => k % 2 === 0 && k < line.length - 2 && distSqToSegment(p[i], p[i + 1], x, line[k + 1], line[k + 2], line[k + 3]) < 100)) return false; return true; };
+    const parts = tram.filter((s) => on(s.p)).sort((a, b) => Math.hypot(a.p[0] - line[0], a.p[1] - line[1]) - Math.hypot(b.p[0] - line[0], b.p[1] - line[1]));
+    if (parts.length) tram = [...tram.filter((s) => !parts.includes(s)), { p: parts.flatMap((s, i) => s.p.slice(i ? 2 : 0)), single: true }];
+  }
+  return tram;
+}
+
+/** Directed graph of the tram tracks: only edges from which a tram can carry on forever. beyond: the tracks outside the map and where they are cut off, from trams/beyond.js. */
+export function buildNetwork(segments, extent, { pieces, open } = { pieces: [], open: new Set() }) {
+  const tram = whole(segments.filter((s) => s.t === 'rail' && s.c === 'tram').concat(pieces));
   const key = (p, i) => p[i] * 1e6 + p[i + 1]; // a number for every place
   const [minx, miny, maxx, maxy] = extent.map((v) => v / DM);
-  const atBorder = (p, i) => p[i] - minx < 30 || maxx - p[i] < 30 || p[i + 1] - miny < 30 || maxy - p[i + 1] < 30;
+  const atBorder = (p, i) => {
+    const d = Math.min(p[i] - minx, maxx - p[i], p[i + 1] - miny, maxy - p[i + 1]);
+    return d < -30 ? open.has(`${p[i]},${p[i + 1]}`) : d < 30;
+  };
 
   // Split segments wherever they share a vertex.
   const uses = new Map();
   for (const s of tram) for (let i = 0; i < s.p.length; i += 2) { const k = key(s.p, i); uses.set(k, (uses.get(k) || 0) + 1); }
-  const edges = [];
+  const edges = [], edgeOf = (p) => makeEdge(p, key(p, 0), key(p, p.length - 2), atBorder(p, 0), atBorder(p, p.length - 2));
   for (const s of tram) {
     let cur = [s.p[0], s.p[1]];
     for (let i = 2; i < s.p.length; i += 2) {
       cur.push(s.p[i], s.p[i + 1]);
       if (i < s.p.length - 2 && uses.get(key(s.p, i)) < 2) continue;
-      if (!isClosed(cur)) edges.push(makeEdge(cur, key(cur, 0), key(cur, cur.length - 2), atBorder(cur, 0), atBorder(cur, cur.length - 2)));
+      if (!isClosed(cur)) {
+        edges.push(edgeOf(cur));
+        if (s.single) { // the same track for the other way
+          const back = [];
+          for (let k = cur.length - 2; k >= 0; k -= 2) back.push(cur[k], cur[k + 1]);
+          const there = edges.at(-1), other = edgeOf(back);
+          there.single = other; other.single = there;
+          edges.push(other);
+        }
+      }
       cur = [s.p[i], s.p[i + 1]];
     }
   }
@@ -605,18 +675,7 @@ export function buildNetwork(segments, extent) {
   const ahead = reach(root, 'next'), behind = reach(root, 'prev');
   const keep = [...live].filter((e) => ahead.has(e) || behind.has(e));
   const kept = new Set(keep);
-  for (const e of keep) { e.next = e.next.filter((f) => kept.has(f)); e.prev = e.prev.filter((f) => kept.has(f)); }
-
-  // At a switch prefer going straight on, so turning loops are used now and then, not always.
-  for (const e of keep) if (e.next.length > 1) {
-    const straightest = Math.min(...e.next.map((f) => bend(e, f)));
-    for (const f of e.next) f.weight = bend(e, f) === straightest ? 0.65 : 0.35;
-  }
-  const entries = keep.filter((e) => e.enters);
-  for (const e of keep) if (!e.next.length) {
-    const [x, z] = e.pts.slice(-2);
-    e.returnBy = entries.reduce((a, b) => (Math.hypot(a.pts[0] - x, a.pts[1] - z) <= Math.hypot(b.pts[0] - x, b.pts[1] - z) ? a : b));
-  }
+  for (const e of keep) { e.next = e.next.filter((f) => kept.has(f)); e.prev = e.prev.filter((f) => kept.has(f)); if (!kept.has(e.single)) e.single = null; }
 
   // Tunnels: the mouths lie on the track itself.
   for (const e of keep) e.tunnel = tunnelIn(e.pts);
@@ -627,7 +686,7 @@ export function buildNetwork(segments, extent) {
     if (!hit) continue;
     const s = Math.min(hit.edge.len, hit.s + 8);
     if (hit.edge.stops.some((o) => Math.abs(o.s - s) < 60)) continue;
-    hit.edge.stops.push({ s, group: i });
+    hit.edge.stops.push({ s, group: i, at: [STOPS[i], STOPS[i + 1]], not: NOT_FOR[`${STOPS[i]},${STOPS[i + 1]}`] });
     stopCount++;
   }
   const grid = new Grid(20);
@@ -636,7 +695,19 @@ export function buildNetwork(segments, extent) {
     grid.insert([ax, az, bx, bz, e, e.cum[i / 2]], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
   }
   findCrossings(grid);
+  oneAtATime(keep);
   return { edges: keep, stopCount, grid };
+}
+
+/** A track for both ways: whoever is on it or nearer to it goes first, the other waits SINGLE_ROOM before the switch. */
+function oneAtATime(edges) {
+  for (const e of edges) if (e.single) {
+    const f = e.single;
+    for (const q of e.prev) {
+      q.crossings.push({ from: q.len - SINGLE_ROOM, other: f, otherFrom: -SINGLE_ROOM, otherTo: f.len + SINGLE_ROOM });
+      for (const o of f.prev) q.crossings.push({ from: q.len - SINGLE_ROOM, other: o, otherFrom: o.len - SINGLE_ROOM, otherTo: o.len + f.len + SINGLE_ROOM });
+    }
+  }
 }
 
 /** Tracks that cross without a switch: both edges learn where the stretch begins and ends that only one tram may use. */
@@ -672,7 +743,7 @@ function makeEdge(p, a, b, enters, leaves) {
   }
   return {
     pts, cum, len: cum[n - 1], bounds: ringBounds(pts), a, b, enters, leaves, curves, dirIn: dir(0), dirOut: dir(n - 2),
-    next: [], prev: [], stops: [], crossings: [], weight: 1, tunnel: null, returnBy: null, shift: null,
+    next: [], prev: [], stops: [], crossings: [], tunnel: null, single: null, shift: null,
   };
 }
 
@@ -710,6 +781,7 @@ export function keepRight(e, grid) {
     const dx = (e.pts[2 * k] - px) / l, dz = (e.pts[2 * k + 1] - pz) / l;
     const x = px + dx * (s - e.cum[k - 1]), z = pz + dz * (s - e.cum[k - 1]);
     for (const [ax, az, bx, bz, o] of grid.near(x, z, TRACK_GAP)) {
+      if (e.single === o) continue; // the same track, for the other way
       if (Math.min(s + (atStart.get(o) ?? Infinity), e.len - s + (atEnd.get(o) ?? Infinity)) < SWITCH) continue; // joins ours at a switch
       const ox = bx - ax, oz = bz - az, ol = Math.hypot(ox, oz);
       if (ox * dx + oz * dz > -0.9 * ol) continue; // only tracks running the other way
@@ -728,13 +800,6 @@ export function keepRight(e, grid) {
 function angleDiff(a, b) {
   const d = b - a;
   return Math.atan2(Math.sin(d), Math.cos(d));
-}
-
-/** How much a tram turns within ~25 m when it goes from e to f. */
-function bend(e, f) {
-  let i = 1;
-  while (i < f.cum.length - 1 && f.cum[i] < 25) i++;
-  return Math.abs(angleDiff(e.dirOut, Math.atan2(f.pts[2 * i] - f.pts[0], f.pts[2 * i + 1] - f.pts[1])));
 }
 
 function project(edges, x, z, r) {
@@ -839,7 +904,7 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
         vAxis = vec3(cos(way), sin(way), 1.0 - smoothstep(0.01, 0.09, 0.5 - abs(fract(turn) - 0.5)));`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vAt = position;
-        if (slide.z == 0.0) transformed.z += slide.x * door;
+        if (slide.z == 0.0) { transformed.x += slide.y * min(1.0, door * 6.0); transformed.z += slide.x * smoothstep(0.1, 1.0, door); }
         else {
           float t = position.x - sign(position.x) * ${LEAF_X};
           transformed.x += slide.y * fold.y + t * (fold.x - 1.0);
@@ -857,26 +922,27 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
     sh.uniforms.lit = lit; sh.uniforms.haze = haze;
     if (body) sh.uniforms.adverts = { value: adverts ??= advertTexture(THREE) }; // a change of lights compiles it again
     sh.fragmentShader = CEILING_LAMPS + LIT_PANE + (kind === 'interior' ? '' : STREET_MIRROR) + (body ? 'uniform sampler2D adverts;\n' : '') + 'uniform float lit;\nuniform vec3 haze;\nvarying float vGlow, vBrake;\nflat varying float vOwn, vAdvert;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.fragmentShader
-      // Paint: joints between the side panels, and road dirt that thickens towards the rail.
+      // Paint: joints between the panels (the older trams: sides, the newer: only along the roof), and road dirt that thickens towards the rail.
       .replace('#include <color_fragment>', kind === 'interior' ? WOVEN : !body ? '#include <color_fragment>\nfloat gloss = 1.0, dirt = 0.0;' : `#include <color_fragment>
-        // The cab narrows towards the nose; on the newer trams the lines run on to the joint there.
+        // The cab narrows towards the nose; on the newer trams hatches and streaks run on to the joint there.
         float cab = step(vOwn, -0.5) * step(abs(vAt.z), 4.1) * step(1.25 * (1.0 - 0.105 * max(0.0, abs(vAt.z) - 3.5)), abs(vAt.x));
         float side = max(step(1.25, abs(vAt.x)), cab) * step(vAt.y, 3.2), w = max(fwidth(vAt.z), 1e-3);
-        float joint = abs(fract((vAt.z + 4.7) / 1.6 + 0.5) - 0.5) * 1.6;
+        float old = step(-0.5, vOwn); // vOwn is below 0 on the newer ones: their sides are smooth, only the moulding along the roof has joints
+        float joint = abs(fract((vAt.z + 4.7) / 1.6 + 0.5) - 0.5) * 1.6 + 9.0 * (1.0 - old) * step(vAt.y, 2.72);
         diffuseColor.rgb *= 1.0 - 0.45 * side * step(abs(vAt.x), 1.327) * step(abs(vAt.y - 1.98), 1.2) * (1.0 - smoothstep(0.004, 0.004 + w, joint)) * min(1.0, 0.012 / w);
         // Hinged flaps along the bottom, here and there a hatch with its lock; both gone where they would be finer than a pixel.
         float up = max(fwidth(vAt.y), 1e-3), low = side * step(0.3, vAt.y) * step(vAt.y, 1.45) * step(abs(vAt.x), 1.33); // not on doors and adverts
         float flap = abs(fract((vAt.z + 4.7) / 0.8 + 0.5) - 0.5) * 0.8;
-        float line = (1.0 - smoothstep(0.004, 0.004 + up, abs(vAt.y - 0.7))) * min(1.0, 0.012 / up);
-        line = max(line, step(vAt.y, 0.7) * (1.0 - smoothstep(0.004, 0.004 + w, flap)) * min(1.0, 0.012 / w));
+        float line = old * (1.0 - smoothstep(0.004, 0.004 + up, abs(vAt.y - 0.7))) * min(1.0, 0.012 / up);
+        line = max(line, old * step(vAt.y, 0.7) * (1.0 - smoothstep(0.004, 0.004 + w, flap)) * min(1.0, 0.012 / w));
         float cell = floor((vAt.z + 4.7) / 1.6), pick = fract(sin((cell + 17.0 * step(0.0, vAt.x) + 3.0) * 12.9898) * 43758.5453);
         vec2 hatch = vec2(vAt.z + 4.7 - (cell + 0.35 + 0.3 * pick) * 1.6, vAt.y - 0.98), rim = vec2(0.17, 0.12 + 0.05 * pick) - abs(hatch);
         float px = max(w, up), edge = min(rim.x, rim.y), hatched = step(0.45, pick);
         line = max(line, hatched * step(0.0, edge) * (1.0 - smoothstep(0.003, 0.003 + px, edge)) * min(1.0, 0.01 / px));
         line = max(line, hatched * (1.0 - smoothstep(0.012, 0.012 + px, length(hatch - vec2(0.13, 0.0)))) * min(1.0, 0.02 / px));
         diffuseColor.rgb *= 1.0 - 0.5 * low * line;
-        // The older trams' sheets were not all painted in the same year (vOwn is below 0 on the newer ones).
-        float old = step(-0.5, vOwn), sheet = fract(sin((cell + 17.0 * step(0.0, vAt.x) + 5.0 * vOwn) * 39.3468) * 24634.6345);
+        // The older trams' sheets were not all painted in the same year.
+        float sheet = fract(sin((cell + 17.0 * step(0.0, vAt.x) + 5.0 * vOwn) * 39.3468) * 24634.6345);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.52, 0.58), old * low * step(vAt.y, 1.42) * (0.02 + 0.13 * smoothstep(0.55, 1.0, sheet)));
         // Grey runs where rain drips off the window seals: no two as wide, as long or as dark. Dust thrown up from the wheels.
         float drip = vAt.z * 9.0, one = floor(drip), r1 = fract(sin(one * 78.233 + vOwn) * 43758.5453), r2 = fract(r1 * 57.31), r3 = fract(r1 * 911.7);
@@ -894,8 +960,8 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
         float gloss = step(0.012, max(diffuseColor.r, diffuseColor.b));
         // Soot and iron dust on the roof, washed into streaks towards the edges.
         float across = sin(vAt.z * 9.0 + 1.6 * sin(vAt.z * 2.3)) * 0.5 + 0.3 * sin(vAt.z * 31.0) * clamp(1.5 - w * 12.0, 0.0, 1.0);
-        float soot = smoothstep(3.0, 3.12, vAt.y) * step(vGlow, 0.001) * (0.5 + 0.28 * across * smoothstep(0.2, 1.1, abs(vAt.x)) + 0.2 * sin(vAt.x * 3.1 + sin(vAt.z * 1.3) * 2.0));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.042, 0.034), 0.5 * max(dirt, soot));
+        float soot = smoothstep(mix(3.13, 3.0, old), mix(3.23, 3.12, old), vAt.y) * step(vGlow, 0.001) * (0.5 + 0.28 * across * smoothstep(0.2, 1.1, abs(vAt.x)) + 0.2 * sin(vAt.x * 3.1 + sin(vAt.z * 1.3) * 2.0));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.042, 0.034), max(mix(0.24, 0.42, old) * dirt, 0.5 * soot));
         dirt = max(dirt, min(1.0, 1.6 * soot));
         // At night there is little light to see colours by, and the street lamps have hardly any blue in it.
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.44, 0.38) * dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)), 0.7 * lit * step(vGlow, 0.001));`)
@@ -952,41 +1018,31 @@ function passengerMaterial(THREE, lit, time) {
 
 /**
  * Signs and lamps sit elsewhere on the older trams. Both sets are in one geometry, still one draw call: vertices with `type`
- * 1 belong to the new trams, 2 to the front of the old ones and 3 to their rear, and ONLY_OWN folds away the others.
+ * 1 belong to the new trams, 2 to the front of the old ones and 3 to their rear (4 to the rear of the new ones, where that differs), and ONLY_OWN folds away the others.
  */
-function bothTypes(THREE, trams, forNew, forOld, forOldRear) {
-  const sets = [forNew, forOld, forOldRear], geo = mergeGeometries(sets), type = Float32Array.from(sets.flatMap((g, k) => Array(g.attributes.position.count).fill(k + 1)));
+function bothTypes(THREE, trams, forNew, forOld, forOldRear, forNewRear) {
+  const sets = [forNew, forOld, forOldRear, forNewRear].filter(Boolean), geo = mergeGeometries(sets), type = Float32Array.from(sets.flatMap((g, k) => Array(g.attributes.position.count).fill(k + 1)));
   geo.setAttribute('type', new THREE.BufferAttribute(type, 1));
-  geo.setAttribute('own', new THREE.InstancedBufferAttribute(Float32Array.from({ length: 2 * trams.length }, (_, i) => (trams[i >> 1].old ? 2 + i % 2 : 1)), 1));
+  geo.setAttribute('own', new THREE.InstancedBufferAttribute(Float32Array.from({ length: 2 * trams.length }, (_, i) => (trams[i >> 1].old ? 2 + i % 2 : forNewRear && i % 2 ? 4 : 1)), 1));
   return geo;
 }
 const ONLY_OWN = 'step(abs(type - own), 0.5)';
 
-/** Colour of each line's number box, colour of its digits, and where the line goes: every other tram the one way and the other. */
-export const LINE_SIGNS = [
-  ['#e9e9e4', '#15181b', 'Tynnered', 'Östra Sjukhuset'], ['#f2cf3a', '#15181b', 'Högsbotorp', 'Mölndal'],
-  ['#1d62b5', '#fff', 'Marklandsgatan', 'Kålltorp'], ['#1c8a4b', '#fff', 'Mölndal', 'Angered'],
-  ['#c8262c', '#fff', 'Torp', 'Länsmansgården'], ['#e8792b', '#15181b', 'Kortedala', 'Länsmansgården'],
-  ['#74432a', '#fff', 'Tynnered', 'Bergsjön'], ['#86307f', '#fff', 'Frölunda', 'Angered'],
-  ['#6fc0e4', '#15181b', 'Kungssten', 'Angered'], ['#a9cf57', '#15181b', 'Guldheden', 'Biskopsgården'],
-  ['#2a2d31', '#fff', 'Saltholmen', 'Bergsjön'], ['#4f9d9a', '#fff', 'Lindholmen', 'Centralen'],
-];
-
-/** Line number and destination in front, behind the windscreen, and on the sides; behind only the number: one draw call. */
-function signMesh(THREE, trams) {
+/** Line number and destination in front, behind the windscreen, and on the sides; behind only the number: one draw call. The signs change with the way a tram goes, see show(). */
+function signMesh(THREE, trams, lines) {
   const W = 340, H = 64, BOX = 86, canvas = document.createElement('canvas'); // columns: the one way, the other way, only the number
-  canvas.width = W * 3; canvas.height = H * LINES;
+  canvas.width = W * 3; canvas.height = H * lines.length;
   const g = canvas.getContext('2d');
   g.fillStyle = '#0b0d0f'; g.fillRect(0, 0, canvas.width, canvas.height);
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  LINE_SIGNS.forEach(([box, ink, ...names], i) => {
+  lines.forEach(({ n, box, ink, ways }, i) => {
     const y = H * (i + 0.54);
     for (let k = 0; k < 3; k++) {
       const x = W * k + (k === 2 ? (W - BOX) / 2 : 4);
       g.fillStyle = box; g.fillRect(x, H * i + 4, BOX, H - 8);
-      g.fillStyle = ink; g.font = 'bold 54px system-ui, sans-serif'; g.fillText(i + 1, x + BOX / 2, y);
+      g.fillStyle = ink; g.font = 'bold 54px system-ui, sans-serif'; g.fillText(n, x + BOX / 2, y);
       g.fillStyle = '#ffb02e'; g.font = '600 42px system-ui, sans-serif';
-      if (k < 2) g.fillText(names[k], W * k + BOX + (W - BOX) / 2, y, W - BOX - 24);
+      if (k < 2) g.fillText(ways[k].to, W * k + BOX + (W - BOX) / 2, y, W - BOX - 24);
     }
   });
   const map = new THREE.CanvasTexture(canvas);
@@ -1002,17 +1058,16 @@ function signMesh(THREE, trams) {
     for (let i = 0; i < u.count; i++) u.setX(i, 0.5 + part * (u.getX(i) - 0.5));
     return g;
   };
-  // The older trams have it in a box above the windscreen, and on the side above the first window.
-  const geo = bothTypes(THREE, trams, mergeGeometries([front, plate(1, 1.33, 2.86, 3.12), plate(1, -1.33, 2.86, 3.12)]),
-    ...[0, 1].map((rear) => mergeGeometries([oldSign(rear), plate(0.8, 1.34, 2.6, 3.26), plate(0.8, -1.34, 2.6, 3.26)])));
+  // The older trams have it in a box above the windscreen.
+  // The side signs hang in the windows. On the newer ones they are not opposite each other, and the rear module is turned round, so its doors are on the other side.
+  const newSign = (doors) => mergeGeometries([front, ...[-1, 1].map((s) => plate(SIDE_SIGN.w, s * SIDE_SIGN.x, SIDE_SIGN.y, SIDE_SIGN.z[+(s === doors)]))]);
+  const geo = bothTypes(THREE, trams, newSign(-1),
+    ...[0, 1].map((rear) => mergeGeometries([oldSign(rear), ...[-1, 1].map((s) => plate(SIDE_SIGN.w, s * SIDE_SIGN.x, SIDE_SIGN.y, SIDE_SIGN.old))])), newSign(1));
   const uv = geo.attributes.uv;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 3, 1 - (1 - uv.getY(i)) / LINES);
-  const cell = new Float32Array(4 * trams.length);
-  for (let i = 0; i < 2 * trams.length; i++) {
-    const line = (i >> 1) % LINES;
-    cell[2 * i] = (i % 2 ? 2 : Math.floor((i >> 1) / LINES) % 2) / 3; cell[2 * i + 1] = -line / LINES;
-  }
-  geo.setAttribute('cell', new THREE.InstancedBufferAttribute(cell, 2));
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 3, 1 - (1 - uv.getY(i)) / lines.length);
+  const cell = new THREE.InstancedBufferAttribute(new Float32Array(4 * trams.length), 2).setUsage(THREE.DynamicDrawUsage);
+  trams.forEach((t, j) => { const y = -lines.indexOf(t.line) / lines.length; cell.setXY(2 * j, t.way / 3, y); cell.setXY(2 * j + 1, 2 / 3, y); });
+  geo.setAttribute('cell', cell);
   const mat = new THREE.MeshBasicMaterial({ map });
   mat.onBeforeCompile = (sh) => {
     sh.vertexShader = 'attribute vec2 cell;\nattribute float type, own;\n' + sh.vertexShader
@@ -1021,6 +1076,7 @@ function signMesh(THREE, trams) {
   };
   const mesh = new THREE.InstancedMesh(geo, mat, 2 * trams.length);
   mesh.frustumCulled = false; mesh.name = 'tram-signs';
+  mesh.userData.show = (j, way) => { if (cell.getX(2 * j) !== Math.fround(way / 3)) { cell.setX(2 * j, way / 3); cell.needsUpdate = true; } };
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   return mesh;
 }
@@ -1129,24 +1185,27 @@ function beamMesh(THREE, trams, lit) {
 
 // ---------- Data (decimetres, x = east, y = north; Overture Maps 2026-12-16.0 / OpenStreetMap)
 
+/** Stops that a line passes though its trams run through them: at Virginsgatan line 5 has its own, 107 m before that of line 3. */
+const NOT_FOR = { '33736,3991': 5 };
+
 /** Tram stop positions [x, y, x, y, ...]: `railway=tram_stop` points in the infrastructure theme. */
 const STOPS = [
   -32179, -20287, -32354, -20090, -34077, -27201, -33874, -27141, -38680, -29663, -38794, -29819, -29929, -25610,
-  -29740, -25446, -30429, -21795, -30757, -21556, -28580, -23454, -28602, -23481, -28218, -14416, -30525, -17293,
-  -30813, -17569, -27925, -14152, -27657, -23047, -27384, -22775, -23269, -23198, -22326, -22319, -23650, -11407,
-  -23258, -11148, -19575, -9085, -19017, -10050, -19421, -35802, -19406, -36176, -20313, -33247, -20222, -33479,
+  -29740, -25446, -30429, -21795, -30757, -21556, -28218, -14416, -30525, -17293,
+  -30813, -17569, -27925, -14152, -27657, -23047, -27384, -22775, -23650, -11407,
+  -23258, -11148, -19575, -9085, -19017, -10050, -20313, -33247, -20222, -33479,
   -21830, -29866, -21718, -30144, -22993, -27679, -23101, -27543, -23988, -24226, -24195, -24344, -24306, -25264,
   -24428, -24984, -23427, -38629, -23331, -38864, -23174, -38759, -23030, -38692, -18582, -36464, -18174, -36446,
-  -18108, -36320, -17815, -36002, 22044, -32448, 22232, -32131, 22386, -32477, 24533, -35538, 24422, -35408, 25707,
+  -18108, -36320, -17815, -36002, 24533, -35538, 24422, -35408, 25707,
   -39420, 25676, -39108, -12619, -28874, -12438, -28638, -18619, -18107, -18583, -17951, -18167, -14478, -18184,
   -14216, -14349, -8763, -18588, -8759, -17273, 803, -13959, -8722, -9248, -11480, -9187, -11939, -8151, -7871, -8160,
   -8060, -8229, -8037, -8435, -7791, -5569, -1714, -5207, -1380, -1689, -5125, -1904, -5196, -1834, -3210, -1849,
-  -3296, 516, 324, 1032, -153, 598, -89, 86, -1044, -144, -1081, -1112, -5303, -1143, -5187, 89, -10051, -220, -9962,
-  -871, -9745, -881, -9587, -2221, -8471, -2584, -8412, -2584, -12269, -2508, -11878, 830, -20296, 881, -19950, 957,
+  -3296, 516, 324, 1032, -153, 598, -89, -1112, -5303, -1143, -5187, 89, -10051, -220, -9962,
+  -2221, -8471, -2584, -8412, -2584, -12269, -2508, -11878, 830, -20296, 881, -19950, 957,
   -20227, 991, -20480, -4326, -14934, -4534, -15051, -5733, -16850, -5506, -16530, -8523, -16764, -8451, -16458,
   -7813, -17028, -8095, -16991, -8618, -18929, -8773, -18998, -8773, -19185, -3391, -26263, -3173, -26183, -1567,
   -24411, -1445, -24232, 5347, -29287, 4976, -29382, 3487, -25297, 3789, -25465, 18258, -22725, 17706, -21874, 14925,
-  -17009, 15048, -17275, 3742, -19122, 3474, -19254, 1296, -20959, 1064, -20279, 1233, -19914, 4014, -16064, 3897,
+  -17009, 15048, -17275, 3742, -19122, 3474, -19254, 1064, -20279, 1233, -19914, 4014, -16064, 3897,
   -15479, 9228, -9893, 8767, -9509, 5038, -7838, 4928, -7652, 4098, -7511, 4398, -7506, 2207, -9195, 1933, -9188,
   1559, -8938, 1504, -8664, 1783, -3599, 1676, -3416, 1218, -677, 1775, -548, 1584, -26, 3669, 502, 3791, 565, 3717,
   955, 3659, 686, 4001, 442, 3984, 393, 10825, -3613, 10792, -2631, 11524, 1018, 11526, 962, 16445, -10758, 16076,

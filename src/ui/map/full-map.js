@@ -2,11 +2,13 @@
 import { t } from '../../core/i18n.js';
 import { isGameKey } from '../../core/keys.js';
 import { drawLabels } from './draw-labels.js';
-import { EXTENT as EDGE } from './kinds.js';
+import { emptiness } from './pack.js';
 
 const MAX_PX = 3;            // CSS px per metre
 const START_PX = 0.4;
+const EDGE = { minx: -4000, maxx: 4000, minz: -2600, maxz: 4200 }; // m, until the map knows how far the city goes
 const MARGIN = 80;           // px beyond the city's edge you can look, so nothing stays under the buttons
+const CLEAR = 3, GONE = 7;   // squares of map.reach from the nearest house or street: up to there the map is as it is, from there on nothing but paper
 const SNAP_PX = 26;          // how close to a street a click must be
 const PAN = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [1, 0], ArrowLeft: [1, 0], KeyD: [-1, 0], ArrowRight: [-1, 0] };
 const NOT_RIDEABLE = new Set(['motorway', 'trunk', 'steps']); // same rule as player.spawnOnRoad
@@ -29,6 +31,7 @@ export function createFullMap(ctx, map, where) {
   const canvas = root.querySelector('canvas'), tip = root.querySelector('.map-tip'), g = canvas.getContext('2d');
   const view = { x: 0, z: 0, px: START_PX };
   const fingers = new Map();
+  let edge = EDGE, fade = null;
   let W = 1, H = 1, density = 1, open = false, dirty = true, moved = 0, hover = null, mouse = null, speed = 0, notice = 0;
 
   function resize() {
@@ -43,10 +46,10 @@ export function createFullMap(ctx, map, where) {
     return Math.min(max - slack, Math.max(min + slack, v));
   }
   function clamp() {
-    const min = Math.min(W / (EDGE.maxx - EDGE.minx), H / (EDGE.maxz - EDGE.minz));
+    const min = Math.min(W / (edge.maxx - edge.minx), H / (edge.maxz - edge.minz));
     view.px = Math.min(MAX_PX, Math.max(min, view.px));
-    view.x = within(view.x, EDGE.minx, EDGE.maxx, W / 2 / view.px);
-    view.z = within(view.z, EDGE.minz, EDGE.maxz, H / 2 / view.px);
+    view.x = within(view.x, edge.minx, edge.maxx, W / 2 / view.px);
+    view.z = within(view.z, edge.minz, edge.maxz, H / 2 / view.px);
     dirty = true;
   }
   const toWorld = (sx, sy) => [view.x + (sx - W / 2) / view.px, view.z + (sy - H / 2) / view.px];
@@ -63,16 +66,19 @@ export function createFullMap(ctx, map, where) {
   const streetAt = (sx, sy) => {
     const [x, z] = toWorld(sx, sy), r = Math.min(400, SNAP_PX / view.px), ok = (s) => !NOT_RIDEABLE.has(s.cls) && s.level === 0;
     // People aim at streets with names, not at the unnamed path beside them.
-    return ctx.nearestRoad(x, z, r * 0.5, (s) => !!s.name && ok(s)) ?? ctx.nearestRoad(x, z, r, ok);
+    const near = ctx.nearestRoad(x, z, r * 0.5, (s) => !!s.name && ok(s)) ?? ctx.nearestRoad(x, z, r, ok);
+    if (near) return near;
+    const far = map.nearestFar(x, z, r);
+    return far && map.reach && emptiness(map.reach, far.x, far.z) >= GONE ? null : far; // none where the map is plain paper
   };
 
   function go(sx, sy) {
     const r = streetAt(sx, sy);
-    if (!r) { tip.textContent = t('No street there to ride on'); notice = performance.now() + 2000; return; }
+    if (!r) { tip.textContent = ctx.player.walking ? t('No street there to walk to') : t('No street there to ride on'); notice = performance.now() + 2000; return; }
     const flying = ctx.mode === 'fly';
     speed = 0; // arrive standing still
     show(false);
-    ctx.land(r.x, r.z, !flying); // from the air: swoop down; from the street: just be there
+    ctx.land(r.x, r.z, !flying, r.along); // from the air: swoop down; from the street: just be there
   }
 
   function show(on) {
@@ -85,7 +91,7 @@ export function createFullMap(ctx, map, where) {
       resize(); centreOnMe();
       hover = mouse = null; notice = 0; tip.textContent = '';
     } else {
-      fingers.clear();
+      fingers.clear(); map.tidy();
       if (ctx.mode === 'ride') ctx.player.speed = speed;
     }
   }
@@ -137,24 +143,37 @@ export function createFullMap(ctx, map, where) {
     e.target.closest('button')?.blur();
   });
   addEventListener('resize', () => { if (open) resize(); });
-  map.onTile(() => { dirty = true; });
+  map.onTile(() => {
+    dirty = true;
+    if (edge !== EDGE || !map.reach) return;
+    const { x0, z0, cell, cols, rows } = map.reach, rim = (GONE - 2) * cell; // the squares round the last houses are paper: two of them stay in view
+    edge = { minx: x0 + rim, maxx: x0 + cols * cell - rim, minz: z0 + rim, maxz: z0 + rows * cell - rim };
+  });
 
   // ---------- Drawing
-  /** Grey out what lies beyond the city data. */
+  /** The map ends where the houses end: from there on it fades into plain paper. */
   function drawEdge() {
-    const x0 = (EDGE.minx - view.x) * view.px, x1 = (EDGE.maxx - view.x) * view.px, y0 = (EDGE.minz - view.z) * view.px, y1 = (EDGE.maxz - view.z) * view.px;
-    g.beginPath(); g.rect(-W, -H, 2 * W, 2 * H); g.rect(x0, y0, x1 - x0, y1 - y0);
-    const night = map.theme === 'night';
+    const night = map.theme === 'night', paper = night ? '#18222b' : '#c9c5bc', { reach } = map;
     root.classList.toggle('night', night);
-    g.fillStyle = night ? '#18222b' : '#c9c5bc'; g.fill('evenodd');
-    g.strokeStyle = night ? '#5b6f80' : '#8d979f'; g.lineWidth = 1.5; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    if (!reach) return;
+    if (fade?.paper !== paper) fade = { paper, image: fadeOf(reach, paper) };
+    const { x0, z0, cell, cols, rows } = reach, x = (x0 - view.x) * view.px, y = (z0 - view.z) * view.px, w = cols * cell * view.px, h = rows * cell * view.px;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(fade.image, x, y, w, h);
+    g.beginPath(); g.rect(-W, -H, 2 * W, 2 * H); g.rect(x + 1, y + 1, w - 2, h - 2);
+    g.fillStyle = paper; g.fill('evenodd');
   }
+
+  const going = (street) => {
+    if (ctx.player.walking) return street ? t('Walk to {street}', { street }) : t('Walk here');
+    return street ? t('Ride to {street}', { street }) : t('Ride here');
+  };
 
   function draw() {
     g.setTransform(density, 0, 0, density, 0, 0);
     g.fillStyle = map.land; g.fillRect(0, 0, W, H);
     g.translate(W / 2, H / 2);
-    map.draw(g, view.x, view.z, view.px, W / 2 / view.px, H / 2 / view.px, density);
+    map.draw(g, view.x, view.z, view.px, W / 2 / view.px, H / 2 / view.px, density, true);
     drawEdge();
     hover = mouse && streetAt(...mouse);
     if (hover) {
@@ -169,10 +188,11 @@ export function createFullMap(ctx, map, where) {
       g.beginPath(); g.arc((hover.x - view.x) * view.px, (hover.z - view.z) * view.px, 6, 0, Math.PI * 2);
       g.fillStyle = '#d8432e'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
     }
+    for (const mark of ctx.mapMarks ?? []) mark(g, view); // of other features: clue-hunt.js
     const me = where();
     drawArrow(g, (me.x - view.x) * view.px, (me.z - view.z) * view.px, Math.PI - me.heading);
     if (performance.now() > notice) {
-      const text = hover ? (hover.seg.name ? t('Ride to {street}', { street: hover.seg.name.normalize('NFC') }) : t('Ride here')) : '';
+      const text = hover ? going(hover.seg.name?.normalize('NFC')) : '';
       if (tip.textContent !== text) tip.textContent = text;
     }
     canvas.style.cursor = fingers.size ? 'grabbing' : hover ? 'pointer' : 'grab';
@@ -189,6 +209,18 @@ export function createFullMap(ctx, map, where) {
       if (dirty || (notice && performance.now() > notice)) { dirty = false; if (performance.now() > notice) notice = 0; draw(); }
     },
   };
+}
+
+/** A pixel for every square of the map: paper, the thicker the farther the last house or street. */
+function fadeOf({ cols, rows, far }, paper) {
+  const image = Object.assign(document.createElement('canvas'), { width: cols, height: rows }), g = image.getContext('2d'), [r, green, b] = paper.match(/\w\w/g).map((v) => parseInt(v, 16));
+  const pixels = g.createImageData(cols, rows);
+  far.forEach((d, i) => {
+    const t = Math.min(1, Math.max(0, (d - CLEAR) / (GONE - CLEAR)));
+    pixels.data.set([r, green, b, 255 * t * t * (3 - 2 * t)], i * 4);
+  });
+  g.putImageData(pixels, 0, 0);
+  return image;
 }
 
 /** The red "you are here" arrow. */

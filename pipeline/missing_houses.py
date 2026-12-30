@@ -8,7 +8,9 @@ Outlines and eaves are the roof edges of the city's base map (Baskarta, CC0), le
 2 m up that no house of the map covers were compared one by one with the city's aerial photo of 2025: decks, walls, canopies, building sites and
 site cabins were left out. In Johanneberg, Landala and Landala Egnahem (T51)
 those of 9 m2 and up as well: sheds, pavilions and bicycle stores in the yards. The game's ground is smoother than the real one, so sheds are at most 3.4 m high.
+The angled house at (-2465,560) was a building site in that photo, finished outside: its outline is read off it, its height off its shadow.
 The kind is what it looks like from the air, not a fact from a register.
+The hut at (479.6,1624.6) is not in the base map: its outline is read off the photo, its height a guess.
 """
 import json, pathlib, sys
 

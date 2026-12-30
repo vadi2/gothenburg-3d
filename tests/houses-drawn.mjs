@@ -5,7 +5,7 @@
 // Build first (npm run build). Usage: node tests/houses-drawn.mjs [outDir] [--part=1/2]
 // --part=1/2 does 1 and one half of the places of 3, --part=2/2 does 2 and the other half; run-all.mjs runs both. On GitHub's AMD processors the shaders of walls and landmarks are about 17 times slower
 // than on the Intel ones tried: a picture of the centre takes 10 s there, and up to a minute beside other tests. So draw no picture that nobody looks at.
-// run-all: 132 s, 2.2 GB
+// run-all: 132 s, 3.4 GB
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { LEVELS, MATERIALS } from '../src/core/material-table.js';
 import { drawing, drawOnce, gameReady, screenshot, startUndrawn } from './lib/frames.mjs';
@@ -43,14 +43,21 @@ await page.addInitScript(() => {
     }
     return texSubImage3D.apply(this, a);
   };
-  // Four walls of our own, asked for like any feature does: with those photos, and without one.
+  // Five walls of our own, asked for like any feature does: with those photos, without one, and with yellow brick.
   const { get, set } = Object.getOwnPropertyDescriptor(window, '__game'); // of startUndrawn
   Object.defineProperty(window, '__game', { get, set(g) {
     set(g);
     const { ctx } = g, { THREE } = ctx, wall = (m) => new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m);
     window.__walls = [wall(ctx.materials.cover(new THREE.MeshLambertMaterial({ color: '#808080' }), 'brick-red', { loose: false })), wall(new THREE.MeshLambertMaterial({ color: '#808080' })),
       wall(ctx.materials.cover(new THREE.MeshLambertMaterial({ color: '#808080' }), 'paint-peeling')),
-      wall(ctx.materials.cover(new THREE.MeshLambertMaterial({ color: '#808080' }), 'brick-bare', { loose: false }))];
+      wall(ctx.materials.cover(new THREE.MeshLambertMaterial({ color: '#808080' }), 'brick-bare', { loose: false })),
+      wall(ctx.materials.cover(new THREE.MeshLambertMaterial({ color: '#808080' }), 'brick-yellow', { loose: false }))];
+    // Asphalt, as much of its grain as the table says and all of it, seen from above and at a low angle: 3 mm in a pixel, and 3 by 47 mm.
+    window.__asphalt = [0.2, 3].map((high) => [true, false].map((grain) => {
+      const photo = ctx.materials.use(['asphalt-new'], { grain });
+      return wall(new THREE.ShaderMaterial({ uniforms: photo.uniforms, vertexShader: `varying vec2 at; void main() { at = position.xy * vec2(0.2, ${high.toFixed(1)}); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `varying vec2 at; ${photo.glsl} void main() { gl_FragColor = vec4(0.4 * asphaltNew(at, dFdx(at), dFdy(at)).tint, 1.0); }` }));
+    }));
   } });
 });
 await page.goto(`${page.base}/?ride&x=0&z=0&t=13&quality=standard&only=environment,terrain,buildings,landmarks-buildings,landmarks-city,landmarks-river,sky-ridges`, { waitUntil: 'commit' });
@@ -59,7 +66,7 @@ await page.waitForFunction(() => { const n = (window.__n = (window.__n ?? 0) + 1
 if (part !== 2) {
   const r = await page.evaluate(() => {
     const { ctx } = window.__game, { THREE, renderer, timings } = ctx, N = 128;
-    /** Mean and spread of the light from a wall that fills the picture. */
+    /** Mean and spread of the light from a wall that fills the picture, and the light of its darkest row. */
     const look = (mesh) => {
       const s = new THREE.Scene().add(mesh, new THREE.AmbientLight('#fff', 7)), c = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10), t = new THREE.WebGLRenderTarget(N, N);
       c.position.z = 2;
@@ -68,11 +75,12 @@ if (part !== 2) {
       renderer.setRenderTarget(t); window.__render.call(renderer, s, c); renderer.setRenderTarget(old);
       renderer.readRenderTargetPixels(t, 0, 0, N, N, px);
       let sum = 0, sq = 0;
-      for (let i = 0; i < px.length; i += 4) { sum += px[i]; sq += px[i] ** 2; }
+      const rows = new Array(N).fill(0);
+      for (let i = 0; i < px.length; i += 4) { sum += px[i]; sq += px[i] ** 2; rows[Math.floor(i / 4 / N)] += px[i] / N; }
       const mean = sum / N / N;
-      return { mean, spread: Math.sqrt(sq / N / N - mean * mean) };
+      return { mean, spread: Math.sqrt(sq / N / N - mean * mean), darkest: Math.min(...rows) };
     };
-    return { photo: look(window.__walls[0]), plain: look(window.__walls[1]), never: look(window.__walls[2]), flat: look(window.__walls[3]), brought: window.__brought, ready: timings.ready, materials: timings.materials, stats: ctx.stats.later };
+    return { photo: look(window.__walls[0]), plain: look(window.__walls[1]), never: look(window.__walls[2]), flat: look(window.__walls[3]), yellow: look(window.__walls[4]), asphalt: window.__asphalt.map((pair) => pair.map(look)), brought: window.__brought, ready: timings.ready, materials: timings.materials, stats: ctx.stats.later };
   });
   check('the photos are there when the game is ready', r.materials < r.ready && r.stats.failed === 0, JSON.stringify([r.ready, r.materials, r.stats]));
   check('Standard fetches the small pictures only', requests.length > 2 && requests.every((p) => p.includes(`/${LEVELS.standard.dir}/`) && !p.includes('cinematic')), `${requests.length} files`);
@@ -81,6 +89,10 @@ if (part !== 2) {
   check('a photo that got lost on its way to the graphics card is brought again', r.brought[0] === 4, `${r.brought[0] / 2} times`);
   check('and where none arrives the wall keeps its own colour', r.brought[1] === 6 && r.never.spread < 1 && Math.abs(r.never.mean / r.plain.mean - 1) < 0.02, JSON.stringify([r.brought[1] / 2, r.never]));
   check('a photo without its relief is flat, not dark', r.brought[2] === 6 && r.flat.spread > 8 && Math.abs(r.flat.mean / r.plain.mean - 1) < 0.15, JSON.stringify([r.brought[2] / 2, r.flat]));
+  check('the joints in yellow brick are no dark stripes', r.yellow.spread > 3 && r.yellow.darkest > 0.65 * r.yellow.mean, JSON.stringify(r.yellow));
+  const [above, low] = r.asphalt.map(([some, all]) => some.spread / all.spread);
+  check('asphalt has less grain than its photo, and less still at a low angle', above > 0.5 && above < 0.8 && low > 0.2 && low < 0.45, `${above.toFixed(2)} and ${low.toFixed(2)} of it`);
+  check('and is as bright', r.asphalt.every(([some, all]) => Math.abs(some.mean / all.mean - 1) < 0.03), JSON.stringify(r.asphalt));
   // The forest floor is only fetched near a wood.
   const fetched = () => requests.filter((p) => p.includes('forest-floor')).length, before = fetched();
   await page.evaluate(() => window.__game.land(-1500, 2300)); // Slottsskogen

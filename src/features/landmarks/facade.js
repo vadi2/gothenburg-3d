@@ -25,8 +25,20 @@ export function edges(ring) {
   });
 }
 
+/** The ring with every wall moved in by its own distance, by(i) metres. */
+export function inset(ring, by) {
+  const E = edges(ring).map((e, i) => ({ n: e.n, c: e.n[0] * e.a[0] + e.n[1] * e.a[1] - by(i) }));
+  return ring.map((_, i) => { const a = E[(i + ring.length - 1) % ring.length], b = E[i], d = a.n[0] * b.n[1] - a.n[1] * b.n[0]; return [(a.c * b.n[1] - b.c * a.n[1]) / d, (a.n[0] * b.c - b.n[0] * a.c) / d]; });
+}
+
 /** Point `t` metres along a wall and `d` out of it. */
 export const at = (e, t, d = 0) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * d, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * d];
+/** Height of the ground half a metre outside wall `e`, by metres from e.a (on the front of a rect() that is its right end, +x). */
+export const outside = (p, e) => (t) => p.ground(...at(e, t, 0.5));
+/** Is a `window` with these options a door? Timber with an upright in it and few rails is one; many rails are louvres. */
+export const isDoor = ({ door, glass, bars = [1, 2] }) => door ?? (typeof glass === 'string' && kindOf(glass) === KIND.wood && bars[0] > 0 && bars[1] < 4);
+/** Where a door `w` wide at (x, z), looking towards (nx, nz), has to begin: 3 cm above the highest ground before it. */
+export const threshold = (p, x, z, nx, nz, w) => Math.max(...[-w / 2, 0, w / 2].map((u) => p.ground(x + nz * u + nx * 0.4, z - nx * u + nz * 0.4))) + 0.03;
 
 /** Roof over a ring that is star-shaped around `c`; `y` is a height or a function (x, z). */
 export function lid(f, ring, c, y, hex) {
@@ -123,6 +135,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
   };
   const f = {
     gates: [], // blocks from gateBlocks()
+    panes: null, // houses.js gives a list, which the shop windows are written into
     /** Rainwater pipe at distance `t` along a wall, from the ground to a hopper under the eaves; `out` clears the cornices. */
     drain(e, t, y0, y1, { out = 0.1, hex = PIPE } = {}) {
       const x = e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, z = e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len, [nx, nz] = e.n, r = 0.06;
@@ -161,16 +174,19 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       });
     },
 
+    /** `threshold` on this house's ground. */
+    threshold: (...door) => threshold(p, ...door),
+    /** A door from the ground before it up to the height `head`. Returns where it begins. */
+    door(x, z, nx, nz, head, w, o) { const y = f.threshold(x, z, nx, nz, w); f.window(x, z, nx, nz, y, w, head - y, o); return y; },
     /** One window (or door, with `glass` a plain colour) in a wall point; y = sill. Set back `depth` metres into the wall by
      * `done()`, which cuts the hole; it stays flat on the surface where the facade has no wall of its own behind it. */
     window(x, z, nx, nz, y, w, h, o = {}) {
-      const { frame = C.trim, fw = 0.16, out = 0.09, bars = [1, 2], arch = false, sill = 0, hood = 0, lit = 0.4, proud = 0 } = o;
+      const { frame = C.trim, fw = 0.16, out = 0.09, bars = [1, 2], arch = false, crown = null, sill = 0, hood = 0, lit = 0.4, proud = 0 } = o;
       const glass = o.glass ?? (hash01(seed * 7919 + count) < lit ? litGlass : UNLIT);
       count++;
       // No window or door where a gateway will be cut (landmarks/gateways.js): half of one would be left.
       if (f.gates.length) for (let u = -w / 2 - fw; u <= w / 2 + fw; u += (w / 2 + fw) / 4) for (const v of [0.1, h / 2, h - 0.1]) if (inBlocks(f.gates, x + nz * u, y + v, z - nx * u)) return;
-      // Timber with an upright in it and few rails is a door; many rails are louvres.
-      const door = o.door ?? (typeof o.glass === 'string' && kindOf(o.glass) === KIND.wood && bars[0] > 0 && bars[1] < 4);
+      const door = isDoor(o);
       const smooth = w >= 1.2 && y < 12; // near the street: more corners in the arch
       x += nx * proud; z += nz * proud;
       const N = [nx, 0, nz], hw = w / 2, spring = h - w * 0.866, at = (u, v, d) => [x + nz * u + nx * d, y + v, z - nx * u + nz * d], pt = (q, d) => at(q[0], q[1], d);
@@ -181,6 +197,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
           for (let i = 0; i <= n; i++) l.push([-hw + r * Math.cos((q * i) / n), spring + r * Math.sin((q * i) / n)]);
           for (let i = n - 1; i >= 0; i--) l.push([hw - r * Math.cos((q * i) / n), spring + r * Math.sin((q * i) / n)]);
         } else if (!arch) l.push([hw + e, h + e], [-hw - e, h + e]);
+        else if (crown) for (let i = 0; i <= 12; i++) { const c = Math.cos((i / 12) * Math.PI); l.push([c * (hw + e), h - arch + crown(Math.abs(c)) * arch + e * (1 - c * c)]); } // a head of any other outline: `arch` high, crown(0..1) = how much of it from the middle to the side
         else { const r = arch === true ? hw : arch, top = h - r, n = smooth ? 10 : 6; for (let i = 0; i <= n; i++) { const q = (i / n) * Math.PI; l.push([Math.cos(q) * (hw + e), top + Math.sin(q) * (r + e)]); } }
         l.push([-hw - e, -e]);
         return l;
@@ -189,7 +206,9 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       const rise = o.point ? spring : arch ? h - (arch === true ? hw : arch) : h;
       const depth = o.depth ?? (typeof o.glass === 'string' && !bars[0] ? 0.32 : 0.2);
       // The hole is a little larger than the opening: its edge hides behind the frame.
-      openings.push({ x, y, z, nx, nz, depth, line: line(fw * 0.4), set: (g) => { // g = where the glass stands: 0.02 = flat
+      openings.push({ x, y, z, nx, nz, depth, line: crown ? hull(line(fw * 0.4)) : line(fw * 0.4), set: (g) => { // g = where the glass stands: 0.02 = flat
+      // A shop window: `shop`, or always lit, wide, and near the pavement. shops.js puts a room behind it, as wide as the glass: the wall before it hides the corners of an arched one.
+      if (f.panes && !door && (g < 0 || !(arch || o.point)) && (o.shop ?? ((o.lit >= 0.8 || kindOf(glass) === KIND.paneLit) && w >= 1.1 && h >= 1.5 && y < p.ground(x + nx * 0.6, z + nz * 0.6) + 1.35))) f.panes.push({ x: x + nx * g, y, z: z + nz * g, nx, nz, w, h });
       if (!door) for (let i = 1; i + 1 < inn.length; i++) f.tri(glass, pt(inn[0], g), pt(inn[i], g), pt(inn[i + 1], g), N);
       if (g < 0 && sash) sash.forEach((a, i) => { const k = (i + 1) % sash.length; f.quad(o.bar ?? frame, pt(a, g + 0.04), pt(sash[k], g + 0.04), pt(inn[k], g + 0.04), pt(inn[i], g + 0.04), N); });
       if (fw) {
@@ -204,7 +223,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       }
       const bar = (u0, u1, v0, v1) => f.quad(o.bar ?? frame, at(u0, v0, g + 0.03), at(u1, v0, g + 0.03), at(u1, v1, g + 0.03), at(u0, v1, g + 0.03), N);
       if (door) { leaves({ w, h, rise, g, at, N, wood: o.glass, bar: o.bar ?? o.glass, line: line(0), arch, point: o.point, panes: o.panes, fan: o.fan, planks: o.planks, many: bars[0] > 2 }); return; }
-      for (let i = 1; i <= bars[0]; i++) { const u = -hw + (w * i) / (bars[0] + 1); bar(u - (o.thick ?? 0.035), u + (o.thick ?? 0.035), 0, o.point ? spring + Math.sqrt(w * w - (Math.abs(u) + hw) ** 2) : arch ? rise + (h - rise) * Math.sqrt(1 - (u / hw) ** 2) : h); }
+      for (let i = 1; i <= bars[0]; i++) { const u = -hw + (w * i) / (bars[0] + 1); bar(u - (o.thick ?? 0.035), u + (o.thick ?? 0.035), 0, o.point ? spring + Math.sqrt(w * w - (Math.abs(u) + hw) ** 2) : arch ? rise + (h - rise) * (crown ? crown(Math.abs(u / hw)) : Math.sqrt(1 - (u / hw) ** 2)) : h); }
       for (let i = 1; i <= bars[1]; i++) { const v = (rise * i) / (bars[1] + (arch || o.point ? 0 : 1)); bar(-hw, hw, v - (o.thick ?? 0.03), v + (o.thick ?? 0.03)); }
       } });
       if (sill) f.block(x, z, nx, nz, w + 2 * fw + 0.2, y - fw - 0.12, y - fw, sill, frame);
@@ -362,6 +381,8 @@ export function facade(p, seed = 1, litGlass = ROOM) {
 }
 
 const area = (q) => { let a = 0; for (let i = 0; i < q.length; i++) { const v = q[i], w = q[(i + 1) % q.length]; a += v[0] * w[1] - w[0] * v[1]; } return a / 2; };
+/** The outline without its dents, counter-clockwise: holes have to be convex. */
+const hull = (pts) => { const q = [...pts]; for (let i = 0; i < q.length;) { const a = q[(i + q.length - 1) % q.length], b = q[i], c = q[(i + 1) % q.length]; if ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) < 0) { q.splice(i, 1); i = Math.max(0, i - 1); } else i++; } return q; };
 /** Split convex polygon `q` by the line a -> b: [left of it, right of it]. */
 function split(q, a, b) {
   const L = [], R = [], dx = b[0] - a[0], dy = b[1] - a[1], first = dx * (q[0][1] - a[1]) - dy * (q[0][0] - a[0]);

@@ -4,5 +4,6 @@
     "target": "esnext", "module": "esnext", "moduleResolution": "bundler", "moduleDetection": "force",
     "lib": ["esnext", "dom", "dom.iterable", "webworker"], "types": ["vite/client"]
   },
-  "include": ["src", "public", "scripts", "vite.config.js"]
+  "include": ["src", "public", "scripts", "vite.config.js"],
+  "exclude": ["scripts/webgpu/jobs"]
 }

@@ -5,8 +5,9 @@ Run after build_outskirts.py, which starts that file anew. Running it again chan
 World Resources Institute, CC BY 4.0) and the city's photo of 2025 (CC0); some 110 squares of it more than that script needs are fetched into RAW_DIR.
 It ends at the border of Mölndal and Partille: what lies beyond stays not known.
 
-1. Where trees stand close together by those heights, and the photo, which is the younger, has the look of crowns too, the ground becomes wood.
+1. Where those heights show trees and the photo, which is the younger, has the look of crowns, the ground becomes wood: the surer the one is, the less the other has to be.
 2. The map only says "wood". Bits 6-7 of its pixels now say how much of the wood around is green on that photo of early spring: see MIX.
+3. The single trees of far-trees.txt that stand in a wood now are taken out of that list.
 """
 import gzip, json, pathlib, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -25,7 +26,19 @@ from measure_heights import M_LAT, M_LON, ORIGIN, Remote
 AREA = -7000, -7000, 7000, 6000     # m, west, south, east, north: whole km round all of the ground map
 WOOD, WATER, ROAD = 1, 4, 24         # the first two: their places in KINDS of build_outskirts.py; the bits of a road
 SIDE = 14000                        # m, of the square of canopy heights that begins in the north-west of AREA
-TALL, CLOSE = 5, 0.6                # m: crowns that high cover at least this share of the ground around, 24 m wide
+TALL, LEAST_TALL, SURE = 5, 0.2, 0.95  # m; the least share of the ground around, 24 m wide, under crowns that high; and the least sum of that share and the chance that the photo shows crowns
+# Woods read off the photo by eye, because their trees were too low when the heights were measured: x, z of the outline in m, z south.
+SEEN = [
+    [(-4644, -573), (-4607, -586), (-4570, -591), (-4549, -567), (-4545, -545), (-4570, -542), (-4572, -509), (-4594, -488), (-4597, -467), (-4624, -470),
+     (-4628, -436), (-4657, -428), (-4678, -436), (-4681, -473), (-4672, -515), (-4663, -552)],  # between the towers in Länsmansgården's south
+    [(-716, -4677), (-709, -4668), (-698, -4654), (-681, -4645), (-656, -4650), (-647, -4657), (-626, -4666), (-620, -4688), (-606, -4688), (-606, -4600), (-716, -4600)],  # south and east of the hall in Hökälla
+    [(-789, -4650), (-754, -4656), (-753, -4632), (-747, -4612), (-744, -4583), (-745, -4562), (-772, -4565), (-780, -4568), (-834, -4568), (-834, -4596), (-807, -4600), (-807, -4624), (-789, -4624)],  # round the long block there
+    [(2896, -2808), (2940, -2834), (2987, -2843), (3029, -2865), (3092, -2849), (3142, -2824), (3174, -2770), (3209, -2688), (3187, -2650), (3130, -2616), (3066, -2609), (3041, -2625), (2978, -2631),
+     (2940, -2657), (2921, -2695), (2902, -2751)],  # the hill round (3040, -2740): oaks round bare rock
+    # These two were read off the photo of 2021, as that of 2025 ends north of them.
+    [(425, 4130), (456, 4130), (470, 4150), (487, 4200), (497, 4235), (450, 4235), (444, 4190), (430, 4150)],  # a ravine in the woods of Toltorp
+    [(1670, 4130), (1820, 4130), (1822, 4160), (1800, 4195), (1770, 4225), (1735, 4225), (1690, 4190)],  # a wet thicket south of the path
+]
 VERGE = 3                           # m from the edge of a street, a path or a house
 LEAST = 0.3                         # ha: smaller groups of trees are no wood
 PATCH = 4                           # pixels: of all in such a square, 32 m wide, the bits are the same
@@ -92,8 +105,11 @@ def main(raw="data-raw", out="public/data"):
     down, right = (AREA[3] - y1) // step, (x0 - AREA[0]) // step
     around = lambda a: ndimage.uniform_filter(a, 3, mode="nearest")[down:down + H, right:right + W]
     kind = ground & 7
-    trees = (around(share) >= CLOSE) & (around(crowned(raw, share)) > 0.5) & (kind != WATER) & (ground & ROAD == 0) & (kind != WOOD) & ~real
+    free = (kind != WATER) & (ground & ROAD == 0) & (kind != WOOD) & ~real
+    high, crown = around(share), around(crowned(raw, share))  # neither is sure alone: the heights miss young and bare trees, the photo mistakes brush and shadows for them
+    trees = (high >= LEAST_TALL) & (crown > 0.5) & (high + crown >= SURE) & free
     trees = ndimage.binary_opening(trees, np.ones((3, 3)))  # a wood, not the edge of one
+    trees |= free & shapely.contains_xy(shapely.MultiPolygon([[[(a, -b) for a, b in ring]] for ring in SEEN]), x, y)
     trees[trees] = ~beside(whole, head, np.c_[x[trees], y[trees]])
     parts, _ = ndimage.label(trees | (kind == WOOD))
     big = np.bincount(parts.ravel()) * step ** 2 / 1e4 >= LEAST
@@ -115,6 +131,11 @@ def main(raw="data-raw", out="public/data"):
     whole[first:first + W * H] = ground.tobytes()
     old, new = path.stat().st_size, pack.compress(bytes(whole))
     path.write_bytes(new)
+    listed = [line.split() for line in (path.parent / "far-trees.txt").read_text(encoding="utf-8").splitlines()]  # x and z in half metres: far_trees.py
+    in_wood = lambda t: ground[int((int(t[1]) / 2 + y1) // step), int((int(t[0]) / 2 - x0) // step)] & 7 == WOOD
+    single = [t for t in listed if not in_wood(t)]  # the game fills woods up by itself
+    (path.parent / "far-trees.txt").write_text("".join(" ".join(t) + "\n" for t in single), encoding="utf-8")
+    print(f"{len(listed) - len(single)} single trees left out, for they stand in a wood now")
     of = lambda k: green[known & (ground >> 6 == k)]
     print(f"{found.sum() * step ** 2 / 1e4:.0f} ha of wood that no map has;", f"{wood.sum() * step ** 2 / 1e6:.0f} km2 of wood, {known.sum() / wood.sum():.0%} on the photo;", ", ".join(f"{k}: {len(of(k)) / known.sum():.0%}, of which green {of(k).mean():.0%}" for k in (1, 2, 3)),
           f"; {old} -> {len(new)} bytes, {time.time() - t0:.0f} s")

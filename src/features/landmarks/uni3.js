@@ -12,7 +12,7 @@ const BLUE = { skin: paint('#3b4d5b', 'enamel'), joint: paint('#232e37', 0), gla
 const BRASS = { skin: paint('#a69370', 'enamel'), joint: paint('#4a4234', 0), glass: panes('#5b8f90', 0.35) };
 const RED = { skin: paint('#7b3a40', 'enamel'), joint: paint('#4b1a22', 0), glass: panes('#44686c', 0.4) };
 const BLACK = { skin: paint('#25292d', 'enamel'), joint: paint('#3a3f43', 0), glass: panes('#343d44', 0.4) };
-const BRICK = paint('#aaaaa3', 'brick'), CONCRETE = paint('#b3afa6', 'step'), FOOT = { glass: panes('#3f5458', 0.7) };
+const BRICK = paint('#aaaaa3', 'brick'), CONCRETE = paint('#b3afa6', 'concrete'), FOOT = { glass: panes('#3f5458', 0.7) };
 const FELT = paint('#6d7275', 'roofing'), SEDUM = paint('#635d48', 'roofing'), DECK = paint('#85796d', 'wood'), DARK = paint('#2a2d30', 0), SHEET = paint('#6f6c62', 'copper');
 const RIBBED = paint('#2c2d30', 37), HOTRED = paint('#a03341', 'copper'), GILT = paint('#a28749', 'copper'), ROOFGLASS = paint('#2f6280', 'pane'), BAR = paint('#6fa9b3', 0), SOLAR = paint('#1f2a3a', 'enamel'), STEEL = paint('#474b4e', 0), GOLD = paint('#b98a35', 'copper'), MESH = paint('#c39a48', 0), HOTEL_TOP = 37.5, HOTEL_DOOR = [-1065, 397];
 

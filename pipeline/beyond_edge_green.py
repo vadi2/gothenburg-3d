@@ -40,6 +40,7 @@ SAND = [[(3855.6, 405.4), (3861.5, 403.9), (3876.5, 411.3), (3880.4, 407.0), (38
 # The plots at Sanna, on both sides of the lane, from the same photo, m. The map has one area there, with the cottages and much of the wood in it
 DUG = [[(-4070.7, -2509.5), (-4055.0, -2483.0), (-4026.0, -2455.0), (-4026.0, -2410.0), (-4012.0, -2412.0), (-4007.0, -2439.0), (-3982.0, -2458.0), (-3965.0, -2475.0), (-3990.0, -2505.0), (-3998.0, -2531.0), (-4012.0, -2535.0), (-4055.0, -2526.0)],
        [(-4063.3, -2604.8), (-4004.7, -2573.6), (-3971.7, -2561.7), (-3960.7, -2577.3), (-3947.9, -2586.5), (-3949.7, -2603.0), (-3964.4, -2621.3), (-3991.9, -2630.5), (-4008.3, -2654.3), (-4036.8, -2658.0), (-4047.8, -2636.0)]]
+MEADOWS = [(-2530, -2668), (-2495, -2609)]  # x east and z south of the middle of two pitches of the map in one meadow by Slätta Damm: in 2025 an oval path was mown in it (T73)
 FULL = {"pitch", "sand", "plaza", "pedestrian", "playground", "construction"}       # no tree by a guess from space there
 
 
@@ -62,6 +63,8 @@ def lawns(raw, land):
         ground = shapely.make_valid(proj_geom(shapely.from_wkb(r["geometry"]))).intersection(NEAR)
         if r["class"] == "allotments" and ground.intersects(dug):
             ground = ground.intersection(dug)
+        if r["class"] == "pitch" and any(ground.centroid.distance(shapely.Point(x, -z)) < 10 for x, z in MEADOWS):
+            continue
         # The yards were traced from the photo, so they know better than the map where a lawn ends; asphalt_yards.py would cut the lawn out of them
         if r["class"] not in ("pitch", "playground"):
             ground = ground.difference(asphalt)
@@ -155,9 +158,15 @@ def main(raw="data-raw", out="public/data"):
         parts, _ = ndimage.label(green)
         green &= (np.bincount(parts.ravel()) >= crowns.STANDS * crowns.FINE ** 2)[parts]
         under, conifers = ndimage.uniform_filter(green.astype(np.float32), 6) > 0.8, cKDTree(city[needle])
+        stands = crowns.stands_by(raw, tall, west, north)
+        for sort in found:
+            found[sort] = [p for p in found[sort] if np.hypot(*(np.array(crowns.FELLED) - p[:2]).T).min() > 1]
         for sort in ("any", "broad"):  # a trunk under a green crown, or beside a surveyed conifer, is that conifer
             q = np.array(found[sort])
-            found[sort] = q[~((conifers.query(q)[0] <= crowns.SAME) | (inside(under, q) if sort == "any" else False))]
+            shaded = inside(under, q) if sort == "any" else np.zeros(len(q), bool)
+            lawn = shaded & ~inside(forest, q)
+            shaded[lawn] = stands(q[lawn])  # not in the shadow of its bare neighbour
+            found[sort] = q[~((conifers.query(q)[0] <= crowns.SAME) | shaded)]
         old = np.concatenate([np.reshape(v, (-1, 2)) / 10 for v in data["trees"].values()])
         known = np.concatenate([old, *(np.array(v) for v in found.values())])
         # The city's surveyed trees, unless they are mapped or a house stands there by now
@@ -169,11 +178,16 @@ def main(raw="data-raw", out="public/data"):
         i, j = (v.ravel() for v in np.meshgrid(np.arange(n), np.arange(n)))
         spot = np.c_[west + (i + rand.uniform(0.15, 0.85, n * n)) * crowns.STAND, north - (j + rand.uniform(0.15, 0.85, n * n)) * crowns.STAND]
         spot = spot[inside(green, spot) & shapely.contains_xy(strip, spot)]
-        found["scotspine"] = spot[cKDTree(known).query(spot)[0] > 3.4]
+        spot = spot[cKDTree(known).query(spot)[0] > 3.4]
+        lawn = np.flatnonzero(~inside(forest, spot))
+        shadow = lawn[~stands(spot[lawn])]
+        found["scotspine"] = np.delete(spot, shadow, 0)
+        print(f"{name}: {len(shadow)} of {len(lawn)} evergreens outside woods were shadows")
         known = np.concatenate([known, found["scotspine"]])
         # One under each crown that is on no map
         shut = forest | built | road | painted(full, west, north, side) | ~painted([strip], west, north, side)
         found["seen"] = canopy.tops(tall, known, shut, west, north)
+        found["seen"] = found["seen"][cKDTree(crowns.FELLED).query(found["seen"])[0] > 5]
         for sort, places in found.items():
             q = crowns.snapped(np.reshape(places, (-1, 2)))
             data["trees"].setdefault(sort, []).extend(int(v) for v in q[~shapely.contains_xy(margin, q / 10)].ravel())  # one that is now on the line would be the city's next time

@@ -91,7 +91,7 @@ function* index(kind, items, parts, near, which, bit) {
       bars.push(it.x + ax * c + az * s, it.z - ax * s + az * c, it.x + bx * c + bz * s, it.z - bx * s + bz * c, r);
     }
   }
-  const n = bars.length / 5, size = 2 ** Math.ceil(Math.log2(Math.max(64, n / 2)));
+  const n = bars.length / 5, size = 2 ** Math.ceil(Math.log2(Math.max(64, 2 * n))); // so that few places share a list with others far away
   const cellOf = (ix, iz) => (Math.imul(ix, 73856093) ^ Math.imul(iz, 19349663)) & (size - 1);
   const eachCell = (i, fn) => { // every cell from which a disc could touch bar i
     const [ax, az, bx, bz, r] = [bars[i], bars[i + 1], bars[i + 2], bars[i + 3], bars[i + 4] + MARGIN];
