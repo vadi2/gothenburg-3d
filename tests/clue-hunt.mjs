@@ -348,7 +348,8 @@ async function without() { // Somebody who does not want it
   await page.evaluate(() => { const { ctx } = window.__game; ctx.player.position.x -= 9000; ctx.hunt.update(0.3); });
   check('riding to where clues are, one comes', await placeOf(page) !== null, await card(page));
   const fill = (list) => page.evaluate((found) => localStorage.setItem('g3d-hunt-album', JSON.stringify({ found })), Object.fromEntries(list.map(({ id }) => [id, [1, '2026-01-02']])));
-  await fill(clues.filter(({ area, id }) => area !== 'hisingen' || id === 'karlatornet'));
+  const filled = clues.filter(({ area, id }) => area !== 'hisingen' || id === 'karlatornet');
+  await fill(filled);
   await open('', false);
   check('a clue over the river is only offered', (await card(page)).includes('That is across the river.') && await placeOf(page) === null, await card(page));
   await page.keyboard.press('KeyJ');
@@ -376,7 +377,7 @@ async function without() { // Somebody who does not want it
     stamps = drawn.stamps;
     return [stamps.length, drawn.circles];
   };
-  same('every find is on the map', await onMap(), [clues.filter(({ area }) => area !== 'hisingen').length, 0]);
+  same('every find is on the map', await onMap(), [filled.length, 0]);
   await page.click('#clue-hunt-toggle');
   same('without the game none is', await onMap(), [0, 0]);
   await switchOn(page);
