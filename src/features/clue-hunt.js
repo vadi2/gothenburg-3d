@@ -4,7 +4,7 @@
 import { t } from '../core/i18n.js';
 import { isGameKey } from '../core/keys.js';
 import { createClueHunt } from '../ui/clue-hunt.js'; // not import() later: see histories.js
-import { browserStore, createAlbum, rememberSwitch, startsOn } from '../ui/clue-hunt-state.js';
+import { browserStore, createAlbum, hasMet, rememberMet, rememberSwitch, startsOn } from '../ui/clue-hunt-state.js';
 
 let on = startsOn(location.search, navigator.webdriver, browserStore), changed = () => {}; // changed: once the button in the menu is there, it says what `on` is
 
@@ -47,7 +47,7 @@ export default {
       hunt?.show(on, note);
     };
     function make() {
-      hunt = createClueHunt(ctx, { clues: fetched.clues, tales: ctx.histories.make(fetched.texts), album: createAlbum(browserStore), leave: () => change(false, true) });
+      hunt = createClueHunt(ctx, { clues: fetched.clues, tales: ctx.histories.make(fetched.texts), album: createAlbum(browserStore), leave: () => change(false, true), welcome: !hasMet(browserStore), begun: () => rememberMet(browserStore) });
       ctx.histories.opened = hunt.told;
       ctx.hunt = hunt;
       show();

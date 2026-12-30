@@ -54,10 +54,9 @@ const HOUSES = [
   // Block 12: Haga Nygata 5 and 7 are wood; no. 9 stands on a cellar storey of yellow brick; the two that the map has too low are landshövdingehus.
   [-739, 949, 'haWood'], [-716, 956, 'haWood'], [-710, 970, 'haCellar'], [-742, 968, 'haLand', 96, 1], [-742, 995, 'haLand', 96, 1],
   [-765, 1037, 'haLand'], [-718, 1047, 'haLand'],
-  // Block 13: Haga Nygata 11 (three floors), 13 and 15; Västra Skansgatan 10.
-  [-672, 964, 'haWood'], [-652, 969, 'haWood'], [-632, 974, 'haWood'], [-689, 1019, 'haWood'],
-  // Block 14, the school of 1988, 2 m high on the map.
-  [-603, 1008, 'haSchool', 72, 1],
+  // Block 13: Haga Nygata 11 (three floors) and 13; Västra Skansgatan 10.
+  [-672, 964, 'haWood'], [-652, 969, 'haWood'], [-689, 1019, 'haWood'],
+  // Haga Nygata 15 and block 14, the school of 1988, are models of their own: landmarks/haga-school.js.
   // North half of block 10, 1986; block 15, 1980s; block 16, 1985, but for the corner of 1906 and the front on Linnégatan; block 17, 1983.
   [-839.2, 950.5, 'haNewOchre'], [-817.3, 1073, 'haNewCream'], [-868.7, 1048, 'haNewBrown'], [-863.6, 1071.5, 'haNewBrown'], [-877.9, 1101.3, 'haNewBrown'],
   [-882.9, 1147.3, 'haNewOrange'], [-898.5, 1166.6, 'haNewOrange'],
