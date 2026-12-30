@@ -3,7 +3,7 @@
 const SWITCH = 'g3d-hunt', MET = 'g3d-hunt-met', ALBUM = 'g3d-hunt-album';
 export const HINTS = 3;           // texts of a clue. The first is the clue itself
 export const FAR = 1000;          // m, some minutes: a clue farther away, or over the river, is offered, not given
-export const NEARBY = 300;        // m: as near "Take me closer" goes
+const NEARBY = 300;               // m: as near "Take me closer" goes
 const AROUND = 8, STREET = 60;    // ways round a building to look for a place there, and m from each to a street
 const CLOSE = 60, APART = 250;    // m: a clue is no nearer than that, the first one and the later ones
 const LANDING = 1000;             // m: an easy one this near is the first of all
@@ -90,6 +90,8 @@ export function choose(clues, album, far, aside = new Set()) {
   return (first && fresh.find((c) => c.clue.easy && c.far >= CLOSE && c.far <= LANDING)) || nearest(fresh) || nearest(left) || null;
 }
 
+/** Whether one can be put down on a street. */
+export const stops = ({ level, cls }) => level === 0 && !['motorway', 'trunk', 'steps', 'layby'].includes(cls);
 /** Where "Take me closer" ends: a street NEARBY the building at x, z, on its side of the river and rather on the side one comes from. `street(x, z, r)`: the nearest within r, or null. */
 export function closer({ x, z }, from, street) {
   const facing = Math.atan2(from.x - x, from.z - z);

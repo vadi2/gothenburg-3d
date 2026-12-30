@@ -62,6 +62,7 @@ html.touch #clue-hunt.found:not(.folded) .fold::after { display: none; }
 html.touch #clue-hunt.found .fold::after { border-color: #1d2b38; }
 html.touch #clue-hunt.folded { flex-flow: row wrap; right: auto; max-width: calc(100vw - 24px); align-items: center; gap: 0 8px; padding: 0 0 0 14px; }
 html.touch #clue-hunt.folded :is(.texts, .more, .count, .acts button:not(.main)) { display: none; } /* "This is it" stays, for who rides by */
+html.touch #clue-hunt.folded .texts:has(.far) { display: block; flex: 1 0 100%; order: 1; padding: 0 14px 10px 0; } /* nobody is taken away without a word of where to */
 html.touch #clue-hunt.folded .say { flex: 1 0 100%; box-sizing: border-box; padding-right: 14px; margin: 0; }
 html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; }
 @media (max-height: 520px) { /* a phone on its side: between the words at the top and the street at the bottom, all buttons in one line */

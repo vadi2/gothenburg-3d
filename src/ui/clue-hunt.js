@@ -6,7 +6,7 @@ import { lang, t } from '../core/i18n.js';
 import { button, keepToItself } from './live-feed.js';
 import { createAlbumPage, howItWorks, metres, nameOf, stampOf, standing } from './clue-hunt-album.js';
 import { GRADES, METAL } from './clue-hunt-stamps.js';
-import { choose, closer, FAR, HINTS, north, progress, towards } from './clue-hunt-state.js';
+import { choose, closer, FAR, HINTS, north, progress, stops, towards } from './clue-hunt-state.js';
 import './clue-hunt.css';
 
 const STILL = 0.5, MOVING = 1.5;   // m/s: standing, and riding: on a phone the card folds
@@ -19,7 +19,6 @@ const RODE = 30;                   // m from where the clue was given, for the s
 const SAME = 20;                   // m: neither warmer nor colder
 const NOTE = 7;                    // s: the note after "Just explore"
 const AWAY = 60;                   // m after a find: the next clue
-const NO_STOP = new Set(['motorway', 'trunk', 'steps', 'layby']); // no place to be put down
 const CIRCLE = 90, ASIDE = 45;     // m: the circle on the map, and how far its middle may be from the building
 const TELLS = 100;                 // m: a name on the horizon this near to the building tells which it is
 const KEPT = 2500;                 // m: a clue somebody was at, or chose, and is farther away now makes way for another
@@ -175,8 +174,9 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
   }
   /** The clue if it is near, or first how far it is and whether to go there by itself. */
   function consider(next) {
-    if (effort(next) <= FAR) { give(next); return; }
+    if (ctx.mode === 'ride' && effort(next) <= FAR) { give(next); return; } // in the air nobody knows yet where one lands
     met();
+    from ??= player.position.clone();
     won = clue = null;
     offer = next;
     tell('');
@@ -184,7 +184,9 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
   }
   /** To a street not far from the clue on offer, and there it is. */
   function jump() {
-    const it = offer, spot = closer(it.place.parts[0], player.position, (x, z, r) => ctx.nearestRoad(x, z, r, (s) => s.level === 0 && !NO_STOP.has(s.cls)));
+    if (!riding()) return; // while another place is being prepared nobody can be put down
+    aside.clear(); // what was far off when it was put aside may be near there
+    const it = offer, spot = closer(it.place.parts[0], player.position, (x, z, r) => ctx.nearestRoad(x, z, r, stops));
     if (spot) ctx.land(spot.x, spot.z, true); // the bike is there at once, what stands around it a moment later
     give(it);
   }
@@ -193,11 +195,10 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
     const kept = known.find(({ id }) => id === album.now && !album.has(id));
     if (won) tales.close(); // its story
     won = clue = offer = null;
-    if (kept && !aside.has(kept.id) && away(kept) <= KEPT) { consider(kept); return; }
-    const found = pick();
-    if (found) { consider(found.clue); return; }
-    tell('');
-    draw();
+    const mine = kept && !aside.has(kept.id) && away(kept) <= KEPT, it = mine ? kept : pick()?.clue;
+    if (!mine && album.now) album.now = null; // else it would come back once something near is found
+    if (it) consider(it);
+    else { tell(''); draw(); }
   }
   function swap() {
     const old = clue ?? offer;
@@ -346,8 +347,10 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
         return;
       }
       where();
-      if (offer && effort(offer) <= FAR) give(offer);
-      else if (offer && offer.id !== album.now && pick().far <= FAR) next(); // one that somebody chose stays
+      if (offer) {
+        if (effort(offer) <= FAR) give(offer);
+        else if (offer.id !== album.now && pick().far <= FAR) next(); // one that somebody chose stays
+      }
       if (!clue) return;
       if (away(clue) <= BEFORE) passed = 0;
       if (stood > LINGER[0] && player.position.distanceTo(from) > RODE && away(clue) < LINGER[1] && ahead(BEFORE, LINGER[2])?.place === clue.place) found();
