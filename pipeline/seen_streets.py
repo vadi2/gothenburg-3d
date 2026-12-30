@@ -16,7 +16,7 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 
 # World metres, x east and z south, as in the game's address. "ends": where the map has the two ends. "line": where it runs instead.
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
-# "c", "sc", "w" (dm), "s" (the surface, as in path_surfaces.py), "ln" and "np" (as in no_pavements.py) are set as they stand; "sc", "s" or "f": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there. "new": the map has no such path.
+# "c", "sc", "w" (dm), "s" (the surface, as in path_surfaces.py), "ln", "np" (as in no_pavements.py) and "ow" (1: one-way as drawn) are set as they stand; "sc", "s", "f" or "ow": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there. "new": the map has no such path.
 SEEN = [
     # Centralstationen: the low strips between the tracks, for the carts of those who work there: no streets, and no tyre marks (T24, src/features/train-platforms.js)
     {"ends": [(397.5, -209.4), (669.4, -296.1)], "drop": True}, {"ends": [(386.1, -243.7), (557.5, -299.7)], "drop": True}, {"ends": [(391.9, -226.1), (663.7, -309.6)], "drop": True},
@@ -24,6 +24,22 @@ SEEN = [
     *({"ends": ends, "s": None} for ends in (
         [(494.3, 539.0), (517.7, 513.2)], [(482.9, 528.1), (509.3, 502.0)], [(487.7, 533.5), (513.2, 506.9)],
         [(479.3, 524.1), (505.5, 497.2)], [(472.6, 516.0), (499.2, 487.1)], [(475.7, 520.2), (501.4, 491.8)])),
+    # Södra Sjöfarten beside the trunk road's ramp: no roundabout, one link of two lanes up to Norra Sjöfarten
+    {"ends": [(24.4, -452.9), (11.2, -439.0)], "drop": True},
+    {"ends": [(11.2, -439.0), (9.9, -421.2)], "drop": True},
+    {"ends": [(9.9, -421.2), (14.0, -420.5)], "line": [(9.9, -421.2), (23.4, -419.1)], "w": 78},
+    {"ends": [(23.4, -419.1), (33.3, -410.8)], "line": [(23.4, -419.1), (27.5, -416.0), (33.3, -410.8)], "np": [0, 1]},
+    {"ends": [(23.4, -419.1), (11.2, -439.0)], "line": [(23.4, -419.1), (21.6, -427.0), (21.4, -435.0), (22.2, -444.0), (24.4, -452.9)], "ow": None, "w": 78, "np": [0, 3]},
+    # Sanna: the footway goes round the preschool's small green pitch, trodden in the grass, not across it (src/yards/school-yards.js)
+    {"ends": [(-3258.1, 2430.9), (-3134.5, 2408.5)], "split": (-3173.8, 2425.4)},
+    {"ends": [(-3173.8, 2425.4), (-3134.5, 2408.5)], "c": "path",
+     "line": [(-3173.8, 2425.4), (-3165.0, 2426.6), (-3155.0, 2424.0), (-3146.5, 2419.0), (-3141.5, 2413.0), (-3134.5, 2408.5)]},
+    # Liseberg: shrubs round the southern leg of the big wheel, no path under it
+    {"ends": [(1376.5, 1254.4), (1343.8, 1237.2)], "split": (1348.3, 1248.0)},
+    {"ends": [(1376.5, 1254.4), (1348.3, 1248.0)], "drop": True},
+    # Masthugget: the footway behind the house begins in its yard, not up on the bare rock
+    {"ends": [(-1227.4, 1665.0), (-1273.6, 1776.9)], "split": (-1220.4, 1666.1)},
+    {"ends": [(-1227.4, 1665.0), (-1220.4, 1666.1)], "drop": True},
     # The covered footbridge from the trade fair to Focushuset: its two ways run inside it, a floor above the street (src/features/landmarks/focushuset.js)
     {"ends": [(1511.2, 940.4), (1452.8, 951.9)], "drop": True},
     {"ends": [(1510.6, 936.1), (1452.3, 947.9)], "drop": True},
@@ -384,8 +400,8 @@ def fix(segs):
                 print("no point to move any more:", was, "of", seen["ends"])
         for t in roads if move else []:
             t["p"] = [v for p in points(t) for v in move.get(p, p)]
-        s.update({k: seen[k] for k in ("c", "sc", "w", "s", "f", "ln", "np") if k in seen})
-        for k in ("sc", "s", "f"):
+        s.update({k: seen[k] for k in ("c", "sc", "w", "s", "f", "ln", "np", "ow") if k in seen})
+        for k in ("sc", "s", "f", "ow"):
             if s.get(k, "") is None:
                 del s[k]
         changed += json.dumps(s) != before
