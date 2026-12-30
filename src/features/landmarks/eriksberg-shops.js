@@ -1,9 +1,9 @@
-// The two shop halls at Eriksberg, north of the railway (Gert Wingårdh, 2001). Each has one flat roof of grey sheet that leans: 5 m over the street, 8 to 10 m
-// over the car park. Before the middle of both fronts a second roof floats a metre higher: a red-brown timber frame on pairs of leaning posts, clear between its rafters.
+// The two shop halls at Eriksberg, north of the railway (Gert Wingårdh, 2001). Each has one flat roof of grey sheet that leans: 5 to 6 m high on the side
+// away from the car park and at the ends, up to 10 m (west) and 8 m (east) at the middle of the fronts. Before the middle of both fronts a second roof floats a metre higher: a red-brown timber frame on pairs of leaning posts, clear between its rafters.
 // Walls: concrete, over it grey-brown boards between red-brown rails, at the top upright battens. Only the entrances have glass.
 // Outlines of the halls from the map; every height, and the outline of the frames, from the city's base map (the lines "Takkonturer" and "Skärmtak"), rafters and beams
 // from its aerial photo of 2025, where one sees through them (in 2023 they still carried white sheets). Walls, posts and the entrances near the inner corner from a photo of 2012.
-// Guesses: the walls towards the streets, how the other entrances and the goods doors look; most entrances stand where the map has a shop.
+// Guesses: the walls towards the streets, how the other entrances and the goods doors look; about half of the entrances stand where the map has a shop.
 // Local frames: x = east, z = south, y = 0 at the car park.
 import { paint } from '../../core/landmark-kit.js';
 import { at as along, edges, lid, UNLIT, wall } from './facade.js';
@@ -11,7 +11,7 @@ import { counter } from './haga-dragonen.js';
 
 const ROOF = paint('#5a6062', 'copper'), TRIM = paint('#8d8a84', 0), CONCRETE = paint('#b4b2ab', 'concrete'), BOARDS = paint('#8f8579', 'lap'), DARK = paint('#4b443c', 'battens'), BATTEN = paint('#8f8070', 0);
 const TIMBER = paint('#76523a', 0), POST = paint('#7e4836', 0), GLAZING = paint('#dfe2e1', 0), DOOR = paint('#8b9396', 'copper'), PIPE = paint('#9a9d9c', 0), LANTERN = paint('#8fa3ad', 'paneLit');
-const HEAD = 2.9, DOOR_WIDE = 5, FOOT = 0.45; // m: top of the entrances and of the concrete; width of a goods door; half a post's foot
+const HEAD = 2.9, DOOR_WIDE = 5, FOOT = 0.45, BOX = 0.6; // m: top of the entrances and of the concrete; width of a goods door; half a post's foot; how far the entrances stand out
 
 const from = ([ox, oz], list) => list.map(([x, z]) => [x - ox, z - oz]);
 /** A plane through heights above the sea, in the frame of a hall whose y = 0 lies `sea` above it: fitted to the corners of the base map, all within 0.3 m. */
@@ -32,14 +32,16 @@ const HALLS = [
     frame: { top: plane(EAST, EAST_SEA, 0.0061618, 0.0524684, 44.1112), heart: [-20, 34], rafters: [0.138, 0.9904], beams: [2.4, 5.6, 8.8, 12.4],
       ring: from(EAST, [[-2722.9, -215.7], [-2737.9, -200.3], [-2767.7, -196.1], [-2779.7, -207.8]]),
       feet: from(EAST, [[-2771, -202.4], [-2755.3, -204.6], [-2739.5, -206.8]]), lean: [[0.9904, -0.138], [0.9904, -0.138], [0.9904, -0.138]] },
-    vents: [[-2729, -247.6], [-2696.2, -252.7], [-2711.3, -236.7], [-2715.9, -231.4], [-2726.6, -213.6], [-2759.6, -214.3], [-2751.4, -215]], goods: [[2, 0.3], [9, 10.8]] },
+    vents: [[-2729, -247.6], [-2696.2, -252.7], [-2711.3, -236.7], [-2715.9, -231.4], [-2759.6, -214.3], [-2751.4, -215]], goods: [[2, 0.3], [9, 10.8]] },
 ];
 
+/** The piece of wall `e` from t0 to t1 metres along it, moved out by d. */
+const piece = (e, t0, t1, d = 0) => ({ ...e, a: along(e, t0, d), b: along(e, t1, d), len: t1 - t0 });
 const footOf = ([x, z]) => [[x - FOOT, z - FOOT], [x + FOOT, z - FOOT], [x + FOOT, z + FOOT], [x - FOOT, z + FOOT]];
 const spanOf = (h) => { const ys = h.frame.ring.map((v) => h.frame.top(...v)); return { ring: h.frame.ring, under: Math.min(...ys) - 0.9, top: Math.max(...ys) + 0.1 }; };
 export default HALLS.map((h) => ({
   name: h.name, at: h.o, origin: h.o, heading: 0, sea: h.sea, door: h.door, gates: false, solids: h.frame.feet.map(footOf), roofs: [spanOf(h)],
-  shops: Object.entries(h.fronts).flatMap(([i, ts]) => { const e = edges(h.ring)[i]; return ts.map((t) => counter(e, [t - 2.4, t + 2.4], t, HEAD - 0.2, h.top(...along(e, t)), true, { y: 4.3, out: 0.16 })); }),
+  shops: Object.entries(h.fronts).flatMap(([i, ts]) => { const e = edges(h.ring)[i]; return ts.map((t) => counter(piece(e, 0, e.len, BOX), [t - 2.4, t + 2.4], t, HEAD - 0.2, h.top(...along(e, t)), true, { y: 4.3, out: 0.16 - BOX })); }),
   build: (p, f, drop) => hall(p, f, drop, h),
 }));
 
@@ -63,21 +65,20 @@ function hall(p, f, drop, { ring, top, mid, fronts, frame, vents, lantern, goods
     for (const t of doors) entrance(p, f, e, t, stone);
     let at = 0.2;
     for (const t of [...doors, e.len + 4]) {
-      const end = t - 4.2, piece = { ...e, a: along(e, at), b: along(e, end) };
-      if (end - at > 1) for (let k = 0; k < 5; k++) rail(f, piece, (x, z) => p.ground(x + e.n[0], z + e.n[1]) + 0.55 + k * 0.2, 0.1, TIMBER);
+      const end = t - 4.2;
+      if (end - at > 1) for (let k = 0; k < 5; k++) rail(f, piece(e, at, end), (x, z) => p.ground(x + e.n[0], z + e.n[1]) + 0.55 + k * 0.2, 0.1, TIMBER);
       at = t + 4.2;
     }
   });
   for (const [i, start] of goods) {
     const e = walls[i], end = start + DOOR_WIDE, ground = p.ground(...along(e, start + DOOR_WIDE / 2, 1));
-    const piece = (t0, t1, d) => ({ ...e, a: along(e, t0, d), b: along(e, t1, d) });
-    wall(f, piece(start - 0.2, end + 0.2, 0.15), foot, ground + 4.4, TRIM);
-    for (let y = 0; y < 4.2; y += 0.6) wall(f, piece(start, end, 0.18), y ? ground + y : foot, ground + y + 0.56, DOOR); // slats, the frame shows between them
+    wall(f, piece(e, start - 0.2, end + 0.2, 0.15), foot, ground + 4.4, TRIM);
+    for (let y = 0; y < 4.2; y += 0.6) wall(f, piece(e, start, end, 0.18), y ? ground + y : foot, ground + y + 0.56, DOOR); // slats, the frame shows between them
   }
   lid(f, ring, mid, top, ROOF);
   const up = (dy) => (x, z) => top(x, z) + dy;
   for (const e of walls) {
-    const out = { ...e, a: along(e, -0.1, 0.14), b: along(e, e.len + 0.1, 0.14) };
+    const out = piece(e, -0.1, e.len + 0.1, 0.14);
     wall(f, out, up(-0.12), up(0.14), TRIM); wall(f, { ...e, n: [-e.n[0], -e.n[1]] }, up(0), up(0.14), TRIM); // the edge of sheet, from without and within
     strip(f, e.a, e.b, out.b, out.a, up(0.14), TRIM);
   }
@@ -90,21 +91,20 @@ function hall(p, f, drop, { ring, top, mid, fronts, frame, vents, lantern, goods
   lid(f, oval(2.2, 20.5), lantern, up(1.14), LANTERN);
 }
 
-const strip = (f, a, b, c, d, y, hex) => f.quad(hex, ...[a, b, c, d].map(([x, z]) => [x, y(x, z), z]), [0, 1, 0]);
+const strip = (f, a, b, c, d, y, hex, dir = 1) => f.quad(hex, ...[a, b, c, d].map(([x, z]) => [x, y(x, z), z]), [0, dir, 0]);
 
 /** A rail along a wall whose top follows y(x, z), 8 cm high and `d` deep. */
 function rail(f, e, y, d, hex) {
   const a = along(e, 0, d), b = along(e, e.len, d), P = ([x, z], [u, w], dy) => [x, y(u, w) + dy, z];
-  const from = along(e, 0), to = along(e, e.len);
-  f.quad(hex, P(a, from, -0.08), P(b, to, -0.08), P(b, to, 0), P(a, from, 0), [e.n[0], 0, e.n[1]]);
-  for (const [dy, dir] of [[0, 1], [-0.08, -1]]) f.quad(hex, P(from, from, dy), P(to, to, dy), P(b, to, dy), P(a, from, dy), [0, dir, 0]);
+  f.quad(hex, P(a, e.a, -0.08), P(b, e.b, -0.08), P(b, e.b, 0), P(a, e.a, 0), [e.n[0], 0, e.n[1]]);
+  for (const [dy, dir] of [[0, 1], [-0.08, -1]]) f.quad(hex, P(e.a, e.a, dy), P(e.b, e.b, dy), P(b, e.b, dy), P(a, e.a, dy), [0, dir, 0]);
 }
 
 /** A red-brown box before the wall with a glass door between two shop windows. */
 function entrance(p, f, e, t, head) {
-  const out = 0.6, [x, z] = along(e, t), low = f.threshold(...along(e, t, out), ...e.n, 7.6);
-  f.block(x, z, ...e.n, 7.6, low - 0.6, head + 0.05, out, TIMBER);
-  const pane = { frame: TIMBER, fw: 0.08, out: 0.04, depth: 0.12, proud: out, lit: 1, bar: PIPE };
+  const [x, z] = along(e, t), low = f.threshold(...along(e, t, BOX), ...e.n, 7.6);
+  f.block(x, z, ...e.n, 7.6, low - 0.6, head + 0.05, BOX, TIMBER);
+  const pane = { frame: TIMBER, fw: 0.08, out: 0.04, depth: 0.12, proud: BOX, lit: 1, bar: PIPE };
   for (const s of [-1, 1]) f.window(...along(e, t + s * 2.4), ...e.n, low + 0.25, 2.1, head - low - 0.6, { ...pane, bars: [1, 0], shop: true });
   f.window(...along(e, t), ...e.n, low, 2, head - low - 0.35, { ...pane, glass: UNLIT, bars: [1, 0], shop: false, door: false });
 }
@@ -116,18 +116,19 @@ function canopy(p, f, { ring, top, rafters: d, beams, feet, lean }) {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]), q = [(-(b[1] - a[1]) / len) * (w / 2), ((b[0] - a[0]) / len) * (w / 2)], L = [a, b].map(([x, z]) => [x + q[0], z + q[1]]), R = [a, b].map(([x, z]) => [x - q[0], z - q[1]]);
     wall(f, { a: L[0], b: L[1], n: q }, up(y0), up(y1), hex); wall(f, { a: R[0], b: R[1], n: [-q[0], -q[1]] }, up(y0), up(y1), hex);
     strip(f, L[0], L[1], R[1], R[0], up(y1), cap ?? hex);
-    f.quad(hex, ...[L[0], L[1], R[1], R[0]].map(([x, z]) => [x, top(x, z) + y0, z]), [0, -1, 0]);
+    strip(f, L[0], L[1], R[1], R[0], up(y0), hex, -1);
   };
   const offs = ring.map(([x, z]) => x * n[0] + z * n[1]);
   for (let off = Math.min(...offs) + 0.5; off < Math.max(...offs); off += 1.1) for (const [s, t] of inside(ring, d, n, off)) bar(spot(d, n, s, off), spot(d, n, t, off), 0.09, -0.28, 0, TIMBER, GLAZING);
-  // `beams` are measured along the rafters: from the origin, or from the wall where that stands askew.
+  // `beams` are measured along the rafters: from the origin, or, where the frame stands askew, from its edge nearest the wall.
   const start = d[0] === 1 ? 0 : Math.min(...ring.map(([x, z]) => x * d[0] + z * d[1]));
   for (const b of beams) for (const [s, t] of inside(ring, n, d, start + b)) bar(spot(n, d, s, start + b), spot(n, d, t, start + b), 0.2, -0.85, -0.28, TIMBER);
   for (const e of edges(ring)) bar(along(e, 0, -0.12), along(e, e.len, -0.12), 0.24, -0.8, 0.06, TIMBER, GLAZING);
   feet.forEach(([x, z], i) => {
     const g = p.ground(x, z), [u, w] = lean[i];
     p.cyl(0.5, FOOT * 1.6, 1.1, 4, CONCRETE, x, g + 0.25, z);
-    const ends = [-4.7, 4.7].map((s) => [x + u * s, top(x + u * s, z + w * s) - 0.55, z + w * s]);
+    const spans = inside(ring, [u, w], [-w, u], z * u - x * w), here = x * u + z * w, [s0, s1] = spans.find(([a, b]) => a < here && here < b);
+    const ends = [Math.max(-4.7, s0 - here + 0.2), Math.min(4.7, s1 - here - 0.2)].map((s) => [x + u * s, top(x + u * s, z + w * s) - 0.55, z + w * s]);
     ends.forEach(([a, y, c], k) => p.limb([x + u * (k ? 0.28 : -0.28), g + 0.7, z + w * (k ? 0.28 : -0.28)], [a, y, c], 0.19, 0.17, POST, 4));
     p.limb(...ends, 0.04, 0.04, PIPE, 5); // a steel tie between their heads
   });
