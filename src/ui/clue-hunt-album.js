@@ -12,6 +12,12 @@ const GROUPS = {
   theme: [['church', () => t('Churches')], ['trade', () => t('Trade and markets')], ['crown', () => t('Crown and defence')], ['stage', () => t('Stage and sport')], ['sea', () => t('Ships and the sea')], ['daily', () => t('Everyday life')], ['learn', () => t('Museums and learning')]],
 };
 
+/** How far one is with the district of a clue, in words. */
+export function districtOf({ area }, clues, album) {
+  const [found, all] = progress(clues.filter((c) => c.area === area), album), district = GROUPS.area.find(([id]) => id === area)[1]();
+  return found === all ? t('{district}: all {all} found', { district, all }) : t('{district}: {found} of {all}', { district, found, all });
+}
+
 /** The stamp of a found clue, as SVG. */
 export const stampOf = (clue, { hints }) => stamp(clue, clue.place.story.years.en ?? clue.place.story.years, GRADES[hints - 1]);
 
