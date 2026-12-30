@@ -86,7 +86,7 @@ export default {
               else for (const { xz } of splitRuns(cutAtEdges(run.xz, onWalk, 1), onWalk).filter((r) => !r.on)) // a street for walking is of one stone from wall to wall
                 for (const part of climbs ? [xz] : acrossBikes(xz)) later.push(() => {
                   const clear = climbs ? part : cutBack(ctx, s, part, 0, isCycleway); // no slabs over a cycle path: that one runs on
-                  const p = footpath(ctx, clear ?? part, w, clear ? top : top - UNDER_BIKES, null, s, climbs && rise);
+                  const p = footpath(ctx, clear ?? part, w, clear ? top : top - UNDER_BIKES, null, s, climbs && rise, null, part === xz ? null : xz);
                   paths.push(p); seg.made = p.kind;
                   if (clear && clear !== part) paths.push(footpath(ctx, part, w, top - UNDER_BIKES, p.kind, s)); // the corners beside it, where the two meet at a slant
                   if (clear && p.kind === 6 && !openWalk(s)) paths.push(bed(p));
@@ -325,8 +325,9 @@ function laid(xz, squares, color, red = color.r) {
 /**
  * A footpath: of what the map says (s.s, see pipeline/path_surfaces.py; 7 by eye, pipeline/seen_streets.py). Where it says nothing: slabs between houses, treads on steps,
  * and over grass asphalt if people have laid it, gravel if they have only walked it. Or a driveway, over a yard or over grass.
+ * whole: the footpath that `line` is cut from, so that all of its parts are of the same.
  */
-function footpath(ctx, line, width, y, kind = null, s = null, rise = null, onStone = null) { // onStone(x, z): for a drive, where no soil lies beside it
+function footpath(ctx, line, width, y, kind = null, s = null, rise = null, onStone = null, whole = null) { // onStone(x, z): for a drive, where no soil lies beside it
   if (s && kind === null && gardenPath(s)) { kind = 4; line = curved(line); }
   if (s && kind === null && seminaryPath(s)) { kind = 6; line = curved(line); }
   if (s && kind === null && openWalk(s)) kind = 6;
@@ -338,9 +339,9 @@ function footpath(ctx, line, width, y, kind = null, s = null, rise = null, onSto
   let smooth = kind === 2 ? line : rounded(line);
   const shaped = () => (rise && rise.shape(smooth, width)) || { xz: smooth };
   let { xz, lifts } = shaped();
-  const m = 2 * ((xz.length / 2 - 1) >> 1);
+  const all = whole ?? xz, m = 2 * ((all.length / 2 - 1) >> 1);
   if (s?.s > 1) kind ??= { 2: 1, 7: 8 }[s.s] ?? 0; // 7: reddish asphalt, REDDISH in pipeline/seen_streets.py
-  kind ??= pavedAt(ctx, (xz[m] + xz[m + 2]) / 2, (xz[m + 1] + xz[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, line)) ? 1 : s && (s.s === 1 || s.c === 'footway') ? 3 : 0;
+  kind ??= pavedAt(ctx, (all[m] + all[m + 2]) / 2, (all[m + 1] + all[m + 3]) / 2) > 0.5 || (width < 4 && besideStreet(ctx, whole ?? line)) ? 1 : s && (s.s === 1 || s.c === 'footway') ? 3 : 0;
   if (!s || kind === 3) { smooth = cutAtEdges(smooth, even, 2); ({ xz, lifts } = shaped()); } // its sides change there
   const n = xz.length / 2 - 1, colors = [];
   for (let i = 0; i < 2 * n; i += 2) {
