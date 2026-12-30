@@ -649,6 +649,23 @@ function dress(d) {
   });
 }
 
+const BENT = 0.94; // cosine of the angle between two tracks up to which one goes on in the other
+/** Where a track goes on from one deck to the next at a slight angle, both end on one line, halfway: square to its own way, each would leave a wedge open between them.
+ *  d.next: the decks that go on from d. */
+function joinTracks(decks) {
+  const ends = new Map();
+  for (const d of decks) if (d.rail) for (const [p, q] of [[d.pts[0], d.pts[1]], [d.pts.at(-1), d.pts.at(-2)]]) {
+    const k = `${Math.round(p.x * 10)},${Math.round(p.z * 10)}`, l = Math.hypot(q.x - p.x, q.z - p.z) || 1, end = { d, p, x: (q.x - p.x) / l, z: (q.z - p.z) / l };
+    if (ends.has(k)) ends.get(k).push(end); else ends.set(k, [end]);
+  }
+  for (const l of ends.values()) if (l.length === 2 && l[0].x * l[1].x + l[0].z * l[1].z < -BENT) { // not two that part there
+    const [{ d, p }, { d: o, p: q }] = l, back = p.nx * q.nx + p.nz * q.nz < 0 ? -1 : 1; // -1: the two are drawn in opposite directions
+    const nx = p.nx + back * q.nx, nz = p.nz + back * q.nz, n = Math.hypot(nx, nz);
+    p.nx = nx / n; p.nz = nz / n; q.nx = back * p.nx; q.nz = back * p.nz;
+    (d.next ??= []).push(o); (o.next ??= []).push(d);
+  }
+}
+
 /** Ends of a river deck that join no other one, each with its direction towards the bridge. */
 function openEnds(d, majors) {
   if (d.open) return d.open;
@@ -773,6 +790,7 @@ export function openPlan(a, segments) {
     d.box = [x0 / UNITS, z0 / UNITS, x1 / UNITS, z1 / UNITS];
     dress(d);
   }
+  joinTracks(decks);
   const { deckAt, coveredAt, heightOn, trackAt } = indexDecks(decks);
   for (const d of decks) for (const { piece: q, more } of d.pts) if (q) {
     q.shared = !!(more & 4); q.open = !!(more & 4096); q.streetL = !!(more & 8192); q.streetR = !!(more & 16384);

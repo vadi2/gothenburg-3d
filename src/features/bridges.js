@@ -911,7 +911,7 @@ function onTop(rails, d, deckAt) {
   const holds = d.land ? (n) => n.land && n.s.c === 'tram' : (n) => !n.land && !PATHS.has(n.s.c) && n.s.c !== 'cycleway';
   const more = rails.map((p) => {
     const up2 = [-0.72, 0.72].map((o) => {
-      const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), up = n && holds(n.piece.d) ? n.y - p.y - o * (p.tilt || 0) : 0;
+      const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), up = n && holds(n.piece.d) && !d.next?.includes(n.piece.d) ? n.y - p.y - o * (p.tilt || 0) : 0;
       return up > 0 && up < 0.5 ? up : 0; // higher up it is another ramp, and the rails would jump; tram-decks.js leaves none in between on the map as it is
     });
     return d.land ? up2 : up2.fill(Math.max(0, ...up2.map((up) => up - IN_STREET)));

@@ -10,6 +10,7 @@ import { CELL, overHoles } from '../src/bridges/holes.js';
 import { openWedges } from '../src/bridges/wedges.js';
 import { besideRoads } from '../src/bridges/beside-road.js';
 import { levelAsphalt } from '../src/bridges/level-asphalt.js';
+import { bendRails, trackEnds } from '../src/core/rail-curve.js';
 import { taperDecks } from '../src/bridges/tapers.js';
 import { loosePanels } from '../src/bridges/loose-rails.js';
 import { tiltDecks } from '../src/bridges/tilt.js';
@@ -319,6 +320,20 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   high.sort((a, b) => b[0] - a[0]);
   check('the footway meets the end of the bridge at (-1152, 1473)', !high.some(([, p]) => Math.hypot(p.x + 1152, p.z - 1473) < 3), 'by 20 cm');
   check('paths on decks meet without a step of more than 20 cm', high.length <= STEPS, `${high.length}, at most ${STEPS}: ${high.map(([h, p]) => `${h.toFixed(2)} at (${p.x.toFixed(0)}, ${p.z.toFixed(0)})`).join(', ')}`);
+}
+{ // A track runs on from one deck to the next in one line, also where the map lets its bridge begin a few centimetres from a corner (cutRailBridges, joinTracks).
+  const ends = trackEnds(segments), at = new Map();
+  for (const d of decks) if (d.rail && d.s.c === 'tram') {
+    const rails = bendRails(d.pts, d.s, ends);
+    for (const [p, deck, q] of [[rails[0], d.pts[0], rails[1]], [rails.at(-1), d.pts.at(-1), rails.at(-2)]]) { const k = `${p.x.toFixed(1)}, ${p.z.toFixed(1)}`, l = at.get(k); if (l) l.push({ p, deck, q }); else at.set(k, [{ p, deck, q }]); }
+  }
+  const across = (a, b) => Math.abs(a.nx * b.nx + a.nz * b.nz), way = ({ p, q }) => Math.atan2(q.z - p.z, q.x - p.x);
+  const joints = [...at].filter(([, l]) => l.length === 2 && Math.cos(way(l[0]) - way(l[1])) < -0.94).map(([k, [a, b]]) => ({ k, bend: Math.abs(Math.PI - Math.abs(way(a) - way(b))) * 57.3, gap: Math.acos(Math.min(1, across(a.deck, b.deck))) * 57.3 }));
+  const bent = joints.filter(({ bend }) => bend > 4), open = joints.filter(({ gap }) => gap > 0.2);
+  check('tram rails run on from deck to deck without a kink', joints.length > 30 && !bent.length, `${joints.length} joints, ${bent.length} with more than 4 degrees ${bent.slice(0, 5).map(({ k, bend }) => `${k}: ${bend.toFixed(0)}`).join('; ')}`);
+  check('... and no wedge stays open between the decks', !open.length, `${open.length} joints ${open.slice(0, 5).map(({ k }) => k).join('; ')}`);
+  const [east, west] = [[96.3, -413.4], [94.3, -416.7]].map(([x, z]) => surfaceAt(x, z, 3)?.y ?? NaN);
+  check('the two tracks onto Hisingsbron are equally high', Math.abs(east - west) < 0.1, `${east.toFixed(2)} and ${west.toFixed(2)} m`);
 }
 { // Lisebergsbron is a closed tube of its own (landmarks/liseberg-bridge.js): no open deck there, no stair or ramp up to it, and its legs stand beside the lanes.
   const up = [[1475, 1098], [1469, 1045], [1477, 1130], [1470, 1130]].map(([x, z]) => Math.max(...['footway', 'steps', 'pedestrian'].map((c) => lifted(c, x, z))));
