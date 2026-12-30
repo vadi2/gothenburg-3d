@@ -37,7 +37,7 @@ function tower(p, f, rand) {
     arch(f.fine, s, o, rand, STONES);
     for (let k = 0; k < 11; k++) { const a = o.half * (-0.95 + 0.19 * k), b = a + 0.1, low = o.y - SILL + 0.12 * rand(); f.fine.quad(STONES[k % 8], s.P(o.u + a * 1.12, low, 0.1), s.P(o.u + b * 1.12, low, 0.1), s.P(o.u + b, o.y - 0.03, 0.1), s.P(o.u + a, o.y - 0.03, 0.1), s.face(o.u)); }
   }
-  for (const o of SLOTS) embrasure(f, s, o, rand, { ...HOLE, back: DARK, deep: 0.5, splay: 0.8, rows: 0 });
+  for (const o of SLOTS) embrasure(f, s, o, rand, { mortar: LINING, sill: LINING, back: DARK, deep: 0.5, splay: 0.8, rows: 0 });
   UPPER.forEach((o, k) => { const Q = embrasure(f, s, o, rand, HOLE); if (k) barred(f, Q, o.y, s.face(o.u), WINDOW); else hatch(f, s, o, Q, -0.5, 0.05); });
   for (const o of LOWER) barred(f, embrasure(f, s, o, rand, HOLE), o.y, s.face(o.u), { ...WINDOW, high: 0.85 });
   hatch(f, s, EXIT, embrasure(f, s, EXIT, rand, { ...HOLE, back: DARK, deep: 0.5, splay: 0.92, rows: 1 }), -0.62, 0.62);
@@ -67,12 +67,13 @@ function star(p, f, drop, ground, rand) {
   for (const k of [1, 3, 5, 7]) {
     const tip = STAR[k], far = Math.hypot(...tip), u = tip.map((v) => v / far), on = (r, y) => [u[0] * r, y, u[1] * r], hip = on(far - 4.8, LOW + 1.8), top = on(8.8, LOW + 2.75);
     const notch = [eave[k - 1], eave[(k + 1) % 8]], blunt = notch.map((n) => mid(eave[k], n, 0.9 / Math.hypot(n[0] - eave[k][0], n[1] - eave[k][1]))), up = ([x, z], y = LOW) => [x, y, z];
+    const under = ([x, z]) => [x * 0.971, LOW - 0.16, z * 0.971]; // the walls lean in, so the soffit follows them
     notch.forEach((n, i) => {
       const b = blunt[i], q = n.map((v) => (v / Math.hypot(...n)) * 8.8), foot = [STAR[k - 1], STAR[(k + 1) % 8]][i], out = [b[1] - n[1], 0, n[0] - b[0]].map((v) => v * (i ? -1 : 1));
       f.tri(BLACK, up(n), up(b), hip, UP); f.tri(BLACK, up(n), hip, top, UP); f.tri(BLACK, up(n), top, up(q, LOW + 0.5), UP);
-      f.quad(EDGE, up(n, LOW - 0.16), up(b, LOW - 0.16), up(b), up(n), out); f.quad(EDGE, up(n, LOW - 0.16), up(b, LOW - 0.16), up(tip, LOW - 0.16), up(foot, LOW - 0.16), DOWN);
+      f.quad(EDGE, up(n, LOW - 0.16), up(b, LOW - 0.16), up(b), up(n), out); f.quad(EDGE, up(n, LOW - 0.16), up(b, LOW - 0.16), under(tip), under(foot), DOWN);
     });
-    f.tri(BLACK, up(blunt[0]), up(blunt[1]), hip, UP); f.quad(EDGE, ...blunt.map((b) => up(b, LOW - 0.16)), up(blunt[1]), up(blunt[0]), [u[0], 0, u[1]]); f.tri(EDGE, ...blunt.map((b) => up(b, LOW - 0.16)), up(tip, LOW - 0.16), DOWN);
+    f.tri(BLACK, up(blunt[0]), up(blunt[1]), hip, UP); f.quad(EDGE, ...blunt.map((b) => up(b, LOW - 0.16)), up(blunt[1]), up(blunt[0]), [u[0], 0, u[1]]); f.tri(EDGE, ...blunt.map((b) => up(b, LOW - 0.16)), under(tip), DOWN);
     p.limb(hip, top, 0.07, 0.07, EDGE, 5);
     const [x, , z] = on(far - 5.2, 0);
     f.block(x, z, ...u, 1.4, LOW + 0.9, LOW + 3.5, 0.7, CHIMNEY); f.block(x, z, -u[0], -u[1], 1.4, LOW + 0.9, LOW + 3.5, 0.7, CHIMNEY);
@@ -81,9 +82,9 @@ function star(p, f, drop, ground, rand) {
 }
 
 const N = [Math.cos(WEST - deg(15)), Math.sin(WEST - deg(15))], STAIR = N.map((v) => v * 11.5); // out of the wall at the two doors, and the middle of the winding stair
-/** The winding stair of grey steel up the west side, to a door in each row of openings. */
+/** The winding stair of grey steel up the west side, to a door in each row of openings: two whole turns between them. */
 function stair(p, f, ground) {
-  const [x, z] = STAIR, base = ground(x, z), at = (a, r, y) => [x + Math.cos(a) * r, y, z + Math.sin(a) * r], SIZE = 0.9, RISE = 0.2, n = Math.round((UPPER[0].y - base) / RISE), turn = deg(25), a0 = Math.atan2(N[1], N[0]) + Math.PI - n * turn;
+  const [x, z] = STAIR, base = ground(x, z), at = (a, r, y) => [x + Math.cos(a) * r, y, z + Math.sin(a) * r], SIZE = 0.9, RISE = 0.2, n = Math.round((UPPER[0].y - base) / RISE), turn = (4 * Math.PI * RISE) / (UPPER[0].y - EXIT.y), a0 = Math.atan2(N[1], N[0]) + Math.PI - n * turn;
   p.limb([x, base - 0.4, z], [x, UPPER[0].y + 1.1, z], 0.07, 0.07, STEEL, 8);
   for (let i = 0; i < n; i++) {
     const a = a0 + i * turn, b = a + turn * 1.1, y = base + (i + 1) * RISE;
@@ -94,7 +95,7 @@ function stair(p, f, ground) {
   const T = [-N[1], N[0]], from = (r, t, y) => [N[0] * r + T[0] * t, y, N[1] * r + T[1] * t]; // r m from the tower's middle, t m to the side
   for (const o of [EXIT, UPPER[0]]) { // a landing before each door
     const y = o.y, W = 0.95, c = from((R + 11) / 2, 0, 0);
-    f.block(c[0], c[2], ...N, 2 * W, y - 0.08, y, 0.72, STEEL); f.block(c[0], c[2], -N[0], -N[1], 2 * W, y - 0.08, y, 0.72, STEEL);
+    f.block(c[0], c[2], ...N, 2 * W, y - 0.08, y + 0.01, 0.72, STEEL); f.block(c[0], c[2], -N[0], -N[1], 2 * W, y - 0.08, y + 0.01, 0.72, STEEL);
     for (const t of [-W, W]) { for (const h of [0.5, 1.05]) p.limb(from(R + 0.05, t, y + h), from(11, t, y + h), 0.02, 0.02, STEEL, 4); for (const r of [R + 0.1, 10.3, 11]) p.limb(from(r, t, y), from(r, t, y + 1.05), 0.02, 0.02, STEEL, 4); }
   }
   for (const [r, t] of [[10.55, -1.05], [10.55, 1.05], [12.5, -1.05], [12.5, 1.05]]) p.limb(from(r, t, base - 0.4), from(r, t, 10), 0.045, 0.045, STEEL, 6);
