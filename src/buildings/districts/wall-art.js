@@ -103,6 +103,12 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
   const flat = (a, b, y0, y1, out) => quad([[a, y0], [b, y0], [b, y1], [a, y1]], out);
   /** Glass as in an office window. */
   const pane = (a, b, y0, y1, out, hex = '#3a4144') => { t.setColor(cap.set(hex)); t.setFac(MODERN, 200, 1, 0); front(); at(a, y0, out, 0.3, 0.6, 3, 3); at(b, y0, out, 2.7, 0.6, 3, 3); at(b, y1, out, 2.7, 2.4, 3, 3); at(a, y1, out, 0.3, 2.4, 3, 3); t.quad(); };
+  /** The same at the side of a box that ends at `u`, from `from` to `out` metres off the wall; `s`: 1 for its far side, -1 for the near one. */
+  const cheek = (u, s, y0, y1, from, out, hex = '#3a4144') => {
+    const v = u + 0.02 * s, [p, q] = s < 0 ? [from, out] : [out, from];
+    t.setColor(cap.set(hex)); t.setFac(MODERN, 200, 1, 0); t.setNormal(ux * s, 0, -uy * s);
+    at(v, y0, p, 0.3, 0.6, 3, 3); at(v, y0, q, 2.7, 0.6, 3, 3); at(v, y1, q, 2.7, 2.4, 3, 3); at(v, y1, p, 0.3, 2.4, 3, 3); t.quad();
+  };
   /** A box on the wall from `from` to `out` metres off it, without its back. */
   const box = (a, b, y0, y1, out, from = 0) => {
     flat(a, b, y0, y1, out);
@@ -112,7 +118,7 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
     t.setNormal(-ux, 0, uy); side(a, y0, from, a - deep); side(a, y0, out, a); side(a, y1, out, a); side(a, y1, from, a - deep); t.quad();
     t.setNormal(ux, 0, -uy); side(b, y0, out, b); side(b, y0, from, b + deep); side(b, y1, from, b + deep); side(b, y1, out, b); t.quad();
   };
-  return { t, at, ux, uy, paint, brick, plaster, marble, quad, back, flat, pane, box, nx, ny };
+  return { t, at, ux, uy, paint, brick, plaster, marble, quad, back, flat, pane, cheek, box, nx, ny };
 }
 
 const BLOOMS = [['#6b4a9c', '#8d6fc0', '#3f2f6e'], ['#3f62a8', '#6f93cf', '#29417a'], ['#e9e6ee', '#cfcbe0', '#8a7fb0'], ['#9a5fae', '#c08fd0', '#5f3578']], LEAF = ['#4a6b4f', '#34563f', '#6d8a5c'];
