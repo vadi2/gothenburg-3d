@@ -312,6 +312,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [majnabbe.md](majnabbe.md) | Majnabbe's ferry terminal, the stepped house Paradisgatan 12 to 20, a shed in Klippan |
 | [hangmattan.md](hangmattan.md) | Ankaret, Hoppet and Sågängen: three brick blocks of 1988 to 1992 on Karl Johansgatan |
 | [masthugget-heights.md](masthugget-heights.md) | Houses in Masthugget, Majorna and Sandarna whose height was far from the survey: a hall by the river, a garden deck, low rows |
+| [masthugget-riverfront.md](masthugget-riverfront.md) | The ferry terminal, two open parking decks, the office house beside Amerikahuset and the roof of Sjöfartsmuseet, from the air |
 | [kvillepiren.md](kvillepiren.md) | The wooden homes on the pier: six blocks and their colours, which house is which, floors and storey heights |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 | [langgatorna.md](langgatorna.md) | The four Långgatorna: landmarks built on 23 December; left is the banded brick on Tredje Långgatan |
