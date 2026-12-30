@@ -114,6 +114,7 @@ export function elbowRoom(ctx, inDoorway = () => false) {
     },
   };
   if (ctx.bikeShare) { const { items, parts } = dockRows(ctx.bikeShare); for (const it of items) room.add(it, parts); }
-  for (const { kind, items, parts, onDeck } of ctx.posts) if (kind === 'pillar' && !onDeck) for (const it of items) room.add(it, parts); // canopies.js
+  const FIXED = ['pillar', 'square-bollard', 'square-bin']; // canopies.js, kaggeledstorget.js
+  for (const { kind, items, parts, onDeck } of ctx.posts) if (FIXED.includes(kind) && !onDeck) for (const it of items) room.add(it, parts);
   return room;
 }

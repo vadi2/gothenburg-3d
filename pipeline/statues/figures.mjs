@@ -3,6 +3,8 @@ export { karl, mask } from './karl.mjs';
 export { wrestlers } from './wrestlers.mjs';
 export { rohssHope, rohssWatch, rohssMourn } from './rohss.mjs';
 export { engineer, eagle } from './ericsson.mjs';
+export { inventor } from './polhem.mjs';
+export { netMender, fishBuyer, oarsman, harbourCat } from './fisherfolk.mjs';
 
 // The city's bronzes. The two figures are 1.8 units tall, feet at y = 0, facing +z (their right hand is at -x).
 // Heads and hands need finer detail than bodies, so each figure is a few overlapping skins.
@@ -377,3 +379,5 @@ function standing(THREE, { arms, hair, skirt = false, look = 0 }) {
 export const youth = (THREE) => standing(THREE, { hair: 'short', look: -0.012, arms: [[[-0.3, 1.17, -0.03], [-0.2, 0.97, 0.06]], [[0.29, 1.15, 0.04], [0.14, 1.27, 0.17]]] }); // one hand on his hip, the other at his chest
 export const bather = (THREE) => standing(THREE, { hair: 'bun', skirt: true, look: 0.012, arms: [[[-0.27, 1.13, 0.04], [-0.12, 0.98, 0.14]], [[0.31, 1.5, 0.06], [0.13, 1.6, 0.05]]] }); // holds the cloth, and lifts her hair
 export { johanna, lion, swan } from './johanna.mjs';
+export { dreamerCurled, dreamerSky, dreamerKneeling } from './dreamers.mjs';
+export { donor } from './donor.mjs';

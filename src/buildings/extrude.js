@@ -161,11 +161,13 @@ export const extruder = {
       const joins = look?.joined && rings.length === 1; // a whole block with its yard has no house next door
       const party = joins || look?.skirt?.[3] ? beside(bi, outer) : null; // the walls against the next house of the block: the roof runs on over them
       const roof = steeple ? { kind: 'flat', eaves: h } : (party && joins && joinedRoof(outer, party, look.joined, h)) || planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (hut ? 0.2 : 0.7), look?.skirt?.[3] ? party : null);
+      const works = b.works ?? look?.works; // `b.works`: on a house without a look
       if (roof.kind !== 'flat') pitched++;
       const planted = look?.planted ? 2 : look?.paved ? 3 : 0; // see the roofs in facade-shader.js. Round a top floor that is set back lies a terrace
+      const photo = look?.asSeen && b.rc; // `sheet` is only a guess there, for houses whose roof nobody could read off the photo
       const roofStyle = (roof.kind === 'flat' || planted || look?.pasted) && !steeple ? ROOF_FLAT
         : (roof.kind === 'inset' && !look?.tiles && !(roof.hip && (seen ? seen.tiles : clay(b.rc ?? TILE_ROOF[0]))))
-          || look?.sheet
+          || (look?.sheet && !(photo && clay(b.rc)))
           || style === CHURCH
           || (style === MODERN && !look?.modernTiles)
           || style === INDUSTRY
@@ -174,19 +176,19 @@ export const extruder = {
           || (!seen && !look?.tiled && style === STONE && ((j * 313) % 1 < 0.55 || (b.rc && !clay(b.rc))))
           ? ROOF_METAL : ROOF_TILE;
       if (steeple || (seen?.roof && roof.kind !== 'flat')) roofCol.set((steeple ?? seen).roof);
-      else if (look?.sheet && roof.kind !== 'flat') roofCol.set(typeof look.sheet === 'string' ? look.sheet : look.sheet[Math.floor(j2 * look.sheet.length)]);
+      else if (look?.sheet && !photo && roof.kind !== 'flat') roofCol.set(typeof look.sheet === 'string' ? look.sheet : look.sheet[Math.floor(j2 * look.sheet.length)]);
       else if (b.rc) {
         // Read off a sunlit aerial photo (pipeline/roof_colours.py); our own sun brightens it once more.
         roofCol.set(b.rc).getHSL(hsl, SRGB);
         const copper = verdigris(hsl);
         if (hsl.h > 0.9) hsl.h = 0.4 * (hsl.h - 1) + 1.01; // the sky's blue in the photo turns red paint to crimson
         const flat = roofStyle === ROOF_FLAT, pale = hsl.l > 0.7 && depthOf(hsl) < 0.1, blue = !copper && hsl.h > 0.5 && hsl.h < 0.75;
-        const faint = !copper && hsl.h > 0.24 && hsl.h < 0.505; // a breath of green or cyan on grey sheet or felt comes from the photo
+        const faint = !copper && hsl.h > 0.24 && hsl.h < 0.505; // a breath of green or cyan on grey sheet or felt comes from the photo. With more than 0.02 the paint could take it for copper
         const violet = hsl.h > 0.65 && hsl.h <= 0.9; // nor is a roof lilac: that is the sky on grey tiles or sheet
         const grey = hsl.s < 0.13 || faint || blue || pale; // sheet, not clay
         const kept = b.clay ?? look?.clay; // how much of the photo's lightness and colour tiles keep: `clay` in suburbs.js, or set by a district for a house
         const ochre = hsl.h > 0.09 && hsl.h < 0.2; // nobody paints a roof yellow: weathered felt or sheet
-        roofCol.setHSL(copper ? hsl.h * 0.45 + 0.13 + j3 * 0.04 : hsl.h, Math.min(hsl.s, copper ? 0.1 : violet ? 0.02 : faint ? 0.03 : blue || pale ? 0.08 : ochre ? 0.16 : flat ? look?.bleached ? 0.18 : 0.3 : kept ? hsl.s * kept[1] : 0.42),
+        roofCol.setHSL(copper ? hsl.h * 0.45 + 0.13 + j3 * 0.04 : hsl.h, Math.min(hsl.s, copper ? 0.1 : violet ? 0.02 : faint ? 0.02 : blue || pale ? 0.08 : ochre ? 0.16 : flat ? look?.bleached ? 0.18 : 0.3 : kept ? hsl.s * kept[1] : 0.42),
           copper ? Math.min(0.68, Math.max(0.5, hsl.l * 0.88)) : flat ? Math.min(hsl.l * 0.78, grey ? 0.6 : look?.bleached ? 0.44 : 0.4) : grey ? Math.min(0.58, hsl.l * 0.75) : kept ? hsl.l * kept[0] : Math.min(0.43, hsl.l * 0.4 + 0.16), SRGB);
       }
       else if (roofStyle === ROOF_FLAT) roofCol.set((look?.deck ?? FELT)[Math.floor(j3 * (look?.deck ?? FELT).length)]).offsetHSL(0, 0, (j - 0.5) * 0.06);
@@ -217,6 +219,7 @@ export const extruder = {
       }
       const bottom = mh ? base : foot - (b.deep ?? 0.5); // `deep`: further down, for a house across the edge of the height grid, where the ground beyond comes later
       const eaves = roof.eaves + deeper - cellar, yE = base + eaves;
+      b.top = yE; // m, what one stands on up there, lower behind a parapet: for the cars on the roof of a parking house (far-yards.js)
       // Churches get a single row of tall windows (two in towers).
       const floors = (look?.hall ? look.hall : style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : storeys(b, roof.eaves, style, seen || look, look?.set?.[0])) + Math.round(deeper / FLOOR);
       const seeds = look?.seeds ?? quarter?.seeds;
@@ -894,7 +897,7 @@ export const extruder = {
           // Footprints with very short edges only take a thin coping; the odd one takes none.
           const lined = [COPING, 0.12].map((w) => rings.map((r) => insetRing(r, w))).find((l) => l.every(Boolean));
           if (lined) {
-            top = lined; yT = yE - (look?.rim ?? PARAPET); felt = yT;
+            top = lined; yT = b.top = yE - (look?.rim ?? PARAPET); felt = yT;
             parapet(t, rings, lined, yE, yT, look?.cap ? col.set(look.cap) : col.copy(roofCol).lerp(soffitCol, 0.35), seed);
             parapets++;
             if (look?.cap) fascia(t, rings, yE - (look.board ?? 0.38), yE, col, seed);
@@ -907,7 +910,7 @@ export const extruder = {
             && !look?.noPlant
             && !b.bare
             && !look?.set
-            && !look?.works
+            && !works
           ) plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
           t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }
@@ -933,7 +936,7 @@ export const extruder = {
 
       if (b.tops) slopeWorks(t, roofFrom, b.tops, cap, seed);
       if (seen?.steps) setBack(seen.steps, seen.wall);
-      if (look?.works) roofWorks(t, col, look.works, yE - PARAPET, seed);
+      if (works) roofWorks(t, col, works, yE - PARAPET, seed);
       if (look?.pyramid) { const o = look.pyramid; t.setColor(col.set(GLASS)); t.setFac(ROOF_GLASS, seed, 0, 0); pyramid(t, o.at[0], -o.at[1], ...o.way, o.half, o.from ? base + o.from : yE + (look.skirt?.[1] ?? -PARAPET), o.rise); }
       if (look?.cells && (roof.planes || roof.wings || roof.hip)) solarCells(t, look.cells, roof.hip ? fromWalls(outer, roof.hip.slope) : upAt, yE, seed, cap);
       if (look?.set) { const [up, back, wall, n = 1] = look.set; setBack(Array.from({ length: n + 1 }, (_, q) => [h + up * q / n, back * q / n]), wall); }

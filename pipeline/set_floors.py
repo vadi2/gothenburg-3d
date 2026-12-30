@@ -19,6 +19,7 @@ import pack
 from pack import NEAR, middle
 
 LOW, HIGH = pack.FLOOR
+HOME = 46  # dm: the same in an estimate for a house that is no place of work (WORK); 97% of the counted ones have less
 TALL = 70  # dm: the house that can have more than two floors
 # One room, however high, or no room at all.
 HALLS = {"church", "cathedral", "chapel", "sports_centre", "sports_hall", "stadium", "grandstand", "hangar", "roof", "carport", "shelter", "greenhouse", "storage_tank",
@@ -29,7 +30,12 @@ BY_HAND = [[-35075, 2929, None], [-35002, 3499, None], [-34933, 4046, None], [-3
            [-25832, 310, None], [-4197, -14541, None], [-4057, -16061, None],  # counted without the floor that stands set back
            [-23713, 2097, 12],  # the slab at the head of Sannegårdshamnen, docs/reference/sannegardshamnen.md
            [17941, -11552, 5], [17944, -11779, 5], [18031, -11991, 5],  # Jakobsdalsgatan has five to six, docs/reference/skar.md: 14 m is five
-           [16490, -33278, 3], [16985, -16755, 4], [17039, -17035, 4]]  # the school's corner block on Häradsgatan (toltorp.md), the gearbox factory on Nellickevägen (molndalsvagen.md)
+           [16490, -33278, 3], [16985, -16755, 4], [17039, -17035, 4],  # the school's corner block on Häradsgatan (toltorp.md), the gearbox factory on Nellickevägen (molndalsvagen.md)
+           # the pieces of two blocks in Stampen (blocks/stampen_west.py): the map counts six floors for each block as a whole
+           [12907, 4486, 6], [13171, 4771, 6], [13395, 4968, 6], [13549, 5105, 6], [13727, 5260, 6], [13170, 4274, 6], [11652, 1655, 6], [11454, 1160, 6],
+           [11108, 1004, 6], [10958, 1517, 6], [10957, 1675, 6], [10954, 1840, 6], [11035, 2093, 6], [11234, 1967, 6], [11399, 1864, 6],
+           # south of the central station (blocks/station_south.py): seven counted on the map; the hotel, whose rooms are 3 m high and not 4 as in the offices round it
+           [8493, 1812, 7], [6972, 1263, 7]]
 LIKE, SOFT = 4, 30  # houses asked; metres, so that one next door does not decide alone
 
 
@@ -41,9 +47,9 @@ def ring_area(r):
 def counted(buildings):
     rows = json.loads(pathlib.Path(__file__).with_name("floors.json").read_text())
     rows = [r for r in rows if all(abs(r[0] - x) + abs(r[1] - y) > NEAR for x, y, _ in BY_HAND)] + [r for r in BY_HAND if r[2]]
-    find, out = pack.by_place(rows), {}
+    find, hand, out = pack.by_place(rows), pack.by_place([r for r in BY_HAND if r[2]]), {}
     for i, b in enumerate(buildings):
-        n = None if "s" in b else find(b)  # "s": a piece from cut_levels.py; somebody counted the floors of the whole
+        n = hand(b) if "s" in b else find(b)  # "s": a piece from cut_levels.py; the map has the floors of the whole
         if n and b.get("e") and not b.get("mh") and LOW <= b["h"] / n <= HIGH:
             out[i] = n
     return out
@@ -54,11 +60,15 @@ def place(buildings):
     return np.array([[*(v / 10 for v in middle(b)), 4 * b["h"], 200 * (b.get("c") in WORK), 100 * np.log(max(ring_area(b["r"][0]), 5))] for b in buildings])
 
 
-def by_neighbours(at, heights, known, floors, ask):
+def by_neighbours(at, heights, known, floors, ask, most):
     far, near = cKDTree(at[known]).query(at[ask], LIKE)
     weight = 1 / (far + SOFT) ** 2
     one = (weight * (heights[known] / floors)[near]).sum(1) / weight.sum(1)
-    return np.clip(np.round(heights[ask] / one), np.ceil(heights[ask] / HIGH), heights[ask] // LOW).astype(int)
+    return np.clip(np.round(heights[ask] / one), np.ceil(heights[ask] / most[ask]), heights[ask] // LOW).astype(int)
+
+
+def highest(buildings):
+    return np.array([HIGH if b.get("c") in WORK else HOME for b in buildings])
 
 
 def tall(b):
@@ -71,7 +81,7 @@ def main(data):
     teach = np.array([i for i in known if tall(buildings[i])])
     ask = np.array([i for i, b in enumerate(buildings) if i not in known and tall(b)])
     at, heights = place(buildings), np.array([b["h"] for b in buildings], float)
-    found = by_neighbours(at, heights, teach, np.array([known[i] for i in teach]), ask)
+    found = by_neighbours(at, heights, teach, np.array([known[i] for i in teach]), ask, highest(buildings))
     floors = {**known, **{i: -int(n) for i, n in zip(ask, found)}}
     pack.STOREYS.write_text("[\n" + ",\n".join(f"[{x},{y},{n}]" for x, y, n in sorted((*middle(buildings[i]), n) for i, n in floors.items())) + "\n]\n")
     print(f"{len(known)} houses have their floors counted on the map, {len(ask)} as in the counted ones round about")
@@ -94,7 +104,7 @@ def check(data):
         square = (at[ids, 0] // size * 7 + at[ids, 1] // size * 3).astype(int) % 10
         n = np.zeros(len(ids))
         for part in range(10):
-            n[square == part] = by_neighbours(at, heights, ids[square != part], floors[square != part], ids[square == part])
+            n[square == part] = by_neighbours(at, heights, ids[square != part], floors[square != part], ids[square == part], highest(buildings))
         say(f"as in the houses round about, {size} m squares", n)
 
 

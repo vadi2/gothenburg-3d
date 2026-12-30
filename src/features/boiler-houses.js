@@ -2,7 +2,7 @@
 // eastern-estates.js leaves them to this file. If they can't be built, nothing stands there and one rides through.
 import * as THREE from 'three';
 import { boxMiddle } from '../buildings/districts/settle.js';
-import { pointInRing } from '../core/geo.js';
+import { pointInRing, ringBounds } from '../core/geo.js';
 import { createSites } from '../core/landmark-kit.js';
 import { facade } from './landmarks/facade.js';
 import boilers from '../landmarks/jarnbrott-boilers.js';
@@ -57,7 +57,7 @@ export default {
           await add(slim(mesh));
           if (roof) { // the camera and landings keep out of it
             const over = Float64Array.from(roof.ring.flatMap(world)), level = ctx.farGround(x, z), it = { under: level + roof.under, top: level + roof.top };
-            ctx.addRoof((px, pz) => (pointInRing(px, pz, over) ? it : null));
+            ctx.addRoof((px, pz) => (pointInRing(px, pz, over) ? it : null), ringBounds(over));
           }
         }
       } catch (err) {

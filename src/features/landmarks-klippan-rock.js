@@ -1,6 +1,6 @@
 // The ground of the rock under Klippan's chapel: its slope and the lawn and gravel on its walled top. It wears the same photographed grass, rock
 // and gravel as the terrain round it (landmarks/turf.js), so that you cannot see where one ends and the other begins.
-import { bareness, CHAPEL, FLOOR, noise, slope, TOP } from '../landmarks/klippan-rock.js';
+import { bareness, CHAPEL, CUT, FLOOR, noise, REACH, slope, TOP } from '../landmarks/klippan-rock.js';
 import { turfMaterial } from '../landmarks/turf.js';
 
 const STAIR = [CHAPEL.door[0] - 1.21, CHAPEL.door[0] + 1.21], STEP = 0.33; // m from one point to the next
@@ -18,7 +18,7 @@ export default {
     const steps = (from, to, step) => { const n = Math.max(1, Math.round((to - from) / step)); return Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n); };
 
     // The slope, on both sides of the stair and round the corners of the wall.
-    const cs = [...steps(TOP[3] - 4, TOP[3], STEP).slice(0, -1), ...steps(TOP[3], TOP[3] + 6.6, STEP)];
+    const cs = [...steps(TOP[3] - 4, TOP[3], STEP).slice(0, -1), ...steps(TOP[3], TOP[3] + REACH + 0.2, STEP)];
     for (const [from, to] of [[-20, STAIR[0]], [STAIR[1], 19.2]]) {
       const as = steps(from, to, STEP), n = as.length, h = [], shown = [], first = pos.length / 3;
       for (const c of cs) for (const a of as) { const g = ctx.terrain.heightAt(...world(a, c)) - level, y = slope(a, c, g); h.push(y); shown.push(y > g - 0.2); }
@@ -31,10 +31,10 @@ export default {
       }));
     }
     // The top: lawn round the chapel, gravel in front of it, with a wavy edge between them.
-    const as = steps(TOP[0], TOP[1], 0.4), rows = [TOP[2], 4, ...steps(4.4, 6.4, 0.2), TOP[3]], first = pos.length / 3;
+    const as = [...steps(TOP[0], STAIR[0], 0.4), ...steps(...STAIR, 0.4), ...steps(STAIR[1], TOP[1], 0.4)], rows = [TOP[2], 4, ...steps(4.4, 6.4, 0.2), CUT, TOP[3]], first = pos.length / 3;
     rows.forEach((c, j) => as.forEach((a, i) => {
       point(a, c, FLOOR, [0, 1, 0], c > 5.4 + 0.35 * noise(a * 0.8, 3) + 0.15 * noise(a * 2.6, 8) ? gravel : grass, 0);
-      const k = first + j * as.length + i; if (i && j) cell(k - as.length - 1, k - as.length, k, k - 1);
+      const k = first + j * as.length + i; if (i && j && !(c > CUT && a > STAIR[0] && a <= STAIR[1])) cell(k - as.length - 1, k - as.length, k, k - 1);
     }));
 
     const geometry = new THREE.BufferGeometry();

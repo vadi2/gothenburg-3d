@@ -1,0 +1,292 @@
+// The clue hunt as the rider sees it: a card with a clue, more hints on request, and the moment one stands before the right building. Made when the
+// game is on (src/features/clue-hunt.js). What it remembers and which clue comes next: clue-hunt-state.js; the album: clue-hunt-album.js; the
+// clues, in both languages: public/data/clues.json. The story of a found building is the card of histories.js, and so is what a wrong one is called.
+import { el } from '../../public/updates/feed.js';
+import { lang, t } from '../core/i18n.js';
+import { button, keepToItself } from './live-feed.js';
+import { createAlbumPage, metres, stampOf } from './clue-hunt-album.js';
+import { choose, FAR, HINTS, progress, towards } from './clue-hunt-state.js';
+import './clue-hunt.css';
+
+const SLOW = 5;                    // m/s: faster than this nobody is looking at a house
+const STILL = 0.5, MOVING = 1.5;   // m/s: standing, and riding: on a phone the card folds
+const LOOK = [0, -6, 6, -12, 12, -18, 18], LINE = 2; // degrees beside where one looks, and m between two looks along a line
+const BEFORE = 60, SEEN = 200;     // m: standing before a building, and too far off, but looking at it
+const LINGER = [2, 35, 3];         // s of standing still, m from the building, and how many of LOOK: that is a find without a key
+const RODE = 30;                   // m from where the clue was given, for the same
+const NEAR = 40;                   // m: beside it, looking elsewhere
+const SAME = 20;                   // m: neither warmer nor colder
+const NOTE = 7;                    // s: the note after "Just explore"
+const AWAY = 60;                   // m after a find: the next clue
+const CIRCLE = 90, ASIDE = 45;     // m: the circle on the map, and how far its middle may be from the building
+const TELLS = 100;                 // m: a name on the horizon this near to the building tells which it is
+const WIDE = 1000;                 // px: on a screen this wide the story opens by itself
+
+const said = {
+  north: () => t('to the north'), 'north-east': () => t('to the north-east'), east: () => t('to the east'), 'south-east': () => t('to the south-east'),
+  south: () => t('to the south'), 'south-west': () => t('to the south-west'), west: () => t('to the west'), 'north-west': () => t('to the north-west'),
+};
+
+/**
+ * `clues`: clues.json; `tales`: what createHistories() returns; `album`: createAlbum(); `leave()`: "Just explore" was pressed.
+ * Returns { page, clue, update(dt), show(on, note), told(id), hint(), guess() }.
+ */
+export function createClueHunt(ctx, { clues, tales, album, leave }) {
+  const { player } = ctx, known = clues.map((clue) => ({ ...clue, place: tales.place(clue.id) })).filter((clue) => clue.place);
+  const away = (c) => tales.wallsAway(c.place); // m from the bike
+  const root = el('section'), head = el('header'), title = el('b'), count = button('count', '', t('Open the album (J)'), () => page.open()), texts = el('div', 'texts'), say = el('p', 'say'), acts = el('div', 'acts'), more = el('div', 'more');
+  root.id = 'clue-hunt';
+  root.hidden = true;
+  root.setAttribute('aria-label', t('Clue hunt'));
+  say.setAttribute('role', 'status');
+  const fold = button('fold', '', '', () => { unfolded = root.classList.contains('folded'); shut = !unfolded; }); // on a phone only: see update()
+  fold.append(title);
+  head.append(fold, count);
+  root.append(head, texts, say, acts, more);
+  document.body.append(root);
+  keepToItself(root);
+
+  let on = false, clue = null, won = null, offer = null; // the clue one is at; the one just found { clue, x, z }; one that is far away
+  let from = null, last = NaN, stood = 0, wait = 0, unfolded = false, shut = false, pad = null, note = 0;
+  const aside = new Set();
+  const page = createAlbumPage({ clues: known, album, far: away, open: (c) => { tales.tell(c.place); }, take: (c) => give(c) });
+
+  // ---------- What the card says
+  const key = (letter, onPad) => el('kbd', '', ctx.pad ? onPad : letter);
+  /** A button with its key. */
+  const act = (text, letter, onPad, run, main = false) => {
+    const b = button(main ? 'main' : '', '', '', run);
+    b.append(el('span', '', text));
+    if (letter) b.append(key(letter, onPad));
+    return b;
+  };
+  const link = (text, run) => button('link', text, '', run);
+  function draw() {
+    pad = !!ctx.pad;
+    const [found, all] = progress(known, album);
+    count.textContent = t('{found} of {all}', { found, all });
+    root.classList.toggle('found', !!won);
+    if (won) drawFind();
+    else if (clue) drawClue();
+    else if (offer) {
+      title.textContent = t('Clue');
+      texts.replaceChildren(el('p', 'far'));
+      acts.replaceChildren(act(t('Show me the clue'), '', '', () => give(offer), true));
+      more.replaceChildren(link(t('Just explore'), leave));
+      where();
+    } else {
+      title.textContent = t('All found');
+      texts.replaceChildren(el('p', '', t('You have found all {all} buildings. Your album is full.', { all })));
+      acts.replaceChildren(act(t('Look at the album'), 'J', '☰', () => page.open(), true));
+      more.replaceChildren(link(t('Just explore'), leave));
+    }
+  }
+  function drawClue() {
+    const n = album.hints(clue.id);
+    title.textContent = t('Clue');
+    texts.replaceChildren(...clue[lang].slice(0, n).map((words, i) => el('p', i ? 'hint' : '', words)));
+    if (n > 1) texts.append(el('p', 'where'));
+    acts.replaceChildren(act(t('This is it'), 'X', 'LB', guess, true));
+    if (n < HINTS) acts.append(act(t('Hint'), 'I', 'RS', hint));
+    more.replaceChildren(link(t('Another clue'), swap), link(t('Just explore'), leave));
+    where();
+  }
+  function drawFind() {
+    const { hints } = album.find(won.clue.id), { story } = won.clue.place, picture = el('div', 'stamp');
+    picture.innerHTML = stampOf(won.clue, album.find(won.clue.id));
+    title.textContent = t('Found');
+    const name = el('strong', '', story.name), words = el('div');
+    name.lang = 'sv';
+    words.append(name, el('p', '', [t('Without a hint. A gold stamp.'), t('With one hint. A silver stamp.'), t('With all the hints. A bronze stamp.')][hints - 1]));
+    texts.replaceChildren(picture, words);
+    acts.replaceChildren(act(t('Next clue'), 'I', 'RS', next, true), act(t('Its story'), '', '', () => tales.tell(won.clue.place)));
+    more.replaceChildren();
+  }
+  const direction = ({ place: { parts: [{ x, z }] } }) => said[towards(x - player.position.x, z - player.position.z)]();
+  /** How far it is from here: of a clue once somebody has asked for a hint, and of one that is far away. */
+  function where() {
+    const line = texts.querySelector('.where, .far'), it = clue ?? offer;
+    if (!line) return;
+    const about = { far: metres(away(it)), direction: direction(it) }, text = clue ? t('From here: about {far} {direction}.', about) : t('The nearest clue left is {far} away, {direction}.', about);
+    if (line.textContent !== text) line.textContent = text;
+  }
+  const tell = (text) => { say.textContent = text; shut = false; };
+
+  // ---------- Clues
+  function give(next) {
+    clue = next;
+    won = offer = null;
+    last = NaN;
+    stood = 0;
+    from = player.position.clone();
+    album.now = clue.id;
+    tell('');
+    draw();
+  }
+  /** The next clue: what the album says one was at, if it is not far, or the nearest. */
+  function next() {
+    const kept = known.find(({ id }) => id === album.now && !album.has(id));
+    if (won) tales.close(); // its story
+    won = clue = offer = null;
+    if (kept && !aside.has(kept.id) && away(kept) <= FAR) { give(kept); return; }
+    const found = choose(known, album, away, aside);
+    if (found && found.far <= FAR) { give(found.clue); return; }
+    offer = found?.clue ?? null;
+    tell('');
+    draw();
+  }
+  function swap() {
+    if (!clue) return;
+    aside.add(clue.id);
+    if (known.every(({ id }) => album.has(id) || aside.has(id))) { aside.clear(); aside.add(clue.id); } // once round: they come again
+    album.now = null;
+    next();
+  }
+  function hint() {
+    if (won) { next(); return; }
+    if (!clue || album.hints(clue.id) >= HINTS) return;
+    album.see(clue.id, album.hints(clue.id) + 1);
+    tell(album.hints(clue.id) === HINTS ? t('There is a circle on the map now, too.') : '');
+    draw();
+    texts.scrollTop = texts.scrollHeight;
+  }
+
+  // ---------- Looking at a building
+  /** What stands in front, from where one looks: { place, far } of the clue's building if any line meets it, else of the house straight ahead. `lines`: how many of LOOK. */
+  function ahead(reach, lines = LOOK.length) {
+    const { x, z } = player.position, view = ctx.camera.matrixWorld.elements, facing = Math.atan2(-view[8], -view[10]);
+    let other = null;
+    for (const degrees of LOOK.slice(0, lines)) {
+      const a = facing + degrees * Math.PI / 180, dx = Math.sin(a), dz = Math.cos(a);
+      for (let d = 0; d <= reach; d += LINE) {
+        const px = x + dx * d, pz = z + dz * d, hit = ctx.blockedAt(px, pz);
+        if (!hit) continue;
+        const place = tales.owner(px, pz);
+        if (place === clue.place) return { place, far: d };
+        if (hit.kind !== 'building') continue; // a wall, a kiosk, a fountain: one looks over it
+        other ??= { place, far: d };
+        break;
+      }
+    }
+    return other;
+  }
+  function guess() {
+    if (!clue) return;
+    if (Math.abs(player.speed) > SLOW) { tell(t('Slow down first, and look at it.')); return; }
+    const far = away(clue), seen = ahead(SEEN);
+    if (seen?.place === clue.place) {
+      if (Math.min(seen.far, far) <= BEFORE) found(); else tell(t('Perhaps. Go closer to be sure.'));
+      return;
+    }
+    if (far <= NEAR) { tell(t('Very warm. Look around you.')); return; }
+    if (!seen || seen.far > BEFORE) { tell(t('Stand in front of a building and look at it.')); return; }
+    const { place } = seen, not = place ? t('That is {name}. Not the one.', { name: place.story.name }) : t('Not this one.');
+    tell(`${not} ${warmer(far)}`);
+    last = far;
+  }
+  function warmer(far) {
+    if (Number.isNaN(last)) return t('It is about {far} from here.', { far: metres(far) });
+    if (Math.abs(far - last) < SAME) return t('As warm as before.');
+    return far < last ? t('But warmer than before.') : t('And colder than before.');
+  }
+  function found() {
+    const { x, z } = player.position;
+    album.add(clue.id, new Date().toLocaleDateString('sv')); // 2026-12-29
+    won = { clue, x, z };
+    clue = null;
+    unfolded = true;
+    tell('');
+    draw();
+    chime(ctx.audio);
+    if (innerWidth >= WIDE) tales.tell(won.clue.place);
+  }
+
+  /** Whether a name on the horizon (skyline.js) would tell the answer. */
+  ctx.unnamed = (x, z) => on && !!clue && clue.place.parts.some((p) => Math.hypot(p.x - x, p.z - z) < TELLS);
+
+  // ---------- On the big map: a circle, once all hints are asked for
+  (ctx.mapMarks ??= []).push((g, view) => {
+    if (!on || !clue || album.hints(clue.id) < HINTS) return;
+    const [{ x, z }] = clue.place.parts, turn = [...clue.id].reduce((sum, c) => sum * 31 + c.charCodeAt(0), 7) % 360; // beside the building, always the same way
+    g.beginPath();
+    g.arc((x + Math.sin(turn) * ASIDE - view.x) * view.px, (z + Math.cos(turn) * ASIDE - view.z) * view.px, Math.max(CIRCLE * view.px, 14), 0, Math.PI * 2);
+    g.fillStyle = '#ffd23e40'; g.fill();
+    g.strokeStyle = '#0e1c28'; g.lineWidth = 5; g.stroke();
+    g.strokeStyle = '#ffd23e'; g.lineWidth = 3; g.stroke();
+  });
+
+  const riding = () => on && ctx.mode === 'ride' && !ctx.covered && !ctx.loading.active;
+  return {
+    page,
+    get clue() { return clue?.id ?? null; },
+    /** `note`: say for a moment how to get it back. After that nothing of the game is left on the screen. */
+    show(now, saying = false) {
+      on = now;
+      clearTimeout(note);
+      root.hidden = !saying;
+      root.classList.remove('found', 'folded');
+      fold.ariaExpanded = 'true';
+      head.hidden = acts.hidden = more.hidden = saying;
+      if (saying) {
+        texts.replaceChildren(el('p', '', t('The clues are off. “Clues” in the menu brings them back.')));
+        tell('');
+        note = setTimeout(() => { root.hidden = true; }, NOTE * 1000);
+      }
+      if (on && from) draw();
+      if (!on) page.close();
+    },
+    /** Somebody opened the card of a building by its sign: that gives the clue away. */
+    told(id) {
+      if (!on || clue?.id !== id || album.hints(id) >= HINTS) return;
+      album.see(id, HINTS);
+      tell(t('That sign tells it all: this is what the clue is about.'));
+      draw();
+    },
+    hint() { if (riding()) hint(); },
+    guess() { if (riding()) guess(); },
+    /** Called in every frame while the game is on. */
+    update(dt) {
+      const hidden = !riding();
+      if (root.hidden !== hidden) root.hidden = hidden;
+      if (hidden) { stood = 0; return; }
+      if (!clue && !won && !offer && (!from || !known.every(({ id }) => album.has(id)))) { from = player.position.clone(); next(); }
+      const speed = Math.abs(player.speed);
+      stood = speed < STILL ? stood + dt : 0;
+      if (speed < STILL && stood > 1) unfolded = false; // folded again at the next ride
+      const folded = document.documentElement.classList.contains('touch') && (shut || (speed > MOVING && !unfolded));
+      if (root.classList.contains('folded') !== folded) { root.classList.toggle('folded', folded); fold.ariaExpanded = String(!folded); }
+      if ((wait -= dt) > 0) return;
+      wait = 0.25;
+      if (pad !== !!ctx.pad) draw();
+      if (won) {
+        if (Math.hypot(player.position.x - won.x, player.position.z - won.z) > AWAY) next();
+        return;
+      }
+      where();
+      if (offer && away(offer) <= FAR) next();
+      if (!clue) return;
+      if (stood > LINGER[0] && player.position.distanceTo(from) > RODE && away(clue) < LINGER[1] && ahead(BEFORE, LINGER[2])?.place === clue.place) found();
+    },
+  };
+}
+
+/** The stamp comes down, and two soft bells: only if the sound of the game is on. */
+function chime(audio) {
+  const { context: ac, output } = audio ?? {};
+  if (!audio?.on || !ac || !output) return;
+  const note = (at, from, to, length, level, type) => {
+    const tone = ac.createOscillator(), gain = ac.createGain(), start = ac.currentTime + at;
+    tone.type = type;
+    tone.frequency.setValueAtTime(from, start);
+    tone.frequency.exponentialRampToValueAtTime(to, start + length);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(level, start + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+    tone.connect(gain).connect(output);
+    tone.start(start);
+    tone.stop(start + length + 0.05);
+  };
+  note(0.3, 150, 55, 0.16, 0.3, 'sine');          // as the stamp lands: clue-hunt.css
+  note(0.46, 659.3, 659.3, 0.9, 0.07, 'triangle');
+  note(0.6, 987.8, 987.8, 1.3, 0.06, 'triangle');
+}

@@ -16,7 +16,7 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 
 # World metres, x east and z south, as in the game's address. "ends": where the map has the two ends. "line": where it runs instead.
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
-# "c", "sc", "w" (dm), "ln" and "np" (as in no_pavements.py) are set as they stand; "sc": None takes it away. "split": first cut in two at this point of the map's line. "drop": it is not there.
+# "c", "sc", "w" (dm), "ln" and "np" (as in no_pavements.py) are set as they stand; "sc": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there.
 SEEN = [
     # Gunnebogatan's bridge in Mölndal: a second lane begins on it, without a square step in its edge (not seen: the city's photo ends before it)
     {"ends": [(2815.4, 4719.1), (2801.2, 4719.0)], "w": 78},
@@ -227,10 +227,37 @@ SEEN = [
     {"ends": [(-4025.1, 4736.5), (-4040.5, 4775.2)], "at": {(-4025.1, 4736.5): (-4025.1, 4735.2), (-4051.4, 4736.6): (-4051.4, 4735.2), (-4053.4, 4736.6): (-4053.4, 4735.2)}},
     {"ends": [(-4025.1, 4746.8), (-4019.3, 4749.2)], "drop": True},
     {"ends": [(-4186.3, 4731.0), (-4151.3, 4732.0)], "line": [(-4186.3, 4731.0), (-4179.0, 4730.5), (-4170.0, 4730.5), (-4151.3, 4732.0)]},
+    # Gullbergsvass: the lane to the works in the east goes round the new car park, not through it (T42)
+    {"ends": [(834.8, -1225.3), (965.5, -1203.0)], "cut": True, "line": [(919.3, -1277.3), (927, -1268), (937, -1262), (956, -1236), (977, -1203)]},
+    # Kapellgången, and further on Landala torg and the square by Nordostpassagen: their paths end where the asphalt begins (BLACK)
+    {"ends": [(162.5, 1327.8), (206.8, 1459.1)], "line": [(162.5, 1327.8), (189.3, 1401.8), (202.5, 1445.1), (206.8, 1459.1)], "split": (202.5, 1445.1)},
+    {"ends": [(323.4, 1469.1), (327.3, 1513.9)], "split": (334.1, 1500.8)},
+    {"ends": [(-1182.6, 1563.6), (-1100.3, 1504.3)], "split": (-1156.3, 1563.6)},
+    {"ends": [(-1156.3, 1563.6), (-1100.3, 1504.3)], "split": (-1138.7, 1514.9)},
 ]
 # Paths of a reddish asphalt: most of their length lies in one of these outlines. They get "s": 7, as the numbers of path_surfaces.py and street_setts.py go up to 6.
 REDDISH = [[(-4456, 4687), (-4448, 4687), (-4438, 4728), (-4400, 4693), (-4330, 4685), (-4330, 4712), (-4350, 4716), (-4350, 4738), (-4334, 4741), (-4334, 4752),
             (-4400, 4754), (-4404, 4781), (-4374, 4781), (-4369.5, 4787), (-4369.5, 4792), (-4469, 4812), (-4485, 4808), (-4485, 4740)]]  # Grimmereds by; for the paving beside them RED in grimmered_grounds.py
+
+# Paths through yards of asphalt, of the same asphalt: the game draws none there (T42). They get "s": 8. The yards are in seen_ground.py and inner_yards.py.
+BLACK = [[(158, 1326), (166, 1326), (193, 1400), (206, 1444), (199, 1446), (186, 1405)],  # Kapellgången
+         [(286, 1505), (311, 1505), (321, 1501), (334, 1496), (349, 1500), (349, 1516), (322, 1522), (286, 1522)],  # Landala torg
+         [(-1157, 1514), (-1136, 1514), (-1136, 1582), (-1157, 1582)]]  # by Nordostpassagen
+
+# Ringön: every street but Ringögatan is asphalt from wall to wall, without pavements or kerbs (T43)
+RINGON = [
+    [(621.7, -1631.2), (712.2, -1486.0)], [(523.2, -1594.2), (388.8, -1511.3)],
+    [(388.8, -1511.3), (482.6, -1358.7)], [(388.8, -1511.3), (292.8, -1456.7)],
+    [(188.8, -1629.8), (292.8, -1456.7)], [(292.8, -1456.7), (155.1, -1366.4)],
+    [(476.5, -1942.5), (485.8, -1915.4)], [(485.8, -1915.4), (540.7, -1770.1)],
+    [(485.8, -1915.4), (442.5, -1730.3)], [(251.1, -1822.0), (293.3, -1671.0)],
+    [(293.3, -1671.0), (388.8, -1511.3)], [(442.5, -1730.3), (523.2, -1594.2)],
+    [(611.1, -1646.7), (523.2, -1594.2)], [(611.1, -1646.7), (621.7, -1631.2)],
+    [(540.7, -1770.1), (611.1, -1646.7)], [(621.7, -1631.2), (815.1, -1747.9)],
+]
+SEEN += [{"ends": ends, "np": [0, 7]} for ends in RINGON]
+# The way over the quay south of the containers: the map's corner lies in them
+SEEN.append({"ends": [(745.6, -1519.7), (823.8, -1572.6)], "at": {(745.6, -1519.7): (748.5, -1519.7), (733.6, -1505.8): (741.5, -1506.5)}})
 
 
 def dm(p):
@@ -261,7 +288,7 @@ def fix(segs):
             continue
         at = dm(seen["split"]) if "split" in seen else None
         inner = lambda s: min((math.dist(p, at), k) for k, p in enumerate(points(s)[1:-1], 1)) if len(s["p"]) > 4 else (math.inf, 0)
-        off = lambda s: max(math.dist(points(s)[0], a), math.dist(points(s)[-1], b)) if at is None or inner(s)[0] <= NEAR * 10 else math.inf
+        off = lambda s: max(math.dist(points(s)[0], a), math.dist(points(s)[-1], b)) if at is None or line or inner(s)[0] <= NEAR * 10 else math.inf
         s = min(roads, key=off)
         if off(s) > NEAR * 10:
             if not seen.keys() & {"split", "drop"}:  # these two are done then
@@ -273,6 +300,7 @@ def fix(segs):
             changed += 1
             continue
         if at:
+            s["p"] = [v for p in line for v in p] or s["p"]
             k = inner(s)[1]
             rest = {**s, "p": s["p"][2 * k:]}
             s["p"] = s["p"][:2 * k + 2]
@@ -299,11 +327,12 @@ def fix(segs):
         if s.get("sc", "") is None:
             del s["sc"]
         changed += json.dumps(s) != before
-    reddish = [Polygon([dm(p) for p in ring]) for ring in REDDISH]
-    for s in roads:
-        if s["c"] in {"footway", "path"} and s.get("s") != 7 and mostly_in(s, reddish):
-            s["s"] = 7
-            changed += 1
+    for kind, outlines in ((7, REDDISH), (8, BLACK)):
+        outlines = [Polygon([dm(p) for p in ring]) for ring in outlines]
+        for s in roads:
+            if s["c"] in {"footway", "path"} and s.get("s") != kind and mostly_in(s, outlines):
+                s["s"] = kind
+                changed += 1
     # Only where this step opened or closed an end: the committed layer goes on past the edge that road_ends.py measures from.
     now = road_ends.loose_ends(segs)
     for s in roads:

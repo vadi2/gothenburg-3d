@@ -26,8 +26,10 @@ ROOM = 0.3   # m between a street and a house
 WIDE = 7.0       # m: where paving traced off the photo is narrower it is a walk or a lane, not a yard
 SHORT = 20.0     # m: a shorter rest between two such, or on one, is nothing
 BESIDE = {True: 4.0, False: 1.5}  # m from such a one that a line on foot, or another, is the same one
+ASIDE = 5.0      # m from paving: farther off, a short rest is a link over the grass and stays
 CROSSING = 15.0  # m: what lies on such a one for less only crosses it
 YARDS = {"service", "residential", "living_street"}  # that is what the map calls the lanes of car parks
+TRACED = shapely.box(5285, 2672, 5800, 2990)  # the works in western Partille: src/yards/far/partille-works.js has their yards off the aerial photo, with bays where the map has its drives
 
 
 def read(path):
@@ -56,6 +58,26 @@ def write(path, head, heights, ground, houses, pieces):
                                     bytes(k for k, _ in pieces), bytes(len(p) for _, p in pieces), two(zigzag(steps[:, 0])), two(zigzag(steps[:, 1]))])))
 
 
+def mend(pieces, names, place, grid, known):
+    """The small streets of LIVED that stop short of the street they meet, though the map's go on, run up to its middle."""
+    small = {i for i, (k, _) in enumerate(pieces) if names[k & 15] not in ON_FOOT | {"hedge", "bed", "motorway", "trunk"}}
+    lines = {i: place(pieces[i][1]) for i in small}
+    lines = {i: g for i, g in lines.items() if len(pieces[i][1]) > 1 and g.intersects(LIVED)}
+    keys, tree, known = list(lines), shapely.STRtree(list(lines.values())), known.buffer(1)
+    shapely.prepare(known)
+    for i, g in lines.items():
+        points, longer = pieces[i][1], [[], []]
+        for side in (0, -1):
+            at = shapely.Point(g.coords[side])
+            others = [lines[keys[j]] for j in tree.query(at, "dwithin", THERE + 0.5) if keys[j] != i]
+            gap = min((shapely.shortest_line(at, o) for o in others), key=lambda v: v.length, default=None)
+            if gap and gap.length > 1 and known.covers(gap) and g.distance(shapely.Point(gap.coords[1])) > 1:
+                longer[side] = [grid(gap)[-1:]]
+        if any(longer) and len(points) < 254:
+            pieces[i] = (pieces[i][0], np.concatenate([*longer[0], points, *longer[1]]))
+    return pieces
+
+
 def main(raw, data):
     path, rows = data / "outskirts.bin", {}
     for area in shapely.get_parts(LIVED):
@@ -72,8 +94,9 @@ def main(raw, data):
     place = lambda p: shapely.LineString(np.column_stack([x0 + p[:, 0] * unit, top - p[:, 1] * unit]))
     grid = lambda line: np.round((shapely.get_coordinates(line) * (1, -1) + (-x0, top)) / unit).astype(np.int64)
     # Those on foot are all made again: along the main roads they were there, but as gravel.
-    outside = lambda p: [grid(g) for g in shapely.get_parts(place(p).difference(LIVED)) if g.length > unit]
+    outside = lambda p: [grid(g) for g in shapely.get_parts(place(p).difference(LIVED)) if g.length > 2 * unit]
     pieces = [(k, q) for k, p in pieces for q in (outside(p) if names[k & 15] in ON_FOOT and place(p).intersects(LIVED) else [p])]
+    known = [v for v in streets(roads, shapely.Polygon(), LIVED)[0] if names[v[0]] not in ("motorway", "trunk")]
     old = {on: shapely.union_all([place(p) for k, p in pieces if (names[k & 15] in ON_FOOT) == on and names[k & 15] not in ("hedge", "bed")]).intersection(LIVED.buffer(9)) for on in (True, False)}
     there = {on: g.buffer(THERE) for on, g in old.items()}
     far_layers.main(data)
@@ -95,26 +118,44 @@ def main(raw, data):
         half, room, line = STREETS[name] / 2, BESIDE[name in ON_FOOT], line.difference(graves)
         along = shapely.union_all([g for g in shapely.get_parts(line.intersection(near(ways, line, room).buffer(room))) if g.length > CROSSING])
         line = line.difference(along.buffer(0.1))
+        if name == "service":
+            line = line.difference(TRACED)
         for things, room in ((walls, half + ROOM if name in NARROW else 0), *([(bays, half)] if name in YARDS else [])):
             line = line.difference(near(things, line, room).buffer(room))
-        rest = lambda g: g.length < SHORT and (along.dwithin(shapely.Point(g.coords[0]), 0.2) and along.dwithin(shapely.Point(g.coords[-1]), 0.2) or g.intersection(near(paved, g, 0)).length > 0.8 * g.length)
+        rest = lambda g: g.length < SHORT and (all(along.dwithin(shapely.Point(g.coords[i]), 0.2) for i in (0, -1)) and near(paved, g, ASIDE).buffer(ASIDE).covers(g) or g.intersection(near(paved, g, 0)).length > 0.8 * g.length)
         return [g for g in shapely.get_parts(line) if g.length and not rest(g)]
 
-    def join(line, on):
-        """The parts of the line that are not there already, up to the middle of the street they come from or go to."""
-        for part in shapely.get_parts(line.difference(there[on])):
-            if part.length < LEAST:
+    def end(part, i, name):
+        """What to add to a line that ends here: the middle of the street, or a point just inside the traced walk or lane, that it comes from or goes to."""
+        at, on, width = shapely.Point(part.coords[i]), name in ON_FOOT, STREETS[name]
+        reach = BESIDE[on] + 0.2
+        beyond = near(maps[on], at, 2 * WIDE).intersection(at.buffer(2 * WIDE)).difference(part.buffer(0.3))
+        onto = [g for g in ways.geometries[ways.query(at, "dwithin", reach)] if beyond.intersection(g.buffer(reach)).length > THERE]  # the map's line goes on there
+        for goal, reach, into in ((old[on], THERE + 0.1, 0), (shapely.union_all(onto), reach, 0.5)):
+            gap = shapely.shortest_line(at, goal)
+            if not gap or not 0 < gap.length < reach:
                 continue
-            ends = [shapely.shortest_line(shapely.Point(part.coords[i]), old[on]) for i in (0, -1)]
-            first, last = ([g.coords[-1]] if 0 < g.length < THERE + 0.1 else [] for g in ends)
-            yield shapely.LineString([*first, *part.coords, *last])
+            (x, y), (u, v) = gap.coords
+            more = 1 + into / gap.length
+            tip = (x + (u - x) * more, y + (v - y) * more)
+            piece = shapely.LineString([(x, y), tip]).buffer(width / 2 if name in NARROW else 0.1, cap_style="flat")
+            if LIVED.covers(gap) and not near(walls, piece, 0):
+                return [tip]
+        return []
 
-    known = [v for v in streets(roads, shapely.Polygon(), LIVED)[0] if names[v[0]] not in ("motorway", "trunk")]
+    def join(line, name):
+        """The parts of the line that are not there already, up to what they come from and go to."""
+        for part in shapely.get_parts(line.difference(there[name in ON_FOOT])):
+            if part.length >= LEAST:
+                yield shapely.LineString([*end(part, 0, name), *part.coords, *end(part, -1, name)])
+
+    maps = {on: shapely.STRtree([g for k, _, g in known if (names[k] in ON_FOOT) == on]) for on in (True, False)}
     lines = [(k, bridge, part) for k, bridge, line in known
-             for g in clear(line, names[k]) for part in join(g, names[k] in ON_FOOT)]
+             for g in clear(line, names[k]) for part in join(g, names[k])]
     for k, bridge, line in lines:
         q = grid(line)
         pieces += [(k | bridge << 4, q[i:i + 255]) for i in range(0, max(len(q) - 1, 1), 254)]
+    pieces = mend(pieces, names, place, grid, shapely.union_all([g for k, _, g in known if names[k] not in ON_FOOT]))
     under = rasterize([g.buffer(WIDTH[names[k]] / 2 + head["pixel"] / 2) for k, _, g in known if names[k] in WIDTH], ground.shape,
                       transform=Affine(head["pixel"], 0, x0, 0, -head["pixel"], top), dtype="uint8")
     ground[under > 0] &= 0b11100111

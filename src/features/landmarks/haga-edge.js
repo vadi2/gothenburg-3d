@@ -3,8 +3,8 @@
 // music hall of 1880. Plans follow the map outlines; heights, windows and colours are measured off photographs, scaled from the width
 // of each house on the map. Yards and backs are guesses, and so are the shops' insides. Signs are left out.
 import { C, paint } from '../../core/landmark-kit.js';
-import { edges, rect } from './facade.js';
-import { rustic, slope, strip } from './old-town.js';
+import { at, edges, outside, rect } from './facade.js';
+import { rustic, strip } from './old-town.js';
 
 const metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre'), granite = (hex) => paint(hex, 'granite'), wood = (hex) => paint(hex, 'wood'), brick = (hex) => paint(hex, 'brick');
 const UP = [0, 1, 0], FOOT = granite('#a89d92'), GLASS = paint('#5d7079', 'pane');
@@ -17,7 +17,6 @@ export default [
   { name: 'Södra Allégatan 9', at: [-461.2, 853.1], also: [[-457.9, 868.6]], origin: [-461.2, 853.1], heading: 175.8, door: [0, 4.5], build: musicHall },
 ];
 
-const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
 const span = (e, t0, t1) => ({ a: at(e, t0), b: at(e, t1), n: e.n, len: t1 - t0 });
 const bays = (e, n) => Array.from({ length: n }, (_, i) => (e.len * (i + 0.5)) / n);
 /** Points given as [along, out] round a corner at (x, z) that looks towards n. */
@@ -39,10 +38,19 @@ function oxeye(f, x, z, n, y, r, hex, d = 0.3) {
     f.tri(GLASS, P(i, r * 0.68, d + 0.02), P(i + 1, r * 0.68, d + 0.02), P(0, 0, d + 0.02), N);
   }
 }
-/** Stone foot along a wall whose street climbs: its top edge follows the ground, `up` metres above it. */
-function foot(f, e, ground, up, drop, hex, d = 0.08) {
-  const n = Math.ceil(e.len / 3), N = [e.n[0], 0, e.n[1]], P = (i, y, q) => { const [x, z] = at(e, (e.len * i) / n); return [x + e.n[0] * q, y, z + e.n[1] * q]; }, h = (i) => ground((e.len * i) / n) + up;
-  for (let i = 0; i < n; i++) { f.quad(hex, P(i, -drop, d), P(i + 1, -drop, d), P(i + 1, h(i + 1), d), P(i, h(i), d), N); f.quad(hex, P(i, h(i), d), P(i + 1, h(i + 1), d), P(i + 1, h(i + 1) + 0.04, 0), P(i, h(i) + 0.04, 0), UP); }
+/** Stone foot along a wall whose street climbs: its top edge follows the ground, `up` metres above it. It stops at the `doors`, given as [metres along the wall, half the width]. */
+function foot(f, e, ground, up, drop, hex, d = 0.08, doors = []) {
+  const N = [e.n[0], 0, e.n[1]], T = [(e.b[0] - e.a[0]) / e.len, 0, (e.b[1] - e.a[1]) / e.len], P = (t, y, q) => { const [x, z] = at(e, t, q); return [x, y, z]; }, h = (t) => ground(t) + up;
+  let from = 0;
+  for (const [t, half] of [...doors].sort((a, b) => a[0] - b[0]).concat([[e.len, 0]])) {
+    const to = t - half, n = Math.ceil((to - from) / 3);
+    for (let i = 0; i < n; i++) {
+      const a = from + ((to - from) * i) / n, b = from + ((to - from) * (i + 1)) / n;
+      f.quad(hex, P(a, -drop, d), P(b, -drop, d), P(b, h(b), d), P(a, h(a), d), N); f.quad(hex, P(a, h(a), d), P(b, h(b), d), P(b, h(b) + 0.04, 0), P(a, h(a) + 0.04, 0), UP);
+    }
+    for (const [q, s] of [[from, -1], [to, 1]]) f.quad(hex, P(q, -drop, 0), P(q, -drop, d), P(q, h(q), d), P(q, h(q) + 0.04, 0), T.map((v) => v * s));
+    from = t + half;
+  }
 }
 /** Steep lower slope of a broken roof, all round. */
 const skirt = (p, f, ring, y, h, hex) => { const top = p.grow(ring, -0.6); f.slope(p.grow(ring, 0.5), top, y, y + h, hex); p.prism(top, y + h - 0.05, y + h, hex, hex); };
@@ -66,15 +74,15 @@ function awning(f, x, z, n, w, y, hex, d = 1.3) {
 /** Corner of Husargatan, 1888: dark olive boards, a bay window on the corner under a tall pointed hood. */
 function olive(p, f, drop) {
   const WALL = wood('#777664'), TRIM = wood('#676556'), SASH = wood('#4a4638'), ROOF = metal('#626d74'), HOOD = metal('#8b9ba3'), OAK = wood('#3a2520'), GREEN = paint('#1f4a36', 0), EAVE = 10.4;
-  const ring = [[-3, -14.1], [6.2, -14.1], [6.3, 12.6], [4.4, 14.5], [-4.3, 14.6], [-4.4, 2.4], [-2.7, 2.4]], [back, side, cut, front, yard, , yard2] = edges(ring), g = slope([0, 0.1, 0.5, 0.95, 1.4, 1.5], 6.7);
+  const ring = [[-3, -14.1], [6.2, -14.1], [6.3, 12.6], [4.4, 14.5], [-4.3, 14.6], [-4.4, 2.4], [-2.7, 2.4]], [back, side, cut, front, yard, , yard2] = edges(ring);
   f.walls(ring, -drop, EAVE, WALL); f.band(ring, 3.55, 3.85, 0.16, TRIM); f.band(ring, 6.95, 7.1, 0.07, TRIM); eaves(f, ring, [side, front], EAVE, TRIM);
-  foot(f, side, (t) => g(side.len - t + 2), 0.4, drop, FOOT); f.block(0.05, 14.55, 0, 1, 8.7, -drop, 0.45, 0.08, FOOT);
+  foot(f, side, outside(p, side), 0.4, drop, FOOT, 0.08, [3, 7].map((i) => [10.1 - i * 2.52 - side.a[1], 0.77])); f.block(0.05, 14.55, 0, 1, 8.7, -drop, 0.45, 0.08, FOOT);
   skirt(p, f, ring, EAVE, 1.6, ROOF); f.hip(-2.4, 5.7, -13.5, 14, EAVE + 1.6, EAVE + 2.3, ROOF, { over: 0, end: 4 });
   const o = { frame: TRIM, fw: 0.16, out: 0.07, bar: SASH, bars: [1, 1], lit: 0.45 }, shop = (x, z, n, y, w) => f.window(x, z, ...n, y, w, 3.15 - y, { ...o, bars: [w > 1.5 ? 2 : 1, 0], lit: 0.9 });
   for (const x of [-2.6, -0.75, 2.2]) { floors(f, x, 14.55, [0, 1], o, 4.75, 7.95); shop(x, 14.55, [0, 1], 0.65, x > 0 ? 1.7 : 1.35); oxeye(f, x === -0.75 ? 0.6 : x, 14.55, [0, 1], EAVE + 0.85, 0.48, ROOF); }
   for (let i = 0; i < 10; i++) {
     const z = 10.1 - i * 2.52, x = 6.25; floors(f, x, z, [1, 0], o, 4.75, 7.95); if (i % 2 === 0) oxeye(f, x, z - 0.6, [1, 0], EAVE + 0.85, 0.48, ROOF);
-    const y = g(14.5 - z);
+    const y = p.ground(6.8, z);
     if (i === 3 || i === 7) f.window(x, z, 1, 0, y + 0.1, 1.15, 3.1 - y, { glass: OAK, bars: [1, 0], bar: OAK, frame: TRIM, fw: 0.2, out: 0.1, panes: true }); else shop(x, z, [1, 0], y + 0.6, 1.5);
     if (i === 4 || i === 6) awning(f, x, z, [1, 0], 1.9, 3.3, GREEN, 0.9);
     if (i < 9) f.pilaster(side, 26.7 - (12.6 - z) - 1.26 < 0 ? 0.2 : side.len - (12.6 - z) - 1.26, y + 0.45, 3.55, 0.3, 0.07, TRIM);
@@ -92,15 +100,16 @@ function olive(p, f, drop) {
 /** Corner of Sprängkullsgatan, 1894: red-brown woodwork over striped brick arches, a dome with a lantern; a dark red house joined to it. */
 function domed(p, f, drop) {
   const WALL = wood('#987d6d'), TRIM = wood('#836a5b'), SASH = wood('#5a4032'), ROOF = metal('#5a646b'), BRICK = brick('#a07766'), PALE = brick('#c0a183'), DARK = wood('#6f5551'), DTRIM = wood('#5c4643'), DSASH = wood('#2c2426'), OAK = wood('#3c241c'), EAVE = 10.6;
-  const ring = [[-13, -8.8], [-3, -8.7], [-3, 6.9], [-11.6, 6.8], [-13, 5.4]], [back, , front, cut, side] = edges(ring), g = slope([0, 0.15, 0.55, 1.1, 1.3], 5);
+  const ring = [[-13, -8.8], [-3, -8.7], [-3, 6.9], [-11.6, 6.8], [-13, 5.4]], [back, , front, cut, side] = edges(ring);
   f.walls(ring, -drop, 3.7, BRICK); f.walls(ring, 3.7, EAVE, WALL); f.band(ring, 3.6, 3.95, 0.2, TRIM); f.band(ring, 6.95, 7.15, 0.09, TRIM); eaves(f, ring, [front, side], EAVE, TRIM, 0.8);
   for (const e of [front, side]) for (let y = 1.3; y < 3.5; y += 0.42) f.band([e.a, e.b, [e.b[0] - e.n[0] * 0.2, e.b[1] - e.n[1] * 0.2], [e.a[0] - e.n[0] * 0.2, e.a[1] - e.n[1] * 0.2]], y, y + 0.12, 0.015, PALE);
-  f.block(-7.3, 6.85, 0, 1, 8.6, -drop, 0.55, 0.1, FOOT); foot(f, side, g, 0.5, drop, FOOT, 0.1);
+  foot(f, front, outside(p, front), 0.8, drop, FOOT, 0.1, [[1.7, 0.89]]); foot(f, side, outside(p, side), 0.5, drop, FOOT, 0.1);
   skirt(p, f, ring, EAVE, 1.7, ROOF); f.hip(-12.4, -3, -8.2, 6.3, EAVE + 1.7, EAVE + 2.3, ROOF, { over: 0, end: 4 });
   const o = { frame: TRIM, fw: 0.17, out: 0.08, bar: SASH, bars: [1, 1], lit: 0.45 }, arch = (x, z, n, y) => f.window(x, z, ...n, y, 1.55, 3.25 - y, { ...o, frame: PALE, fw: 0.24, out: 0.1, arch: 0.55, bars: [2, 1], lit: 0.8 });
   const up = (x, z, n) => { floors(f, x, z, n, o, 4.75, 7.95); for (const s of [-0.78, 0.78]) f.block(x + n[1] * s, z - n[0] * s, ...n, 0.12, 3.95, EAVE - 0.63, 0.07, TRIM); };
-  for (const x of [-10, -7.4, -4.7]) { up(x, 6.87, [0, 1]); if (x === -4.7) f.window(x, 6.87, 0, 1, 0.05, 1.3, 3.1, { glass: OAK, arch: 0.45, bars: [1, 0], bar: OAK, frame: PALE, fw: 0.24, out: 0.1, panes: true }); else arch(x, 6.87, [0, 1], 0.75); }
-  for (const z of [3.2, 1.3, -1.9, -3.8, -7]) up(-13, z, [-1, 0]); for (const z of [2.6, -0.4, -3.4, -6.4]) arch(-13, z, [-1, 0], 0.75 + g(5.4 - z));
+  const sill = p.ground(-4.7, 7.4) + 0.04;
+  for (const x of [-10, -7.4, -4.7]) { up(x, 6.87, [0, 1]); if (x === -4.7) f.window(x, 6.87, 0, 1, sill, 1.3, 3.15 - sill, { glass: OAK, arch: 0.45, bars: [1, 0], bar: OAK, frame: PALE, fw: 0.24, out: 0.1, panes: true }); else arch(x, 6.87, [0, 1], 0.75); }
+  for (const z of [3.2, 1.3, -1.9, -3.8, -7]) up(-13, z, [-1, 0]); for (const z of [2.6, -0.4, -3.4, -6.4]) arch(-13, z, [-1, 0], 0.75 + p.ground(-13.5, z));
   const tent = (x, z, n) => f.dormer(x + n[0] * 0.1, z + n[1] * 0.1, ...n, EAVE + 0.25, 1.25, 0.85, 1.4, TRIM, ROOF, { rise: 0.75, sill: 0.15, trim: 0.55, bar: SASH, frame: WALL });
   tent(-6.2, 6.87, [0, 1]); tent(-13, 0, [-1, 0]); tent(-13, -5, [-1, 0]);
   for (const y of [4.75, 7.95]) f.row(back, 4, y, 1, 1.6, o);
@@ -113,23 +122,23 @@ function domed(p, f, drop) {
   p.cyl(0.76, 0.6, 0.1, 8, TRIM, hx, EAVE + 3.22, hz); p.lathe([[0.78, 0], [0.74, 0.12], [0.42, 0.45], [0.26, 1.1], [0.1, 2.1], [0.02, 3]], 8, ROOF, hx, EAVE + 3.25, hz);
   // The dark red house beside it.
   const red = [[-3, -5.7], [14, -5.7], [14, 7], [-3, 7]], [rb, rs, rf] = edges(red), q = { frame: DTRIM, fw: 0.15, out: 0.07, bar: DSASH, bars: [1, 1], lit: 0.45 }, LOW = brick('#ab8d80');
-  f.walls(red, -drop, 3.6, LOW); f.walls(red, 3.6, EAVE - 0.2, DARK); f.band(red, 3.5, 3.7, 0.1, DTRIM); f.band(red, EAVE - 0.45, EAVE - 0.2, 0.45, DTRIM); f.block(5.5, 7, 0, 1, 16.9, -drop, -0.25, 0.08, FOOT);
+  f.walls(red, -drop, 3.6, LOW); f.walls(red, 3.6, EAVE - 0.2, DARK); f.band(red, 3.5, 3.7, 0.1, DTRIM); f.band(red, EAVE - 0.45, EAVE - 0.2, 0.45, DTRIM); foot(f, rf, outside(p, rf), 0.4, drop, FOOT, 0.08, [[5, 0.7]]);
   p.walls(p.grow(red, 0.42), EAVE - 0.2, EAVE + 1.9, ROOF, p.grow(red, -0.9)); f.hip(-3, 13, -4.8, 6, EAVE + 1.9, EAVE + 2.5, ROOF, { over: 0, end: 0.1 });
   for (let t = 0.3; t < rf.len; t += 0.42) f.block(...at(rf, t), ...rf.n, 0.06, 3.7, EAVE - 0.45, 0.035, DTRIM);
   for (const x of [12.4, 10.6, 7.4, 5.6, 2.2, 0.4]) { f.window(x, 7, 0, 1, 4.7, 1.15, 1.6, { ...q, sill: 0.12 }); f.window(x, 7, 0, 1, 7.75, 1.15, 1.6, { ...q, sill: 0.12 }); }
   for (const x of [11.4, 6.5, 1.2]) { f.window(x, 7, 0, 1, 0.3, 2.3, 2.5, { ...q, frame: LOW, bars: [1, 0], lit: 0.9 }); for (const s of [-0.95, 0.95]) f.dormer(x + s, 7.1, 0, 1, EAVE + 0.15, 1.3, 1.1, 1.6, ROOF, ROOF, { arch: 0.25, sill: 0.1, trim: 0.4, frame: DTRIM, bar: DSASH, rise: 0.4 }); }
-  f.window(9, 7, 0, 1, -0.75, 1.1, 2.5, { ...q, glass: OAK, bars: [1, 0], bar: OAK, panes: true });
+  f.window(9, 7, 0, 1, p.ground(9, 7.5) + 0.04, 1.1, 2.5, { ...q, glass: OAK, bars: [1, 0], bar: OAK, panes: true });
   for (const e of [rb, rs]) for (const y of [4.7, 7.75]) f.row(e, e === rb ? 6 : 3, y, 1.1, 1.6, q);
 }
 
 /** Sprängkullsgatan 3-5, about 1860: two low floors of pale grey boards with thin strips over the joints, tiled roof. */
 function low(p, f, drop) {
-  const WALL = wood('#c9c0b2'), TRIM = wood('#b8ae9f'), SASH = wood('#6e3b30'), TILE = paint('#93705f', 'tile'), GATE = wood('#6d4034'), EAVE = 8.7, ring = rect(-11.1, 11.1, -6, 6), [back, , front] = edges(ring), g = (x) => 0.7 - x * 0.077;
+  const WALL = wood('#c9c0b2'), TRIM = wood('#b8ae9f'), SASH = wood('#6e3b30'), TILE = paint('#93705f', 'tile'), GATE = wood('#6d4034'), EAVE = 8.7, ring = rect(-11.1, 11.1, -6, 6), [back, , front] = edges(ring);
   f.walls(ring, -drop, EAVE, WALL); f.band(ring, EAVE - 0.2, EAVE, 0.42, TRIM); f.band(ring, 5.05, 5.15, 0.05, TRIM);
-  foot(f, front, (t) => g(11.1 - t), 0.5, drop, FOOT);
+  foot(f, front, outside(p, front), 0.5, drop, FOOT, 0.08, [[1.8, 1.22]]);
   f.hip(-11.1, 11.1, -6, 6, EAVE, 11.6, TILE, { over: 0.45, end: 0.1 });
   const o = { frame: TRIM, fw: 0.14, out: 0.06, bar: SASH, bars: [1, 2], lit: 0.5 }, xs = [-9.3, -6.1, -3.6, -1, 1, 3.7, 6.2, 9.3];
-  for (let x = -10.95; x < 11.1; x += 0.3) if (!xs.some((w) => Math.abs(w - x) < 0.66)) f.block(x, 6, 0, 1, 0.05, g(x) + 0.5, EAVE - 0.75, 0.03, TRIM);
+  for (let x = -10.95; x < 11.1; x += 0.3) if (!xs.some((w) => Math.abs(w - x) < 0.66)) f.block(x, 6, 0, 1, 0.05, p.ground(x, 6.5) + 0.5, EAVE - 0.75, 0.03, TRIM);
   for (const x of xs) {
     if (x < 9) f.window(x, 6, 0, 1, 2.45, 1, 1.75, { ...o, sill: 0.1, hood: 0.12 }); f.window(x, 6, 0, 1, 5.55, 1, 1.85, { ...o, sill: 0.1, hood: 0.12 });
     for (const s of [-0.3, 0.3]) f.window(x + s, 6, 0, 1, 8.05, 0.3, 0.32, { ...o, bars: [0, 0], fw: 0.06, out: 0.04, lit: 0.1 });

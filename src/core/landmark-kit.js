@@ -7,6 +7,8 @@ import { flatNormals, flatToXZArray, pointInRing } from './geo.js';
 import { box, cylinder, loose } from './quick-shapes.js';
 import { Grid } from './spatial.js';
 
+/** Metres above the sea where the game's height is 0. */
+export const SEA = 2;
 export const C = {
   granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
   rubble: '#a39d8f', rubbleDark: '#7d786d', // granite as rough blocks, for ramparts and footings; the two above are cut smooth
@@ -20,13 +22,21 @@ export const C = {
 // lit windows, the wheel's running lights, lit water, gilding. 11 also moves: ripples. 13 is as plain as 0, and never
 // taken for a rendered wall: metal, clock faces, skin (see coated()).
 export const KIND = {
-  rubble: 34, rubbleDark: 34, yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, lap: 39, battens: 71, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
+  rubble: 34, rubbleDark: 34, yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, concrete: 40, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, lap: 39, battens: 71, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
+  // concrete is for paint(): cast against boards, where `step` is cut stone and what else has no pattern
   // lap and battens are for paint() too: a painted wooden wall of level boards, or of upright ones with a strip over every joint
-  roofing: 18, paving: 19, enamel: 20, handmade: 21, smooth: 13, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
+  roofing: 18, paving: 19, enamel: 20, handmade: 21, brickLit: 22, smooth: 13, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
-/** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour. */
-export const paint = (hex, like) => { KIND_OF.set(hex, typeof like === 'number' ? like : KIND[like]); return hex; };
+/** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour to draw with: the pattern hangs on it,
+ * so one that another house has with another pattern comes back a hair bluer or less blue. */
+export const paint = (hex, like) => {
+  const kind = typeof like === 'number' ? like : KIND[like];
+  let own = hex;
+  for (let k = 1; KIND_OF.has(own) && KIND_OF.get(own) !== kind; k++) own = `#${(parseInt(hex.slice(1), 16) ^ k).toString(16).padStart(6, '0')}`;
+  KIND_OF.set(own, kind);
+  return own;
+};
 export const kindOf = (hex) => KIND_OF.get(hex) ?? 0;
 
 /**
@@ -192,7 +202,7 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         // u runs level along the face, v up its slope, both in metres
         vec3 sT = abs(normal.y) > 0.999 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(normal.z, 0.0, -normal.x));
-        vSurf = vec2(dot(position, sT), dot(position, cross(normal, sT))); vPane = floor(aKind / 32.0); vKind = aKind - 32.0 * vPane; if (aKind == 21.0) { vKind = 1.0; vPane = 4.25; } // handmade brick is a sort of mixed brick, kind 129
+        vSurf = vec2(dot(position, sT), dot(position, cross(normal, sT))); vPane = floor(aKind / 32.0); vKind = aKind - 32.0 * vPane; if (aKind == 21.0) { vKind = 1.0; vPane = 4.25; } if (aKind == 22.0) { vKind = 1.0; vPane = 0.25; } // handmade brick is a sort of mixed brick, kind 129; brickLit is brick with lamps under its eaves
         vRoom = step(abs(vKind - 17.0), 0.5); vKind -= 2.0 * vRoom;
         vAlong = normalMatrix * sT;
         vSpot = position; vWall = min(0.55 - 0.5 * normal.y, 0.7); // lit from below`);
@@ -272,9 +282,11 @@ varying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong
 const float BOARDS = 5.0 / 7.0, BOARD = 2.4 / 21.0; // m, a board in the photo; level ones are laid larger: 16 cm
 Photo sPhoto = PHOTO_NONE;
 float sCoat = 0.0; // how much a plain colour looks like painted render
+// Granite, drawn as blocks, marble and "step", cut stone, take their grain from the plaster: the photo of concrete has the seams and tie holes of its
+// boards. Only "concrete" and "paving" get that one.
 int photoOf(vec3 c) {
   int k = int(vKind + 0.5);
-  return k == 1 ? (abs(vPane - 4.0) < 0.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 4) : k == 6 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
+  return k == 1 ? (abs(vPane - 4.0) < 0.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 3) : k == 6 ? 3 : k == 8 ? (abs(vPane - 1.0) < 0.5 ? 4 : 3) : k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
 }
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {
@@ -406,9 +418,9 @@ vec3 drawn(vec3 c) {
     c = mix(c, vec3(0.09, 0.095, 0.055), 0.4 * smoothstep(0.55, 0.85, sNoise(p * vec2(1.1, 0.5) + 51.0)));
   }
   if (k == 3) return c * (1.0 - 0.34 * sLine(p.y, 0.36, 0.08, px.y) - 0.2 * sLine(p.x, 0.24, 0.05, px.x));
-  if (k == 4 && vPane > 0.5) { // slates laid on the diagonal
+  if (k == 4 && vPane > 0.5) { // sheets of metal laid on the diagonal, with folded seams that catch the light
     vec2 q = vec2(p.x + p.y, p.x - p.y) * 0.7071; float w = max(px.x, px.y);
-    return c * (0.85 + 0.3 * sNoise(floor(q / 0.5) * 7.3)) * (1.0 + 0.9 * max(sLine(q.x, 1.0, 0.07, w), sLine(q.y, 1.0, 0.07, w)));
+    return c * mix(0.93 + 0.14 * sHash(floor(q / 0.65) + 17.0), 1.0, smoothstep(0.1, 0.4, w)) * (1.0 + 0.4 * max(sLine(q.x, 0.65, 0.045, w), sLine(q.y, 0.65, 0.045, w)));
   }
   if (k == 4) return sBlocks(c, p, vec2(0.36, 0.3), 0.03, 0.3, c * 0.5, px);
   if (k == 5 && vPane > 0.5) { // ribbed sheet, one rib each 0.3 m: bright crests, dark troughs, streaks of dirt; from afar only the average
@@ -525,7 +537,7 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
     float d = length(q), t = uClock, turn = atan(q.y, q.x) * 0.95493, calm = 1.0 / (1.0 + 30.0 * length(fwidth(q)));
     vec2 out1 = vec2((fract(turn + 0.5) - 0.5) * 1.0472 * d, d - 4.9), out2 = vec2((fract(turn) - 0.5) * 1.0472 * d, d - 2.3);
     vec2 from = dot(out1, out1) < dot(out2, out2) ? out1 : out2;
-    float r = vPane > 0.5 ? length(from) : 9.0;
+    float r = vPane > 0.5 && vPane < 1.5 ? length(from) : 9.0; // kind 75: a pool without lamps, and without the foam of Poseidon's
     // The slope of the surface: rings running outwards, and the chop they leave behind.
     vec2 radial = q / max(d, 0.01), away = (from.x * vec2(-radial.y, radial.x) + from.y * radial) / max(r, 0.01);
     vec2 slope = away * cos(r * 26.0 - t * 9.0) * exp(-r * 1.9) * 0.5
@@ -566,6 +578,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 0 || k == 13 || (k == 7 && vPane > 0.5)) return vec3(0.0);
   if (k == 1 && vPane > 6.5) return c * vec3(0.9, 0.6, 0.34) * (0.12 + 0.3 * exp(-max(vSpot.y - 4.0, 0.0) / 4.0)) * uFlood; // kind 225: the art museum's walls, with a little light at the foot
   if (k == 1 && vPane > 5.5) return c * vec3(2.6, 1.5, 0.35) * mix(1.1, 0.5, fract((vSpot.y - 23.3) / 1.067)); // kind 193: its attic, each step lit from its foot
+  if (k == 1 && vPane > 0.1 && vPane < 0.5) return c * vec3(1.7, 0.95, 0.32) * (0.12 + 0.75 * smoothstep(3.5, 10.4, vSpot.y)) * (1.0 - 0.7 * smoothstep(10.6, 11.4, vSpot.y)) * (0.75 + 0.5 * sNoise(vSurf * vec2(0.4, 0.15) + 9.0)); // brickLit: the station's walls, lit from under eaves 10.5 m up
   if (k == 1 && vPane > 3.5) return uFlood * c * vec3(0.9, 0.66, 0.4) * 0.3 * (0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0)) * vWall; // mixed brick: only the light of the street
   if (k == 1 && vPane > 2.5) return c * vec3(3.0, 1.2, 0.1) * mix(1.25, 0.55, clamp((vSpot.y - 4.0) / 14.0, 0.0, 1.0)); // the museum's loggia, lit from its floor
   if (k == 1 && vPane > 0.5) return vPane > 1.5 ? c * vec3(0.9, 0.6, 0.34) * 0.12 * uFlood : c * vec3(3.4, 1.75, 0.22) * (0.75 + 0.35 * sNoise(vSurf * 0.6 + 30.0)) * mix(1.35, 0.22, smoothstep(11.6, 12.8, vSpot.y)); // the museum's frieze, lit from the ledge below it
@@ -574,7 +587,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);
   if (k == 15) return vec3(1.0, 0.56, 0.22) * room(v, n);
-  if (k == 4 && vPane > 0.5) return c * vec3(-0.18, 0.6, 1.5) * (0.4 + 2.4 * pow(sNoise(vSurf * 0.22 + 3.0), 3.0)); // kind 36: a slate roof in blue light, brighter where a lamp stands
+  if (k == 4 && vPane > 0.5) return c * vec3(-0.18, 0.6, 1.5) * (0.4 + 2.4 * pow(sNoise(vSurf * 0.22 + 3.0), 3.0)); // kind 36: a roof of sheets in blue light, brighter where a lamp stands
   if (k == 10 && vPane > 5.5) return c * vec3(0.95, 1.05, 0.1) * mix(0.28, 0.95, clamp(vSpot.y / 3.4, 0.0, 1.0)); // kind 202: a wall under yellow-green lamps 3 m up
   if (k == 10 && vPane > 3.5) return vPane > 4.5 ? vec3(-0.02, 0.07, 0.75) : vec3(0.6, 0.95, 1.5); // kinds 170 and 138: a glowing blue board, and the white letters on it
   if (k == 10 && vPane > 1.5) return vPane > 2.5 ? vec3(-0.25, 0.8, 0.25) : vec3(-0.15, 0.34, 0.07); // kinds 106 and 74: thin green tubes and broad green panels; the red below zero keeps the night grade from turning them olive
@@ -588,7 +601,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
     return (0.22 + bulb) * mix(vec3(0.03, 0.3, 1.0), vec3(0.45, 0.8, 1.0), h * h);
   }
   if (k == 12 && vPane > 0.5) { float glint = sNoise(vSurf * vec2(1.7, 5.0) + n.xy * 3.0); return c * vec3(1.0, 0.68, 0.26) * (0.45 + 0.9 * glint * glint) * uFlood; } // kind 44: steel under a yellow ceiling
-  if (k == 11) return vPane > 0.5 ? vec3(0.01, 0.1, 0.075) : vec3(0.03, 0.22, 0.27);
+  if (k == 11) return vPane > 1.5 ? vec3(0.0) : vPane > 0.5 ? vec3(0.01, 0.1, 0.075) : vec3(0.03, 0.22, 0.27);
   if (k == 16 && vPane > 0.5) return vPane > 1.5 ? c * 0.12 : c * vec3(0.03, 1.0, 0.4) * (0.12 + 1.5 * vWall * vWall) * mix(1.15, 0.6, clamp(vSpot.y / 9.0, 0.0, 1.0)) * uFlood; // Poseidon stands in green light
   float reach = 0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0);
   return uFlood * c * (k == 12 ? vec3(0.9, 0.7, 0.45) : (k == 8 || k == 16 || k == 19 ? vec3(0.62, 0.58, 0.48) : vec3(0.9, 0.62, 0.34)) * reach * vWall);

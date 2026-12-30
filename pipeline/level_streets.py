@@ -68,6 +68,7 @@ COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlandersk
           (1448, -2902, 1552, -2812),  # the hill by the parking deck on Glasmästaregatan
           (-1246, -3000, -1192, -2950),  # the crossing above Dag Hammarskjöldsleden, where Margretebergsgatan's bridge ends
           (-3070, -4141, -2990, -4060),  # the terraces of the atrium homes in Högsbohöjd
+          (-3885, 688, -3800, 780),  # the cutting of Södra Sälöfjordsgatan, see bridges_over_streets.py
           (480, -1912, 538, -1854),  # the drive and the court between the houses of physics on Origovägen
           (1108, -1726, 1184, -1648), (1210, -3240, 1266, -3190),  # the slope beside a house at (1155, 1707); the hill down from a wall at (1238, 3212)
           (698, -2345, 768, -2268),  # the street above the parking deck at (730, 2330), and its bend
@@ -109,7 +110,7 @@ WIDTH = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10, "tertiary"
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from real_ground import Ground  # noqa: E402
 from underpasses import STREETS, ways_down  # noqa: E402
-import bridge_ramps  # noqa: E402
+import bridge_ramps, bridges_over_streets  # noqa: E402
 
 
 def smooth(t):
@@ -140,8 +141,8 @@ def heights(data):
 
 
 def for_bikes(s):
-    """A cycle path, also one of slabs or gravel."""
-    return s["t"] == "road" and (s["c"] == "cycleway" or s["c"] == "path" and bool(s.get("w")))
+    """A cycle path, also one of slabs or gravel; and a footway that has to lie as level."""
+    return s["t"] == "road" and (s["c"] == "cycleway" or s["c"] == "path" and bool(s.get("w")) or bridges_over_streets.at_foot(s))
 
 
 def half_width(s):
@@ -163,6 +164,16 @@ def outside(line):
     return [line]
 
 
+def off_bridges(s, line):
+    """The pieces of a track without its bridges inside COURTS: the street below them lies as low as it was measured, whatever the track above it does."""
+    pieces, at = [], 0
+    for a, b in sorted(np.reshape(s.get("bs", []), (-1, 2)) / 10, key=lambda span: span[0]):
+        if courts(*line.interpolate((a + b) / 2).coords[0]) > 0:
+            pieces.append(substring(line, at, a))
+            at = b
+    return [piece for piece in [*pieces, substring(line, at, line.length)] if piece.length > STEP] if pieces else [line]
+
+
 def streets(segments, which):
     """Places every STEP m on which, the numbers of segments: where, which way, half the width of the bed and of the lanes, street number; and rows of three in a line, also over the joints between segments."""
     P, D, W, drive, K, triples, ends = [], [], [], [], [], [], {}
@@ -172,7 +183,7 @@ def streets(segments, which):
         if s.get("tu") or s.get("br") or not (s["t"] == "rail" or s["t"] == "road" and s["c"] in WIDTH or for_bikes(s)):
             continue
         line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
-        for line in outside(line) if s["t"] == "rail" else [line]:
+        for line in [part for piece in off_bridges(s, line) for part in outside(piece)] if s["t"] == "rail" else [line]:
             m = max(2, round(line.length / STEP))
             p = shapely.get_coordinates(shapely.line_interpolate_point(line, np.linspace(0, line.length, m + 1)))
             d = np.gradient(p, axis=0)
@@ -471,7 +482,7 @@ def main(data, raw):
     # Where nothing moves
     keep, decks, tunnels, passages = {"bridge": [], "landing": [], "tunnel": [], "water": [], "pool": [], "tram": []}, [], [], []
     for s in segments:
-        if (s.get("br") or s.get("tu")) and len(s["p"]) > 2:
+        if (s.get("br") or s.get("tu")) and len(s["p"]) > 2 and not bridges_over_streets.over_cutting(s):
             line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
             if s.get("tu"):
                 (passages if s.get("fl") else tunnels).append(line)
@@ -645,4 +656,7 @@ def main(data, raw):
 
 
 if __name__ == "__main__":
-    main(*(pathlib.Path(a) for a in (sys.argv[1:] + ["public/data", "data-raw"][len(sys.argv) - 1:])[:2]))
+    folders = [pathlib.Path(a) for a in (sys.argv[1:] + ["public/data", "data-raw"][len(sys.argv) - 1:])[:2]]
+    main(*folders)
+    import far_cuttings  # it imports this file
+    far_cuttings.main(*folders)

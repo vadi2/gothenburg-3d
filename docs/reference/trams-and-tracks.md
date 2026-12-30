@@ -17,6 +17,12 @@ Seen [jarntorget-trams, storan]. A paint colour around `#2f86b5` should land in 
 - Face of the newest cars: a black panel under the windscreen, with a silver line over the swept headlight units that dips down between them. Two lamps and a round marker per unit, two more markers in the windscreen's upper corners, a double wiper. In the bumper a joint below each unit, one across, and two small reflectors.
 - Face of the older, long-serving type (car 372): three flat facets, each with its own pane in black rubber with round corners; the sign in a box above that juts out a little. In front two round lamps close together in the middle and the car number on the slanted corner. Behind: upright red lamp plates (white over red), a small sign with only the number, a red stripe along the roof edge. A deep blue bumper runs round the corners. Doors: four narrow folding leaves, blue from top to bottom even where the side is cream, two tall rounded panes in each, black seals between, a yellow edge below.
 - One car on the canal photo is mostly white with dark glass, so not every tram is blue.
+- **Side of the newest type** (car 490) [railway-news.com 2020 and urban-transport-magazine.com 2019, looked at only]: one strip of glossy brown-black glass from the blue up to the cream, with separate panes let into it, about 30 cm
+  apart, round corners, every second one with a flap at the top. The signs hang *behind* the glass of a window. The driver has a tall door of dark glass right behind the cab window. The blue is smooth, without joints: only a few small hatches
+  and orange markers. The cream edge of the roof is one round moulding, sides and front, and between the mouldings dark blue-grey boxes cover most of the roof. Over each bogie a blue cover in two parts stands out from the side with slanted
+  edges; only the feet of the wheels show. Bellows light grey. White cameras in place of mirrors. The front blue lies in the same shade as the sides.
+- **M31** (cars 327, 379) [ftp.funet.fi and urban-transport-magazine.com, looked at only]: the three front panes sit in one black frame without white between them, a cream cooler stands on the roof above the driver, one pantograph with a single
+  arm, adverts up to the edge of the cream. Both drawn since T10 round 67, except the M31's low middle section, whose windows reach far down into the blue.
 - Roofs carry grey boxes and one pantograph, brown dust around it. Skirts are dirty near the wheels.
 - Car width 2.65 m is a good ruler in photos (assumed standard figure).
 
@@ -89,10 +95,15 @@ along either side of the tracks, its railing about 3.6 to 4.1 m from the middle 
 the footbridge, which crosses the tracks on the level. `pipeline/tram_stop_decks.py` adds them as footways on the first level, so the viaduct gets wider there; the stairs and paths of the map ran into the tracks and end on the platforms now.
 Whoever is up there asks with their height: `ctx.platformAt(x, z, y)`; without one it means the ground below. Test: `tests/viaduct-stops.mjs`. **A guess:** the height, 0.3 m above the deck as at other stops, and the look of the shelters. The masts of the wires go by their own height too: solid on the deck, and not in the street below.
 
-**Trams beyond the map** (T10 round 64): they used to vanish at the edge of the detailed map. Now they run on over the tracks of `beyond-rails.js` for the 500 m that have rails
+**Trams beyond the map** (T10 round 64): they used to vanish at the edge of the detailed map. Now they run on over the tracks of `beyond-rails.js` for 500 m (`REACH` in `trams.js`)
 (`src/features/trams/beyond.js`), and come back on the track beside. Not at (-3973, -677): there a tunnel follows after 180 m that the data leaves out. On the line to Frölunda they end after 195 m, before the bridge of Tunnlandsgatan: as the land lies out there it is only
 2.8 m above the track (`LOW_BRIDGES`). The line to Frölunda by Axel Dahlströms torg
 and a track near Linnéplatsen were closed to trams since the first version ("a car park", "a house"); nothing stands on them now, so trams run there too. No wires out there yet. Test: `tests/trams-beyond.mjs`.
+
+**Tracks beyond the map** (T10 round 65, `beyond-rails.js`): rails and a proper bed on all 138 km, where only the first 500 m had them. Seen in the aerial photo of 2025: ballast with slopes on open ground, one bed under tracks that lie side by side,
+rails in asphalt through yards, squares and streets (no ballast there). A road or path that crosses above on a bridge does not count as such a street. Bridges begin at the tops of the two banks and stand on pillars, with room below; one with less than 2.5 m below it is
+drawn as ordinary track, because the land of the game lacks the cut there (Kviberg, (3545,-3232)). Tracks that Overture tags as tunnel but that lie in the open at the station of Mölndal are in the data (`COVERED` in `pipeline/beyond_rails.py`).
+**Guesses:** the pale concrete and parapets of the viaduct in Biskopsgården are from the photo, its thickness and the distance of its pillars are not; nor are the pillars of the railway's bridges. The heights are those of the game's land, evened out over 30 m each way for trams and 60 m for trains, and 8 m in asphalt.
 
 **Shelters**: a stop within 10 m of a shelter of the map, on the same side of the street, gets none of the game's own (`street-details.js`); 81 stood within 5 m of one before.
 

@@ -225,7 +225,7 @@ function plan({ segments, shore, ground }) {
   besideStreets(decks, segments, owned, ground);
   const flat = layFlat(segments, owned, (x, z) => trackAt('tram', x, z, widthOf({ t: 'rail' })));
   openPassages(grid, segments, owned, ground);
-  chooseFeet(decks.filter((d) => d.land), land.free);
+  chooseFeet(decks, roomBelow(decks, segments, grid));
   return { decks, deckAt, cuts: [...railCuts, ...longer, ...land.cuts, ...flat] };
 }
 
@@ -333,6 +333,24 @@ function indexDecks(decks) {
     return best;
   }
 
+  /** Does a deck reach at least `within` m beyond (x, z) to either side, as it is drawn, at a height between low and high? In a bend its stretches end aslant: at the
+   *  line across the corner, not at right angles. skip: this deck, or this stretch of one, doesn't count. */
+  const coveredAt = (x, z, low, high, within, skip = null) => grid.at(x, z).some((q) => {
+    const { a, b, d } = q;
+    if (d === skip || q === skip) return false;
+    const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, off = ((x - a.x) * -dz + (z - a.z) * dx) / Math.sqrt(l2);
+    if (Math.abs(off) > d.hw) return false; // most of them: asked a hundred thousand times
+    const l = Math.min(d.hw, q.l - (q.inL ?? 0)), r = -Math.min(d.hw, q.r - (q.inR ?? 0));
+    // How far (x, z) lies to the left of the line from p, o beside the middle there, to n, m beside it.
+    const left = (p, o, n, m) => {
+      const px = p.x + p.nx * o, pz = p.z + p.nz * o, dx = n.x + n.nx * m - px, dz = n.z + n.nz * m - pz;
+      return (dx * (z - pz) - dz * (x - px)) / (Math.hypot(dx, dz) || 1);
+    };
+    if (left(a, r, b, r) <= within || left(b, l, a, l) <= within || left(a, l, a, r) < 0 || left(b, r, b, l) < 0) return false;
+    const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)), y = a.y + t * (b.y - a.y) + lean(a, b, t, off);
+    return y > low && y < high;
+  });
+
   /** Height of street s itself (or of the tracks that carry it) at (x, z), whatever else lies above or below; undefined where it isn't raised.
    *  within: m past the end of the raised part that still count as on it. */
   const heightOn = (s, x, z, within = Infinity) => {
@@ -358,7 +376,7 @@ function indexDecks(decks) {
     }
     return y;
   };
-  return { grid, deckAt, heightOn, trackAt };
+  return { grid, deckAt, coveredAt, heightOn, trackAt };
 }
 
 /**
@@ -656,15 +674,30 @@ const endsOn = (a, b) => touches(b, a[0], a[1]) || touches(b, a[a.length - 2], a
 /** Where columns stand under a deck on land, across it in shares of half its width. */
 export const feet = (d) => (d.hw > 2.5 ? [-0.55, 0.55] : [0]);
 
+/** Tells whether a column of deck d that is y high at (x, z) and r around stands clear of every street, path and track that passes below: on the ground, or on a lower deck. */
+function roomBelow(decks, segments, grid) {
+  const MOST = 1.1, lines = new Grid(20), own = new Set(decks.map((d) => d.s));
+  for (const s of segments) if ((s.t === 'road' || s.t === 'rail') && !(s.lv < 0 && (s.tu || s.t === 'rail' && s.c !== 'tram')) && !s.onTracks) { // not a tunnel, nor a street on a raised track: that is on its deck
+    const hw = widthOf(s) / 2, m = hw + MOST, raised = own.has(s);
+    for (let i = 2; i < s.p.length; i += 2) {
+      const ax = s.p[i - 2] / 10, az = -s.p[i - 1] / 10, bx = s.p[i] / 10, bz = -s.p[i + 1] / 10;
+      lines.insert({ s, hw, raised, ax, az, bx, bz }, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
+    }
+  }
+  const above = (e, x, z, y) => e.raised && grid.at(x, z).some(({ a, b, d }) => d.s === e.s && (a.y + b.y) / 2 > y - 1.5 && distSqToSegment(x, z, a.x, a.z, b.x, b.z) < (d.hw + MOST) ** 2);
+  return (d, x, z, y, r) => !lines.at(x, z).some((e) => e.s !== d.s && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < (e.hw + r) ** 2 && !above(e, x, z, y));
+}
+
 /** Marks the samples under which columns stand, moved along where a street is in the way. */
 function chooseFeet(decks, free) {
   const taken = new Grid(20);
   for (const d of decks) {
+    if (!d.land) continue;
     const apart = d.hw > 2.5 ? 22 : 14;
     for (const p of d.pts) {
-      const { x, z, h, nx, nz } = p;
-      if (h < 2.6 || taken.near(x, z, apart).some((c) => c.hw === d.hw && Math.hypot(c.x - x, c.z - z) < apart)) continue;
-      if (!feet(d).every((f) => free(x + nx * d.hw * f, z + nz * d.hw * f, 1.1))) continue;
+      const { x, z, y, h, nx, nz } = p;
+      if (h < 2.6 || taken.near(x, z, apart).some((c) => c.hw === d.hw && Math.hypot(c.x - x, c.z - z) < apart && Math.abs((c.x - x) * nx + (c.z - z) * nz) < 2 * d.hw + 1)) continue; // not those of a bridge beside it
+      if (!feet(d).every((f) => free(d, x + nx * d.hw * f, z + nz * d.hw * f, y, 1.1))) continue;
       taken.insert({ x, z, hw: d.hw }, x, z, x, z);
       p.foot = true;
     }
@@ -712,7 +745,7 @@ export function packPlan({ segments, shore, ground }) {
 }
 
 /**
- * Cuts the streets where ramps start and returns { decks, owned (their streets), deckAt, heightOn, trackAt, holes }. A deck has samples
+ * Cuts the streets where ramps start and returns { decks, owned (their streets), deckAt, coveredAt, heightOn, trackAt, holes }. A deck has samples
  * pts: [{ x, z, y: surface, base: ground, h: rise, s: distance along it, nx, nz: to its left, wet, up, piece, tilt: see tilt.js }].
  */
 export function openPlan(a, segments) {
@@ -740,12 +773,12 @@ export function openPlan(a, segments) {
     d.box = [x0 / UNITS, z0 / UNITS, x1 / UNITS, z1 / UNITS];
     dress(d);
   }
-  const { deckAt, heightOn, trackAt } = indexDecks(decks);
+  const { deckAt, coveredAt, heightOn, trackAt } = indexDecks(decks);
   for (const d of decks) for (const { piece: q, more } of d.pts) if (q) {
     q.shared = !!(more & 4); q.open = !!(more & 4096); q.streetL = !!(more & 8192); q.streetR = !!(more & 16384);
     q.gapL = (more >> 4 & 15) / 2 || null; q.gapR = (more >> 8 & 15) / 2 || null;
     q.l = d.hw + (q.gapL ?? 0.4); q.r = d.hw + (q.gapR ?? 0.4);
   }
   const holes = Array.from({ length: a[F + n] }, (_, k) => { const [i, j, land, ...y] = a.subarray(F + n + 1 + 7 * k, F + n + 8 + 7 * k); return { i, j, land, y: y.map((v) => v / 100) }; });
-  return { decks, owned, deckAt, heightOn, trackAt, holes };
+  return { decks, owned, deckAt, coveredAt, heightOn, trackAt, holes };
 }

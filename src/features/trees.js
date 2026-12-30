@@ -29,7 +29,7 @@ import { byPlanks } from '../bridges/plank-shore.js';
 import { onSlipway } from '../bridges/slipway.js';
 import { trimByWalls } from './trees/by-walls.js';
 import { TRUNK as STEM } from './posts.js';
-import { ABOVE, ABOVE_CELL, ABOVE_IN_SHADE, ABOVE_MORE, ABOVE_ONE, ABOVE_SHADE, ABOVE_SHADE_PARS, ABOVE_VERTEX, aboveGeometry, BOXES } from './trees/above.js';
+import { ABOVE, ABOVE_CELL, ABOVE_IN_SHADE, ABOVE_MORE, ABOVE_ONE, ABOVE_SHADE, ABOVE_SHADE_PARS, ABOVE_VERTEX, aboveGeometry, BOXES, hazy } from './trees/above.js';
 import { cardGeometry, CARD_CELL, CARD_VERTEX, cardFragment, CARD_SUN, OUTLINE, PICTURES, ROWS } from './trees/cards.js';
 import { nearKerb } from '../core/near-kerb.js';
 import { streetY } from '../core/street-height.js';
@@ -40,8 +40,8 @@ const PINE = 0.4;      // iKind.x of a Scots pine: the shape of a linden, but sl
 
 // Size, m below the ground and width of each crown. The hornbeam is an egg: a slim, high crown over a wide middle one and a slightly narrower low one. The maples are low domes, the poplar a column some 20 m high and 5 m wide.
 const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]], maple: [[0.85, 3, 1.5]], lowmaple: [[0.55, 2.1, 1.5]], poplar: [[1.9, 2, 0.36], [1.5, 1.6, 0.5], [1, 0.8, 0.6]] };
-// Trees in rows that are kept alike: size, m below the ground, width, forked or not. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter. gean: a cherry some 9 m high and 7 to 8 wide. lime: 14 m high, some 10 wide. Without the last number about half of them fork.
-const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false], gean: [0.95, 0.5, 1.0], lime: [1.48, 0.9, 0.85] };
+// Trees in rows that are kept alike, and two old willows: size, m below the ground, width, forked or not. willow: some 13 m high and 16 wide, its thick limbs part right above the ground. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter. gean: a cherry some 9 m high and 7 to 8 wide. lime: 14 m high, some 10 wide. Without the last number about half of them fork.
+const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false], gean: [0.95, 0.5, 1.0], lime: [1.48, 0.9, 0.85], willow: [1.66, 3.1, 0.98, true] };
 const PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const BAYS = 8;          // m from the middle of a car park's lane to the back of its bays (parked.js)
 const BUSH_REACH = 4.4;  // m from the stem of a thicket's bush of size 1 to the tips of its crown
@@ -68,8 +68,7 @@ const LOW = 45;          // "street level": camera less than this above the grou
 const TALLEST = 30;      // m, about the height of the largest tree: how far its shadow reaches
 const UPRIGHT = 20;      // upright cards only below this height: seen from above, they look squashed
 const HIDDEN = 0.7;      // share of the trees further than 50 m away that is left out in the middle of a wood
-const FAR = CLEAR;       // from the street nothing is visible beyond
-const HAZY = 0.5;        // share of the trees beyond the map that is drawn further away than that, from the air
+const FAR = CLEAR;       // from the street the haze hides most of what is beyond, and towards it trees become fewer, or a whole tile would vanish at once
 const FIRM = 254;        // raster: water, tracks and street furniture, no tree at all
 const BLOCKED = 255;     // raster: a building or road, or the margin that invented trees keep to one
 const MAX_GROVE = 1.25;  // how much denser than average a grove can get
@@ -117,9 +116,9 @@ export default {
         if (ctx.blockedAt(t.x, t.z)?.kind !== 'outskirts' && !byPlanks(t.x, t.z) && !onSlipway(t.x, t.z) && !ctx.trenches?.at(t.x, t.z, false, null, 0.3) && (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed))) trees.push(t);
       }
       ctx.stats.treesTrimmed = yield* trimByWalls(trees, [...buildings, ...(ctx.edgeHouses ?? [])], [...(ctx.modelled ?? []), ...(ctx.treeWalls ?? [])]); // the last: landmarks whose walls are not those of the map
-      const tiles = yield* buildTiles(ctx, trees, meta.extent_m);
+      const tiles = yield* buildTiles(ctx, trees);
       const shapes = yield* buildShapes(ctx.THREE, DETAIL[ctx.quality].close);
-      const tileOf = tileMaker(ctx, meta.extent_m), again = createMeshes(ctx, tiles, trees.length, photo, shapes, tileOf);
+      const tileOf = tileMaker(ctx), again = createMeshes(ctx, tiles, trees.length, photo, shapes, tileOf);
       ctx.plantTile = (list) => { tiles.push(tileOf(list)); again(); }; // later, for trees/out-there.js
       yield;
       ctx.stats.trees = trees.length;
@@ -587,7 +586,7 @@ function valueNoise(rand) {
 // ---------- Drawing ----------
 
 /** Group trees into tiles, with their instance data packed contiguously per tile. */
-function* buildTiles(ctx, trees, extent) {
+function* buildTiles(ctx, trees) {
   const groups = new Map();
   for (let i = 0; i < trees.length; i++) {
     const t = trees[i], k = Math.floor(t.x / TILE) * 100003 + Math.floor(t.z / TILE);
@@ -596,13 +595,13 @@ function* buildTiles(ctx, trees, extent) {
     g.push(t);
     if (i % 4000 === 3999) yield; // there are 170,000
   }
-  const tiles = [], tileOf = tileMaker(ctx, extent);
+  const tiles = [], tileOf = tileMaker(ctx);
   for (const list of groups.values()) { tiles.push(tileOf(list)); yield; }
   return tiles;
 }
 
 /** Gives a function that turns trees standing close together into one tile. */
-function tileMaker(ctx, [west, south, east, north]) { // the city, m
+function tileMaker(ctx) {
   const { THREE, terrain } = ctx;
   const sink = terrain ? groundSink(terrain) : () => 0; // the bare ground is drawn lower; in a lawn the foot is just a little deeper
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), corner = new THREE.Vector3();
@@ -622,7 +621,7 @@ function tileMaker(ctx, [west, south, east, north]) { // the city, m
       const out = REACH[t.sp] * wide * FORK_REACH;
       box.expandByPoint(corner.set(p.x - out, p.y, p.z - out)); box.expandByPoint(corner.set(p.x + out, p.y + TOP[t.sp] * tall, p.z + out));
     });
-    return { n: list.length, mat, kind, box, beyond: list.some(({ x, z }) => x < west || x > east || z < -north || z > -south) };
+    return { n: list.length, mat, kind, box };
   };
 }
 
@@ -866,6 +865,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   if (CLOSE) ctx.later('lime-wood', async ({ model }) => growWood(THREE, close[LINDEN].mesh.geometry, LINDEN, await model('models/lime-wood.glb')), { standard: true, first: true });
 
   const cards = lod('trees-cards', shapes.card, cardMaterial, Math.min(total, room * 2)), over = lod('trees-above', shapes.above, aboveMaterial, total);
+  over.mesh.userData.noTile = true; // select() picks and thins these: perf.js would leave out small trees far away once more, and go through all of them in every frame
 
   for (const { mesh } of [near, far, cards, over, ...close]) ctx.prepare(mesh, true);
 
@@ -892,8 +892,9 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   function select() {
     camera.updateMatrixWorld();
     camera.getWorldDirection(dir);
-    const haze = ctx.scene.fog?.far ?? FAR, seen = Math.min(FAR, haze); // from high up one sees further than FAR: there the woods beyond the map go on, or their hills would be bare
-    if (Math.abs(haze - lastSeen) < 20 && camera.position.distanceToSquared(lastPos) < 64 && dir.dot(lastDir) > 0.995) return;
+    const haze = ctx.scene.fog?.far ?? FAR, seen = Math.min(FAR, haze); // from high up one sees further than FAR
+    const still = Math.max(8, (camera.position.y - 600) / 20); // m: from high up a step changes little, and copying all trees of the city takes time
+    if (Math.abs(haze - lastSeen) < still * 2.5 && camera.position.distanceToSquared(lastPos) < still * still && dir.dot(lastDir) > 0.995) return;
     lastSeen = haze;
     lastPos.copy(camera.position); lastDir.copy(dir);
     wide.fov = Math.min(camera.fov + 16, 150); wide.aspect = camera.aspect * 1.1; wide.near = 0.1; wide.far = haze;
@@ -913,7 +914,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
     const behind = 1 - HIDDEN * Math.min(1, Math.max(0, (around50 / 2.5 - 50) / 40)); // about 2.5 ha
     for (const t of tiles) {
       const d = t.box.distanceToPoint(camera.position);
-      if (d > (t.beyond ? haze : seen)) continue;
+      if (d > haze) continue;
       // Tiles right around the camera stay in even when off screen: their shadows may be visible.
       if (d > 30 && !frustum.intersectsBox(aerial ? shaded.copy(t.box).union(shadow.copy(t.box).translate(fall)) : t.box)) continue;
       if (d < NEAR) near.push(t, d > 50 ? behind : 1);
@@ -922,7 +923,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         const away = Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 13] + 5 - camera.position.y, t.mat[m + 14] - camera.position.z);
         if (away < reach) around.push([away, t, i]);
       }
-      const share = Math.min(d > seen ? HAZY : 1, (height < LOW && thin.find(([m]) => d > m)?.[1]) || 1) * behind;
+      const share = Math.min(hazy(d), (height < LOW && thin.find(([m]) => d > m)?.[1]) || 1) * behind * (height < LOW ? 1 - THREE.MathUtils.smoothstep(d, 0.75 * seen, seen) : 1);
       if (upright && d < CARDS) {
         for (let i = 0, m = 0, n = d > 50 ? t.n * behind : t.n; i < n; i++, m += 16) flats.push([Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 14] - camera.position.z), t, i]);
       }

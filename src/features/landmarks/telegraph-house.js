@@ -5,7 +5,7 @@
 // as metres above the sea; Y() takes them to the model's own.
 import { paint } from '../../core/landmark-kit.js';
 import { along, board, field, ledge, range, UP, DOWN } from './boards.js';
-import { edges, lid, rect } from './facade.js';
+import { edges, lid, rect, threshold } from './facade.js';
 
 const GRANITE = paint('#a29a8f', 'granite'), ROUGH = paint('#8f877d', 'rubble'), CUT = paint('#b4aa9c', 'ochre'), BRICK = paint('#6a5651', 'brick'), BAND = paint('#75605a', 'brick');
 const RED = paint('#94695a', 'brick'), GREY = paint('#97938c', 'ochre'), FRAME = paint('#b1aba0', 0), TILE = paint('#86402f', 'tile'), COPPER = paint('#86ac9a', 'copper'), DARKCOPPER = paint('#5d7f70', 0);
@@ -59,7 +59,7 @@ function build(p, f, drop) {
     if (i) ledge(f, NORTH, CUT, t - 3.35, t - 2.8, Y(29.2), Y(33.9), 0.28);
   });
   wall(NORTH, BRICK, 53, -W, 24.1, 30.4); wall(NORTH, CUT, 53, -W, 30.4, 34.4); course(NORTH, CUT, 53, -W, 30.25, 30.5, 0.16);
-  lights(NORTH, 55.2, 11.6, 14.3, 1.5, 1, 1, { glass: OAK, door: true, planks: true, fw: 0.3 }); // height of the sill: the street has climbed
+  const [dx, , dz] = NORTH(55.2, 0, 0); lights(NORTH, 55.2, SEA + threshold(p, dx, dz, 0, -1, 1.5), 14.3, 1.5, 1, 1, { glass: OAK, door: true, planks: true, fw: 0.3 });
   for (const [a, b] of [[17.6, 20.6], [24.9, 26.3], [28.4, 29.6]]) for (const t of [55.6, 59]) lights(NORTH, t, a, b, 0.85, 1);
   for (const t of [15.6, 27.8, 40.1, 52.4]) { const [x, , z] = NORTH(t, 0, 0); f.block(x, z, 0, -1, 0.13, Y(11.4), Y(29.4), 0.14, DARKCOPPER); }
 

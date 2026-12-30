@@ -152,7 +152,8 @@ const CEILING = 1, SIDE = 2, GLASS = 3, IRON = 4; // what a vertex belongs to, s
  */
 function buildInteriors(ctx, byBuilding, limitOf) {
   const { THREE } = ctx, inside = new Quads(1 << 16), floor = new Quads(1 << 14);
-  let count = 0, lamps = 0;
+  let count = 0;
+  const lamps = []; // x, y, z of each, just under its bowl
   for (const [b, { runs }] of byBuilding) {
     const rings = b.r.map(flatToXZArray);
     const openAir = (x, z) => !solidAt(x, z, rings) && !ctx.blockedAt(x, z); // beside this house, and not in the next one (its own gateways count as open)
@@ -253,8 +254,9 @@ function buildInteriors(ctx, byBuilding, limitOf) {
         const p = at[i], q = at[i + 1], t = Math.min(1, (u - p.u) / (q.u - p.u || 1));
         const y = p.y + (q.y - p.y) * t;
         if (room(y) < HEADROOM) continue;
-        lamp(inside, p.x + (q.x - p.x) * t, y + room(y), p.z + (q.z - p.z) * t, cm, bits);
-        lamps++;
+        const x = p.x + (q.x - p.x) * t, z = p.z + (q.z - p.z) * t;
+        lamp(inside, x, y + room(y), z, cm, bits);
+        lamps.push(x, y + room(y) - 0.1, z);
       }
     }
   }
@@ -267,7 +269,8 @@ function buildInteriors(ctx, byBuilding, limitOf) {
   ground.raycast = () => {};
   mesh.add(ground);
   ctx.stats.passages = count;
-  ctx.stats.passageLamps = lamps;
+  ctx.stats.passageLamps = lamps.length / 3;
+  ctx.ceilingLamps = [...ctx.ceilingLamps ?? [], ...lamps]; // for src/webgpu, whose light does not come from the shader above; always a new list
   ctx.stats.passageTriangles = (inside.n + floor.n) / 2;
   return mesh;
 }
@@ -332,6 +335,7 @@ class Quads {
     g.setAttribute('aAt', new THREE.BufferAttribute(this.at.slice(0, n * 2), 2));
     g.setAttribute('aRun', new THREE.BufferAttribute(this.run.slice(0, n * 4), 4));
     g.setIndex(new THREE.BufferAttribute(index, 1));
+    this.pos = this.nrm = this.at = this.run = null; // the room to grow is not needed any more
     return g;
   }
 }
@@ -341,8 +345,10 @@ function toWall(x, z, fx, fz, max, rings) {
   const inside = solidAt(x, z, rings), d = inside ? 0.1 : -0.1;
   for (let t = d; Math.abs(t) <= max; t += d) {
     if (solidAt(x + fx * t, z + fz * t, rings) === inside) continue;
-    const u = inside ? t - d : t; // the last point inside, so nothing sticks out of the facade
-    return [x + fx * u, z + fz * u];
+    // To under a centimetre, or sky shows between the front and the passage. The last point inside, so nothing sticks out of the facade.
+    let [under, out] = inside ? [t - d, t] : [t, t - d];
+    for (let step = 0; step < 4; step++) { const half = (under + out) / 2; if (solidAt(x + fx * half, z + fz * half, rings)) under = half; else out = half; }
+    return [x + fx * under, z + fz * under];
   }
   return [x, z];
 }

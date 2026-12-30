@@ -80,6 +80,18 @@ gMirror = clear; if (clear > 0.5) gRough = 0.03;
 fRound += (viewMatrix[1].xyz * tilt + right * (fract(id * 17.0) - 0.5)) * 0.025 * clear; // no two panes hang quite alike`],
     ['if (kind == 11) photo = fSheet(', 'if (kind == 11) gRough = 0.45;\nif (kind == 11) photo = fSheet('],
   ]],
+  // Gateways (core/passage-look.js): the bowls of their lamps glow; what they throw on walls and ceiling is worked out by the light (stand-in.js).
+  ['LAMP * (lit * burn * 2.6)', [
+    ['reflectedLight.indirectDiffuse += LAMP * burn * 2.2 + vec3(0.5, 0.42, 0.3) * burn;', 'gOwn = (LAMP * 2.2 + vec3(0.5, 0.42, 0.3)) * burn;'],
+    ['else reflectedLight.indirectDiffuse += diffuseColor.rgb * LAMP * (lit * burn * 2.6);', ''],
+  ]],
+  // Nordstan's indoor streets (features/nordstan-inside.js): the light of their many lamps is part of the colours, so they give it off themselves.
+  ['vec3 inside(vec3 base)', [['diffuseColor.rgb = inside(vColor.rgb);', 'diffuseColor.rgb = inside(vColor.rgb); gOwn = diffuseColor.rgb * 2.2;']]],
+  // The same for road and railway tunnels (core/tunnel-look.js), whose lamps burn day and night.
+  ['float fallOff(float x)', [
+    ['int kind = int(vSkin.w + 0.5);', 'gOwn = diffuseColor.rgb * 2.2;\nint kind = int(vSkin.w + 0.5);'],
+    ['diffuseColor.rgb *= mix(vec3(1.0), tone, photoOn);', 'diffuseColor.rgb *= mix(vec3(1.0), tone, photoOn); gOwn = diffuseColor.rgb * 2.2;'],
+  ]],
   // Landmarks: core/landmark-kit.js
   ['float paneMirror(', [
     // What its finishes are (granite, copper, steel), which three's Lambert never asks. Before the panes below, which have the last word.
@@ -156,7 +168,7 @@ if (isOrthographic) diffuseColor.rgb = vec3(0.05, 0.05, 0.1); // the ground seen
   // Wet streets (features/sky-wet.js): a film makes the ground smoother, a puddle is a mirror. The darkening stays.
   ['wetShine = paved', [
     ['outgoingLight += mirrored * wetShine;', `if (film > 0.0) {
-  float shore_ = paved * level * smoothstep(0.5, 0.74, n), wet_ = mix(mix(0.9, 0.18, film), 0.03, shore_); // a puddle runs out into the wet street, it has no edge like a sheet of metal
+  float shore_ = paved * level * smoothstep(0.5, 0.74, n), wet_ = mix(mix(0.9, mix(0.36, 0.24, film), smoothstep(0.0, 0.3, film)), 0.03, shore_); // a puddle runs out into the wet street, it has no edge like a sheet of metal. Under water all of it is smooth enough for an image of its own (light/finish.wgsl), or a rim of sky would shine round each puddle
   gRough = gRough < 0.0 ? wet_ : min(gRough, wet_);
   if (shore_ > gMirror) { gMirror = shore_; gStraight = 0.02; } normal = N; // level water, with the rings of the drops
 }`],

@@ -21,9 +21,10 @@ import { GOODS as NORTH_RAILWAY_GOODS, WORKS as NORTH_RAILWAY_WORKS } from '../y
 import { GOODS as LAST_GOODS, WORKS as LAST_WORKS } from '../yards/slatta-damm-last-yards.js';
 import { GOODS as SLATTA_GOODS, WORKS as SLATTA_WORKS } from '../yards/slatta-damm-works-yard.js';
 import { GOODS as TUVE_GOODS, WORKS as TUVE_WORKS } from '../yards/tuve-works-yard.js';
+import { GOODS as RINGON_GOODS, WORKS as RINGON_WORKS } from '../yards/ringon-works.js';
 import { GOODS as TUVEVAGEN_GOODS, WORKS as TUVEVAGEN_WORKS } from '../yards/tuvevagen-works-yard.js';
 
-const GOODS = [...BRUNNSBO_GOODS, ...SLATTA_GOODS, ...LAST_GOODS, ...TUVE_GOODS, ...TUVEVAGEN_GOODS, ...RAILWAY_GOODS, ...NORTH_RAILWAY_GOODS, ...OLD_RIVER_GOODS, ...KROKSLATT_GOODS], WORKS = [...BRUNNSBO_WORKS, ...SLATTA_WORKS, ...LAST_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...RAILWAY_WORKS, ...NORTH_RAILWAY_WORKS, ...OLD_RIVER_WORKS, ...KROKSLATT_WORKS]; // where a photo says what stands there
+const GOODS = [...BRUNNSBO_GOODS, ...SLATTA_GOODS, ...LAST_GOODS, ...TUVE_GOODS, ...TUVEVAGEN_GOODS, ...RAILWAY_GOODS, ...NORTH_RAILWAY_GOODS, ...OLD_RIVER_GOODS, ...KROKSLATT_GOODS, ...RINGON_GOODS], WORKS = [...BRUNNSBO_WORKS, ...SLATTA_WORKS, ...LAST_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...RAILWAY_WORKS, ...NORTH_RAILWAY_WORKS, ...OLD_RIVER_WORKS, ...KROKSLATT_WORKS, ...RINGON_WORKS]; // where a photo says what stands there
 const LEVELS = { standard: { large: 230, small: 100 }, cinematic: { large: 420, small: 190 } }; // m to which they are drawn
 const ROOM = 220;       // at most this many of each kind, or its own `room`
 const STEP = 6;         // m the camera may move before the nearest are chosen again
@@ -163,8 +164,14 @@ const spot = ({ x, z, rot }, a, b) => [x + a * Math.cos(rot) + b * Math.sin(rot)
 /** The quay with goods, see PORT in pipeline/inner_yards.py. */
 const isPort = (e) => e.c === 'asphalt' && e.yard === 3;
 
-/** Industrial land that lies empty, seen on the aerial photo of 2025: the quay by Hugo Hammars kaj, in m, x and z. */
-const EMPTY = [[-916, -260, -878, -289, -745, -262, -790, -172, -842, -172, -912, -205, -918, -222]];
+/** Industrial land and building sites where none of this stands on the aerial photo of 2025, in m, x and z. */
+const EMPTY = [
+  [-916, -260, -878, -289, -745, -262, -790, -172, -842, -172, -912, -205, -918, -222], // the quay by Hugo Hammars kaj
+  [838, -1222, 905, -1262, 937, -1270, 1008, -1152, 1008, -1140, 884, -1069, 838, -1150], // Gullbergsvass: a car park, a knoll and bare gravel
+  [1040, -1035, 1180, -1082, 1325, -1112, 1304, -1045, 1100, -865, 1040, -950], // the old goods yard
+  [120, -665, 170, -665, 200, -600, 186, -575, 148, -548, 125, -630], // the car park east of Lilla Bommen
+  [-3025, 142, -2932, 69, -2910, 84, -2910, 140, -2954, 180, -3025, 180], // the rough ground at the end of Säterigatan, far/sannegarden-courts.js
+];
 
 const APART = 2.5; // m between the points that must be free: no car fits between two of them
 
@@ -190,7 +197,7 @@ function* place(ctx) {
 
   /** seen: on the photo it stands there, so it may be as close to a street as it is, and the photo tells what the ground is. */
   const free = (x, z, rings, seen) => {
-    if (EMPTY.some((r) => pointInRing(x, z, r)) || !pointInRing(x, z, rings[0]) || rings.slice(1).some((r) => pointInRing(x, z, r))) return false;
+    if ((!seen && EMPTY.some((r) => pointInRing(x, z, r))) || !pointInRing(x, z, rings[0]) || rings.slice(1).some((r) => pointInRing(x, z, r))) return false;
     if (ctx.blockedAt(x, z) || (!seen && terrain.pavedAt(x, z) < 0.6) || onGreen(x, z) || byPlanks(x, z, 2) || onSlipway(x, z)) return false;
     const road = ctx.nearestRoad(x, z, 16);
     const half = (road?.seg.width || 0) / 2;
