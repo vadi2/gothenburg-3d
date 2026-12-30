@@ -49,6 +49,8 @@ const THIN_SOIL = 9;     // m: lower woods than this
 const FEW_BIRCHES = [[-1300, -700, 1500, 1700], [-1990, 1800, -1250, 3250]];
 const BUSH_REACH = 4.4;  // m from the stem of a thicket's bush of size 1 to the tips of its crown
 const CLIPPED = 'Linnégatan'; // the street with the clipped rows, as in pipeline/build_trees.py
+// Limes cut to one box on bare trunks at Götaplatsen: before the brick house in the west and on the terrace by the museum's stairs. x0, z0, x1, z1, which way the row runs
+const BOXED = [[696, 1072, 719, 1102, 0.624], [827, 1115, 840, 1131, 0.689]];
 const KERB = 0.9;        // m from the carriageway to the trunks of a clipped row
 const RIDER = 0.6;       // m from where a bike rides to the middle of a trunk
 const kerbed = (s) => KERBED.has(s.cls);
@@ -499,6 +501,13 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
       if (trees.length > stood && kind === 'avenue') trees[stood].onStrip = true;
       continue;
     }
+    const boxed = kind === 'broad' && BOXED.find(([x0, z0, x1, z1]) => mx > x0 && mx < x1 && mz > z0 && mz < z1);
+    if (boxed) {
+      const stood = trees.length;
+      add(spot[0], spot[1], LINDEN, 0.62 + rand() * 0.02);
+      if (trees.length > stood) Object.assign(trees[stood], { sunk: 0, wide: 1.25, deep: 0.75, tint: 0.1 + rand() * 0.1, row: boxed[4], a: boxed[4] + (rand() < 0.5 ? 1 : -1) * Math.PI / 2 });
+      continue;
+    }
     if (kind === 'belt' && !tall(mx, mz)) continue; // added between the mapped ones: only where crowns were measured
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
     const pick = patch(x, z, wood ? 0.6 : 0.15), birch = birchFrom(x, z, wood, tall(mx, mz), kind === 'broad' ? 0.85 : 0.66); // the "broad" ones line streets: mostly lindens and their like
@@ -645,7 +654,7 @@ function crownsBetween(trees) {
       const dx = o.x - t.x, dz = o.z - t.z, d = Math.hypot(dx, dz);
       if (d < near && dx * ex + dz * ez > 0.8 * d) { near = d; next = o; }
     }
-    if (next && near > 5) between.push({ ...t, x: (t.x + next.x) / 2, z: (t.z + next.z) / 2, s: (t.s + next.s) / 2, tint: next.tint, form: STEMLESS, crown: true, next: undefined });
+    if (next && near > 4) between.push({ ...t, x: (t.x + next.x) / 2, z: (t.z + next.z) / 2, s: (t.s + next.s) / 2, tint: next.tint, form: STEMLESS, crown: true, next: undefined });
   }
   return between;
 }
