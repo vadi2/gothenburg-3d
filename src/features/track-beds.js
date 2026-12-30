@@ -240,7 +240,7 @@ function* build(ctx, photo) {
     if (s.c === 'tram') for (let i = 0; i < kinds.length - 1; i++) if (kinds[i] !== NONE && !paved(kinds[i]) && paved(kinds[i + 1]) && !pts[i + 1].cut) kinds[i] = kinds[i + 1];
     pts.forEach((q, i) => { // a piece of paving ends in the section where the next kind begins
       if (paved(kinds[i]) || paved(kinds[i - 1])) { q.l = level(s, q, 1); q.r = level(s, q, -1); }
-      else if (kinds[i] === STRIP || kinds[i - 1] === STRIP) for (const [key, side] of [['l', 1], ['r', -1]]) {
+      if (kinds[i] === STRIP || kinds[i - 1] === STRIP) for (const [key, side] of [['grassL', 1], ['grassR', -1]]) {
         const next = beside(s, q, side, ...BESIDE);
         q[key] = next === Infinity ? OUT : next / 2 + LAP;
       }
@@ -249,11 +249,11 @@ function* build(ctx, photo) {
       let j = i + 1;
       const kind = kinds[i];
       if (kind === NONE) { i = j; continue; }
-      while (j < pts.length - 1 && kinds[j] === kind && straight(pts, i, j + 1, H, paved(kind) || kind === STRIP)) j++;
+      while (j < pts.length - 1 && kinds[j] === kind && straight(pts, i, j + 1, H, paved(kind) ? ['l', 'r'] : kind === STRIP ? ['grassL', 'grassR'] : [])) j++;
       metres[kind === STRIP ? GRASS : kind] += pts[j].d - pts[i].d;
       const [a, b] = [pts[i], pts[j]];
       if (paved(kind)) pavedQuad(tiles, laid, a, b, lift, kind, H);
-      else if (kind === STRIP) stripQuad(tiles, [laid, loose], a, b, lift, [kinds[i - 1] ?? NONE, kinds[j]].map((k) => k === NONE), H);
+      else if (kind === STRIP) stripQuad(tiles, [laid, loose], a, b, lift, [kinds[i - 1] !== STRIP, kinds[j] !== STRIP], H);
       else {
         quad(tiles, a, b, half, lift, kind, H);
         const side = (q, u = -half, x = q.x + q.nx * u, z = q.z + q.nz * u) => [x, H(x, z) + lift, z], l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
@@ -345,7 +345,7 @@ function sections(p) {
 }
 
 /** Can one flat piece reach from section i to j without leaving the track or the ground? */
-function straight(pts, i, j, H, paved) {
+function straight(pts, i, j, H, widths = []) {
   const a = pts[i], b = pts[j];
   if (b.d - a.d > 40) return false;
   const ha = H(a.x, a.z), hb = H(b.x, b.z);
@@ -353,7 +353,7 @@ function straight(pts, i, j, H, paved) {
     const q = pts[k], t = (q.d - a.d) / (b.d - a.d);
     if (Math.abs(a.x + (b.x - a.x) * t - q.x) + Math.abs(a.z + (b.z - a.z) * t - q.z) > 0.04) return false;
     if (Math.abs(ha + (hb - ha) * t - H(q.x, q.z)) > BEND) return false;
-    if (paved && Math.max(Math.abs(a.l + (b.l - a.l) * t - q.l), Math.abs(a.r + (b.r - a.r) * t - q.r)) > 0.05) return false;
+    if (widths.some((w) => Math.abs(a[w] + (b[w] - a[w]) * t - q[w]) > 0.05)) return false;
   }
   return true;
 }
@@ -471,7 +471,7 @@ function pavedQuad(tiles, laid, a, b, lift, kind, H) {
   }
 }
 
-/** Grass in a street, level from kerb to kerb round one or two tracks. `ends`: whether it also has a kerb across at a, at b. */
+/** Grass in a street, level from kerb to kerb round one or two tracks. `ends`: whether it ends at a, at b: closed there, as paving falls away beside its rails. */
 function stripQuad(tiles, strips, a, b, lift, ends, H) {
   const t = tileOf(tiles, a), kerb = (u) => (Math.abs(u) === OUT ? KERBSTONE : 0), top = (q, u, x = q.x + q.nx * u, z = q.z + q.nz * u) => [x, H(x, z) + lift, z];
   const put = (corners, nor, kind) => { // corners: [q, u, how far below the top]
@@ -480,13 +480,13 @@ function stripQuad(tiles, strips, a, b, lift, ends, H) {
     t.idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
   };
   // In columns, as the ground is not level across the street.
-  const us = (q) => [-q.r, -0.72, 0.72, q.l], ua = us(a), ub = us(b);
+  const us = (q) => [-q.grassR, -0.72, 0.72, q.grassL], ua = us(a), ub = us(b);
   for (let k = 0; k < 3; k++) {
     put([[a, ua[k], 0], [a, ua[k + 1], 0], [b, ub[k], 0], [b, ub[k + 1], 0]], [0, 1, 0], GRASS);
     const [p, q, r, s] = [top(a, ua[k]), top(a, ua[k + 1]), top(b, ub[k]), top(b, ub[k + 1])];
     for (const o of strips) { o.triangle(p, q, r); o.triangle(q, s, r); }
   }
-  for (const [side, from, to] of [[1, a.l, b.l], [-1, a.r, b.r]]) {
+  for (const [side, from, to] of [[1, a.grassL, b.grassL], [-1, a.grassR, b.grassR]]) {
     if (!kerb(from) && !kerb(to)) continue;
     const e = side * (OUT + KERBSTONE), i = side * from, j = side * to;
     put(side > 0 ? [[a, i, 0], [a, e, 0], [b, j, 0], [b, e, 0]] : [[a, e, 0], [a, i, 0], [b, e, 0], [b, j, 0]], [0, 1, 0], STONE);
@@ -494,13 +494,11 @@ function stripQuad(tiles, strips, a, b, lift, ends, H) {
     const [p, q, r, s] = [top(a, i), top(a, e), top(b, j), top(b, e)];
     strips[0].triangle(p, q, r); strips[0].triangle(q, s, r);
   }
-  const wide = (q) => [-q.r - kerb(q.r), q.l + kerb(q.l)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-  [a, b].forEach((q, i) => { // the stones across, where the strip begins or ends at a carriageway
+  const wide = (q) => [-q.grassR - kerb(q.grassR), q.grassL + kerb(q.grassL)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+  [a, b].forEach((q, i) => {
     if (!ends[i]) return;
-    const to = i ? 1 : -1, ex = (b.x - a.x) / l * to, ez = (b.z - a.z) / l * to, [from, till] = wide(q), out = { ...q, x: q.x + ex * KERBSTONE, z: q.z + ez * KERBSTONE };
-    const [first, last] = i ? [q, out] : [out, q];
-    put([[first, from, 0], [first, till, 0], [last, from, 0], [last, till, 0]], [0, 1, 0], STONE);
-    put([[out, from, lift], [out, till, lift], [out, from, 0], [out, till, 0]], [ex * 0.9, 0.45, ez * 0.9], STONE);
+    const out = (i ? 0.9 : -0.9) / l, [from, till] = wide(q);
+    put([[q, from, 0], [q, till, 0], [q, from, lift], [q, till, lift]], [(b.x - a.x) * out, 0.45, (b.z - a.z) * out], STONE);
   });
   flat(tileOf(tiles, a, 'far'), a, b, wide(a), wide(b), (q, x, z) => H(x, z) + lift, GRASS);
 }
