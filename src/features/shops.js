@@ -278,7 +278,8 @@ export default {
       yield* publishTables(ctx, shops, atlas, asphalt);
       yield;
       yield* furnishYards(ctx, yardWood);
-      yield* furnishFields(ctx, yardWood, pavingOn(ctx, asphalt));
+      // types: right, because this runs in the frames after init, which makes the glass
+      yield* furnishFields(ctx, yardWood, pavingOn(ctx, asphalt), clearMat);
       yield;
       hangFlags(ctx, segments);
       endFronts(ctx, shops);

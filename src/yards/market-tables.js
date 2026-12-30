@@ -30,6 +30,9 @@ const FIELDS = [
 export const LOUNGES = [[68.8, 459.2], [66.9, 463], [70.6, 462.4], [71.6, 464.6], [72.9, 461.2], [74.2, 463.3], [68.5, 465.5], [72.5, 467.2], [75.9, 467], [77.4, 463.2], [78.5, 465.8], [80.6, 463.3]];
 export const TUBS = [[64.4, 462.8], [64.8, 465.4], [76.2, 469.3], [78.4, 468.2], [85.6, 465.6], [65.6, 458.6]];
 
+/** Glass screens in black steel frames, from post to post: between the two halves of the field before the hall's long side, and across its eastern end. On the aerial photo of 2025 no other field has any. */
+export const SCREENS = [[86.06, 427.44, 101.68, 418.46], [101.71, 418.5, 103.64, 421.86], [99.6, 414.9, 100.43, 416.33]];
+
 /** Every table of a field: rows along the wall, centred, wherever a whole set fits. */
 function fill({ ring, along, step, look }, field) {
   const sin = Math.sin(along), cos = Math.cos(along), uv = [];
