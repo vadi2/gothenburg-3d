@@ -40,7 +40,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 ## T07: houses and yards in no district, and shared roof code (58)
 - **(1090, -1330)** 30 x 35 m: in the game the corner building has the same flat white roof as the wing; in the photo a hipped red-brown metal roof with a small court on top.
 - **(1265, -1320)** 75 x 32 m: in the game a plain dark grey roof; in the photo four solar fields lie on it, about 900 m2.
-- **(-20, -703)** 130 x 35 m: in the game open water with four small boats; in the photo a floating car park with cars on its open deck and two round ramps at the north-east end lies along the quay by the red-and-white tower.
+- **(-20, -703)** 130 x 35 m: in the game open water with four small boats; in the photo a floating car park with cars on its open deck and two round ramps at the north-east end lies along the quay by the red-and-white tower. **It left in January 2026** ([Lilla Bommen](../lilla-bommen-boats.md)): the open water is right, nothing to build.
 - **(232, -690)** 60 x 90 m: in the game the whole roof is one green-brown sedum field with a few boxes; in the photo dark roofs with long solar strips, two deep black courtyards and only small planted terraces.
 - **(330, -740)** 65 x 60 m: in the game one flat grey-blue roof with roof lights; in the photo a ring of grey roofs round a lower square courtyard roof with green-brown sedum.
 - **(332, -835)** 30 x 25 m, two of them: in the game flat grey felt; in the photo two pale green copper roofs with hips (the other at 365,-858).
