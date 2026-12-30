@@ -22,7 +22,7 @@ import { groundSink } from '../core/terrain-mesh.js';
 import { lighten } from '../core/light-rows.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
-import { BIRCH, BIRCHES, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, LEAF, NAMES, OVAL, PINE, PINE_STEM, shapeOf, SPECIES, WOODLAND, WOODLAND_STEM } from './trees/close-up.js';
+import { BIRCH, BIRCHES, LIMB, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, LEAF, NAMES, OVAL, PINE, PINE_STEM, shapeOf, SPECIES, WOODLAND, WOODLAND_STEM } from './trees/close-up.js';
 import { singleTrees } from './trees/singles.js';
 import { plantVerges } from './trees/verges.js';
 import { onPaddock } from '../yards/karralund-paddocks.js';
@@ -31,7 +31,7 @@ import { onSlipway } from '../bridges/slipway.js';
 import { trimByWalls } from './trees/by-walls.js';
 import { TRUNK as STEM } from './posts.js';
 import { ABOVE, ABOVE_CELL, ABOVE_IN_SHADE, ABOVE_MORE, ABOVE_ONE, ABOVE_SHADE, ABOVE_SHADE_PARS, ABOVE_VERTEX, aboveGeometry, BOXES, hazy } from './trees/above.js';
-import { cardGeometry, CARD_CELL, CARD_VERTEX, cardFragment, CARD_SUN, OUTLINE, PICTURES, ROWS } from './trees/cards.js';
+import { cardGeometry, CARD_CELL, CARD_LEAVES, CARD_VERTEX, cardFragment, CARD_SUN, OUTLINE, PICTURES, ROWS } from './trees/cards.js';
 import { nearKerb } from '../core/near-kerb.js';
 import { streetY } from '../core/street-height.js';
 
@@ -712,7 +712,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         uniform vec3 uEye;
         uniform float uReady, uPart;
         ${far ? 'attribute vec3 position1, position2, color1, color2;\nattribute float aCrown;\nvarying vec4 vLeaf;' : 'varying vec4 vLeaf;\nvarying float vClose;'}
-        ${near ? 'attribute float aSpecies, aCrown;' : card ? `uniform float ${above ? `uShown, uBoxes[${BOXES.length}]` : `uOutline[${SPECIES.length * ROWS.length}]`};\n${above ? `varying vec2 vLevels;\nvarying float vPart;\n${ABOVE_SHADE_PARS}` : ''}\nvarying vec2 vCard;\nvarying vec3 vViews, vTurn;\nvarying float vKind;` : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
+        ${near ? 'attribute float aSpecies, aCrown;' : card ? `uniform float ${above ? `uShown, uBoxes[${BOXES.length}]` : `uOutline[${SPECIES.length * ROWS.length}]`};\n${above ? `varying vec2 vLevels;\nvarying float vPart;\n${ABOVE_SHADE_PARS}` : ''}\nvarying vec2 vCard;\nvarying vec3 vViews, vTurn;\nvarying float vKind;${above ? '' : '\nvarying vec3 vMetres;'}` : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
         ${close && shadow ? 'varying vec3 vRay;' : ''}
         ${(near || close) && !shadow ? 'varying float vTree;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -808,7 +808,8 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         ${shadow ? 'varying vec3 vRay;' : ''}
         ${COVERED(leafWidth, anisotropy)}`)
       .replace('#include <color_fragment>', `
-        ${shadow ? '' : BARK_STEPS}
+        ${shadow ? '' : `${BARK_STEPS}
+        bool onLimb = vCard.x < ${(LIMB + 1).toFixed(1)}; limbAt = vec2(${LIMB.toFixed(1)} - vCard.x, vCard.y); limbX = dFdx(vec2(-vCard.x, vCard.y)); limbY = dFdy(vec2(-vCard.x, vCard.y));`}
         if (vClose < 1.0 && (vLeaf.w > 0.5 ? piece(vLeaf.xyz) : 0.5) >= vClose) discard;
         ${shadow ? '' : PART('vLeaf.w > 0.5 || length(vLeaf.xz) > 0.5', `(vLeaf.w > 0.5 ? 1.0 : ${BOUGH})`)}
         if (vLeaf.w > 0.5) {
@@ -820,7 +821,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         } else if (length(vLeaf.xz) > 0.5) { // limbs and twigs
           diffuseColor.rgb = vColor.rgb * mix(${glsl(BARK[LINDEN])}, mix(${glsl(BARK[BIRCH])}, vec3(0.13, 0.11, 0.1), smoothstep(0.5, 1.1, length(vLeaf.xz))), step(0.5, vKind))${shadow ? '' : ' * trunk(vLeaf.xyz, alongX, alongY, false, true)'};
         } else {
-          diffuseColor.rgb = vColor.rgb * (vKind < 0.5 ? ${glsl(BARK[LINDEN])} : vKind < 1.5 ? ${glsl(BARK[BIRCH])} : ${glsl(BARK[SPRUCE])}) ${shadow ? '' : ' * trunk(vLeaf.xyz, alongX, alongY, vKind > 0.5 && vKind < 1.5, false)'};
+          diffuseColor.rgb = vColor.rgb * (vKind < 0.5 ? ${glsl(BARK[LINDEN])} : vKind < 1.5 ? ${glsl(BARK[BIRCH])} : ${glsl(BARK[SPRUCE])}) ${shadow ? '' : ' * trunk(vLeaf.xyz, alongX, alongY, vKind > 0.5 && vKind < 1.5, onLimb && (vKind < 0.5 || vKind > 1.5))'};
         }`)
       .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal);\nvec3 nonPerturbedNormal = normal;') // cards look alike from both sides
       .replace('#include <lights_fragment_end>', sunThrough('0.2', 'vLeaf.w * (vKind > 1.5 ? 0.6 : 1.0)', true))
@@ -837,11 +838,11 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         varying vec2 vCard;
         varying vec3 vViews, vTurn;
         varying float vKind;
-        ${above ? 'varying vec2 vLevels;\nvarying float vPart, vShade;' : ''}`)
+        ${above ? 'varying vec2 vLevels;\nvarying float vPart, vShade;' : 'varying vec3 vMetres;'}`)
       .replace('#include <color_fragment>', `
         if (${part} < 1.0 || vClose > 0.0) { float part = piece(vLeaf.xyz); if (part >= ${part} * 2.0 || part < vClose) discard; }
         ${away ? ABOVE_ONE.cell : above ? ABOVE_CELL : CARD_CELL}
-        ${cardFragment(away ? ABOVE_ONE : above ? ABOVE_MORE : undefined, away)}
+        ${cardFragment(away ? ABOVE_ONE : above ? ABOVE_MORE : CARD_LEAVES, away)}
         if (vKind > 1.5) diffuseColor.rgb *= mix(vec3(1.0), vec3(2.3, 1.75, 1.25), smoothstep(40.0, 160.0, length(vViewPosition))); // spruces: the pictures are nearly black, a wood of them from afar is not`)
       .replace('#include <normal_fragment_begin>', 'vec3 normal = cardNormal;\nvec3 nonPerturbedNormal = normal;')
       .replace('#include <lights_fragment_end>', above ? CARD_SUN + ABOVE_IN_SHADE : CARD_SUN);
@@ -1082,7 +1083,7 @@ const COVERED = (width, anisotropy) => `float covered(float g) {
   return g * (1.0 + 0.25 * max(0.0, log2(max(min(px.x, px.y), max(px.x, px.y) / ${anisotropy}.0)))); // the level that the filter reads
 }`;
 
-/** Photographed bark (T26's library) over the drawn one. The photo goes once around the stem, so it has no seam; on limbs it runs outwards. */
+/** Photographed bark (T26's library) over the drawn one. The photo goes once around the stem, so it has no seam; on limbs it runs along them. */
 const BARK_STEPS = 'vec3 alongX = dFdx(vLeaf.xyz), alongY = dFdy(vLeaf.xyz); vec2 barkTilt = vec2(0.0); float barkOpen = 1.0;';
 const TRUNK = `
 varying float vTree; // another number for every tree
@@ -1116,6 +1117,7 @@ float birchBlack(vec3 p, float px) {
   float tongues = 0.17 * sin(turn * 31.4159265 + 40.0 * vTree + 1.7 * sin(p.y * 6.0)) + 0.1 * sin(turn * 69.1150384 + 70.0 * vTree + 2.3 * sin(p.y * 11.0 + 1.0)); // m: the crust runs up between them
   return max(black, smoothstep(0.03 + px, -0.03 - px, p.y - 0.42 + tongues + 2.0 * rag));
 }
+vec2 limbAt, limbX, limbY; // metres around a limb and along it, and per pixel: see closeGeometry()
 #define trunk(p, px, py, birch, limb) trunkAt(p, px, py, birch, limb, barkTilt, barkOpen)
 vec3 trunkAt(vec3 p, vec3 px, vec3 py, bool birch, bool limb, inout vec2 tilt, inout float open) {
   float black = birch ? birchBlack(p, max(length(px), length(py))) : 0.0;
@@ -1125,10 +1127,10 @@ vec3 trunkAt(vec3 p, vec3 px, vec3 py, bool birch, bool limb, inout vec2 tilt, i
   if (photoOn <= 0.0) return drawn;
   const float turn = 1.6 / 6.2831853; // metres of photo per radian
   float r = max(length(p.xz), 0.03);
-  vec2 around = vec2(-p.z, p.x) / (r * r) * turn, outward = p.xz / r;
-  vec2 at = limb ? vec2(p.y, r) : vec2(atan(p.z, p.x) * turn, p.y);
-  vec2 ax = limb ? vec2(px.y, dot(outward, px.xz)) : vec2(dot(around, px.xz), px.y);
-  vec2 ay = limb ? vec2(py.y, dot(outward, py.xz)) : vec2(dot(around, py.xz), py.y);
+  vec2 around = vec2(-p.z, p.x) / (r * r) * turn;
+  vec2 at = limb ? limbAt : vec2(atan(p.z, p.x) * turn, p.y);
+  vec2 ax = limb ? limbX : vec2(dot(around, px.xz), px.y);
+  vec2 ay = limb ? limbY : vec2(dot(around, py.xz), py.y);
   Photo b;
   if (birch && black < 0.5) { // smooth, with lines across: the same photo a quarter turned, and faint. The black is cracked like any old bark
     b = bark(at.yx, ax.yx, ay.yx);
