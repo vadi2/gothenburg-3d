@@ -37,7 +37,7 @@ export const NURSERY_YARD_GROUND = [
   ['stone', [[-2450, 2587], [-2440, 2580.5], [-2432.8, 2591.7], [-2444.4, 2599]]],
 ];
 
-/** Open ground that the map has as grass, earth or nothing: gravel by the bridge's southern foot and by Röda Sten, asphalt round the filling station by Karl Johansgatan and round the long house by the cemetery. */
+/** Open ground that the map has as grass, earth or nothing: gravel by the bridge's northern foot and by Röda Sten, asphalt round the filling station by Karl Johansgatan and round the long house by the cemetery. */
 const OPEN = {
   underTheBridge: ['greygravel', [[-3943, 1526], [-3927, 1527], [-3911, 1528], [-3893, 1525], [-3875, 1520.5], [-3866, 1511], [-3845, 1512], [-3845, 1522], [-3854, 1531], [-3868, 1543], [-3889, 1557], [-3905, 1567], [-3920, 1576], [-3934, 1577], [-3941, 1550]]],
   // on either side of the promenade, which stays free

@@ -37,5 +37,5 @@ const BODIES = [
 ];
 export const GOODS = BODIES.map(([u, v, long, paint, along]) => ['container', along ? ACROSS + Math.PI / 2 : ACROSS, [paint], 1, [1, 1, long / 6.06], at(u, v)]);
 
-/** Where terrain-yards.js makes nothing up, x, z: this quay, and the gravel under the southern end of Älvsborgsbron, which is empty. */
+/** Where terrain-yards.js makes nothing up, x, z: this quay, and the gravel under the northern end of Älvsborgsbron, which is empty. */
 export const WORKS = [[-3065, 1236, -2935, 1146, -2790, 1040, -2770, 1070, -2800, 1125, -2850, 1200, -2925, 1262, -3000, 1285, -3040, 1320, -3055, 1290, -3075, 1262], [-3965, 1500, -3835, 1500, -3835, 1530, -3930, 1600, -3965, 1600]];
