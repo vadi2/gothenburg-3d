@@ -25,11 +25,11 @@ export const roadWidth = (s) => ((s.br ? null : gardenPath(s) ?? seminaryPath(s)
 export const alsoWalked = (s) => s.c === 'cycleway' && !!s.f;
 /**
  * A cycle path that a white line divides: { walk, ride }, each as { off, w }: its middle, in metres to the right of the drawn line, and its width.
- * Null for those that everybody shares and those for bikes only. The city builds 2 m to walk on and at least 2.4 m to ride.
+ * Null for those that everybody shares and those for bikes only. The city builds 2 m to walk on and at least 2.4 m to ride; `wk`: where it measured another width to walk on (pipeline/ride_side.py).
  */
 export function dividedPath(s) {
   if (s.c !== 'cycleway' || !(s.f > 1)) return null;
-  const w = roadWidth(s), walk = Math.min(2, w * 0.43), side = s.f === 2 ? -1 : 1;
+  const w = roadWidth(s), walk = s.wk ? s.wk / 10 : Math.min(2, w * 0.43), side = s.f === 2 ? -1 : 1;
   return { walk: { off: (side * (w - walk)) / 2, w: walk }, ride: { off: (-side * walk) / 2, w: w - walk } };
 }
 export const isRamp = (s) => s.sc === 'link';

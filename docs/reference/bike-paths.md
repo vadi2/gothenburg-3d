@@ -55,7 +55,8 @@ the squares for bikes and the signal there. `tests/bike-routes.mjs` holds the pa
   asphalt on most of them. `pipeline/walk_sides.py` marks them, and the ribbon in `src/features/roads.js` is laid in two halves. The white line between them stays; people painted on the ground are left out there.
 - Where that side is red in the photo it is a reddish asphalt: Linnégatan on both sides, Övre Husargatan by Linnéplatsen (-760, 1747), Södra Vägen by Burgårdsgatan (1044, 1088). OpenStreetMap calls some of it slabs.
 - Linnégatan's east side at (-862, 1446), from a photo of 28 April 2025, from the kerb: a strip of setts with trees, lamps and parking machines, grey asphalt with a bike and an arrow painted on it, a white line, and reddish asphalt up to the gardens. The city's measured edge, 3.1 m from the
-  kerb, is that white line, not the edge of the path.
+  kerb, is that white line, not the edge of the path. From the air (2025) the strip by the kerb is about 1.2 m, the asphalt for bikes 1.9 m and the red side 2.4 m wide: `DIVIDER` in `pipeline/ride_side.py`, and `wk` in `roads.json`,
+  the width of the side to walk on where it is not the usual 2 m.
 - KartaView (https://kartaview.org) shows photos from the street with their place and date, without an account. Used to look at only: nothing of it is in the game.
 
 ### On a hillside
