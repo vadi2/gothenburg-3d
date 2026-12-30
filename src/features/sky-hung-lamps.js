@@ -124,6 +124,13 @@ function* mount(ctx, lamps, name, geo) {
 /** Lamps on arms of tram poles, for tram-stop-lights.js. lamps: { x, z, y, rot }: where the light hangs, the height of the ground at its pole, and which way the arm points. */
 export const armLamps = (ctx, lamps, name) => mount(ctx, lamps.map((l) => ({ ...l, up: HEAD })), name, armGeo(ctx.THREE));
 
+const POST = [[0, 0, 0, 0, 0.1]];
+/** The same on posts of their own, at px, pz. */
+export function* postLamps(ctx, lamps, name) {
+  yield* mount(ctx, lamps.map((l) => ({ ...l, up: HEAD })), name, armGeo(ctx.THREE, true));
+  if (lamps.length) ctx.posts.push({ kind: 'lamp', items: lamps.map((l) => ({ x: l.px, z: l.pz, rot: l.rot })), parts: POST });
+}
+
 /** On posts of their own at the kerb of a street that is still dark: the open data has lost its lamps. */
 function* atKerbs(ctx, segments, tracks, taken) {
   const rails = new Grid(8), lamps = [];
@@ -139,7 +146,7 @@ function* atKerbs(ctx, segments, tracks, taken) {
   const trunks = new Grid(8);
   for (const t of ctx.trees.list) { take(trunks, t.x, t.z); if (++tries % 2000 === 0) yield; }
   const close = (grid, x, z, r) => { for (const p of grid.near(x, z, r)) if ((p[0] - x) ** 2 + (p[1] - z) ** 2 < r * r) return true; return false; };
-  const room = ctx.furniture?.room, POST = [[0, 0, 0, 0, 0.1]]; // hire bikes, lamps, benches and mapped masts
+  const room = ctx.furniture?.room; // hire bikes, lamps, benches and mapped masts
   const ridden = (road) => road.cls !== 'footway' && road.cls !== 'path' && road.cls !== 'pedestrian';
   const free = (x, z) => {
     if (ctx.blockedAt(x, z) || close(rails, x, z, 2.5) || close(trunks, x, z, 1.2) || !(room?.fits({ x, z }, POST, ctx.furniture.placed) ?? true) || onBikeWay(ctx, x, z)) return false;
@@ -162,7 +169,7 @@ function* atKerbs(ctx, segments, tracks, taken) {
           const px = x - uz * k, pz = z + ux * k, rot = Math.atan2(uz * k, -ux * k);
           if (!free(px, pz)) continue;
           const lx = px + Math.sin(rot) * ARM, lz = pz + Math.cos(rot) * ARM;
-          lamps.push({ x: lx, z: lz, y: ctx.heightAt(px, pz), up: HEAD, rot, px, pz });
+          lamps.push({ x: lx, z: lz, y: ctx.heightAt(px, pz), rot, px, pz });
           take(taken, lx, lz);
           break;
         }
@@ -170,8 +177,7 @@ function* atKerbs(ctx, segments, tracks, taken) {
       next -= len;
     }
   }
-  yield* mount(ctx, lamps, 'kerb-lamps', armGeo(ctx.THREE, true));
-  if (lamps.length) ctx.posts.push({ kind: 'lamp', items: lamps.map((l) => ({ x: l.px, z: l.pz, rot: l.rot })), parts: POST });
+  yield* postLamps(ctx, lamps, 'kerb-lamps');
   ctx.stats.kerbLamps = lamps.length;
 }
 

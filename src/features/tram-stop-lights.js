@@ -1,11 +1,11 @@
 // Light at the tram stops (T10): strip lights under the roofs that the map has over the platforms, and a lamp on the nearest tram pole
-// where a platform lies in the dark. The glass shelters have a light of their own (street-details.js),
+// where a platform lies in the dark, or on a post of its own where no pole is near: beyond the old edge of the map there are none. The glass shelters have a light of their own (street-details.js),
 // which does not reach the rest of the platform. Built once the platforms are there.
 import { Grid } from '../core/spatial.js';
 import { distSqToSegment, flatToXZArray } from '../core/geo.js';
 import { LAMPLIGHT } from '../core/over-lamplight.js';
 import { hasKerb } from './sky-lamps.js';
-import { ARM, armLamps, take } from './sky-hung-lamps.js';
+import { ARM, armLamps, postLamps, take } from './sky-hung-lamps.js';
 import { pointAt } from './tram-platforms.js';
 
 const AT_STOP = 24, HALF_TRAM = 15;    // m from the middle of a tram that stands there to that of a roof
@@ -14,6 +14,8 @@ const SPILL = 2.5;                     // m that the light reaches beyond the ro
 const KERB = 0.26, LAWN = 0.15, SKIM = 0.03; // m above the ground, just over pavements (0.22) and lawns; m over platforms, streets and paths
 const FOOTWAY = 2.1, BESIDE = 1;       // m of kerb and pavement beside a street; so near a thing the light lies over it already
 const DARK = 13, POLE = 14;     // m to the next light from where a platform counts as dark; to the pole that gets a lamp
+const BACK = 0.35, OFF_RAILS = 1.9; // m from the back edge of a platform to a lamp post of its own; from there to any track
+const ALONG = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]; // m from the middle of the platform to that post, best first
 const TILE = 300, VIEW = 700;          // m; how far away it is still drawn
 const PATIENCE = 900;                  // frames that it waits for the other lamps; without them (a fault there) only the roofs are lit
 const WARM = [1, 0.93, 0.78];
@@ -62,7 +64,7 @@ function* build(ctx, buildings) {
   if (!heads) return;
   for (let i = 0; i < heads.length; i += 3) take(lit, heads[i], heads[i + 2]);
   yield;
-  const poles = ctx.posts.find((p) => p.kind === 'mast')?.items ?? [], lamps = [];
+  const poles = ctx.posts.find((p) => p.kind === 'mast')?.items ?? [], lamps = [], own = [];
   for (const { w, kerb, train } of ctx.platforms) {
     yield;
     if (train) continue; // lit by train-platforms.js
@@ -73,14 +75,32 @@ function* build(ctx, buildings) {
       const d = Math.hypot(p.x - x, p.z - z);
       if (d < l && d > ARM && !near(lit, p.x, p.z, ARM + 0.3) && ctx.bridges?.trackAt?.('tram', p.x, p.z, 3.5) == null) { pole = p; l = d; } // one with a lamp has enough
     }
-    if (!pole) continue;
+    if (!pole) {
+      const lamp = ownPost(ctx, w, kerb);
+      if (lamp) { own.push(lamp); take(lit, lamp.x, lamp.z); }
+      continue;
+    }
     const dx = x - pole.x, dz = z - pole.z, lx = pole.x + (dx / l) * ARM, lz = pole.z + (dz / l) * ARM;
     if (ctx.blockedAt(lx, lz)?.kind === 'building') continue;
     lamps.push({ x: lx, z: lz, y: ctx.heightAt(pole.x, pole.z), rot: Math.atan2(dx, dz) });
     take(lit, lx, lz);
   }
   yield* armLamps(ctx, lamps, 'platform-lamps');
-  ctx.stats.stopLights = { roofs, lamps: lamps.length };
+  yield* postLamps(ctx, own, 'platform-posts');
+  ctx.stats.stopLights = { roofs, lamps: lamps.length + own.length };
+}
+
+/** A lamp on a post at the back of a platform, its arm towards the track; null where none fits, and on a viaduct. */
+function ownPost(ctx, w, kerb) {
+  for (const i of ALONG) {
+    const q = kerb[(kerb.length >> 1) + i];
+    if (!q) continue;
+    const px = q.x + q.rx * (w - BACK), pz = q.z + q.rz * (w - BACK), y = ctx.heightAt(px, pz);
+    if (ctx.highPlatformAt?.(px, pz) !== undefined || ctx.blockedAt(px, pz) || ctx.roofAt(px, pz) || ctx.postAt?.(px, pz, BACK, q.rx, q.rz)) continue;
+    if ([...ctx.trams.network.grid.near(px, pz, OFF_RAILS)].some(([ax, az, bx, bz]) => distSqToSegment(px, pz, ax, az, bx, bz) < OFF_RAILS ** 2)) continue;
+    return { x: px - q.rx * ARM, z: pz - q.rz * ARM, y, rot: Math.atan2(-q.rx, -q.rz), px, pz };
+  }
+  return null;
 }
 
 /** Adds the light of one roof with four corners: strips along its middle, its underside, and the ground below. Returns where the strips hang. */

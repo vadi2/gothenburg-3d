@@ -51,6 +51,7 @@ export const GROUND = 0, RAISED = 1, BRIDGE = 2, AS_IS = 3, CARRIED = 4;
 const SLIP = [0.065, 0.085];             // slope of a slip road on its way up to the ramp that it joins: if there is room, at most
 const LOW = { edge: 0.1, from: 0.75, to: 2.5, long: 45, below: 0.08 }; // m: a street on the ground doesn't fit under a deck this low, so it crosses it on the level, unless it runs under it for longer
 const LOW_WALK = { from: 0.12, to: 2, below: 0.03 }; // the same for a path, which has to meet the asphalt without a step and may have an underpass
+const BRISK = 0.08;                      // slope of the ramps to a bridge over `tracks` (see findRaised): gentler ones would begin before the last crossing, and lift that
 const ON_TRACK = 3.5, TO_TRACK = 0.5; // m from the middle of a track that a path crosses on the ground, and m per m on the way down to it
 const DIP = { long: 80, deep: 2.5 }; // m: a dip between two ramps up to this long and deep is filled in
 // A bridge runs straight from bank to bank if that line is `from` m above the ground somewhere. clear: m below it that are enough as they are.
@@ -556,7 +557,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   }
   /** Sets the slope that top c needs; false if that is too steep. */
   const fits = (c) => {
-    c.slope = gentle;
+    c.slope = c.e && tracks.includes(c.e.s) ? BRISK : gentle;
     for (const [n, d] of c.dist) if (d > 0 && (n.street || d >= reach || n.ceil)) c.slope = Math.max(c.slope, (c.y - (n.street ? base(n) : n.ceil ?? base(n))) / Math.max(0.1, d - c.half));
     return c.slope <= steepest;
   };

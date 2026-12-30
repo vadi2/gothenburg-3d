@@ -24,7 +24,7 @@ export default {
       const { THREE } = ctx, group = new THREE.Group(), soup = new Soup(THREE), mouths = findMouths(ctx.trams.network.edges, ctx.farRailAt), slopes = [], ground = ctx.terrain.drawnAt;
       group.name = 'far-tunnels';
       for (const m of mouths) {
-        const hill = ground(...m.at(0, UPHILL)) - m.level > HILL, over = hill ? slopeOver(m, ground) : null;
+        const hill = ground(...m.at(0, UPHILL)) - m.level > HILL, over = hill ? slopeOver(m) : null;
         build(soup, m, over, ground);
         if (over) {
           slopes.push(slopeGeometry(THREE, m, over, ground));

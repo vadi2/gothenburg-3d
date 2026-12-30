@@ -107,7 +107,7 @@ export function layWedges(decks, deckAt, ground) {
   }
 }
 
-const TRAM_ROOM = 52; // dm that a bridge beyond the old edge of the map leaves above the trams: they hang from no wire there, and its ramps stay short
+const TRAM_ROOM = 48; // dm that a bridge beyond the old edge of the map leaves above the trams: they hang from no wire there, and its ramps stay short
 /** The parts of a track of beyond-rails.json between its own bridges (br: numbers of the points where each begins and ends), as streets are given. */
 const onGround = ({ c, p, br = [] }) => [0, ...br.map(([, to]) => to)].map((from, k) => ({ t: 'rail', c, p: p.slice(from * 2, (br[k]?.[0] ?? p.length) * 2 + 2), ...(c === 'tram' && { cl: TRAM_ROOM }) })).filter((s) => s.p.length > 2);
 
