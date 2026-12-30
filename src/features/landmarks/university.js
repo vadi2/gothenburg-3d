@@ -9,8 +9,9 @@ import { at, edges, rect } from './facade.js';
 import { capitals } from './stroke-letters.js';
 import { standingLion } from './standing-lion.js';
 
-const BRICK = paint('#a06a52', 'brick'), GRANITE = paint('#b9aca2', 'granite'), STONE = paint('#c0b4ab', 'step'), PAVING = paint('#aaa39b', 'step'), JOINT = paint('#8d847c', 0), CARVED = paint('#a9a29a', 0);
-const COPPER = paint('#a9c2b2', 'copper'), PATINA = paint('#7fa698', 'copper'), BRONZE = paint('#7d998e', 'bronze'), FOLDS = paint('#647d75', 'bronze');
+const BRICK = paint('#a88470', 'brick'), GRANITE = paint('#b9aca2', 'granite'), STONE = paint('#c0b4ab', 'step'), PAVING = paint('#aaa39b', 'step'), JOINT = paint('#8d847c', 0), CARVED = paint('#a9a29a', 0);
+const RISER = paint('#7f766e', 0);
+const COPPER = paint('#8fb09f', 'copper'), PATINA = paint('#7fa698', 'copper'), BRONZE = paint('#7d998e', 'bronze'), FOLDS = paint('#647d75', 'bronze');
 const OAK = paint('#a5713a', 'wood'), BAR = paint('#3a322c', 0), IRON = paint('#24272a', 0), LETTER = paint('#3a3633', 0), LAMP = paint('#e9e3d2', 'paneLit'), VOID = paint('#2c2b2a', 0), THROUGH = paint('#6b645e', 0);
 
 const FLOOR = 3.4, LANDING = 2.2, FOOT = 3.9, FRIEZE = 11.8, LEDGE = 13.3; // main floor, landing and terrace, top of the granite foot, top of the brick, the ledge round the house
@@ -140,14 +141,14 @@ function middle(p, f, drop) {
     ledge(f, W, STONE, u - 1.45, u + 1.45, 6.75, 7.05, 0.32); relief(f, W, u, 7.6, 0.3);
     f.window(...at(wall, t), 0, 1, 8.25, 2.15, 3.35, { ...window, fw: 0.14, bars: [3, 3], thick: 0.05, lit: 1 });
   }
-  capitals(f, (u, v, d) => P(MID + u, 12.12 + v, 0.04 + d * 0.03), 'GÖTEBORGS UNIVERSITET', 0.1, 0.3, LETTER);
+  capitals(f, (u, v, d) => P(MID + u, 12.12 + v, 0.04 + d * 0.03), 'GÖTEBORGS UNIVERSITET', 0.1, 0.3, LETTER, 1.7);
   // First ledge, attic with a sunk field between its corners, second ledge.
   const box = rect(-MID, MID, BACK, FRONT), high = rect(-MID + 0.12, MID - 0.12, BACK, FRONT - 0.12), A = board([-MID, FRONT - 0.12], [1, 0], [0, 1]);
   f.band(box, LEDGE, LEDGE + 0.17, 0.3, STONE); f.band(box, LEDGE + 0.17, LEDGE + 0.4, 0.55, STONE);
   f.walls(high, LEDGE + 0.4, ATTIC, STONE);
   for (const [a, b, c, d] of [[2.6, 14.6, 14.15, 14.27], [2.6, 14.6, 15.63, 15.75], [2.6, 2.72, 14.27, 15.63], [14.48, 14.6, 14.27, 15.63]]) ledge(f, A, STONE, a, b, c, d, 0.1);
   for (let k = 0; k < 14; k++) { const [q, r] = [k, k + 1].map((v) => (v * Math.PI) / 7), Q = (w) => A(MID + Math.cos(w) * 0.78, 15 + Math.sin(w) * 0.78, 0.1); p.limb(Q(q), Q(r), 0.16, 0.16, STONE, 6); }
-  ledge(f, A, CARVED, MID - 0.42, MID + 0.42, 14.58, 15.42, 0.05); ledge(f.fine, A, STONE, MID - 0.2, MID + 0.2, 14.7, 15.3, 0.13, 0.05);
+  p.ball(0.34, CARVED, 0, 15, FRONT - 0.2);
   f.band(high, ATTIC, ATTIC + 0.14, 0.18, STONE); f.band(high, ATTIC + 0.14, ATTIC + 0.32, 0.36, STONE);
   // The balustrade between two solid corners with an ornament of green copper on each.
   const y1 = ATTIC + 0.32;
@@ -156,7 +157,7 @@ function middle(p, f, drop) {
     const x = s * (MID - 1.5), z = FRONT - 1.5, r = rect(x - 1.36, x + 1.36, z - 1.36, z + 1.36);
     f.walls(r, y1, TOP + 0.1, STONE); f.band(r, TOP - 0.1, TOP + 0.14, 0.1, STONE); f.quad(STONE, ...r.map(([a, b]) => [a, TOP + 0.1, b]), UP);
     p.lathe([[1.3, 0], [1.2, 0.28], [0.75, 0.6], [0.4, 0.8], [0.34, 1.1], [0, 1.3]], 8, PATINA, x, TOP + 0.12, z);
-    for (let k = 0; k < 8; k++) { const q = (k * Math.PI) / 4, S = (d, h) => [x + Math.cos(q) * d, TOP + h, z + Math.sin(q) * d]; p.limb(S(0.55, 0.45), S(1.3, 0.95), 0.2, 0.05, PATINA, 5); }
+    for (let k = 0; k < 8; k++) { const q = (k * Math.PI) / 4, S = (d, h) => [x + Math.cos(q) * d, TOP + h, z + Math.sin(q) * d]; p.limb(S(0.5, 0.35), S(1.15, 0.5), 0.34, 0.16, PATINA, 6); }
   }
 }
 
@@ -172,16 +173,17 @@ function flight(f, x0, x1, z0, y0, z1, y1) {
   const n = Math.round((y0 - y1) / 0.15), dz = (z1 - z0) / n, dy = (y0 - y1) / n;
   for (let i = 0; i < n; i++) {
     const z = z0 + i * dz, y = y0 - i * dy;
-    f.quad(STONE, [x0, y - dy, z], [x1, y - dy, z], [x1, y, z], [x0, y, z], [0, 0, 1]); f.quad(PAVING, [x0, y - dy, z], [x1, y - dy, z], [x1, y - dy, z + dz], [x0, y - dy, z + dz], UP);
+    f.quad(RISER, [x0, y - dy, z], [x1, y - dy, z], [x1, y, z], [x0, y, z], [0, 0, 1]); f.quad(PAVING, [x0, y - dy, z], [x1, y - dy, z], [x1, y - dy, z + dz], [x0, y - dy, z + dz], UP);
   }
 }
 
 /** The stairs in two flights, the lions on their plinths, and the terrace behind its parapet before both wings. */
 function stairs(p, f, drop) {
+  p.bare(...rect(-ALL_STEPS, ALL_STEPS, 0, STEPS.front + 0.9)); for (const s of [-1, 1]) p.bare(...rect(s < 0 ? -OUT : MID, s < 0 ? -MID : OUT, 0, TERRACE)); // no grass through the stone
   const low = 4 * STEPS.rise, run = 7.75; // the lower flight stands on a block of four steps
   for (let k = 0; k < 4; k++) {
     const h = STEPS.half + k * STEPS.tread, z = STEPS.front + k * STEPS.tread, c = 1.1;
-    p.prism([[-h, 0], [h, 0], [h, z - c], [h - c * 0.3, z - c * 0.3], [h - c, z], [c - h, z], [c * 0.3 - h, z - c * 0.3], [-h, z - c]], -drop, low - k * STEPS.rise, STONE, PAVING);
+    p.prism([[-h, 0], [h, 0], [h, z - c], [h - c * 0.3, z - c * 0.3], [h - c, z], [c - h, z], [c * 0.3 - h, z - c * 0.3], [-h, z - c]], -drop, low - k * STEPS.rise, RISER, PAVING);
   }
   flight(f, -run, run, 5.2, LANDING, 8.2, low); flight(f, -5.75, 5.75, 0.8, FLOOR, 3.05, LANDING);
   f.quad(PAVING, [-9, LANDING, FRONT], [9, LANDING, FRONT], [9, LANDING, 5.2], [-9, LANDING, 5.2], UP);
