@@ -108,6 +108,8 @@ WOODS = {
     "The ruin at Klippan, north-east": [(-3546, 1901), (-3541, 1892.5), (-3530, 1886), (-3521, 1887), (-3513, 1897), (-3511, 1914), (-3514, 1922), (-3519, 1922), (-3520, 1915), (-3524, 1898)],
     "Between slip road and street": [(-4180, 3450), (-4165, 3446), (-4140, 3452), (-4133, 3470), (-4134, 3487), (-4148, 3492), (-4158, 3493), (-4180, 3490)],
     "South of the fen": [(3711, 1801), (3740, 1801), (3750, 1821), (3758, 1830), (3758, 1880), (3700, 1880), (3700, 1835), (3707, 1818)],
+    "The hill by Sannegårdshamnen": [(-2697, 262), (-2680, 230), (-2672, 185), (-2640, 172), (-2612, 180), (-2590, 222), (-2570, 262), (-2545, 285), (-2530, 320), (-2512, 335), (-2500, 370), (-2493, 420), (-2510, 440), (-2512, 480), (-2540, 505),
+                                      (-2580, 512), (-2600, 512), (-2620, 508), (-2628, 470), (-2632, 440), (-2630, 368), (-2650, 364), (-2672, 352), (-2680, 330), (-2690, 300)],
     "Sanna": [(-3892, 2522), (-3914, 2523), (-3935, 2538), (-3950, 2555), (-3936, 2572), (-3934, 2590), (-3946, 2612), (-3962, 2630), (-3971, 2638), (-3971, 2694), (-3902, 2654)],
 }
 # Closed belts of old trees round Trädgårdsföreningen, over bare earth and leaves where the map has lawn: along the moat in the west, towards Nya Allén in the east and south,
@@ -123,10 +125,14 @@ BELTS = [
     [(517, 220), (546, 239.6), (545, 256), (526.7, 259), (512, 232)],
     [(477.5, 207), (496, 207), (496, 236), (486, 236), (477, 215)],
     [(239, 1113.5), (277, 1114.5), (282.5, 1125), (285, 1137), (312, 1165), (314, 1181.6), (304, 1181.6), (285.5, 1171.5), (279, 1161), (277, 1139), (261, 1138.6), (245, 1145), (240, 1131)],
+    # both sides of the path under Masthuggskyrkan, mostly rock: heath as well (src/yards/park-ground.js)
+    [(-1824, 943), (-1780, 941), (-1777, 985), (-1779, 1002), (-1773, 1012), (-1781, 1025), (-1792, 1038), (-1766, 1038), (-1761, 1055), (-1767, 1065), (-1784, 1071), (-1793, 1092), (-1812, 1099), (-1829, 1088), (-1833, 1050), (-1829, 1020), (-1822, 985), (-1827, 965)],
+    [(-1756, 1014), (-1735, 1010), (-1710, 1029), (-1694, 1041), (-1684, 1060), (-1682, 1100), (-1700, 1111), (-1717, 1101), (-1724, 1093), (-1746, 1086), (-1753, 1070), (-1750, 1050), (-1758, 1030)],
+    [(-1674, 2224), (-1662, 2225), (-1645, 2228), (-1625, 2232), (-1610, 2240), (-1610, 2262), (-1640, 2272), (-1666, 2272), (-1670, 2250)],  # south of the deer pen
 ]
 # Slopes under brushwood of some 1 to 4 m on the photo, too low for the heights of canopy.py: they were lawns with a few trees. Between two rows of
 # houses in the west of Masthugget, on both sides of the rock on Skansberget, and inside a turning loop of the trams.
-# Then the hill of Skansen Lejonet, west and north of the tower, and the edge of the reed bed at (1480, 2505).
+# Then the hill of Skansen Lejonet, west and north of the tower, the edge of the reed bed at (1480, 2505), and the hollows between the rocks under Masthuggskyrkan.
 THICKETS = [
     [(3380, 473), (3389.5, 474.6), (3389.5, 488), (3380, 495), (3367, 503), (3360, 504.6), (3360, 489), (3373, 482)],  # with red twigs, between tram and street
     [(-1275, 1372), (-1259, 1372), (-1256, 1386), (-1252, 1400), (-1252, 1425), (-1249, 1440), (-1247, 1465), (-1261, 1465), (-1266, 1440), (-1270, 1415)],
@@ -136,8 +142,18 @@ THICKETS = [
     [(1283, -795), (1300, -812), (1318, -822), (1330, -826), (1332, -812), (1322, -803), (1313, -790), (1310, -778), (1300, -772), (1285, -776)],
     [(1340, -836), (1362, -834), (1380, -826), (1384, -818), (1366, -816), (1354, -820), (1345, -824)],
     [(1500, 2482), (1512, 2478), (1520, 2500), (1518, 2530), (1505, 2535), (1500, 2520), (1505, 2505)],
+    [(-1753, 1019), (-1735, 1014), (-1715, 1030), (-1700, 1042), (-1704, 1048), (-1720, 1042), (-1738, 1034), (-1750, 1034)],
+    [(-1742, 1052), (-1730, 1046), (-1712, 1060), (-1700, 1080), (-1708, 1086), (-1725, 1070)],
+    [(-1783, 985), (-1789, 1004), (-1800, 1020), (-1794, 1027), (-1783, 1016)],
+    [(-1826, 1030), (-1800, 1037), (-1796, 1046), (-1814, 1052), (-1828, 1048)],
+    [(-1800, 1052), (-1778, 1056), (-1788, 1070), (-1798, 1086), (-1810, 1074)],
 ]
 STEMS = 3.6  # m between two bushes in them
+# Low thin wood where canopy.py sees nothing, on the hill by Sannegårdshamnen: its top, and the rock on its south-western side. (m between two stems, outline)
+THIN = [
+    (5.5, [(-2650, 262), (-2620, 238), (-2592, 240), (-2573, 276), (-2547, 300), (-2532, 332), (-2518, 372), (-2516, 420), (-2532, 470), (-2545, 498), (-2572, 498), (-2572, 430), (-2582, 392), (-2598, 370), (-2628, 362), (-2640, 330), (-2652, 300)]),
+    (9, [(-2632, 366), (-2616, 361), (-2599, 370), (-2582, 392), (-2572, 430), (-2572, 498), (-2612, 500), (-2622, 470), (-2616, 446), (-2632, 425)]),
+]
 ROUGH = [(-1984, -499), (-1978, -512), (-1960, -522), (-1900, -521), (-1822, -529), (-1822, -492), (-1900, -484), (-1984, -478)]  # long dry grass between the motorway and the port railway below Ramberget
 UNMOWN = 12  # src/core/landuse-mesh.js
 LEVELLED = [(2841, 3867), (2848, 3860.6), (2861, 3854.7), (2870.5, 3850), (2884.7, 3850), (2890.6, 3861.8), (2894.2, 3878.4), (2897.7, 3906.8), (2901.3, 3922.2), (2894.2, 3923.4), (2894.2, 3926.2), (2878.8, 3928.1),
@@ -147,7 +163,7 @@ FEN = [(3666, 1757), (3667, 1770), (3673, 1778), (3677, 1791), (3672, 1800), (36
 WEEDS = [[(-1899, 2729), (-1885, 2728), (-1872, 2722), (-1855, 2720), (-1851, 2722), (-1852, 2733), (-1859, 2738), (-1860, 2743), (-1869, 2748), (-1875, 2749.5), (-1893, 2749), (-1901, 2748), (-1902, 2740)],
          [(-1901, 2751), (-1893, 2751), (-1887, 2764), (-1875, 2786), (-1870, 2804), (-1874, 2809), (-1884, 2791), (-1898, 2762)]]  # tall and yellow, north and west of Slottsskogen's orchard
 OPENED = [[(-1990, -560), (-1822, -560), (-1822, -480), (-1990, -480)], LEVELLED]  # no wood any more. The first: rough grass between the motorway and the railway, and a few saplings
-# A yard, an open place and allotments inside the map; beyond its eastern edge, but for the one behind a block, a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
+# Gravel, an open place and allotments inside the map; beyond its eastern edge a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
 GROUND = [
     ("gravel", LEVELLED),
     ("gravel", [(-3713.9, 420.3), (-3693.9, 429.4), (-3701, 440.6), (-3710, 440.6), (-3721, 433.4)]),  # the open place at (-3703, 433)
@@ -155,7 +171,6 @@ GROUND = [
     ("gravel", [(4273.5, -309), (4302, -323), (4307, -320), (4316, -308), (4323, -287), (4329, -273), (4333.5, -261), (4327, -257), (4315, -257), (4301, -244), (4296, -251), (4293, -268), (4287, -288), (4280, -303)]),
     ("gravel", [(4044, -563), (4051, -554), (4056, -556), (4076, -544), (4071.5, -537.5), (4078, -520), (4082, -513), (4076, -508), (4066, -514), (4030.5, -542)]),
     ("allotments", [(4044, -563), (4050, -551), (4046, -544), (4059, -538), (4054, -532), (4070, -520), (4066, -514), (4048, -526), (4030.5, -542)]),
-    ("gravel", [(-1213, 1678), (-1211.5, 1667), (-1224.5, 1772), (-1239, 1771), (-1235, 1762), (-1230.5, 1750), (-1228, 1735), (-1225.5, 1722), (-1219, 1713), (-1217, 1692)]),  # the yard behind the long block, up to the wood
     ("allotments", [(4056, -556), (4076, -544), (4071.5, -537.5), (4053, -550)]),
 ]
 
@@ -197,6 +212,7 @@ FIELD = [
     [(-1898, 2843), (-1889, 2841), (-1886, 2843.4), (-1884, 2849), (-1880.4, 2855), (-1880, 2864), (-1883, 2872), (-1889, 2877), (-1896.4, 2877.6), (-1899.4, 2878.4), (-1906, 2876), (-1912, 2868), (-1912.4, 2856), (-1908, 2850), (-1903, 2845)],
     [(-1857, 2834), (-1846, 2834), (-1845.6, 2824), (-1850, 2823.4), (-1857, 2825)],
 ]
+GRAVEL_PATHS = {(12686, -2719)}  # asphalt in the map: the eastern avenue to Stora Katrinelund, by where it begins
 STARTS = {(-18932, -28533): (-18872, -28436), (-19003, -28665): (-18980, -28765)}  # two paths ran on into the western round place: their first point in the map, and now
 DOGS = [(-1756, 2027), (-1746, 2027), (-1756, 2050)]  # in both halves of the dog park by Slottsskogsvallen's pitches: gravel, not lawn
 KINDS = {  # trees that are something else than the photo made of them, or that it did not find: a Lombardy poplar some 20 m high, by its shadow, and in Azaleadalen low evergreen bushes, by the heights of canopy.py
@@ -240,11 +256,11 @@ def ring(points):
     return shapely.Polygon([(x, -z) for x, z in points])
 
 
-def bushes(area):
-    """Places all over an area, STEMS apart but in no rows, in dm."""
+def bushes(area, step=STEMS):
+    """Places all over an area, step m apart but in no rows, in dm."""
     x0, y0, x1, y1 = area.bounds
-    x, y = (v.ravel() for v in np.meshgrid(np.arange(x0, x1, STEMS), np.arange(y0, y1, STEMS)))
-    at = np.c_[x, y] + np.random.default_rng(46).uniform(0, STEMS * 0.8, (len(x), 2))
+    x, y = (v.ravel() for v in np.meshgrid(np.arange(x0, x1, step), np.arange(y0, y1, step)))
+    at = np.c_[x, y] + np.random.default_rng(46).uniform(0, step * 0.8, (len(x), 2))
     return [tuple(dm([p])) for p in at[shapely.contains_xy(area, at)]]
 
 
@@ -287,6 +303,9 @@ def main(raw="data-raw", data="public/data"):
     layer = load("roads")
     segments = []
     for s in layer["segments"]:
+        if tuple(s["p"][:2]) in GRAVEL_PATHS:
+            s["s"] = 3
+    for s in layer["segments"]:
         key = (*s["p"][:2], *s["p"][-2:])
         if key in PATHS and PATHS[key] is None:
             continue
@@ -318,7 +337,7 @@ def main(raw="data-raw", data="public/data"):
     known = set(stands["birch"])
     stands["birch"] += [q for q in birches + more if q not in known]
     known = {q for here in stands.values() for q in here}
-    stands["scrub"] += [q for p in THICKETS for q in bushes(ring(p)) if q not in known]
+    stands["scrub"] += [q for step, p in [(STEMS, p) for p in THICKETS] + THIN for q in bushes(ring(p), step) if q not in known]
     layer["trees"] = {kind: [v for q in here for v in q] for kind, here in stands.items()}
     layer["groves"] += [w for p in THICKETS + BELTS if (w := {"r": [flat(p)]}) not in layer["groves"]]  # brown leaves on the ground, not lawn
     for name, points in WOODS.items():

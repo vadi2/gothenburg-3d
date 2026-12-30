@@ -190,6 +190,8 @@ function mapWoods(ctx) {
       g.globalCompositeOperation = 'multiply'; // takes the red alone away: the soil stays
       g.fillStyle = '#0ff';
       for (const [, ring] of [...SLOTTSSKOGEN_GROUND, ...KARRALUND_GROUND]) fill([ring.flatMap(([x, z]) => [10 * x, -10 * z])]); // laid by pitches.js, but wood on the map: no ferns there
+      g.fillStyle = '#ff0'; // no soil on a heath: the two together would be neither
+      for (const ring of HEATHS) fill([ring.flatMap(([x, z]) => [10 * x, -10 * z])]);
       g.globalCompositeOperation = 'lighter';
       g.fillStyle = `rgb(0,0,${HEATH})`;
       for (const ring of HEATHS) fill([ring.flatMap(([x, z]) => [10 * x, -10 * z])]);
