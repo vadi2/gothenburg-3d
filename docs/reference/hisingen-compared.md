@@ -45,14 +45,14 @@ The photo is from the north-east (a): behind it Götaverken's cranes and the hou
 **Built** (T08 round 41, `src/landmarks/frihamnen-sauna.js`) after this photo and more of goteborg.com's from the west and the east, which show it better: **three legs and a stair core** stand at the corners of a square concrete slab on slanting piles; the stair goes up in three flights from under the belly, along the wall with the window and back to a door in the north-west corner, 5 m up; a cylinder of black rubber hangs on the harbour side. Height 9.4 m, measured against the map's outline.
 
 ## The market hall at Kvillebäcken, house 9298, -1322,-1541
-**In the game since #846** (seen in Standard on 87391084): both houses in pale brick, the terrace and the set-back floor. The stalls and parasols have come since; left: the planted roof and the ground round the hall ([Vågmästareplatsen](vagmastareplatsen-wieselgrensplatsen.md)). The text below compares with the time before.
+**In the game since #846** (seen in Standard on 87391084): both houses in pale brick, the terrace and the set-back floor. The stalls and parasols have come since; left: the planted roof and the ground south of the hall ([Vågmästareplatsen](vagmastareplatsen-wieselgrensplatsen.md)). The text below compares with the time before.
 
 Photo [kville-hall], September 2023; game -1300,-1500 from 7 m up facing yaw 348. **Real: a brick house of two floors with a terrace. In the game a cream shed, 4 m high, half hidden by a footbridge.**
 - **Brick, pale yellow to pink-brown**, `#cdb59d`, darker in shade `#6a6566`, laid in lively bands; flat roof with a thin white edge. Ground floor about 4.5 m, upper floor about 4 m (a), and set back on top of the front part a **third low floor** with large windows and white blinds.
 - **Terrace** along the whole east side at first-floor height, 4 m deep, railing of thin upright bars leaning at different angles, **flower boxes with red geraniums**, tables.
 - Under the terrace shop windows between brick piers, a passage through the house in the middle.
 - **The high house behind (9297)**: the **same yellow-pink brick**, `#dbc2aa` in sun, with a pattern of paler and darker bands; seven floors, windows in two sizes, no balconies to this side. In the game white plaster. Farther back the houses are white: right.
-- The square: small red-brown and grey slabs, `#8b7c6f`; stalls with orange awnings, white parasols, dark green planters with box and conifers, sandwich boards, many parked bicycles. In the game bare pale slabs.
+- The square: small red-brown and grey slabs, `#8b7c6f` from close by; from the air in sun they look pale grey, `#b9b7af`, so go by this one for the stone and lighten it; stalls with orange awnings, white parasols, dark green planters with box and conifers, sandwich boards, many parked bicycles. In the game bare pale slabs.
 
 ## World of Volvo, 1813,1960
 Photo [volvo-hall], 2023 or 2024 (a); game 1722,1922 facing yaw 95. Mostly right: the round roof, the wooden beams, the grass on top. Left:
