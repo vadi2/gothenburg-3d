@@ -1,6 +1,6 @@
 // Trees for the rays. The drawn ones are leaf cards that only their own shaders place; here each shape is a trunk and a crown of loose clumps, with air
 // between them: the shade under a tree is dappled and the outer leaves are in the light. Sizes as the shapes in features/trees/close-up.js, height at size 1.
-import { shapeOf } from '../../../features/trees/close-up.js';
+import { shapeOf, STEMLESS } from '../../../features/trees/close-up.js';
 
 const SHAPES = [ // crown: middle height, half width, half height; trunk: radius; lean: m to the side per m up; leaf colour (LEAF there, darkened by SHADY)
   { crown: [6.3, 2.9, 3.5], trunk: 0.25, leaf: 0x566b38, bark: 0x5d574e }, // linden
@@ -11,6 +11,7 @@ const SHAPES = [ // crown: middle height, half width, half height; trunk: radius
   { crown: [6.2, 2.75, 3.9], trunk: 0.23, leaf: 0x566b38, bark: 0x5d574e }, // linden, oval
   { crown: [7.55, 3.1, 2.35], trunk: 0.21, leaf: 0x46543c, bark: 0x7a5d46 }, // Scots pine
   { crown: [7.25, 2.6, 2.75], trunk: 0.125, lean: 0.075, leaf: 0x566b38, bark: 0x776d5b }, // inside a wood
+  { crown: [6.3, 2.9, 3.5], trunk: 0, leaf: 0x566b38, bark: 0x5d574e }, // linden, only its crown
 ];
 const FAR = 600, DETAIL = [25, 45, 120]; // m: no trees beyond; fewer and larger clumps beyond each of these. The nearest are seen in puddles and panes
 const CLUMPS = [2400, 800, 120, 30];
@@ -24,7 +25,7 @@ function crown(THREE, { crown: [cy, rx, ry], trunk, lean = 0, leaf, bark, cone }
   const positions = [], colours = [], srgb = (hex, clear) => ((hex >> 16 & 255) | (hex & 0xff00) | (hex & 255) << 16 | Math.round(clear * 255) << 24) >>> 0;
   let s = seed; const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const sides = detail > 2 ? 3 : 6, high = cone ? cy : cy - ry * 0.2;
-  for (let i = 0; i < sides; i++) {
+  for (let i = 0; i < sides && trunk; i++) {
     const a = i / sides * 2 * Math.PI, b = (i + 1) / sides * 2 * Math.PI, p = (t, y, r) => [Math.cos(t) * r + lean * y, y, Math.sin(t) * r];
     positions.push(...p(a, 0, trunk), ...p(b, high, trunk * 0.6), ...p(b, 0, trunk), ...p(a, 0, trunk), ...p(a, high, trunk * 0.6), ...p(b, high, trunk * 0.6)); // facing outward
     colours.push(srgb(bark, SHELL), srgb(bark, SHELL));
@@ -65,7 +66,7 @@ export function createTrees(THREE) {
         const o = 16 * i, d = Math.hypot(mat[o + 12] - eye.x, mat[o + 14] - eye.z);
         if (d > FAR || (d > 350 && (i & 1))) continue; // any part of a tile is an even thinning of it
         let detail = 0; while (d > DETAIL[detail]) detail++; // none is beyond undefined
-        out(protos[shapeOf(kind[2 * i]) * CLUMPS.length + detail], mat, o);
+        out(protos[(kind[2 * i] === STEMLESS ? SHAPES.length - 1 : shapeOf(kind[2 * i])) * CLUMPS.length + detail], mat, o);
       }
     },
   };
