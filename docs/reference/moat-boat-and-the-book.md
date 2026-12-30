@@ -20,6 +20,7 @@ The outline is 37 by 7 m; the end at 185,405 lies nearest the bridge.
 - Over the stern an open **terrace with a white parapet** on braced posts; beside it on the quay a **shed of grey slats** with a flat dark roof and the ramp down.
 - By the bridge a floating stage with white rails, two lifebuoys, a dark parasol, a mast with signal flags, an open boat with blue seats and a yellow stripe; at the other end boats with a green stripe.
 - Made up: the side towards the quay, the parasols on the terrace, the steps from the stage. The footbridge in the middle is the map's. The painted board shows a bowl; the name is left out.
+- **The sightseeing boats** (aerial photo of 2025): **17 m long and 4.2 m wide**, not 9.4 m as first built. One at the landing stage, **three side by side at the jetty by the quay** and one astern of them, bow the other way, beside a low float. White hull and bow, about fourteen rows of blue seats with a gangway, the helm astern. *Game*: so; how the rows are divided and the colours of the stripes are guesses, and the photo is from the season's start: in summer some of them are out.
 - **Still open:** the stairs with yellow rails. The edge on the park side and the rough dark quay wall were built in #1063, see [the two sides of the moat](moat-sides.md); not compared yet.
 
 Around it, seen from the path on the park side:

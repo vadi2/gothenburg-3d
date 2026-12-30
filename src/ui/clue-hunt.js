@@ -19,6 +19,7 @@ const SAME = 20;                   // m: neither warmer nor colder
 const NOTE = 7;                    // s: the note after "Just explore"
 const AWAY = 60;                   // m after a find: the next clue
 const CIRCLE = 90, ASIDE = 45;     // m: the circle on the map, and how far its middle may be from the building
+const TELLS = 100;                 // m: a name on the horizon this near to the building tells which it is
 const WIDE = 1000;                 // px: on a screen this wide the story opens by itself
 
 const said = {
@@ -38,7 +39,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
   root.hidden = true;
   root.setAttribute('aria-label', t('Clue hunt'));
   say.setAttribute('role', 'status');
-  const fold = button('fold', '', '', () => { unfolded = true; });
+  const fold = button('fold', '', '', () => { unfolded = root.classList.contains('folded'); shut = !unfolded; }); // on a phone only: see update()
   fold.append(title);
   head.append(fold, count);
   root.append(head, texts, say, acts, more);
@@ -46,7 +47,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
   keepToItself(root);
 
   let on = false, clue = null, won = null, offer = null; // the clue one is at; the one just found { clue, x, z }; one that is far away
-  let from = null, last = NaN, stood = 0, wait = 0, unfolded = false, pad = null, note = 0;
+  let from = null, last = NaN, stood = 0, wait = 0, unfolded = false, shut = false, pad = null, note = 0;
   const aside = new Set();
   const page = createAlbumPage({ clues: known, album, far: away, open: (c) => { tales.tell(c.place); }, take: (c) => give(c) });
 
@@ -109,7 +110,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     const about = { far: metres(away(it)), direction: direction(it) }, text = clue ? t('From here: about {far} {direction}.', about) : t('The nearest clue left is {far} away, {direction}.', about);
     if (line.textContent !== text) line.textContent = text;
   }
-  const tell = (text) => { say.textContent = text; };
+  const tell = (text) => { say.textContent = text; shut = false; };
 
   // ---------- Clues
   function give(next) {
@@ -200,6 +201,9 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     if (innerWidth >= WIDE) tales.tell(won.clue.place);
   }
 
+  /** Whether a name on the horizon (skyline.js) would tell the answer. */
+  ctx.unnamed = (x, z) => on && !!clue && clue.place.parts.some((p) => Math.hypot(p.x - x, p.z - z) < TELLS);
+
   // ---------- On the big map: a circle, once all hints are asked for
   (ctx.mapMarks ??= []).push((g, view) => {
     if (!on || !clue || album.hints(clue.id) < HINTS) return;
@@ -221,6 +225,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
       clearTimeout(note);
       root.hidden = !saying;
       root.classList.remove('found', 'folded');
+      fold.ariaExpanded = 'true';
       head.hidden = acts.hidden = more.hidden = saying;
       if (saying) {
         texts.replaceChildren(el('p', '', t('The clues are off. “Clues” in the menu brings them back.')));
@@ -248,8 +253,8 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
       const speed = Math.abs(player.speed);
       stood = speed < STILL ? stood + dt : 0;
       if (speed < STILL && stood > 1) unfolded = false; // folded again at the next ride
-      const folded = speed > MOVING && !unfolded;
-      if (root.classList.contains('folded') !== folded) root.classList.toggle('folded', folded);
+      const folded = document.documentElement.classList.contains('touch') && (shut || (speed > MOVING && !unfolded));
+      if (root.classList.contains('folded') !== folded) { root.classList.toggle('folded', folded); fold.ariaExpanded = String(!folded); }
       if ((wait -= dt) > 0) return;
       wait = 0.25;
       if (pad !== !!ctx.pad) draw();
