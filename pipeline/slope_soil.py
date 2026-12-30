@@ -5,7 +5,7 @@ Run after build_terrain.py, level_streets.py and inner_yards.py, whose photo and
 
 terrain.js draws rock wherever the ground is steeper than some 22 degrees. On the City of Gothenburg's aerial photo of 2025 (CC0) most of those slopes are gardens and
 scrub under leafless trees. So inside "soil" (the inner city without the districts of Team B) a slope holds its earth, except on "stone": what the photo shows as pale, grey
-ground on a slope, away from houses and streets. Rock that the map knows (rocks.json) is drawn as before. A slope that faces away from the sun is dark in the photo, whether rock or earth:
+ground on a slope, away from houses and streets. Rock that bare_rock.py found is drawn all the same. A slope that faces away from the sun is dark in the photo, whether rock or earth:
 where it is not green either, nothing is known, so it stays as terrain.js draws it. In the shade of a house in a yard it counts as earth.
 "brush" is where bushes grow on those slopes, for src/yards/thicket.js: without leaves they are brownish and rough in the photo, a lawn is green and smooth. Mapped woods have their own.
 """

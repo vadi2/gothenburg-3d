@@ -16,16 +16,13 @@ T45, T16. x 60 to 1030, z -2300 to -1950, and (-140, -2010). In the photo the ol
 The game has the new route only, mostly one or two narrow carriageways across a lawn. `docs/reference/bridges-and-highways.md` says the old junction is being torn down, so much of this may be right and newer than the photo. To settle: what is open to traffic today.
 Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two, and the pieces are out of line.
 
-## T01: rock and the height of the ground (11)
-- **(1265, 4185)** 100 x 115 m: in the game a flat, blurry grey surface like concrete; in the photo (2021) a slope of rough bare rock with cracks, pines and scrub.
-- (-88, -2682) 80 x 160 m: in the game a smooth beige plate; in the photo cracked grey rock with moss and bushes.
+## T01: rock and the height of the ground (8)
 - (-1600, 2205) 200 x 250 m: the rocks of the enclosures: in the game light grey level fields with even green specks on bright lawn; in the photo steep dark blue-grey rock with deep cracks and heath.
+- (-735, 3455) 65 x 110 m: in the game a flat green meadow with red-brown spots; in the photo one large bare grey rock hillside with heather in the cracks. The game has only a narrow strip of rock 40 m further west.
 - (-260, 1840) 110 x 80 m: rocky hill: in the game big whole fields of nearly white and yellow rock with sharp edges; in the photo blue-grey rock in narrow strips between brown heather and small trees.
 - (-1666, 2433) 70 x 100 m: in the game an even bright lawn; in the photo a steep slope of rock, yellow grass and brown leaves under trees.
 - (-820, 3200) 110 x 140 m: rocky hill: in the game one closed light grey field, level as a floor, with green specks at even distances and hard edges; in the photo broken blue-grey outcrops with heather, pines and birches between them.
-- (-735, 3455) 65 x 110 m: in the game a flat green meadow with red-brown spots; in the photo one large bare grey rock hillside with heather in the cracks. The game has only a narrow strip of rock 40 m further west.
 - (-1395, 3610) 65 x 130 m: in the game a nearly white, level field with even green specks and yellow stains, hard-edged and almost without trees; in the photo grey rock in broken ridges with some 40 pines on it.
-- (-1240, 4080) 60 x 130 m: in the game a green slope with a few pale patches; in the photo one long smooth grey rock face runs along the edge of the wood.
 - (-690, 3775) 10 x 110 m: in the game a smooth, blurred grey-green band with a jagged grey edge lies across the slope like a plastic sheet; in the photo a brown slope with heather and narrow ridges of rock.
 - (1060, 3980) 10 x 220 m: in the game a smeared grey-green band runs dead straight along the ridge from 975,3900 to 1135,4060, with a thin stone edge; in the photo (2021) a broad slope of rough rock with small pines.
 
@@ -174,8 +171,8 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(1262, 538)** 55 x 50 m: in the game a smooth empty grey patch, partly under trees; in the photo a big concrete skate park with bowls, banks and steps.
 - **(835, 1087)** 75 x 60 m: in the game the roof of Stadsteatern is brown tiles (only the top of the stage tower green); in the photo it is green copper, with a black flat roof on the low east wing.
 - **(1354, 645)** 15 x 115 m: in the game the football ground's west stand has a black roof over only 40 m, with open grass and loose rows of seats at both ends; in the photo a curved blue-grey roof covers the full length of the pitch.
-- **(1350, 1300)** 110 x 60 m: in the game Universeum has a glass field of 45 x 45 m in the middle and bare grey plates either side; in the photo the saw-tooth glass roof is the west third, the middle is a dark flat roof, the east a blue tilted glass wall, with rust-brown roofs along the south.
-- **(1385, 1328)** 26 x 26 m: in the game the glass ball of Wisdome at Universeum is missing: flat roof with panels there; in the photo a glass dome about 26 m across.
+- **(1350, 1300)** 110 x 60 m: in the game Universeum has a glass field of 45 x 45 m in the middle and bare grey plates either side; in the photo the saw-tooth glass roof is the west third, the middle is a dark flat roof, the east a tilted smooth triangle, pale (its blue is a shadow), with rust-brown roofs along the south.
+- **(1385, 1328)** 26 x 26 m: in the game the ball of Wisdome at Universeum is missing: flat roof with panels there; in the photo a dome of pale triangles about 27 m across (cedar shingles, not glass: [row 196](../lejonet-universeum-roofs.md)).
 - (-37, -28) 20 x 25 m: in the game a black roof; in the photo orange tiles round a blue glazed roof.
 - (85, -75) 85 x 50 m: in the game one flat grey roof with a band of slots; in the photo pitched grey metal roofs round two courts of 15 x 15 m, one with a pale glass roof.
 - (-559, 422) 30 x 65 m: in the game two long parallel orange roofs with a 3 m slit between them; in the photo one long roof on the east side with a row of solar panels, and on the west side short wings, a red roof and small open yards.
