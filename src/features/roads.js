@@ -44,6 +44,7 @@ export default {
     hard = parks ? (x, z) => parks.on(x, z) > 0 : indexSquares(landuse, new THREE.Color(), ['asphalt']); // without the file, the fields of asphalt alone
     ctx.onMedian = (x, z) => parks?.onMedian(x, z) ?? false; // the asphalt between the carriageways of main roads
     ctx.inChink = (x, z) => parks?.inChink(x, z) ?? false; // a small hole between streets that meet: street-details.js lays no kerb there
+    ctx.onYard = hard; // (x, z): on a car park or another field of asphalt beside the streets
     ctx.progress('Paving the streets');
     const roads = [], paths = [], rails = [];
     const asphalt = new THREE.Color('#4b4e53'),
@@ -220,6 +221,7 @@ export default {
   },
 };
 
+const WEDGE = 0.1; // m, twice as wide as the wedge at the edge of the street that nobody sees
 /**
  * The map cuts streets into parts, and each is drawn with square ends. Where the next part goes on at an angle that leaves
  * a wedge without asphalt on the outside of the bend: short ribbons [{ xz, width, stone: between two streets of setts }] around such corners.
@@ -234,7 +236,7 @@ function bends(streets) { // each [line, width, stone, whole]. whole: paved from
   }
   for (const arms of nodes.values()) for (let i = 1; i < arms.length; i++) for (let j = 0; j < i; j++) {
     const a = arms[i], b = arms[j], cos = a.ux * b.ux + a.uz * b.uz, turn = Math.PI - Math.acos(Math.max(-1, Math.min(1, cos)));
-    if (a.whole || b.whole || turn < 0.1 || turn > 1.8) continue;
+    if (a.whole || b.whole || turn * Math.min(a.width, b.width) < WEDGE || turn > 1.8) continue;
     const ox = -(a.ux + b.ux), oz = -(a.uz + b.uz); // outwards; another street that leaves that way covers the wedge, but not a paved one that ends at their edge (see goesOn)
     const on = cos < STRAIGHT && !a.stone && !b.stone;
     if (arms.some((c) => c !== a && c !== b && !(on && (c.whole || c.stone)) && c.ux * ox + c.uz * oz > 0.3 * Math.hypot(ox, oz))) continue;

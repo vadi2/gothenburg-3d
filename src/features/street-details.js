@@ -43,6 +43,7 @@ import { likeMesh } from '../core/warm-programs.js';
 const TILE = 200;            // m
 const SCRAP = 8;             // m, a kerb without pavement that is shorter and stands alone is left out
 const PAVED_SCRAP = 4;       // m, the same for a kerb with paving beside a tram track
+const AVENYN_SCRAP = 10;     // m, on Avenyn, where the lanes that turn off leave longer ones between the rails
 const VIEW = 320;            // m, how far details are shown
 const FINE = 45;             // m, how far furniture has its detailed model
 const MAX_ALTITUDE = 300;    // m above ground; hide everything in the high fly-over
@@ -563,16 +564,16 @@ function kerbRuns(ctx, streets, crossings, p, side) {
   });
 }
 
-/** The same for paving beside a tram track: the runs that belong to a pavement shorter than PAVED_SCRAP with the open street at both ends. */
+/** The same for paving beside a tram track: the runs that belong to a pavement shorter than PAVED_SCRAP, or AVENYN_SCRAP, with the open street at both ends. */
 function pavedScraps(ctx, streets, crossings, p, side, runs) {
-  const found = new Set();
+  const found = new Set(), most = p.wide ? AVENYN_SCRAP : PAVED_SCRAP;
   for (let i = 0, j; i < runs.length; i = j + 1) {
     j = i;
     if (runs[i][2] === NONE) continue;
     while (runs[j + 1] && runs[j + 1][2] !== NONE) j++;
     const piece = runs.slice(i, j + 1);
-    if ((runs[j][1] - runs[i][0]) * p.len >= PAVED_SCRAP || !streets.trackNear((p.ax + p.bx) / 2, (p.az + p.bz) / 2, p.len / 2 + p.hw + PAVE_MOST + PAVED_SCRAP + 3)) continue;
-    const all = wholeStretch(ctx, streets, crossings, p, side, piece, i === 0, j === runs.length - 1);
+    if ((runs[j][1] - runs[i][0]) * p.len >= most || !streets.trackNear((p.ax + p.bx) / 2, (p.az + p.bz) / 2, p.len / 2 + p.hw + PAVE_MOST + most + 3)) continue;
+    const all = wholeStretch(ctx, streets, crossings, p, side, piece, i === 0, j === runs.length - 1, most);
     if (!all?.paved) continue;
     const [a, b] = all.ends, middle = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     // Beside one track only, a corner of grass keeps its kerb.
@@ -583,9 +584,9 @@ function pavedScraps(ctx, streets, crossings, p, side, runs) {
 
 /**
  * The kerb that `piece`, runs of p, is part of, across the bends of the street: { ends: the middle of its paving at both ends, paved: is there any }. The same from
- * every one of its pieces. Null if it is PAVED_SCRAP or longer, or goes on to where the line on the map ends: another may carry on with it there.
+ * every one of its pieces. Null if it is `most` or longer, or goes on to where the line on the map ends: another may carry on with it there.
  */
-function wholeStretch(ctx, streets, crossings, p, side, piece, atStart, atEnd) {
+function wholeStretch(ctx, streets, crossings, p, side, piece, atStart, atEnd, most) {
   const spot = (q, t) => { const [x, z, ex, ez] = framesOf(q, side)(t), d = q.hw + paveW(q, ex, ez) / 2; return [x + ex * d, z + ez * d]; };
   const ends = [spot(p, piece[0][0]), spot(p, piece.at(-1)[1])];
   let len = (piece.at(-1)[1] - piece[0][0]) * p.len, paved = piece.some((r) => r[2] !== KERB_ONLY);
@@ -599,10 +600,10 @@ function wholeStretch(ctx, streets, crossings, p, side, piece, atStart, atEnd) {
     if (!part.length) break;
     paved ||= part.some((r) => r[2] !== KERB_ONLY);
     len += Math.abs(part.at(-1)[end ? 1 : 0] - part[0][end ? 0 : 1]) * q.len;
-    if (len >= PAVED_SCRAP) return null;
+    if (len >= most) return null;
     ends[end] = spot(q, part.at(-1)[end ? 1 : 0]);
   }
-  return len < PAVED_SCRAP ? { ends, paved } : null;
+  return len < most ? { ends, paved } : null;
 }
 
 /** The piece of the same street before (0) or after (1) p. */
@@ -1168,6 +1169,9 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
   const atWall = (x, z) => wallLines.near(x, z, WALL_ROOM).some((l) => distSqToSegment(x, z, ...l) < WALL_ROOM ** 2);
   const mapped = new Grid(20), MAPPED = 10; // m from the point of the stop to a corner
   for (const b of buildings) if (b.c === 'shelter') for (let i = 0, [r] = b.r; i < r.length; i += 2) mapped.insert([r[i] / 10, -r[i + 1] / 10], r[i] / 10, -r[i + 1] / 10, r[i] / 10, -r[i + 1] / 10);
+  // Where buses turn on a wide field of asphalt, away from every path, none stands in the middle of it.
+  const FIELD = 6, PATHWAYS = new Set(['footway', 'path', 'pedestrian', 'cycleway']); // m
+  const lost = ({ x, z }) => !ctx.nearestRoad(x, z, FIELD, (s) => PATHWAYS.has(s.cls)) && [0, 1, 2, 3, 4, 5, 6, 7].every((k) => ctx.onYard?.(x + FIELD * Math.cos(k * Math.PI / 4), z + FIELD * Math.sin(k * Math.PI / 4)));
   const bus = points.bus_stop || [];
   for (let i = 0; i < bus.length; i += 2) {
     if (i % 100 === 0) yield;
@@ -1192,7 +1196,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
     }
     // The map has the real one of many stops, on this side of the street: canopies.js builds that.
     const own = mapped.near(x, z, MAPPED).some(([px, pz]) => Math.hypot(px - x, pz - z) < MAPPED && ((px - cx) * nx + (pz - cz) * nz) > 0);
-    if (spot && !own) { shelters.push(spot); room.add(spot, GLASS); }
+    if (spot && !own && !lost(spot)) { shelters.push(spot); room.add(spot, GLASS); }
   }
   kind(stopPoleGeo(THREE), lambert, stops, { near: fine.stopPoleFine });
   yield;
