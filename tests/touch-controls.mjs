@@ -34,7 +34,6 @@ async function open(query) {
   await startUndrawn(page);
   await page.goto(`http://localhost:${PORT}/${query}`, { waitUntil: 'commit' });
   await gameReady(page);
-  // Game time, not wall time or frames: rendering speed must not decide the outcome.
   const cdp = await context.newCDPSession(page);
   const { width: W, height: H } = page.viewportSize();
   return {

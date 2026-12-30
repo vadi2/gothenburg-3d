@@ -65,7 +65,9 @@ try {
   await drawing(page, false);
   await pad({}); a = await state(); await pad({ 7: 1 }, undefined, 0.5); b = await state();
   check('right trigger zooms in', b.cam[1] < a.cam[1] * 0.75, (b.cam[1] / a.cam[1]).toFixed(2));
-  await pad({}); await pad({ 0: 1 }, undefined, 0.1); await pad({}, undefined, 3);
+  await pad({}); await pad({ 0: 1 }, undefined, 0.1);
+  await page.waitForFunction(() => { const { ctx } = window.__game; return !ctx.loading.active && ctx.mode !== 'fly'; }, null, { timeout: 60_000 }).catch(() => {}); // first the place is built
+  await pad({}, undefined, 3);
   check('A lands', (await state()).mode === 'ride', (await state()).mode);
 
   await pad({ 7: 0.5 }, undefined, 4); a = await state();
