@@ -5,7 +5,7 @@ import { distSqToSegment } from './geo.js';
 const SAME = 0.03; // see overlay()
 export const STEP = 0.002, STEPS = 6; // m, and how many: at the lowest, a kerb lowered for a crossing still lies above the asphalt
 
-/** m of paving beside a street, at most: Avenyn's (p.wide) goes up to the houses. */
+/** m of paving beside a street, as a rule at most: Avenyn's (p.wide) goes up to the houses. */
 const beside = (p) => (p.wide ? 17 : 4);
 
 /** How far the kerbs and paving of piece p are let down, m: the step that is used least by what lies over it. */
