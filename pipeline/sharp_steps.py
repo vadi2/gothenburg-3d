@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/sharp_steps.py [DATA_DIR [RAW_DIR]]   (default: publi
 Steps of 3.2 m make a slope of an upright wall, and half of that slope lay on the pavement in front of it: slabs climbed up the houses, walls stood in the middle of a bank.
 Looks for such places beside streets, along the walls of the city's survey and along the houses (in the centre, and at a few places outside it), and gives the cells round them the scanned ground, one value a metre.
 Round a few rocks drawn by hand it does the same, and on the hills in HILLS all the ground is the scanned one.
-On the higher side the scan is taken SHIFT further back, so that the foot of the wall is as low as the pavement. The lanes and tracks keep the bed that they have.
+On the higher side the scan is taken SHIFT further back, so that the foot of the wall is as low as the pavement. The lanes and tracks keep the bed that they have, but not on the hills.
 
 These patches come in terrain-fine.bin after the others, in the same way: uint32 patches, uint32 N, cells, low bytes, high bytes. They hold everything that is added to the big
 grid, and stand in place of the patch that the cell has among the others. Along the cells without one they have the same heights as those, so there is no crack.
@@ -62,7 +62,7 @@ BY_HAND = [((-3602, -2694), (-3578, -2671)),    # x, y, from and to: the rock be
            ((-3625, -1932), (-3618, -1952))]    # the rock behind a shed in Klippan
 HILLS = [[(-752, -1140), (-700, -1124), (-652, -1124), (-630, -1142), (-612, -1172), (-600, -1206), (-596, -1240), (-602, -1284),    # x, y: here all the ground is the scanned one, with
           (-626, -1288), (-656, -1298), (-684, -1326), (-728, -1326), (-752, -1300), (-756, -1220)]]    # its paths. Skansberget: the ramparts round Skansen Kronan lay up to 6 m too low
-HILL = (0.0, 4.0)  # m outside it, along which streets and paths go back to the ground they had; the rest does so along REACH
+HILL = (0.0, 4.0)  # m outside it, along which streets, tracks and stairs go back to the ground they had; the rest, paths too, does so along REACH
 HOLES = [(-1160, -665, -1122, -640)]  # x0, y0, x1, y1, where the ground stays as it is: the way down into the parking house by Första Långgatan, which the game's house does not have
 TILE = 400      # m: the scan is fetched in squares of that size
 
@@ -278,7 +278,7 @@ def steps(data, raw, box, by_hand=(), hills=(), keep_ways=False):
     want = middle + (low - middle) * smooth((high - low - EDGE[0]) / (EDGE[1] - EDGE[0]))
     d, k = cKDTree(p[open_]).query(p, k=4)
     away = d[:, 0]
-    want = np.where(d < away[:, None] + 1e-6, want[k], np.inf).min(axis=1)  # of several as near the lowest, whatever order they come in
+    want = np.where(d < away[:, None] + 1e-6, want[k], np.inf).min(axis=1)  # of several as near the lowest, whatever order they come in; near a wall there are never more than 4
     # Up to BACK behind a wall of the survey, which is where the game builds it, the ground is as low as at its foot, though the edge in the scan may lie a little in front of it.
     wall, lower, _, level = held
     d, k = cKDTree(wall).query(p)
