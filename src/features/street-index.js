@@ -3,6 +3,8 @@
 import { outsideTunnel, tunnelIn } from '../core/tram-tunnels.js';
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { miter } from '../core/ribbons.js';
+import { arcOf, cornersOf, inCorner } from '../core/street-corners.js';
 import { dividedPath, highwayLanes, isHighway, isRamp, KERBED, laneCount, linesOf, noPavement, roadWidth, wornLanes } from '../core/road-width.js';
 import { roadTapers, tapered } from '../core/road-taper.js';
 import { dashFrom, dashStarts } from '../core/dash-run.js';
@@ -21,7 +23,7 @@ const NOT_MAJOR = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway'
 
 /** Generator returning the index. Features that ask at the same time share one build. */
 export function* streetIndex(ctx, segments) {
-  const job = (ctx.streetIndexJob ??= { steps: indexStreets(segments, ctx.bridges), result: null });
+  const job = (ctx.streetIndexJob ??= { steps: indexStreets(segments, ctx.bridges, cornersOf(ctx, segments)), result: null });
   while (!job.result) {
     const { done, value } = job.steps.next();
     if (done) job.result = value;
@@ -31,8 +33,14 @@ export function* streetIndex(ctx, segments) {
 }
 
 /** One entry per straight piece of street/cycleway/track at ground level. */
-function* indexStreets(segments, bridges) {
-  const grid = new Grid(20), walkGrid = new Grid(20);
+function* indexStreets(segments, bridges, corners) {
+  const grid = new Grid(20), walkGrid = new Grid(20), cornerGrid = new Grid(20), round = new Map();
+  for (const c of corners) {
+    c.pieces = [];
+    const xs = [c.x, c.cx, c.ends[0][0], c.ends[1][0]], zs = [c.z, c.cz, c.ends[0][1], c.ends[1][1]];
+    cornerGrid.insert(c, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
+    c.sides.forEach((o, k) => { if (round.has(o.s)) round.get(o.s).push([c, k, o]); else round.set(o.s, [[c, k, o]]); });
+  }
   const kerbed = [], bays = [], marked = [], worn = [], tracks = [], paths = [];
   const onWalk = walkingArea(segments), tapers = roadTapers(segments, bridges?.owns), starts = dashStarts(segments);
   let count = 0;
@@ -68,6 +76,12 @@ function* indexStreets(segments, bridges) {
         const half = taper ? (taper.halves[i / 2] + taper.halves[i / 2 + 1]) / 2 : hw;
         const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw: half, kind, xz, i, cls: s.c, from, id: count, ramp, lines: taper?.lines[i / 2] ?? lines, lanes: taper?.lanes[i / 2] ?? lanes, driven: taper && driven ? { at: driven.at.map((d) => d * half / hw), w: driven.w * half / hw } : driven, ow: s.ow ?? 0, setts, stone: !!setts || !!carriagewayRed(s), shared: sharedStreet(s), wide: kind === MAJOR && WIDE.has(s.n) };
         if (taper) { const n = (k) => taper.lanes[k]?.lanes ?? p.lanes?.lanes; p.newLanes = n(i / 2 - 1) !== p.lanes?.lanes; p.lastLanes = n(i / 2 + 1) !== p.lanes?.lanes; }
+        for (const [c, k, o] of round.get(s) ?? []) if (o.i === i / 2 + (o.dir > 0 ? 0 : 1)) { // t: the share of it where its straight kerb begins, or ends if atEnd
+          const lean = (e) => o.side * half * (e[0] * p.ux + e[1] * p.uz), l0 = lean(miter(xz, i / 2)), l1 = lean(miter(xz, i / 2 + 1)); // m that its edge is ahead of its middle at both ends, where the street bends
+          const t = Math.min(1, Math.max(0, ((o.dir > 0 ? o.to : len - o.to) - l0) / (len + l1 - l0)));
+          c.pieces[k] = p;
+          (p.corners ??= []).push(c.sides[k].cut = { c, k, side: o.side, t, atEnd: o.dir < 0 });
+        }
         from += len;
         if (s.np && (!deck || s.np.length === 2)) p.np = s.np; // the stretches of a deck on the ground are not measured from its start
         if (s.pv) p.pv = s.pv;
@@ -108,14 +122,25 @@ function* indexStreets(segments, bridges) {
     around: (x, z) => { const walk = walkGrid.at(x, z); return walk.length ? [...grid.at(x, z), ...walk] : grid.at(x, z); },
     /** Every piece with a kerb or paving of its own whose bounds come within about r metres of x,z. */
     kerbedNear: (x, z, r) => new Set([...grid.near(x, z, r), ...walkGrid.near(x, z, r)].filter((p) => p.kerb || p.kind === undefined)),
-    /** First piece of one of the kinds (bit mask) whose surface, shrunk by `inset`, covers x,z. `but`: a street that doesn't count. */
-    covering(x, z, mask, inset = 0, but = null) {
+    /** First piece of one of the kinds (bit mask) whose surface, shrunk by `inset`, covers x,z. `but`: a street that doesn't count. round: with the asphalt that its corners are rounded with. */
+    covering(x, z, mask, inset = 0, but = null, round = true) {
       for (const p of grid.at(x, z)) {
         if (!(mask & (1 << p.kind)) || (but && p.xz === but.xz)) continue;
         const r = p.hw - inset;
         if (distSq(p, x, z) < r * r) return p;
       }
-      return null;
+      return (round && mask & M_MAJOR && this.cornerAt(x, z, inset)?.pieces[0]) || null;
+    },
+    /** The rounded corner of two streets on whose asphalt x,z lies, outside the straight edges of both, or undefined. See core/street-corners.js. walk is null where the straight kerbs run on after all: street-details.js. */
+    cornerAt: (x, z, inset = 0) => cornerGrid.at(x, z).find((c) => c.walk !== null && inCorner(c, x, z, inset)),
+    /** The rounded corners behind whose arc x,z lies, up to its centre: { c, k: from 0 to 1 along the arc, behind: m from the front of the kerb }. */
+    behindCorner(x, z) {
+      const out = [];
+      for (const c of cornerGrid.at(x, z)) {
+        const dx = x - c.cx, dz = z - c.cz, behind = c.r - Math.hypot(dx, dz), { from, turn } = arcOf(c), w = Math.atan2(dz, dx) - from, k = Math.atan2(Math.sin(w), Math.cos(w)) / turn;
+        if (behind >= 0 && k >= 0 && k <= 1) out.push({ c, k, behind });
+      }
+      return out;
     },
     /** Is there a track within r metres of x,z, measured from the edge of its bed? */
     trackNear: (x, z, r) => [...grid.near(x, z, r)].some((p) => p.kind === RAIL && distSq(p, x, z) < (p.hw + r) ** 2),

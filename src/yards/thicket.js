@@ -43,6 +43,8 @@ const HOLLOWS = [
 ];
 // Banks grown over with low brush, read off the city's aerial photo of 2025, without trees of their own.
 const BANKS = [
+  // Molinsgatan, along the top of the wall below the university house
+  [362, 1242.5, 367, 1242, 373, 1253, 374.5, 1262, 371, 1261.5, 366.5, 1251.5], [380, 1275.5, 383.5, 1274, 387, 1284, 391, 1296, 392.5, 1301.5, 389, 1296, 383.5, 1284],
   // Plejadgatan, Lindholmen (docs/reference/lindholmen-wooden-streets.md): on both sides of the long stair, and below the houses
   [-1951, 203.5, -1943, 208.5, -1953, 217, -1961, 221, -1960, 212],
   [-1943, 143, -1931, 141, -1929, 150, -1936, 162, -1942, 172, -1947, 179, -1954, 179, -1952, 172, -1946, 162, -1942, 152],
