@@ -541,3 +541,13 @@ function recess(lists, openings) {
     }
   }
 }
+
+/** A raised band round the head of an opening in the wall at `[x, z, nx, nz]`, from angle `a0` to `a1`: `y` where the arch springs, `r` its inner radius, `wide` the band, `d` out of the wall. */
+export function arch(f, hex, [x, z, nx, nz], y, r, wide, d = 0.1, n = 10, a0 = 0, a1 = Math.PI) {
+  const P = (q, a, o) => [x + nz * q * Math.cos(a) + nx * o, y + q * Math.sin(a), z - nx * q * Math.cos(a) + nz * o];
+  for (let i = 0; i < n; i++) {
+    const a = a0 + ((a1 - a0) * i) / n, b = a0 + ((a1 - a0) * (i + 1)) / n, m = (a + b) / 2, up = [nz * Math.cos(m), Math.sin(m), -nx * Math.cos(m)];
+    f.quad(hex, P(r, a, d), P(r, b, d), P(r + wide, b, d), P(r + wide, a, d), [nx, 0, nz]);
+    f.quad(hex, P(r + wide, a, 0), P(r + wide, b, 0), P(r + wide, b, d), P(r + wide, a, d), up); f.quad(hex, P(r, a, 0), P(r, b, 0), P(r, b, d), P(r, a, d), up.map((v) => -v));
+  }
+}

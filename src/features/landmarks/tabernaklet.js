@@ -3,7 +3,7 @@
 // Outline: the city's survey, laid on the map's (about 1 m further south), where the streets and the next house are. Fronts, storeys and heights: the photo in the congregation's own letterhead (looked at only), measured from the height the map gives. Roofs: the
 // city's aerial photo of 2025. Götabergsgatan can be read well in the photo; Storgatan is seen at a flat angle: its bays east of the gable are a guess, like the walls to the yard.
 import { paint } from '../../core/landmark-kit.js';
-import { at, edges, wall } from './facade.js';
+import { arch as archRing, at, edges, wall } from './facade.js';
 
 const CREAM = paint('#d3c8b2', 'ochre'), TRIM = paint('#ddd4c1', 0), FOOT = paint('#a39c8e', 'granite'), SHEET = paint('#ab5145', 'copper'), LIP = paint('#93443a', 0), RED = paint('#93432f', 0), DOOR = paint('#a5402c', 'wood');
 const DARK = paint('#26282a', 0), GOLD = paint('#d8ab45', 'gold'), YARD = paint('#c4b9a4', 'ochre'), LAMP = paint('#7fae9f', 0), LIT = paint('#f0d79a', 'paneLit');
@@ -58,14 +58,8 @@ function build(p, f, drop) {
   tower(p, f, foot);
 }
 
-/** Half a ring of plaster round the head of a window: `y` where the arch springs, `r` its radius. */
-function arch(f, [x, z, nx, nz], y, r, w, d = 0.12) {
-  const P = (q, a, o) => [x + nz * q * Math.cos(a) + nx * o, y + q * Math.sin(a), z - nx * q * Math.cos(a) + nz * o];
-  for (let i = 0; i < 10; i++) {
-    const a = (Math.PI * i) / 10, b = (Math.PI * (i + 1)) / 10, m = (a + b) / 2, up = [nz * Math.cos(m), Math.sin(m), -nx * Math.cos(m)];
-    f.quad(TRIM, P(r, a, d), P(r, b, d), P(r + w, b, d), P(r + w, a, d), [nx, 0, nz]); f.quad(TRIM, P(r + w, a, 0), P(r + w, b, 0), P(r + w, b, d), P(r + w, a, d), up); f.quad(TRIM, P(r, a, 0), P(r, b, 0), P(r, b, d), P(r, a, d), up.map((v) => -v));
-  }
-}
+/** Half a ring of plaster round the head of a window. */
+const arch = (f, w, y, r, wide, d = 0.12) => archRing(f, TRIM, w, y, r, wide, d);
 
 /** The grooves in the plaster: thin shade lines, broken at the windows. */
 function courses(f, e, y0, y1, step = 0.52) {

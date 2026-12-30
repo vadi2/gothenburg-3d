@@ -4,9 +4,9 @@
 // eaves agree with the survey's. Roofs: the city's aerial photo of 2025. The photo shows the west front and the north side: the south side is taken to be the same, and the
 // windows of the apse, the eastern houses and the low annex are a guess.
 import { paint } from '../../core/landmark-kit.js';
-import { rect } from './facade.js';
+import { arch as archRing, rect } from './facade.js';
 
-const BRICK = paint('#9c5e4c', 'brick'), RED = paint('#8f5040', 0), STONE = paint('#b9b3a6', 'granite'), SILL = paint('#cdc7ba', 0), COPPER = paint('#8dbfa9', 'copper'), EDGE = paint('#6f9f8d', 0);
+const BRICK = paint('#b67f68', 'brick'), RED = paint('#a56c56', 0), STONE = paint('#b9b3a6', 'granite'), SILL = paint('#cdc7ba', 0), COPPER = paint('#8dbfa9', 'copper'), EDGE = paint('#6f9f8d', 0);
 const BAR = paint('#cfd3cf', 0), LEAF = paint('#a9bdb0', 'wood'), DARK = paint('#2b2e30', 0), LOUVRE = paint('#4a4f4e', 0), GOLD = paint('#c9b98a', 0), HATCH = paint('#6d5a52', 0);
 
 // x along the church to the east, z to the south, y = 0 on the ground at the portal; the tower's west wall is x = 0.
@@ -23,7 +23,7 @@ export default [
     solids: [tower, front, body, choir, round, ANNEX, ...[-1, 1].flatMap((s) => [both(s, HOUSE), both(s, EAST)])], build },
 ];
 
-const PANE = { frame: RED, bar: BAR, fw: 0.06, out: 0.01, depth: 0.2, lit: 0.6, arch: true };
+const PANE = { frame: RED, bar: BAR, fw: 0.06, out: 0.01, depth: 0.2, lit: 1, arch: true }; // the church is one room: all its windows are lit, or none
 
 function build(p, f, drop) {
   const foot = -drop - 1, dress = (ring, top) => { f.walls(ring, foot, 0.45, STONE); f.walls(ring, 0.45, top, BRICK); };
@@ -36,23 +36,17 @@ function build(p, f, drop) {
 const on = ([x, z, nx, nz], t, y, d = 0) => [x + nz * t + nx * d, y, z - nx * t + nz * d];
 const spot = (w, t) => { const [x, , z] = on(w, t, 0); return [x, z, w[2], w[3]]; };
 
-/** A raised ring of brick round the head of an opening, from angle `a0` to `a1`; `y` where the arch springs. */
-function arch(f, w, t, y, r, wide, d = 0.1, n = 10, a0 = 0, a1 = Math.PI) {
-  const P = (q, a, o) => on(w, t + q * Math.cos(a), y + q * Math.sin(a), o), N = [w[2], 0, w[3]];
-  for (let i = 0; i < n; i++) {
-    const a = a0 + ((a1 - a0) * i) / n, b = a0 + ((a1 - a0) * (i + 1)) / n, m = (a + b) / 2, up = [w[3] * Math.cos(m), Math.sin(m), -w[2] * Math.cos(m)];
-    f.quad(RED, P(r, a, d), P(r, b, d), P(r + wide, b, d), P(r + wide, a, d), N); f.quad(RED, P(r + wide, a, 0), P(r + wide, b, 0), P(r + wide, b, d), P(r + wide, a, d), up);
-  }
-}
+/** A raised ring of brick round the head of an opening `t` metres along a wall. */
+const arch = (f, w, t, ...o) => archRing(f.fine, RED, spot(w, t), ...o);
 
 /** A frieze: teeth of brick from y0 to y1 under a thin course, from t0 to t1 along a wall. */
 function teeth(f, w, t0, t1, y0, y1, d = 0.12) {
   const n = Math.max(2, Math.round((t1 - t0) / 0.42));
-  for (let i = 0; i < n; i++) f.block(...spot(w, t0 + ((t1 - t0) * (i + 0.5)) / n), 0.2, y0, y1, d, RED);
+  for (let i = 0; i < n; i++) f.fine.block(...spot(w, t0 + ((t1 - t0) * (i + 0.5)) / n), 0.2, y0, y1, d, RED);
   f.block(...spot(w, (t0 + t1) / 2), t1 - t0, y1, y1 + 0.1, d + 0.04, RED);
 }
 
-const course = (f, w, wide, y, d = 0.1, hex = SILL) => f.block(...w, wide, y, y + 0.12, d, hex);
+const course = (f, w, wide, y, d = 0.1) => f.block(...w, wide, y, y + 0.12, d, SILL);
 
 /** Three slender lights, the middle one taller, under one wide round arch. */
 function triple(f, w, sill = 1.85) {
@@ -61,8 +55,8 @@ function triple(f, w, sill = 1.85) {
 }
 
 /** A row of `n` small round-headed windows close together. */
-function little(f, w, n, sill, h, step, wide, o = {}) {
-  for (let i = 0; i < n; i++) { const t = (i - (n - 1) / 2) * step; f.window(...spot(w, t), sill, wide, h, { ...PANE, bars: [0, 3], ...o }); arch(f, w, t, sill + h - wide / 2, wide / 2 + 0.03, 0.1, 0.07, 5); }
+function little(f, w, n, sill, h, step, wide) {
+  for (let i = 0; i < n; i++) { const t = (i - (n - 1) / 2) * step; f.window(...spot(w, t), sill, wide, h, { ...PANE, bars: [0, 3] }); arch(f, w, t, sill + h - wide / 2, wide / 2 + 0.03, 0.1, 0.07, 5); }
   f.block(...w, n * step + 0.1, sill - 0.14, sill, 0.14, SILL);
 }
 
@@ -176,7 +170,7 @@ function steeple(p, f, dress) {
   // The rose: twelve petals in a round window
   const Q = (r, a, d) => on(west, r * Math.cos(a), 8 + r * Math.sin(a), d);
   arch(f, west, 0, 8, 1.1, 0.26, 0.16, 20, 0, Math.PI * 2); p.disc(1.1, paint('#51636c', 'pane'), 0, 8, 0, -1, 0, 0.03);
-  for (let i = 0; i < 12; i++) { const a = (Math.PI * i) / 6; p.limb(Q(0.24, a, 0.06), Q(0.8, a, 0.06), 0.035, 0.035, BAR, 4); arch2(p, Q, a + Math.PI / 12); }
+  for (let i = 0; i < 12; i++) { const a = (Math.PI * i) / 6; p.limb(Q(0.24, a, 0.06), Q(0.8, a, 0.06), 0.035, 0.035, BAR, 4); petal(p, Q, a + Math.PI / 12); }
   p.disc(0.26, BAR, 0, 8, 0, -1, 0, 0.08);
   // Four turrets on the corners
   for (const [x, z] of [[0.35, -T + 0.35], [0.35, T - 0.35], [DEEP - 0.35, T - 0.35], [DEEP - 0.35, -T + 0.35]]) {
@@ -187,9 +181,12 @@ function steeple(p, f, dress) {
 }
 
 /** The outer end of a petal: a small bow between two spokes. */
-function arch2(p, Q, a) { const n = 4, d = Math.PI / 12; for (let i = 0; i < n; i++) { const at = (k) => { const u = (k / n) * 2 - 1; return Q(0.8 + 0.2 * Math.sqrt(1 - u * u), a + u * d, 0.06); }; p.limb(at(i), at(i + 1), 0.035, 0.035, BAR, 4); } }
+function petal(p, Q, a) {
+  const n = 4, at = (k) => { const u = (k / n) * 2 - 1; return Q(0.8 + 0.2 * Math.sqrt(1 - u * u), a + (u * Math.PI) / 12, 0.06); };
+  for (let i = 0; i < n; i++) p.limb(at(i), at(i + 1), 0.035, 0.035, BAR, 4);
+}
 
-/** The way in: three steps of brick round a broad door with a flat arch, a small window over it. */
+/** The way in: two steps of brick round a broad door with a flat arch, a small window over it. */
 function portal(p, f, w) {
   for (const [r, d] of [[1.72, 0.1], [1.96, 0.2]]) { arch(f, w, 0, 3.85, r, 0.24, d, 14); for (const o of [-1, 1]) f.block(...spot(w, o * (r + 0.12)), 0.24, 0, 3.85, d, RED); }
   f.door(...w, 3.5, 2.9, { frame: RED, glass: LEAF, bar: LEAF, bars: [1, 0], door: true, arch: 0.35, fw: 0.12, out: 0.03, depth: 0.45 });
@@ -206,7 +203,7 @@ function clockGable(p, f, w) {
     f.quad(EDGE, P(s * (half + 0.12), eave - 0.1, out + 0.14), P(0, tip + 0.04, out + 0.14), P(0, tip - 0.14, out + 0.14), P(s * (half + 0.12), eave - 0.28, out + 0.14), N);
     for (let i = 0; i < 4; i++) { const t = 0.2 + i * 0.38; f.block(...spot([w[0] + w[2] * out, w[1] + w[3] * out, w[2], w[3]], s * t), 0.16, tip - 0.62 - t, tip - 0.32 - t, 0.08, RED); }
   }
-  f.clock(w[0] + w[2] * out, w[1] + w[3] * out, w[2], w[3], 23.05, 0.6); arch(f, [w[0] + w[2] * out, w[1] + w[3] * out, w[2], w[3]], 0, 23.05, 0.64, 0.16, 0.1, 16, 0, Math.PI * 2);
+  f.clock(w[0] + w[2] * out, w[1] + w[3] * out, w[2], w[3], 23.05, 0.6); arch(f, [w[0] + w[2] * out, w[1] + w[3] * out, w[2], w[3]], 0, 23.05, 0.64, 0.16, 0.12, 16, 0, Math.PI * 2);
   const [a, b, c] = P(0, tip + 0.2, 0); p.ball(0.17, COPPER, a, b, c);
 }
 
@@ -214,13 +211,13 @@ function clockGable(p, f, w) {
 function spire(p, f) {
   const X = DEEP / 2, ring = (r, y) => Array.from({ length: 8 }, (_, i) => { const a = (Math.PI * (i + 0.5)) / 4; return [X + r * Math.cos(a), y, r * Math.sin(a)]; }), dir = (i) => { const a = (Math.PI * (i + 1)) / 4; return [Math.cos(a), Math.sin(a)]; };
   const eight = (r0, y0, r1, y1, up = 0, hex = COPPER) => { const [a, b] = [ring(r0, y0), ring(r1, y1)]; for (let i = 0; i < 8; i++) { const k = (i + 1) % 8, [c, s] = dir(i); f.quad(hex, a[i], a[k], b[k], b[i], [c, up, s]); } };
-  const base = ring(2.95, 26.7), S = T - 0.1, corner = (i) => [X + S * Math.sign(Math.cos(dir(i)[0] ? Math.atan2(dir(i)[1], dir(i)[0]) : Math.PI / 2)), CORNICE + 1, S * Math.sign(dir(i)[1])];
+  const base = ring(2.95, 26.7), S = T - 0.1, corner = (i) => [X + S * Math.sign(dir(i)[0]), CORNICE + 1, S * Math.sign(dir(i)[1])];
   for (let i = 0; i < 8; i++) {
     const k = (i + 1) % 8, [c, s] = dir(i);
     if (i % 2 === 0) f.tri(COPPER, base[i], base[k], corner(i), [c, 0.6, s]); // towards a corner of the tower
     else f.quad(COPPER, corner((i + 7) % 8), corner((i + 1) % 8), base[k], base[i], [c, 0.6, s]);
   }
-  eight(3.05, 26.6, 3.05, 26.8, 0, EDGE); eight(2.95, 26.7, 2.95, 29.6);
+  eight(3.05, 26.6, 3.05, 26.8, 0, EDGE); eight(2.95, 26.7, 2.95, 29.6); eight(2.95, 29.6, 2.75, 29.6, 5);
   const flat = 2.95 * Math.cos(Math.PI / 8), half = 2.95 * Math.sin(Math.PI / 8);
   for (let i = 0; i < 8; i++) {
     const [c, s] = dir(i), w = [X + c * flat, s * flat, c, s], tip = 31.9, back = on(w, 0, tip, -1.05);

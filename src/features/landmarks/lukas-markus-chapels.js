@@ -9,7 +9,7 @@ const MARBLE = paint('#d9dad6', 'step'), WHITE = paint('#dcdbd5', 'ochre'), COPP
 const GLASS = paint('#39444a', 'pane'), FLUE = paint('#6d5a50', 0), STONE = paint('#a9a8a3', 'granite'), OAK = paint('#6d5139', 'wood'), POST = paint('#e2e1dc', 0);
 
 // x to the east, z to the south along the house, y = 0 at its floor.
-const at = { origin: [-3035.9, 3055.9], heading: -10.08, sea: 28.45, fine: true };
+const at = { origin: [-3035.9, 3055.9], heading: -10.08, sea: 28.45 };
 const LONG = 53.65, WIDE = 22.6, LOW = 3.35, TALL = 9.75, DEEP = 15.6, SIDE = 8.45; // the house, the eaves of both roofs, the chapels
 const EAST = [WIDE, 27.5, 30.5, 42.3], WEST = [-5.5, 0, 18.9, 31.4];
 const WALL = [rect(32.3, 32.6, 8.7, 45.4), rect(26.2, 32.3, 8.7, 9), rect(26.2, 26.5, 9, 11.4), rect(30.9, 32.3, 45.1, 45.4)];
@@ -44,7 +44,7 @@ function chapel(p, f, z, s, foot) {
   const n = 18, a = Math.min(z, z - s * SIDE), b = a + SIDE, ring = rect(0, DEEP, a, b), mid = (a + b) / 2, top = TALL + 0.85, out = 0.1;
   f.walls(p.grow(ring, 0.02), foot, TALL, MARBLE);
   for (const [x, m] of [[-0.02, -1], [DEEP + 0.02, 1]]) f.tri(MARBLE, [x, TALL, a], [x, TALL, b], [x, top - 0.1, mid], [m, 0, 0]);
-  for (let i = 0; i < n; i++) f.window((DEEP * (i + 0.5)) / n, z + s * 0.02, 0, s, 0.06, 0.34, TALL - 0.3, { frame: MARBLE, bars: [0, 0], fw: 0.03, out: 0.01, depth: 0.2, lit: 0.7 });
+  for (let i = 0; i < n; i++) f.window((DEEP * (i + 0.5)) / n, z + s * 0.02, 0, s, 0.06, 0.34, TALL - 0.3, { frame: MARBLE, bars: [0, 0], fw: 0.03, out: 0.01, depth: 0.2, lit: 1 });
   for (const [q, o] of [[a - out, -1], [b + out, 1]]) {
     f.quad(COPPER, [-out, TALL, q], [DEEP + out, TALL, q], [DEEP + out, top, mid], [-out, top, mid], [0, 1, o * 0.1]); f.block(DEEP / 2, q - o * out, 0, o, DEEP + 2 * out, TALL - 0.16, TALL + 0.01, out, GREEN);
     for (const [x, m] of [[-out, -1], [DEEP + out, 1]]) f.quad(GREEN, [x, TALL - 0.16, q], [x, TALL, q], [x, top, mid], [x, top - 0.16, mid], [m, 0, 0]);

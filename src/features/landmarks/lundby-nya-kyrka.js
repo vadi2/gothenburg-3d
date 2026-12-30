@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
-const BRICK = paint('#a0675a', 'brick'), RED = paint('#93503f', 0), GRANITE = paint('#aca9a2', 'granite'), SHEET = paint('#a9b6ae', 'copper'), EDGE = paint('#34383a', 0), BLACK = paint('#202326', 0);
+const BRICK = paint('#ae7c6c', 'brick'), RED = paint('#9f6551', 0), GRANITE = paint('#aca9a2', 'granite'), SHEET = paint('#a9b6ae', 'copper'), EDGE = paint('#34383a', 0), BLACK = paint('#202326', 0);
 const SKY = paint('#a7b6bd', 'pane'), GLOW = paint('#d9b06a', 'paneLit'), OAK = paint('#7d5231', 'wood'), PAVING = paint('#a5a19a', 'paving'), STEP = paint('#b3afa7', 'step'), GOLD = paint('#d8ab45', 'gold'), DIAL = paint('#e9eaea', 0), BLUE = paint('#4f6c93', 0);
 
 // x along the nave to the east, z to the south, y = 0 at the floor of the court. `s`: the northern (-1) or the southern half (1), which mirror each other.
