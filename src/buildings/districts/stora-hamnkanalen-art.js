@@ -6,11 +6,10 @@ export const HAMNKANAL = {
    * `balcony`: height of its floor; `top`: where the brim starts, `brim` metres wide, under a low cone of `sheet`. */
   rotunda({ t, at: put, ux, uy, nx, ny, paint }, { c, r, wall, line, frame, iron, sheet, rows, grooves, ledges, balcony, top, brim }, { ax, ay, cap }) {
     const n = 16, step = (2 * Math.PI) / n, dx = c[0] - ax, dy = c[1] - ay, u0 = dx * ux + dy * uy, o0 = dx * nx + dy * ny;
-    let room = null; // [sill, height, half the width] while glass is drawn: it shows a room, and has to know where in the window it is, as `pane` in wall-art.js
-    const seen = (s, y) => (room ? [1.5 + (1.2 * s) / room[2], 0.6 + (1.8 * (y - room[0])) / room[1], 3, 3] : []);
     // The side whose middle looks towards angle `a` (0 east, a quarter turn north); `s` metres along it to the left, seen from outside to the right.
     const way = (a) => { const x = Math.cos(a), y = Math.sin(a); return { u: x * ux + y * uy, o: x * nx + y * ny, tu: -y * ux + x * uy, to: -y * nx + x * ny, x, y }; };
-    const flat = (a, s0, s1, y0, y1, d) => { const w = way(a); t.setNormal(w.x, 0, -w.y); for (const [s, y] of [[s0, y0], [s1, y0], [s1, y1], [s0, y1]]) put(u0 + w.u * d + w.tu * s, y, o0 + w.o * d + w.to * s, ...seen(s, y)); t.quad(); };
+    // `room`: where a point of a pane lies on the wall of the room behind it.
+    const flat = (a, s0, s1, y0, y1, d, room) => { const w = way(a); t.setNormal(w.x, 0, -w.y); for (const [s, y] of [[s0, y0], [s1, y0], [s1, y1], [s0, y1]]) put(u0 + w.u * d + w.tu * s, y, o0 + w.o * d + w.to * s, ...(room?.(s, y) ?? [])); t.quad(); };
     // All the way round between two circles; `v`: how far it looks up, `inner`: seen from inside.
     const round = (r0, y0, r1, y1, v = 0, inner) => {
       for (let i = 0; i < n; i++) {
@@ -26,13 +25,14 @@ export const HAMNKANAL = {
     const glass = () => { t.setColor(cap.set('#3a4144')); t.setFac(MODERN, 200, 1, 0); };
     for (const { y, h, w, arch } of rows) for (let i = 0; i < 8; i++) {
       const a = (2 * i + 0.5) * step, b = w / 2, y1 = y + h;
-      const pane = (e, d) => {
-        flat(a, -b - e, b + e, y - e, arch ? y1 : y1 + e, d);
+      const room = (s, v) => [1.5 + (s / b) * 1.2, 0.6 + ((v - y) / (arch ? h + b : h)) * 1.8, 3, 3]; // without it every point has the same place, and the window is noise
+      const pane = (e, d, room) => {
+        flat(a, -b - e, b + e, y - e, arch ? y1 : y1 + e, d, room);
         if (!arch) return;
         const g = way(a), P = (k) => [Math.cos((k * Math.PI) / 8) * (b + e), y1 + Math.sin((k * Math.PI) / 8) * (b + e)]; t.setNormal(g.x, 0, -g.y);
-        for (let k = 0; k < 4; k++) { for (const [s, v] of [P(8 - k), P(k), P(k + 1), P(7 - k)]) put(u0 + g.u * d + g.tu * s, v, o0 + g.o * d + g.to * s, ...seen(s, v)); t.quad(); }
+        for (let k = 0; k < 4; k++) { for (const [s, v] of [P(8 - k), P(k), P(k + 1), P(7 - k)]) put(u0 + g.u * d + g.tu * s, v, o0 + g.o * d + g.to * s, ...(room?.(s, v) ?? [])); t.quad(); }
       };
-      paint(wall); pane(0.2, r + 0.03); paint(frame); pane(0.02, r + 0.045); glass(); room = [y, h + (arch ? b : 0), b]; pane(-0.08, r + 0.06); room = null;
+      paint(wall); pane(0.2, r + 0.03); paint(frame); pane(0.02, r + 0.045); glass(); pane(-0.08, r + 0.06, room);
       paint(frame); flat(a, -0.035, 0.035, y, arch ? y1 + b - 0.05 : y1, r + 0.075); for (const v of [0.4, 0.8]) flat(a, -b, b, y + h * v - 0.03, y + h * v + 0.03, r + 0.08);
       paint(wall); flat(a, -b - 0.2, b + 0.2, y - 0.2, y - 0.06, r + 0.09);
     }

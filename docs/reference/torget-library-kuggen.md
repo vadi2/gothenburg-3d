@@ -9,7 +9,7 @@ Photo [torget-north], midday sun, year not known. **This is where the ride start
 | House | Real | In the game |
 |---|---|---|
 | **Stadshuset**, between the other two | **Four storeys**: a white ground floor with arched windows, a low one, a tall one, and an attic row of small windows under the eaves. Pale yellow plaster (about `#f6e2bd` (a)) only as **fields between broad white pilasters**; a white band over the third storey. The top edge is **straight**, a little raised in the middle. No gable is seen, though the statue covers the very centre. Its eaves reach about three quarters of the exchange's height | Two storeys, all yellow, eaves lower than two thirds of the exchange, with a **large gable** and a shield in it. It looks like the guard house before it was raised |
-| **Wenngrenska huset**, left | **White** `#e3e3e3`, three storeys of dark windows, alternate windows on the middle floor with a small gable over them; a low **black** roof `#2d323e` without dormers, two square brick chimneys; dark red door under a curved hood with steps on both sides | Sand-orange plaster, white corner blocks, a high **red tiled roof** with dormers, a balcony over the door |
+| **Wenngrenska huset**, left | **White** `#e3e3e3`, three storeys of dark windows, alternate windows on the middle floor with a small gable over them; a low **black** roof `#2d323e` (against the light; grey sheet from above, [roofs](lejonet-universeum-roofs.md)) without dormers, two square brick chimneys; dark red door under a curved hood with steps on both sides | Sand-orange plaster, white corner blocks, a high **red tiled roof** with dormers, a balcony over the door |
 | Börsen, right | White; right in the game | Right. Statues or busts stand on the brackets along the top edge; the flag is up |
 
 **The statue**
@@ -34,6 +34,7 @@ Photos [gotaplatsen-theatre] and [library-front]. **Built since** (#980, looked 
 - **Colour**: the fins are cream-yellow `#c3b08f`, in the photo **pink-grey beige `#b1a195`**, lit `#bfaca0`.
 - **Glass**: seen from the square, fins fill four fifths to nine tenths of the front, in the photo **six tenths**. Real fins are thinner, with a dark strip between every two, also on the slanting side.
 - Between the two upper floors the glass has a **pale green band** `#93a79e` all round; missing.
+- **The roof**: see [Library roof](library-roof-heden-kungsparken.md).
 
 ## Stadsteatern, house 16902, same picture
 **Checked again on 30 December** (same picture): the brick, nine bays, red letters, doors, stone figures and copper edge are there. Still different:

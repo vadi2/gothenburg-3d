@@ -36,6 +36,7 @@ import { lindholmstorgetPlay } from './lindholmstorget.js';
 import { masthuggetPlay } from './masthugget-play.js';
 import { overasPlay } from './overas-grounds.js';
 import { delsjoPlay } from './delsjo-grounds.js';
+import { footPlay } from './skansberget-foot.js';
 import { westPlay } from './west-play.js';
 import { brunnsboPlay, brunnsboThings } from './brunnsbo-play.js';
 import { COLORS } from '../core/landuse-mesh.js';
@@ -55,7 +56,7 @@ const TRIES = 60, BESIDE = 30; // so many of them close to the first thing, wher
 export function* placePlay(ctx, landuse) {
   // Seen on photos; some stand where the map has no playground. One that it has, or a kindergarten, with one of these things in it gets nothing invented, nor
   // timbers round the map's outline, which the photo's differs from. A kindergarten's fence stays.
-  const seen = [...skarPlay(ctx), ...hogsboPlay(ctx), ...slattaPlay(ctx), ...biskopNorthPlay(ctx), ...skalltorpPlay(ctx), ...kalltorpPlay(ctx), ...karralundPlay(ctx), ...grimmeredPlay(ctx), ...harlandaPlay(ctx), ...toltorpYard(ctx), ...rambergYard(ctx), ...guldhedenPlay(ctx), toltorpWestPlay(ctx), ...mosseSchoolPlay(ctx), ...grimmeredPreschool(ctx), ...karlGustavPlay(ctx), ...karlGustavCourtPlay(ctx), ...nordostPlay(ctx), ...seenPlay(ctx), ...johannebergYard(ctx), ...krokslattPlay(ctx), ...olofshojdPlay(ctx), ...lindholmstorgetPlay(ctx), ...masthuggetPlay(ctx), ...overasPlay(ctx), ...delsjoPlay(ctx), ...westPlay(ctx)], known = seen.flatMap((p) => p.things);
+  const seen = [...skarPlay(ctx), ...hogsboPlay(ctx), ...slattaPlay(ctx), ...biskopNorthPlay(ctx), ...skalltorpPlay(ctx), ...kalltorpPlay(ctx), ...karralundPlay(ctx), ...grimmeredPlay(ctx), ...harlandaPlay(ctx), ...toltorpYard(ctx), ...rambergYard(ctx), ...guldhedenPlay(ctx), toltorpWestPlay(ctx), ...mosseSchoolPlay(ctx), ...grimmeredPreschool(ctx), ...karlGustavPlay(ctx), ...karlGustavCourtPlay(ctx), ...nordostPlay(ctx), ...seenPlay(ctx), ...johannebergYard(ctx), ...krokslattPlay(ctx), ...olofshojdPlay(ctx), ...lindholmstorgetPlay(ctx), ...masthuggetPlay(ctx), ...overasPlay(ctx), ...delsjoPlay(ctx), ...westPlay(ctx), ...footPlay(ctx)], known = seen.flatMap((p) => p.things);
   const places = [], taken = new Grid(8), inDoorway = yield* doorways(ctx); // of the kindergarten
   // Playgrounds first: many a kindergarten has one of them in its yard.
   const areas = landuse.filter((a) => a.c === 'playground').concat(landuse.filter((a) => a.c === 'kindergarten'));

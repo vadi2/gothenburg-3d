@@ -32,6 +32,7 @@ import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
 import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
+import * as kungsladugardsgatan from './kungsladugardsgatan.js';
 import * as bjorkekarrTops from './bjorkekarr-tops.js';
 import * as easternEdge from './eastern-edge.js';
 import * as bjorkekarrVillasEast from './bjorkekarr-villas-east.js';
@@ -142,10 +143,13 @@ import * as masthuggetRoofs from './masthugget-roofs.js';
 import * as majornaRoofs from './majorna-roofs.js';
 import * as sandarnaWorks from './sandarna-works.js';
 import * as majornaSolar from './majorna-solar.js';
+import * as fixfabriken from './fixfabriken.js';
+import * as spanjoletten from './spanjoletten.js';
 import * as majnabbe from './majnabbe.js';
 import * as hangmattanWest from './hangmattan-west.js';
 import * as amiralitetsgatan from './amiralitetsgatan.js';
 import * as harasgatan from './harasgatan.js';
+import * as majornaMeasured from './majorna-measured.js';
 import * as majornaForties from './majorna-forties.js';
 import * as majornaSlopes from './majorna-slopes.js';
 import * as stigbergstorget from './stigbergstorget.js';
@@ -274,6 +278,7 @@ import * as olofshojd from './olofshojd.js';
 import * as orgryte from './orgryte.js';
 import * as oldVillas from './old-villas.js';
 import * as vasaHedenRoofs from './vasa-heden-roofs.js';
+import * as seenFromAbove from './seen-from-above.js';
 import * as olskroken from './olskroken.js';
 import * as olskrokstorget from './olskrokstorget.js';
 import * as osterOmHeden from './osterOmHeden.js';
@@ -487,6 +492,7 @@ const DISTRICTS = [
   chapmans,
   hangmattan,
   egnahem,
+  kungsladugardsgatan,
   krokslattNorth,
   krokslattNorthHomes, krokslattNorthOffices,
   eklandagatan,
@@ -737,7 +743,7 @@ const DISTRICTS = [
   majberget,
   majorna,
   majornaParts,
-  masthuggetBend, masthuggetRoofs, majornaRoofs, sandarnaWorks, majornaSolar,
+  masthuggetBend, masthuggetRoofs, majornaRoofs, sandarnaWorks, majornaSolar, spanjoletten, fixfabriken, majornaMeasured,
   linnegatan,
   lunden,
   lundenHill,
@@ -842,6 +848,7 @@ const DISTRICTS = [
   handelshogskolan,
   idegranen,
   vasaHedenRoofs, // a few roofs; the walls stay
+  seenFromAbove,
   oldVillas, // no looks, only roofs, after every table with villas
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];
