@@ -81,7 +81,7 @@ export default {
         const frame = framesOf(p, side), d = p.hw + KERB_W / 2, at = (t) => { const [x, z, ex, ez] = frame(t); return [x + ex * d, z + ez * d]; };
         return kerbRuns(ctx, streets, crossings, p, side).filter((r) => r[2] !== NONE).map(([t0, t1]) => [at(t0), at(t1)]);
       };
-      state.pavementAt = pavements(streets, (x, z) => roundCorner(ctx, streets, crossings, x, z));
+      state.pavementAt = pavements(streets, (x, z) => roundCorner(ctx, streets, crossings, x, z, true));
       const levels = { 1: new Map(), [-1]: new Map() }; // side -> piece of a street -> slopedRuns(), of those that were asked for
       const levelAt = (p, side, t) => {
         if (p.setts || ctx.baysComing) return null; // level everywhere; or the parking bays will still change it
@@ -92,7 +92,8 @@ export default {
       /** How high the kerbs and pavements at x,z are above the ground, 0 where there are none. No tile has to be there for it: cafés put their tables on it. It still counts the scraps that kerbRuns leaves out: no table stands there. */
       state.pavedAt = (x, z) => {
         let top = roundCorner(ctx, streets, crossings, x, z)?.y ?? 0;
-        if (streets.cornerAt(x, z)) return top;
+        const open = streets.cornerAt(x, z);
+        if (open && cornerWalk(ctx, streets, crossings, open)) return top;
         for (const p of streets.kerbedNear(x, z, KERB_W + PAVE_MOST + WIDE_STEPS * STEP_W)) {
           const t = along(p, x, z) / p.len, side = (x - p.ax) * p.uz - (z - p.az) * p.ux > 0 ? -1 : 1, [cx, cz, ex, ez] = framesOf(p, side)(t);
           const d = Math.hypot(x - cx, z - cz) - p.hw;
@@ -475,7 +476,7 @@ function pavements(streets, round) {
   return (x, z) => {
     const seen = new Set();
     let best = null;
-    if (streets.cornerAt(x, z)) return best;
+    if (streets.cornerAt(x, z)?.laid) return best;
     const c = round(x, z);
     if (c) return { ...c, ux: c.nz, uz: -c.nx };
     for (const [a, b] of [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]]) for (const p of streets.around(x + a, z + b)) { // a street's cells end at its kerb
@@ -826,15 +827,17 @@ function cornerWalk(ctx, streets, crossings, c) {
 }
 
 function cornerArc(ctx, c, walk, out) {
+  c.laid = true;
   const [a, b] = walk.ends, { from, turn } = arcOf(c);
   const cut = (k) => ({ ex: Math.cos(from + turn * k), ez: Math.sin(from + turn * k), hw: 0, width: walk.width(k), ky: walk.ky(k), top: (d) => walk.top(k, d), end: k ? k === 1 && b : a });
   // It begins and ends exactly as the straight pavements do, whose ends are askew by a bend of the street.
   layArc(ctx, out, Math.ceil(Math.abs(turn) / 0.25), cut, (q, d) => (q.end ? q.end.at(d) : [c.cx + q.ex * (c.r - d), c.cz + q.ez * (c.r - d)]), inInnerCity(c.x, c.z), -1);
 }
 
-/** The pavement round a corner at x,z: { y: m above the ground, d: m from the kerbstones, width, nx, nz: away from the street }, or null. */
-function roundCorner(ctx, streets, crossings, x, z) {
+/** The pavement round a corner at x,z: { y: m above the ground, d: m from the kerbstones, width, nx, nz: away from the street }, or null. laid: only where it is laid already. */
+function roundCorner(ctx, streets, crossings, x, z, laid = false) {
   for (const { c, k, behind } of streets.behindCorner(x, z)) {
+    if (laid && !(c.laid && c.pieces.every((p) => p.walks))) continue; // and the straight ones that it goes on into
     const walk = cornerWalk(ctx, streets, crossings, c), d = behind - KERB_W;
     if (!walk || d > walk.width(k)) continue;
     const l = Math.max(0.01, c.r - behind);

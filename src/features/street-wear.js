@@ -422,26 +422,25 @@ export function* createWear(ctx, streets) {
     every(p, 26, side > 0 ? 'dr' : 'dl', (t, h) => {
       if (h[0] < 0.7 && t > t0 + 0.4 && t < t1 - 0.4) item(out, ...at(p, t, side * (p.hw - 0.2)), p.ux, p.uz, 0.4, 0.3, 'drain');
     });
-    if (p.worn) every(p, 3.1, side > 0 ? 'lr' : 'll', (t, h) => {
-      if (t < t0 + 0.5 || t > t1 - 0.5) return;
-      const [x, z] = at(p, t, side * (p.hw - 0.42));
-      const n = shade(x, z);
-      if (h[0] < 0.1 + 0.75 * n) item(out, x, z, side * p.ux, side * p.uz, 0.8, 1 + h[1] * 1.2, 'leaves', { col: LEAF[Math.floor(h[2] * LEAF.length)], a: 0.95 });
+    if (p.worn) every(p, 3.1, side > 0 ? 'lr' : 'll', (t, h) => { // the other streets are swept
+      if (h[0] > 0.6 || t < t0 + 0.5 || t > t1 - 0.5) return;
+      const [x, z] = at(p, t, side * (p.hw - LITTER[0] / 2 - 0.02));
+      if (underTrees(x, z)) item(out, x, z, side * p.ux, side * p.uz, LITTER[0], LITTER[1] * (0.8 + h[1] * 0.4), 'leaves', { a: 0.95 });
     });
   }
 
-  // How much a spot lies under trees, 0 to 1.
+  // Whether a spot lies under trees, or within some 10 m of one.
   let trees = null;
   const square = (ix, iz) => (ix + 4096) * 8192 + iz + 4096; // 8 m
-  function shade(x, z) {
+  function underTrees(x, z) {
     if (!trees) {
-      if (!ctx.trees) return 0; // still being planted
+      if (!ctx.trees) return false; // still being planted
       trees = new Set();
       for (const t of ctx.trees.list) trees.add(square(Math.floor(t.x / 8), Math.floor(t.z / 8)));
     }
     const ix = Math.floor(x / 8), iz = Math.floor(z / 8);
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (trees.has(square(ix + a, iz + b))) return 1;
-    return 0;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (trees.has(square(ix + a, iz + b))) return true;
+    return false;
   }
 
   function meshes(out) {
@@ -491,7 +490,7 @@ const DICE = `
 const CHIPS = `
   varying vec2 vStreet;${DICE}`;
 
-const LEAF = [[1, 1, 1], [0.8, 1, 0.6], [1.15, 0.9, 0.7], [0.7, 0.75, 0.6]];
+const LITTER = [0.8, 1.6]; // m across and along: one stretch of leaves at a kerb
 
 /** What is below times two times this: mid-grey changes nothing, so it can brighten as well as darken. */
 function tintMaterial(THREE, map) {
@@ -665,14 +664,16 @@ function* wearTexture({ THREE, quality }) {
     for (let i = 0; i < 9; i++) { const x = m + (R() - 0.5) * 44, y = m + (R() - 0.5) * 44, r = 12 + R() * 16, s = g.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, 'rgba(8,8,9,.4)'); s.addColorStop(1, 'rgba(8,8,9,0)'); g.fillStyle = s; g.fillRect(0, 0, w, w); }
   });
   at('leaves', (w, h) => {
-    // Thickest at the kerb, which is on the right.
-    for (let i = 0; i < 210; i++) {
-      const x = w - 4 - Math.abs(R() + R() - 1) * w * 0.95, y = 14 + (h - 28) * (0.5 + 0.5 * (R() + R() - 1)), s = 4.5 + R() * 5;
-      const hue = R() < 0.35 ? [96, 104, 46] : R() < 0.6 ? [140, 106, 44] : [98, 68, 38], v = 0.7 + R() * 0.5;
-      g.save(); g.translate(x, y); g.rotate(R() * 7);
-      g.fillStyle = 'rgba(8,7,6,.45)'; g.beginPath(); g.ellipse(1.5, 1.5, s, s * 0.6, 0, 0, 7); g.fill();
-      g.fillStyle = `rgb(${hue.map((q) => Math.round(q * v)).join()})`; g.beginPath(); g.ellipse(0, 0, s, s * 0.55, 0, 0, 7); g.fill();
-      g.strokeStyle = 'rgba(40,30,18,.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-s, 0); g.lineTo(s * 1.2, 0); g.stroke();
+    // What the wind sweeps together in summer: a thin line of small dry leaves at the kerb, which is on the right, and a few further out.
+    const [wide, long] = LITTER;
+    for (let i = 0; i < 150; i++) {
+      const x = wide - 0.047 - (i < 105 ? R() ** 2 * 0.16 : R() ** 1.6 * (wide - 0.1)), y = long * (0.5 + 0.46 * (i < 105 ? R() + R() - 1 : 2 * R() - 1));
+      const s = 0.016 + R() * 0.018, curled = 0.35 + R() * 0.4, v = 0.65 + R() * 0.5, hue = R() < 0.16 ? [92, 98, 50] : R() < 0.5 ? [152, 122, 80] : [110, 82, 54];
+      const leaf = () => { g.beginPath(); g.moveTo(-s, 0); g.quadraticCurveTo(-s * 0.5, s * 1.7 * curled, s * 1.25, 0); g.quadraticCurveTo(-s * 0.3, -s * 1.5 * curled, -s, 0); g.fill(); };
+      g.save(); g.scale(w / wide, h / long); g.translate(x, y); // metres
+      const turn = R() * 7;
+      g.save(); g.translate(0.004, 0.004); g.rotate(turn); g.fillStyle = 'rgba(8,7,6,.45)'; leaf(); g.restore();
+      g.rotate(turn); g.fillStyle = `rgb(${hue.map((q) => Math.round(q * v)).join()})`; leaf();
       g.restore();
     }
   });
