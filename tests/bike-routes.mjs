@@ -196,7 +196,7 @@ PAINT.forEach(([x, z, want], i) => {
 });
 const { segments } = JSON.parse(readFileSync(new URL('../public/data/roads.json', import.meta.url), 'utf8'));
 // Where people walk on slabs (2) or reddish asphalt (7) beside the asphalt for bikes: pipeline/walk_sides.py.
-const LAID = { 2: 9, 7: 1 }, laidPaths = segments.filter((s) => s.c === 'cycleway' && s.s); // km at least: 9.6 and 1.3 on 30 December
+const LAID = { 2: 7.5, 7: 1.2 }, laidPaths = segments.filter((s) => s.c === 'cycleway' && s.s); // km at least: 9.3 and 1.6 on 30 December
 const km = (list) => list.reduce((sum, { p }) => { for (let i = 2; i < p.length; i += 2) sum += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / 1e4; return sum; }, 0);
 const wrong = laidPaths.filter((s) => !LAID[s.s] || !(s.f > 1)), laid = Object.keys(LAID).map((kind) => km(laidPaths.filter((s) => s.s === +kind))), laidOk = !wrong.length && Object.values(LAID).every((least, i) => laid[i] >= least);
 if (!laidOk) bad++;

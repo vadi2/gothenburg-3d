@@ -47,7 +47,7 @@ export default {
     const iron = Object.fromEntries(Object.entries(RAIL_COLOURS).map(([name, c]) => [name, new THREE.Color(c)]));
     const bridges = [], ends = [], cycleEnds = [], later = []; // footpaths, once all streets are known
 
-    const onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns), rise = pathRise(segments, ctx.bridges?.owns, ctx.bridges?.onGround, ctx.inChink);
+    const acrossBikes = bikeCrossings(segments), onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns), rise = pathRise(segments, ctx.bridges?.owns, ctx.bridges?.onGround, ctx.inChink);
     ctx.laidAt = (x, z) => laidAt(x, z) || slipwayFloor(x, z) || shoreFloor(x, z) || waterPlayFloor(x, z) || onStrip(x, z); // or bike and people sink in as deep as bare ground is drawn
     const strips = new Grid(10); // between a kerb and a cycle path
     const onStrip = (x, z) => {
@@ -83,27 +83,28 @@ export default {
               if (run.on?.r === STONE_RED.pier || inYard(run)) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
               else for (const { xz } of splitRuns(cutAtEdges(run.xz, onWalk, 1), onWalk).filter((r) => !r.on)) // a street for walking is of one stone from wall to wall
-                later.push(() => {
-                  const clear = climbs ? xz : cutBack(ctx, s, xz, 0, isCycleway); // no slabs over a cycle path: that one runs on
-                  if (!clear) return;
-                  const p = footpath(ctx, clear, w, top, null, s, climbs && rise);
+                for (const part of climbs ? [xz] : acrossBikes(xz)) later.push(() => {
+                  const clear = climbs ? part : cutBack(ctx, s, part, 0, isCycleway); // no slabs over a cycle path: that one runs on
+                  const p = footpath(ctx, clear ?? part, w, clear ? top : top - UNDER_BIKES, null, s, climbs && rise);
                   paths.push(p); seg.made = p.kind;
-                  if (clear !== xz) paths.push(footpath(ctx, xz, w, top - UNDER_BIKES, p.kind, s)); // the corners beside it, where the two meet at a slant
-                  if (p.kind === 6 && !openWalk(s)) paths.push(bed(p));
+                  if (clear && clear !== part) paths.push(footpath(ctx, part, w, top - UNDER_BIKES, p.kind, s)); // the corners beside it, where the two meet at a slant
+                  if (clear && p.kind === 6 && !openWalk(s)) paths.push(bed(p));
                 });
             }
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
             for (const run of splitRuns(line, onWalk)) if (!run.on) {
-              const climb = s.br ? null : rise.shape(run.xz, w), walk = s.s && dividedPath(s)?.walk, kind = s.s === 7 ? 8 : 1; // of slabs or reddish asphalt beside the asphalt for bikes: pipeline/walk_sides.py
-              if (walk) {
-                const { xz, lifts } = climb ?? run, { ride } = dividedPath(s), beside = partOf(xz, lifts, w, walk);
-                roads.push({ ...partOf(xz, lifts, w, ride), y: top, color });
+              const climb = s.br ? null : rise.shape(run.xz, w), parts = s.s && dividedPath(s), kind = s.s === 7 ? 8 : 1; // of slabs or reddish asphalt beside the asphalt for bikes: pipeline/walk_sides.py
+              roads.push({ xz: run.xz, ...climb, width: w, y: parts ? top - UNDER_BIKES : top, color, tips: s.e }); // below the two parts for the worn edge of the reddish one, and sharp corners
+              if (parts) {
+                const { xz, lifts } = climb ?? run, beside = partOf(xz, lifts, w, parts.walk);
+                roads.push({ ...partOf(xz, lifts, w, parts.ride), y: top, color });
                 paths.push({ ...beside, y: top, colors: pieces(beside, kind) });
-              } else roads.push({ xz: run.xz, ...climb, width: w, y: top, color, tips: s.e });
+              }
               if (climbs) for (const strip of rise.strips(run.xz, w)) {
                 const y = top - 0.004, p = strip.xz;
-                if (walk && strip.side === Math.sign(walk.off)) paths.push({ ...strip, y, colors: pieces(strip, kind) });
-                else roads.push({ ...strip, y, color });
+                const walked = parts && strip.side === Math.sign(parts.walk.off);
+                roads.push({ ...strip, y: walked ? y - UNDER_BIKES : y, color });
+                if (walked) paths.push({ ...strip, y, colors: pieces(strip, kind) });
                 for (let i = 0; i + 3 < p.length; i += 2) {
                   const [ax, az, bx, bz] = p.subarray(i, i + 4), half = Math.max(strip.halves[i / 2], strip.halves[i / 2 + 1]);
                   strips.insert({ ax, az, bx, bz, half, y: y + strip.lifts[i] }, Math.min(ax, bx) - half, Math.min(az, bz) - half, Math.max(ax, bx) + half, Math.max(az, bz) + half);
@@ -345,6 +346,21 @@ function footpath(ctx, line, width, y, kind = null, s = null, rise = null, onSto
     colors.push(footpathColor(xz[i], xz[i + 1], xz[i + 2], xz[i + 3], width, made));
   }
   return { xz, ...(lifts && { lifts }), width, y, colors, kind };
+}
+
+/** Cuts a footpath in two wherever a cycle path runs on across it. They share a point of the map there. */
+function bikeCrossings(segments) {
+  const ways = new Map(), key = (x, z) => `${Math.round(x * 10)},${Math.round(z * 10)}`; // how many ways a bike can go from there
+  for (const { c, p, br, tu } of segments) if (c === 'cycleway' && !br && !tu) for (let i = 0; i < p.length; i += 2) {
+    const k = `${p[i]},${-p[i + 1]}`;
+    ways.set(k, (ways.get(k) ?? 0) + (i && i + 2 < p.length ? 2 : 1));
+  }
+  return (xz) => {
+    const out = [];
+    let from = 0;
+    for (let i = 2; i + 3 < xz.length; i += 2) if (ways.get(key(xz[i], xz[i + 1])) > 1) { out.push(xz.slice(from, i + 2)); from = i; }
+    return from ? [...out, xz.slice(from)] : [xz];
+  };
 }
 
 const pieces = ({ xz, width }, kind) => Array.from({ length: xz.length / 2 - 1 }, (_, k) => footpathColor(...xz.subarray(2 * k, 2 * k + 4), width, kind));

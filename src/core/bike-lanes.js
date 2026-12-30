@@ -90,7 +90,7 @@ export function paintLaneBikes(ctx, streets, crossings, p, wear, flat, y) {
 const IN = 5, LONG = 90; // m from where a path begins to its first symbols, and between those further on
 /**
  * What is painted on piece p of a cycle path: bikes, and people walking beside them where a line divides it. The city's handbook wants them where
- * paths meet and begin. Slabs have no symbol of a walker. Paths that everybody shares have none, only a sign (features/street-path-signs.js). up(x, z): m above the ground.
+ * paths meet and begin. A side of slabs or reddish asphalt has no walker: it shows by itself who goes there. Paths that everybody shares have none, only a sign (features/street-path-signs.js). up(x, z): m above the ground.
  */
 export function paintPathSymbols(ctx, streets, crossings, p, wear, flat, up) {
   const { parts, oneWay, laid, run } = p.path, ride = parts?.ride ?? { off: 0, w: 2 * p.hw };
