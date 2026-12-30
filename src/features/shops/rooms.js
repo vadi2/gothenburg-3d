@@ -37,7 +37,7 @@ const LOW = Math.sin(72 * Math.PI / 180), SPAN = LOW + Math.sin(45 * Math.PI / 1
 const f = (n) => n.toFixed(4);
 const maskOf = (trades) => trades.reduce((m, n) => m | 1 << FRONTS.indexOf(n), 0);
 
-/** shopPhoto(k, o, d, w): colour of the photographed room k where the ray `d` from `o` on the glass ends, and how many metres behind the glass (deep); false if there is none. */
+/** shopPhoto(k, o, d, w): colour of the photographed room k where the ray `d` from `o` on the glass ends, and how many metres behind the glass its back wall is, or the thing before it (deep); false if there is none. */
 export const PHOTO = `uniform sampler2D shopPhotos, shopFolk; uniform float shopPhotoOn;
 const int PHOTO_OF[${FRONTS.length * CHOICES}] = int[${FRONTS.length * CHOICES}](${FRONTS.flatMap((n) => Array.from({ length: CHOICES }, (_, i) => names.indexOf(PHOTOS[n]?.[i % PHOTOS[n].length] ?? n))).join(', ')});
 const vec4 SPACE_OF[${names.length}] = vec4[${names.length}](${names.map((n) => `vec4(${SPACES[n].map(f).join(', ')})`).join(', ')});
@@ -74,7 +74,7 @@ bool shopPhoto(int k, vec3 o, vec3 d, float w, out vec3 c, out float deep) {
   vec3 walls = vec3(away.x > 0.0 ? s.x : -s.x, away.y > 0.0 ? s.w : -s.z, s.y), t = (walls - p) / away;
   float far = min(t.x, min(t.y, t.z));
   vec2 cell = vec2(float(k % ${COLUMNS}), float(${ROWS - 1} - k / ${COLUMNS})), at = shopCell(p + away * far);
-  deep = away.z * far;
+  deep = s.y; // not where the ray meets a side wall: that would cut people through in a narrow room
   vec2 gx = dFdx(at) / SHEET, gy = dFdy(at) / SHEET; // on the walls, for at the edge of a thing the place jumps
   float solid = 1.0 - smoothstep(0.02, 0.03, fwidth(o.y)); // things come away from the wall as one gets nearer, without a jump
   if (solid > 0.0) { // go along the ray until something in the room is in the way
@@ -115,13 +115,13 @@ vec3 shopStage(int room, vec3 o, vec3 d, vec2 door, vec3 c) {
   return vec3(0.27, 0.25, 0.225) * (1.0 - 0.3 * z) * (z > 1.07 ? 0.45 : 1.0);
 }
 float shopDraw(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
-/** People who stand about in the shop, none further behind the glass than deep: in two rows, now and then one, each of them another. Times its alpha.
+/** People who stand about in the shop, none further behind the glass than deep: in two rows, now and then one, each of them another. shop: a whole number of its own. Times its alpha.
     They stand little above the threshold (0), or their heads are over the door; at tables, which stand on 0.44, a little higher. */
-vec4 shopPeople(int room, float deep, vec3 o, vec3 d, float w, vec2 door, vec2 gx, vec2 gy) {
+vec4 shopPeople(int room, float deep, vec3 o, vec3 d, float shop, vec2 gx, vec2 gy) {
   if ((${maskOf(DESERTED)} >> room & 1) == 1) return vec4(0.0);
   bool seated = (${maskOf(SEATED)} >> room & 1) == 1;
   vec4 all = vec4(0.0);
-  float busy = seated ? 0.2 : 0.42, ground = seated ? 0.24 : 0.06, shop = floor(shopDraw(w * 7.1 + door.x * 3.7) * 500.0);
+  float busy = seated ? 0.2 : 0.42, ground = seated ? 0.24 : 0.06;
   for (int row = 0; row < 2; row++) {
     float z = row == 0 ? 1.6 : 2.4, every = row == 0 ? 1.7 : 1.5;
     if (z > deep) break;

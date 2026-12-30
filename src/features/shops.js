@@ -70,7 +70,7 @@ const DRIVEN = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary',
 
 // A window fragment follows the eye ray into a room 3.2 m deep. Units are metres, x runs along the drawing, z inwards.
 const ROOM = `uniform float shopGlow; uniform vec3 shopSky; uniform sampler2D shopVacant;
-varying float vGlow; varying float vLit; flat varying float vRoom; flat varying float vPhoto; flat varying vec2 vDoor; varying vec3 vRay;
+varying float vGlow; varying float vLit; flat varying float vRoom; flat varying float vPhoto; flat varying vec3 vDoor; varying vec3 vRay;
 #ifdef SHOP_REFLECT
   uniform samplerCube shopEnv; uniform sampler2D uAcross; varying vec3 vMirror; varying float vAlong; flat varying float vHall;
   ${BASICS}${ACROSS}
@@ -110,8 +110,8 @@ ${PHOTO}vec3 shopInside() {
   float deep; bool photo = shopPhoto(k, o, d, w, real, deep), open = vLit > 0.75;
   if (photo) {
     vec2 ox = dFdx(o.xy), oy = dFdy(o.xy);
-    if (open) { vec4 m = shopPeople(room, deep, o, d, w, vDoor, ox, oy); real = real * (1.0 - m.a) + m.rgb; }
-    vec4 m = shopStand(room, k, o, d, w, vDoor, open, ox, oy); real = mix(shopStage(room, o, d, vDoor, real), m.rgb, m.a);
+    if (open) { vec4 m = shopPeople(room, deep, o, d, vDoor.z, ox, oy); real = real * (1.0 - m.a) + m.rgb; }
+    vec4 m = shopStand(room, k, o, d, w, vDoor.xy, open, ox, oy); real = mix(shopStage(room, o, d, vDoor.xy, real), m.rgb, m.a);
   }
   real *= vColor.rgb * vGlow * (0.2 + 0.86 * shopGlow) * mix(1.0, vLit, 0.5);
   if (photo && fwidth(o.y) > 0.045) return shopLamps(real);
@@ -373,11 +373,11 @@ if (vKind > 1.5 && vKind < 4.5) { // gloss paint and metal pick up the sky at a 
     paneMat.onBeforeCompile = (sh) => {
       sh.uniforms.shopShuts = shuts;
       sh.uniforms.shopVacant = vacant; sh.uniforms.shopPhotos = photos; sh.uniforms.shopFolk = folk; sh.uniforms.shopPhotoOn = photosOn; sh.uniforms.shopEnv = env; sh.uniforms.uAcross = across; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nattribute vec2 doorway;\nflat varying float vRoom;\nflat varying float vPhoto;\nflat varying vec2 vDoor;\nvarying vec3 vRay;\n#ifdef SHOP_REFLECT\nvarying vec3 vMirror;\nvarying float vAlong;\nflat varying float vHall;\n#endif\n' + AWAY_PARS + '\n' + LIT)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nattribute vec3 doorway;\nflat varying float vRoom;\nflat varying float vPhoto;\nflat varying vec3 vDoor;\nvarying vec3 vRay;\n#ifdef SHOP_REFLECT\nvarying vec3 vMirror;\nvarying float vAlong;\nflat varying float vHall;\n#endif\n' + AWAY_PARS + '\n' + LIT)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat shopShut = shutNow(mod(floor(abs(room) / 100.0), 10.0));\n' + LIT_MAIN + `
 vRoom = sign(room) * mod(abs(room), 100.0); // the rest of it: see roomNumber() in rooms.js
 vPhoto = floor(abs(room) / 10000.0);
-vDoor = doorway;
+vDoor = doorway; // from, to, and a number of the shop's own for who is in it
 vec3 toShop = position - cameraPosition; // tiles are never moved: local is world
 vRay = vec3(dot(toShop, vec3(normal.z, 0.0, -normal.x)), toShop.y, -dot(toShop, normal));
 #ifdef SHOP_REFLECT
@@ -943,7 +943,7 @@ class Builder {
       this.nor.push(rx * nu + s.nx * nd, ny, rz * nu + s.nz * nd);
       if (uv.length > 4) this.uv.push(uv[2 * i], uv[2 * i + 1]); else this.uv.push(i === 1 || i === 2 ? uv[2] : uv[0], i > 1 ? uv[3] : uv[1]);
       this.col.push(c.r, c.g, c.b);
-      this.glow.push(glow || this.lit); this.room.push(room); if (room) this.doorway.push(...this.door); this.kind.push(this.k); this.at.push(u + s.seed % 97, y - this.off[0], d - this.off[1]); this.away.push(s.nx * 127, s.nz * 127, this.t * 127, hoursOf(s.type));
+      this.glow.push(glow || this.lit); this.room.push(room); if (room) this.doorway.push(...this.door, Math.floor(hash01('people' + s.seed) * 500)); this.kind.push(this.k); this.at.push(u + s.seed % 97, y - this.off[0], d - this.off[1]); this.away.push(s.nx * 127, s.nz * 127, this.t * 127, hoursOf(s.type));
     }
     // Coarse quads go first in the index, so a far tile can stop drawing after them.
     (this.coarse ? this.idx : this.fine).push(first, first + 1, first + 2, first, first + 2, first + 3);
@@ -984,7 +984,7 @@ class Builder {
     g.setAttribute('color', new T.Float32BufferAttribute(this.col, 3));
     yield;
     g.setAttribute('glow', new T.Float32BufferAttribute(this.glow, 1));
-    if (rooms) { g.setAttribute('room', new T.Float32BufferAttribute(this.room, 1)); g.setAttribute('doorway', new T.Float32BufferAttribute(this.doorway, 2)); }
+    if (rooms) { g.setAttribute('room', new T.Float32BufferAttribute(this.room, 1)); g.setAttribute('doorway', new T.Float32BufferAttribute(this.doorway, 3)); }
     else { g.setAttribute('kind', new T.Uint8BufferAttribute(this.kind, 1)); g.setAttribute('at', new T.Float32BufferAttribute(this.at, 3)); g.setAttribute('away', new T.Int8BufferAttribute(this.away, 4, true)); }
     yield;
     g.setIndex(this.idx.concat(this.fine));

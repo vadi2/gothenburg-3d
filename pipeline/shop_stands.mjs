@@ -1,4 +1,4 @@
-// Pictures of what stands in shop windows, each 3.9 m wide and 2.4375 m high with the floor as its lower edge, in studio
+// Pictures of what stands in shop windows, each 3.9 m wide and 2.4375 m high (shoppers: 6.4 and 2 m) with the floor as its lower edge, in studio
 // light on a transparent background. pipeline/shop_rooms.py puts them on the sheet with the rooms.
 //   bikes.png    three places of 1.3 m: the game's own model (src/bike/electric-bike.js) in three colours
 //   clothes.png  six places of 0.65 m: people of Microsoft Rocketbox (MIT, public/cinematic/people) as mannequins without a head
