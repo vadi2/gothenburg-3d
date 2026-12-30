@@ -41,17 +41,17 @@ export const TERRACE_BOX = (() => {
 const [FOOT_E, FOOT_N] = toMap([13, STREET + 0.2]);
 export const JATTESTEN_TERRACE = { name: "Terrace of Jättesten's boiler house", e: FOOT_E, n: FOOT_N, build };
 
-function build(s, _, ground) {
+function build(s) {
   s.photo([STONE, COPING], 'granite-blocks'); s.photo([PAVING], 'granite-slabs'); s.photo([STEP], 'concrete'); s.finish([TUBE], 0.5);
   s.at(E, N, Math.atan2(ALONG[1], ALONG[0]));
-  const solids = [], low = -0.5;
-  const wall = (u0, u1, v0, v1, top = TOP + 0.04) => { s.box(u0, u1, v0, v1, low, top, STONE, COPING); solids.push([[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(toMap)); };
+  const solids = [], low = -0.5, [bedSouth, bedNorth] = BED.map((u) => [u, bedEdge(u)]);
+  const wall = (u0, u1, v0, v1) => { s.box(u0, u1, v0, v1, low, TOP + 0.04, STONE, COPING); solids.push([[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(toMap)); };
   const floor = (ring, y = TOP) => s.cap(ring, y, PAVING);
 
   // Paving, from the south; the porch stands on it, and so do the walls' inner halves
   floor([[0, 0], [5.7, 0], [5.7, NARROW.v[0]], [NARROW.to, NARROW.v[0]], [NARROW.to, STREET], [0, STREET]]);
   floor([[5.7, 0], [WIDE.u, 0], [WIDE.u, WIDE.side], [5.7, WIDE.side]]);
-  floor([[WIDE.u, 0], [BED[1], 0], [BED[1], bedEdge(BED[1])], [BED[0], bedEdge(BED[0])], [STEPS, WIDE.v], [STEPS, WIDE.side], [WIDE.u, WIDE.side]]);
+  floor([[WIDE.u, 0], [BED[1], 0], bedNorth, bedSouth, [STEPS, WIDE.v], [STEPS, WIDE.side], [WIDE.u, WIDE.side]]);
   floor([[BED[1], 0], [GABLE, 0], [GABLE, 1.35], [END, 1.35], [END, FAN.v], [BED[1], FAN.v]], ([u]) => shopTop(u));
   floor([[5.7, WIDE.side], [STEPS, WIDE.side], [STEPS, 4.4], [BED[0], 4.4], [BED[0], STREET], [NARROW.from, STREET], [NARROW.from, NARROW.v[0]], [5.7, NARROW.v[0]]], LOW);
   s.quad([END, 1.35, low], [END, FAN.v, low], [END, FAN.v, SHOP_END], [END, 1.35, SHOP_END], STEP);
@@ -61,8 +61,8 @@ function build(s, _, ground) {
   // The bed: walls to the street and at both ends, soil between them, a kerb to the paving
   wall(...BED, STREET - THICK, STREET);
   for (const [u0, u1] of [[BED[0], BED[0] + THICK], [BED[1] - THICK, BED[1]]]) wall(u0, u1, bedEdge(u0), STREET - THICK);
-  s.cap([[BED[0], bedEdge(BED[0])], [BED[1], bedEdge(BED[1])], [BED[1], STREET - 0.1], [BED[0], STREET - 0.1]], SOIL_Y, SOIL);
-  s.prism([[BED[0], bedEdge(BED[0])], [BED[1], bedEdge(BED[1])], [BED[1], bedEdge(BED[1]) + 0.1], [BED[0], bedEdge(BED[0]) + 0.1]], low, TOP + 0.03, COPING, COPING);
+  s.cap([bedSouth, bedNorth, [BED[1], STREET - 0.1], [BED[0], STREET - 0.1]], SOIL_Y, SOIL);
+  s.prism([bedSouth, bedNorth, [BED[1], bedNorth[1] + 0.1], [BED[0], bedSouth[1] + 0.1]], low, TOP + 0.03, COPING, COPING);
 
   // The drops south of the wide stair, and round the paving before the porch
   wall(5.7, STEPS, WIDE.side - 0.3, WIDE.side);
@@ -88,7 +88,7 @@ function build(s, _, ground) {
   }
 
   // Railings of tube: the survey's before the bed, and guesses where the floor ends over a drop
-  rail(s, [[BED[0], bedEdge(BED[0]), TOP], [21.77, bedEdge(21.77), TOP]]);
+  rail(s, [[...bedSouth, TOP], [21.77, bedEdge(21.77), TOP]]);
   rail(s, [[STEPS, WIDE.side - 0.15, TOP], [5.55, WIDE.side - 0.15, TOP], [5.55, NARROW.v[0] - 0.15, TOP], [NARROW.to, NARROW.v[0] - 0.15, TOP]]);
   rail(s, [[NARROW.to, STREET - 0.15, TOP], [0.15, STREET - 0.15, TOP], [0.15, 2.2, TOP]]);
   rail(s, [[BED[0] - 0.12, WIDE.v, TOP], [BED[0] - 0.12, STREET - 0.1, 0.1]]);
@@ -100,9 +100,9 @@ function build(s, _, ground) {
 }
 
 /** A hand rail and a knee rail over posts along a line of [u, v, y]. */
-function rail(s, line, h = 0.95) {
+function rail(s, line) {
   for (let i = 1; i < line.length; i++) {
-    const a = line[i - 1], b = line[i], many = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5)), up = ([u, v, y], d) => [u, v, y + d];
+    const h = 0.95, a = line[i - 1], b = line[i], many = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5)), up = ([u, v, y], d) => [u, v, y + d];
     for (const d of [h, h / 2]) s.beam(up(a, d), up(b, d), 0.025, 0.025, TUBE, 4);
     for (let k = i > 1 ? 1 : 0; k <= many; k++) { const p = a.map((c, j) => c + ((b[j] - c) * k) / many); s.beam(p, up(p, h), 0.025, 0.025, TUBE, 4); }
   }
@@ -119,5 +119,7 @@ export function terracePlants(base) {
   plants.push(plant(27.6, 3.4, 90, { h: 1.3, wide: 1.1, tint: [0.05, 0.09, 0.04] }));
   return plants;
 }
+/** m along the front, the three flagpoles in the bed. On the aerial photo of 2023 the shadows of two of them come out from under that of the bed's wall, 1.4 m from where they stand; the northern one is as far on again: a guess. */
+export const POLES = [20.6, 25.1, 29.6];
 /** World x, z and height over the foot of the wide stair of a point in the bed, m along the front. */
 export const inBed = (u) => { const [e, n] = toMap([u, STREET - 0.55]); return [e, -n, SOIL_Y]; };

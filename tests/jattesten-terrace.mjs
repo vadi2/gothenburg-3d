@@ -1,7 +1,7 @@
 // The terrace before Jättesten's boiler house: over the game's ground everywhere, no drop without a wall, stairs that one can ride up, and every door reached.
 // No browser or build needed: node tests/jattesten-terrace.mjs
 import { readFileSync } from 'node:fs';
-import { JATTESTEN_TERRACE as T, PORCH, TERRACE_BOX, floorAt, inBed, terraceFloor, terracePlants } from '../src/landmarks/jattesten-terrace.js';
+import { JATTESTEN_TERRACE as T, POLES, PORCH, TERRACE_BOX, floorAt, inBed, terraceFloor, terracePlants } from '../src/landmarks/jattesten-terrace.js';
 import { inflate } from '../src/core/unpack.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { flatToXZArray, pointInRing } from '../src/core/geo.js';
@@ -44,7 +44,7 @@ for (let x = minx; x < maxx; x += STEP) for (let z = minz; z < maxz; z += STEP) 
   if (f > 0.7) { const g = heightAt(x, z) - base; if (g > f) through++; worst = Math.max(worst, g - f); }
   for (const [dx, dz] of [[0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) {
     const u = x + dx, v = z + dz;
-    if (!housed(u, v) && !walled(x, z) && !walled(u, v) && ![0.1, 0.2].some((d) => walled(x + dx * d / 0.3, z + dz * d / 0.3)) && Math.abs(at(u, v) - f) > 0.35) jumps.push([x.toFixed(1), z.toFixed(1)].join());
+    if (!housed(u, v) && ![0, 1 / 3, 2 / 3, 1].some((d) => walled(x + dx * d, z + dz * d)) && Math.abs(at(u, v) - f) > 0.35) jumps.push([x.toFixed(1), z.toFixed(1)].join());
   }
 }
 check('it is there', floor * STEP * STEP > 150, `${(floor * STEP * STEP).toFixed(0)} m2`);
@@ -65,6 +65,6 @@ check('one gets from the street to all of it', missed.length === 0, missed.join(
 
 const plants = terracePlants(base), out = plants.filter(({ x, z }) => { const f = terraceFloor(x, z); return f === null || Math.abs(f + base - 0.03 - plants[0].top) > 0.01 || walled(x, z); });
 check('all shrubs stand in the bed', plants.length > 20 && out.length === 0, `${out.length} of ${plants.length} beside it`);
-const poles = [20.6, 25.1, 29.6].map(inBed).filter(([x, z, y]) => terraceFloor(x, z) !== y || walled(x, z));
+const poles = POLES.map(inBed).filter(([x, z, y]) => terraceFloor(x, z) !== y || walled(x, z));
 check('so do the flagpoles', poles.length === 0, `${poles.length} of 3 beside it`);
 process.exit(failed ? 1 : 0);

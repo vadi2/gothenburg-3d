@@ -1,11 +1,10 @@
 // By Jättesten's boiler house: its tall chimney stands beside the house, and its porch before it, so buildings.js does not make them solid; the floor and the plants of its terrace
 // (../landmarks/jattesten-terrace.js draws it); and three flagpoles in the bed along the street.
 import { LOOKS } from '../buildings/districts/jattesten.js';
-import { JATTESTEN_TERRACE, PORCH, TERRACE_BOX, inBed, terraceFloor, terracePlants } from '../landmarks/jattesten-terrace.js';
+import { JATTESTEN_TERRACE, POLES, PORCH, TERRACE_BOX, inBed, terraceFloor, terracePlants } from '../landmarks/jattesten-terrace.js';
 import { model, cyl } from './street-models.js';
 
-// m along the front. On the aerial photo of 2023 the shadows of two of them come out from under that of the bed's wall, 1.4 m from where they stand; the northern one is as far on again: a guess, and so is how tall they are.
-const POLES = [20.6, 25.1, 29.6], TALL = 8;
+const TALL = 8; // m, the flagpoles: a guess
 
 export default {
   name: 'jattesten-boiler-house',
@@ -22,7 +21,7 @@ export default {
     (ctx.gardenHedges ??= []).push(...terracePlants(base));
     ctx.addCollider(Float64Array.from(LOOKS.jattClubSouth.tower[0].ring, (v, i) => (i % 2 ? -v : v)), 'building');
     ctx.addCollider(Float64Array.from(PORCH), 'building');
-    const [x0, , y0] = inBed(POLES[0]), z0 = inBed(POLES[0])[1];
+    const [x0, z0, y0] = inBed(POLES[0]);
     for (const u of POLES) {
       const [x, z] = inBed(u), dx = x - x0, dz = z - z0;
       parts.push([cyl(THREE, 0.032, 0.055, TALL, 10, dx, TALL / 2, dz), '#f2f2ee'], [cyl(THREE, 0.06, 0.06, 0.06, 8, dx, TALL, dz), '#d8d8d4']);
