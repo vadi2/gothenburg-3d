@@ -71,6 +71,8 @@ export const PARK_GROUND = [
   // Fogelbergsparken: the bare sandy place under the trees west of the path.
   ['sand', [[-179, 1203], [-172, 1201], [-160, 1201], [-152, 1197], [-150, 1191], [-141, 1189], [-134, 1193], [-131, 1199], [-136, 1204], [-150, 1205], [-162, 1205], [-172, 1207]]],
   ...REED_BEDS.map((p) => ['scrub', p]),
+  // The yard between the skate park by Svingeln and the hall: it reaches a hand under the concrete, so that no grass shows between them.
+  ['concrete', [[1240.5, 539.4], [1245.6, 544.5], [1251.6, 551], [1257.6, 558], [1262.8, 563.2], [1264.4, 565.2], [1261.7, 569.5], [1257.6, 573.2], [1249.4, 575], [1244.8, 574.6], [1242, 562], [1238.4, 545]]],
   // Vasaparken: two playgrounds inside the surveyed edge of the lawn, each with a rim along its south and east side.
   ...PLAY_FLOORS,
   // The park between Avenyn and Södra Vägen: gravel inside the ring of hedge, paving round the clipped hedges by Avenyn.

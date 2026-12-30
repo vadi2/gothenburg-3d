@@ -48,6 +48,7 @@ import { eriksbergCrane } from '../landmarks/eriksberg-crane.js';
 import { LOOKOUT } from '../landmarks/lookout-court.js';
 import { BASIN_STEPS, BREAKWATER, PONTOONS } from '../landmarks/eriksberg-pontoons.js';
 import { ERIKSBERG_SHIPS } from '../landmarks/eriksberg-ships.js';
+import { PIER_BOATS, SHIP_PROPELLERS, STAGE } from '../landmarks/eriksberg-pier.js';
 import { ERIKSBERG_HALLS } from '../landmarks/eriksberg-halls.js';
 import { JATTESTEN_TERRACE } from '../landmarks/jattesten-terrace.js';
 
@@ -88,7 +89,7 @@ export default {
       { name: 'Barken Viking', ...VIKING, build: viking, afloat: true },
       { name: 'Feskekôrka', e: -535.1, n: -689.7, build: feskekorka },
       THREE_MASTER,
-      ERIKSBERG_SHIPS, PONTOONS, BREAKWATER, BASIN_STEPS,
+      ERIKSBERG_SHIPS, PONTOONS, BREAKWATER, BASIN_STEPS, PIER_BOATS, STAGE, ...SHIP_PROPELLERS,
       ROSENLUND_CANAL,
       MOAT_BOAT,
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
