@@ -166,7 +166,10 @@ else if (vGloss > 0.0) gRough = 0.5;`],
   // The ground has the colours of its map, as the light wants them.
   ['uniform sampler2D land;', [
     ['uniform sampler2D land;', 'uniform sampler2D land;\nuniform float fogFar;'],
-    ['#ifndef USE_FOG', '#endif', 'if ( length( vViewPosition_ ) < fogFar ) discard; outgoingLight = pow( texture2D( land, vPlace ).rgb, vec3( 2.2 ) );', 'span'],
+    ['#ifndef USE_FOG', '#endif', `if ( length( vViewPosition_ ) < fogFar ) discard;
+vec3 land_ = texture2D( land, vPlace ).rgb; outgoingLight = pow( land_, vec3( 2.2 ) );
+float water_ = 1.0 - smoothstep( 0.03, 0.08, distance( land_, vec3( 0.318, 0.388, 0.416 ) ) ); // WATER there: as the river itself is far off, below
+if ( water_ > 0.0 ) { outgoingLight *= 1.0 - 0.6 * water_; gStraight = 0.02; gMirror = water_; gRough = mix( 0.9, 0.25, water_ ); }`, 'span'],
   ]],
   ['varying vec4 vWall;\nuniform float lamps;', [
     ['varying vec4 vWall;', 'varying vec4 vWall;\nuniform float fogFar;'],
