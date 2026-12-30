@@ -6,7 +6,7 @@ import { OVER_PATH } from './over-path.js';
 
 const oval = (x, z, a, b, n = 24) => Array.from({ length: n }, (_, i) => [x + a * Math.cos((i / n) * 2 * Math.PI), z + b * Math.sin((i / n) * 2 * Math.PI)]);
 /** The sand, as far as into the water. No reeds grow along it. */
-export const NACKROS_BEACH = [[957.2, 1307.5], [962, 1307], [968, 1308.4], [974, 1307.6], [976.4, 1311], [977, 1322], [974.6, 1322.6], [969.2, 1319.1], [963, 1316.1], [957.7, 1315.3], [956.8, 1312]];
+export const NACKROS_BEACH = [[958.8, 1307.4], [962, 1307], [968, 1308.4], [974, 1307.6], [976.4, 1311], [977, 1322], [974.6, 1322.6], [969.2, 1319.1], [963, 1316.1], [958.8, 1315.5]];
 
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. What comes later lies on top. The map's path along the pond runs through under it:
  *  on the photos no line shows on the sand. */
