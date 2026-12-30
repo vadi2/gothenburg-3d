@@ -6,9 +6,10 @@ const GARDEN = [364, 214, 376, 183, 391, 162, 416, 144, 443, 127, 474, 107, 491,
 const ROSES = [ // narrow paths: a web of them in the rose gardens, and those in and beside the playground, cut through the lawn
   [545, 96, 549, 78, 583, 45, 608, 40, 620, 53, 614, 78, 572, 104, 556, 108], [573, 158, 584, 146, 612, 143, 626, 160, 622, 186, 594, 204, 575, 184],
   [584, 118, 620, 94, 626, 98, 620, 129, 604, 134, 595, 136], // the thicket behind the greenhouse
+  [560, 104.6, 571, 100, 579, 112, 570, 121], // the small hedged garden before the greenhouse, and the way round it
   [436, 280, 479, 280, 479, 345, 436, 345],
 ];
-const WIDE = 4, NARROW = 2, BETWEEN_BEDS = 1.5; // m; the last in the two rose gardens and the thicket, off the photo of 2021. pipeline/garden_yard.py lays the beds beside these
+const WIDE = 4, NARROW = 2, BETWEEN_BEDS = 1.5; // m; the last in the two rose gardens, the thicket and the hedged garden, off the photo of 2021. pipeline/garden_yard.py lays the beds beside these
 
 const within = (r, x, z) => {
   let odd = false;
@@ -41,7 +42,7 @@ export function gardenPath({ c, p, br, s }) {
   if (there < n / 6) return undefined;
   const m = 2 * (n >> 2), x = (p[m - 2] + p[m]) / 20, z = -(p[m - 1] + p[m + 1]) / 20; // the middle of its middle piece
   const i = ROSES.findIndex((r) => within(r, x, z));
-  return i < 0 ? WIDE : i < 3 ? BETWEEN_BEDS : NARROW;
+  return i < 0 ? WIDE : i < 4 ? BETWEEN_BEDS : NARROW;
 }
 
 /** Seminarieparken, up to the foot of the seminary's hill. */

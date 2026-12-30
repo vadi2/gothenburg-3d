@@ -11,6 +11,9 @@ import { footpathColor, PER_METRE } from '../src/core/ribbons.js';
 import { roadWidth } from '../src/core/road-width.js';
 import { PERGOLAS, pergolaFeet } from '../src/features/garden-pergolas.js';
 import { AVENYN_BEDS } from '../src/yards/thickets.js';
+import { gardenPath } from '../src/core/garden.js';
+import { BEDS } from '../src/yards/park.js';
+import { roseGardenHedges } from '../src/yards/rose-garden.js';
 
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
@@ -215,4 +218,12 @@ for (const [x, z, what] of plain) check(`The ground at ${x}, ${z} is ${what}`, p
 const kindsAt = (x, z) => Object.entries(forest.trees).filter(([, l]) => l.some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, l[i + 1] / 10 + z) < 1)).map(([k]) => k);
 check('A Lombardy poplar stands on Azaleamattan', `${kindsAt(-1901.2, 2289.2)}` === 'poplar', `${kindsAt(-1901.2, 2289.2)}`);
 for (const [x, z] of [[-1856, 2741], [-1883, 2756], [-1572, 2134], [-1535, 2176]]) check(`There is gravel at ${x}, ${z}`, landuse.some((l) => l.c === 'gravel' && on(10 * x, -10 * z, l)), 'landuse.json');
+// Trädgårdsföreningen: no path runs through a hedge or a clipped cube of the rose garden, or over a round flower bed.
+const gravelWays = readLayer('roads').segments.filter((s) => gardenPath(s)).map((s) => flatToXZArray(s.p));
+const toPath = (x, z) => { let least = Infinity; for (const p of gravelWays) for (let i = 0; i + 3 < p.length; i += 2) least = Math.min(least, distSqToSegment(x, z, p[i], p[i + 1], p[i + 2], p[i + 3])); return Math.sqrt(least); };
+const OPEN = 0.7; // m to each side of a path's middle: the narrowest of the garden are 1.5 m wide
+const clipped = roseGardenHedges(), crossed = clipped.filter(({ x, z, rot, len }) => Array.from({ length: 11 }, (_, k) => (k / 10 - 0.5) * len).some((t) => toPath(x + Math.sin(rot) * t, z + Math.cos(rot) * t) < OPEN));
+check('No path runs through the hedges of the rose garden', gravelWays.length > 50 && clipped.length > 30 && !crossed.length, `${clipped.length}, ${crossed.map(({ x, z }) => `${x.toFixed(1)},${z.toFixed(1)}`)}`);
+const trodden = BEDS.filter(({ x, z, a }) => toPath(x, z) < a + OPEN || !landuse.some((l) => l.c === 'grass' && on(10 * x, -10 * z, l)));
+check('The flower beds lie on lawns, beside the paths', BEDS.length === 34 && !trodden.length, `${BEDS.length}, ${trodden.map(({ x, z }) => `${x.toFixed(1)},${z.toFixed(1)}`)}`);
 process.exit(failed ? 1 : 0);

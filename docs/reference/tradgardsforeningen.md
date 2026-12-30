@@ -9,6 +9,10 @@ Sources: [tradgard-air], [tradgard-fountain], [tradgard-gate], 2023 and 2026, an
 
 **Looked at again in Standard on 75996bf, after #759:** round the fountain at 497,260 a clipped hedge and a ring of round flower beds; loose groups of trees on the lawn and a double row along Nya Allén. Left: the ground still shows between the trees where the photo has closed belts, the web of thin paths east of the Palm House is still there, and the restaurant is still a tall slab, now under a pale green roof.
 
+**Built since (T46), by the aerial photos of 2021 and 2025:** the clipped evergreen cubes at the ends of the rose beds (most of 2021's were gone in 2025: the game has the thirty left then), the small garden inside a hedge at 570,109, and
+every round bed at its own place: eight long and eight round ones about the fountain, a large one with six small ones round it and four more on the villa's lawn, three on each side of the Palm House's door, one on the round lawn at 562,148. *Guesses:* what grows in them, and the height of cubes and hedge (by their shadows).
+**Left there:** white tables on the lawn south-west of the café, an arch at that garden's gate.
+
 **Built since, looked at in Standard on e7b0a16:** the villa (#715: ochre, porches, trained pears), the greenhouse (#715: white frames), fountains with jets (#718), entrance houses (#719). The table below keeps the older state in its last column.
 
 | What | x,z | Real | In the game |
