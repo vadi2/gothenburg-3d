@@ -373,7 +373,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | The hotel at Lindholmen's river front | -1421,-14 | The house is right since (T43): squares, leaning end, concrete legs | klippan-karl |
 | Oceanen | -1984,948 | The wall is stained since 24 December; the ground is painted in summer only | klippan-karl, stigbergstorget |
 | The hotel by the moat, Grönsakstorget | -42,578 | Houses right since #1157; the square is a café square since #1771; the moat's wall is of field stones, real dressed granite in courses | wall-paintings |
-| Stora Teatern | 290,462; 197,520 | Right on 084afdcd: seven bays, flat top, lyre, canopy. On its moat side the gravel is there since #2657; the floor of an open-air stage, benches and big trees are missing (row 173) | landmarks-compared, moat-boat-and-the-book |
+| Stora Teatern | 290,462; 197,520 | Right on 084afdcd: seven bays, flat top, lyre, canopy. On its moat side the gravel is there since #2574; the floor of an open-air stage, benches and big trees are missing (row 173) | landmarks-compared, moat-boat-and-the-book |
 | Stigbergstorget, Sjömanskyrkan | -1928,874 | Right since #766; a shed in front of the porch | landmarks-compared |
 | The cathedral | -182,300 | Brick tower, dark green clock storey and dome right since #830; the brick a little smooth; the gravel path has dense bushes on both sides since #958 | landmarks-compared |
 | Saluhallen, Kronhuset | 128,462; -150,-15 | Both houses right since #852; Kronhuset's yard has its setts, cobbles and lanterns since T16's round 30 | landmarks-compared |

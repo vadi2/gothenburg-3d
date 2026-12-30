@@ -31,7 +31,7 @@ Around it, seen from the path on the park side:
 
 ## The park side by Stora Teatern, 200,500 (row 173)
 Read off the city's aerial photos of 2021 and 2025 (straight down, bare trees; sizes ±1 m) and [moat-boat]; the game in Standard on 1e02b8447, 30 December 2026. From the water to the theatre:
-**Built since** (#2657, looked at on 898f494db): the gravel floor, and the house is gone. Left: a wedge of lawn round (205,500) where stage floor, benches and gravel belong, and the size of the trees.
+**Built since** (looked at on 898f494db): the gravel floor (#2574), and the house is gone (#2657). Left: a wedge of lawn round (205,500) where stage floor, benches and gravel belong, and the size of the trees.
 - **The slope of rough stone and a strip of rough grass**, 6 to 9 m wide, open, no trees in it but bushes by the bridge. In the game this strip is right, but the lawn goes on behind it.
 - **A floor of pink-brown gravel**, `#978b8b` to `#a69693` in spring sun, from the grass right up to the theatre and round its north-west side to Avenyn, 10 to 25 m wide. No edge stones to be seen, and no path in it: all of it is walked on. In the game before: lawn with a grey path 2 m wide. In [moat-boat] the walk by the water, further north or south (its place is an estimate), looks like grey asphalt.
 - **Big old trees in a loose row** along the grass, about x 193 to 206, z 462 to 505: five or six, crowns 9 to 12 m across. In the game there are single small ones.

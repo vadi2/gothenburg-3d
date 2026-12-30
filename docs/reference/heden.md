@@ -34,8 +34,8 @@ The long back of the third block towards the yard is cream plaster, as in the ga
 ## The restaurant garden on the northern side, 672,378 (row 267)
 Read off the city's aerial photos of April 2021 and 2025. Game: 700,400 from 20 m up facing yaw 310; 670,372 from 100 m up, straight down, Standard on 898f494db: the white house and the flat red one stand on one bare lawn that reaches from the car park in the west to the red house in the east.
 
-- **A fenced yard**, corners about (653,366), (664,389), (690,373) and (683,361), with a low green edge (hedge or planters, a) and full of tables: about ten rows of long tables and benches, parasols in pink and turquoise in 2025, grey and white ones in 2021. Floor pale brown, sand or boards (a); in 2021 its north-western half was grey.
-- **Along the houses** big pale awnings or tent roofs, about 13 x 9 m, cover the flat house (661,357) and the way into the yard.
+- **A fenced yard**, corners about (653,366), (657,381), (665,389), (690,373) and (683,361), with a low green edge (hedge or planters, a) and full of tables: about ten rows of long tables and benches, parasols in pink and turquoise in 2025, grey and white ones in 2021. Floor pale brown, sand or boards (a); in 2021 its north-western half was grey.
+- **Awnings, in 2025 only**: a big pale one, about 12 x 7 m, in the yard along the south side of the flat house, middle (659.5,367), and a narrow one, about 4 x 8 m, between the two houses (665,358). In both years a small turquoise square roof, about 3 m, stands at (676,372). In 2021 the part east of x 678 was an empty pale floor.
 - **Round it no grass**: grey asphalt between car park, houses and yard, and south of it the gravel of the field. A pair of coloured containers stood at (690,377) in 2025.
 - Names on parasols and signs: leave them out.
 
