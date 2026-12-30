@@ -50,12 +50,9 @@ export const LOOKS = {
   graOldSlab: { style: WOOD, seed: 6, walls: ['#c8974c'], roof: 'gabled', tiles: 1, felt: '#b9775a' },
   koopmans: { style: LAMELLA, plain: 1, walls: PALE, roof: 'gabled', tiles: 1, felt: '#bd7857' },
   koopmansHall: flat(PALE, { felt: '#a5bdb0', cap: '#a5bdb0' }),
-  // Yellow brick with yellow balconies, on the hill under Masthuggskyrkan and at Fixfabriken's old works (after 2020; the tower has twelve floors).
+  // Yellow brick with yellow balconies, on the hill under Masthuggskyrkan.
   fjallgatan2: { style: LAMELLA, walls: YELLOW, brick: 1, balcony: OCHRE, roof: 'gabled', pitch: 0.4, sheet: '#5b6367', cap: '#5b6367' },
   jungmansgatan: { style: LAMELLA, walls: YELLOW, brick: 1, balcony: OCHRE, roof: 'gabled', pitch: 0.4, sheet: '#7d706e', cap: '#7d706e' },
-  bruksTower: flat(['#b89c70'], { plain: 0, brick: 1, balcony: OCHRE, fresh: 1, cap: '#6d5b4e' }),
-  bruksRow: { style: LAMELLA, fresh: 1, walls: ['#b89c70'], brick: 1, balcony: OCHRE, roof: 'gabled', pitch: 0.4, sheet: '#6d5a4c', cap: '#6d5a4c' },
-  bruksLow: flat(['#b89c70'], { plain: 0, brick: 1, fresh: 1, felt: '#5e5f5c' }),
   andraLang: { style: LAMELLA, walls: ['#b7a48e'], roof: 'gabled', tiles: 1, felt: '#b9664a' }, // 1978
   andraLangShop: flat(PALE, { style: MODERN, homes: 0, seed: 60, felt: '#8d857d' }),
   allmanna2: { style: LAMELLA, plain: 1, walls: PALE, roof: 'gabled', tiles: 1, felt: '#b9808a' },
@@ -83,7 +80,6 @@ const HOUSES = [
   [-2609, 1958, 'graHomeLow'], [-2871, 1878, 'graOldSlab'],
   [-2120, 1376, 'koopmans'], [-2134, 1382, 'koopmansHall'],
   [-1306, 1246, 'fjallgatan2'], [-1254, 1295, 'jungmansgatan'],
-  [-3430, 2296, 'bruksTower'], [-3397, 2306, 'bruksRow'], [-3415, 2277, 'bruksLow'],
   [-1328, 972, 'andraLang'], [-1320, 994, 'andraLangShop'],
   [-2019, 1010, 'allmanna2'], [-2002, 1002, 'allmannaTiles'], [-1988, 988, 'allmannaTiles'], [-1972.3, 978.8, 'oceanen'], [-3001.1, 2534.5, 'mariagatan', THREE, 1], [-3669.2, 2027.3, 'klippanFlats'],
 ];
