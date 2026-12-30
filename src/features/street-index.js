@@ -1,5 +1,6 @@
 // Where the streets, cycleways and tracks run: shared by furniture.js and street-details.js, which
 // use it to keep things off the carriageway and turn them towards it. Built once, in slices.
+import { outsideTunnel, tunnelIn } from '../core/tram-tunnels.js';
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { dividedPath, highwayLanes, isHighway, isRamp, KERBED, laneCount, linesOf, noPavement, roadWidth, wornLanes } from '../core/road-width.js';
@@ -39,7 +40,8 @@ function* indexStreets(segments, bridges) {
     if (++count % 2000 === 0) yield;
     // A deck has its own markings and railings; where a "bridge" lies on the ground, it is a street or track like any other.
     const deck = bridges?.owns(s);
-    if (s.tu || (!deck && (s.t === 'rail' ? s.lv < 0 : s.br))) continue; // a track of level 1 without a deck runs on the ground
+    const open = s.c === 'tram' && s.lv < 0 && tunnelIn(flatToXZArray(s.p)) ? outsideTunnel(flatToXZArray(s.p)) : null; // the trams' long tunnel: its tracks run on the ground in front of the mouths
+    if (s.tu || (!deck && !open && (s.t === 'rail' ? s.lv < 0 : s.br))) continue; // a track of level 1 without a deck runs on the ground
     const setts = s.t === 'road' ? settStreet(s) : null;
     let kind;
     if (s.t === 'rail') kind = RAIL;
@@ -52,7 +54,7 @@ function* indexStreets(segments, bridges) {
     const hasKerb = kind === MAJOR && (KERBED.has(s.c) || setts);
     const lines = linesOf(s), ramp = isRamp(s), lanes = isHighway(s) ? highwayLanes(s) : null, driven = kind === MAJOR && !lanes && !(ramp && laneCount(s) < 2) && s.c !== 'layby' ? wornLanes(s) : null;
     // A road in a cutting (tunnel-mouths.js) only keeps other things away.
-    const runs = deck && !s.sunk ? bridges.onGround(s) : [flatToXZArray(s.p)], ground = runs.length;
+    const runs = deck && !s.sunk ? bridges.onGround(s) : open ?? [flatToXZArray(s.p)], ground = runs.length;
     if (deck && !s.sunk && kind === RAIL) runs.push(...bridges.lowRuns(s)); // on a bank: it too only keeps other things away
     for (let k = 0; k < runs.length; k++) {
       const taper = tapers.has(s) ? tapered(s, runs[k], tapers.get(s)) : null, xz = taper?.xz ?? runs[k];
