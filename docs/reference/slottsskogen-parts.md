@@ -15,6 +15,7 @@ Three sources: photos in a student's thesis, taken in March 2025, probably on su
 **The zoo from above**: rock, both ponds, paths, houses and fences lie where they do in the aerial photo. So do the dense stands of pine on the tops, and the brook across the big lawn, spiral and all. Azaleamattan's lawn is open, with its groups of trees.
 
 ## The wood: too many birches, and pines that are limes
+**Repaired with #2505**, seen on b24f1f910 from -1445,2400 and -1760,2400: pines with bent stems and tufts of grey-green needles, no birch in either view. The *Game* lines below are from before; the black, straight trunks are left (row 105).
 - **Kinds.** *Real*: oak, maple and rowan (w, the wood by Björngårdsvillan); on the central hill elm, maple, oak, rowan, hazel and bird cherry, old beeches in the north and on the slope to Björngårdsvillan, old oaks along the east edge; birch is named there only on the thin tops, with pine, oak and rowan. In the hill's northern part, round the observatory, birch is one of five kinds in the mixed wood too (w). In the photo about 25 trunks, none of them a birch.
   *Game*: **about half of the trees without a kind are birches**, in patches, chalk white far into the wood (`birch = wood ? 0.5` in `src/features/trees.js`). They stand out more than anything else in the view.
 - **Trunks.** *Real*: slender, 25 to 40 cm (a), grey-brown `#bfac87` in sun with moss on one side, many leaning or bent, the first large branch 4 to 8 m up (a). *Game*: straight and nearly black, forking low into a Y.
@@ -39,11 +40,11 @@ South of the zoo, pond after pond along the lane: rhododendrons on the slope dow
 
 ## Azaleadalen (-1770,2340)
 A valley between the lawn and the zoo with about 60 kinds of azalea, planted in 1966 after drawings by the garden architect Magnus Johnsson; they flower from the end of May to the beginning of June (w). (air): small winding paths, evergreen bushes round -1772,2334, a few large trees standing free.
-*Game*: from above a closed roof of trees like everywhere else on the hill; no bushes were seen between them, and `trees.json` has no `scrub` there. No photo of it in flower could be opened: don't invent the colours.
+*Game*: from above a closed roof of trees like everywhere else on the hill; no bushes can be seen between them; `trees.json` has five `scrub` there since #1960. No photo of it in flower could be opened: don't invent the colours.
 
 ## The orchard by Vedbacken (-1865,2755)
 *Real*: young fruit trees with a round of bark at the foot; a path of grey gravel, 2 m, that winds from the lane in the north (-1848,2712) to a round place in the south (-1870,2820). Beside it **a round of grey gravel, 8 m wide, at -1856,2741, with nine or so single seats**: dark steel, wooden seat and back, each on one post, round small tables on one post. A second round of 6 m at -1883,2756 (air). Three red wooden tables with benches on the grass (air). Along the west and north a strip of tall yellow-brown weeds.
-*Game*: trees and the winding path are there. No rounds, no seats, no tables. A short path runs from the winding one to the lane at -1836,2748; the aerial photo shows none there.
+*Game* (8d39c58d1): trees, the winding path, both rounds and a hedge round one of them are there (#1960). No seats, no tables. A short path runs from the winding one to the lane at -1836,2748; the aerial photo shows none there.
 
 ## The brook across Stora mattan
 From the small pond (-1190,2237) to a spiral beside the road (-1262,2554). *Real* (air): two brooks in one. **Down to -1170,2397 it is 2.5 to 4 m wide**, dark, with a pale sill of stone or concrete straight across, every 3 m at the top and up to 15 m apart further down, bare earth along it and white benches on its east bank. **Below that it is a channel of 1.1 m** with thin dark edges, rusty steel (the plan says corten for the whole brook, w; on the wide part no steel edge can be seen from above), a small slab across it here and there, and it ends in a spiral 7.5 m wide.

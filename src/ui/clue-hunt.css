@@ -30,7 +30,7 @@
 #clue-hunt.found header b { color: #1d2b38; }
 #clue-hunt.found .texts { overflow: visible; display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
 #clue-hunt.found .stamp { flex: none; width: 112px; transform: rotate(-3deg); animation: stamped .46s cubic-bezier(.5, 0, .9, .6) both; filter: drop-shadow(0 1px 2px #0006); }
-#clue-hunt.found strong { display: block; margin-bottom: 4px; font-size: 21px; line-height: 1.15; overflow-wrap: anywhere; }
+#clue-hunt.found strong { display: block; margin-bottom: 4px; font-size: 19px; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; } /* maskinverkstaden in one line */
 #clue-hunt.found p { margin: 0; text-wrap: balance; }
 #clue-hunt.found .district { margin-top: 6px; font-size: 13px; }
 #clue-hunt.found .acts button:not(.main) { background: #1d2b3818; }
@@ -85,7 +85,7 @@ html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; 
 #clue-album .full h3 span { padding: 0 8px; background: #c8922a; color: #1d1300; }
 #clue-album ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 16px 14px; margin: 0; padding: 0; list-style: none; }
 #clue-album li button { display: block; width: 100%; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.25; }
-#clue-album li span { display: block; margin: 6px -5px 0; overflow-wrap: anywhere; } /* a little wider than the stamp: Masthuggskyrkan in one line */
+#clue-album li span { display: block; margin: 6px -5px 0; overflow-wrap: anywhere; hyphens: auto; } /* a little wider than the stamp: Masthuggskyrkan in one line */
 #clue-album .stamp svg { filter: drop-shadow(0 1px 2px #0005); }
 #clue-album .stamp:hover svg { filter: drop-shadow(0 3px 6px #0007); }
 #clue-album .empty b { display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 120 / 150; border: 2px dashed #1d2b3866; color: #1d2b3880; font-size: 40px; }

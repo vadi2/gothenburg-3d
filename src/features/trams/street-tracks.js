@@ -3,9 +3,9 @@
 // Each line: how far to both sides in metres, then x, z along the track.
 const LINES = [
   // Nya Allén and round Järntorget
-  [20, -755, 797, -700, 812, -626, 825, -455, 833, -384, 841, -270, 838], [12, -776, 749], [16, -189, 844], [18, -145, 829],
+  [20, -755, 797, -700, 812, -626, 825, -455, 833, -384, 841, -270, 838], [12, -776, 749], [18, -779, 772, -786, 791], [16, -189, 844], [18, -145, 829],
   // Stigbergsliden, Första Långgatan
-  [18, -1905, 897, -1826, 862], [14, -1826, 862, -1761, 864, -1690, 880], [8, -1318, 853, -1246, 840], [15, -1565, 894], [7, -918, 779, -905, 777],
+  [18, -1905, 897, -1826, 862], [14, -1826, 862, -1761, 864, -1690, 880], [8, -1318.5, 855.2], [9, -1246, 840, -1236, 838, -1216, 836], [10, -1055, 804, -1045, 803], [15, -1565, 894], [7, -918, 779, -905, 777],
   // Drottningtorget, the canal, Avenyn
   [30, 315, -40], [16, 298, -125], [32, 452, -42], [12, -154, 500], [16, -180, 514], [14, -210, 533], [10, -325, 150, -285, 161, -258, 166],
   // Burggrevegatan and the street up to it; the ramps of the bridge over the river
@@ -47,8 +47,14 @@ const LINES = [
   [7, -3264, 1976, -3258, 1988, -3250, 1997, -3239, 2006], [5, -3279, 1996, -3270, 1993, -3259, 1994, -3250, 1999],
 ];
 
+// Where both tracks lie in one strip of grass between two kerbs in the middle of the street, whatever the map has for the lanes beside it:
+// Första Långgatan as rebuilt until 2026 (docs/reference/forsta-langgatan-2026.md), from Masthuggstorget to the roundabout, to Nordhemsgatan, to Järntorget.
+const LAWNS = [
+  [5, -1390, 869.4, -1350, 862, -1310, 854.8, -1260, 844.8], [5, -1206, 834.4, -1170, 827.7, -1130, 820.1, -1090, 811.9, -1066, 806.9], [5, -1034, 800.8, -1010, 796.2, -970, 788.6, -927, 780.4],
+];
+
 /** The same as circles close to each other: [x, z, radius]. */
-export const STREET_TRACKS = LINES.flatMap(([r, x, z, ...rest]) => {
+const circles = (lines) => lines.flatMap(([r, x, z, ...rest]) => {
   const out = [[x, z, r]];
   for (let i = 0; i < rest.length; i += 2) {
     const [a, b] = out.at(-1), dx = rest[i] - a, dz = rest[i + 1] - b, n = Math.ceil(Math.hypot(dx, dz) / (r / 2));
@@ -56,3 +62,4 @@ export const STREET_TRACKS = LINES.flatMap(([r, x, z, ...rest]) => {
   }
   return out;
 });
+export const STREET_TRACKS = circles(LINES), STREET_LAWNS = circles(LAWNS);
