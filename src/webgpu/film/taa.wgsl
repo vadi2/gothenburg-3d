@@ -21,11 +21,12 @@ fn unsqueeze(c: vec3f) -> vec3f { return c / max(1.0 - max(c.r, max(c.g, c.b)), 
 fn toYCoCg(c: vec3f) -> vec3f { return vec3f(dot(c, vec3f(0.25, 0.5, 0.25)), dot(c, vec3f(0.5, 0.0, -0.5)), dot(c, vec3f(-0.25, 0.5, -0.25))); }
 fn fromYCoCg(c: vec3f) -> vec3f { return vec3f(c.x + c.y - c.z, c.x + c.z, c.x - c.y - c.z); }
 
-/** The history, read with a Catmull-Rom filter in five taps: a plain bilinear read would blur it more with every picture. */
+/** The history, read with a cubic filter in five taps: a plain bilinear read would blur it more with every picture. Sharper than Catmull-Rom's (0.5), which still lost a sixth of the fine detail while riding. */
+const CRISP = 0.75;
 fn past(uv: vec2f) -> vec3f {
   let p = uv * F.outSize; let c = floor(p - 0.5) + 0.5; let f = p - c;
-  let w0 = f * (-0.5 + f * (1.0 - 0.5 * f)); let w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
-  let w2 = f * (0.5 + f * (2.0 - 1.5 * f)); let w3 = f * f * (-0.5 + 0.5 * f);
+  let w0 = CRISP * f * (-1.0 + f * (2.0 - f)); let w1 = 1.0 + f * f * (CRISP - 3.0 + (2.0 - CRISP) * f);
+  let w2 = f * (CRISP + f * (3.0 - 2.0 * CRISP - (2.0 - CRISP) * f)); let w3 = CRISP * f * f * (f - 1.0);
   let w12 = w1 + w2;
   let at0 = (c - 1.0) / F.outSize; let at3 = (c + 2.0) / F.outSize; let at12 = (c + w2 / w12) / F.outSize;
   var sum = vec4f(0.0);
@@ -73,6 +74,8 @@ fn past(uv: vec2f) -> vec3f {
     if (a[i] > best) { best = a[i]; where_ = ix + off[i] - 1; }
     if (b[i] > best) { best = b[i]; where_ = ix + off[i]; }
   }
+  // On one and the same surface each pixel goes its own way: the road just below in the picture is nearer, too, and faster, and to follow that would smear it.
+  if (best < textureLoad(depthMap, clamp(ix, vec2i(0), last), 0) * 1.05) { where_ = ix; }
   var way = textureLoad(wayMap, clamp(where_, vec2i(0), last), 0);
   var motion = way.xy;
   if (best <= 0.0 && F.sky > 0.5) { // the sky has no motion of its own: it turns with the camera

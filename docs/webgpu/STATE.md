@@ -157,6 +157,10 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   sunlit houses less white. Kålltorp at noon, Majorna 18:00, a slope at 9:00, a yard by Heden at 13:00 and Brunnsparken looked at: right.
 - **Eight more places beside three.js** (30 December): Haga Nygata 12:00 and 22:00, Järntorget, Feskekörka, Lilla Bommen, Kungstorget in snow, Gamlestaden's mill in fog, Lindholmen 21:00: no new fault seen; dusk, night and glass better than there.
 - **Haze in rain** a third thinner (`sky/index.js`): one sees 4.3 km instead of 3; Liseberg's hill from Korsvägen was too pale.
+- **The picture while riding** (30 December; 8 m/s, 60 pictures a second, held against the same view standing still). The rider had no shadow, by day or under a lamp: shadows keep 12 pictures, and one that moves along was only a faint smear.
+  Now the past is over at once where the rays round a pixel say something quite different (`gather.wgsl`). Setts, signs and boards were blurred: every pixel followed the fastest of its neighbours, which on a road is always
+  the one below, and the history was read softly. Now each follows its own surface, and the read is sharper (`CRISP`, `taa.wgsl`). Haga and Avenyn at 640x360: fine detail 0.89 and 0.92 of the still picture's, before 0.84 and 0.85; flicker as before. With 67 % of the pixels 0.83 and 0.87, before 0.77 and 0.79.
+  (Recorded once with `film.draw` wrapped, then played back through eight versions of the film in two minutes.) Left: drops of rain are fainter in motion, wheels ragged, the dark right under moving things (light from all round keeps 40 pictures) comes late.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
