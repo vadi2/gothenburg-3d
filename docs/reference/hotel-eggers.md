@@ -1,6 +1,6 @@
 # Hotel Eggers, Drottningtorget (320,-98)
 
-The first old house one sees from the central station. From four photos (ids in brackets, [photos.md](photos.md)): [eggers-se], [eggers-front], [canal] of today, [eggers-1915] and [eggers-1902] of the
+The first old house one sees from the central station. From five photos (ids in brackets, [photos.md](photos.md)): [eggers-se], [eggers-front], [canal] of today, [eggers-1915] and [eggers-1902] of the
 Gothenburg City Museum on the hotel's own [history page](https://hoteleggers.se/en/about-us/our-history/). Used as reference only. (m) = measured on our map, (a) = estimated or assumed; the rest was seen.
 Not seen: the north and west fronts, the yard. The game's model is `eggers` in `src/features/landmarks/centre.js` (T23).
 
@@ -26,6 +26,20 @@ Not seen: the north and west fronts, the yard. The game's model is `eggers` in `
 Standard, 7997a383, 430,-29 facing yaw 281 and 372,-45 facing yaw 300, 14:00: a long peach palace with corner stones in a paler tone, five even rows of small single windows, a nearly black mansard with some
 fifteen white dormers and cream chimneys. No awning, no pair of windows, no parapet, no loggia (one small iron balcony over the door), no veranda. **Order by effect**: colour of wall and roof; the awnings; the dormers away and the flat gables over the pairs of windows;
 the two parapets with their gold name; the loggia; the veranda.
+
+## Across the street in the west: two houses, not one (from [canal])
+In the game (`chemist` in `src/features/landmarks/nordstan.js`, T36) one long cream house with a red-orange tile roof (`#8f4c38`) fills the whole side of the street. Real, from the canal northwards:
+
+**The gable house of 1912-14 on the canal's corner** (273,-45); its brown roof ends at z about -58 in the city's aerial photo of 2025, so it is about 25 m long.
+- Pale grey-white plaster: `#c6bdb6` towards the canal, `#767a81` in shade towards the street. Dark brown window frames: large windows of many panes on the upper floors, above them behind a plain band a **row of narrow ones close together**.
+- Above that a **steep skirt of nearly black-brown tiles** (`#291f1f`) with four single windows, each under a **small pointed gable of green copper**; then the steep roof in **dark brown tiles, `#56453e`**, with a row of half-round dormers, two broad chimneys and a green copper edge along the gable.
+- Canal side: the gable is plain and stands a little out, with **one tall strip of narrow windows** through three floors between slim pilasters, a small half-round balcony on top and a tiny opening under the point. To its left two axes of windows under the same skirt and pointed gables.
+  A slim green spire with an onion foot stands behind the gable's tip. The game has gable and spire; its gable is stepped and topped with green, the real one straight and pointed.
+
+**The hotel north of it** (264,-73, z about -92 to -58 (air)), later.
+- Above the shops four floors in **dark red brick, `#512926` in shade**, cut up by upright bands of glass two windows wide; the bands are broader than the brick between them.
+- On top of the brick a **floor of glass all along**, then a **high, smooth, steep roof of silver-grey sheet, `#8b939e`** (`#586068` where it is shaded), with five box-shaped grey dormers low down. The roof is as high as three floors (a) and rises above the gable house's.
+- A sign with large letters on the roof (leave the name out).
 
 ## The bridge in front (424,-28) and the canal's south quay
 [eggers-se]: railing of **green cast iron, `#666f5e`, with thin pale green posts and small arches between them**, flower boxes hung on the inside, lamp posts of the same iron with one six-sided lantern each.
