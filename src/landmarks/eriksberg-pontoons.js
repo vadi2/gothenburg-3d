@@ -4,7 +4,7 @@
 import { DROP } from '../core/low-water.js';
 import { gangway } from './ship-parts.js';
 
-const SLABS = '#a39d93', PALE = '#b4b6ac', SIDE = '#6f6c66', TIMBER = '#a98d6c', WORN = '#84694c', STONE = '#8b8b84', RISER = '#6e6f69';
+const SLABS = '#a39d93', PALE = '#b4b6ac', SIDE = '#6f6c66', TIMBER = '#857662', WORN = '#71604c', STONE = '#8b8b84', RISER = '#6e6f69';
 const FLOAT = 0.55; // m, a floating deck over the water
 /** Corners as [east, north], from x, z, x, z … */
 const at = (...p) => Array.from({ length: p.length / 2 }, (_, i) => [p[2 * i], -p[2 * i + 1]]);

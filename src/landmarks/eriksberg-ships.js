@@ -1,23 +1,23 @@
 // The ships along the two jetties at Eriksberg's quay, beside the three-master (three-master.js), which the map does not have. Place, length, beam, heading, the colours of
-// the decks and what stands on them are read off the city's aerial photo of 2025 (CC0). Guesses: every height, the colours of the hulls, the rigs. No names on them.
+// the decks and what stands on them are read off the city's aerial photo of 2025 (CC0); five lie up to 2 m further out than there, clear of the map's jetties. Guesses: every height, the colours of the hulls, the rigs. No names on them.
 // Drawn with the sculptor of landmarks-river.js: u points to the bow, v to port, y up from the water. No three.js or ctx here.
 import { pointInRing } from '../core/geo.js';
-import { ANTIFOUL, BLACK, BUFF, CREAM, DARK, GREY, PLANK, STEEL, WOOD, funnel, hatch, house, hull, lifeboat, mast, ports, rails } from './ship-parts.js';
+import { ANTIFOUL, BLACK, BUFF, CREAM, DARK, GREY, PLANK, STEEL, WOOD, funnel, hatch, house, hull, mast, ports, rails } from './ship-parts.js';
 
 const WHITE = '#e9e9e4', NAVY = '#27476e', AQUA = '#7fb0bb', SEA = '#53806a', MOSS = '#7d927a', TARP = '#4d7a70', HAZE = '#8f9a94', ROOF = '#1f5a4c', CANVAS = '#cfcab8', TAR = '#33302e', SHEET = '#8b8f88';
 const PANE = { hex: '#3f5a68', g: 1, lit: 0.35 };
 
 /** Bow and stern [x, z], beam, the hull as ship-parts.js takes it, and what stands on deck. */
 const SHIPS = [
-  { bow: [-2880.6, 645.6], stern: [-2873.4, 673.9], beam: 6.2, build: yacht, spec: { deck: 1.9, bow: 1.5, stern: 0.2, hull: WHITE, boot: NAVY, floor: NAVY, transom: 0.7, bulwark: 0.3 } },
+  { bow: [-2881.2, 645.8], stern: [-2874, 674.1], beam: 6.2, build: yacht, spec: { deck: 1.9, bow: 1.5, stern: 0.2, hull: WHITE, boot: NAVY, floor: NAVY, transom: 0.7, bulwark: 0.3 } },
   { bow: [-2870.8, 630.8], stern: [-2865.2, 647.2], beam: 4.8, build: yacht, spec: { deck: 1.3, bow: 1.1, stern: 0.2, hull: WHITE, boot: ANTIFOUL, floor: '#b9bcb6', transom: 0.6, bulwark: 0.2 } },
   { bow: [-2821.2, 708], stern: [-2846.2, 647.6], beam: 10.2, build: cargo, spec: { deck: 3.3, bow: 1.8, stern: 1.2, hull: '#3f6350', boot: ANTIFOUL, floor: MOSS, transom: 0.5, bulwark: 0.9, fine: 3.4, raised: [0.7, 1.7] } },
-  { bow: [-2810.4, 743.4], stern: [-2822.6, 714.2], beam: 7, build: guard, spec: { deck: 2.1, bow: 1.5, stern: 0.1, hull: GREY, boot: BLACK, floor: '#6e7672', transom: 0.75, bulwark: 0.4 } },
-  { bow: [-2907.8, 725.2], stern: [-2898, 758], beam: 9.2, build: liner, spec: { deck: 2.9, bow: 1.8, stern: 0.6, hull: NAVY, boot: ANTIFOUL, floor: AQUA, transom: 0.5, bulwark: 0.9 } },
+  { bow: [-2810.1, 743.3], stern: [-2822.3, 714.1], beam: 7, build: guard, spec: { deck: 2.1, bow: 1.5, stern: 0.1, hull: GREY, boot: BLACK, floor: '#4b514e', transom: 0.75, bulwark: 0.4 } },
+  { bow: [-2905.9, 724.4], stern: [-2896.1, 757.2], beam: 9.2, build: liner, spec: { deck: 2.9, bow: 1.8, stern: 0.6, hull: NAVY, boot: ANTIFOUL, floor: AQUA, transom: 0.5, bulwark: 0.9 } },
   { bow: [-2923, 738.8], stern: [-2914.6, 763], beam: 5.2, build: twoMaster, spec: { deck: 1.5, bow: 1.1, stern: 0.5, hull: '#cfd3cc', boot: '#3b5a4c', floor: HAZE, transom: 0.45, bulwark: 0.45 } },
   { bow: [-2902.8, 796], stern: [-2912.8, 769.6], beam: 7.4, build: oldSailer, spec: { deck: 2.1, bow: 1.4, stern: 0.9, hull: TAR, boot: ANTIFOUL, floor: '#6b635c', transom: 0.55, bulwark: 0.8 } },
-  { bow: [-2887, 787.4], stern: [-2895.4, 764.8], beam: 5, build: workBoat, spec: { deck: 1.3, bow: 0.9, stern: 0.2, hull: '#33483f', boot: ANTIFOUL, floor: SEA, transom: 0.7, bulwark: 0.4, fine: 3.5 } },
-  { bow: [-2889.4, 766.6], stern: [-2884.4, 781.6], beam: 4.4, build: covered, spec: { deck: 1.1, bow: 0.8, stern: 0.3, hull: '#e2e0d6', boot: ANTIFOUL, floor: PLANK, transom: 0.45 } },
+  { bow: [-2885.6, 786.8], stern: [-2894, 764.2], beam: 5, build: workBoat, spec: { deck: 1.3, bow: 0.9, stern: 0.2, hull: '#33483f', boot: ANTIFOUL, floor: SEA, transom: 0.7, bulwark: 0.4, fine: 3.5 } },
+  { bow: [-2887.7, 765.9], stern: [-2882.7, 780.9], beam: 4.4, build: covered, spec: { deck: 1.1, bow: 0.8, stern: 0.3, hull: '#e2e0d6', boot: ANTIFOUL, floor: PLANK, transom: 0.45 } },
   { bow: [-2838.8, 760.2], stern: [-2826, 794.4], beam: 9.6, build: tender, spec: { deck: 2.6, bow: 2, stern: 0.7, hull: '#5d7f6d', boot: ANTIFOUL, floor: SEA, transom: 0.6, bulwark: 0.8, raised: [0.12, 1.6] } },
 ].map((ship) => {
   const { bow: [x0, z0], stern: [x1, z1] } = ship;
@@ -27,8 +27,11 @@ const SHIPS = [
 /** One model for them all; its middle is on the jetty between them, so that `heightAt` there is the quay's. */
 export const ERIKSBERG_SHIPS = { name: 'Ships at Eriksberg', e: -2875, n: -720, afloat: true, build: fleet };
 
+/** The two pontoons beside them, as eriksberg-pontoons.js draws them. */
+const PONTOONS = [{ e: -2939.5, n: -697.7, angle: -1.13, half: 25.1, beam: 3.2 }, { e: -2913.8, n: -640.1, angle: 0.381, half: 25.3, beam: 2.2 }];
+
 /** Is a boat 5 m across here in the way of one of them? Nobody else moors there. */
-export const byShips = (x, z) => x > -2940 && x < -2795 && z > 620 && z < 810 && SHIPS.some(({ e, n, angle, half, beam }) => {
+export const byShips = (x, z) => x > -2960 && x < -2795 && z > 620 && z < 810 && [...SHIPS, ...PONTOONS].some(({ e, n, angle, half, beam }) => {
   const c = Math.cos(angle), k = Math.sin(angle), a = half + 5, b = beam / 2 + 4;
   return pointInRing(x, z, [[a, b], [a, -b], [-a, -b], [-a, b]].flatMap(([u, v]) => [e + u * c - v * k, -(n + u * k + v * c)]));
 });
@@ -63,7 +66,6 @@ function cargo(m) {
   const { s, L, B, deck, rail } = m, y = deck(-L * 0.7);
   const a = house(m, -L * 0.93, -L * 0.5, B * 0.82, y, 2.5, CREAM, CANVAS, { step: 2.2 }), b = house(m, -L * 0.72, -L * 0.48, B * 0.72, a, 2.4, CREAM, CANVAS, { step: 1.9 }), c = house(m, -L * 0.6, -L * 0.48, B * 0.8, b, 2.3, CREAM, WHITE, { step: 1.1 });
   funnel(s, -L * 0.68, b, 4, 1.1, SEA, CREAM); mast(s, -L * 0.55, c, c + 5, CREAM);
-  for (const d of [-1, 1]) lifeboat(s, -L * 0.8, d * B * 0.6, a + 0.3, 5.5);
   const N = 15, u0 = -L * 0.42, step = (L * 0.8) / N;
   s.box(u0, u0 + L * 0.8, -B * 0.55, B * 0.55, deck(0) - 0.1, deck(0) + 1.1, MOSS);
   for (let i = 0; i < N; i++) s.box(u0 + i * step + 0.06, u0 + (i + 1) * step - 0.06, -B * 0.58, B * 0.58, deck(0) + 1.1, deck(0) + 1.3, SHEET);
@@ -76,7 +78,7 @@ function cargo(m) {
 /** A grey ship of the kind the navy or the coast guard sells off. */
 function guard(m) {
   const { s, L, B, deck } = m, y = deck(0);
-  const a = house(m, -L * 0.45, L * 0.35, B * 0.68, y, 2.2, GREY, '#7b847f', { step: 2.6 }), b = house(m, -L * 0.05, L * 0.28, B * 0.56, a, 2.1, GREY, '#7b847f', { step: 1.1 });
+  const a = house(m, -L * 0.45, L * 0.35, B * 0.68, y, 2.2, GREY, '#59605c', { step: 2.6 }), b = house(m, -L * 0.05, L * 0.28, B * 0.56, a, 2.1, GREY, '#59605c', { step: 1.1 });
   const t = mast(s, -L * 0.02, b, b + 6, DARK, 0.12); s.beam([t[0] + 0.1, -1.6, b + 4], [t[0] + 0.1, 1.6, b + 4], 0.06, 0.06, DARK, 4); stays(m, -L * 0.02, t);
   funnel(s, -L * 0.24, a, 2.4, 0.7, GREY); hatch(s, -L * 0.8, -L * 0.58, B * 0.4, deck(-L * 0.7), SHEET); rails(m, -L * 0.95, L * 0.93, '#7b847f', 2.2);
 }
@@ -87,7 +89,6 @@ function liner(m) {
   const a = house(m, -L * 0.12, L * 0.52, B * 0.8, y, 2.4, WHITE, AQUA, { step: 1.9 }), b = house(m, L * 0.12, L * 0.5, B * 0.66, a, 2.3, WHITE, WHITE, { step: 1.2 });
   funnel(s, L * 0.02, a, 4.2, 1, NAVY, WHITE); stays(m, L * 0.1, mast(s, L * 0.1, b, b + 7, WHITE));
   hatch(s, -L * 0.52, -L * 0.22, B * 0.36, deck(-L * 0.4), WHITE); house(m, -L * 0.88, -L * 0.7, B * 0.5, deck(-L * 0.8), 2, WHITE, WHITE, { step: 1.4 });
-  for (const d of [-1, 1]) lifeboat(s, -L * 0.02, d * B * 0.72, a + 0.3, 5);
   ports(m, -L * 0.7, L * 0.6, 2.6, 1.7);
 }
 /** Two masts without sails and a pole at the bow. */
@@ -127,6 +128,6 @@ function tender(m) {
   const edge = [-0.46, -0.6, -0.75, -0.88, -0.97].map((t) => [t * L, m.side(t * L) * 0.96]);
   s.prism([...edge.map(([u, v]) => [u, v]), ...edge.reverse().map(([u, v]) => [u, -v])], aft, aft + 0.12, CANVAS, CANVAS);
   for (const [u, v] of edge) for (const d of [-1, 1]) s.beam([u, d * v * 0.96, deck(u)], [u, d * v * 0.96, aft], 0.05, 0.05, CREAM, 5);
-  hatch(s, L * 0.24, L * 0.42, B * 0.36, deck(L * 0.3), SEA); lifeboat(s, -L * 0.34, B * 0.62, a + 0.3, 5);
+  hatch(s, L * 0.24, L * 0.42, B * 0.36, deck(L * 0.3), SEA);
   s.beam([L * 0.62, 0, deck(L * 0.62)], [L * 0.62, 0, deck(L * 0.62) + 1.3], 0.7, 0.6, STEEL, 10, true); ports(m, -L * 0.5, L * 0.5, 2.6, 1.6);
 }
