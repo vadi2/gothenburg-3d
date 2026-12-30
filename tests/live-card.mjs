@@ -141,12 +141,29 @@ async function large(name, page, asked, opener, { touch = false, place = 'Haga' 
     await page.waitForFunction(() => !history.state?.viewer);
     await page.waitForTimeout(100); // for a second step back, which would leave the game
     same(`${name}: ${how} closes it and nothing else`, await game(), was);
-    check(`${name}: then the keys are the game's again`, await page.evaluate(() => document.activeElement === document.body), await page.evaluate(() => document.activeElement.outerHTML.slice(0, 80)));
+    const free = () => page.evaluate(() => document.activeElement === document.body);
+    await until(free);
+    check(`${name}: after ${how} the keys are the game's again`, await free(), await page.evaluate(() => document.activeElement.outerHTML.slice(0, 80)));
   };
   await shut('Escape', () => page.keyboard.press('Escape'));
   await shut('a click beside it', () => (touch ? page.touchscreen.tap(size.width / 2, 3) : page.mouse.click(size.width / 2, 3)));
   await shut('Back', () => page.goBack());
   await shut('its button', () => act(viewer.getByRole('button', { name: 'Close' })));
+  // Chrome 153 says only later that it is closed, on a slow computer much later: a key pressed until then is the game's all the same. (Chrome 159 lets go by itself.)
+  const kept = [];
+  for (const how of ['its button', 'a click beside it', 'Back']) {
+    await act(opener);
+    await viewer.waitFor({ state: 'visible' });
+    kept.push(await page.evaluate((how) => new Promise((done) => {
+      const large = document.getElementById('viewer'), focus = () => done(document.activeElement.id || document.activeElement.tagName);
+      if (how === 'Back') { addEventListener('popstate', focus, { once: true }); history.back(); return; } // after the viewer's own listener
+      (how === 'its button' ? large.querySelector('.viewer-head button') : large).click();
+      focus();
+    }), how));
+    await viewer.waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => !history.state?.viewer);
+  }
+  same(`${name}: closed by its button, by a click beside it or by Back, it lets go of the keys at once`, kept, ['BODY', 'BODY', 'BODY']);
   // Opened again before the step back in the history has arrived, as happens on a slow computer: it stays, and Back closes it.
   await act(opener);
   await viewer.waitFor({ state: 'visible' });
