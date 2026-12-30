@@ -319,7 +319,7 @@ async function without() { // Somebody who does not want it
   same('on Hisingen its own clues come, round and round', swapped.map((id) => clues.find((c) => c.id === id)?.area), Array(5).fill('hisingen'));
   // The last one of its district and of its theme.
   await fill(clues.filter(({ id }) => id !== 'tyska-kyrkan'));
-  await open('', false);
+  await open();
   await guess(page, [-104, 88], [-104, 52]);
   check('a district and a theme are complete', /Nordstaden: all \d+ found\s+Churches: all \d+ found/.test(await card(page)), await card(page));
   await page.keyboard.press('KeyJ');
