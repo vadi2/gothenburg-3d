@@ -87,7 +87,7 @@ const STANDS_AT = [['Järntorget', -868.1, 882.5, 2.86], ['Mölndalsvägen', 185
 
 let city;
 try {
-  city = await cityPage();
+  city = await cityPage({ looks: false });
   const { page } = city;
   const r = await page.evaluate(async ({ places, shut, open, busway, standsAt }) => {
     const { ctx, land } = window.__game, breathe = () => new Promise((q) => { setTimeout(q, 0); });
