@@ -18,7 +18,7 @@ function plate(p, f, ring, y, thick, busy, more) {
   flatRoof(p, f, ring, y, { up: 0.12, edge: 0.35, coping: ROOF, busy, ...more });
 }
 /** Rows of solar panels on a flat roof at `y`, tilted towards +z. */
-function solar(f, y, fields) {
+export function solar(f, y, fields) {
   for (const [x0, x1, z0, z1] of fields) for (let z = z0; z < z1 - 0.8; z += 1.15) f.quad(CELLS, [x0, y + 0.08, z + 1], [x1, y + 0.08, z + 1], [x1, y + 0.3, z], [x0, y + 0.3, z], [0, 1, 0.22]);
 }
 
