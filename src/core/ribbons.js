@@ -17,6 +17,17 @@ export function footpathColor(ax, az, bx, bz, width, kind) {
   return { r: 0.36 + 0.04 * (off - Math.floor(off)), g: 0.33 + 0.03 * t, b: 0.2 + 0.03 * kind + PER_METRE * Math.min(width, WIDEST) };
 }
 
+/** Offsets of a street's edge from its centreline at point i, as buildRibbons mitres them (for a half width of 1). */
+export function miter(p, i) {
+  const n = p.length / 2;
+  let nx = 0, nz = 0, m = 1, fx = 0, fz = 0;
+  if (i > 0) { const dx = p[2 * i] - p[2 * i - 2], dz = p[2 * i + 1] - p[2 * i - 1], l = Math.hypot(dx, dz) || 1; fx = -dz / l; fz = dx / l; nx += fx; nz += fz; }
+  if (i < n - 1) { const dx = p[2 * i + 2] - p[2 * i], dz = p[2 * i + 3] - p[2 * i + 1], l = Math.hypot(dx, dz) || 1; nx += -dz / l; nz += dx / l; }
+  const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
+  if (i > 0 && i < n - 1) m = Math.min(1 / Math.max(Math.abs(fx * nx + fz * nz), 0.3), 2.5);
+  return [nx * m, nz * m];
+}
+
 /**
  * items: [{ xz: Float64Array, width, color: { r, g, b }, y, colors: a colour per piece, instead of color, tips: 1 to round off
  *   the first end, 2 the last, 3 both, halves: half the width at every point, instead of width,
