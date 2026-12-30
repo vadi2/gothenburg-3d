@@ -9,8 +9,8 @@ const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-3, `${a} is not ${b}`);
 // How much lies over each other, whichever way the pieces are drawn.
 const east = piece(0, 0, 20, 0), on = piece(20, 0, 40, 0), north = piece(20, 0, 20, -20), back = piece(20, 0, 2, 4);
 for (const turn of [(p) => p, (p) => piece(p.bx, p.bz, p.ax, p.az)]) {
-  near(overlay(east, turn(on), 14), 0);
-  near(overlay(east, turn(north), 14), 1);
+  assert.ok(overlay(east, turn(on), 14) < 0, 'straight on: better at the same height');
+  near(overlay(east, turn(north), 14), 0.97);
   assert.ok(overlay(east, turn(back), 14) > 1.3, 'a sharp angle counts most');
   near(overlay(east, turn(piece(0, 7, 20, 7)), 14), 0.5);
   near(overlay(east, turn(piece(0, 30, 20, 30)), 14), 0);

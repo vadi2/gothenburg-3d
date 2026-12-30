@@ -238,7 +238,6 @@ function* createTiles(ctx, group, streets, crossings, photo, islands, lawn) {
     for (const rail of rails) rail();
     for (const p of src.kerbs) {
       if (++n % 8 === 0) yield;
-      out.down = letDown(p, streets, PAVE_MOST);
       kerbSide(ctx, streets, crossings, p, 1, out, wear, flat);
       kerbSide(ctx, streets, crossings, p, -1, out, wear, flat);
       if (p.i === 0) bend(ctx, streets, crossings, p, p.ax, p.az, out);
@@ -700,7 +699,8 @@ const arcsOf = (ctx, streets, crossings, p, side) => (p.corners ?? []).filter((o
 
 function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
   const frame = framesOf(p, side), walks = ((p.walks ??= {})[side] = []), runs = cutRuns(ctx, streets, crossings, p, side);
-  for (const { c, walk } of arcsOf(ctx, streets, crossings, p, side)) cornerArc(ctx, c, walk, out);
+  for (const { c, walk } of arcsOf(ctx, streets, crossings, p, side)) cornerArc(ctx, streets, c, walk, out);
+  out.down = letDown(p, streets, PAVE_MOST);
   let start = 0; // of the run that the sloping parts belong to
   runs.forEach(({ t0, t1, st, a, b, corner }, i) => {
     if (st === NONE) return;
@@ -813,21 +813,22 @@ function bend(ctx, streets, crossings, p, x, z, out) {
   const a = side(me, -me.uz, me.ux), b = side(next, next.uz, -next.ux);
   if (a.kind === NONE || b.kind === NONE) return;
   const from = Math.atan2(me.ux, -me.uz), steps = Math.ceil(gap / 0.3), mix = (u, v, k) => u + (v - u) * k;
-  const inner = inInnerCity(x, z);
+  const inner = inInnerCity(x, z), [ownDown, nextDown] = [p, q].map((s) => letDown(s, streets, PAVE_MOST));
   const cut = (k) => {
     const w = from + gap * k, hw = mix(a.hw, b.hw, k), width = mix(a.width, b.width, k), py = mix(a.py, b.py, k), low = mix(a.open ? Math.min(a.py, OPEN_Y) : a.py, b.open ? Math.min(b.py, OPEN_Y) : b.py, k);
-    return { ex: Math.cos(w), ez: Math.sin(w), hw, width, ky: mix(a.ky, b.ky, k), top: (d) => mix(py, low, Math.min(1, Math.max(0, (d - 0.4) / Math.max(0.1, width - 0.4)))) };
+    return { ex: Math.cos(w), ez: Math.sin(w), hw, width, ky: mix(a.ky, b.ky, k), down: mix(ownDown, nextDown, k), top: (d) => mix(py, low, Math.min(1, Math.max(0, (d - 0.4) / Math.max(0.1, width - 0.4)))) };
   };
   layArc(ctx, out, steps, cut, (c, d) => [x + c.ex * d, z + c.ez * d], inner);
 }
 
 /**
- * Kerb and pavement in an arc, in steps. cut(k): its cross-section at the share k of the way, { ex, ez: away from the middle of the arc, hw, width, ky, top }; at(cut, d): the point there,
+ * Kerb and pavement in an arc, in steps. cut(k): its cross-section at the share k of the way, { ex, ez: away from the middle of the arc, hw, width, ky, down: how far all of it is let down, top }; at(cut, d): the point there,
  * d m from where hw is measured. inwards: 1 if the pavement lies outside the arc, -1 inside it.
  */
 function layArc(ctx, out, steps, cut, at, inner, inwards = 1) {
   const [u0, u1] = inner ? PAVE.setts : PAVE.slabs, [k0, k1] = PAVE.kerb, size = PAVE.size;
-  const pt = (c, d, y) => { const [px, pz] = at(c, d); return [px, paveY(ctx, px, pz) + y, pz]; };
+  const pt = (c, d, y) => { const [px, pz] = at(c, d); return [px, paveY(ctx, px, pz) + y - c.down, pz]; };
+  out.down = 0; // each cut has its own
   for (let i = 0; i < steps; i++) {
     const A = cut(i / steps), B = cut((i + 1) / steps), backA = A.hw + KERB_W, backB = B.hw + KERB_W, wide = Math.max(A.width, B.width);
     const [mA, mB] = [[A, backA], [B, backB]].map(([q, d]) => at(q, d + wide / 2)), long = Math.max(0.05, Math.hypot(mA[0] - mB[0], mA[1] - mB[1])), va = i * long / size, vb = va + long / size, away = [(A.ex + B.ex) * inwards, 0, (A.ez + B.ez) * inwards], back = [-away[0], 0, -away[2]], up = [0, 1, 0];
@@ -864,10 +865,10 @@ function cornerWalk(ctx, streets, crossings, c) {
   return walk;
 }
 
-function cornerArc(ctx, c, walk, out) {
+function cornerArc(ctx, streets, c, walk, out) {
   c.laid = true;
-  const [a, b] = walk.ends, { from, turn } = arcOf(c);
-  const cut = (k) => ({ ex: Math.cos(from + turn * k), ez: Math.sin(from + turn * k), hw: 0, width: walk.width(k), ky: walk.ky(k), top: (d) => walk.top(k, d), end: k ? k === 1 && b : a });
+  const [a, b] = walk.ends, { from, turn } = arcOf(c), [da, db] = c.pieces.map((p) => letDown(p, streets, PAVE_MOST));
+  const cut = (k) => ({ ex: Math.cos(from + turn * k), ez: Math.sin(from + turn * k), hw: 0, width: walk.width(k), ky: walk.ky(k), down: da + (db - da) * k, top: (d) => walk.top(k, d), end: k ? k === 1 && b : a });
   // It begins and ends exactly as the straight pavements do, whose ends are askew by a bend of the street.
   layArc(ctx, out, Math.ceil(Math.abs(turn) / 0.25), cut, (q, d) => (q.end ? q.end.at(d) : [c.cx + q.ex * (c.r - d), c.cz + q.ez * (c.r - d)]), inInnerCity(c.x, c.z), -1);
 }
