@@ -25,4 +25,7 @@ const second = lists.map((l) => l.done());
 globalThis.Float32Array = Real;
 check('the next lists make no new memory', allocated.length === 0, `${allocated.length} new pieces for 90,000 numbers`);
 check('and leave those before them as they were', first.every((a, k) => equal(a, Real.from(plain[k]))) && second.every((a, k) => a.length === 18000 && a[0] === k && a[17999] === -8999), 'both read again');
+const dropped = new NumberList();
+dropped.push(1, 2, 3); dropped.drop();
+check('a list whose numbers are not wanted is empty', dropped.length === 0 && dropped.done().length === 0, 'dropped');
 if (failed) { console.error(`${failed} checks failed`); process.exit(1); }

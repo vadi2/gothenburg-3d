@@ -985,8 +985,8 @@ class Builder {
     g.setAttribute('color', new T.BufferAttribute(this.col.done(), 3));
     yield;
     g.setAttribute('glow', new T.BufferAttribute(this.glow.done(), 1));
-    if (rooms) { g.setAttribute('room', new T.BufferAttribute(this.room.done(), 1)); g.setAttribute('doorway', new T.BufferAttribute(this.doorway.done(), 3)); }
-    else { g.setAttribute('kind', new T.Uint8BufferAttribute(this.kind, 1)); g.setAttribute('at', new T.BufferAttribute(this.at.done(), 3)); g.setAttribute('away', new T.Int8BufferAttribute(this.away, 4, true)); }
+    if (rooms) { g.setAttribute('room', new T.BufferAttribute(this.room.done(), 1)); g.setAttribute('doorway', new T.BufferAttribute(this.doorway.done(), 3)); this.at.drop(); }
+    else { g.setAttribute('kind', new T.Uint8BufferAttribute(this.kind, 1)); g.setAttribute('at', new T.BufferAttribute(this.at.done(), 3)); g.setAttribute('away', new T.Int8BufferAttribute(this.away, 4, true)); this.room.drop(); this.doorway.drop(); }
     yield;
     g.setIndex(this.idx.concat(this.fine));
     yield;
