@@ -6,7 +6,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 import { pathRise } from '../src/core/path-rise.js';
-import { KERBED } from '../src/core/road-width.js';
+import { KERBED, linesOf } from '../src/core/road-width.js';
 import { near } from './lib/near.mjs';
 import { underStreets } from './lib/under-streets.mjs';
 
@@ -201,6 +201,11 @@ const km = (list) => list.reduce((sum, { p }) => { for (let i = 2; i < p.length;
 const wrong = laidPaths.filter((s) => !LAID[s.s] || !(s.f > 1)), laid = Object.keys(LAID).map((kind) => km(laidPaths.filter((s) => s.s === +kind))), laidOk = !wrong.length && Object.values(LAID).every((least, i) => laid[i] >= least);
 if (!laidOk) bad++;
 console.log(`${laidOk ? 'ok  ' : 'FAIL'} beside a cycle path people walk on slabs for ${laid[0].toFixed(1)} km and on reddish asphalt for ${laid[1].toFixed(1)} km (at least ${Object.values(LAID).join(' and ')}), nowhere without a line between${wrong.map((s) => `; ${s.p[0] / 10},${-s.p[1] / 10}`).join('')}`);
+// Paths on either side of a main street, each for one direction: pipeline/one_way_paths.py. Bikes keep to the middle of their side there, and no dashes divide it.
+const ONE_WAY = 26, oneWays = segments.filter((s) => s.c === 'cycleway' && s.ow), dashed = oneWays.filter((s) => linesOf(s).some((l) => l.gap)); // km at least: 31.5 on 30 December
+const oneWayOk = km(oneWays) >= ONE_WAY && !dashed.length;
+if (!oneWayOk) bad++;
+console.log(`${oneWayOk ? 'ok  ' : 'FAIL'} ${km(oneWays).toFixed(1)} km of cycle path are for one direction (at least ${ONE_WAY}), ${dashed.length} of them with a line down the middle all the same`);
 const { found: under, metres: covered } = underStreets(segments);
 if (covered > UNDER_STREETS) bad++;
 near('m of cycle path under a street beside it', covered, UNDER_STREETS);

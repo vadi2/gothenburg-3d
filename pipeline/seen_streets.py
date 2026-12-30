@@ -16,7 +16,7 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 
 # World metres, x east and z south, as in the game's address. "ends": where the map has the two ends. "line": where it runs instead.
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
-# "c", "sc", "w" (dm), "s" (the surface, as in path_surfaces.py), "ln" and "np" (as in no_pavements.py) are set as they stand; "sc" or "s": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there.
+# "c", "sc", "w" (dm), "s" (the surface, as in path_surfaces.py), "ln" and "np" (as in no_pavements.py) are set as they stand; "sc", "s" or "f": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there. "new": the map has no such path.
 SEEN = [
     # Centralstationen: the low strips between the tracks, for the carts of those who work there: no streets, and no tyre marks (T24, src/features/train-platforms.js)
     {"ends": [(397.5, -209.4), (669.4, -296.1)], "drop": True}, {"ends": [(386.1, -243.7), (557.5, -299.7)], "drop": True}, {"ends": [(391.9, -226.1), (663.7, -309.6)], "drop": True},
@@ -24,6 +24,9 @@ SEEN = [
     *({"ends": ends, "s": None} for ends in (
         [(494.3, 539.0), (517.7, 513.2)], [(482.9, 528.1), (509.3, 502.0)], [(487.7, 533.5), (513.2, 506.9)],
         [(479.3, 524.1), (505.5, 497.2)], [(472.6, 516.0), (499.2, 487.1)], [(475.7, 520.2), (501.4, 491.8)])),
+    # The covered footbridge from the trade fair to Focushuset: its two ways run inside it, a floor above the street (src/features/landmarks/focushuset.js)
+    {"ends": [(1511.2, 940.4), (1452.8, 951.9)], "drop": True},
+    {"ends": [(1510.6, 936.1), (1452.3, 947.9)], "drop": True},
     # Gunnebogatan's bridge in Mölndal: a second lane begins on it, without a square step in its edge (not seen: the city's photo ends before it)
     {"ends": [(2815.4, 4719.1), (2801.2, 4719.0)], "w": 78},
     {"ends": [(2924.2, 4731.7), (2956.2, 4741.3)], "w": 80},
@@ -272,6 +275,18 @@ SEEN = [
     {"ends": [(1044.7, 2671.3), (981.6, 2788.5)], "split": (1022.1, 2719.2)},
     {"ends": [(1022.1, 2719.2), (981.6, 2788.5)], "split": (1003.5, 2740.8)},
     {"ends": [(1022.1, 2719.2), (1003.5, 2740.8)], "drop": True},
+    # Sprängkullsgatan, from the university's entrance to Pilgatan: no asphalt for bikes and no line, but slabs from the kerb to the wall (street photos of April 2025). Trees and bike stands stand in
+    # a strip of 1.4 m along the kerb, everybody rides and walks on the 2.4 m behind it, between the city's edge of the cycle path and the house (T49)
+    {"ends": [(-594.0, 1490.8), (-360.3, 853.0)], "split": (-460.8, 1242.3)},
+    {"ends": [(-460.8, 1242.3), (-360.3, 853.0)], "split": (-395.4, 1149.1)},
+    {"ends": [(-460.8, 1242.3), (-395.4, 1149.1)], "c": "path", "s": 2, "f": None, "w": 24, "line": [
+        (-460.8, 1242.3), (-458.7, 1239.3), (-454.8, 1234.8), (-450.6, 1230.6), (-446.5, 1226.1), (-434.7, 1212.5), (-430.6, 1208.2), (-426.7, 1203.5), (-422.6, 1199.3),
+        (-418.7, 1194.7), (-410.8, 1185.8), (-406.4, 1181.6), (-403.2, 1177.0), (-401.3, 1171.3), (-395.4, 1149.1)]},
+    # Stora Badhusgatan before Merkurhuset: a one-way lane of asphalt along the kerb, 1.6 m, then a row of eight trees, then slabs for walking (the city's aerial photo of 2025).
+    # Its kerb goes on from the wider path before it, the line does not.
+    {"ends": [(-597.8, 321.2), (-686.3, 432.4)], "split": (-654.1, 386.3)},
+    {"ends": [(-654.1, 386.3), (-686.3, 432.4)], "w": 16, "f": None, "s": None, "line": [(-654.1, 386.3), (-655.2, 389.1), (-661.5, 398.2), (-672.7, 414.8), (-685.2, 433.2)]},
+    {"ends": [(-654.1, 386.3), (-685.2, 433.2)], "new": True, "c": "footway", "s": 2, "w": 22, "line": [(-654.1, 386.3), (-658.6, 388.7), (-684.4, 426.9), (-685.2, 433.2)]},
 ]
 # Paths of a reddish asphalt: most of their length lies in one of these outlines. They get "s": 7, as the numbers of path_surfaces.py and street_setts.py go up to 6.
 REDDISH = [[(-4456, 4687), (-4448, 4687), (-4438, 4728), (-4400, 4693), (-4330, 4685), (-4330, 4712), (-4350, 4716), (-4350, 4738), (-4334, 4741), (-4334, 4752),
@@ -326,6 +341,12 @@ def fix(segs):
                 line[i] = q if math.dist(q, line[i]) <= 10 else line[i]
         if line and any(points(s) == line for s in roads):
             continue
+        if seen.get("new"):
+            s = {"t": "road", **{k: seen[k] for k in ("c", "w", "s") if k in seen}, "p": [v for p in line for v in p]}
+            roads.append(s)
+            segs.append(s)
+            changed += 1
+            continue
         at = dm(seen["split"]) if "split" in seen else None
         inner = lambda s: min((math.dist(p, at), k) for k, p in enumerate(points(s)[1:-1], 1)) if len(s["p"]) > 4 else (math.inf, 0)
         off = lambda s: max(math.dist(points(s)[0], a), math.dist(points(s)[-1], b)) if at is None or line or inner(s)[0] <= NEAR * 10 else math.inf
@@ -363,8 +384,8 @@ def fix(segs):
                 print("no point to move any more:", was, "of", seen["ends"])
         for t in roads if move else []:
             t["p"] = [v for p in points(t) for v in move.get(p, p)]
-        s.update({k: seen[k] for k in ("c", "sc", "w", "s", "ln", "np") if k in seen})
-        for k in ("sc", "s"):
+        s.update({k: seen[k] for k in ("c", "sc", "w", "s", "f", "ln", "np") if k in seen})
+        for k in ("sc", "s", "f"):
             if s.get(k, "") is None:
                 del s[k]
         changed += json.dumps(s) != before
