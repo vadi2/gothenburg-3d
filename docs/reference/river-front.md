@@ -93,6 +93,7 @@ The same river, sampled off five views, near the camera and far out:
 | Even cloud | **neutral grey** `#969695` | `#a8aaaa` |
 | Evening, blue sky with clouds | dark blue-grey `#58636c` | `#6b7a85` |
 | Bright sun and wind, from Eriksberg | **deep blue** `#436083` with small sharp waves, dark troughs | `#59759b` |
+| From high above, sun, by Eriksberg (photo; the city's aerial photos of 2021 and 2025) | nearly black blue-green `#232f33`; `#2d3a30`, `#273c35` | |
 | *Game*, half clear, 13:00 | **green** `#556559` | `#8a9997` |
 
 It takes the sky's colour every time and is never green in these photos. (The sheltered water at Klippan is, [klippan](klippan-karl-johansgatan-hotel.md); from the air the river is green-grey, [water](water-and-quays.md).)

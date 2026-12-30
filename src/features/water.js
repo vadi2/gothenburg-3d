@@ -26,7 +26,7 @@ export default {
     const { THREE } = ctx;
     const { water } = await ctx.load('water');
     const pos = [], kinds = [], lines = [];
-    const deep = new THREE.Color('#38443a'); // the river carries clay: bottle green where you look down into it from the air
+    const deep = new THREE.Color('#273134'); // where you look down into it from the air: nearly black, a little blue-green (docs/reference/river-front.md)
     // The vertex colour is not a colour: r = still water (between 0 and 1: a canal or small river, half sheltered), g = a pool with painted walls (SHALLOW: a pale one, a hand deep; BLACK: a black floor),
     // b = lies lower than the streets (low-water.js), 0.8: a brook, 0.3: a pond below its rim. Draping to the hills keeps it.
     const flowing = new THREE.Color(0, 0, 0), clear = new THREE.Color(1, SHALLOW, 0);
@@ -193,7 +193,7 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
         uniform vec4 uLamps[${LAMPS}], uMouths[${MOUTHS}];
         vec2 slope(vec2 uv) { return texture2D(uWaves, uv).xy * 2.0 - 1.0; }
         ${mirror ? MIRROR_GLSL : BANKS_GLSL + SPANS_GLSL}${SHORE_GLSL}`)
-      // Ponds are brown and dark, a pool shows its painted floor.
+      // Ponds are dark olive (the city's aerial photos of 2021 to 2025: `#3a3d2c` in Slottsskogen), a pool shows its painted floor.
       .replace('#include <color_fragment>', `
         float still = vColor.r;
         if (still > 0.1 && still < 0.9) {
@@ -204,7 +204,7 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
           }
           still *= smoothstep(0.0, 60.0, off);
         }
-        diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(0.062, 0.072, 0.048), still), mix(vec3(0.18, 0.37, 0.36), vec3(0.07, 0.36, 0.42), smoothstep(0.85, 0.95, vColor.g)), step(0.5, vColor.g));
+        diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(0.024, 0.027, 0.015), still), mix(vec3(0.18, 0.37, 0.36), vec3(0.07, 0.36, 0.42), smoothstep(0.85, 0.95, vColor.g)), step(0.5, vColor.g));
         if (still > 0.9 && vColor.g > 0.1 && vColor.g < 0.3) diffuseColor.rgb *= 0.3; // BLACK
         diffuseColor.rgb *= 1.0 - 1.7 * still * (1.0 - still); // olive-black in the canals`)
       .replace('#include <normal_fragment_maps>', `
