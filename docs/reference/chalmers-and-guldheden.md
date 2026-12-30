@@ -44,7 +44,7 @@ The heights are the roofs' level on the base map above the city's laser-scanned 
 - *Hall on the right*: a **frame of pale concrete `#9fa1a3` round one glass wall** of ten upright panes, mirrored sky in it, dark entrance under it. Closed brick wall beside it.
 - *Ground*: pinkish setts or bricks `#868390` to the left, grey-blue slabs `#8e9cb3` in front of the hall, white stone cubes in a row, a flagpole, black lamp masts with two or three spotlights,
   six bikes at simple hoops, lawn with a long low bench of rough granite blocks and a wooden seat.
-- *Game*: yellow brick with red balconies, white plaster beside it, a shop front, six floors.
+- *Game* then: yellow brick with red balconies, white plaster beside it, a shop front, six floors. On 1e02b8447, Standard: the wing in dark brick with close rows of white windows, green copper gate; the hall is hidden by a tree from here.
 
 **Student union**, from the square with the white frame, about 480,2005 facing southwest (first noted as 515,2030; the gable of 1952 can only stand to the left from here): brick `#684232` with **pale stone squares set in at every corner of the frames**; two large openings with
 red curtains behind, a glass balcony. To the left the steep gable of the first union house of 1952: orange-red brick `#7c4832`, a lopsided roof of **dark grey glazed tiles `#7e808a`** nearly down
@@ -77,7 +77,7 @@ From the air, early autumn (compare from 960,1120, 110 m up, facing south-southe
 
 | House | Centre x,z | Real | Game |
 |---|---|---|---|
-| Music and drama school | 933,1186 | Several sloping planes of **pale metal**, like a folded sheet; yellow brick walls | One dark flat roof with a box |
+| Music and drama school | 933,1186 | Several sloping planes of **pale metal**, like a folded sheet; yellow brick walls | One flat pale blue roof with a few boxes on yellow brick (1e02b8447). In the aerial photo of 2025 the pale blue-grey sheet is right, but it has raised strips in steps in the west and a long passage under glass in the east; the school is being extended ([building sites](building-sites-2026.md)) |
 | Former court of appeal | 1025,1236 | Pale **green copper** roof round the court | Red tiles before; a pale green mansard on 5e39bdfd |
 | University library | 1102,1312 | **Flat, nearly white roof** with a court or light well in the middle | Red pitched roof before; pale and flat-looking on 5e39bdfd |
 | Humanities | 1086,1428 | Low, brown-grey flat roofs in steps towards the lawn | Right shape and flat; taller and more even |
