@@ -9,27 +9,35 @@ const GUESTS = 0.4; // share of the tables where guests may sit down: guests are
 const STEEL = '#25282a';
 /** Colour of the table top, of the seats and of the chairs' frames. */
 const LOOKS = {
-  dark: ['#d8d5cc', '#33353a', STEEL], wicker: ['#dcd8cd', '#8d7354', '#4a3b2c'], red: ['#d8d5cc', '#7c3d38', STEEL], orange: ['#d9893f', '#c9772f', '#5a4634'],
+  dark: ['#d8d5cc', '#33353a', STEEL], wicker: ['#dcd8cd', '#8d7354', '#4a3b2c'], red: ['#d8d5cc', '#7c3d38', STEEL], orange: ['#d59a5e', '#bd7638', '#5a4634'],
 };
 const CROSS = [[-0.75, 0, 0.75, 0, 0.22], [0, -0.75, 0, 0.75, 0.22]], TUB = [[0, 0, 0, 0, 0.55]], ROUND = [[0, 0, 0, 0, 0.95]];
 const FOUR = [[0.68, 0], [-0.68, 0], [0, 0.68], [0, -0.68]]; // [across, back] from the table: people.js turns them to it
+const SKIRT = 0.35; // m: how deep a lounge goes into the ground, which falls away under some of them
 const LEAVES = ['#4d6b36', '#5d7d40', '#3f5a2f', '#6b7f45'];
 
-export function* furnishFields(ctx, mat) {
-  const { THREE } = ctx, room = ctx.furniture?.room, solid = [], fields = new Map();
+/** `paved`: how high paving lies on the ground there, (x, z, y) => metres. */
+export function* furnishFields(ctx, mat, paved) {
+  const { THREE } = ctx, room = ctx.furniture?.room, fields = new Map();
   const things = [...TABLES.map((t) => ({ ...t, parts: CROSS })), ...LOUNGES.map(([x, z]) => ({ x, z, rot: 0, look: 'lounge', field: 'lounges', parts: ROUND })), ...TUBS.map(([x, z]) => ({ x, z, rot: 0, look: 'tub', field: 'tubs', parts: TUB }))];
+  // First who has room between the lamps, trees and doors, then all of them take their places: chairs of one field stand closer to each other than strangers' things may.
+  const solid = [];
   for (const [i, it] of things.entries()) {
     if (i % 8 === 7) yield;
     const r = (k) => hash01(`field${i}${k}`);
     if (it.parts === CROSS) { it.x += 0.16 * (r('x') - 0.5); it.z += 0.16 * (r('z') - 0.5); }
     it.rot += (Math.floor(r('q') * 4) * Math.PI) / 2 + 0.16 * (r('t') - 0.5);
-    const under = [[0, 0], [0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]].map(([a, b]) => [it.x + a, it.z + b]), high = under.map(([x, z]) => ctx.heightAt(x, z));
-    if (Math.max(...high) - Math.min(...high) > 0.25 || under.some(([x, z]) => ctx.blockedAt(x, z)) || room?.fits(it, it.parts) === false) continue;
-    room?.add(it, it.parts);
+    const under = [[0, 0], [0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]].map(([a, b]) => [it.x + a, it.z + b]), high = under.map(([x, z]) => { const y = ctx.heightAt(x, z); return y + paved(x, z, y); });
+    if (Math.max(...high) - Math.min(...high) > (it.look === 'lounge' ? SKIRT : 0.25) || under.some(([x, z]) => ctx.blockedAt(x, z)) || room?.fits(it, it.parts) === false) continue;
     it.y = high[0];
     it.tint = 0.86 + 0.22 * r('c');
+    if (it.look !== 'tub' && r('g') < GUESTS) Object.assign(it, { group: 0, shuts: 0, top: TOP, seats: it.look !== 'lounge' && r('s') < 0.5 ? FOUR : [FOUR[2], FOUR[3], FOUR[0]] }); // not in the way into a lounge
     solid.push(it);
-    if (it.look !== 'tub' && r('g') < GUESTS) ctx.cafeTables.items.push(Object.assign(it, { group: 0, shuts: 0, top: TOP, seats: r('s') < 0.5 ? FOUR : [FOUR[2], FOUR[3], FOUR[0]] }));
+  }
+  yield;
+  for (const it of solid) {
+    room?.add(it, it.parts);
+    if (it.seats) ctx.cafeTables.items.push(it);
     if (!fields.has(it.field)) fields.set(it.field, []);
     fields.get(it.field).push(it);
   }
@@ -104,10 +112,10 @@ function lounge(t) {
     wall(0.3, TOP - 0.04, TOP, true, '#e4ddd0', 0.9); flat(0, 0.3, TOP, '#e4ddd0', 1);
     if (i < 2) continue; // the way in
     const shade = 0.92 + 0.12 * (i % 2);
-    wall(0.95, -0.04, 0.72, true, tone, 0.86 * shade); flat(0.82, 0.95, 0.72, tone, shade); wall(0.82, 0.44, 0.72, false, tone, 0.95 * shade);
-    flat(0.48, 0.82, 0.44, tone, 1.05 * shade); wall(0.48, -0.04, 0.44, false, tone, 0.7);
+    wall(0.95, -SKIRT, 0.72, true, tone, 0.86 * shade); flat(0.82, 0.95, 0.72, tone, shade); wall(0.82, 0.44, 0.72, false, tone, 0.95 * shade);
+    flat(0.48, 0.82, 0.44, tone, 1.05 * shade); wall(0.48, -SKIRT, 0.44, false, tone, 0.7);
   }
-  for (const i of [2, N]) { const e = i === 2 ? 1 : -1; for (const [r0, r1, y] of [[0.48, 0.82, 0.44], [0.82, 0.95, 0.72]]) { const q = [ring(r0, i, -0.04), ring(r1, i, -0.04), ring(r1, i, y), ring(r0, i, y)]; t.quad(e > 0 ? q : [q[1], q[0], q[3], q[2]], tone, 0.8); } }
+  for (const i of [2, N]) { const e = i === 2 ? 1 : -1; for (const [r0, r1, y] of [[0.48, 0.82, 0.44], [0.82, 0.95, 0.72]]) { const q = [ring(r0, i, -SKIRT), ring(r1, i, -SKIRT), ring(r1, i, y), ring(r0, i, y)]; t.quad(e < 0 ? q : [q[1], q[0], q[3], q[2]], tone, 0.8); } }
   t.box(-0.035, 0.035, null, TOP - 0.04, -0.035, 0.035, STEEL, 1); t.box(-0.2, 0.2, null, 0.02, -0.2, 0.2, STEEL, 1);
 }
 
@@ -122,6 +130,6 @@ function tub(t) {
     const up = 1 - (2 * (i + 0.5)) / 420, a = i * 2.39996, k = (0.5 + 0.09 * hash01(`tub${i}`)), side = Math.sqrt(1 - up * up), n = [side * Math.cos(a), up, side * Math.sin(a)];
     const c = [n[0] * k, 0.98 + n[1] * k * 0.9, n[2] * k], w = 0.055 + 0.03 * hash01(`leaf${i}`), g = 6.28 * hash01(`turn${i}`), U = [-Math.sin(a), 0, Math.cos(a)], V = [-up * Math.cos(a), side, -up * Math.sin(a)];
     const q = (x, y) => [0, 1, 2].map((j) => c[j] + w * ((x * Math.cos(g) - y * Math.sin(g)) * U[j] + (x * Math.sin(g) + y * Math.cos(g)) * V[j]) + n[j] * 0.03 * y);
-    t.quad([q(-1, 0), q(0, -0.6), q(1, 0), q(0, 0.6)], LEAVES[i % 4], 0.62 + 0.42 * (up * 0.5 + 0.5), n);
+    t.quad([q(0, 0.6), q(1, 0), q(0, -0.6), q(-1, 0)], LEAVES[i % 4], 0.62 + 0.42 * (up * 0.5 + 0.5), n);
   }
 }
