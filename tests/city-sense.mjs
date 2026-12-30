@@ -34,6 +34,7 @@ const LIMITS = {
   'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'parked car across a path': 0, 'vehicle inside a building': 0,
   'railing in the way on a bridge': 12, // 2 on 29 December: a railing across another deck or up through it, or on past a sharp bend of its own
+  'railing alone in the roadway': 0, // 7 before bridges/loose-rails.js
   'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'rails on the hill above a tunnel': 0, 'street under the ground': 0, 'street too steep': 13, // 3 on 24 December
   'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0, 'landing off the deck': 0, 'landing against a wall': 0, 'landing across the street': 0,
@@ -663,6 +664,26 @@ try {
         seen.add(id); list.push(['railing in the way on a bridge', x, z]);
       }
     });
+    // Nor does one stand alone in the roadway, with a deck as high as its foot on both sides: what is left between two cuts (bridges/loose-rails.js).
+    const bars = [], ends = new Map(), read = new Set(), near = (x, z) => `${Math.round(x)},${Math.round(z)}`;
+    ctx.scene.traverse((o) => {
+      if (!o.isMesh || !/bridge-bars/.test(o.name + o.parent?.name) ) return;
+      const p = o.geometry.attributes.position;
+      if (read.has(p)) return;
+      read.add(p);
+      for (let i = 0; i < p.count; i += 4) bars.push([i, i + 1].map((k) => [p.getX(k), p.getY(k) - 0.24, p.getZ(k)]));
+    });
+    for (const b of bars) for (const e of b) { const k = near(e[0], e[2]); if (!ends.has(k)) ends.set(k, []); ends.get(k).push([b, e]); }
+    const goesOn = (b, [x, y, z]) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => ends.get(`${Math.round(x) + i},${Math.round(z) + j}`)?.some(([o, e]) => o !== b && Math.hypot(e[0] - x, e[1] - y, e[2] - z) < 0.6)));
+    for (const b of bars) {
+      const [[ax, ay, az], [bx, by, bz]] = b, l = Math.hypot(bx - ax, bz - az);
+      if (l > 6 || l < 0.05 || goesOn(b, b[0]) || goesOn(b, b[1])) continue;
+      const road = (t, w) => {
+        const y = ay + (by - ay) * t, on = ctx.bridges.deckAt(ax + (bx - ax) * t + (bz - az) / l * w, az + (bz - az) * t - (bx - ax) / l * w, y + 0.5);
+        return !!on && Math.abs(on.y - y) < 0.5 && (Math.abs(w) < 2 || !on.cap || on.off < on.piece.d.hw ** 2); // past the end of a deck it only guesses
+      };
+      if ([0.15, 0.5, 0.85].every((t) => [-2, -1.2, -0.6, 0.6, 1.2, 2].every((w) => road(t, w)))) list.push(['railing alone in the roadway', (ax + bx) / 2, (az + bz) / 2, `${l.toFixed(1)} m`]);
+    }
     if (panels < 15000) list.push(...Array.from({ length: 99 }, () => ['railing in the way on a bridge', 0, 0, `only ${panels} panels found: are railings missing, or has the mesh another name?`]));
     // Tables and goods outside shops, against the slabs as drawn.
     let laid = 0;
