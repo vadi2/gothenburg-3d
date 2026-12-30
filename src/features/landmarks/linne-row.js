@@ -3,7 +3,7 @@
 // brick of no. 33, the pointed gable of no. 31. Heights are scaled in a straight view of no. 27 by its width on the map; the neighbours follow it.
 // Heights and plots of the houses behind: the city's base map. The sheet of every roof, the fire walls between them and the round stairs in the yard: its aerial photo of 2025.
 // Guesses: no. 31's ground floor and colours in detail, what trees hide of no. 33, the side towards Prinsgatan, front gardens, and the fronts
-// on Nordhemsgatan, of which only the four floors and the mix of brick and plaster are known; the corner house there is given the walls of no. 23, with which it shares its roof.
+// on Nordhemsgatan, of which only the four floors and the mix of brick and plaster are known; the corner house there is given the walls of no. 23, whose roof has the same colour.
 import { paint } from '../../core/landmark-kit.js';
 import { around, awning, onto } from './corner-turrets.js';
 import { inset as within } from './facade.js';
@@ -21,11 +21,11 @@ const L = (x, z) => [x - O[0], z - O[1]];
 export const edge = (a, b) => { const x = b[0] - a[0], z = b[1] - a[1], len = Math.hypot(x, z); return { a, b, len, n: [-z / len, x / len] }; };
 export const off = ([x, z], n, d) => [x + n[0] * d, z + n[1] * d];
 
-// Plots from south to north: front corners, back corners, the door and the gaps in the garden wall (distances along the front from the south).
-const P33 = { s: L(-907.4, 1359.7), n: L(-913.5, 1330), bn: L(-928, 1332.9), bs: L(-924, 1363.7), door: 13.4 };
-const P31 = { s: L(-913.5, 1330), n: L(-917, 1312.7), bn: L(-930, 1315), bs: L(-928, 1332.9), door: 7.8 };
-const P29 = { s: L(-917, 1312.7), n: L(-921.2, 1294.2), bn: L(-933.9, 1296.6), bs: L(-930, 1315), door: 16.4 };
-const P27 = { s: L(-921.2, 1294.2), n: L(-924.8, 1276.7), bn: L(-938, 1279.2), bs: L(-933.9, 1296.6), door: 13.5 };
+// Plots from south to north: front corners, back corners, the middle of the round stairs in the yard, the door and the gaps in the garden wall (distances along the front from the south).
+const P33 = { s: L(-907.4, 1359.7), n: L(-913.5, 1330), bn: L(-928, 1332.9), bs: L(-924, 1363.7), stair: L(-926.3, 1350), door: 13.4 };
+const P31 = { s: L(-913.5, 1330), n: L(-917, 1312.7), bn: L(-930, 1315), bs: L(-928, 1332.9), stair: L(-928, 1323.8), door: 7.8 };
+const P29 = { s: L(-917, 1312.7), n: L(-921.2, 1294.2), bn: L(-933.9, 1296.6), bs: L(-930, 1315), stair: L(-931.4, 1305.6), door: 16.4 };
+const P27 = { s: L(-921.2, 1294.2), n: L(-924.8, 1276.7), bn: L(-938, 1279.2), bs: L(-933.9, 1296.6), stair: L(-935.9, 1285.1), door: 13.5 };
 const P25 = { s: L(-924.8, 1276.7), n: L(-929.1, 1255.7), bn: L(-942.4, 1256), bs: L(-938, 1279.2), door: 18.4 };
 /** Low garden walls in front of each house, as pieces [a, b] that leave the door free. */
 const WALLS = [[P33, 0.8, 29.6], [P31, 0.6, 17.2], [P29, 0.6, 18.4], [P27, 0.6, 17.4], [P25, 0.6, 20.6]].flatMap(([q, t0, t1]) => {
@@ -47,15 +47,22 @@ export function shell(p, f, q, y0, eave, top, wall, roofHex, { inset = 2.2, side
   const o = over, a = off(q.s, M.n, o), b = off(q.n, M.n, o), a1 = off(q.s, M.n, -inset), b1 = off(q.n, M.n, -inset), c = off(q.bn, B.n, 0.3), d = off(q.bs, B.n, 0.3), c1 = off(q.bn, B.n, -inset), d1 = off(q.bs, B.n, -inset);
   f.quad(roofHex, V(a, eave), V(b, eave), V(b1, top), V(a1, top), [M.n[0], 0.6, M.n[1]]); f.quad(roofHex, V(c, eave), V(d, eave), V(d1, top), V(c1, top), [B.n[0], 0.6, B.n[1]]);
   f.quad(roofHex, V(a1, top), V(b1, top), V(c1, top), V(d1, top), UP);
-  for (const [e, u, v, w, x] of [[S, q.s, a1, d1, q.bs], [N, q.n, b1, c1, q.bn]]) f.quad(side, V(u, eave - 0.02), V(v, top), V(w, top), V(x, eave - 0.02), [e.n[0], 0, e.n[1]]);
+  for (const [e, u, v, w, x] of [[S, q.s, a1, d1, q.bs], [N, q.n, b1, c1, q.bn]]) {
+    const n = [e.n[0], 0, e.n[1]], rise = (d) => eave + ((top - eave) * d) / (d + inset); // the slopes begin outside the walls, so over the wall they are above the eave already
+    f.quad(side, V(u, eave - 0.02), V(v, top), V(w, top), V(x, eave - 0.02), n); f.tri(side, V(u, eave - 0.02), V(u, rise(o)), V(v, top), n); f.tri(side, V(x, eave - 0.02), V(x, rise(0.3)), V(w, top), n);
+  }
+  soffit(f, side, q.bn, q.bs, c, d, eave);
   return { M, B, S, N, ring };
 }
+/** Closes a roof from below where it hangs out over the wall a to b, as far as c and d. */
+function soffit(f, hex, a, b, c, d, y) { f.quad(hex, ...[a, b, d, c].map(([x, z]) => [x, y, z]), [0, -1, 0]); }
 /** The same for the last house of a row: hipped over its free end, q.n to q.bn. */
 function hipped(p, f, q, y0, eave, top, wall, roofHex, { foot, footTop }) {
   const ring = [q.s, q.n, q.bn, q.bs], by = (d) => within(ring, (i) => (i === 3 ? 0 : d)), out = by(-0.5), up = by(2.2), V = ([x, z], y) => [x, y, z];
   f.walls(ring, y0, footTop, foot); f.walls(ring, footTop, eave, wall);
-  for (const i of [0, 1, 2]) { const e = edge(ring[i], ring[i + 1]); f.quad(roofHex, V(out[i], eave), V(out[i + 1], eave), V(up[i + 1], top), V(up[i], top), [e.n[0], 0.6, e.n[1]]); }
-  const N = edge(q.bs, q.s).n; f.quad(roofHex, ...up.map((v) => V(v, top)), UP); f.quad(wall, V(q.bs, eave - 0.02), V(up[3], top), V(up[0], top), V(q.s, eave - 0.02), [N[0], 0, N[1]]);
+  for (const i of [0, 1, 2]) { const e = edge(ring[i], ring[i + 1]); f.quad(roofHex, V(out[i], eave), V(out[i + 1], eave), V(up[i + 1], top), V(up[i], top), [e.n[0], 0.6, e.n[1]]); soffit(f, wall, ring[i], ring[i + 1], out[i], out[i + 1], eave); }
+  const N = edge(q.bs, q.s).n; f.quad(roofHex, ...up.map((v) => V(v, top)), UP); for (const [c, d] of [[q.bs, up[3]], [q.s, up[0]]]) f.tri(wall, V(c, eave - 0.02), V(c, eave + ((top - eave) * 0.5) / 2.7), V(d, top), [N[0], 0, N[1]]);
+  f.quad(wall, V(q.bs, eave - 0.02), V(up[3], top), V(up[0], top), V(q.s, eave - 0.02), [N[0], 0, N[1]]);
   return { M: edge(q.s, q.n), N: edge(q.n, q.bn) };
 }
 /** A bay in front of wall M between t0 and t1, `d` deep; `cut` slants its corners. Returns its walls and its ring. */
@@ -170,24 +177,30 @@ export function dormer(p, f, M, t, eave, hex, sash, w = 1.05, h = 1.55) {
   for (let i = 0; i + 1 < line.length; i++) { const [a, b] = [line[i], line[i + 1]], u = a[0] + b[0]; f.quad(hex, P(...a, 0.1), P(...b, 0.1), P(...b, -2), P(...a, -2), [M.n[1] * u, i && i + 2 < line.length ? 1 : 0, -M.n[0] * u]); f.tri(hex, P(...a, 0), P(...b, 0), P(0, y, 0), N); }
   f.window(x, z, ...M.n, y, w - 0.3, h - 0.2, { frame: hex, bar: sash, bars: [1, 1], arch: true, fw: 0.1, out: 0.06, depth: 0.1, lit: 0.35 });
 }
-/** Fire wall that shows over the roof of a shell() with its eave at `eave`, along the wall from `s` in the street to `b` in the yard. */
+/** Fire wall that shows over the roof of a shell() with its eave at `eave`, along the wall from `s` in the street to `b` in the yard. It reaches down past the roof of a lower neighbour. */
 function fire(f, s, b, eave, top, inset = 2.2) {
   const e = edge(s, b), line = [[-0.45, eave], [inset, top], [e.len - inset, top], [e.len + 0.25, eave]], P = ([t, y], d, up) => { const [x, z] = off(at(e, t), e.n, d); return [x, y + up, z]; };
-  for (let i = 0; i < 3; i++) { const [u, v] = [line[i], line[i + 1]]; f.quad(FIRE, P(u, -0.17, 0.4), P(v, -0.17, 0.4), P(v, 0.17, 0.4), P(u, 0.17, 0.4), UP); for (const k of [-1, 1]) f.quad(FIRE, P(u, k * 0.17, -0.1), P(v, k * 0.17, -0.1), P(v, k * 0.17, 0.4), P(u, k * 0.17, 0.4), [e.n[0] * k, 0, e.n[1] * k]); }
+  const down = [-0.1, -0.5, -0.5, -0.1], along = [(b[0] - s[0]) / e.len, 0, (b[1] - s[1]) / e.len];
+  for (let i = 0; i < 3; i++) {
+    const [u, v] = [line[i], line[i + 1]], [du, dv] = [down[i], down[i + 1]];
+    f.quad(FIRE, P(u, -0.17, 0.4), P(v, -0.17, 0.4), P(v, 0.17, 0.4), P(u, 0.17, 0.4), UP); f.quad(FIRE, P(u, -0.17, du), P(v, -0.17, dv), P(v, 0.17, dv), P(u, 0.17, du), [0, -1, 0]);
+    for (const k of [-1, 1]) f.quad(FIRE, P(u, k * 0.17, du), P(v, k * 0.17, dv), P(v, k * 0.17, 0.4), P(u, k * 0.17, 0.4), [e.n[0] * k, 0, e.n[1] * k]);
+  }
+  for (const [i, k] of [[0, -1], [3, 1]]) f.quad(FIRE, P(line[i], -0.17, down[i]), P(line[i], 0.17, down[i]), P(line[i], 0.17, 0.4), P(line[i], -0.17, 0.4), along.map((v) => v * k));
 }
 /** Round stairs at the back of a house, under a roof of their own. `n` = away from the house. */
 function stairs(p, f, [x, z], n, y0, eave, wall, hex, sash) {
   const A = around(p, { x, z, n }, 16), r = 1.75; f.walls(A.ring(r), y0, eave, wall); f.band(A.ring(r), eave - 0.15, eave, 0.2, hex); A.stack([[r + 0.2, eave], [0.02, eave + 1.3]], hex);
-  A.faces(r, 0.98, (e) => { for (let y = eave - 3; y > y0 + 3; y -= 3.4) f.window(...at(e, e.len / 2), ...e.n, y, 0.5, 1.5, { frame: wall, bar: sash, fw: 0.04, out: 0.02, bars: [0, 1], lit: 0.5, depth: 0 }); });
+  A.faces(r, 0.98, (e) => { const low = p.ground(...at(e, e.len / 2)) + 0.6; for (let y = eave - 3; y > low; y -= 3.4) f.window(...at(e, e.len / 2), ...e.n, y, 0.5, 1.5, { frame: wall, bar: sash, fw: 0.04, out: 0.02, bars: [0, 1], lit: 0.5, depth: 0 }); });
 }
-/** Back of a house: plain rows of windows. */
-export function yard(f, q, Y, sills, sash, trim, h = 1.7) { const e = edge(q.bn, q.bs), n = Math.max(2, Math.round(e.len / 2.9)); for (const y of sills) f.row(e, n, Y + y, 1.05, h, { frame: trim, bar: sash, fw: 0.06, out: 0.02, bars: [1, 1], lit: 0.4, depth: 0 }); }
+/** Back of a house: plain rows of windows, none behind its round stairs. */
+export function yard(f, q, Y, sills, sash, trim, h = 1.7) { const e = edge(q.bn, q.bs), n = Math.max(2, Math.round(e.len / 2.9)), skip = (i) => { const [x, z] = at(e, ((i + 0.5) * e.len) / n); return q.stair && Math.hypot(x - q.stair[0], z - q.stair[1]) < 2.75; }; for (const y of sills) f.row(e, n, Y + y, 1.05, h, { frame: trim, bar: sash, fw: 0.06, out: 0.02, bars: [1, 1], lit: 0.4, depth: 0, skip }); }
 
 function row(p, f, drop) {
   const g = (v) => p.ground(...v), lift = (q) => g(off(q.s, [1, 0], 0.3)) - 0.3;
   no33(p, f, drop, P33, lift(P33)); no31(p, f, drop, P31, lift(P31)); no29(p, f, drop, P29, lift(P29)); no27(p, f, drop, P27, lift(P27)); no25(p, f, drop, P25, lift(P25)); no23(p, f, drop, g(L(-926, 1255)) - 0.3);
-  for (const [q, x, z, wall, hex, sash] of [[P27, -935.9, 1285.1, '#b79e80', RED, '#4b2423'], [P29, -931.4, 1305.6, '#b39b7e', RUST, '#7a2a27'], [P31, -928, 1323.8, '#ad947a', RED, '#2f4038'], [P33, -926.3, 1350, '#ae8b77', MINT, '#4a2f2c']]) stairs(p, f, L(x, z), edge(q.bn, q.bs).n, -drop, lift(q) + 23.6, brick(wall), hex, flat(sash));
-  for (const [a, b] of [[P25, P27], [P27, P29], [P29, P31], [P31, P33]]) { const y = lift(b) + 23.1; fire(f, b.n, b.bn, y, y + 3.1); }
+  for (const [q, wall, hex, sash] of [[P27, '#b79e80', RED, '#4b2423'], [P29, '#b39b7e', RUST, '#7a2a27'], [P31, '#ad947a', RED, '#2f4038'], [P33, '#ae8b77', MINT, '#4a2f2c']]) stairs(p, f, q.stair, edge(q.bn, q.bs).n, -drop, lift(q) + 23.6, brick(wall), hex, flat(sash));
+  for (const [a, b] of [[P25, P27], [P27, P29], [P29, P31], [P31, P33]]) { const high = lift(a) > lift(b) ? a : b, last = high === P33, y = lift(high) + (last ? 23 : 23.1); fire(f, b.n, b.bn, y, y + (last ? 3 : 3.1)); }
   behind(p, f, drop); garden(p, f);
 }
 
@@ -356,7 +369,7 @@ function behind(p, f, drop) {
     const q = i ? { s: W[i], n: W[i + 1], bn: I[i + 1], bs: I[i] } : null, [wall, trim, roof] = LOOK[i], EAVE = EAVES[i], Y = EAVE - 14.4, footTop = Y + (i ? 1.1 : -2.2), o = { frame: trim, bar: SASH, bars: [1, 1], fw: 0.13, out: 0.05, depth: 0.2, lit: 0.42 };
     const fronts = [];
     if (q) { const s = (i === 6 ? hipped : shell)(p, f, q, -drop, EAVE, EAVE + 2.9, wall, roof, { foot: FOOT, footTop }); fronts.push(s.M); yard(f, q, Y, Z, SASH, trim); if (i === 6) fronts.push(s.N); if (i > 1) fire(f, W[i], I[i], EAVE, EAVE + 2.9); } else { // the corner to Prinsgatan
-      const r = [L(-946.5, 1232.5), L(-960.9, 1228.9), ...W.slice(0, 2), I[1], I[0]]; f.walls(r, -drop, footTop, FOOT); f.walls(r, footTop, EAVE, wall); const top = p.grow(r, -2); f.slope(p.grow(r, 0.5), top, EAVE, EAVE + 2.9, roof); p.prism(top, EAVE + 2.85, EAVE + 2.9, roof, roof); fronts.push(edge(r[0], r[1]), edge(r[2], r[3]));
+      const r = [L(-946.5, 1232.5), L(-960.9, 1228.9), ...W.slice(0, 2), I[1], I[0]]; f.walls(r, -drop, footTop, FOOT); f.walls(r, footTop, EAVE, wall); const top = p.grow(r, -2), out = p.grow(r, 0.5); f.slope(out, top, EAVE, EAVE + 2.9, roof); for (const k of [4, 5]) soffit(f, wall, r[k], r[(k + 1) % 6], out[k], out[(k + 1) % 6], EAVE); p.prism(top, EAVE + 2.85, EAVE + 2.9, roof, roof); fronts.push(edge(r[0], r[1]), edge(r[2], r[3]));
       for (const y of Z) f.row(edge(r[4], r[5]), 6, Y + y, 1.05, 1.7, { frame: trim, bar: SASH, fw: 0.06, out: 0.02, bars: [1, 1], lit: 0.4, depth: 0 }); stairs(p, f, L(-949.6, 1255.1), edge(r[4], r[5]).n, -drop, EAVE + 0.4, wall, roof, SASH); }
     fronts.forEach((e, j) => {
       const F = front(f, e), n = Math.max(3, Math.round(e.len / 2.7)), ts = spread(0.5, e.len - 0.5, n), gate = j ? -1 : Math.floor(n / 2);
@@ -366,7 +379,8 @@ function behind(p, f, drop) {
         if (y > g + 0.3) { F.window(t, y, 1.05, 1.8, { ...o, arch: k === 2 && i % 2 ? 0.25 : false }); F.block(t, 1.5, y - 0.26, y - 0.13, 0.13, trim); }
         if (!k && y - g > 3.4) F.window(t, y - 2.6, 0.95, 1.3, { ...o, frame: FOOT }); // a floor more where the street lies low
       }));
-      for (const [y0, y1, d] of [[footTop - Y, footTop - Y + 0.15, 0.08], [4.35, 4.55, 0.12], [13.7, 13.95, 0.14], [13.95, 14.4, 0.4]]) ledge(f, e, Y + y0, Y + y1, d, trim);
+      for (const [a, b] of gate < 0 || !i ? [[0, e.len]] : [[0, ts[gate] - 1], [ts[gate] + 1, e.len]]) F.block((a + b) / 2, b - a, footTop, footTop + 0.15, 0.08, trim);
+      for (const [y0, y1, d] of [[4.35, 4.55, 0.12], [13.7, 13.95, 0.14], [13.95, 14.4, 0.4]]) ledge(f, e, Y + y0, Y + y1, d, trim);
       ts.forEach((t, c) => { if (c % 2) dormer(p, f, e, t, EAVE, roof, SASH, 1); }); F.drain(0.25, p.ground(...at(e, 0.3)), EAVE - 0.6, SASH, 0.16);
     });
     const a = W[i], b = I[i + 1]; for (const k of [0.35, 0.65]) f.chimney(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, EAVE + 2.5, EAVE + 4.8, 1.2, 0.8, CHIMNEY);

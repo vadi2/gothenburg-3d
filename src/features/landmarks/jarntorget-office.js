@@ -55,10 +55,10 @@ function build(p, f, drop) {
     rows(e, ys, m, t1, k); rows(e, [5.1], m, t1, k, 2.2); uprights(e, m, t1, k, top - 0.02);
     if (ground) rows(e, [1], m, t1, k, 2.6);
   };
-  /** A wall to the court or above the low roof, from y0 up. */
-  const back = (e, t0, t1, y0, top) => {
+  /** A wall to the court or above the low roof, from y0 up; its windows from `clear` up. */
+  const back = (e, t0, t1, y0, top, clear = y0) => {
     field(f, along(e), WHITE, t0, t1, y0, top);
-    if (t1 - t0 > 3) rows(e, [COURT + 1.05, ...ROWS, TERRACE + 0.9].filter((y) => y > y0 + 0.3 && y + TALL < top - 0.25), t0 + 0.5, t1 - 0.5, Math.max(1, Math.round((t1 - t0 - 1) / 5.8)));
+    if (t1 - t0 > 3) rows(e, [COURT + 1.05, ...ROWS].filter((y) => y > clear + 0.3 && y + TALL < top - 0.25), t0 + 0.5, t1 - 0.5, Math.max(1, Math.round((t1 - t0 - 1) / 5.8)));
   };
 
   // The high part.
@@ -82,18 +82,18 @@ function build(p, f, drop) {
   LOWS.forEach((e, i) => {
     if (i === 0 || i === 5) return; // against the high part
     const P = along(e), street = i > 5;
-    if (street) front(e, LOW, e.len > 5 ? Math.round(e.len / 6) : 0, 1.1); else back(e, 0, e.len, COURT - 0.3, LOW);
+    if (street) front(e, LOW, e.len > 5 ? Math.round(e.len / 6) : 0, 1.1); else back(e, 0, e.len, COURT - 0.3, LOW, i === 4 ? 8 : COURT); // the grey house stands before the fourth
     ledge(f, P, EDGE, 0, e.len, LOW - 0.22, LOW + 0.12, 0.1); kerb(f, P, EDGE, 0, e.len, LOW, LOW + 0.12);
   });
   over(f, COPPER, WINGS, LOW);
   for (const q of LOW_PANELS) p.prism(low(...q), LOW, LOW + 0.2, STEEL, PANELS);
-  for (const [x, z] of low([690, 1415], [1110, 1515])) p.box(0.9, 0.5, 0.9, EDGE, x, LOW + 0.3, z);
+  for (const [x, z] of low([690, 1415], [1110, 1515])) p.box(0.9, 0.8, 0.9, EDGE, x, LOW + 0.4, z); // up through the panels
   for (const i of range(11)) { const [x, z] = low([862 + i * 40 + (i > 4 ? 25 : 0), 1352 + i * 9.5])[0]; p.box(0.75, 0.6, 1.5, PALE, x, LOW + 0.3, z); }
 
   // The court: slabs, a wooden deck, two long tables, a lower house by the eastern wing.
   over(f, SLABS, [E, K, ...WINGS.slice(2, 5).reverse(), L], COURT);
   p.prism(from([-763.2, 831.9], [-750.8, 833.6], [-752, 840.4], [-754.6, 840], [-754.2, 837.4], [-764.6, 836]), COURT, COURT + 0.15, PLANKS, PLANKS);
-  for (const [x, z] of from([-763.6, 841.4], [-756.6, 842.8])) p.prism([[x - 0.3, z - 1.9], [x + 0.9, z - 1.7], [x + 0.2, z + 1.9], [x - 1, z + 1.7]], COURT + 0.66, COURT + 0.74, BLUE, BLUE);
+  for (const [x, z] of from([-763.6, 841.4], [-756.6, 842.8])) { p.prism([[x - 0.3, z - 1.9], [x + 0.9, z - 1.7], [x + 0.2, z + 1.9], [x - 1, z + 1.7]], COURT + 0.66, COURT + 0.74, BLUE, BLUE); for (const k of [-1, 1]) p.box(0.7, 0.66, 0.08, STEEL, x - 0.03 - 0.23 * k, COURT + 0.33, z + 1.3 * k); }
   p.prism(from([-747, 838.2], [-742.5, 839.1], [-743.6, 844], [-748.1, 843]), COURT, 8, GREY, GREY);
 
   // The ground floor to the square and to the north: shops between dark piers, and the way in.
