@@ -19,7 +19,7 @@ const land = terrainField(JSON.parse(readFileSync(new URL('terrain.json', data))
 const read = (name) => JSON.parse(readFileSync(new URL(name, data)));
 const { segments } = read('roads.json'), ground = (x, z) => land.heightAt(x, z);
 // The bridges come first, as in the game: some streets and tracks above an underpass are low decks.
-const plan = openPlan(packPlan({ segments, shore: buildShore(read('water.json').water, read('meta.json').extent_m, ground), ground }), segments), was = new Map([...plan.owned].filter((s) => PATHS.has(s.c)).map((s) => [s, s.p]));
+const plan = openPlan(packPlan({ segments, shore: buildShore(read('water.json').water, read('meta.json').extent_m, ground), ground, tracks: read('beyond-rails.json').tracks }), segments), was = new Map([...plan.owned].filter((s) => PATHS.has(s.c)).map((s) => [s, s.p]));
 const length = (p) => { let n = 0; for (let i = 2; i < p.length; i += 2) n += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / 10; return n; };
 const paths = () => segments.filter((s) => s.t === 'road' && PATHS.has(s.c)).reduce((n, s) => n + length(s.p), 0);
 const long = segments.filter((s) => s.fl).map((s) => length(s.p)), measured = long.length, before = paths();
