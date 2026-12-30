@@ -317,6 +317,14 @@ async function without() { // Somebody who does not want it
   const swapped = [];
   for (let i = 0; i < 5; i++) { swapped.push(await placeOf(page)); await click(page, 'Another clue'); }
   same('on Hisingen its own clues come, round and round', swapped.map((id) => clues.find((c) => c.id === id)?.area), Array(5).fill('hisingen'));
+  // The last one of its district and of its theme.
+  await fill(clues.filter(({ id }) => id !== 'tyska-kyrkan'));
+  await open();
+  await guess(page, [-104, 88], [-104, 52]);
+  check('a district and a theme are complete', /Nordstaden: all \d+ found\s+Churches: all \d+ found/.test(await card(page)), await card(page));
+  await page.keyboard.press('KeyJ');
+  same('the day of a find is in the album', await page.evaluate(() => [...document.querySelectorAll('#clue-album li')].find((li) => li.textContent.includes('Feskekôrka')).querySelector('small').textContent), '2 Jan 2026');
+  await page.keyboard.press('Escape');
   await fill(clues);
   await open('', false);
   check('all found', (await card(page)).includes(`You have found all ${clues.length} buildings.`), await card(page));
@@ -358,7 +366,13 @@ async function phone() { // On a phone, where nothing can be stored
   same('in the album of this visit', (await album_(page)).stamps, 1);
   await page.evaluate(() => document.querySelector('#clue-album .shut').click());
   await page.setViewportSize({ width: 844, height: 390 });
-  await click(page, 'Next clue'); await click(page, 'Hint'); await click(page, 'Hint');
+  await click(page, 'Next clue'); await click(page, 'Hint');
+  same('on its side the buttons are in one line', await page.evaluate(() => new Set([...document.querySelectorAll('#clue-hunt .acts button')].map((b) => b.getBoundingClientRect().top)).size), 1);
+  same('and fit beside the rest', await fits(), [true, 0, true]);
+  await page.evaluate(() => { document.getElementById('hud').dataset.pad = 'xbox'; });
+  same('also with the names of a gamepad\'s buttons', await fits(), [true, 0, true]);
+  await page.evaluate(() => { delete document.getElementById('hud').dataset.pad; });
+  await click(page, 'Hint');
   await drawOnce(page);
   await screenshot(page, { path: `${out}/clue-hunt-side.png` });
   same('and it fits on its side', await fits(), [true, 0, true]);

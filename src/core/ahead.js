@@ -4,12 +4,12 @@
 import { MATERIALS } from './material-table.js';
 
 const AHEAD = {
-  data: ['bays.json', 'bedrock.json', 'canopy.bin', 'car-park-fill.json', 'cemetery-hedges.json', 'cemetery-quarters.json', 'cemetery-walls.json', 'far-cemeteries.json', 'far-hedges.json', 'far-houses.json',
+  data: ['bare-rock.bin', 'bays.json', 'bedrock.json', 'canopy.bin', 'car-park-fill.json', 'cemetery-hedges.json', 'cemetery-quarters.json', 'cemetery-walls.json', 'far-cemeteries.json', 'far-hedges.json', 'far-houses.json',
     'far-parks.json', 'far-paving.json', 'garden-bushes.json', 'garden-paving.json', 'garden-steps.json', 'highway-signs.json', 'kerb-parking.json', 'outskirts.bin', 'park-fences.json',
-    'park-hedges.json', 'park-walls.json', 'pitches.json', 'plot-edges.json', 'rocks.json', 'soil.json', 'tram-lines.json', 'trees.bin'],
+    'park-hedges.json', 'park-walls.json', 'pitches.json', 'plot-edges.json', 'soil.json', 'tram-lines.json', 'trees.bin'],
   models: ['bench.glb', 'house-kit.glb', 'lime-wood.glb', 'shelter.glb'],
   materials: ['leaves.webp', 'trees-above-colour.webp', 'trees-above-sun.webp', 'trees-colour.webp', 'trees-sun.webp'],
-  shops: ['rooms.webp'],
+  shops: ['people.webp', 'rooms.webp'],
 };
 /** The same for Standard alone: Cinematic has larger ones of its own. Not the materials that are only fetched `near` a place that has them. */
 const STANDARD = {

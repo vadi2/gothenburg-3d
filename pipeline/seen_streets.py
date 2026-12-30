@@ -16,7 +16,7 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 
 # World metres, x east and z south, as in the game's address. "ends": where the map has the two ends. "line": where it runs instead.
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
-# "c", "sc", "w" (dm), "s", "ln" and "np" (as in no_pavements.py) are set as they stand; "sc" or "s": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there.
+# "c", "sc", "w" (dm), "s" (the surface, as in path_surfaces.py), "ln" and "np" (as in no_pavements.py) are set as they stand; "sc" or "s": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there.
 SEEN = [
     # Centralstationen: the low strips between the tracks, for the carts of those who work there: no streets, and no tyre marks (T24, src/features/train-platforms.js)
     {"ends": [(397.5, -209.4), (669.4, -296.1)], "drop": True}, {"ends": [(386.1, -243.7), (557.5, -299.7)], "drop": True}, {"ends": [(391.9, -226.1), (663.7, -309.6)], "drop": True},
@@ -244,6 +244,34 @@ SEEN = [
     {"ends": [(323.4, 1469.1), (327.3, 1513.9)], "split": (334.1, 1500.8)},
     {"ends": [(-1182.6, 1563.6), (-1100.3, 1504.3)], "split": (-1156.3, 1563.6)},
     {"ends": [(-1156.3, 1563.6), (-1100.3, 1504.3)], "split": (-1138.7, 1514.9)},
+    # Paths of the reports in issue #1422 and docs/found/t49.md (T49). The cycle path west of the long house by Lana, beside the parking bays and not through them; the path from the west meets it further north
+    {"ends": [(894.1, 2052.9), (873.4, 1936.5)],
+     "line": [(894.1, 2052.9), (894.3, 2040.0), (892.9, 2034.3), (891.4, 2028.0), (892.3, 2022.9), (894.6, 2017.1), (897.5, 2011.1), (899.3, 2005.7), (899.4, 2001.4), (896.8, 1997.1),
+              (892.6, 1990.3), (878.4, 1974.5), (873.1, 1940.6), (873.4, 1936.5)]},
+    {"ends": [(896.4, 2038.0), (836.0, 1947.2)], "line": [(891.4, 2028.0), (883.6, 2023.6), (870.6, 2016.0), (851.5, 1979.0), (836.0, 1947.2)]},
+    # Bromeliusgatan: the cycle path ends on the walk behind the parked cars, and the walk goes round them
+    {"ends": [(3560.1, -1370.5), (3585.1, -1525.0)], "split": (3567.9, -1378.1)},
+    {"ends": [(3560.1, -1370.5), (3567.9, -1378.1)], "drop": True},
+    {"ends": [(3580.4, -1540.8), (3563.5, -1373.8)], "split": (3582.5, -1362.0)},
+    {"ends": [(3582.5, -1362.0), (3563.5, -1373.8)], "line": [(3582.5, -1362.0), (3580.0, -1365.0), (3577.5, -1368.7), (3572.5, -1374.7), (3567.9, -1378.1)], "cut": True},
+    # two tracks through the building site between Skeppsbron and Rosenlundsgatan, over the cycle path
+    {"ends": [(-759.5, 438.1), (-819.3, 543.4)], "drop": True},
+    {"ends": [(-759.5, 438.1), (-739.6, 411.0)], "drop": True},
+    # Nya Allén: the gravel of the park begins behind the cycle path
+    {"ends": [(-158.0, 772.0), (-146.5, 826.3)], "split": (-145.9, 794.4)},
+    {"ends": [(-158.0, 772.0), (-145.9, 794.4)], "s": 1},
+    # between two garages, not over the corner of one
+    {"ends": [(-4330.0, 4699.0), (-4304.4, 4691.6)], "line": [(-4330.0, 4699.0), (-4328.8, 4697.8), (-4326.0, 4697.0), (-4304.4, 4691.6)]},
+    # the path past two playgrounds, in the middle of its asphalt
+    {"ends": [(-4825.0, 4663.0), (-4795.4, 4731.4)], "at": {(-4816.9, 4685.0): (-4816.2, 4684.8), (-4809.0, 4700.5): (-4808.0, 4700.2), (-4803.7, 4711.7): (-4802.9, 4711.4)}},
+    # not there: a path down a bank with a hedge, an aisle over a green pitch, a path through a playground's sand, one between parked cars
+    {"ends": [(-3175.3, 3439.3), (-3193.0, 3469.6)], "drop": True},
+    {"ends": [(2037.7, 3162.0), (2030.2, 3139.6)], "drop": True},
+    {"ends": [(-3586.3, 3769.5), (-3531.2, 3762.0)], "split": (-3566.2, 3758.7)},
+    {"ends": [(-3586.3, 3769.5), (-3566.2, 3758.7)], "drop": True},
+    {"ends": [(1044.7, 2671.3), (981.6, 2788.5)], "split": (1022.1, 2719.2)},
+    {"ends": [(1022.1, 2719.2), (981.6, 2788.5)], "split": (1003.5, 2740.8)},
+    {"ends": [(1022.1, 2719.2), (1003.5, 2740.8)], "drop": True},
 ]
 # Paths of a reddish asphalt: most of their length lies in one of these outlines. They get "s": 7, as the numbers of path_surfaces.py and street_setts.py go up to 6.
 REDDISH = [[(-4456, 4687), (-4448, 4687), (-4438, 4728), (-4400, 4693), (-4330, 4685), (-4330, 4712), (-4350, 4716), (-4350, 4738), (-4334, 4741), (-4334, 4752),
