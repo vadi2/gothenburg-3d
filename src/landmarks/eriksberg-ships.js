@@ -50,7 +50,7 @@ function fleet(s) {
 }
 
 /** Shrouds and stays of a mast at u with its top `t`. */
-function stays({ s, L, side, rail }, u, t) {
+export function stays({ s, L, side, rail }, u, t) {
   for (const d of [-1, 1]) for (const o of [-1.4, 0]) s.rope([t[0], 0, t[2] * 0.92], [u + o, d * side(u + o) * 0.95, rail(u + o)]);
   s.rope(t, [L * 0.96, 0, rail(L * 0.96)]); s.rope(t, [-L * 0.94, 0, rail(-L * 0.94)]);
 }
@@ -111,14 +111,14 @@ function workBoat(m) {
   hatch(s, -L * 0.12, L * 0.08, B * 0.5, y, NAVY); mast(s, L * 0.2, y + 2.2, y + 6.5, CREAM, 0.08); funnel(s, -L * 0.3, a, 1.5, 0.35, DARK);
 }
 /** A sailing boat laid up under a tarpaulin over a ridge. */
-function covered({ s, L, side, rail }) {
+export function covered({ s, L, side, rail }, cloth = TARP) {
   const at = (t, o, y) => [t * L, o * side(t * L), rail(t * L) + y], T = [-0.97, -0.6, -0.2, 0.2, 0.6, 0.97];
   const up = (t) => 1.5 * (1 - 0.5 * t * t);
   for (let i = 0; i < T.length - 1; i++) {
     const [a, b] = [T[i], T[i + 1]];
-    s.quad(at(a, -1.02, -0.15), at(b, -1.02, -0.15), at(b, 0, up(b)), at(a, 0, up(a)), TARP); s.quad(at(a, 0, up(a)), at(b, 0, up(b)), at(b, 1.02, -0.15), at(a, 1.02, -0.15), TARP);
+    s.quad(at(a, -1.02, -0.15), at(b, -1.02, -0.15), at(b, 0, up(b)), at(a, 0, up(a)), cloth); s.quad(at(a, 0, up(a)), at(b, 0, up(b)), at(b, 1.02, -0.15), at(a, 1.02, -0.15), cloth);
   }
-  for (const [t, d] of [[-0.97, -1], [0.97, 1]]) { const p = [at(t, -d * 1.02, -0.15), at(t, d * 1.02, -0.15), at(t, 0, up(t))]; s.poly(p, TARP); }
+  for (const [t, d] of [[-0.97, -1], [0.97, 1]]) { const p = [at(t, -d * 1.02, -0.15), at(t, d * 1.02, -0.15), at(t, 0, up(t))]; s.poly(p, cloth); }
 }
 /** Green decks, a dark green house amidships, a pale awning over the stern. */
 function tender(m) {
