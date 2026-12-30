@@ -1,5 +1,5 @@
 // Rooms behind the shop windows that modelled houses draw themselves (ctx.modelPanes, from landmarks/facade.js). Their frames, bars and doors stay the model's:
-// only the glass gets a room, a centimetre before the model's own dark pane.
+// only the glass gets a room, that of the shop's door too, a centimetre before the model's own dark pane.
 import { hash01 } from '../../core/geo.js';
 import { Grid } from '../../core/spatial.js';
 import { looksOf } from './atlas.js';
@@ -40,7 +40,7 @@ export const TRADES = {
   'Guldhedstorget, restaurant': ['restaurang'], 'Brunnsbotorget, hall': ['livs'], 'Hotel in the printing house': [...STAY, 'kafe'], 'Park hotel': STAY,
   'Petrol station by Kallebäcksmotet, shop': ['livs'], 'Petrol station on Vänortsgatan, shop': ['livs'],
 };
-const GAP = 1.5, WIDEST = 9, HIGHEST = 5; // m: the most wall between two windows of one shop, the widest shop, the tallest window
+const GAP = 1.5, SAME = 3, WIDEST = 9, HIGHEST = 5; // m: the most wall between two windows of one shop, the same where a name on the wall says that it is one, the widest shop, the tallest window
 const SEEN = 2.3, ROOM = 2.8; // m: up to here a room is drawn as it is; the taller part of a window shows the rest of it, drawn out
 
 /** Finds the rooms; yields now and then. {  x, y, z, nx, nz, w, type, seed, look, level, windows: [{ u, w, y, h, out }] }, u = metres along the wall from (x, z), y above the floor. `shops`: those that stand there already. */
@@ -55,6 +55,7 @@ export function* displaysOf(ctx, shops) {
     const d = p.x * p.nx + p.z * p.nz, u = p.x * p.nz - p.z * p.nx, away = (s) => Math.abs((s.x - p.x) * p.nx + (s.z - p.z) * p.nz);
     const at = known.near(p.x, p.z, 7).find((s) => s.nx * p.nx + s.nz * p.nz > 0.95 && away(s) < 1.6 && Math.abs((s.x - p.x) * p.nz - (s.z - p.z) * p.nx) < s.w / 2);
     if (at && !at.house?.model) continue; // a front of its own stands before it
+    if (p.door && !(at?.house.door !== undefined && Math.abs((at.x - p.x) * p.nz - (at.z - p.z) * p.nx + at.house.door) < 1)) continue; // the stairs to the flats
     const key = `${p.of},${Math.round(Math.atan2(p.nz, p.nx) * 60)},${Math.round(d)}`;
     if (!walls.has(key)) walls.set(key, []);
     walls.get(key).push({ ...p, u, named: at });
@@ -65,8 +66,8 @@ export function* displaysOf(ctx, shops) {
     let group = [];
     const close = () => { if (group.length) { const room = roomOf(ctx, group, known); rooms.push(room); note(room); } group = []; };
     for (const p of wall) {
-      const [first, last] = [group[0], group.at(-1)];
-      if (last && (p.u - p.w / 2 - last.u - last.w / 2 > GAP || p.u + p.w / 2 - first.u + first.w / 2 > WIDEST || Math.abs(p.y - last.y) > 0.5 || p.named !== last.named)) close();
+      const [first, last] = [group[0], group.at(-1)], sill = p.door ? undefined : group.findLast((q) => !q.door)?.y;
+      if (last && (p.u - p.w / 2 - last.u - last.w / 2 > (p.named ? SAME : GAP) || p.u + p.w / 2 - first.u + first.w / 2 > WIDEST || Math.abs(p.y - (sill ?? p.y)) > 0.5 || p.named !== last.named)) close();
       group.push(p);
     }
     close();
@@ -76,13 +77,13 @@ export function* displaysOf(ctx, shops) {
 
 /** One shop behind neighbouring windows. */
 function roomOf(ctx, group, known) {
-  const [first, last] = [group[0], group.at(-1)], { nx, nz, of, named } = first, from = first.u - first.w / 2, to = last.u + last.w / 2, mid = (from + to) / 2;
+  const [first] = group, { nx, nz, of, named } = first, from = Math.min(...group.map((p) => p.u - p.w / 2)), to = Math.max(...group.map((p) => p.u + p.w / 2)), mid = (from + to) / 2;
   const x = first.x + nz * (mid - first.u), z = first.z - nx * (mid - first.u), seed = Math.round(x * 10) + ',' + Math.round(z * 10);
-  const ground = ctx.heightAt(x + nx * 0.6, z + nz * 0.6), sill = Math.min(...group.map((p) => p.y)), y = Math.max(ground, sill - 0.75); // the floor
+  const ground = ctx.heightAt(x + nx * 0.6, z + nz * 0.6), y = Math.max(ground, Math.min(...group.map((p) => p.y - (p.door ? 1 : 0.75)))); // the floor
   const near = known.near(x, z, 16).filter((o) => Math.hypot(o.x - x, o.z - z) < 16), mix = TRADES[of], start = Math.floor(hash01('d' + seed) * mix.length);
   const pick = (list, taken) => list.find((v) => !near.some((o) => taken(o) === v)) ?? list[0]; // not what a neighbour has already
   const type = named?.type ?? pick([...mix.slice(start), ...mix.slice(0, start)], (o) => o.type), looks = looksOf(TYPES[type].front), k = Math.floor(hash01('l' + seed) * looks.length);
-  return { x, y, z, nx, nz, w: to - from, type, seed, look: named?.look ?? pick([...looks.slice(k), ...looks.slice(0, k)], (o) => o.look),
+  return { x, y, z, nx, nz, w: Math.max(to - from, group.every((p) => p.door) ? 3 : 0), type, seed, look: named?.look ?? pick([...looks.slice(k), ...looks.slice(0, k)], (o) => o.look),
     level: (u, d) => ctx.heightAt(x + nz * u + nx * d, z - nx * u + nz * d) - y,
     windows: group.map((p) => ({ u: p.u - mid, w: p.w, y: p.y - y, h: p.h, out: (p.x - x) * nx + (p.z - z) * nz + 0.012 })) };
 }

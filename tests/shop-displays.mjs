@@ -20,6 +20,12 @@ check('a long row is cut up', rooms(Array.from({ length: 12 }, (_, i) => pane(i 
 check('no room behind a front of its own', rooms([pane(0, 0.5, 2)], [{ x: 0.5, z: 0.1, nx: 0, nz: 1, w: 4, type: 'mode', look: 'shoes' }]).length === 0);
 const named = rooms([pane(0, 0.5, 2)], [{ x: 0.5, z: 0.1, nx: 0, nz: 1, w: 4, type: 'bok', look: 'books', house: { model: {} } }]);
 check('a name on the wall says which trade', named[0]?.type === 'bok' && named[0].look === 'books');
+const shop = (door) => ({ x: 3, z: 0.1, nx: 0, nz: 1, w: 6.5, type: 'bok', look: 'books', house: { door, model: {} } }), leaf = (x) => ({ ...pane(x, 1.1, 1.1, 0.5), door: true });
+const entered = rooms([pane(0.8, 0.5, 2), leaf(2.7), leaf(3.3), pane(5.2, 0.5, 2)], [shop(0)]);
+check('the door of a shop shows the same room as the windows beside it', entered.length === 1 && entered[0].windows.length === 4 && entered[0].y === 0, JSON.stringify(entered.map((r) => [r.y, r.windows.length])));
+check('  the door to the stairs shows none', rooms([pane(0.8, 0.5, 2), leaf(5.2)], [shop(0)]).flatMap((r) => r.windows).length === 1);
+check('  nor does one without a name beside it', rooms([leaf(0)]).length === 0);
+check('a door alone shows a part of its room, not all of it squeezed', rooms([leaf(3)], [shop(0)])[0]?.w === 3);
 check('churches keep their windows', rooms([{ ...pane(0, 0.5, 2), of: 'Hagakyrkan' }]).length === 0);
 
 // A model tells where its glass is, also on a wall whose pavement lies higher than the house's own ground.

@@ -40,7 +40,7 @@ export function modelHouse({ i, x, z, rot, ring, level, blocks }, heightAt, qual
   });
   const world = (v) => ({ x: x + v.x * cos + v.z * sin, z: z - v.x * sin + v.z * cos, nx: v.nx * cos + v.nz * sin, nz: v.nz * cos - v.nx * sin });
   if (blocks.length) for (const part of [house, details]) if (part) carve({ BufferAttribute }, part.geometry, blocks);
-  return { house: plain(house), details: details && plain(details), bays: bays.map((v) => ({ ...world(v), w: v.w, back: v.back, dry: v.dry })), panes: panes.map((v) => ({ ...world(v), y: level + v.y, w: v.w, h: v.h })) };
+  return { house: plain(house), details: details && plain(details), bays: bays.map((v) => ({ ...world(v), w: v.w, back: v.back, dry: v.dry })), panes: panes.map((v) => ({ ...world(v), y: level + v.y, w: v.w, h: v.h, door: v.door })) };
 }
 
 /** Geometry as bare arrays (pack-geometry.js), which can be handed from one thread to the other without copying. */
