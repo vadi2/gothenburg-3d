@@ -4,7 +4,14 @@ import { readFileSync } from 'node:fs';
 import { LOOKS, settle } from '../src/buildings/districts/eriksberg.js';
 import { groundParts } from '../src/buildings/ground-parts.js';
 import { pointInRing } from '../src/core/geo.js';
+import { terrainField } from '../src/core/terrain-mesh.js';
+import { inflate } from '../src/core/unpack.js';
 import { openCity, readLayer } from './lib/sense.mjs';
+
+globalThis.location ??= { search: '', href: 'http://localhost/' };
+const THREE = await import('three'), { extruder } = await import('../src/buildings/extrude.js');
+const packed = (name) => { const b = readFileSync(`public/data/${name}`); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const { heightAt } = terrainField(JSON.parse(readFileSync('public/data/terrain.json')), await packed('terrain.bin'), await packed('terrain-fine.bin'));
 
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
@@ -35,6 +42,11 @@ const bodies = parts.filter((b) => /^pointGrey/.test(b.look)), wings = bodies.fl
 check('western wings: one to a house, a storey under its eaves', wings.length === 4 && wings.every((w, i) => bodies[i].h - w.h === 28), `${wings.map((w) => w.h / 10).join(' ')} m`);
 const loose = wings.filter((w, i) => { const c = corners(w.r[0], 1); return c.filter(([x, y]) => pointInRing(x, y, bodies[i].r[0])).length !== 2; });
 check('western wings: their inner end in the wall of the house', !loose.length, `${loose.length} loose`);
+// Doors: none in what a look draws beside the outline, here and on the three houses with their stairs in a box. With the houses round them, whose walls count too.
+const near = buildings.filter(({ r: [q] }) => q[0] > -31000 && q[0] < -26000 && q[1] > -7500 && q[1] < -3500), drawn = near.flatMap(groundParts);
+const { entrances } = extruder.build({ THREE, heightAt, stats: {} }, near, new Map(), []), doors = corners(entrances, 1);
+const shut = doors.filter(([x, z]) => drawn.some((o) => pointInRing(x * 10, -z * 10, o.r[0])));
+check('no door behind a wing or a box of stairs', drawn.length === 7 && doors.length > 50 && !shut.length, `${doors.length} doors, ${drawn.length} parts, behind one: ${shut.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('; ') || 'none'}`);
 
 const rings = parts.map((b) => corners(b.r[0], 0.1));
 const flats = rings.map((r) => r.flat()), twice = new Set();

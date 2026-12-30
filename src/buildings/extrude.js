@@ -17,6 +17,7 @@ import {
   TILE_ROOF, METAL_ROOF, clay, depthOf, verdigris, STEP, BALCONY, GLASS, PLANT,
 } from './colours.js';
 import { LOOKS } from './suburbs.js';
+import { groundParts } from './ground-parts.js';
 import { hipBelow, hipRoof, ridgesOf } from './hip-roof.js';
 import { nested, chance, classify, isLow, isMeasured, storeys, HAGA, ARENAS, ROWS, DWELLINGS } from './classify.js';
 import { TileBuffer } from './tile-buffer.js';
@@ -83,7 +84,7 @@ export const extruder = {
       const tiers = buildings.filter((o) => o.c === 'stadium' && o.r.length === 1 && clearOf([hole], o.r[0].reduce((q, x, i) => q + (i & 1 ? 0 : x), 0) / o.r[0].length / 5, o.r[0].reduce((q, y, i) => q + (i & 1 ? y : 0), 0) / o.r[0].length / 5, 0));
       return { b, hole, tiers, seat: SEAT[Math.floor(chance(b) * SEAT.length)] };
     }).filter((o) => o.tiers.length);
-    const within = nested(buildings), beside = partyWalls(buildings), ahead = wallsAhead([...buildings, ...landmarks]);
+    const within = nested(buildings), beside = partyWalls(buildings), ahead = wallsAhead([...buildings, ...landmarks, ...buildings.flatMap(groundParts)]);
     const t = new TileBuffer();
     const IRON = new THREE.Color('#1d1f20'), soffitCol = new THREE.Color(SOFFIT), cornice = new THREE.Color(), cap = new THREE.Color();
     const col = new THREE.Color(), roofCol = new THREE.Color(), hsl = {};
