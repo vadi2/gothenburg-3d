@@ -932,7 +932,7 @@ export default {
               if (!tight(g, tx, tz, -fz * by, fx * by, meets ? 0.3 : undefined)) { push = by; break; }
             }
             flee = true; quick = meets ? 2 : 5;
-            if (push !== null) { wx = -fz * push; wz = fx * push; } else if (level) { wx = g.px; wz = g.pz; } else wx = wz = 0; // at the water's edge: rather stand still
+            if (push !== null) { wx = -fz * push; wz = fx * push; } else if (onFoot && ahead < 2) { wx = g.px; wz = g.pz; } else wx = wz = 0; // at the water's edge: rather stand still
             if (push === null && meets && ahead > 0.6 && ahead < 1.6 && (wall || Math.abs(right) < 0.6) && g.balk <= 0 && g.mode !== 'led') { g.balk = 3; g.dir = -g.dir; g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // no way past: back
           }
         }
