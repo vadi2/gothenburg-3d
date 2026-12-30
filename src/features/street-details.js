@@ -57,7 +57,7 @@ export default {
   name: 'street-details',
   order: 50,
   async init(ctx) {
-    const [{ segments }, { landuse }, { points }, { places }, { walls }, { buildings }, islands] = await Promise.all([ctx.load('roads'), ctx.load('landuse'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls'), ctx.load('buildings'), ctx.load('traffic-islands').then(trafficIslands)]);
+    const [{ segments }, { landuse }, { points }, { places }, { walls }, { buildings }, islands] = await Promise.all([ctx.load('roads'), ctx.load('landuse'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls'), ctx.load('buildings'), ctx.load('traffic-islands').catch((e) => { console.warn('traffic-islands.json:', e.message); return { islands: [] }; }).then(trafficIslands)]);
     const group = new ctx.THREE.Group();
     group.name = 'street-details';
     ctx.scene.add(group);
@@ -218,9 +218,9 @@ function* createTiles(ctx, group, streets, crossings, photo, islands, lawn) {
   const mat = new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
     ...(fine && { bumpMap: map, bumpScale: 2, roughness: 0.8 }), vertexColors: true, map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
-  const show = dissolve(ctx, mat);
+  const show = dissolve(ctx, mat), showLawn = dissolve(ctx, lawn);
   photographed(mat, photo);
-  ctx.prepare(likeMesh(mat));
+  ctx.prepare(likeMesh(mat)); ctx.prepare(likeMesh(lawn));
   const built = new Map(); // key -> Mesh | null (empty)
   let job = null;          // the tile being built: { k, d, steps }
   let whole = false;       // not see-through, as from high up
@@ -258,7 +258,7 @@ function* createTiles(ctx, group, streets, crossings, photo, islands, lawn) {
     }
     for (const o of src.islands) {
       if (++n % 8 === 0) yield;
-      layIsland(ctx, o, ROAD_Y, out, green, quad);
+      layIsland(ctx, o, ROAD_Y, out, green, PAVE, quad);
     }
     const made = new THREE.Group();
     made.userData.beforeTrees = !ctx.trees || ctx.baysComing;
@@ -286,7 +286,7 @@ function* createTiles(ctx, group, streets, crossings, photo, islands, lawn) {
 
   return {
     /** 0: nothing to see, 1: everything. */
-    fade(amount) { show(amount); wear.fade(amount); whole = amount === 1; },
+    fade(amount) { show(amount); showLawn(amount); wear.fade(amount); whole = amount === 1; },
     update(x, z) {
       const R = Math.ceil(VIEW / TILE), cx = Math.floor(x / TILE), cz = Math.floor(z / TILE);
       const missing = [];
@@ -1058,16 +1058,17 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
       if (!ctx.nearestRoad(qx, qz, 0.6, onFoot) && !onBikeWay(ctx, qx, qz) && !ctx.inChink?.(qx, qz)) return q; // inChink: bare asphalt where streets meet
       first ??= q;
     }
-    return first;
+    // Rather on a traffic island beside it than on an island of its own.
+    const to = first && ctx.inChink?.(first.x, first.z) && ctx.streetDetails.islands.onto(first.x, first.z), on = to && { ...first, x: to[0], z: to[1] };
+    return on && room.fits(on, post(0.08)) ? on : first;
   }
 
-  const islandBeside = (q) => { const to = ctx.inChink?.(q.x, q.z) && ctx.streetDetails.islands.onto(q.x, q.z); return to ? { ...q, x: to[0], z: to[1] } : q; };
   const signs = [];
   let count = 0;
   for (const c of crossings.list) {
     if (++count % 50 === 0) yield;
     if (c.p.kind !== MAJOR || !c.zebra) continue;
-    for (const dir of [1, -1]) { let q = kerbside(c.x, c.z, c.p, dir, 2); if (q) { q = islandBeside(q); signs.push(q); room.add(q, post(0.05)); } }
+    for (const dir of [1, -1]) { const q = kerbside(c.x, c.z, c.p, dir, 2); if (q) { signs.push(q); room.add(q, post(0.05)); } }
   }
   kind(crossingSignGeo(THREE), lambert, signs, { near: fine.crossingSignFine });
   yield;
@@ -1087,9 +1088,8 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
     const p = streets.nearest(x, z, 4, CARS);
     if (!p) continue;
     for (const dir of [1, -1]) {
-      let q = kerbside(x, z, p, dir, 1);
+      const q = kerbside(x, z, p, dir, 1);
       if (!q) continue;
-      q = islandBeside(q);
       let clash = false;
       for (const o of taken.near(q.x, q.z, 3)) if (Math.hypot(o.x - q.x, o.z - q.z) < 3 && o.ux * q.ux + o.uz * q.uz > 0.5) clash = true;
       if (clash) continue;
@@ -1154,7 +1154,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
   yield;
   // A pole on the bare asphalt where streets meet stands on an island with a kerb.
   const islands = [];
-  for (const { x, z, rot } of [...signals, ...signs]) if (ctx.inChink?.(x, z) && !ctx.streetDetails.islands.near(x, z, 0.8) && !islands.some((q) => Math.hypot(q.x - x, q.z - z) < 1.4)) {
+  for (const { x, z, rot } of [...signals, ...signs]) if (ctx.inChink?.(x, z) && !ctx.streetDetails.islands.at(x, z) && !islands.some((q) => Math.hypot(q.x - x, q.z - z) < 1.4)) {
     const foot = thingY(ctx, x, z), up = Math.max(...ISLAND.map(([a, b]) => thingY(ctx, x + Math.cos(rot) * a + Math.sin(rot) * b, z - Math.sin(rot) * a + Math.cos(rot) * b))) - foot + 0.05; // level, and out of the streets round it at its highest corner
     islands.push({ x, z, rot, up });
   }

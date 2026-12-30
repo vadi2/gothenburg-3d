@@ -1,8 +1,9 @@
 // The traffic islands of pipeline/traffic_islands.py are where people know them, nothing drives over them, and one stands on them.
 // Build first (npm run build). Usage: node tests/traffic-islands.mjs
 // run-all: 25 s
-import { distSqToSegment, flatToXZArray, pointInRing } from '../src/core/geo.js';
+import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../src/core/geo.js';
 import { roadWidth } from '../src/core/road-width.js';
+import { Grid } from '../src/core/spatial.js';
 import { trafficIslands } from '../src/features/street-islands.js';
 import { carWays } from './lib/car-ways.mjs';
 import { cityPage } from './lib/city-page.mjs';
@@ -16,26 +17,21 @@ check('there are islands all over the city', list.length > 450, `${list.length}`
 for (const [name, x, z] of [['Eklandagatan and Gibraltargatan', 1147, 2283], ['the same, to the north', 1168, 2249], ['Fridhemsgatan', -3600, 2775], ['Högsboleden and Slottsskogsgatan', -1968, 3359]]) {
   check(`an island at ${name}`, !!at(x, z) || list.some((o) => Math.hypot(o.x - x, o.z - z) < 4));
 }
+const REACH = 1.5; // m, wider than half of anything
 /** Which islands come closer than `half` to the line xz? */
 function hit(half, xz) {
   const found = new Set();
   for (let i = 0; i + 3 < xz.length; i += 2) {
     const [ax, az, bx, bz] = [xz[i], xz[i + 1], xz[i + 2], xz[i + 3]], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.5) || 1;
-    for (const o of near(ax, az, bx, bz, half)) for (let k = 0; k <= n && !found.has(o); k++) {
+    for (const o of new Set(grid.near((ax + bx) / 2, (az + bz) / 2, Math.hypot(bx - ax, bz - az) / 2 + REACH))) for (let k = 0; k <= n && !found.has(o); k++) {
       const x = ax + ((bx - ax) * k) / n, z = az + ((bz - az) * k) / n, r = o.ring;
       if (pointInRing(x, z, r) || r.some((_, j) => j % 2 === 0 && distSqToSegment(x, z, r[j], r[j + 1], r[(j + 2) % r.length], r[(j + 3) % r.length]) < half * half)) found.add(o);
     }
   }
   return found;
 }
-const boxes = list.map((o) => { const xs = o.ring.filter((_, i) => !(i & 1)), zs = o.ring.filter((_, i) => i & 1); return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]; });
-const cells = new Map(), CELL = 50, key = (i, j) => i * 10000 + j;
-list.forEach((_, k) => { for (let i = Math.floor((boxes[k][0] - 3) / CELL); i <= (boxes[k][2] + 3) / CELL; i++) for (let j = Math.floor((boxes[k][1] - 3) / CELL); j <= (boxes[k][3] + 3) / CELL; j++) cells.set(key(i, j), [...(cells.get(key(i, j)) ?? []), k]); });
-function near(ax, az, bx, bz, half) {
-  const [x0, x1, z0, z1] = [Math.min(ax, bx) - half, Math.max(ax, bx) + half, Math.min(az, bz) - half, Math.max(az, bz) + half], out = new Set();
-  for (let i = Math.floor(x0 / CELL); i <= x1 / CELL; i++) for (let j = Math.floor(z0 / CELL); j <= z1 / CELL; j++) for (const k of cells.get(key(i, j)) ?? []) if (boxes[k][0] < x1 && boxes[k][2] > x0 && boxes[k][1] < z1 && boxes[k][3] > z0) out.add(list[k]);
-  return out;
-}
+const grid = new Grid(20);
+for (const o of list) { const b = ringBounds(o.ring); grid.insert(o, b.minx, b.minz, b.maxx, b.maxz); }
 const over = (lines) => [...new Set(lines.flatMap(([half, xz]) => [...hit(half, xz)]))];
 const again = '(if there are more: run tests/lib/car-ways.mjs and pipeline/traffic_islands.py again)';
 

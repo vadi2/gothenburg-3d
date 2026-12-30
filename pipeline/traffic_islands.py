@@ -54,18 +54,18 @@ class Near:
 
 
 def lawn(raw, p):
-    """The part of an island that is green or brown on the photo and not only a rim of it."""
+    """The lawn of an island behind its rim of stone, if that part is green or brown on the photo, or None."""
     side, cell = medians.SIDE, medians.CELL
     i, j = (math.floor(v / side) for v in (p.centroid.x, p.centroid.y))
-    inner = p.buffer(-LAWN[0])
-    if inner.is_empty or inner.area < LAWN[1]:
-        return False
+    inner = max(polygons(p.buffer(-LAWN[0], quad_segs=3)), key=lambda q: q.area, default=None)
+    if inner is None or inner.area < LAWN[1]:
+        return None
     if (i, j) not in lawn.seen:
         lawn.seen[i, j] = medians.grey(medians.look(raw, i, j))
     hard = lawn.seen[i, j]
     x0, y0, x1, y1 = inner.bounds
     at = [(x, y) for x in np.arange(x0, x1, cell) for y in np.arange(y0, y1, cell) if i * side <= x < (i + 1) * side and j * side < y <= (j + 1) * side and inner.contains(shapely.Point(x, y))]
-    return len(at) > 4 and np.mean([hard[int(((j + 1) * side - y) / cell), int((x - i * side) / cell)] for x, y in at]) < 0.4
+    return inner.simplify(0.02) if len(at) > 4 and np.mean([hard[int(((j + 1) * side - y) / cell), int((x - i * side) / cell)] for x, y in at]) < 0.4 else None
 
 
 lawn.seen = {}
@@ -107,7 +107,7 @@ def main(raw, data):
         if sum(q.area for q in left) < KEPT * p.area:
             lost["in a lane"] += 1
             continue
-        islands += [{"r": cm(q), **({"g": 1} if lawn(raw, q) else {})} for q in left]
+        islands += [{"r": cm(q), **({"g": cm(g)} if (g := lawn(raw, q)) else {})} for q in left]
     islands.sort(key=lambda o: o["r"])
     (data / "traffic-islands.json").write_text('{"islands":[\n' + ",\n".join(json.dumps(o, separators=(",", ":")) for o in islands) + "\n]}\n", encoding="utf-8")
     print(f"{len(islands)} islands, {sum('g' in o for o in islands)} of them with a lawn; left out: {lost}")
