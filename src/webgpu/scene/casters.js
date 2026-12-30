@@ -182,16 +182,17 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
     return r.box;
   }
 
-  // A layer of the ground is mostly level: rays that start just under it go through it (rays.wgsl, flag 4).
+  // A layer of the ground is mostly level by its area (not by its triangles: a pavement has more of them in its kerbs): rays that start just under it go through it (rays.wgsl, flag 4).
+  // So they do through any that writes no depth, as the game's lawns: the light on it begins where the ground under it was drawn, 0.1 to 0.25 m lower.
   const tri = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   function level(o, r) {
     if (r.level !== undefined) return r.level;
     const p = o.geometry.attributes.position, index = o.geometry.index, count = Math.floor((index ?? p).count / 3), [a, b, c] = tri;
     let flat = 0, all = 0;
-    for (let t = 0; t < count; t += Math.max(1, Math.floor(count / 64))) {
+    for (let t = 0; t < count; t += Math.max(1, Math.floor(count / 256))) {
       for (let k = 0; k < 3; k++) tri[k].fromBufferAttribute(p, index ? index.getX(3 * t + k) : 3 * t + k).applyMatrix4(o.matrixWorld);
       const n = b.sub(a).cross(c.sub(a)), length = n.length();
-      if (length > 0) { all++; if (Math.abs(n.y) > 0.9 * length) flat++; }
+      all += length; if (Math.abs(n.y) > 0.9 * length) flat += length;
     }
     return (r.level = flat > 0.7 * all);
   }
@@ -230,7 +231,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
         const shop = info.parts?.[1]?.tag === 'shop';
         if ((shop ? !env.shopIn : !env.nightIn && info.parts?.some((p) => p.glow)) && !asked.has(m)) { asked.add(m); const u = uniformsOf(m); env.nightIn ??= u.uNight; env.shopIn ??= u.shopGlow; } // once a material: it costs
         const moves = o.isInstancedMesh ? lately || r.moves : r.moves || !!g.attributes.grime; // grime: the player's bike
-        const ground = !moves && !o.isInstancedMesh && info.parts?.length === 1 && level(o, r);
+        const ground = !moves && !o.isInstancedMesh && info.parts?.length === 1 && (!m.depthWrite || level(o, r));
         const [from, till] = rangeOf(o, group), whole = { o, m, info, ground, record: r, moves };
         if (till - from < 3) continue;
         if (moves || o.isInstancedMesh) { candidates.push({ ...whole, list: [from, till], name: `${versionOf(g)}.${from}.${till}`, tris: Math.floor((till - from) / 3), distance: d, score: d < 60 ? d - 1000 : -r.radius / d }); continue; }
