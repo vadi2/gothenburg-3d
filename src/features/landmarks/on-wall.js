@@ -23,6 +23,10 @@ export function onWall(f, e, g, seed, far = false) {
   let count = 0;
   const fine = f.fine ?? f, thin = (hex, t0, t1, y0, y1, d) => { if (t1 - t0 > 0.01) fine.quad(hex, P(t0, y0, d), P(t1, y0, d), P(t1, y1, d), P(t0, y1, d), N); }; // frames, reveals and blinds: no shadow of their own
   const layer = (d) => (d > 0.001 && d < 0.31 ? fine : f); // so are thin things on the wall
+  const reveals = (hex, t0, t1, y0, y1, d0, d1) => { // the four sides of a hole
+    for (const [y, dir] of [[y0, UP], [y1, DOWN]]) fine.quad(hex, P(t0, y, d0), P(t1, y, d0), P(t1, y, d1), P(t0, y, d1), dir);
+    for (const [t, dir] of [[t0, A], [t1, Z]]) fine.quad(hex, P(t, y0, d0), P(t, y0, d1), P(t, y1, d1), P(t, y1, d0), dir);
+  };
   const w = {
     len: e.len, P, N, A, // A = the way along the wall
     quad(hex, t0, t1, y0, y1, d = 0) { if (t1 - t0 > 0.01 && y1 - y0 > 0.01) layer(d).quad(hex, P(t0, y0, d), P(t1, y0, d), P(t1, y1, d), P(t0, y1, d), N); },
@@ -32,14 +36,13 @@ export function onWall(f, e, g, seed, far = false) {
       w.quad(hex, t0, t1, y0, y1, d1); w.ledge(hex, t0, t1, y1, d0, d1); w.ledge(hex, t0, t1, y0, d0, d1, DOWN);
       if (ends) for (const [t, dir] of [[t0, Z], [t1, A]]) layer(d1).quad(hex, P(t, y0, d0), P(t, y0, d1), P(t, y1, d1), P(t, y1, d0), dir);
     },
+    /** A blank field set `depth` back into the wall, with sides of `reveal`. */
+    sunk(hex, reveal, t0, t1, y0, y1, depth) { w.quad(hex, t0, t1, y0, y1, -depth); reveals(reveal, t0, t1, y0, y1, -depth, 0); },
     /** A hole in the wall: reveals, `n` panes between mullions, now and then a blind half down. */
     pane(t0, t1, y0, y1, { depth = 0.22, n = 1, rails = [], frame = STEEL, reveal = null, lit = 0.35, shop = false, bar = 0.05, d = 0, blinds = 0.3, widths = null } = {}) {
       const g0 = d - depth;
       if (far) { const h = hash01(seed * 7919 + 31 * count++); w.quad(h < 0.2 ? BLIND : h < 0.3 ? ROOM : UNLIT, t0, t1, y0, y1, d); return; }
-      if (reveal) {
-        for (const [y, dir] of [[y0, UP], [y1, DOWN]]) fine.quad(reveal, P(t0, y, g0), P(t1, y, g0), P(t1, y, d), P(t0, y, d), dir);
-        for (const [t, dir] of [[t0, A], [t1, Z]]) fine.quad(reveal, P(t, y0, g0), P(t, y0, d), P(t, y1, d), P(t, y1, g0), dir);
-      }
+      if (reveal) reveals(reveal, t0, t1, y0, y1, g0, d);
       const at = [0]; // where the mullions are
       if (widths) { const sum = widths.reduce((a, b) => a + b, 0); let s = 0; for (const q of widths) at.push((s += q) / sum); } else for (let i = 1; i <= n; i++) at.push(i / n);
       for (let i = 0; i + 1 < at.length; i++) {
