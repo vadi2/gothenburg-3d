@@ -751,7 +751,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   }
 
   // On a bike (cyclists.js): hips on the saddle, feet on the pedals, hands on the grips, in the measures the bike is built in.
-  const ROOT = [0], PEDAL = 0.02, BALL = 0.13, HIPS = [BIKE.saddle.y + 0.09, BIKE.saddle.z + 0.02], soles = [V(), V()].map((ankle) => ({ ankle, turn: new THREE.Quaternion() })); // m: half a pedal; from the ankle to the ball of the foot; the hip joints, up and ahead
+  const ROOT = [0], PEDAL = 0.02, BALL = 0.13, HIPS = [BIKE.saddle.y + 0.085, BIKE.saddle.z - 0.04], soles = [V(), V()].map((ankle) => ({ ankle, turn: new THREE.Quaternion() })); // m: half a pedal; from the ankle to the ball of the foot; the hip joints, up and ahead
   function riding(q, h, r, e) {
     const { offset } = e, k = e.tall / 1.75, { stand, sport } = r, lerp = THREE.MathUtils.lerp, lean = lerp(0.19 + 0.3 * sport, 0.22, stand);
     for (const j of LEGS) locate(j, q, h, offset);
