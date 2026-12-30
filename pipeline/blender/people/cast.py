@@ -67,7 +67,7 @@ CAST = {
   face={'expression/units/caucasian/eyebrows-left-inner-up':.3,'expression/units/caucasian/eyebrows-right-inner-up':.35,'arms/l-upperarm-shoulder-muscle-decr':.7,'arms/r-upperarm-shoulder-muscle-decr':.7,'head/head-round':.3,'nose/nose-volume-incr':.2,'nose/nose-point-down':.2,'mouth/mouth-upperlip-volume-decr':.5,'mouth/mouth-lowerlip-volume-decr':.3,'mouth/mouth-laugh-lines-in':.5,'mouth/mouth-angles-up':.5,'neck/neck-double-incr':.3,'eyes/l-eye-bag-incr':.6,'eyes/r-eye-bag-incr':.55,'eyes/l-eye-eyefold-down':.45,'eyes/r-eye-eyefold-down':.4},
   skin='onlytheghosts_old_eurasian_female',parts=[('high-poly','Eyes'),('eyelashes01','Eyelashes'),('eyebrow010','Eyebrows'),('teeth_base','Teeth'),('toigo_blunt_bob','Hair'),('janexx_old_female_sweater','Clothes'),('toigo_wool_pants','Clothes'),('mindfront_shoes_oxford_female','Clothes')],
   drape={'janexx_old_female_sweater':dict(shrink=-.05,bend=2,tension=12,off=.009,mass=.3),'toigo_wool_pants':None},
-  export=dict(creases=4.5,swing=.3,folds=1,shoes='#3c2827',sole='#1d1a1a',eyes='bluegreen',skin='#c69079',bare=1,bib=.09,hair='#b4b0a8',brows='#8a8178',even=dict(top=1,hair=.4),top='#6a4256',legs='#3a3b40',combed=1)),
+  export=dict(creases=4.5,swing=.65,folds=1,shoes='#3c2827',sole='#1d1a1a',eyes='bluegreen',skin='#c69079',bare=1,bib=.09,hair='#b4b0a8',brows='#8a8178',even=dict(top=1,hair=.4),top='#6a4256',legs='#3a3b40',combed=1)),
  # In her twenties: black bob with a fringe, white T-shirt, straight jeans, trainers.
  'woman6':dict(name='woman_06', sex='f', short=1,
   macro=dict(gender=0.0,age=.49,muscle=.45,weight=.44,height=.56,proportions=.75,cupsize=.35,firmness=.6,race=dict(asian=.92,caucasian=.06,african=.02)),
