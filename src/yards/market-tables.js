@@ -15,7 +15,7 @@ const FIELDS = [
   { ring: [86, 427.5, 101.7, 418.4, 103.7, 421.9, 88, 430.9], along: AISLE_WAY, step: [2, 1.9], look: 'dark' },         // and beyond it
   { ring: [28.6, 435.6, 33.6, 433.2, 38.2, 434.6, 41.2, 441, 39.6, 443.8, 35.4, 444.6], along: HALL, step: [2, 2], look: 'dark' }, // off the south-western corner
   { ring: [41, 440, 48.6, 440, 49.8, 442, 46.4, 444.8, 41.8, 443.2], along: HALL, step: [2, 2], look: 'dark' },      // round it
-  { ring: [53.6, 437.9, 72.3, 427.4, 73.4, 429.2, 54.6, 439.7], along: HALL, step: [2, 2], look: 'dark' },         // along the edge of the awnings
+  { ring: [53.6, 437.9, 65.8, 431.1, 66.9, 432.9, 54.6, 439.7], along: HALL, step: [2, 2], look: 'dark' },         // along the edge of the awnings, as far as the gate
   { ring: [18.6, 411.2, 19.8, 407.2, 24, 406.4, 27.6, 412.6, 20.4, 416.4], along: HALL, step: [2, 2], look: 'wicker' }, // at the western end
   { ring: [19.4, 418.2, 28.6, 413.6, 31.8, 420.6, 22, 426.4], along: HALL, step: [2, 2], look: 'wicker' },
   { ring: [52.4, 377.6, 77.4, 364.6, 78.6, 367, 53.6, 380], along: HOTEL, step: [2, 2], look: 'dark' },             // under the awnings of the long roof in the north
