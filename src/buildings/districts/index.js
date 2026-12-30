@@ -331,6 +331,7 @@ import * as skarVillas from './skar-villas.js';
 import * as skarClay from './skar-clay.js';
 import * as skarDoors from './skar-doors.js';
 import * as skarDormers from './skar-dormers.js';
+import * as majornaGables from './majorna-gables.js';
 import * as skarFelt from './skar-felt.js';
 import * as skarFlats from './skar-flats.js';
 import * as skarPanels from './skar-panels.js';
@@ -803,6 +804,7 @@ const DISTRICTS = [
   skarClay, // after the tables of Örgryte, Rangeltorp and Skår: more colour for their orange tiles
   skarFelt, // after them too: which of their grey roofs are smooth, and how dark
   skarDormers, // no looks, only what stands on roofs
+  majornaGables, // the same, and the deck behind Första Långgatan
   skarTins, // no looks, only dormers and their colours
   bramaregardenBlocks, // after skarDormers, which clears the dormers of every house
   skarRows, // no looks, only colours of roofs
