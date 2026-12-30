@@ -44,6 +44,7 @@ for (const [name, x, z, r, least, most] of [['Örgryte gamla kyrkogård', 1820, 
   const there = near(x, z, r), share = there.filter((g) => g.frame).length / there.length;
   check(`${name}: ${least >= 0.5 ? 'most' : least ? 'many' : 'hardly any'} graves have a frame`, there.length > (r < 30 ? 50 : 100) && share >= least && share <= most, `${Math.round(share * 100)}% of ${there.length}`);
 }
+check('No grave where the photos show a car park and lawn', !graves.some((g) => quarter(g.x, g.z) === '-'), 'NO_GRAVES in grave_quarters.py');
 check('No frames outside the quarters that have them', framed.every((g) => g.share || 'fg'.includes(quarter(g.x, g.z))), `${framed.length} frames`);
 
 /** A frame as a bar with round ends that lies inside it, 5 cm from its edge. */

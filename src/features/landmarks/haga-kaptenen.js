@@ -8,22 +8,24 @@
 import { paint } from '../../core/landmark-kit.js';
 import { awning } from './corner-turrets.js';
 import { front, spread } from './haga-corners.js';
+import { counter } from './haga-dragonen.js';
 import { shop } from './haga-linne.js';
 import { back, door, shell } from './linne-east.js';
-import { ledge, off } from './linne-row.js';
+import { edge, ledge, off } from './linne-row.js';
 import { at } from './school-jarntorget.js';
 
 const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), flat = (h) => paint(h, 0);
 const O = [-588, 940], plan = (ring) => ring.map(([x, z]) => [x - O[0], z - O[1]]);
 const SHEET = sheet('#a0655f'), SKIRT = sheet('#7d413f'), TILE = paint('#b9684a', 'tile'), YARD = plaster('#b7b3a8'), GREY = plaster('#c2bdb0'), WHITE = plaster('#e4e0d6'), PIPE = flat('#4b4f55'), CHIM = brick('#96625a');
-const OAK = paint('#5a3a2a', 'wood');
-const EAVE = 13.5, SHOPS = 3.75, SILLS = [4.75, 7.85, 10.85], TALL = 1.75; // eaves, top of the ground floor, window sills, height of a window
+const STRIPE = flat('#2d2e31'), OAK = paint('#5a3a2a', 'wood');
+const EAVE = 13.5, SHOPS = 3.75, SILLS = [4.75, 7.85, 10.85], TALL = 1.75, FLAT = 0.1; // eaves, top of the ground floor, window sills, height of a window, and how flat their arches are
 const ROOF = [[0.75, 1.35], [4.1, 3.3]]; // steep over the eaves, then flatter: [distance in from the wall, height]. Further in, the south-west corner's short wall folds
 
-/** A front: `cols` windows a floor on `wall`; `side` = the brick round and over them, `over` = that over them alone, `band` = level courses, `low` = the ground floor's wall. */
+/** A front: `cols` windows a floor on `wall`; `side` = the brick round and over them, `arches`, `lead` = the brick over the openings and the sheet of the sills, `band` = level courses, `low` = the ground floor's wall. */
 const LOOKS = {
   yellow: { wall: brick('#d3b38c'), fleck: [brick('#b99373'), brick('#e2c8a0')], side: brick('#dfc095'), sash: flat('#42312c'), band: brick('#b28a74'), bands: [-0.35, 0.75], low: brick('#a86f60'), teeth: brick('#dfc095'), panes: flat('#5f2622') },
-  cream: { wall: brick('#d9ceb2'), side: brick('#d3c4a4'), over: brick('#bd8f7e'), sash: flat('#2f3338'), sill: brick('#b38568'), low: GREY },
+  // Warm yellow brick with red-brown arches on the openings and courses between them; sills of grey sheet, but of brick on the top floor.
+  amber: { wall: brick('#cdaa7e'), sash: flat('#62574a'), sill: brick('#b38568'), arches: [brick('#94614f'), brick('#c08a60'), brick('#87584a')], lead: sheet('#83888a'), red: flat('#7d3029'), stripes: 1, low: GREY },
   orange: { wall: brick('#bf8570'), sash: flat('#2c3137'), band: brick('#83767a'), bands: [-0.75, 1.3], sill: brick('#b07863'), low: GREY },
   pink: { wall: brick('#b2807a'), sash: flat('#5b2d2a'), sill: brick('#a2706a'), low: GREY },
   // NOT_SEEN in any photo from the street: shades between those of the houses beside them.
@@ -41,20 +43,22 @@ const HOUSES = {
   westNorth: { look: 'tan', ring: [A, B, [-592.3, 940.2], MID, [-585.2, 933.5], [-594.7, 933.2], [-593.5, 927.8]], street: { 0: 5 }, party: [1, 2, 3, 6], doors: { 0: [2] } },
   westSouth: { look: 'brown', ring: [B, C, [-598.2, 950.7], [-596.9, 945], [-585.8, 946.1], MID, [-592.3, 940.2]], street: { 0: 5 }, party: [1, 4, 5, 6], doors: { 0: [2] } },
   southWest: { look: 'pink', ring: [C, [-612.7, 962.9], [-610.9, 966], [-594.8, 969.2], [-593.2, 959], [-601, 957.3], [-598.2, 950.7]], street: { 0: 6, 2: 7 }, cut: 1, party: [3, 6], doors: { 0: [2] } },
-  south: { look: 'cream', ring: [[-594.8, 969.2], [-584, 970], [-583.4, 958.7], [-593.1, 958.5]], street: { 0: 5 }, party: [1, 3], doors: { 0: [0] } },
+  south: { look: 'amber', ring: [[-594.8, 969.2], [-584, 970], [-583.4, 958.7], [-593.1, 958.5]], street: { 0: 5 }, party: [1, 3], doors: { 0: [0] } },
   southEast: { look: 'orange', ring: [[-584, 970], [-569.4, 971.1], [-566.3, 968.6], [-565.4, 953.1], [-575.4, 952.5], [-575.8, 960], [-583.4, 959.6]], street: { 0: 6, 2: 7 }, cut: 1, party: [3, 6], doors: { 2: [3] }, raspberry: 1 },
   eastSouth: { look: 'brown', tile: 1, ring: [[-565.4, 953.1], EAST, MID, [-585.8, 946.1], [-576.5, 946.5], [-576.5, 952.4]], street: { 0: 6 }, party: [1, 2, 5], doors: { 0: [3] } },
   eastNorth: { look: 'russet', tile: 1, ring: [EAST, [-563.7, 928.1], [-575.4, 927.5], [-575.6, 934], [-585.2, 933.5], MID], street: { 0: 5 }, party: [1, 4, 5], doors: { 0: [2] } },
   northEast: { look: 'sand', ring: [[-563.7, 928.1], [-562.7, 912.6], [-565.5, 909.9], [-581.1, 908.9], [-581.9, 920], [-574.2, 920.2], [-574.3, 927.6]], street: { 0: 7, 2: 7 }, cut: 1, party: [3, 6], doors: { 2: [3] } },
 };
-const block = (name, where, door, ...houses) => ({ name, at: where, origin: O, heading: 0, door: [door[0] - O[0], door[1] - O[1]], build: (p, f, drop) => houses.forEach((h) => house(p, f, drop, HOUSES[h])) });
+const SOUTH = edge(...plan(HOUSES.south.ring)), AXES = spread(0.45, SOUTH.len - 0.45, HOUSES.south.street[0]);
+const block = (name, where, door, ...houses) => ({ name, at: where, origin: O, heading: 0, door: [door[0] - O[0], door[1] - O[1]], build: (p, f, drop) => houses.forEach((h) => house(p, f, drop, HOUSES[h])), fine: houses.includes('south') });
 
 export default [
   block('Haga, block of 1898, west side', [-605, 935], [-607.9, 942.5], 'northWest', 'westNorth', 'westSouth', 'southWest'),
   block('Haga, block of 1898, north-east corner', [-570, 915], [-573.3, 909.4], 'northEast'),
   block('Haga, block of 1898, east side', [-570, 940], [-564.1, 934], 'eastNorth', 'eastSouth'),
   block('Haga, block of 1898, south-east corner', [-570, 965], [-565.8, 960.8], 'southEast'),
-  block('Haga, block of 1898, south side', [-589, 964], [-593.7, 969.3], 'south'),
+  // The shop behind its door and the two windows under the striped awnings; the name hangs between the door and the ledge.
+  { ...block('Haga, block of 1898, south side', [-589, 964], [-593.7, 969.3], 'south'), shops: [counter(SOUTH, AXES.slice(1, 3), AXES[0], 3.1, EAVE, true, { y: 3.27, out: 0.08 })] },
 ];
 
 /** Fire wall over the roof along a party wall that runs from a street to a yard or on to another house. */
@@ -81,15 +85,44 @@ function flecks(f, e, hexes, cols, w, bands) {
   }
 }
 
+/** The bar across a window, set back with its glass. In `fine`: the window would cut it away as if it were wall. */
+function crossbar(f, e, t, w, y, hex) {
+  const P = (u, h) => { const [x, z] = off(at(e, t + u), e.n, -0.13); return [x, h, z]; };
+  f.fine.quad(hex, P(-w / 2, y), P(w / 2, y), P(w / 2, y + 0.09), P(-w / 2, y + 0.09), [e.n[0], 0, e.n[1]]);
+}
+
+/** A white awning with dark stripes that lie just over its canvas and flap. */
+function striped(f, e, t) {
+  const [y0, y1, out, W, d] = [2.5, 3.1, 0.75, 0.24, 0.006], P = (u, y, q) => { const [x, z] = off(at(e, t + u), e.n, q); return [x, y, z]; };
+  awning(f, at(e, t), e.n, 7 * W, y0, y1, out, WHITE);
+  for (const k of [-2, 0, 2]) { const a = (k - 0.5) * W, b = a + W; f.quad(STRIPE, P(a, y0 + d, out + d), P(b, y0 + d, out + d), P(b, y1 + d, 0.05 + d), P(a, y1 + d, 0.05 + d), [e.n[0], 0.8, e.n[1]]); f.quad(STRIPE, P(a, y0 - 0.2, out + d), P(b, y0 - 0.2, out + d), P(b, y0 + d, out + d), P(a, y0 + d, out + d), [e.n[0], 0, e.n[1]]); }
+}
+
+/** Red-brown arches of brick on end that lie right on the openings, every other brick lighter, under a flat darker course; dark courses run between them, one more under the sills. */
+function arches(f, F, cols, w, [red, light, dark], sill) {
+  const e = F.e, N = [e.n[0], 0, e.n[1]], P = (t, y, d) => { const [x, z] = off(at(e, t), e.n, d); return [x, y, z]; }, n = 13, H = 0.36;
+  for (const y of SILLS) {
+    for (const t of cols) {
+      const Q = (i, h) => { const u = (i / n) * 2 - 1; return P(t + u * (w / 2 + 0.03) * (1 + h * 0.45), y + TALL - FLAT * u * u + h, 0.02); };
+      for (let i = 0; i < n; i++) { f.quad(i % 2 ? light : red, Q(i, 0.01), Q(i + 1, 0.01), Q(i + 1, H), Q(i, H), N); f.quad(dark, Q(i, H), Q(i + 1, H), Q(i + 1, H + 0.12), Q(i, H + 0.12), N); }
+      F.keep(t - w * 0.62, t + w * 0.62, y + TALL - 0.2, y + TALL + 0.5);
+    }
+    F.lines([y + TALL - 0.04], 0.22, dark); F.lines([y - 0.3], 0.07, sill);
+  }
+}
+
 function house(p, f, drop, { look, ring, street, cut, party, doors, tile, green, raspberry }) {
   const K = LOOKS[look], plain = K.low === GREY, fronts = Object.keys(street).map(Number), yard = ring.map((_, i) => i).filter((i) => i !== cut && !party.includes(i) && !fronts.includes(i));
   // The map's outlines run into each other's corners by centimetres, so all nine stand on the block's own plan.
   const E = shell(p, f, plan(ring), -drop, EAVE, ROOF, { wall: K.wall, side: YARD, foot: K.low, footTop: SHOPS, roof: tile ? TILE : SHEET, party, yard });
   const free = (k) => !party.includes((k + E.length) % E.length); for (const i of party) fire(f, E[i], [free(i - 1), free(i + 1)]);
-  const o = { frame: K.side ?? K.wall, bar: K.sash, bars: [1, 1], fw: K.side ? 0.17 : 0.05, out: 0.03, depth: 0.2, lit: 0.4, arch: 0.1 }, glass = { ...o, frame: K.panes ?? K.low, bar: K.panes ?? K.sash, fw: 0.06, arch: undefined };
+  const o = { frame: K.side ?? K.wall, bar: K.sash, bars: [1, K.arches ? 0 : 1], fw: K.side ? 0.17 : 0.05, out: 0.03, depth: 0.2, lit: 0.4, arch: 0.1 }, glass = { ...o, frame: K.panes ?? K.low, bar: K.panes ?? K.sash, fw: 0.06, arch: undefined };
   for (const i of [...fronts, ...(cut === undefined ? [] : [cut])]) {
     const e = E[i], F = front(f, e), corner = i === cut, cols = corner ? [e.len / 2] : spread(0.45, e.len - 0.45, street[i]), W = 0.98;
-    for (const t of cols) for (const y of SILLS) { F.window(t, y, W, TALL, o); F.block(t, W + 0.3, y - 0.17, y - 0.04, 0.09, K.sill ?? o.frame); if (K.side) F.block(t, W + 0.34, y + TALL + 0.12, y + TALL + 0.34, 0.035, K.over ?? K.side); }
+    for (const t of cols) for (const y of SILLS) { F.window(t, y, W, TALL, o); if (!K.lead || y === SILLS[2]) F.block(t, W + 0.3, y - 0.17, y - 0.04, 0.09, K.sill ?? o.frame); else { F.block(t, W + 0.16, y - 0.09, y - 0.05, 0.19, K.lead); }
+      if (K.arches) crossbar(f, e, t, W, y + 1.1, K.sash);
+      if (K.side) F.block(t, W + 0.34, y + TALL + 0.12, y + TALL + 0.34, 0.035, K.side); }
+    if (K.arches) arches(f, F, cols, W, K.arches, K.sill);
     for (const d of K.bands ?? []) F.lines(SILLS.map((y) => y + d), 0.23, K.band);
     if (K.fleck) flecks(f, e, K.fleck, cols, W / 2 + 0.5, K.bands);
     // Ground floor: grey plaster under a white ledge on Haga Nygata, brick under a small toothed cornice elsewhere; a painted foot.
@@ -97,8 +130,9 @@ function house(p, f, drop, { look, ring, street, cut, party, doors, tile, green,
     else { ledge(f, e, SHOPS + 0.05, SHOPS + 0.17, 0.12, K.low); if (K.teeth) F.brackets(SHOPS - 0.1, SHOPS + 0.05, 0.42, 0.16, 0.1, K.teeth); ledge(f, e, -drop, Math.max(...[0, e.len].map((t) => p.ground(...at(e, t)))) + 0.6, 0.06, GREY); }
     ledge(f, e, EAVE - 0.55, EAVE - 0.4, 0.08, K.side ?? K.wall); F.brackets(EAVE - 0.4, EAVE - 0.15, 0.42, 0.16, 0.12, K.side ?? K.wall);
     if (corner) door(p, F, e.len / 2, 1.2, 2.7, { ...glass, glass: K.panes ?? OAK });
-    else for (const [k, t] of cols.entries()) if (doors[i]?.includes(k)) door(p, F, t, 1.05, 2.75, { ...glass, glass: K.panes ?? OAK, bar: K.sash }); else shop(p, F, t, 1.35, 2.8, { ...glass, bars: [0, 1] });
+    else for (const [k, t] of cols.entries()) if (doors[i]?.includes(k)) door(p, F, t, 1.05, 2.75, { ...glass, glass: K.red ?? K.panes ?? OAK, bar: K.red ?? K.sash }); else shop(p, F, t, 1.35, 2.8, { ...glass, bars: [0, 1] });
     if (green && i === 1) for (const t of [cols[0], cols[2], cols[4]]) awning(f, at(e, t), e.n, 1.9, 2.45, 3.25, 0.85, flat('#37604f'), true);
+    if (K.stripes) for (const t of cols.slice(1, 3)) striped(f, e, t);
     if (raspberry && i === 0) for (const t of [e.len * 0.26, e.len * 0.73]) awning(f, at(e, t), e.n, 6.2, 2.45, 3.4, 2, flat('#b4566a'));
     if (!corner) F.drain(0.12, -drop, EAVE - 0.4, PIPE);
   }
