@@ -1,6 +1,6 @@
 // A coarse version of a finely modelled house, for when it is so far away that a window frame is smaller than a pixel.
 // The city holds over a hundred such houses, and from a hill or across the river most of them are in view.
-// All corners within one cell of a metre become one corner, so what is thinner than that folds up and is left out. Triangles
+// All corners within one cell of 0.8 m become one corner, so what is thinner than that folds up and is left out. Triangles
 // that met before still meet: no holes. The largest triangles decide where that corner is, so walls and roofs stay flat. The rest keep their own colour, normal and surface, and so the same material.
 // The work is in far-shapes.js: a worker does it (worker-far.js), or this file if there is none. perf.js shows it beyond `FAR` instead of meshes with `userData.farVersion = true`; those must be opaque and stand still.
 import * as THREE from 'three';

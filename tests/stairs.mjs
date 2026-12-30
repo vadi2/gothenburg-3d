@@ -50,6 +50,9 @@ check(levelsOf(wayOf([0, 0, 20, 0]), HALF, (x) => (x < 10 ? 0 : 4)).length === 0
   check(parts.length === 2 && laid > 16, `a hill with a ledge of rock across it: a flight on either side (${parts.map((f) => f.way.length.toFixed(1)).join(' and ')} m)`);
   check(parts.every(({ way, levels }) => { const [x] = way.at(0), w = measure(way, HALF, ledge, levels); return x >= 0 && w.rise < 0.32 && w.end < 0.45 && w.bury < 0.15; }), 'a hill with a ledge: both flights lie on the ground');
   check(flights(() => 3).length === 0, 'flat ground: no flights');
+  check(flights((x) => 0.2 * x, 1.6).length === 1, 'a few steps up a slope: one flight');
+  check(flights((x, z) => 0.2 * x + 0.2 * z, 1.6).length === 0, 'a few steps where the ground falls away beside them: none, they would stand there like a plinth');
+  check(flights((x, z) => 0.2 * x + 0.2 * z).length === 1, 'many steps on the same ground: one flight');
 }
 {
   const way = wayOf([0, 0, 20, 0]), tent = (x) => 0.4 * Math.min(x, 20 - x);

@@ -1,5 +1,7 @@
 // Uniform grid spatial index used for collision, nearest-road lookup, etc.
 const EMPTY = [], SHORT = 8;
+/** A copy of a typed list with room for twice as much. */
+const doubled = (list) => { const more = new list.constructor(list.length * 2); more.set(list); return more; };
 
 export class Grid {
   constructor(cell = 40) {
@@ -63,14 +65,38 @@ export class Grid {
  * A Grid for very many small things, each only a few numbers of which the first two are x and z. All are in one long list, `data`: an object for each
  * takes several times the memory, and the browser looks at every one of them whenever it clears up, which stops the picture. at() and near() give the
  * places in `data` where the things begin.
+ * Nor has a cell a list: `map` holds the last thing in it, and `next` for each thing the one after it, for the last one the first.
  */
 export class Table extends Grid {
-  constructor(cell, width, List = Float64Array) { super(cell); this.width = width; this.data = new List(width * 256); this.end = 0; }
+  constructor(cell, width, List = Float64Array) { super(cell); this.width = width; this.data = new List(width * 256); this.next = new Int32Array(256); this.end = 0; }
   add(...numbers) {
     const [x, z] = numbers;
-    if (this.end + this.width > this.data.length) { const more = new this.data.constructor(this.data.length * 2); more.set(this.data); this.data = more; }
+    if (this.end + this.width > this.data.length) this.data = doubled(this.data);
+    const n = this.end / this.width, k = this.key(Math.floor(x / this.cell), Math.floor(z / this.cell)), before = this.map.get(k) ?? n; // the first in its cell comes after itself
+    if (n === this.next.length) this.next = doubled(this.next);
     this.data.set(numbers, this.end);
-    this.insert(this.end, x, z, x, z);
+    this.next[n] = this.next[before]; this.next[before] = n;
+    this.map.set(k, n);
+    if (k === this.lastKey) this.lastKey = NaN;
     this.end += this.width;
+  }
+  at(x, z) {
+    const ix = Math.floor(x / this.cell), iz = Math.floor(z / this.cell), k = this.key(ix, iz);
+    if (k !== this.lastKey) { this.last = this.map.has(k) ? this.collect(ix, iz, ix, iz) : EMPTY; this.lastKey = k; }
+    return this.last;
+  }
+  near(x, z, r) {
+    const c = this.cell, x0 = Math.floor((x - r) / c), z0 = Math.floor((z - r) / c), x1 = Math.floor((x + r) / c), z1 = Math.floor((z + r) / c);
+    return x0 === x1 && z0 === z1 ? this.at(x, z) : this.collect(x0, z0, x1, z1);
+  }
+  collect(x0, z0, x1, z1) {
+    const out = [];
+    for (let ix = x0; ix <= x1; ix++) for (let iz = z0; iz <= z1; iz++) {
+      const last = this.map.get(this.key(ix, iz));
+      if (last === undefined) continue;
+      let n = last;
+      do { n = this.next[n]; out.push(n * this.width); } while (n !== last);
+    }
+    return out;
   }
 }
