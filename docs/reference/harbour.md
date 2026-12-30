@@ -56,7 +56,7 @@ The game has it (-557,118) and the shape is right: glass box, large flat roof wi
   Built since: see [stenpiren.md](stenpiren.md).
 - Glass is **clear**: you see a shop, lamps and people inside. The game has dark mirror glass.
 - A **portal of rough grey granite** stands in the glass front; a round clock on a bracket under the roof; box hedges in wooden tubs; orange sign posts shaped like a crane, `#f6964c`.
-- **Ground:** large smooth slabs, about 0.4 × 1 m, light grey `#95938f`, with **bands of dark grey** `#6c655e` of the same slab, thinning out like a barcode towards the water. Not a crack, no
+- **Ground:** large smooth slabs, about 0.4 × 1 m, light grey `#95938f`, with **bands of dark grey** `#6c655e` of the same slab, thinning out like a barcode towards the water. Only the southern half of the pier: the northern half is old setts ([stenpiren.md](stenpiren.md), last part). Not a crack, no
   asphalt. The game has cracked asphalt `#86827d` with one slab path across it, and old-town lanterns.
 
 ## Skeppsbron, looking south
