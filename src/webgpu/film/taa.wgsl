@@ -85,7 +85,8 @@ fn past(uv: vec2f, crisp: f32) -> vec3f {
   }
   // Where something thin or seen through lies over (over/, marked by 2 or more), it is followed as it moves, not as what is behind it does.
   let thin = textureLoad(wayMap, clamp(ix, vec2i(0), last), 0);
-  if (thin.w > 1.5) { way = thin; motion = thin.xy; }
+  let fleeting = thin.w > 100.0; // a drop of rain: here in this picture only
+  if (thin.w > 1.5 && thin.w % 128.0 > 1.5) { way = thin; motion = thin.xy; }
   let from_ = uv + motion;
   let speed = length(motion * F.outSize); // screen pixels a picture
 
@@ -118,7 +119,8 @@ fn past(uv: vec2f, crisp: f32) -> vec3f {
     var share = mix(0.10, 0.07, still) * mix(0.25, 1.4, near);
     share = max(share, min(speed * 0.02, 0.12) + way.z * 0.08);
     if (uncovered) { share = max(share, 0.6); }
-    moved = moved || (before < 0.0 && clipped > 0.05); // until the past has caught up
+    if (fleeting) { share = max(share, 0.8); }
+    moved = moved || fleeting || (before < 0.0 && clipped > 0.05); // until the past has caught up
     share = max(share, clipped * 0.05);
     share = max(share, 1.0 / (F.count + 1.0));
     out = mix(old, now, share);
