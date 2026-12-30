@@ -41,6 +41,7 @@ CELL = 4                           # m
 SIDE = KM * 1000 // CELL
 FAR = 14                           # m from any mapped tree: a lawn there is open for certain
 SAME = 3.0                         # m between a surveyed tree and a mapped one that are the same tree
+IN_ROW, BESIDE = 4.5, 3            # m: the same in one of the ROWS, where trees stand 7 m apart; and a crown's top this near to a row is the top of one in it
 WALL = 1.5                         # m from a house: nearer, a surveyed tree is taken for gone
 # m, y north up: trees that the photo of 2025 no longer shows: a pit in a playground's paving; before the gate of Trädgårdsföreningen; three where houses and their car park
 # were built at Kålltorp; and two trunks of the old willow at the mosque, which stands in WILLOWS (build_trees.py)
@@ -482,9 +483,10 @@ def main(raw="data-raw", out="public/data"):
     spot = np.delete(spot, shadow, 0)
     spot = spot[cKDTree(SHADED).query(spot)[0] > 1]
     print(f"{dropped} mapped trees were evergreens; {len(spot)} added; {len(shadow)} of {len(lawn)} outside woods were shadows")
-    for sort, g in ROWS:  # a surveyed one that stands in such a row is one of it
+    for sort, g in ROWS:  # a surveyed one that stands in such a row is one of it, or the same one where the two maps differ a little more than elsewhere
         mine = new & ~needle & shapely.contains_xy(g, city)
-        data["trees"].setdefault(sort, []).extend(int(v) for v in snapped(city[mine]).ravel())
+        own = mine & (gap > IN_ROW)
+        data["trees"].setdefault(sort, []).extend(int(v) for v in snapped(city[own]).ravel())
         new &= ~mine
     for name, found in (("city", city[new & ~needle]), ("cityneedle", city[new & needle]), ("scotspine", np.concatenate([spot, np.reshape(turned, (-1, 2))]))):
         data["trees"][name] = [int(v) for v in snapped(found).ravel()]
@@ -493,7 +495,7 @@ def main(raw="data-raw", out="public/data"):
     known = np.concatenate([np.array(v).reshape(-1, 2) / 10 for v in data["trees"].values()])
     shut = forest | paint((b["r"] for b in layer("buildings")["buildings"]), False, 1) | metres(water | paint(l["r"] for l in land if l["c"] in BLANK | {"construction"}))
     seen = canopy.tops(tall, known, shut, WEST, NORTH)
-    seen = seen[(seen[:, 0] > x0) & (seen[:, 0] < x1) & (seen[:, 1] > y0) & (seen[:, 1] < y1) & ~shapely.contains_xy(shapely.union_all([*ROSES, by_hand, *(g for _, g in ROWS)]), seen)]
+    seen = seen[(seen[:, 0] > x0) & (seen[:, 0] < x1) & (seen[:, 1] > y0) & (seen[:, 1] < y1) & ~shapely.contains_xy(shapely.union_all([*ROSES, by_hand, *(g.buffer(BESIDE) for _, g in ROWS)]), seen)]
     # A top over the carriageway next to a mapped tree is the edge of that one's crown: so in a sample of 24 compared with the photo
     streets = [line.buffer(w - EDGE) for line, w in roads]
     seen = seen[(cKDTree(known).query(seen)[0] >= ASIDE) | ~np.isin(np.arange(len(seen)), shapely.STRtree(streets).query(shapely.points(seen), "within")[0])]
