@@ -1,12 +1,14 @@
 """Trees in yards of the inner city, read by eye off the city's aerial photo of 2025 (Ortofoto, CC0), to about a metre (T42).
 
 Usage: python3 -I pipeline/yard_trees.py [DATA_DIR]   (default: public/data)
-Run it after build_city.py, build_trees.py, crowns.py and wood_edges.py; running it again changes nothing. The trees that other sources have inside an outline go, and those below come. The photo is of
+Run it after build_city.py, build_trees.py, crowns.py and wood_edges.py; running it again changes nothing. The trees that other sources have inside an outline go, as does a wood, and those below come. The photo is of
 April, without leaves: which sort a tree is, is a guess.
 """
 import json, pathlib, sys
 
+import shapely
 from shapely.geometry import Point, Polygon
+from shapely.ops import unary_union
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
@@ -21,9 +23,14 @@ YARDS = {
         "broad": [(-650.4, 925.6), (-648.4, 919.6)], "birch": [(-638.2, 926.8)], "any": [(-652, 915.4)]}),
     # by the shadows of trees in a photo of the square (docs/reference/police-headquarters.md) two young ones on each side of the porch; the southern two mirror the northern
     "the square before the police": ([(949, 190), (968, 190), (968, 224), (949, 224)], {"any": [(957.6, 196), (963.2, 200), (957.6, 218.8), (963.2, 214.8)]}),
+    "the garden behind the long house in Olskroken": ([(1994, -1062), (2000, -1080), (2009, -1086), (2016, -1068), (2023, -1052), (2022, -1014), (2011, -1026)], {}),
     "the strip on the edge of Heden": ([(543.5, 588), (549, 588), (571, 617), (564, 618), (543.5, 602)], {  # as far south-west of the photo as the paths beside it
         "birch": [(546, 589.6), (547.2, 592), (545.2, 594.4), (543.6, 598), (545.2, 601.2), (552, 606), (553.6, 608.4), (555.6, 606), (558, 607.6), (556.4, 611.2), (559.6, 610), (559.2, 613.2), (561.6, 612.8), (563.2, 615.6)]}),
 }
+
+
+def ring(r):
+    return Polygon(list(zip(r[::2], r[1::2]))).buffer(0)
 
 
 def main(data="public/data"):
@@ -40,9 +47,20 @@ def main(data="public/data"):
             new = sorted(mine - set(kept))
             gone, come = gone + len(points) - len(kept), come + len(new)
             layer["trees"][kind] = [v for p in kept + new for v in p]
-    if gone or come:
+    cut, woods = 0, []
+    yards = unary_union([Polygon([(x * 10, -z * 10) for x, z in outline]) for outline, _ in YARDS.values()])
+    for w in layer["woods"]:
+        g = ring(w["r"][0]).difference(unary_union([ring(r) for r in w["r"][1:]]))
+        if g.intersection(yards).buffer(-2).is_empty:  # a corner rounded to the decimetre is no overlap
+            woods.append(w)
+            continue
+        cut += 1
+        left = [p for p in shapely.get_parts(g.difference(yards)) if p.area > 2000]  # dm2: no scraps
+        woods += [{**w, "r": [[round(v) for xy in r.coords[:-1] for v in xy] for r in (p.exterior, *p.interiors)]} for p in left]
+    layer["woods"] = woods
+    if gone or come or cut:
         pack.write_layer(file, layer)
-    print(f"{gone} trees gone, {come} planted")
+    print(f"{gone} trees gone, {come} planted, {cut} woods cut")
 
 
 if __name__ == "__main__":

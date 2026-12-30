@@ -28,8 +28,9 @@ export const SEEN_GROUND = [
   ...ALLOTMENT_GROUND, ...TERRACE_YARD_GROUND, ...COURTYARD_GROUND, ...REDBERG_GROUND,
 ];
 const TRAM_LOOP = [[1547.7, -411.8], [1552, -428], [1556, -442.6], [1562, -439], [1574.5, -431.8], [1589, -424], [1584, -408], [1581, -392]]; // the open yard before Gårdahallen's northern gates, where the trams turn
+const OLSKROKEN_GARDEN = [[1996.7, -1074], [2007.5, -1088.5], [2012, -1084], [2014, -1072], [2023, -1056], [2023, -1013], [2011, -1027], [1995, -1056]];
 /** Rings in which nothing is planted or set out by chance. */
-export const SEEN_KEPT = [TRAM_LOOP, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERRACE_YARD_KEPT, ...COURTYARD_KEPT, ...REDBERG_KEPT];
+export const SEEN_KEPT = [TRAM_LOOP, OLSKROKEN_GARDEN, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERRACE_YARD_KEPT, ...COURTYARD_KEPT, ...REDBERG_KEPT];
 
 /** For placePlay(). */
 export const seenPlay = (ctx) => [
@@ -38,6 +39,7 @@ export const seenPlay = (ctx) => [
     ['tower', 26, -586.2, 0.3, 0.6], ['tower', 25.2, -581.6, 1.57, 0.4], ['bar', 34.3, -584.6, 0.2, 0.3], ['nest', 45, -586, 0.2, 0.4], ['rocker', 36.5, -582.2, 0.4, 0.3], ['rocker', 39, -583.2, 1.3, 0.7],
     ['rocker', 41.6, -583.2, 0.8, 0.5], ['swings', 47.6, -580.6, 1.2, 0.5], ['rocker', 41.4, -576.6, 0.4, 0.6], ['bar', 29, -575.6, 1.2, 0.8], ['bar', 31, -566.6, 1.3, 0.8], ['rocker', 40.6, -569.2, 0.9, 0.4],
     ['rocker', 35, -566, 0.2, 0.8], ['swings', 39.2, -556, 0.52, 0.7]].map((thing) => [...thing, 'blue'])) },
+  { x: 2014, z: -1040, r: 10, edge: [], things: onGround(ctx, [['nest', 2012, -1043.4, 1.1, 0.6, 1], ['tower', 2016.6, -1036.8, 0.6, 0.5, 1]]) }, // in the garden in Olskroken
   ...allotmentPlay(ctx), ...terraceBenches(ctx), ...courtyardPlay(ctx), ...redbergPlay(ctx),
 ];
 
