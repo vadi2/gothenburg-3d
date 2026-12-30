@@ -7,7 +7,7 @@
 
 const STONE = '#8d8a84', COPING = '#a3a09a', PAVING = '#b4b0a6', STEP = '#9d9a93', SOIL = '#564b3b', TUBE = '#6f7577';
 const E = -3636.8, N = 1223.4, ALONG = [-0.2912, 0.9567]; // the south corner of the front, and the way it runs
-const TOP = 0.8, SHOP_END = 0.42; // m: the terrace, and how low it lies where it ends north of the shop
+const TOP = 0.8, SHOP_END = 0.42, LOW = 0.12; // m: the terrace, how low it lies where it ends north of the shop, and the paving between the two stairs
 const STREET = 4.96, SOUTH = 5.6, PORCH_OUT = 1.98, STEPS = 12, BED = [16.98, 34.92], END = 44, GABLE = 40.1; // v of the wall along the pavement; u of the edges between the parts, from the south
 const WIDE = { v: 2.28, u: 9.42, side: 1.7, steps: 6 }, NARROW = { from: 7.46, to: 3.79, v: [3.14, STREET], steps: 10 }, FAN = { v: 2.9, steps: 5 };
 const THICK = 0.35, SOIL_Y = TOP - 0.06, SHRUB = [[0.12, 0.17, 0.07], [0.17, 0.18, 0.08], [0.2, 0.17, 0.09]];
@@ -29,7 +29,7 @@ export function floorAt(u, v) {
   if (v < PORCH_OUT && u < SOUTH) return null; // the porch stands here
   if (v <= WIDE.side) return TOP;
   if (u <= NARROW.to || (u <= 5.7 && v < NARROW.v[0])) return TOP;
-  return u <= NARROW.from && v >= NARROW.v[0] ? (TOP * (NARROW.from - u)) / (NARROW.from - NARROW.to) : null;
+  return u <= NARROW.from && v >= NARROW.v[0] ? (TOP * (NARROW.from - u)) / (NARROW.from - NARROW.to) : LOW;
 }
 /** The same at a place in the world. */
 export const terraceFloor = (x, z) => { const e = x - E, n = -z - N; return floorAt(e * ALONG[0] + n * ALONG[1], n * ALONG[0] - e * ALONG[1]); };
@@ -53,7 +53,10 @@ function build(s, _, ground) {
   floor([[5.7, 0], [WIDE.u, 0], [WIDE.u, WIDE.side], [5.7, WIDE.side]]);
   floor([[WIDE.u, 0], [BED[1], 0], [BED[1], bedEdge(BED[1])], [BED[0], bedEdge(BED[0])], [STEPS, WIDE.v], [STEPS, WIDE.side], [WIDE.u, WIDE.side]]);
   floor([[BED[1], 0], [GABLE, 0], [GABLE, 1.35], [END, 1.35], [END, FAN.v], [BED[1], FAN.v]], ([u]) => shopTop(u));
+  floor([[5.7, WIDE.side], [STEPS, WIDE.side], [STEPS, 4.4], [BED[0], 4.4], [BED[0], STREET], [NARROW.from, STREET], [NARROW.from, NARROW.v[0]], [5.7, NARROW.v[0]]], LOW);
   s.quad([END, 1.35, low], [END, FAN.v, low], [END, FAN.v, SHOP_END], [END, 1.35, SHOP_END], STEP);
+  s.quad([GABLE, 1.35, low], [END, 1.35, low], [END, 1.35, SHOP_END], [GABLE, 1.35, shopTop(GABLE)], STEP);
+  s.quad([GABLE, 0, low], [GABLE, 1.35, low], [GABLE, 1.35, shopTop(GABLE)], [GABLE, 0, shopTop(GABLE)], STEP);
 
   // The bed: walls to the street and at both ends, soil between them, a kerb to the paving
   wall(...BED, STREET - THICK, STREET);
@@ -79,7 +82,7 @@ function build(s, _, ground) {
   const at = (k) => FAN.v + ((STREET - FAN.v) * (FAN.steps - k)) / FAN.steps, high = (u, k) => (shopTop(u) * k) / FAN.steps + 0.02;
   for (let k = 1; k <= FAN.steps; k++) {
     const [a, b] = [BED[1], END], v = at(k - 1), inner = at(k), under = (u) => (k > 1 ? high(u, k - 1) : low);
-    if (k < FAN.steps) s.quad([a, inner, high(a, k)], [b, inner, high(b, k)], [b, v, high(b, k)], [a, v, high(a, k)], STEP);
+    s.quad([a, inner, high(a, k)], [b, inner, high(b, k)], [b, v, high(b, k)], [a, v, high(a, k)], STEP);
     s.quad([b, v, under(b)], [a, v, under(a)], [a, v, high(a, k)], [b, v, high(b, k)], STEP);
     s.quad([b, inner, low], [b, v, low], [b, v, high(b, k)], [b, inner, high(b, k)], STEP);
   }

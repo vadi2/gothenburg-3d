@@ -1,7 +1,7 @@
 // The terrace before Jättesten's boiler house: over the game's ground everywhere, no drop without a wall, stairs that one can ride up, and every door reached.
 // No browser or build needed: node tests/jattesten-terrace.mjs
 import { readFileSync } from 'node:fs';
-import { JATTESTEN_TERRACE as T, PORCH, TERRACE_BOX, inBed, terraceFloor, terracePlants } from '../src/landmarks/jattesten-terrace.js';
+import { JATTESTEN_TERRACE as T, PORCH, TERRACE_BOX, floorAt, inBed, terraceFloor, terracePlants } from '../src/landmarks/jattesten-terrace.js';
 import { inflate } from '../src/core/unpack.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { flatToXZArray, pointInRing } from '../src/core/geo.js';
@@ -13,9 +13,24 @@ const bin = (name) => { const b = readFileSync(`public/data/${name}.bin`); retur
 const { heightAt } = terrainField(readLayer('terrain'), await bin('terrain'), await bin('terrain-fine')), base = heightAt(T.e, -T.n);
 
 const points = [], note = (p) => { if (Array.isArray(p)) { if (p.length === 3 && p.every((x) => typeof x === 'number')) points.push(p); else p.forEach(note); } };
-const pen = new Proxy({}, { get: () => (...a) => a.forEach(note) });
+const tops = [], lie = (ring, y) => tops.push({ ring: ring.flat(), y: typeof y === 'function' ? y : () => y }); // what is drawn flat, along the house's front
+const DRAW = {
+  cap: lie, prism: (ring, _, y) => lie(ring, y), box: (u0, u1, v0, v1, _, y) => lie([[u0, v0], [u1, v0], [u1, v1], [u0, v1]], y),
+  quad: (a, b, c, d) => { // the plane through three corners; none for an upright face
+    const [p, q] = [b, c].map((r) => r.map((x, i) => x - a[i])), flat = p[0] * q[1] - p[1] * q[0];
+    if (Math.abs(flat) > 1e-6) lie([a, b, c, d].map(([u, v]) => [u, v]), ([u, v]) => a[2] + ((p[2] * q[1] - p[1] * q[2]) * (u - a[0]) + (p[0] * q[2] - p[2] * q[0]) * (v - a[1])) / flat);
+  },
+};
+const pen = new Proxy({}, { get: (_, name) => (...a) => { a.forEach(note); DRAW[name]?.(...a); } });
 const solids = [...T.build(pen).map((ring) => ring.flatMap(([e, n]) => [e, -n])), PORCH];
 check('nothing is drawn at a broken place', points.length > 50 && points.flat().every(Number.isFinite) && solids.flat().every(Number.isFinite), `${points.length} points, ${solids.length} walls`);
+
+const bare = [];
+for (let u = 0.05; u < 44; u += 0.1) for (let v = 0.05; v < 4.9; v += 0.1) {
+  const f = floorAt(u, v);
+  if (f !== null && !tops.some(({ ring, y }) => pointInRing(u, v, ring) && Math.abs(y([u, v]) - f) < 0.2)) bare.push(`${u.toFixed(1)},${v.toFixed(1)}`);
+}
+check('paving or a step is drawn wherever one can stand', bare.length === 0, `${bare.length} bare places ${bare.filter((_, i) => i % 20 === 0).slice(0, 10).join(' ')}`);
 
 const houses = readLayer('buildings').buildings.filter((b) => /^jattClub/.test(b.look ?? '') || Math.hypot(b.r[0][0] / 10 + 3641, b.r[0][1] / 10 - 1244) < 45).map((b) => flatToXZArray(b.r[0]));
 const housed = (x, z) => houses.some((r) => pointInRing(x, z, r)), walled = (x, z) => solids.some((r) => pointInRing(x, z, r));

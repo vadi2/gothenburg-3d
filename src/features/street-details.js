@@ -377,8 +377,8 @@ function bridgeOver(ctx, x, z) {
   const on = ctx.bridges?.deckUnder(x, z);
   return on && !on.piece.d.land && (on.wedge || on.y - ctx.groundAt(x, z) > RAISED) && streetY(ctx, x, z) === on.y ? on : null;
 }
-/** Height below the paving. It stays on the ground beside a ramp, up to its wall, and doesn't climb it. */
-const paveY = (ctx, x, z) => { const on = bridgeOver(ctx, x, z); return on && !ctx.bridges.inWater(x, z) ? ctx.groundAt(x, z) : streetY(ctx, x, z); };
+/** Height below the paving. It stays on the ground beside a ramp, up to its wall, and doesn't climb it; and under a landmark's terrace, which has a floor of its own. */
+const paveY = (ctx, x, z) => { if (ctx.terraceAt?.(x, z)) return ctx.bareAt(x, z); const on = bridgeOver(ctx, x, z); return on && !ctx.bridges.inWater(x, z) ? ctx.groundAt(x, z) : streetY(ctx, x, z); };
 
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
