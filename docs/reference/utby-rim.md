@@ -5,10 +5,9 @@ With these the rectangle x 3000 to 5000 north of z -2538 has no plain box left, 
 ## Utby's rim, x 4700 to 5000, z -5152 to -4600
 - **Measured** (the city's base map, CC0): outlines, eaves, the walls round the courts of the low homes, hedges.
 - **Read off its aerial photo of 2025 (CC0):** roofs, sheds, drives, paving, the domes and flues on the flat roofs. An alley between two rows of homes, each with its door in the gable towards the alley and a court of its own in the west.
-- **From OpenStreetMap (ODbL):** the lanes, steps and foot paths, and those of `utby-west` and `utby-north-west`.
+- **From OpenStreetMap (ODbL):** the lanes, steps and foot paths, and those of `utby-west` and `utby-north-west`: lines of `outskirts.bin` since 30 December, laid by `far_streets.py`.
 - **A guess:** pale brick, the doors, what is glass towards the court. All 43 homes are given eaves of 3.0 m; the survey says 2.4 to 4.0, measured from ground that slopes.
 - **At the ground's edge:** three houses that the survey has across z -5152 are left out, as they would hang in the air; one at 4961, -5146 reaches 1.3 m over it.
-- **East of x 5000:** the ends of two of the lanes, round four of T56's homes and to its car park at 5013, -5082, are traced on the photo.
 
 ## The edge of Kortedala: `kortedala-edge`
 The middles are x, z in metres.

@@ -110,6 +110,7 @@ const titles = (page) => page.locator('#list article h2').allTextContents();
   same('next picture', await page.locator('#viewer-place').textContent(), 'avenyn, 14:00');
   await page.keyboard.press('Escape');
   check('Escape closes it', !(await page.locator('#viewer').isVisible()));
+  await page.waitForFunction(() => !history.state?.viewer); // the step back in the history has arrived: Back below is a step of its own
 
   await page.locator('.pair').first().click();
   await page.goBack();

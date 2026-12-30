@@ -94,6 +94,12 @@ These replace messages to each session. Merging `main` at the start of a round b
 - **The map grows no further** (owner, 29 December: "Let's not grow Gothenburg out any longer and focus on refining what we got"). For both teams: no ground, houses, streets, water or data beyond the edge
   the city has on that day, and no new districts. Refine what is there: what is wrong against a real photo first, and the places people know and visit before the outskirts. Where the ground ends under a house or right behind it,
   repair that spot and move the edge no more than it needs. Lines in `docs/` that ask for more land are off. Work of this kind that is on a branch without a pull request stays there.
+- **Wear is the exception** (owner, 30 December: "Too many houses have things running off windows or the roads are bad - the city looks better than this, let's make it nicer by removing some of these things and keeping
+  maybe 10%"). For both teams. About one house in ten and a tenth of the length of the streets may look worn: runs under windows and gutters, plaster or paint come off, soot, damp, spray; cracks, patches, oil, dirt in the gutter.
+  Chosen once per house or stretch of street, not per effect; works and back walls first, hardly ever in the streets people know. The rest is well kept, but not flat: the grain of the photographed materials and soft shadows stay.
+  T07 (walls) and T16 (streets) build the choice into the shared code; everybody else uses it once it is on `main`, and until then adds no wear. Don't bring dirt or damage back from a reference photo, in a model of your own either, unless the place is known for it.
+- **Little on the screen at a time** (owner, 30 December). While riding, the clues are on by default; the news of the day's improvements is off until the visitor switches it on in the menu (T104 builds that).
+  No text, button or card covers another: whoever adds one measures that at 360x640 and 412x780.
 - **Work autonomously.** Don't ask the owner questions or wait for answers; make the sensible choice and note it in the PR.
 - **Merge your own PRs** as soon as build, smoke and CI pass. If auto-merge is available
   (`gh api repos/vadi2/gothenburg-3d --jq .allow_auto_merge` says `true`), switch it on when you open the PR:
@@ -186,7 +192,7 @@ because nearly every surface and object is drawn by code. So bring in the real t
 - **Manufactured things without a ready model** (wheels, lamps, signals, railings): design them in 3D Builds, see `docs/3d-builds.md`.
 - **Real skies.** Poly Haven's HDRIs, for the light and reflections as well as the picture (T18).
 - **Reference photos.** Before a round, look at real photos of the place or thing (web search, Wikimedia Commons) and copy its
-  real proportions, colours, dirt and wear. A photo used only as reference never goes into the repository.
+  real proportions, colours and materials (dirt and damage only as "Wear is the exception" allows). A photo used only as reference never goes into the repository.
   Start with `docs/reference/README.md`: facts already read off real photos, and `worst-first.md`, the largest differences per area.
 - **Licences.** What ships must be CC0, MIT, CC BY or similar, checked on the asset's own page, with a line in
   the credits (rule 5). No non-commercial, "editorial" or unclear licences, nothing taken from Google Maps, Street View or
