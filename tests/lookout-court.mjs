@@ -24,6 +24,9 @@ const pen = new Proxy({}, { get: (_, name) => (name === 'offset' ? (ring) => rin
 const solids = LOOKOUT.build(pen, null, (x, y) => heightAt(x, -y) - base);
 check('nothing is drawn at a broken place', points.length > 100 && points.every((p) => p.every(Number.isFinite)) && solids.flat(2).every(Number.isFinite), `${points.length} points, ${solids.length} solids`);
 
+const rim = [[7.8, -0.1], [0.7, 7.1], [-5, 4.2]].filter(([u, v]) => solids.some((ring) => pointInRing(e + u, -n - v, flatToXZArray(ring.flat().map((k) => k * 10)))));
+check('the bike can leave the court over its low rims', rim.length === 0, `${rim.length} of 3 places blocked`);
+
 const walls = readLayer('plot-edges').Eriksberg.wall.map(([, ...p]) => p).filter((p) => p.every((v, i) => (i % 2 ? Math.abs(v / 10 - n) : Math.abs(v / 10 - e)) < 9));
 check("yards.js leaves the survey's walls to the model", walls.length === 8 && walls.every((p) => p.every((_, i) => i % 2 || onLookout(p[i] / 10, -p[i + 1] / 10))), `${walls.length} walls`);
 

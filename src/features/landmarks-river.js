@@ -43,7 +43,7 @@ import { ROSENLUND_CANAL } from '../landmarks/rosenlund-canal.js';
 import { stenpiren } from '../landmarks/stenpiren.js';
 import { heatPlantModel } from '../landmarks/heat-plant.js';
 import { eriksbergCrane } from '../landmarks/eriksberg-crane.js';
-import { LOOKOUT, onLookout } from '../landmarks/lookout-court.js';
+import { LOOKOUT } from '../landmarks/lookout-court.js';
 import { BASIN_STEPS, BREAKWATER, PONTOONS } from '../landmarks/eriksberg-pontoons.js';
 import { ERIKSBERG_SHIPS } from '../landmarks/eriksberg-ships.js';
 import { ERIKSBERG_HALLS } from '../landmarks/eriksberg-halls.js';
@@ -143,7 +143,6 @@ export default {
       ctx.stats.landmarksRiver++;
       ctx.stats.landmarksRiverTriangles += mesh.geometry.attributes.position.count / 3;
     };
-    ctx.terraceAt = onLookout; // landmarks-buildings.js adds its own
     const solid = (ring, b) => {
       ctx.addCollider(new Float64Array(ring.flatMap(([e, n]) => [e, -n])), 'building', b);
       if (b) (ctx.treeWalls ??= []).push({ r: [ring.flatMap(([e, n]) => [e * 10, n * 10])], h: b.h });
