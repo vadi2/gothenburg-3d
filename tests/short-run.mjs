@@ -46,6 +46,8 @@ try {
   check('a conflict in a list is announced, with a short run', w.before.includes(HOUSES) && w.before.includes('short run'), w.before);
   w = world({ ours: { [CODE]: 'a\nours\n' }, theirs: { [CODE]: 'a\ntheirs\n' }, resolve: { [CODE]: 'a\nboth\n' } });
   check('a conflict in code: all tests', !w.run().tests && w.run().why.includes(CODE), w.run());
+  const reason = shortRun(git, [{ commit: w.passed, at: 0, seconds }, { commit: w.passed, at: Date.now(), seconds }], w.head, 'main', TESTS);
+  check('after an old pass and a new one: why the new one does not count', !reason.tests && reason.why.includes(CODE), reason);
   check('a conflict in code is announced, without a short run', w.before.includes(CODE) && !w.before.includes('short run'), w.before);
   w = world({ resolve: { [CODE]: 'a\nsmuggled\n' } });
   check('a change of code hidden in the merge: all tests', !w.run().tests && w.run().why.includes(CODE), w.run());
