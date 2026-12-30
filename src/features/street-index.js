@@ -131,8 +131,8 @@ function* indexStreets(segments, bridges, corners) {
       }
       return (round && mask & M_MAJOR && this.cornerAt(x, z, inset)?.pieces[0]) || null;
     },
-    /** The rounded corner of two streets on whose asphalt x,z lies, outside the straight edges of both, or undefined. See core/street-corners.js. */
-    cornerAt: (x, z, inset = 0) => cornerGrid.at(x, z).find((c) => inCorner(c, x, z, inset)),
+    /** The rounded corner of two streets on whose asphalt x,z lies, outside the straight edges of both, or undefined. See core/street-corners.js. walk is null where the straight kerbs run on after all: street-details.js. */
+    cornerAt: (x, z, inset = 0) => cornerGrid.at(x, z).find((c) => c.walk !== null && inCorner(c, x, z, inset)),
     /** The rounded corners behind whose arc x,z lies, up to its centre: { c, k: from 0 to 1 along the arc, behind: m from the front of the kerb }. */
     behindCorner(x, z) {
       const out = [];

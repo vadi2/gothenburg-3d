@@ -9,7 +9,7 @@ import { beforeWall } from '../landmarks/flood-wall.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { arcOf } from '../core/street-corners.js';
+import { arcOf, arcPoints } from '../core/street-corners.js';
 import { streetIndex, along, bareSide, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
 import { streetY, thingY, underStreet } from '../core/street-height.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
@@ -72,10 +72,11 @@ export default {
       const crossings = yield* findCrossings(crossingPoints(points), streets, points.traffic_signals);
       ctx.stats.zebraCrossings = crossings.list.filter((c) => c.zebra).length;
       state.crossings = crossings.list; // for tests
-      /** For tests: where the kerbs on one side of p begin and end, along their middle. */
+      /** For tests: where the kerbs on one side of p begin and end, along their middle, and those round a corner in short pieces. */
       state.kerbs = (p, side) => {
         const frame = framesOf(p, side), d = p.hw + KERB_W / 2, at = (t) => { const [x, z, ex, ez] = frame(t); return [x + ex * d, z + ez * d]; };
-        return kerbRuns(ctx, streets, crossings, p, side).filter((r) => r[2] !== NONE).map(([t0, t1]) => [at(t0), at(t1)]);
+        const round = arcsOf(ctx, streets, crossings, p, side).map(({ c }) => arcPoints(c, KERB_W / 2, 8)).flatMap((q) => q.slice(1).map((b, i) => [q[i], b]));
+        return [...cutRuns(ctx, streets, crossings, p, side).filter((r) => r.st !== NONE && !r.corner && r.t1 > r.t0).map(({ t0, t1 }) => [at(t0), at(t1)]), ...round];
       };
       state.pavementAt = pavements(streets, (x, z) => roundCorner(ctx, streets, crossings, x, z, true));
       const levels = { 1: new Map(), [-1]: new Map() }; // side -> piece of a street -> slopedRuns(), of those that were asked for
@@ -644,13 +645,10 @@ function slopedRuns(ctx, streets, crossings, p, side) {
   return out;
 }
 
-function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
-  const frame = framesOf(p, side), walks = ((p.walks ??= {})[side] = []), all = slopedRuns(ctx, streets, crossings, p, side);
-  let runs = all.map(([t0, t1, st, a, b]) => ({ t0, t1, st, a, b, corner: null }));
-  for (const corner of p.corners ?? []) if (corner.side === side) { // cut there: the kerb goes round
-    const walk = cornerWalk(ctx, streets, crossings, corner.c);
-    if (!walk) continue;
-    if (corner.k === 0) cornerArc(ctx, corner.c, walk, out);
+/** slopedRuns() as { t0, t1, st, a, b, corner }, cut where the kerb goes round a corner: beyond the cut only what the arc doesn't reach is left, for that `corner` is set. */
+function cutRuns(ctx, streets, crossings, p, side) {
+  let runs = slopedRuns(ctx, streets, crossings, p, side).map(([t0, t1, st, a, b]) => ({ t0, t1, st, a, b, corner: null }));
+  for (const corner of p.corners ?? []) if (corner.side === side && cornerWalk(ctx, streets, crossings, corner.c)) {
     runs = runs.flatMap((r) => {
       const cut = corner.t, [first, last] = corner.atEnd ? [null, corner] : [corner, null];
       if (r.corner || cut <= r.t0) return last && !r.corner ? { ...r, corner } : r;
@@ -659,6 +657,14 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
       return [{ ...r, t1: cut, b: m, corner: first }, { ...r, t0: cut, a: m, corner: last }];
     });
   }
+  return runs;
+}
+/** The corners whose arcs are drawn with this side of p: { c, walk }. */
+const arcsOf = (ctx, streets, crossings, p, side) => (p.corners ?? []).filter((o) => o.side === side && o.k === 0).map(({ c }) => ({ c, walk: cornerWalk(ctx, streets, crossings, c) })).filter((o) => o.walk);
+
+function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
+  const frame = framesOf(p, side), walks = ((p.walks ??= {})[side] = []), runs = cutRuns(ctx, streets, crossings, p, side);
+  for (const { c, walk } of arcsOf(ctx, streets, crossings, p, side)) cornerArc(ctx, c, walk, out);
   let start = 0; // of the run that the sloping parts belong to
   runs.forEach(({ t0, t1, st, a, b, corner }, i) => {
     if (st === NONE) return;

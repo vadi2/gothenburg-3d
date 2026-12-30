@@ -9,7 +9,7 @@ import { Grid } from './spatial.js';
 import { carriagewayRed, inInnerCity, settStreet } from './street-stone.js';
 
 const INNER = 4, OUTER = 6, LEAST = 1.8; // m, radius of the kerb: in the old city, elsewhere, and the smallest that is worth an arc
-const SHARP = 0.75, FLAT = 2.5;          // radians between the two streets: a narrower or wider corner stays as it is
+const SHARP = 0.75, FLAT = 2.2;          // radians between the two streets: a narrower or wider corner stays as it is
 const FAR = 9;                           // m from the point to where the arc begins, at most
 const ON_FOOT = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway']); // they cross a corner on its pavement
 
