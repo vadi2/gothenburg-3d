@@ -391,7 +391,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Johannebergs landeri | 1161,1236; 1117,1264 | Plaster on a concrete foot for boards on a planted bank; no veranda | liseberg-inside |
 | Liseberg's harbour | 1712,1377 | Right since #1072 | parks-and-liseberg |
 | The Palm House from the air | 598,191 | Right since #1087, the yard since #1066; the belt of trees behind is there, thinner than real | tradgardsforeningen |
-| Magasinsgatan's corner house | -205,560 | Right since #915 | torget-library-kuggen |
+| Magasinsgatan's corner house | -205,560 | Built with #915, but **one plot too far east** (row 161) | torget-library-kuggen |
 | Liseberg's hotel | 1566,1689 | Right since #928; the forecourt is left | curiosa-artilleriet-old-library |
 | Artilleriet's yard | -262,457 | The yellow hall right since #915; pale setts for asphalt | curiosa-artilleriet-old-library |
 | Old city library, Vasagatan | -301,1062 | Built since (#949) | curiosa-artilleriet-old-library |

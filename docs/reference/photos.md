@@ -6,7 +6,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | Name | Page | Author, licence | Date | Shows | Game x,z / yaw |
 |---|---|---|---|---|---|
 | haga-street | [goteborg.com, Haga](https://www.goteborg.com/en/guides/haga) (`Haga_House-of-Vision_2309_08`) | House of Vision/Göteborg & Co, © | Sep 2023 (a, file name) | Haga Nygata at dusk | -395,989 / 268 (a) |
-| haga-above | same page (`..2309_06`) | same | Sep 2023 (a) | Haga Nygata from a window | -790,924, 11 m up / 102 (a) |
+| haga-above | same page (`..2309_06`) | same | Sep 2023 (a) | Haga Nygata from a window | -555,975, 11 m up / 285 (a; corrected on 30 December: the grey wooden house is Haga Nygata 15, the brick on the right Kaptenen) |
 | haga-roofs | [visitsweden.com](https://visitsweden.com/where-to-go/southern-sweden/goteborg/five-shopping-streets-gothenburg/) | Per Pixel Petersson, © | 2018 (a, file name) | Haga roofs and Skansen Kronan | above Haga |
 | magasin-air | [goteborg.com, Magasinsgatan](https://www.goteborg.com/en/guides/magasinsgatan) (`Magasinsgatan_Houseofvision_23_11`) | House of Vision, © | Nov 2023 (a) | Magasinsgatan from above, evening | -205,560, 48 m up / 342 |
 | magasin-yard | same page (`Magasinsgatan_Peter-Kvarnstrom_2304_01`, `_03`) | Peter Kvarnström/Göteborg & Co, © | Apr 2023 (a) | Courtyard cafés | near -250,430 (a) |
