@@ -52,7 +52,7 @@ try {
         m += 0.5;
         const y = ctx.farRailAt(x, z) ?? ctx.heightAt(x, z);
         for (const o of [-0.7, 0, 0.7]) {
-          const u = x - dz / l * o, v = z + dx / l * o, hit = ctx.postAt(u, v, 0.7, undefined, undefined, y) ?? ctx.blockedAt(u, v), deck = ctx.heightAt(u, v, Infinity) - y;
+          const u = x - dz / l * o, v = z + dx / l * o, hit = ctx.postAt(u, v, 0.7, undefined, undefined, y) ?? ctx.blockedAt(u, v), top = ctx.heightAt(u, v, Infinity), deck = top > ctx.terrain.beyond(u, v, -Infinity) + 0.01 ? top - y : 0; // not the land itself, on which one rides a little higher than it is drawn
           if (hit && hit.kind !== 'tram' && hit.kind !== 'pillar' /* below the track */) posts.add(`${hit.kind} at ${Math.round(u)}, ${Math.round(v)}`);
           if (deck > 0.5 && deck < 4.2) low.add(`${deck.toFixed(1)} m at ${Math.round(u)}, ${Math.round(v)}`);
         }

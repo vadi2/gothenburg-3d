@@ -51,7 +51,7 @@ export default {
 };
 
 const across = (q, u) => [q.x + q.nx * u, q.z + q.nz * u];
-const onStreet = (ctx, x, z, y) => ctx.terrain.beyond(x, z, y) > ctx.terrain.drawnAt(x, z) + 0.1;
+const onStreet = (ctx, x, z, y) => ctx.terrain.streetAt(x, z, y) > -Infinity;
 
 /** The corners of the asphalt ([x, y, z], left and right by turns) as sections: its middle, half its width, the way to the right (nx, nz), m along. */
 export function sections(corners) {

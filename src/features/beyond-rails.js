@@ -65,7 +65,7 @@ function inAsphalt(ctx, q, across) {
 
 /** How high the ground has to be at q for the rails to lie in the street that crosses there: outskirts.js draws those above it. Undefined without one. */
 function streetAt(ctx, q, H) {
-  const low = H(q.x, q.z), top = Math.max(...[-1, 0, 1].map((k) => ctx.terrain.beyond(q.x + q.nz * k * STEP / 3, q.z - q.nx * k * STEP / 3, low)));
+  const low = H(q.x, q.z), top = Math.max(...[-1, 0, 1].map((k) => ctx.terrain.streetAt(q.x + q.nz * k * STEP / 3, q.z - q.nx * k * STEP / 3, low)));
   return top > low + LIFT + ONTO && top < low + CROSSING.up ? top - LIFT - ONTO + CROSSING.under : undefined;
 }
 

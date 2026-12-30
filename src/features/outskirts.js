@@ -276,6 +276,7 @@ async function build(ctx, { add, pause: rest }) {
   // On a street one rides on the street: it lies up to 0.8 m above the ground, or it would flicker from the air.
   inner.outside = [west, -north, east, -south];
   inner.beyond = (x, z, y) => Math.max(heightAt(x, z), ribbonHeight(ribbons, x, z, y));
+  inner.streetAt = (x, z, y) => ribbonHeight(ribbons, x, z, y); // the street alone, -Infinity beside it
   inner.drawnAt = drawnAt;
   inner.arched = arched;
   inner.surfaceAt = surfaceAt;
