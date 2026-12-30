@@ -135,10 +135,12 @@ vec3 fDress(vec3 c, vec2 q, float seed, vec2 dx, vec2 dy, float px1, float on) {
   // Soot in long runs and clouds, worn off here and there down to the pale stone, and small knocks.
   float cloud = fNoise(q * vec2(1.7, 1.4) + seed * 31.0), runs = fNoise(vec2(q.x * 7.0 + 1.3 * cloud, q.y * 0.9) + seed * 45.0), spots = fNoise(q * vec2(9.0, 7.0) + seed * 13.0);
   float dirt = smoothstep(0.35, 0.8, 0.27 * runs + 0.5 * cloud + 0.23 * spots);
-  vec3 tint = sawn ? mix(vec3(1.0), grain.tint, 0.75) : grain.tint * grain.tint; // render: more than on a clean wall
-  c *= mix(vec3(1.0), tint * mix(vec3(1.06), sawn ? vec3(0.58, 0.55, 0.49) : vec3(0.68, 0.65, 0.6), dirt * mix(0.22, 1.0, fWorn(seed))), on);
-  fTilt += grain.tilt * (sawn ? 0.8 : 1.7) * on;
-  fNook *= mix(1.0, grain.occlusion, on);
+  // A mason leaves the stone smooth, a plasterer the render: the grain is a hint. Weather has roughened it where a house is worn.
+  float worn = fWorn(seed);
+  vec3 tint = sawn ? mix(vec3(1.0), grain.tint, mix(0.25, 0.75, worn)) : mix(mix(vec3(1.0), grain.tint, 0.6), grain.tint * grain.tint, worn);
+  c *= mix(vec3(1.0), tint * mix(vec3(1.06), sawn ? vec3(0.58, 0.55, 0.49) : vec3(0.68, 0.65, 0.6), dirt * mix(0.22, 1.0, worn)), on);
+  fTilt += grain.tilt * mix(sawn ? 0.2 : 0.4, sawn ? 0.8 : 1.7, worn) * on;
+  fNook *= mix(1.0, grain.occlusion, on * mix(0.4, 1.0, worn));
   return c;
 }
 // Something that sticks out \`d\` metres from the wall between the heights lo and hi: seen from below it shows its
