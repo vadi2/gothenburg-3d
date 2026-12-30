@@ -7,8 +7,8 @@ const TURN = 2.39996; // golden angle: leaves and flowers round a stem never lin
 const PLANTS = [
   { leaf: '#3c5f33', high: 0.1, reach: 0.095, blooms: 9, size: 0.024, hues: ['#c93a5e', '#f3e9ea', '#8f3f97', '#e58aa8'], bare: 0.05 }, // cyclamen
   { leaf: '#4f7a3a', high: 0.07, reach: 0.09, blooms: 8, size: 0.027, hues: ['#edc63a', '#d8472f', '#5a4aa6', '#f1ece0'], bare: 0.012 }, // primroses
-  { leaf: '#466b38', high: 0.12, reach: 0.115, blooms: 20, size: 0.022, hues: ['#d9a42c', '#a7324a', '#efe8dc', '#d8743c'], bare: 0.02 }, // chrysanthemums
-  { leaf: '#5d7c4c', high: 0.2, reach: 0.07, blooms: 14, size: 0.014, hues: ['#7a5fa8', '#b9628f', '#e9e4ea'], bare: 0 }, // lavender, heather
+  { leaf: '#466b38', high: 0.12, reach: 0.115, blooms: 15, size: 0.026, hues: ['#d9a42c', '#a7324a', '#efe8dc', '#d8743c'], bare: 0.02 }, // chrysanthemums
+  { leaf: '#5d7c4c', high: 0.2, reach: 0.07, blooms: 11, size: 0.016, hues: ['#7a5fa8', '#b9628f', '#e9e4ea'], bare: 0 }, // lavender, heather
   { leaf: '#587f3f', high: 0.2, reach: 0.06, blooms: 6, size: 0.03, hues: ['#f0cf3e', '#f5edc8', '#6a78c4'], bare: 0.03 }, // daffodils, hyacinths
   { leaf: '#5f8a45', high: 0.13, reach: 0.12, blooms: 0, size: 0, hues: ['#ffffff'], bare: 0 }, // ivy, ferns, herbs
 ];
@@ -43,8 +43,8 @@ function leaves(t, u, y, d, n, high, reach, wide, color, seed) {
 
 function potPlant(t, u, y, d, plant, hue, pot, seed, drum) {
   const { leaf, high, reach, blooms, size, bare } = plant, r = 0.052, rim = y + 0.095;
-  drum(t, u, d, y, rim, r, 8, pot, '#33261d', r * 0.74);
-  leaves(t, u, rim, d, 11, high, reach, 0.022, leaf, seed);
+  drum(t, u, d, y, rim, r, 6, pot, '#33261d', r * 0.74);
+  leaves(t, u, rim, d, 8, high, reach, 0.026, leaf, seed);
   for (let i = 0; i < blooms; i++) {
     const q = Math.sqrt((i + 0.5) / blooms), a = i * TURN + seed + 1, cu = Math.cos(a), cd = Math.sin(a), low = plant.size < 0.02 ? 0.45 * hash01(`low${seed}${i}`) : 0; // up along the stems of lavender
     bloom(t, [u + cu * q * reach * 0.8, rim + high * (1.05 - 0.45 * q * q - low) + bare, d + cd * q * reach * 0.8], [cu * q * 0.75, Math.sqrt(1 - 0.5625 * q * q), cd * q * 0.75], size, hue);
