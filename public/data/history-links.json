@@ -109,7 +109,7 @@
 {"en": ["stave churches"], "sv": ["stavkyrkor"], "url": {"en": "https://en.wikipedia.org/wiki/Stave_church", "sv": "https://sv.wikipedia.org/wiki/Stavkyrka"}},
 {"en": ["Spanish flu"], "sv": ["spanska sjukan"], "url": {"en": "https://en.wikipedia.org/wiki/Spanish_flu", "sv": "https://sv.wikipedia.org/wiki/Spanska_sjukan"}},
 {"en": ["Ellen Key"], "sv": ["Ellen Key"], "url": {"en": "https://en.wikipedia.org/wiki/Ellen_Key", "sv": "https://sv.wikipedia.org/wiki/Ellen_Key"}},
-{"en": ["Pellerin"], "sv": ["Pellerin"], "url": {"en": "https://en.wikipedia.org/wiki/Auguste_Pellerin", "sv": "https://sv.wikipedia.org/wiki/Edmond_Auguste_Pellerin"}},
+{"en": ["Pellerin"], "sv": ["Pellerin", "Pellerins"], "url": {"en": "https://en.wikipedia.org/wiki/Auguste_Pellerin", "sv": "https://sv.wikipedia.org/wiki/Edmond_Auguste_Pellerin"}},
 {"en": ["Erik Friberger", "Friberger"], "sv": ["Erik Friberger", "Friberger"], "url": {"sv": "https://sv.wikipedia.org/wiki/Erik_Friberger"}},
 {"en": ["Bror Carl Malmberg"], "sv": ["Bror Carl Malmberg"], "url": {"sv": "https://sv.wikipedia.org/wiki/Bror_Malmberg"}},
 {"en": ["Erik Hahr"], "sv": ["Erik Hahr"], "url": {"sv": "https://sv.wikipedia.org/wiki/Erik_Hahr"}},
@@ -178,5 +178,14 @@
 {"en": ["Gustaf VI Adolf"], "sv": ["Gustaf VI Adolf"], "url": {"en": "https://en.wikipedia.org/wiki/Gustaf_VI_Adolf", "sv": "https://sv.wikipedia.org/wiki/Gustaf_VI_Adolf"}},
 {"en": ["Romanian Orthodox"], "sv": ["rumänsk-ortodox"], "url": {"en": "https://en.wikipedia.org/wiki/Romanian_Orthodox_Church", "sv": "https://sv.wikipedia.org/wiki/Rum%C3%A4nsk-ortodoxa_kyrkan"}},
 {"en": ["HSB"], "sv": ["HSB"], "url": {"sv": "https://sv.wikipedia.org/wiki/HSB"}},
-{"en": ["Lars Ågren"], "sv": ["Lars Ågren"], "url": {"sv": "https://sv.wikipedia.org/wiki/Lars_%C3%85gren"}}
+{"en": ["Lars Ågren"], "sv": ["Lars Ågren"], "url": {"sv": "https://sv.wikipedia.org/wiki/Lars_%C3%85gren"}},
+{"en": ["Inland Steel Building"], "sv": ["Inland Steel Building"], "url": {"en": "https://en.wikipedia.org/wiki/Inland_Steel_Building"}},
+{"en": ["Forsman & Bodenfors"], "sv": ["Forsman & Bodenfors"], "url": {"en": "https://en.wikipedia.org/wiki/Forsman_%26_Bodenfors", "sv": "https://sv.wikipedia.org/wiki/Forsman_%26_Bodenfors"}},
+{"en": ["ABF"], "sv": ["ABF"], "url": {"sv": "https://sv.wikipedia.org/wiki/Arbetarnas_bildningsf%C3%B6rbund_(Sverige)"}},
+{"en": ["Koj Jonsson"], "sv": ["Koj Jonsson"], "url": {"sv": "https://sv.wikipedia.org/wiki/Koj_Jonsson"}},
+{"en": ["Arvid Bengtsson"], "sv": ["Arvid Bengtsson"], "url": {"sv": "https://sv.wikipedia.org/wiki/Arvid_Bengtsson_(tr%C3%A4dg%C3%A5rdsm%C3%A4stare)"}},
+{"en": ["Riksbyggen"], "sv": ["Riksbyggen"], "url": {"en": "https://en.wikipedia.org/wiki/Riksbyggen", "sv": "https://sv.wikipedia.org/wiki/Riksbyggen"}},
+{"en": ["Moravian congregation"], "sv": ["herrnhutiska församlingen"], "url": {"en": "https://en.wikipedia.org/wiki/Moravian_Church", "sv": "https://sv.wikipedia.org/wiki/Herrnhutism"}},
+{"en": ["architects Tengbom"], "sv": ["arkitekterna Tengbom"], "url": {"sv": "https://sv.wikipedia.org/wiki/Tengbom"}},
+{"en": ["Semrén & Månsson"], "sv": ["Semrén & Månsson"], "url": {"sv": "https://sv.wikipedia.org/wiki/Semr%C3%A9n_%26_M%C3%A5nsson"}}
 ]}

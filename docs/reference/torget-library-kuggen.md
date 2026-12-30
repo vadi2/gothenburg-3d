@@ -30,8 +30,21 @@ Photos [gotaplatsen-theatre] and [library-front]. **Built since** (#980, looked 
 | **Ground floor** | **Set back and dark**, all glass, in the shadow of the floor above |
 | **Entrance** | A wide flight of about ten grey steps with thin steel rails, a long balcony with a rail and chairs over the door, a glass front two storeys high, in panes about 2 m wide between thin pale yellow uprights; round lamps hang inside. Which side it is on is not seen (a: towards the square) |
 
+**In the game on 30 December** (7997a383, 752,1136 facing yaw 32, 14:00): shape, shelves and the dark ground floor are right. Left:
+- **Colour**: the fins are cream-yellow `#c3b08f`, in the photo **pink-grey beige `#b1a195`**, lit `#bfaca0`.
+- **Glass**: seen from the square, fins fill four fifths to nine tenths of the front, in the photo **six tenths**. Real fins are thinner, with a dark strip between every two, also on the slanting side.
+- Between the two upper floors the glass has a **pale green band** `#93a79e` all round; missing.
+
 ## Stadsteatern, house 16902, same picture
-Shape right. Left:
+**Checked again on 30 December** (same picture): the brick, nine bays, red letters, doors, stone figures and copper edge are there. Still different:
+- The **columns** are pale like the piers; real dark brown-grey stone with only the carved head pale.
+- The wall between the two canopies is a black board; real the **grey marble with veins runs over the whole width**, small thin letters on it.
+- Black board of ticket windows; real twelve small panes in a pale green frame. The fir trees on the black wall are not in the photo.
+- Both round and upright windows on the brick have white crosses; real one pane in a pale ring. The brick has long dark runs from the eaves; real none, but every brick its own shade.
+- **Steps round Poseidon**: three, cream `#c7c0b1`; real two low ones, `#a39994`. The **bowl** is one pale green `#828c76`; real streaked green, gold-brown and black, `#6e7462`.
+- The planters are boxes of planks with greens; in this photo **black round bowls**, 1 to 1.5 m wide (a), with heather, and pale stone blocks beside them.
+
+What this list said before (24 December):
 - **Brick olive to yellow-green** `#9d9170`, small and lively; in the game orange-beige with brown runs.
 - **Nine** window bays on the upper floor, the game has eight; in front of each a dark round **column** `#373838` with a pale carved head, orange-brown window frames, white curtains.
 - **Ground floor**: to the left **pale grey marble with dark veins** `#b6b2ad` and a low row of ticket windows; to the right nearly black `#15141a`, with doors in a raised black pattern and two carved stone figures as posts. In the game the same plaster all the way.
@@ -85,7 +98,8 @@ Photo [maritiman-quay], May 2023 (a), high sun; the place along the quay is not 
 Photo [andra-pubs], September 2024 (a), low sun. As in [Långgatorna](langgatorna.md): serving on **both** sides at once, so that only about 4 m of asphalt are left in the middle, and people fill nearly every chair. New here: the fences on the south side are **amber-coloured glass** in black frames, about 1 m high; on the north side clear glass with grey planters, grasses and ivy hanging over; four dark red awnings in a row, one per window. In the game (from -900,866) an open road with narrow footways and four people.
 
 ## Magasinsgatan's corner house, house 15963, from -205,560, 48 m up, facing yaw 342
-**Built since** (#915, looked at in Standard on 8a857466 from -212,548, 22 m up): dome, lantern, stone bands, balcony, awnings. What was wrong before:
+**Built since** (#915, looked at in Standard on 8a857466 from -212,548, 22 m up): dome, lantern, stone bands, balcony, awnings.
+**But one plot too far east**, seen on 8d39c58d1 on 30 December: the model stands on the house at (-171,487), its dome at (-183,498). Real, in [magasin-air] and the city's aerial photo of 2025, the dome is at (-212,512), on the corner of Magasinsgatan itself, over the house at (-212,505), which also has a wing of about 31 m back along Magasinsgatan. What was wrong before:
 
 Seen again in [magasin-air]: the most striking house in the street is still missing. **Round corner tower with a pale green copper dome** `#b9d8b8` and lantern, a ring of small windows under it; walls in **bands of red brick and pale stone** `#a79f97`, stone ground floor with round arches and black awnings, a stone railing along the eaves, green roof with round-headed dormers. In the game a yellow plaster house with a green roof and a cut corner.
 
