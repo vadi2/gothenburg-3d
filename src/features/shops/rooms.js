@@ -16,24 +16,25 @@ const names = Object.keys(SPACES);
 // Which photos a trade's window may show, up to three: each shop keeps to one of them. A trade that is not here has the one with its own name.
 const PHOTOS = { cafe: ['cafe', 'parlour', 'lounge'], counter: ['counter', 'cabin'], dining: ['dining', 'bistro'], clothes: ['clothes', 'shoes'], salon: ['salon', 'parlour'], barber: ['salon', 'parlour'],
   lobby: ['lobby', 'lounge'], bread: ['counter', 'cabin'], grocery: ['shoes'], books: ['home', 'parlour'], flowers: ['salon', 'cabin'], toys: ['home', 'cabin'],
-  screens: ['clothes', 'shoes'], pharmacy: ['waiting'], glasses: ['clothes', 'waiting'], home: ['bikes', 'cabin'], music: ['shoes', 'parlour'], pets: ['clothes', 'shoes'] };
+  screens: ['clothes', 'shoes'], pharmacy: ['waiting'], glasses: ['clothes', 'waiting'], home: ['bikes', 'cabin'], interior: ['home', 'lounge', 'parlour'], footwear: ['clothes', 'shoes', 'cabin'], music: ['shoes', 'parlour'], pets: ['clothes', 'shoes'] };
 const CHOICES = 6; // so many numbers a shop may draw: each of one, two or three photos comes up equally often
 /** The room number of a pane, which its vertex shader takes apart again: metres wide, below 0 if the picture is the other way round, `group` of opening hours, in a hall or not, and which of the photos: STAIRS is none of them but the way up to the flats, drawn by shopStairs() in shops.js. */
 export const roomNumber = (s, mirrored, group) => (mirrored ? -1 : 1) * (s.w + 100 * group + (s.indoor ? 1000 : 0) + 10000 * (s.stairs ? STAIRS : Math.floor(hash01('photo' + s.seed) * CHOICES)));
 export const STAIRS = 9;
-const TABLES = 14, GUESTS = 17; // cells after the rooms: the laid tables; the same with two people at each, and with two others
+const TABLES = 14, GUESTS = 17, INTERIOR = 19, FOOTWEAR = 20; // cells after the rooms: the laid tables; the same with two people at each, and with two others; furniture, lamps and rugs; and the last: shoes and bags
 // What stands in front of a room, from the cells after the rooms, see pipeline/shop_stands.mjs: which cell, how many stand side by side in it,
 // about how many metres from one to the next (they spread out over the window on each side of the doorway), metres behind the glass, and how many to go on in the picture from one to the next.
 const STANDS = { bikes: [0, 3, 1.3, 0.55, 1], clothes: [1, 6, 1.05, 0.55, 5], shoes: [1, 6, 1.35, 0.55, 5], salon: [2, 3, 1.8, 1.3, 1], barber: [2, 3, 1.6, 1.3, 2],
   grocery: [3, 3, 1.3, 0.6, 1], bread: [4, 3, 1.3, 0.6, 1], books: [5, 3, 1.4, 0.6, 1], flowers: [6, 3, 1.3, 0.6, 1],
   toys: [7, 3, 1.3, 0.6, 1], screens: [8, 3, 1.3, 0.6, 1], pharmacy: [9, 3, 1.25, 0.6, 1], glasses: [10, 3, 1.3, 0.6, 1],
-  home: [11, 3, 1.3, 0.6, 1], music: [12, 3, 1.35, 0.6, 1], pets: [13, 3, 1.3, 0.6, 1],
+  home: [11, 3, 1.3, 0.6, 1], interior: [INTERIOR, 3, 1.35, 0.6, 1], footwear: [FOOTWEAR, 3, 1.3, 0.6, 1], music: [12, 3, 1.35, 0.6, 1], pets: [13, 3, 1.3, 0.6, 1],
   office: [15, 2, 2, 1, 1], // desks and shelves of binders
   waiting: [16, 2, 2, 1, 1], // a reception desk and two armchairs
   ...Object.fromEntries(['cafe', 'dining', 'booths', 'kitchen', 'counter'].map((n) => [n, [TABLES, 2, 2.1, 1, 2]])) }; // laid tables, all alike in one shop (none in front of the photo `cafe`, see shopStand)
 const STAGED = Object.keys(STANDS).filter((n) => STANDS[n][3] < 1); // with a low stage behind the glass
-const DESERTED = ['gym', 'kitchen'], SEATED = ['cafe', 'dining', 'booths', 'counter', 'taps']; // where nobody stands about, and where fewer do: most sit at the tables
-const COLUMNS = 4, ROWS = Math.ceil((names.length + GUESTS + 2) / COLUMNS);
+const DESERTED = ['gym', 'kitchen', 'taps'], SEATED = ['cafe', 'dining', 'booths', 'counter']; // where nobody stands about (the bar in `taps` runs right behind the glass), and where fewer do: most sit at the tables
+export const COLUMNS = 5; // of the photos' sheet
+const ROWS = Math.ceil((names.length + FOOTWEAR + 1) / COLUMNS);
 const LOW = Math.sin(72 * Math.PI / 180), SPAN = LOW + Math.sin(45 * Math.PI / 180); // as in shop_rooms.py
 const f = (n) => n.toFixed(4);
 const maskOf = (trades) => trades.reduce((m, n) => m | 1 << FRONTS.indexOf(n), 0);

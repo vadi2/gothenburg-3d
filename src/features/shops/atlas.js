@@ -1,5 +1,5 @@
 // Canvas textures for the shops: one with the name signs (signs.js), icons, chalk boards and awning stripes, so everything outside
-// the glass is one material, and one with the 28 rooms behind it.
+// the glass is one material, and one with the rooms behind it.
 import { rng } from '../../core/geo.js';
 import { uploadCanvas } from '../../core/upload-canvas.js';
 import { TYPES } from './catalog.js';
@@ -12,8 +12,8 @@ const ACROSS = 20, SQUARES = ACROSS * 8;
 const MOST_ROWS = Math.floor((4096 - SQUARES / ACROSS * SQ) / SIGN_H); // of names: some phones take no sheet higher than 4096 px (Cinematic: 8192)
 export const STRIPES = ['#8a3a34', '#3b5a49', '#3a4c66', '#a98340', '#3b3c40'];
 export const FRONTS = ['bread', 'cafe', 'dining', 'bottles', 'clothes', 'salon', 'grocery', 'flowers', 'books', 'bikes', 'home', 'screens', 'pharmacy', 'gallery', 'office', 'lobby',
-  'booths', 'kitchen', 'counter', 'shoes', 'taps', 'barber', 'gym', 'waiting', 'toys', 'pets', 'glasses', 'music'];
-const ROWS = FRONTS.length / 4;
+  'booths', 'kitchen', 'counter', 'shoes', 'taps', 'barber', 'gym', 'waiting', 'toys', 'pets', 'glasses', 'music', 'interior', 'footwear'];
+export const ROWS = Math.ceil(FRONTS.length / 4); // of rooms, four across
 export const SIGN_ASPECT = SIGN_W / SIGN_H; // of a board; the sheet has only the middle of it, with the name
 const PAD = 3; // px a drawing is pulled in, so that mipmaps don't bleed between cells
 // Kinds common enough to stand side by side get several drawings; neighbours never share one (see shops.js).
@@ -128,8 +128,8 @@ const poly = (c, ...p) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2;
 
 // Wall colours, top and foot.
 const WALLS = { bread: ['#e8d9b8', '#b79a6c'], cafe: ['#8fa08c', '#56665a'], counter: ['#dcb7a0', '#a4745c'], dining: ['#7a5130', '#3a2417'], booths: ['#4a5a50', '#26302a'], bottles: ['#7a5130', '#3a2417'],
-  taps: ['#6d3a2a', '#331a12'], clothes: ['#e4ded2', '#aea290'], shoes: ['#c7cfd0', '#8b9698'], salon: ['#e6cfcb', '#b08f8c'], grocery: ['#e9e4d0', '#aaa283'], flowers: ['#c4d0b8', '#7f9078'],
-  books: ['#5d6f66', '#35423c'], bikes: ['#d3d5d2', '#94989a'], home: ['#d9c6a4', '#a08660'], toys: ['#cfdadb', '#93a3a6'], pets: ['#d5dcc6', '#98a288'], glasses: ['#e6e4de', '#b3b1aa'], music: ['#6e4038', '#3a201c'], kitchen: ['#d5cdb9', '#a89f8a'], barber: ['#d3d6cf', '#5f6f6e'], lobby: ['#c9a878', '#7d5a3a'] };
+  taps: ['#6d3a2a', '#331a12'], clothes: ['#e4ded2', '#aea290'], shoes: ['#c7cfd0', '#8b9698'], footwear: ['#d6cfc2', '#968b7c'], salon: ['#e6cfcb', '#b08f8c'], grocery: ['#e9e4d0', '#aaa283'], flowers: ['#c4d0b8', '#7f9078'],
+  books: ['#5d6f66', '#35423c'], bikes: ['#d3d5d2', '#94989a'], home: ['#d9c6a4', '#a08660'], interior: ['#cdc6b8', '#8d8474'], toys: ['#cfdadb', '#93a3a6'], pets: ['#d5dcc6', '#98a288'], glasses: ['#e6e4de', '#b3b1aa'], music: ['#6e4038', '#3a201c'], kitchen: ['#d5cdb9', '#a89f8a'], barber: ['#d3d6cf', '#5f6f6e'], lobby: ['#c9a878', '#7d5a3a'] };
 
 /**
  * One shop interior, 512x256 px for the full width of the shop from pavement to fascia; rows 24-216 are used. The shader in
@@ -382,6 +382,18 @@ function drawRoom(wall, mid, kind, rand, people = true) {
       c.strokeStyle = '#a57b48'; c.lineWidth = 5; line(c, 176, SILL, 196, 76, 216, SILL); c.lineWidth = 4; for (let y = 100; y < 200; y += 21) line(c, 196 - (y - 76) * 0.15, y, 196 + (y - 76) * 0.15, y);
       c.fillStyle = '#8e3a30'; c.fillRect(244, 178, 60, 30); c.fillStyle = '#6d2a23'; c.fillRect(242, 172, 64, 9); c.strokeStyle = '#2b2b2b'; c.lineWidth = 4; line(c, 262, 172, 262, 163, 288, 163, 288, 172); c.fillStyle = '#c9ccc8'; for (const x of [252, 290]) c.fillRect(x, 178, 7, 6);
       c.fillStyle = '#56707a'; c.fillRect(326, 172, 32, 36); c.strokeStyle = '#56707a'; c.lineWidth = 4; line(c, 326, 196, 306, 168); c.beginPath(); c.arc(342, 172, 13, Math.PI, 0); c.stroke(); c.fillStyle = '#6d8791'; circle(c, 306, 168, 5); },
+    footwear() { draw.shoes(); },
+    interior() { // a hung rug, a mirror and shelves with vases; an armchair, a sideboard with a lamp, and rolled rugs in the window
+      const WOOL = ['#9c4a34', '#33475a', '#6d7a5c', '#b9793a', '#d9cdb4'], woven = (x, y, w, h, ground) => { c.fillStyle = ground; c.fillRect(x, y, w, h); for (let k = y + 5; k < y + h - 3; k += 11) { c.fillStyle = pick(WOOL); c.fillRect(x, k, w, R(2, 6)); } };
+      woven(20, 50, 84, 128, WOOL[0]);
+      c.fillStyle = '#a8823c'; c.fillRect(140, 60, 44, 70); c.fillStyle = '#c3ced2'; c.fillRect(144, 64, 36, 62);
+      const vase = (x, y, s) => { c.fillStyle = pick(['#e6e1d6', '#c08a5c', '#8fa3a8', '#45625f']); c.beginPath(); c.ellipse(x, y - 9 * s, 7 * s, 9 * s, 0, 0, TAU); c.fill(); c.fillRect(x - 3 * s, y - 24 * s, 6 * s, 10 * s); };
+      for (const y of [98, 138, 178]) { for (let x = 222; x < 366; x += R(20, 32)) vase(x, y, R(0.8, 1.1)); c.fillStyle = '#6b4a2c'; c.fillRect(208, y, 172, 5); }
+      c = mid;
+      c.fillStyle = '#2b2c2e'; c.fillRect(56, 196, 5, 12); c.fillRect(34, 205, 50, 3); c.fillStyle = '#6b3a28'; poly(c, 22, 126, 74, 122, 88, 180, 34, 184); c.fillStyle = '#8a5f35'; poly(c, 14, 166, 104, 164, 88, 198, 34, 198); // the armchair
+      c.fillStyle = '#5a3a26'; c.fillRect(138, 158, 112, 38); c.fillStyle = '#d3cab6'; for (const x of [142, 178, 214]) c.fillRect(x, 162, 32, 30); c.fillStyle = '#2b2c2e'; for (const x of [146, 238]) c.fillRect(x, 196, 4, 12);
+      vase(214, 158, 1.1); vase(236, 158, 0.8); c.fillStyle = '#45625f'; poly(c, 158, 158, 176, 158, 169, 138, 165, 138); c.fillStyle = '#f4e2bb'; poly(c, 150, 138, 184, 138, 177, 114, 157, 114);
+      for (const [x, y, k] of [[286, 96, 1], [306, 116, 2], [326, 134, 4]]) woven(x, y, 18, SILL - y, WOOL[k]); },
     toys() { // bears, balls, cars, games and building blocks; a big bear, a train and a castle in the window
       const FUR = ['#8a5c34', '#b78a58', '#6b4630', '#cdb491'];
       const bear = (x, y, s) => {

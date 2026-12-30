@@ -131,18 +131,9 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-4045, 3098) 280 x 4 m: in the game nothing stands between tram and motorway; in the photo a long wall or screen with a sharp black shadow runs all along, from about -4150,3190 to -3930,3010.
 - (-3985, 3000) 30 x 60 m: in the game the street bends with kerbs and lawn wedges and a hooked lane at the tram loop; in the photo one broad asphalt surface, about 25 m wide, up to the tram loop.
 
-## T36: Kvillebäcken (5)
-- **(-2290, -1480)** 75 x 110 m: in the game the large school has a plain dark flat roof with skylight strips; in the photo a large brown sedum triangle, a sedum-covered inner court and over 1000 m2 of solar panels.
-- (-2252, -1857) 45 x 30 m: in the game lawn in the angle of the preschool; in the photo sand and paving with play equipment, a second play yard to the west.
-- (-2365, -1800) 28 x 50 m: in the game the open-air theatre is an empty lawn with thin paths; in the photo a half-circle of about ten stepped rows of seats faces the stage.
-- (-2262, -1455) 45 x 40 m: in the game bare paving with scattered trees; in the photo a designed schoolyard: round play areas, orange rubber fields, planted islands.
-- (-2177, -1605) 13 x 55 m: in the game plain smooth gabled roofs; in the photo two rows of six to seven large orange dormers on a brown roof. The same on the blocks at (-2120,-1605) and the two north of it at (-2190,-1650), (-2125,-1650).
-
-## T39: Majorna, Masthugget, Kungsladugård (17)
+## T39: Majorna, Masthugget, Kungsladugård (13)
 - **(-3880, 990)** 60 x 70 m: in the game the school yard is a lawn with one thin path; in the photo it is paved in pink and grey, with a round seating ring, play equipment and a fenced green play court.
 - **(-3738, 1412)** 55 x 28 m: in the game the Färjenäs waterfront is a waste of scrubby earth with a patch of slabs; in the photo a pink paved terrace with stone benches along the edge and two square planted gardens with pavilions.
-- **(-3425, 2445)** 30 x 55 m: in the game a plain lawn with a few stone blots on the slope; in the photo a big cut in the rock with stepped concrete, walls, stairs and a paved place at the foot.
-- (-2205, 975) 32 x 25 m: in the game the courtyard is open to the motorway and the house has a lawn with bushes and a footpath on its north side; in the photo a wall closes a garden there with a round bed, and the slip road runs right along it.
 - (-3803, 1405) 35 x 40 m: in the game one plain white box on open paving; in the photo two white pavilions with trees between, a garden with ponds to the south and a terrace with some 40 tables to the north-east.
 - (-3770, 1465) 40 x 45 m: in the game about 15 trees stand on the paved turning place at the water; in the photo it is an open asphalt loop round one planted island, almost without trees.
 - (-3433, 1718) 12 x 45 m: in the game white tent roofs cover the water side of Sjömagasinet; in the photo an open wooden deck with rows of tables, only the inner strip roofed.
@@ -150,8 +141,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-3025, 1350) 15 x 90 m: in the game a ragged strip of lawn climbs from the freight yard to the street; in the photo asphalt with containers up to a retaining wall 2 to 4 m high right at the street. It needs the wall: asphalt on the slope looks like a hill from the quay.
 - (-2482, 1250) 25 x 22 m: in the game the villa has a crumpled grey fan of roof planes; in the photo a hipped dark grey roof with bays, dormers and a tower.
 - (-3535, 1895) 32 x 30 m: in the game the ruin of Älvsborg castle has a closed grey ribbed roof; in the photo grey too but smooth and without edges.
-- (-3530, 2375) 20 x 60 m: the care home lacks the narrow terrace with plants, one floor lower, along the yard side.
-- (-3375, 2210) 70 x 60 m: in the game a nearly empty slab field; in the photo a yard with three low sheds, stacks of stone, machines and about 20 cars south and east of the red-roofed house (materials yard, perhaps temporary).
 - (-2850, 1870) 50 x 50 m: in the game the round yard between the houses is a lawn with a few flat grey spots; in the photo a rough knoll of bare rock with trees.
 - (-3963, 2430) 15 x 60 m: gravel and cars are there now, but a road with high kerbs still crosses them in a sharp bend; in the photo the gravel car park is open, 10 to 15 m wide and 60 m long, among trees.
 - (-3060, 2480) 30 x 90 m: in the game a flat lawn with clean grey rock spots; in the photo a rough wooded rock ridge beside the school.

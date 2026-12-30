@@ -1,5 +1,5 @@
-// What greengrocers, bakeries, bookshops, florists, toy shops, electronics shops, pharmacies, opticians, hardware, music and pet shops have in the window, for pipeline/shop_stands.mjs: three places of 1.3 m each, and the tables of restaurants and cafés: two of 1.95 m,
-// on stands and shelves made here. The goods are CC0 models from Poly Haven, or made here too (books, cartons, screens, bottles, most glasses, paint tins, instruments, all for pets, most of what is on the tables). Every function returns the things to photograph; x = 0 is the middle.
+// What greengrocers, bakeries, bookshops, florists, toy shops, electronics shops, pharmacies, opticians, hardware, music, pet, furniture and shoe shops have in the window, for pipeline/shop_stands.mjs: three places of 1.3 m each, and the tables of restaurants and cafés: two of 1.95 m,
+// on stands and shelves made here. The goods are CC0 models from Poly Haven, scans of Google Research (SCANS), or made here too (books, cartons, screens, bottles, most glasses, paint tins, instruments, handbags, all for pets, most of what is on the tables). Every function returns the things to photograph; x = 0 is the middle.
 export const MODELS = ['croissant', 'hamburger_buns', 'carrot_cake', 'strawberry_chocolate_cake', 'food_apple_01', 'food_avocado_01', 'food_kiwi_01', 'food_lime_01',
   'food_pears_asian_01', 'food_pomegranate_01', 'lemon', 'bananas', 'sweet_potato', 'yellow_onion', 'wicker_basket_01', 'book_encyclopedia_set_01',
   'potted_plant_01', 'potted_plant_02', 'potted_plant_04', 'anthurium_botany_01', 'calathea_orbifolia_01', 'flower_gazania', 'planter_pot_clay',
@@ -8,7 +8,11 @@ export const MODELS = ['croissant', 'hamburger_buns', 'carrot_cake', 'strawberry
   'Drill_01', 'cross_pein_hammer', 'wooden_hammer_01', 'handsaw_wood', 'pipe_wrench', 'adjustable_wrench', 'combination_wrench', 'pliers', 'tongue_groove_pliers', 'metal_toolbox', 'watering_can_metal_01',
   'wooden_bucket_01', 'hatchet', 'garden_gnome', 'vintage_oil_lamp', 'hand_plane_no4', 'pastic_torch_6v', 'bolt_cutters_01',
   'dining_chair_02', 'painted_wooden_chair_01', 'round_wooden_table_01', 'brass_candleholders', 'desk_lamp_arm_01', 'steel_frame_shelves_01',
-  'modern_arm_chair_01', 'modern_coffee_table_01', 'pachira_aquatica_01'];
+  'modern_arm_chair_01', 'modern_coffee_table_01', 'pachira_aquatica_01',
+  'mid_century_lounge_chair', 'modern_ceiling_lamp_01', 'side_table_tall_01', 'ornate_mirror_01', 'ceramic_vase_01', 'ceramic_vase_02', 'ceramic_vase_04', 'throw_pillows_01'];
+// Scans of shoes and a hat from Google Research's Scanned Objects (CC BY 4.0), one shoe of each pair: our name, theirs, and how far to turn it to have its toe in front.
+export const SCANS = { brogue: ['Great_Jones_Wingtip'], loafer: ['Mens_Gold_Cup_ASV_Dress_Casual_Venetian_in_Dark_Brown_Leather'], chukka: ['Colton_Wntr_Chukka_y4jO0I8JQFW'], pump: ['Chelsea_lo_fl_rdheel_zAQrnhlEfw8'],
+  heel: ['Chelsea_BlkHeelPMP_DwxLtZNxLZZ'], strap: ['Hilary'], ankle: ['Rayna_BootieWP'], wedge: ['MARTIN_WEDGE_LACE_BOOT'], boot: ['W_Lou_z0dkC78niiZ', Math.PI / 2], canvas: ['Womens_Canvas_Bahama_in_White_4UyOhP6rYGO'], hat: ['DPC_Handmade_Hat_Brown'] };
 const PLACE = 1.3, WIDTH = 1.18;
 
 export function createGoods(THREE, models, timber) {
@@ -486,6 +490,108 @@ export function createGoods(THREE, models, timber) {
         return group(chair(-0.52, 0.2), chair(0.52, -0.2), at(group(table, at(group(issue('#4e7280', 0.2, 0), issue('#b8694a', -0.15, 1), issue('#d8c9a4', 0.45, 2)), 0, top, 0)), 0, 0, 0.3), at(group(pot, at(plant, 0, 0.27, 0)), 0, 0, -0.42));
       };
       return [desk, seats].map((make, i) => at(make(), (i - 0.5) * 1.95, 0, 0));
+    },
+
+    /** For shops with furniture, lamps and carpets: an armchair under a lamp, a sideboard with a mirror over it, and rugs, hung, rolled and folded. */
+    interior() {
+      const steel = paint('#2b2c2e', 0.4, 0.6), linen = paint('#e9dfc8', 0.9), cord = (x, from, to, z) => at(cylinder(0.003, to - from, 8, steel), x, (from + to) / 2, z);
+      const WOOL = [['#9c4a34', '#e3d3b2', '#2f4250', '#c78d3c'], ['#d9cdb4', '#4d5f5a', '#a8563a', '#2d2f33'], ['#33475a', '#d8c6a0', '#8c3b32', '#7f9390'], ['#6d7a5c', '#e6dcc4', '#b9793a', '#3b3a35']];
+      /** Woven in bands: plain ones, rows of diamonds and zigzags, all of it the same on both sides of the middle. */
+      const weave = ([ground, ...hues], high = 1024) => new THREE.MeshStandardMaterial({ roughness: 1, map: drawn(512, high, (g) => {
+        g.fillStyle = ground; g.fillRect(0, 0, 512, high);
+        for (let y = 18, k = 0, h; y + (h = [14, 74, 10, 46][k % 4]) < high / 2; k++) {
+          const hue = hues[k % 3], other = hues[(k + 1) % 3];
+          for (const from of [y, high - y - h]) {
+            g.fillStyle = hue;
+            if (k % 4 === 1) for (let x = 0; x < 512; x += 64) for (const [size, fill] of [[1, hue], [0.55, other]]) { g.fillStyle = fill; g.beginPath(); g.moveTo(x + 32, from + h / 2 - size * h / 2); g.lineTo(x + 32 + size * 30, from + h / 2); g.lineTo(x + 32, from + h / 2 + size * h / 2); g.lineTo(x + 32 - size * 30, from + h / 2); g.fill(); }
+            else if (k % 4 === 3) { g.strokeStyle = hue; g.lineWidth = 11; g.beginPath(); for (let x = -32; x <= 544; x += 32) g.lineTo(x, from + (x / 32 % 2 ? 8 : h - 8)); g.stroke(); }
+            else g.fillRect(0, from, 512, h);
+          }
+          y += h + 16;
+        }
+        for (let y = 0; y < high; y += 4) { g.fillStyle = `rgba(20,12,6,${0.05 + 0.1 * random()})`; g.fillRect(0, y, 512, 2); } // the threads
+      }) });
+      const roll = (hues, r, high, x, z, lean) => {
+        const wool = weave(hues), end = new THREE.MeshStandardMaterial({ roughness: 1, map: drawn(256, 256, (g) => { g.fillStyle = '#cbb994'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#6b4c38'; g.lineWidth = 5; g.beginPath(); for (let a = 0; a < 50; a += 0.1) g.lineTo(128 + a * 2.5 * Math.cos(a), 128 + a * 2.5 * Math.sin(a)); g.stroke(); }) });
+        const g = group(at(new THREE.Mesh(new THREE.CylinderGeometry(r, r, high, 40), [wool, end, end]), 0, high / 2, 0), ...[0.25, 0.75].map((k) => at(cylinder(r + 0.003, 0.018, 40, linen, true), 0, high * k, 0)));
+        g.rotation.set(-0.07, 0, lean); return at(g, x, 0, z);
+      };
+      const vase = (n, scale, tint) => thing(`ceramic_vase_0${n}`, '', scale, tint);
+      const chair = () => {
+        const seat = thing('mid_century_lounge_chair', '', 0.88), rug = cylinder(0.57, 0.012, 64, weave(WOOL[1], 512)), table = thing('side_table_tall_01', '', 0.72); seat.rotation.y = 0.35;
+        return group(at(rug, 0, 0.006, 0), at(seat, -0.1, 0.012, 0), at(group(table, at(vase(2, 0.62, '#c9d3cb'), 0, table.userData.size.y, 0)), 0.42, 0.012, 0.22), at(thing('modern_ceiling_lamp_01'), 0.3, 1.45, -0.05));
+      };
+      const sideboard = () => {
+        const W = 1.1, D = 0.4, top = 0.66, front = paint('#d3cab6', 0.6), doors = [-1, 0, 1].flatMap((k) => [board(0.345, 0.4, 0.016, front, k * 0.355, 0.41, D / 2), at(cylinder(0.011, 0.02, 20, steel), k * 0.355 + 0.13, 0.5, D / 2 + 0.015).rotateX(Math.PI / 2)]);
+        const lamp = group(lathe([[0, 0], [0.07, 0], [0.085, 0.06], [0.05, 0.15], [0.018, 0.2], [0.014, 0.26]], 40, paint('#45625f', 0.25)), at(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.15, 0.19, 48, 1, true), new THREE.MeshStandardMaterial({ color: '#f1e3c4', roughness: 0.9, side: THREE.DoubleSide, emissive: '#ffcf8a', emissiveIntensity: 0.35 })), 0, 0.31, 0));
+        const mirror = thing('ornate_mirror_01', '', 0.95), low = 1.24, tall = mirror.userData.size.y, arch = new THREE.Shape().moveTo(-0.2, 0.03).lineTo(0.2, 0.03).lineTo(0.2, 0.5).absellipse(0, 0.5, 0.2, 0.155, 0, Math.PI);
+        const sees = new THREE.Mesh(new THREE.ShapeGeometry(arch, 40), new THREE.MeshBasicMaterial({ vertexColors: true })), { position: q } = sees.geometry.attributes; // the street, pale: there is none in the studio
+        sees.geometry.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: q.count }, (_, i) => { const k = q.getY(i) / 0.66; return [0.2 + 0.3 * k, 0.21 + 0.33 * k, 0.21 + 0.37 * k]; }).flat(), 3));
+        return group(board(W, 0.45, D - 0.02, dark, 0, 0.41, -0.01), board(W + 0.03, 0.024, D + 0.03, pale, 0, top - 0.012, 0), ...doors, ...[-1, 1].flatMap((s) => [-1, 1].map((e) => at(cylinder(0.014, 0.19, 16, steel), s * 0.5, 0.095, e * 0.15))),
+          at(lamp, -0.36, top, 0), at(vase(1, 0.85, '#e6e1d6'), 0.12, top, -0.02), at(vase(4, 0.75, '#c08a5c'), 0.29, top, 0.04), at(vase(2, 0.55, '#8fa3a8'), 0.44, top, -0.02), at(group(mirror, at(sees, 0, 0, mirror.userData.size.z / 2 + 0.002)), 0, low, -0.15), cord(-0.12, low + tall * 0.9, 2.5, -0.17), cord(0.12, low + tall * 0.9, 2.5, -0.17));
+      };
+      const rugs = () => {
+        const folded = (hues, k) => { const wool = weave(hues, 512); return group(...[0, 1].map((i) => at(new THREE.Mesh(new THREE.CapsuleGeometry(0.019, 0.27, 6, 16).rotateX(Math.PI / 2), wool), -0.24, 0.02 + k * 0.08 + i * 0.036, 0)), at(solid(0.48, 0.074, 0.31, wool), 0, k * 0.08, 0)); };
+        const pillows = thing('throw_pillows_01', '', 0.52), rail = at(cylinder(0.014, 1.16, 16, steel), 0, 2.08, -0.36).rotateZ(Math.PI / 2);
+        const hung = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 1.72, 60, 1), weave(WOOL[0], 1400)), p = hung.geometry.attributes.position;
+        for (let i = 0; i < p.count; i++) p.setZ(i, 0.02 + 0.012 * Math.sin(p.getX(i) * 19)); // it falls in soft folds
+        hung.geometry.computeVertexNormals();
+        return group(rail, ...[-1, 1].map((s) => at(cylinder(0.014, 2.08, 16, steel), s * 0.57, 1.04, -0.36)), at(hung, 0, 1.22, -0.34),
+          roll(WOOL[2], 0.085, 1.28, -0.43, 0, -0.03), roll(WOOL[3], 0.075, 1.02, -0.26, 0.1, 0.03), roll(WOOL[1], 0.08, 0.84, -0.42, 0.24, -0.02), ...[2, 3, 1, 0].map((k, i) => at(folded(WOOL[k], i), 0.24, 0, 0.12)), at(pillows, 0.24, 0.32, 0.1));
+      };
+      return [chair, sideboard, rugs].map((make, i) => at(make(), (i - 1) * PLACE, 0, 0));
+    },
+    /** For shops with shoes and bags: ladies' shoes on steps, a rack of handbags over boots, and men's shoes under a shelf of hats. */
+    footwear() {
+      const brass = paint('#b08d4a', 0.3, 0.9), steel = paint('#3a3b3d', 0.4, 0.7);
+      const hide = drawn(512, 512, (g) => { // pale, for the colour to show: worn a little lighter and darker, and full of fine creases
+        g.fillStyle = '#d9d9d9'; g.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 90; i++) { const x = random() * 512, y = random() * 512, r = between(40, 110), f = g.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, i % 2 ? 'rgba(255,255,255,.13)' : 'rgba(70,60,50,.13)'); f.addColorStop(1, 'rgba(128,128,128,0)'); g.fillStyle = f; g.fillRect(0, 0, 512, 512); }
+        for (let i = 0; i < 9000; i++) { const x = random() * 512, y = random() * 512; g.strokeStyle = i % 2 ? 'rgba(40,34,28,.2)' : 'rgba(255,255,255,.2)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + between(-5, 5), y + between(-5, 5)); g.stroke(); }
+      });
+      const leather = (color, roughness = 0.5) => new THREE.MeshStandardMaterial({ color, roughness, map: hide, bumpMap: hide, bumpScale: 1.5 });
+      const turn = (g, y) => { g.rotation.y = y; return g; };
+      const pair = (name, y = 0.5, tint = '', gap = 0.1) => { // one scan and its mirror image: a left and a right one
+        const right = thing(name, '', 1, tint), left = thing(name, '', [-1, 1, 1], tint);
+        return turn(group(at(left, -gap / 2, 0, 0.02), at(right, gap / 2, 0, -0.02)), y);
+      };
+      const tube = (points, r, m) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), 48, r, 10), m);
+      /** The body of a bag, w by h by d metres: soft, `top` of its depth left at the top and `narrow` of its width, with piping along both faces. */
+      const pouch = (w, h, d, top, narrow, m) => {
+        const geo = new THREE.BoxGeometry(2, 1, 2, 28, 20, 8), p = geo.attributes.position;
+        const shaped = (u, v, s) => [u * w / 2 * (1 - (1 - narrow) * v) * (1 - 0.03 * Math.sin(Math.PI * v)), v * h - 0.012 * v * (1 - u * u), s * d / 2 * (1 - (1 - top) * v * v) * (1 - 0.35 * u ** 6) * (1 + 0.12 * Math.sin(Math.PI * v) * (1 - u * u))];
+        for (let i = 0; i < p.count; i++) p.setXYZ(i, ...shaped(p.getX(i), p.getY(i) + 0.5, p.getZ(i)));
+        geo.computeVertexNormals();
+        const edge = [...Array.from({ length: 9 }, (_, i) => [-1, 1 - i / 8]), ...Array.from({ length: 7 }, (_, i) => [-0.75 + i / 4, 0]), ...Array.from({ length: 9 }, (_, i) => [1, i / 8])];
+        return group(new THREE.Mesh(geo, m), ...[-1, 1].map((s) => tube(edge.map(([u, v]) => shaped(u, v, s)), 0.0028, m)));
+      };
+      const arch = (wide, foot, high, z, m, r = 0.006) => tube([[-wide / 2, foot, z], [-wide / 2 * 0.96, foot + high * 0.45, z], [-wide / 4, foot + high * 0.93, z * 0.9], [0, foot + high, z * 0.85], [wide / 4, foot + high * 0.93, z * 0.9], [wide / 2 * 0.96, foot + high * 0.45, z], [wide / 2, foot, z]], r, m);
+      const tote = (color) => { const m = leather(color), g = group(pouch(0.34, 0.26, 0.13, 0.45, 1.12, m), arch(0.15, 0.2, 0.2, 0.052, m), arch(0.15, 0.2, 0.18, -0.052, m)); for (const x of [-0.075, 0.075]) g.add(at(solid(0.022, 0.05, 0.006, m), x, 0.17, 0.056), at(cylinder(0.006, 0.004, 16, brass), x, 0.182, 0.061).rotateX(Math.PI / 2)); return g; };
+      const satchel = (color) => { // a flap over the front, a clasp and a short handle
+        const m = leather(color, 0.35), s = new THREE.Shape().moveTo(-0.128, 0).lineTo(0.128, 0).lineTo(0.128, -0.075).bezierCurveTo(0.128, -0.115, 0.1, -0.125, 0.06, -0.125).lineTo(-0.06, -0.125).bezierCurveTo(-0.1, -0.125, -0.128, -0.115, -0.128, -0.075);
+        const flap = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.004, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 3, curveSegments: 16 }), m), { uv } = flap.geometry.attributes; flap.rotation.x = -0.05;
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 + 3 * uv.getX(i), 0.5 + 3 * uv.getY(i)); // it has metres
+        return group(pouch(0.25, 0.185, 0.085, 0.8, 1, m), at(flap, 0, 0.192, 0.046), at(solid(0.256, 0.006, 0.084, m), 0, 0.186, 0.004), at(solid(0.034, 0.022, 0.006, brass), 0, 0.066, 0.056), arch(0.12, 0.188, 0.07, 0, m, 0.0055), ...[-1, 1].map((e) => at(new THREE.Mesh(new THREE.TorusGeometry(0.009, 0.002, 8, 24), brass), e * 0.06, 0.196, 0)));
+      };
+      const bucket = (color) => { const m = leather(color, 0.6), body = lathe([[0, 0], [0.085, 0], [0.092, 0.01], [0.108, 0.12], [0.098, 0.2], [0.086, 0.232], [0.094, 0.25], [0.088, 0.25], [0.08, 0.23], [0, 0.2]], 56, m); body.scale.z = 0.72; return group(body, at(new THREE.Mesh(new THREE.TorusGeometry(0.089, 0.0035, 8, 56).rotateX(Math.PI / 2).scale(1, 1, 0.72), brass), 0, 0.23, 0), arch(0.17, 0.22, 0.13, 0, m, 0.005)); };
+      const ladies = () => steps(0, pale, 0.12, (i) => [
+        [pair('wedge', 0.45), pair('canvas', -0.4, '', 0.095), pair('pump', 0.5), pair('ankle', -0.45)],
+        [pair('pump', -0.45, '#8f8f8f'), pair('heel', 0.5), pair('strap', -0.4), pair('pump', 0.45, '#3f3f46')],
+        [pair('boot', 0.4), pair('ankle', -0.4, '#b98a6a'), pair('heel', 0.4, '#c9b8a8'), pair('boot', -0.45, '#7a6a62')]][i].map((g, k) => at(g, (k - 1.5) * 0.285, 0.012, 0)));
+      const rack = () => {
+        const shelf = (y, ...what) => group(board(WIDTH - 0.04, 0.022, 0.34, pale, 0, y, 0), ...what.map((g, k) => at(g, (k - (what.length - 1) / 2) * (WIDTH - 0.1) / what.length, y + 0.011, 0)));
+        return group(...[-1, 1].flatMap((e) => [-0.15, 0.15].map((z) => at(cylinder(0.011, 1.9, 16, steel), e * (WIDTH / 2 - 0.02), 0.95, z))), at(cylinder(0.011, WIDTH - 0.04, 16, steel), 0, 1.89, -0.15).rotateZ(Math.PI / 2),
+          shelf(0.12, pair('boot', 0.5, '', 0.11), pair('wedge', -0.45, '', 0.115), pair('ankle', 0.45), pair('boot', -0.5, '#8a5a3a', 0.11)),
+          shelf(0.55, turn(tote('#7d452b'), 0.2), turn(satchel('#1d2a3a'), -0.25), turn(tote('#a08a68'), -0.15)),
+          shelf(1.04, turn(satchel('#6e2227'), 0.25), turn(bucket('#48523a'), 0), turn(satchel('#96612f'), -0.2), turn(bucket('#1f1d1e'), 0)),
+          shelf(1.5, turn(tote('#20302e'), 0.15), turn(satchel('#b3a184'), 0.2), turn(tote('#8b4a36'), -0.2)));
+      };
+      const gentlemen = () => group(steps(0, dark, 0.12, (i) => [
+        [pair('brogue', 0.45, '', 0.12), pair('loafer', -0.4, '', 0.115), pair('chukka', 0.45, '', 0.13)],
+        [pair('loafer', 0.45, '#5a4a44', 0.115), pair('brogue', -0.45, '#c08a5a', 0.12), pair('loafer', 0.4, '#c9a27a', 0.115)],
+        [pair('chukka', -0.4, '#8a7a70', 0.13), pair('brogue', 0.4, '#4c4a4e', 0.12), pair('chukka', -0.45, '', 0.13)]][i].map((g, k) => at(g, (k - 1) * 0.375, 0.012, 0))),
+        ...[[-0.34, 1.42, '#ffffff'], [0, 1.62, '#6f6a66'], [0.34, 1.42, '#a9793f']].map(([x, high, tint], k) => at(group(cylinder(0.075, 0.012, 32, steel), at(cylinder(0.008, high, 16, steel), 0, high / 2, 0), at(new THREE.Mesh(new THREE.SphereGeometry(0.075, 32, 16), pale), 0, high, 0), at(turn(thing('hat', '', 0.92, tint), 0.4 * (k - 1)), 0, high - 0.03, 0)), x, 0, -0.36)));
+      return [ladies, rack, gentlemen].map((make, i) => at(make(), (i - 1) * PLACE, 0, 0));
     },
   };
 }

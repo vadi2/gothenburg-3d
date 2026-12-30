@@ -178,6 +178,8 @@ import * as kvarteretVarnamo from './varnamo.js';
 import * as storaNygatan from './stora-nygatan.js';
 import * as opalen from './opalen.js';
 import * as violetOffice from './violet-office.js';
+import * as kristusNeighbours from './kristus-neighbours.js';
+import * as artisten from './artisten.js';
 import * as engelbrektsgatan from './engelbrektsgatan.js';
 import * as hokegardsgatan from './hokegardsgatan.js';
 import * as toltorpSouth from './toltorp-south.js';
@@ -191,6 +193,7 @@ import * as stureplatsen from './stureplatsen.js';
 import * as storaHamnkanalen from './stora-hamnkanalen.js';
 import * as kronhusparken from './kronhusparken.js';
 import * as lorensbergDeck from './lorensberg-deck.js';
+import * as kanold from './kanold.js';
 import * as sodraVagen from './sodra-vagen.js';
 import * as korsvagenWest from './korsvagen-west.js';
 import * as hedasgatan from './hedasgatan.js';
@@ -281,6 +284,7 @@ import * as orgryte from './orgryte.js';
 import * as oldVillas from './old-villas.js';
 import * as vasaHedenRoofs from './vasa-heden-roofs.js';
 import * as seenFromAbove from './seen-from-above.js';
+import * as innerRoofs from './inner-roofs.js';
 import * as olskroken from './olskroken.js';
 import * as olskrokstorget from './olskrokstorget.js';
 import * as osterOmHeden from './osterOmHeden.js';
@@ -293,7 +297,9 @@ import * as parkingWest from './parking-west.js';
 import * as parks from './parks.js';
 import * as railwayWorks from './railway-works.js';
 import * as railwayWorksNorth from './railway-works-north.js';
+import * as gullbergHalls from './gullberg-halls.js';
 import * as ringon from './ringon.js';
+import * as gullbergRoofs from './gullberg-roofs.js';
 import * as rosendal from './rosendal.js';
 import * as sahlgrenskaRoofs from './sahlgrenska-roofs.js';
 import * as sahlgrenskaSouth from './sahlgrenska-south.js';
@@ -330,6 +336,7 @@ import * as skarVillas from './skar-villas.js';
 import * as skarClay from './skar-clay.js';
 import * as skarDoors from './skar-doors.js';
 import * as skarDormers from './skar-dormers.js';
+import * as majornaGables from './majorna-gables.js';
 import * as skarFelt from './skar-felt.js';
 import * as skarFlats from './skar-flats.js';
 import * as skarPanels from './skar-panels.js';
@@ -726,7 +733,7 @@ const DISTRICTS = [
   kiosks, cityHuts,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, violetOffice, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, otterhallan, vasagatanSouth, foreningsgatan, fairHall,
+  kvarteretVarnamo, storaNygatan, opalen, violetOffice, kristusNeighbours, artisten, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, kanold, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, otterhallan, vasagatanSouth, foreningsgatan, fairHall,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, lundbyWorks, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
@@ -775,7 +782,7 @@ const DISTRICTS = [
   molndalTops,
   molndal,
   porslinsfabriken,
-  ringon,
+  ringon, gullbergHalls, gullbergRoofs,
   rosendal,
   sahlgrenskaSouth,
   sandarna,
@@ -802,6 +809,7 @@ const DISTRICTS = [
   skarClay, // after the tables of Örgryte, Rangeltorp and Skår: more colour for their orange tiles
   skarFelt, // after them too: which of their grey roofs are smooth, and how dark
   skarDormers, // no looks, only what stands on roofs
+  majornaGables, // the same, and the deck behind Första Långgatan
   skarTins, // no looks, only dormers and their colours
   bramaregardenBlocks, // after skarDormers, which clears the dormers of every house
   skarRows, // no looks, only colours of roofs
@@ -851,6 +859,7 @@ const DISTRICTS = [
   idegranen,
   vasaHedenRoofs, // a few roofs; the walls stay
   seenFromAbove,
+  innerRoofs,
   oldVillas, // no looks, only roofs, after every table with villas
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];

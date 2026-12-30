@@ -1,7 +1,10 @@
 // Eriksberg's old slipway in the game itself: a bike rides down it, stops at its wall and at the pier, and no pavement of the street runs into it.
+// And the parts of houses there that their looks draw beside the map's outline (buildings/ground-parts.js) are solid.
 // Without a browser: eriksberg-slipway.mjs. Build first (npm run build). Usage: node tests/eriksberg-slipway-city.mjs
 // run-all: 20 s
 import { SLOPE_HOLE } from '../src/bridges/eriksberg-slipway.js';
+import { LOOKS } from '../src/buildings/suburbs.js';
+import { groundParts } from '../src/buildings/ground-parts.js';
 import { cityPage } from './lib/city-page.mjs';
 
 let failed = 0;
@@ -54,6 +57,9 @@ try {
   check('it does not rear up against them', r.wall.tilt < 0.3 && r.pier.tilt < 0.3, `${r.wall.tilt.toFixed(2)}, ${r.pier.tilt.toFixed(2)} rad`);
   check('its wheels stand on what is drawn', r.stands.every(([, up, h]) => Math.abs(h - up) < 0.05), r.stands.map(([name, up, h]) => `${name} ${h.toFixed(2)}, drawn at ${up}`).join('; '));
   check('no pavement runs over the slope', !r.paved.length && r.stones > 100, `${r.stones} corners, ${r.paved.length} over it ${r.paved.slice(0, 6).map((q) => q.join(' ')).join('; ')}`);
+  const middles = Object.keys(LOOKS).filter((look) => /^(pointGrey|ridge(West|Middle|East))/.test(look)).flatMap((look) => groundParts({ look })).map(({ r: [q] }) => [0, 1].map((o) => (o ? -1 : 1) * (q[o] + q[o + 2] + q[o + 4] + q[o + 6]) / 40));
+  const open = await city.page.evaluate((points) => points.filter(([x, z]) => window.__game.ctx.blockedAt(x, z)?.kind !== 'building'), middles);
+  check('one cannot ride through the narrow wings and stair boxes', middles.length === 7 && !open.length, `${middles.length} parts, open at ${open.map(at).join('; ') || 'none'}`);
   const errors = await city.errors();
   check('no errors', !errors.length, errors.join('\n'));
 } catch (e) { console.error(e); failed++; }

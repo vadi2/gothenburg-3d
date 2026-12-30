@@ -85,6 +85,21 @@ OTHER = [
     (-5581, -2599), (-3073, -673), (-5623, -1849), (-5005, -469), (-5887, 563), (-2653, -4231), (-301, -1387), (5141, -331), (5321, -5107),
     (3689, 3955), (3905, 4280), (4300, 4600), (3180, 3820), (6190, 3270), (6041, -1669), (6053, -1645), (5921, 3863), (4115, 4337), (-4135, 1313), (-6391, -1099), (5789, -4957)]
 
+# Bare rock that the model misses, outlined in the photo: how bare it is, 0 to 15, and x, z in m
+BY_HAND = [(15, [(-137, 1216), (-130, 1212.5), (-121, 1213), (-115, 1216), (-114.5, 1222), (-117, 1226), (-123, 1227), (-131, 1224.5), (-137, 1222)]),  # Fogelbergsparken, west of the path
+           (15, [(-143, 1229), (-138, 1226), (-134.5, 1228), (-137, 1232.5), (-142, 1233)]), (15, [(-143, 1237), (-138, 1236.5), (-135, 1240), (-140, 1241)]),
+           (4, [(-2592, 440), (-2516, 440), (-2511, 480), (-2514, 503), (-2526, 514), (-2592, 520)]),  # Sörhallsberget above the harbour: heath, and on its southern side more rock than that
+           (9, [(-2596, 497), (-2545, 498), (-2520, 505), (-2524, 515), (-2540, 526), (-2560, 531), (-2580, 535), (-2598, 531), (-2601, 521), (-2594, 514)]),
+           (11, [(-2146, -790), (-2118, -802), (-2104, -806), (-2076, -810), (-2060, -812), (-2030, -800), (-2016, -790), (-2014, -764), (-2040, -757), (-2064, -752), (-2100, -748), (-2140, -758)])]  # Ramberget, the open top below the road
+
+
+def by_hand(levels):
+    """The same levels, 0 to 15, with the rock of BY_HAND."""
+    for bare, ring in BY_HAND:
+        share = rasterize([shapely.Polygon([(x, -z) for x, z in ring])], (ROWS * CELL, COLS * CELL), transform=Affine(1, 0, X0, 0, -1, -Z0), dtype="uint8")
+        levels = np.maximum(levels, np.round(share.reshape(ROWS, CELL, COLS, CELL).mean((1, 3), dtype=np.float32) * bare).astype(np.uint8))
+    return levels
+
 
 def photos(raw):
     """photo(x0, north, w, h): that part of the aerial photo, red, green, blue at PX pixels per m, x0 and north in m. Where the photo of 2025 is blank, that of 2021 in its tones; where both are, 0."""
@@ -244,7 +259,7 @@ def main(raw, data):
     bare = np.where(ndi.maximum_filter(large[patch], 3) | mapped, bare, 0)
     rocky = ndi.maximum_filter(bare > 0.4, 2 * HEATH[1] + 1)
     heath = natural & rocky & (free > 0.75)
-    levels = np.round(np.where(heath, np.maximum(bare, HEATH[0]), bare) * 15).astype(np.uint8)
+    levels = by_hand(np.round(np.where(heath, np.maximum(bare, HEATH[0]), bare) * 15).astype(np.uint8))
     body = np.array([X0, Z0, COLS, ROWS], "<i4").tobytes() + levels.tobytes()
     (data / "bare-rock.bin").write_bytes(gzip.compress(body, 9, mtime=0))
     print(f"{bare.sum() * CELL ** 2 / 1e4:.0f} ha of rock, {(bare * mapped).sum() * CELL ** 2 / 1e4:.0f} of them on the {mapped.sum() * CELL ** 2 / 1e4:.0f} ha that maps call rock; {heath.sum() * CELL ** 2 / 1e4:.0f} ha of heath and rock; {(data / 'bare-rock.bin').stat().st_size / 1000:.0f} kB")

@@ -10,7 +10,7 @@ import { WALL, baysOf } from '../buildings/styles.js';
 import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, officeLike, HUNG, KNOWN } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
-import { buildAtlas, COOL, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.js';
+import { buildAtlas, COOL, looksOf, ROWS, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.js';
 import { PHOTO, STAIRS, loadPhotos, roomNumber } from './shops/rooms.js';
 import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
 import { frontAwning } from './shops/awnings.js';
@@ -47,7 +47,7 @@ const REACH = 32;          // how far a place may be from its facade
 const CENTRE = [80, 420];   // the shopping streets inside the moat; Haga and Avenyn are within a kilometre
 const FRONTAGE = 20;       // how far from its centre line a shopping street gets extra shops
 // Trades that keep each other company. Two of any other in one row, such as two pharmacies, look like a mistake, and the map sometimes has one shop under two names.
-const SIDE_BY_SIDE = new Set(['restaurang', 'bar', 'kafe', 'mode', 'frisor', 'second', 'galleri', 'kontor', 'livs']);
+const SIDE_BY_SIDE = new Set(['restaurang', 'bar', 'kafe', 'mode', 'skor', 'frisor', 'second', 'galleri', 'kontor', 'livs']);
 const GLAZED = { torgRow: '#d3c8b0', torgRowAcross: '#d3c8b0' }; // looks of houses with glass from end to end on the ground floor, and the colour of the band over it: Guldhedstorget
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
@@ -78,13 +78,14 @@ varying float vGlow; varying float vLit; flat varying float vRoom; flat varying 
   uniform samplerCube shopEnv; uniform sampler2D uAcross; varying vec3 vMirror; varying float vAlong; flat varying float vHall;
   ${BASICS}${ACROSS}
 #endif
+const vec2 ROOMS = vec2(4.0, ${ROWS}.0); // drawn ones, across and down
 vec4 shopLayer(vec2 cell, vec2 at, float w, float layer, vec2 gx, vec2 gy) { // drawn rows cover 0.4375 to 2.5375 m
   vec2 q = vec2(clamp(at.x / w, 0.004, 0.996), clamp((at.y - 0.4375) / 2.1, 0.012, 0.988) * 0.5 + layer);
-  return textureGrad(map, (cell + q) / vec2(4.0, 7.0), gx, gy);
+  return textureGrad(map, (cell + q) / ROOMS, gx, gy);
 }
 /** Tiles, a smooth floor or floorboards, at \`p\` in metres. Joints fade out with \`far\`. */
 vec3 shopFloor(vec2 cell, vec2 p, float far) {
-  int room = int(cell.x + 0.5) + 4 * (6 - int(cell.y + 0.5));
+  int room = int(cell.x + 0.5) + 4 * (${ROWS - 1} - int(cell.y + 0.5));
   if ((${SMOOTH} >> room & 1) > 0) return vec3(0.27, 0.28, 0.28);
   if ((${TILED} >> room & 1) > 0) return mix(vec3(0.40, 0.36, 0.29), vec3(0.17, 0.15, 0.13), mix(mod(floor(p.x * 3.0) + floor(p.y * 3.0), 2.0), 0.5, far));
   float n = floor(p.x * 7.0), v = fract(sin(n * 12.9898 + floor(p.y * 0.7 + fract(n * 0.37)) * 78.233) * 43758.5453);
@@ -94,7 +95,7 @@ vec3 shopFloor(vec2 cell, vec2 p, float far) {
 vec4 shopWindow(vec2 cell, vec2 at, float w, vec2 gx, vec2 gy) {
   if (vLit > 0.75) return shopLayer(cell, at, w, 0.0, gx, gy);
   vec2 q = vec2(clamp(at.x / w, 0.004, 0.996), clamp((at.y - 0.4375) / 2.1, 0.02, 0.98));
-  return textureGrad(shopVacant, (cell + q) / vec2(4.0, 7.0), gx * vec2(1.0, 2.0), gy * vec2(1.0, 2.0)); // same width, taller cells
+  return textureGrad(shopVacant, (cell + q) / ROOMS, gx * vec2(1.0, 2.0), gy * vec2(1.0, 2.0)); // same width, taller cells
 }
 /** After dark the lamps carry into the corners of rooms that look dim by day: a lit window is the brightest thing in the street. */
 vec3 shopLamps(vec3 c) {
@@ -126,13 +127,13 @@ vec3 shopStairs(vec3 o, vec3 d, float w, float far) {
 }
 ${PHOTO}vec3 shopInside() {
   const float DEEP = 3.2, FLOOR = 0.44, TOP = 2.8, SHOW = 0.55;
-  vec2 grid = vMapUv * vec2(4.0, 7.0), cell = floor(grid), gx = dFdx(vMapUv), gy = dFdy(vMapUv);
+  vec2 grid = vMapUv * ROOMS, cell = floor(grid), gx = dFdx(vMapUv), gy = dFdy(vMapUv);
   float w = abs(vRoom);
   vec3 o = vec3(fract(grid) * vec2(w, 2.8), 0.0), d = normalize(vRay);
   d.x *= sign(vRoom); d.z = max(d.z, 0.02);
   if (vPhoto > ${STAIRS}.0 - 0.5) return shopStairs(o, d, w, clamp(fwidth(o.x) * 12.0, 0.0, 1.0)) * vColor.rgb * vGlow * (0.2 + 0.86 * shopGlow);
   vec3 real;
-  int room = int(cell.x + 0.5) + 4 * (6 - int(cell.y + 0.5));
+  int room = int(cell.x + 0.5) + 4 * (${ROWS - 1} - int(cell.y + 0.5));
   int k = shopPhotoOf(room, int(vPhoto + 0.5));
   float deep; bool photo = shopPhoto(k, o, d, w, real, deep), open = vLit > 0.75;
   if (photo) {
@@ -185,7 +186,7 @@ ${PHOTO}vec3 shopInside() {
 /** The room behind the glass, and what the glass mirrors: sky above the houses across the street, and the road with parked cars before them. */
 vec3 shopRoom() {
   vec3 c = shopInside(), d = normalize(vRay);
-  float slant = 1.0 - abs(d.z), mirror = 0.05 + 0.75 * slant * slant * slant * slant, x = fract(vMapUv.x * 4.0) * abs(vRoom), y = fract(vMapUv.y * 7.0) * 2.8;
+  float slant = 1.0 - abs(d.z), mirror = 0.05 + 0.75 * slant * slant * slant * slant, x = fract(vMapUv.x * ROOMS.x) * abs(vRoom), y = fract(vMapUv.y * ROOMS.y) * 2.8;
   vec3 street = shopSky * mix(0.28, 1.0, smoothstep(-0.05, 0.3, d.y + 0.05 * sin(x * 1.7)));
   #ifdef SHOP_REFLECT
     mirror = 0.2 + 0.8 * slant * slant * slant * sqrt(slant); // more than glass gives (0.08; the windows of flats have 0.13): by day the street is far brighter than any room
@@ -602,8 +603,8 @@ function* lonelySights(places, buildings, wanted) {
 function* placeShops(ctx, places, buildings, segments, runsOf) {
   const wanted = [], yards = new Map();
   for (let i = 0; i < places.length; i++) {
-    const [px, py, cat] = places[i];
-    const known = KNOWN[px + ',' + py], type = known?.type ?? typeFor(cat, hash01('t' + i));
+    const [px, py, cat, called] = places[i];
+    const known = KNOWN[px + ',' + py], type = known?.type ?? typeFor(cat, hash01('t' + i), called);
     if (type) wanted.push({ i, type, x: px / 10, z: -py / 10, paint: known?.paint });
     if (i % 2000 === 1999) yield;
   }
@@ -955,21 +956,23 @@ function streetSide(ctx, s, e, yards, square) {
 
 /** Collects quads for one tile. Coordinates are in the shop's own frame: u right (seen from the street), y up, d out from the wall. */
 class Builder {
-  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = new NumberList(); this.nor = new NumberList(); this.uv = new NumberList(); this.col = new NumberList(); this.glow = new NumberList(); this.room = new NumberList(); this.door = [0, 0]; this.doorway = new NumberList(); this.kind = []; this.at = new NumberList(); this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
+  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = new NumberList(); this.nor = new NumberList(); this.uv = new NumberList(); this.col = new NumberList(); this.glow = new NumberList(); this.room = new NumberList(); this.door = [0, 0]; this.doorway = new NumberList(); this.kind = []; this.at = new NumberList(); this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.soft = null; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
   frame(s) { this.s = s; this.t = 0; this.fit = null; this.rx = s.nz; this.rz = -s.nx; }
-  /** Four [u, y, d] corners, counter-clockwise from the visible side. `uv`: a rectangle of the atlas, or the four corners one by one. */
+  /** Four [u, y, d] corners, counter-clockwise from the visible side (`soft`: their normals, for what is round). `uv`: a rectangle of the atlas, or the four corners one by one. */
   quad(p, color = '#ffffff', uv = this.white, glow = 0, room = 0) {
     const { s, rx, rz, c } = this, first = this.pos.length / 3;
     const fit = this.fit, [a, b, , e] = fit ? p.map(([u, y, d]) => [u, fit(y), d]) : p;
     const u1 = b[0] - a[0], y1 = b[1] - a[1], d1 = b[2] - a[2], u2 = e[0] - a[0], y2 = e[1] - a[1], d2 = e[2] - a[2];
     let nu = y1 * d2 - d1 * y2, ny = d1 * u2 - u1 * d2, nd = u1 * y2 - y1 * u2;
     const l = Math.hypot(nu, ny, nd) || 1; nu /= l; ny /= l; nd /= l;
+    const flat = [nu, ny, nd];
     c.set(color);
     if (room && s.indoor) c.multiplyScalar(1.5); // no daylight on the glass: the rooms look brighter
     for (let i = 0; i < 4; i++) {
       const [u, y, d] = p[i];
       this.pos.push(s.x + rx * u + s.nx * d, s.y + (fit ? fit(y) : y), s.z + rz * u + s.nz * d);
-      this.nor.push(rx * nu + s.nx * nd, ny, rz * nu + s.nz * nd);
+      const [a0, a1, a2] = this.soft?.[i] ?? flat;
+      this.nor.push(rx * a0 + s.nx * a2, a1, rz * a0 + s.nz * a2);
       if (uv.length > 4) this.uv.push(uv[2 * i], uv[2 * i + 1]); else this.uv.push(i === 1 || i === 2 ? uv[2] : uv[0], i > 1 ? uv[3] : uv[1]);
       this.col.push(c.r, c.g, c.b);
       this.glow.push(glow || this.lit); this.room.push(room); if (room) this.doorway.push(...this.door, Math.floor(hash01('people' + s.seed) * 500)); this.kind.push(this.k); this.at.push(u + s.seed % 97, y - this.off[0], d - this.off[1]); this.away.push(s.nx * 127, s.nz * 127, this.t * 127, hoursOf(s.type));
@@ -1069,7 +1072,7 @@ function frameFor(c, T, r) {
 }
 // Three kinds of shopfront: painted wood with pilasters, slim aluminium, and glass set between stone piers.
 const CARVED = 0, SLIM = 1, PIERS = 2;
-const NEWER = new Set(['mode', 'elektronik', 'optiker', 'bank', 'resa', 'gym', 'klinik', 'apotek', 'kontor', 'tryck', 'frisor', 'halsa']);
+const NEWER = new Set(['mode', 'skor', 'elektronik', 'optiker', 'bank', 'resa', 'gym', 'klinik', 'apotek', 'kontor', 'tryck', 'frisor', 'halsa']);
 const frontFor = (type, r) => (NEWER.has(type) ? (r < 0.25 ? CARVED : r < 0.75 ? SLIM : PIERS) : r < 0.62 ? CARVED : r < 0.76 ? SLIM : PIERS);
 const ALUMINIUM = ['#26292c', '#3a3d40', '#4c4238', '#7f8587', '#d9d7d0'], PIER = ['#8d877c', '#a39a88', '#77736d', '#9a8472'];
 const CHAIRS = ['#26282a', '#6b4a2e', '#a67c48', '#3b5040', '#7f2d2a', '#d8d2c4'];
@@ -1265,7 +1268,7 @@ function hangingSign(t, s, atlas, T, late, night, h, y0) {
 }
 
 const ROUND = 20, TURN = Array.from({ length: ROUND }, (_, i) => [Math.cos((i * 2 * Math.PI) / ROUND), Math.sin((i * 2 * Math.PI) / ROUND)]);
-const TALL = new Set(['leaf', 'cup', 'cutlery', 'hammer', 'book', 'note', 'bed', 'sheaf', 'bean', 'wine', 'pot', 'wrap', 'pole', 'button', 'bun']); // pictures that an oval lying down would cut
+const TALL = new Set(['leaf', 'cup', 'cutlery', 'hammer', 'book', 'note', 'bed', 'sheaf', 'bean', 'wine', 'pot', 'wrap', 'pole', 'button', 'bun', 'lamp', 'chair', 'rug', 'bag']); // pictures that an oval lying down would cut
 /** A round sign, on old houses often an oval, painted on a disc with a rim, on two short chains. */
 function roundSign(t, u, y, d0, size, old, ic, glow) {
   const b = size * 0.46, a = old && t.s.seed % 2 < 1 && !TALL.has(signOf(t.s).icon) ? b * 1.25 : b, d = d0 + a, top = y + size / 2 + 0.03;

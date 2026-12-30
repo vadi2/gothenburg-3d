@@ -1,7 +1,7 @@
 """Streets and cycle paths on hillsides lie level from side to side, in finer steps than the height grid has: writes terrain-fine.bin.
 
 Usage: python3 pipeline/level_streets.py [DATA_DIR [RAW_DIR]]   (default: public/data data-raw)
-Needs: pip install numpy pillow scipy shapely pyproj tifffile. Run it again whenever the heights in terrain.bin or the streets change (after level_roads.py).
+Needs: pip install numpy pillow scipy shapely pyproj pyshp tifffile. Run it again whenever the heights in terrain.bin or the streets change (after level_roads.py).
 level_roads.py bends the 16 m grid, which cannot hold a level street beside steep rock, and leaves the ground round bridges alone. Where a
 street still tilts, this puts its carriageway and pavements on a bed that is level across and even along, cut into the hill
 above it and filled up below it. A road under a bridge, in a cutting too narrow for the big grid, gets its measured height,
@@ -48,6 +48,8 @@ BANK = (5.0, 14.0)   # m wide, by the height it has to climb: 2.2 times that for
 FILL = (5.0, 19.0)   # and 4.5 times for what is filled up, gentle enough for grass
 KEEP = {"bridge": (0.0, 2.0), "landing": (0.0, 2.0), "tunnel": (5.0, 12.0), "underpass": (5.0, 12.0), "water": (4.0, 12.0), "pool": (4.0, 12.0), "tram": (8.0, 36.0)}  # m round these, of bridges their ends: nothing moves within the first, all may beyond the second. An underpass holds only cycle paths, unless a bridge is near
 SHORE = (1.0, 5.0)  # m from water, instead of that, for rock faces and yards: the cliffs at the old dry dock at Lindholmen stand right beside it, but not on the path along the quay
+# Along Mölndalsån the scan has the cycle path level up to the brink, 4 m from the water: within the first distance of this line (x, y) KEEP["water"] is the two after it
+BRINK = LineString([(2010, -2616), (2023, -2652), (2034, -2694), (2046, -2723), (2067, -2788), (2096, -2867), (2114, -2916), (2133, -2958), (2152, -3003)]), 7.0, 0.5, 3.0
 LANDS = (2.0, 8.0)  # m of a bridge from its end: within the first nothing moves, within the second nothing rises, or it would come through the deck. Paths pass below that near
 MOUTH = 50.0     # m of a tunnel from either end: farther in it lies deep below the streets
 UNDER = (12.0, 45.0)  # m from the middle of a bridge: roads there lie as low as they were measured, and beyond the second as the grid says. Likewise streets round an underpass, by their distance from it, but they take longer if they are far off; none if a bridge's edge is nearer to the underpass than the first
@@ -554,6 +556,9 @@ def main(data, raw):
         for k in kinds:
             none, full = water if k == "water" else KEEP[k]
             i, far = shapely.STRtree(keep[k]).query_nearest(points, max_distance=full, return_distance=True, all_matches=False)
+            if k == "water":
+                brink = shapely.distance(points[i[0]], BRINK[0]) < BRINK[1]
+                none, full = np.where(brink, BRINK[2], none), np.where(brink, BRINK[3], full)
             much = smooth((far - none) / (full - none))
             if k == "tram":
                 much = np.maximum(much, courts(*p[i[0]].T))
@@ -710,10 +715,11 @@ def main(data, raw):
 
 def all_patches(data, raw):
     """The whole of terrain-fine.bin, with what other files add to it."""
+    import far_cuttings, kvarnberget, skate_park, sharp_steps  # they import this file, so not at the top; and before main(), so that a missing package stops it before anything is written
     main(data, raw)
-    import far_cuttings, skate_park, sharp_steps  # they import this file
     far_cuttings.main(data, raw)
     skate_park.main(data, raw)
+    kvarnberget.ground(data)
     sharp_steps.main(data, raw)
 
 

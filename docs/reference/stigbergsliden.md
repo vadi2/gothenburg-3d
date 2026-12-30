@@ -5,7 +5,7 @@ From colour photos in [klavestenen-plan] (the city's plan for the block Klåvest
 Some street and air pictures in that report come from a map service or have no named origin; nothing here is taken from those.
 Compared on e3cde5295 at 13:00, in Standard only.
 **Built since** (T39, 25 December): Sjömanshuset, the office house and Stigbergsliden 12 as models in `src/features/landmarks/` (`sjomanshuset.js`, `stigbergshuset.js`, `stigbergsliden12.js`), looks for
-the long house and the yellow neighbours in `districts/stigbergstorget.js`. What "Game" says about these is how they were before. The two new houses on Kjellmansgatan are `src/features/landmarks/kjellmansgatan.js`, after the survey and the same drawing. Still open: Henriksberg's own shape, the street, the hill, the church.
+the long house and the yellow neighbours in `districts/stigbergstorget.js`. What "Game" says about these is how they were before. The two new houses on Kjellmansgatan are `src/features/landmarks/kjellmansgatan.js`, after the survey and the same drawing. Henriksberg has had its levels since 30 December 2026 (`majorna-measured.js`). Still open: the street, the hill, the church.
 
 | Look from | Yaw | What |
 |---|---|---|
@@ -43,7 +43,7 @@ East of it (-1696,852) a plain house of brown-yellow brick (`#898578` in shade) 
 ## The long house further west, south side (about -1850,893, a)
 *Real*: walls of **pale grey-white tiles**, five to six rows of small square windows, stacks of **glazed balconies in green frames**, a thin red roof edge, shops with a strip of windows and chequered panels below.
 Opposite: yellow brick (-1870,855) and a house in pale mint-green plaster (-1820,830), both (a) as to place.
-*Game*: white plaster, a black band and a grey foot over the ground floor, single open balconies with pale green fronts (since 30 December 2026 glazed in green frames where the survey has them, five stacks to the street and six to the yard, and solar cells on the southern slope as on the aerial photo of 2025). The yellow brick house opposite is right. The mint-green house is on the map as Henriksberg (-1814,832); from here it is a low pale grey wall; its roofs: [from above](linne-haga-majorna-from-above.md), row 270.
+*Game*: white plaster, a black band and a grey foot over the ground floor, single open balconies with pale green fronts (since 30 December 2026 glazed in green frames where the survey has them, five stacks to the street and six to the yard, and solar cells on the southern slope as on the aerial photo of 2025). The yellow brick house opposite is right. The mint-green house is on the map as Henriksberg (-1814,832); from here it is a low pale grey wall; its roofs: [from above](linne-haga-majorna-from-above.md), built since #2703.
 
 ## The street
 *Real*: the tram tracks lie in a brownish bed of their own, in places with grass between the rails. Half-ball white lamps on wires over the middle, black iron bollards, parked cars, asphalt with many patches.

@@ -6,7 +6,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 import { pathRise } from '../src/core/path-rise.js';
-import { KERBED, linesOf } from '../src/core/road-width.js';
+import { dividedPath, KERBED, linesOf } from '../src/core/road-width.js';
 import { near } from './lib/near.mjs';
 import { underStreets } from './lib/under-streets.mjs';
 
@@ -206,6 +206,11 @@ const ONE_WAY = 26, oneWays = segments.filter((s) => s.c === 'cycleway' && s.ow)
 const oneWayOk = km(oneWays) >= ONE_WAY && !dashed.length;
 if (!oneWayOk) bad++;
 console.log(`${oneWayOk ? 'ok  ' : 'FAIL'} ${km(oneWays).toFixed(1)} km of cycle path are for one direction (at least ${ONE_WAY}), ${dashed.length} of them with a line down the middle all the same`);
+// A side for bikes of less than 1.85 m, on a divided path: often the two measured edges are of that side alone, and people walk beside them (pipeline/whole_paths.py).
+const TIGHT = 10, tight = segments.filter((s) => s.c === 'cycleway' && !s.br && !s.tu && dividedPath(s)?.ride.w < 1.85); // km at most: 8.3 on 30 December, 12.2 before it
+if (km(tight) > TIGHT) bad++;
+near('km of divided cycle path with less than 1.85 m for bikes', km(tight), TIGHT);
+console.log(`${km(tight) <= TIGHT ? 'ok  ' : 'FAIL'} ${km(tight).toFixed(1)} km of divided cycle path have less than 1.85 m for bikes (at most ${TIGHT})`);
 const { found: under, metres: covered } = underStreets(segments);
 if (covered > UNDER_STREETS) bad++;
 near('m of cycle path under a street beside it', covered, UNDER_STREETS);

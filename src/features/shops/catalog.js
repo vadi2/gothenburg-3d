@@ -19,7 +19,9 @@ export const TYPES = {
   bar: { front: 'bottles', awning: 0.15, board: ['Öppet|till sent', 'Quiz|i kväll', 'Öl & vin'], tables: 0.35,
     names: 'Pub Ankarkättingen|Ölstugan Skummet|Bar Barometern|Vinstugan Korkskruven|Puben Torra Tunnan|Bar Månstrimman|Humlekällarn|Pub Skeva Masten|Bar Tidvattnet|Bar Dimhornet|Puben Våta Vanten|Ölstugan Korken|Vinstugan Druvklasen|Pub Tre Fat|Bar Lågvatten|Ölhallen Tappkranen|Bar Femte Droppen|Vinbaren Proppen|Puben Halva Litern|Bar Nattfjärilen|Cocktailbaren Isbiten|Pub Rostiga Spiken|Ölkällaren Bjällran' },
   mode: { front: 'clothes', awning: 0.3, board: ['Rea!', 'Nytt|för våren', '3 för 2'], tables: 0,
-    names: 'Kappa & Krage|Trådrullen Mode|Modehuset Ylle|Modeboden Snöret|Klädkammaren Kofta|Regnrocksboden|Herrkläder Hängslet|Klädboden Kullen|Butik Blåtyg|Butik Knapphålet|Rock & Revers|Kofta & Krage|Butik Lösa Tråden|Stass & Stärkelse|Butik Fodret|Mode|Skor|Dam & Herr|Skoboden Klacken|Skomagasinet Snörhålet|Butik Vindtyget|Hattmakeriet Skärmen|Butik Dubbelknäppt|Garderoben Mellanplagg|Butik Lin & Linning|Kappaffären Rävkragen|Väskboden Handtaget|Butik Randigt|Jeansboden Sömmen|Klänningsverkstan Volangen|Modehuset Manchester' },
+    names: 'Kappa & Krage|Trådrullen Mode|Modehuset Ylle|Modeboden Snöret|Klädkammaren Kofta|Ylleboden|Herrkläder Hängslet|Klädboden Kullen|Butik Blåtyg|Butik Knapphålet|Rock & Revers|Kofta & Krage|Butik Lösa Tråden|Stass & Stärkelse|Butik Fodret|Mode|Dam & Herr|Butik Vindtyget|Butik Dubbelknäppt|Garderoben Mellanplagg|Butik Lin & Linning|Kappaffären Rävkragen|Butik Randigt|Jeansboden Sömmen|Klänningsverkstan Volangen|Modehuset Manchester' },
+  skor: { front: 'footwear', awning: 0.3, board: ['Rea!', 'Nya skor|& väskor', 'Klackning|på dagen'], tables: 0,
+    names: 'Skoboden Klacken|Skomagasinet Snörhålet|Väskboden Handtaget|Hattmakeriet Skärmen|Skor|Skomakeri Halvsulan|Skor & Väskor|Skohörnan Tåhättan|Väskor & Handskar|Skomakare|Hattboden Brättet|Skohuset Stövelskaftet|Väskmakeriet Spännet' },
   frisor: { front: 'salon', awning: 0.25, board: ['Drop-in|klipp', 'Lediga|tider', 'Klippning|350:-'], tables: 0,
     names: 'Salong Saxpaus|Frisör Lockarna|Klipp & Kamning|Barberare Mustasch|Hårstugan Spolen|Salong Snedlugg|Frisör Glanslock|Salong Daggdroppe|Salong Sneda Luggen|Lugg & Lock|Hårsalong Virveln|Klipparn i Porten|Frisör|Damfrisering|Herrfrisör|Barberare|Salong Lugna Vågen|Frisör Saxen & Jag|Hårverkstan Tofsen|Salong Hårfint|Barberare Skäggstubb|Frisör Virvelvinden|Salong Papiljotten|Klippstugan Kammen|Salong Morgonrufs|Hårateljén Flätan|Barberare Rakkniven|Salong Lilla Locken|Frisör Vid Spegeln|Salong Hårknuten' },
   halsa: { front: 'waiting', awning: 0.1, board: ['Välkommen|in'], tables: 0,
@@ -33,7 +35,9 @@ export const TYPES = {
   cykel: { front: 'bikes', awning: 0.3, board: ['Punka?|Vi lagar', 'Vårservice'], tables: 0,
     names: 'Cykelverkstad Ekern|Cykelverkstan Kedjan|Cykelboden Pinglan|Velo Västan|Punka & Pump|Sportboden Löpsteget|Cykelverkstad|Cyklar & Service|Cykelboden Bakhjulet|Cykelverkstan Slangen' },
   jarn: { front: 'home', awning: 0.3, board: ['Nycklar|kopieras', 'Målarfärg'], tables: 0,
-    names: 'Järnhandel Tumspiken|Skruv & Mutterboden|Färghandel Penseln|Möbelmakeriet Kvisten|Heminredning Hyllplanet|Kakelboden Fogen|Lampboden Skenet|Järnhandel|Färg & Tapet|Möbelboden Karmstolen|Inredning Vardagsrum|Bosättning Vispen|Mattboden Fransen|Belysning' },
+    names: 'Järnhandel Tumspiken|Skruv & Mutterboden|Färghandel Penseln|Järnhandel|Färg & Tapet|Verktygsboden Hyveln|Järnboden Gångjärnet' },
+  inredning: { front: 'interior', awning: 0.3, board: ['Mattor|& lampor', 'Nytt|för hemmet'], tables: 0,
+    names: 'Möbelmakeriet Kvisten|Heminredning Hyllplanet|Lampboden Skenet|Möbelboden Karmstolen|Inredning Vardagsrum|Mattboden Fransen|Möbler & Mattor|Belysning' },
   elektronik: { front: 'screens', awning: 0.05, board: ['Vi lagar|mobiler'], tables: 0,
     names: 'Radiohuset Volten|Mobillagarn Pixeln|Elektronik Sladden|Datorboden Muspekaren|Mobilreparation|Elektronik Kontakten' },
   apotek: { front: 'pharmacy', awning: 0.1, board: ['Öppet|10–18'], tables: 0,
@@ -61,7 +65,7 @@ export const TYPES = {
   resa: { front: 'office', awning: 0.2, board: ['Sista|minuten'], tables: 0,
     names: 'Resebyrå Kompassnålen|Resebyrå Badbyxan|Resebyrå Utsikten' },
   tvatt: { front: 'clothes', awning: 0.2, board: ['Skjortor|5 för 4'], tables: 0,
-    names: 'Kemtvätt Såpbubblan|Skrädderi Nålsögat|Kvarterstvätten Löddret|Kemtvätt|Skomakare|Skomakeri Halvsulan' },
+    names: 'Kemtvätt Såpbubblan|Skrädderi Nålsögat|Kvarterstvätten Löddret|Kemtvätt|Skrädderi Fingerborgen' },
   musik: { front: 'music', awning: 0.1, board: ['Strängar|& stråkar'], tables: 0,
     names: 'Musikhandel Plektrumet|Pianomagasinet Tangenten|Gitarrverkstan Strängen' },
   tryck: { front: 'office', awning: 0, board: ['Kopior|2:-'], tables: 0,
@@ -70,18 +74,18 @@ export const TYPES = {
 for (const t of Object.values(TYPES)) t.names = t.names.split('|');
 for (const [type, t] of Object.entries(TYPES)) t.signs = looksFor(type, t.names); // colours, typeface and picture of each name's sign
 
-/** Overture basic_category -> type, or [type, share kept] when many of them sit upstairs, not in a shop. */
+/** Overture basic_category -> type, or [type, share, the type of the others]: without a third, those sit upstairs, not in a shop. */
 const MAP = {
   restaurant: 'restaurang', casual_eatery: 'restaurang', food_and_drink: 'restaurang',
   fast_food_restaurant: 'snabbmat', food_court: 'snabbmat',
   cafe: 'kafe', coffee_shop: 'kafe', smoothie_juice_bar: 'kafe', non_alcoholic_beverage_venue: 'kafe',
   bar: 'bar', lounge: 'bar', brewery: 'bar', alcoholic_beverage_venue: 'bar', dance_club: 'bar', music_venue: 'bar',
-  fashion_and_apparel_store: 'mode', department_store: 'mode', shopping: 'mode', specialty_store: 'mode',
+  fashion_and_apparel_store: ['mode', 0.93, 'skor'], department_store: 'mode', shopping: 'mode', specialty_store: 'mode',
   personal_or_beauty_service: ['frisor', 0.7], personal_care_and_beauty_store: 'frisor',
   wellness_service: ['halsa', 0.4], complementary_and_alternative_medicine: ['halsa', 0.4], fitness_studio: 'gym', gym: ['gym', 0.6],
-  food_and_beverage_store: 'livs', convenience_store: 'livs', flowers_and_gifts_store: 'blommor',
+  food_and_beverage_store: ['bageri', 0.45, 'livs'], convenience_store: 'livs', flowers_and_gifts_store: 'blommor',
   books_music_and_video_store: 'bok', library: 'bok', sporting_goods_store: 'cykel', recreational_equipment_rental: 'cykel',
-  hardware_home_and_garden_store: 'jarn', electronics_store: 'elektronik', office_supply_store: 'tryck', printing_service: ['tryck', 0.6],
+  hardware_home_and_garden_store: ['inredning', 0.6, 'jarn'], electronics_store: 'elektronik', office_supply_store: 'tryck', printing_service: ['tryck', 0.6],
   pharmacy_and_drug_store: 'apotek', vision_or_eye_care_clinic: 'optiker', bank_or_credit_union: 'bank', financial_service: ['bank', 0.2],
   art_gallery: 'galleri', arts_and_crafts_space: 'galleri', second_hand_store: 'second', discount_store: 'second',
   toys_and_games_store: 'leksaker', arts_crafts_and_hobby_store: 'leksaker', gaming_venue: 'leksaker',
@@ -103,18 +107,20 @@ export const KNOWN = {
 /** Offices, surgeries and gyms, which have no goods to show. Print shops and travel agencies have an office behind the glass too, but are shops. */
 export const officeLike = (type) => !['tryck', 'resa'].includes(type) && ['office', 'gym', 'waiting'].includes(TYPES[type].front);
 
-/** Shop type for a place, or null. `roll` is a stable 0..1 number for that place. */
-export function typeFor(category, roll) {
+const SHOES = /\bsko|skor?\b|shoe|foot|sneak|väsk|hatt/i; // the data files shoe shops under clothes, but their own names say so
+/** Shop type for a place, or null. `roll` is a stable 0..1 number for that place, `name` what it is really called: only read here, never shown. */
+export function typeFor(category, roll, name = '') {
   const m = MAP[category];
   if (!m) return null;
-  if (typeof m === 'string') return category === 'food_and_beverage_store' && roll < 0.45 ? 'bageri' : m;
-  return roll < m[1] ? m[0] : null;
+  if (category === 'fashion_and_apparel_store' && SHOES.test(name)) return 'skor';
+  if (typeof m === 'string') return m;
+  return roll < m[1] ? m[0] : m[2] ?? null;
 }
 
 // Places data is patchy: real shopping streets have rows of shops where it lists only a few. On these streets,
 // that share of the still-empty facades gets an invented shop from the street's typical mix. A third number: only north of that z, homes begin there.
-const HAGA = ['kafe', 'kafe', 'bageri', 'second', 'blommor', 'jarn', 'galleri', 'mode', 'leksaker', 'bok', 'livs', 'restaurang'];
-const CITY = ['mode', 'mode', 'mode', 'kafe', 'restaurang', 'bok', 'optiker', 'elektronik', 'jarn', 'frisor', 'blommor', 'apotek'];
+const HAGA = ['kafe', 'kafe', 'bageri', 'second', 'blommor', 'inredning', 'galleri', 'mode', 'leksaker', 'bok', 'livs', 'restaurang'];
+const CITY = ['mode', 'skor', 'mode', 'kafe', 'restaurang', 'bok', 'optiker', 'elektronik', 'inredning', 'frisor', 'blommor', 'apotek'];
 const LOCAL = ['restaurang', 'bar', 'kafe', 'frisor', 'livs', 'second', 'cykel', 'bageri', 'musik', 'blommor', 'tvatt', 'snabbmat'];
 const SQUARE = ['livs', 'frisor', 'blommor', 'kafe', 'tvatt', 'optiker', 'bok', 'snabbmat', 'bageri'];
 export const SHOPPING_STREETS = {

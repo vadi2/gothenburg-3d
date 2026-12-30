@@ -8,13 +8,14 @@
 //   desks.png    two places of 1.95 m: a desk with screens and a swivel chair, and binders on a shelf with a plant beside it
 //   waiting.png two places of 1.95 m: a reception desk, and two armchairs with magazines and a plant
 //   chairs.png   three places of 1.3 m: Poly Haven's "Barber Shop Chair 01" (CC0), from three sides
-//   fruit, bread, books, flowers, toys, screens, pharmacy, glasses, tools, music and pets.png   three places of 1.3 m each, see shop_goods.js
+//   fruit, bread, books, flowers, toys, screens, pharmacy, glasses, tools, music, pets, interior and footwear.png   three places of 1.3 m each, see shop_goods.js
 // Usage: node pipeline/shop_stands.mjs [name ...]   (all of them without a name; writes to data-raw/rooms/, downloads go to data-raw/models/)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import { createServer } from 'vite';
-import { MODELS } from './shop_goods.js';
+import { unzipSync } from 'three/examples/jsm/libs/fflate.module.js';
+import { MODELS, SCANS } from './shop_goods.js';
 
 const root = new URL('..', import.meta.url).pathname;
 const { chromium } = createRequire('/opt/')('playwright');
@@ -29,6 +30,14 @@ for (const name of [CHAIR, ...MODELS]) {
     writeFileSync(folder + file, Buffer.from(await (await get(from)).arrayBuffer()));
   }
 }
+for (const [name] of Object.values(SCANS)) {
+  const folder = `${STORE}${name}/`;
+  if (existsSync(`${folder}model.obj`)) continue;
+  const files = unzipSync(new Uint8Array(await (await get(`https://fuel.gazebosim.org/1.0/GoogleResearch/models/${name}/1/${name}.zip`)).arrayBuffer()));
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(`${folder}texture.png`, files['materials/textures/texture.png']);
+  writeFileSync(`${folder}model.obj`, files['meshes/model.obj']); // last: it says that all is there
+}
 const server = await createServer({ root, server: { port: 0, hmr: false }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -41,8 +50,8 @@ try {
   await page.route(`${base}/studio`, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>studio</title>' }));
   await page.route(`${base}/models/**`, (r) => r.fulfill({ body: readFileSync(STORE + new URL(r.request().url()).pathname.slice(8)) }));
   await page.goto(`${base}/studio`);
-  const pictures = await page.evaluate(async ({ only, CHAIR, MODELS }) => {
-    const [THREE, { RoomEnvironment }, { GLTFLoader }, { MeshoptDecoder }, bike, { bikeMaterials }, { createGoods }] = await Promise.all(['/@id/three', '/@id/three/examples/jsm/environments/RoomEnvironment.js', '/@id/three/examples/jsm/loaders/GLTFLoader.js', '/@id/three/examples/jsm/libs/meshopt_decoder.module.js', '/src/bike/electric-bike.js', '/src/bike/materials.js', '/pipeline/shop_goods.js'].map((f) => import(f)));
+  const pictures = await page.evaluate(async ({ only, CHAIR, MODELS, SCANS }) => {
+    const [THREE, { RoomEnvironment }, { GLTFLoader }, { OBJLoader }, { MeshoptDecoder }, bike, { bikeMaterials }, { createGoods }] = await Promise.all(['/@id/three', '/@id/three/examples/jsm/environments/RoomEnvironment.js', '/@id/three/examples/jsm/loaders/GLTFLoader.js', '/@id/three/examples/jsm/loaders/OBJLoader.js', '/@id/three/examples/jsm/libs/meshopt_decoder.module.js', '/src/bike/electric-bike.js', '/src/bike/materials.js', '/pipeline/shop_goods.js'].map((f) => import(f)));
     const WIDE = 3.9, PX = 3072, loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
@@ -208,6 +217,13 @@ try {
     };
     const goods = (kind, many = 3, people = () => []) => async () => {
       const models = Object.fromEntries(await Promise.all(MODELS.map(async (m) => [m, (await loader.loadAsync(`/models/${m}/model.gltf`)).scene])));
+      await Promise.all(Object.entries(SCANS).map(async ([name, [folder, turn = 0]]) => {
+        const [scan, map] = await Promise.all([new OBJLoader().loadAsync(`/models/${folder}/model.obj`), new THREE.TextureLoader().loadAsync(`/models/${folder}/texture.png`)]);
+        map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+        scan.traverse((o) => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ map, roughness: 0.55 }); });
+        scan.rotation.set(-Math.PI / 2, 0, turn); // their z is up
+        models[name] = new THREE.Group().add(scan);
+      }));
       const timber = await new THREE.TextureLoader().loadAsync('/materials/timber-colour.webp');
       timber.colorSpace = THREE.SRGBColorSpace; timber.wrapS = timber.wrapT = THREE.RepeatWrapping;
       return picture([...createGoods(THREE, models, timber)[kind](), ...await people()], middles(many), 1.8 / many, true);
@@ -224,12 +240,12 @@ try {
       clothes: async () => picture(await clothes(), middles(6), 0.3),
       chairs: async () => { const seats = await chairs(); return picture(seats, seats.map((s) => s.position.x), 0.5); },
       fruit: goods('fruit'), bread: goods('bread'), books: goods('books'), flowers: goods('flowers'),
-      toys: goods('toys'), screens: goods('screens'), pharmacy: goods('pharmacy'), glasses: goods('glasses'), tools: goods('tools'), music: goods('music'), pets: goods('pets'), tables: goods('tables', 2), guests: goods('tables', 2, guests(GUESTS)), company: goods('tables', 2, guests(COMPANY)), desks: goods('desks', 2), waiting: goods('waiting', 2),
+      toys: goods('toys'), screens: goods('screens'), pharmacy: goods('pharmacy'), glasses: goods('glasses'), tools: goods('tools'), music: goods('music'), pets: goods('pets'), footwear: goods('footwear'), tables: goods('tables', 2), guests: goods('tables', 2, guests(GUESTS)), company: goods('tables', 2, guests(COMPANY)), desks: goods('desks', 2), waiting: goods('waiting', 2), interior: goods('interior'),
     };
     const made = {};
     for (const name of only.length ? only : Object.keys(makers)) made[name] = await makers[name]();
     return made;
-  }, { only: process.argv.slice(2), CHAIR, MODELS });
+  }, { only: process.argv.slice(2), CHAIR, MODELS, SCANS });
   if (process.exitCode) throw new Error('something went wrong above: the pictures stay as they were');
   mkdirSync(`${root}data-raw/rooms`, { recursive: true });
   for (const [name, url] of Object.entries(pictures)) {

@@ -4,6 +4,7 @@
 // Build first (npm run build). Usage: node tests/queues.mjs [outDir]
 // run-all: 105 s
 import { cityPage } from './lib/city-page.mjs';
+import { near } from './lib/near.mjs';
 
 const PLACES = [['Redbergsplatsen', 1548, -808], ['Partihandelsgatan', 1368, -1256], ['Södra Allégatan', -380, 880]]; // the last: a cycle path pushes its two lanes onto one line
 const LONGEST = 120; // seconds; the longest red light is far shorter, a deadlock lasts until the rider leaves
@@ -17,7 +18,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} 
 
 let city;
 try {
-  city = await cityPage();
+  city = await cityPage({ looks: false });
   const { page } = city, errors = [];
   for (const [name, x, z] of PLACES) {
     const r = await page.evaluate(async ({ x, z }) => {
@@ -61,6 +62,7 @@ try {
   }
   check('vehicles do not drive through each other', clashes <= CLASHES, `${clashes} pairs, at most ${CLASHES}`);
   for (const w of where) console.log(`       ${w}`);
+  near('vehicles that drive through each other', clashes, CLASHES);
   check('nor side by side where the street has no room for two', beside <= BESIDE, `${beside} pairs, at most ${BESIDE}`);
   const poses = await page.evaluate(async ({ x, z }) => {
     const { ctx, land } = window.__game;

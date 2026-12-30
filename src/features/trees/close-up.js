@@ -27,10 +27,13 @@ export const SPECIES = [0, 1, 2, 0, 0, 0, 0, 0];
 export const NAMES = ['linden', 'birch', 'spruce', 'linden-forked', 'linden-full', 'linden-oval', 'pine', 'woodland'];
 // Darker and greyer than one expects of leaves: the sun does the rest.
 export const LEAF = ['#566b38', '#6f7f49', '#384e37']; // olive: in photos of the city's parks in the sun, leaves have hardly more green than red
-/** iKind.x of the lindens that are not the first shape, of a Scots pine and of a tree inside a wood; all round to 0. */
-export const FORKED = 0.25, FULL = -0.25, OVAL = -0.375, WOODLAND = -0.4375, PINE = 0.4; // exact in 32 bits, but for the last
+/** iKind.x of the lindens that are not the first shape, of a Scots pine, of a tree inside a wood and of a crown without a stem between two clipped trees; all round to 0. */
+export const FORKED = 0.25, FULL = -0.25, OVAL = -0.375, WOODLAND = -0.4375, STEMLESS = 0.125, PINE = 0.4; // exact in 32 bits, but for the last
 export const shapeOf = (kind) => (kind === FORKED ? 3 : kind === FULL ? 4 : kind === OVAL ? 5 : Math.abs(kind - PINE) < 0.05 ? 6 : kind === WOODLAND ? 7 : Math.round(kind));
 export const SHAPE_OF = '(iKind.x < -0.42 ? 7.0 : iKind.x < -0.3 ? 5.0 : iKind.x < -0.1 ? 4.0 : abs(iKind.x - 0.25) < 0.1 ? 3.0 : abs(iKind.x - 0.4) < 0.05 ? 6.0 : floor(iKind.x + 0.5))';
+
+/** GLSL: is it such a crown? It is the first linden without its bark. FOOT_OF, IN_LEAVES: where on a picture its leaves begin, and where they hide the stem, m */
+export const IS_STEMLESS = `abs(iKind.x - ${STEMLESS}) < 0.05`, FOOT_OF = 2.9, IN_LEAVES = 5;
 
 /** GLSL: how far the stem of this shape is from the tree's axis at height position.y, as stem() below. A thin stem that bends or leans lies partly beside the axis. */
 const stemOf = ({ bend, lean = 0, seed }) => `(vec2(${lean.toFixed(3)} * position.y, 0.0) + ${bend} * (sin(position.y * vec2(0.55, 0.43) + vec2(${seed}.0, ${2 * seed}.0)) - sin(vec2(${seed}.0, ${2 * seed}.0))))`;
