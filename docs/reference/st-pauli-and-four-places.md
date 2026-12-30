@@ -7,9 +7,9 @@ The game was looked at in Standard on 479e4324b, 14:00.
 ## Sankt Pauli kyrka (row 251)
 Game: 2130,-752 from 26 m up facing yaw 45; 2132,-795 facing yaw 90.
 
-**In the game: smooth cream plaster, tall single windows, a dark grey roof, a plain grey spire. Real: red brick all over, green copper on everything above.** Built 1880 to 1882; 36 m long, 23 m wide, the tower 46 m (w, the parish's page).
+**Before that in the game: smooth cream plaster, tall single windows, a dark grey roof, a plain grey spire. Real: red brick all over, green copper on everything above.** Built 1880 to 1882; 36 m long, 23 m wide, the tower 46 m (w, the parish's page).
 
-**Quickest first:** in `STEEPLES` in `src/buildings/roofs.js` its entry has no `brick` and no `wall`, and grey for `roof` and `cap`. The entry of Örgryte nya kyrka has all four, and `turrets`. To start from (a): wall `#9c6550`, roof and cap `#7fae9f`.
+(Built by hand in `src/features/landmarks/sankt-pauli-kyrka.js` since 30 December, T23.)
 
 - **Brick**: orange-red with thin pale joints, `#dba893` in full sun in an overexposed photo, `#8d644c` to `#b58270` in its darker parts, `#3c2722` in shade. Under every eaves and between the floors a frieze of small stepped arches and teeth in the same brick; small brick rosettes beside the arches. A low foot of pale stone; pale sills.
 - **Roof**: standing-seam copper, mint, `#bed6c0` in sun from the air, `#6a9c9b` on the slope away from it. One ridge along the church, one brown hatch on the south slope at about (2178,-797).
@@ -53,7 +53,7 @@ Game: 775,-30 from 16 m up facing yaw 0. The house: x 755 to 813, z -82 to -62.
 
 - **The front slope is orange tile**, sun `#e3b496` (2025), `#d3c1b3` (2021, paler light), with **two broad gabled bays** in the same tile that stand out to the south, about 12 m wide, their ridges at x 771.5 and 794.5, each with two roof lights on its east slope. Between them small roof lights just above the eaves.
 - **The back half is red sheet, higher**, with a strip of low windows between the two halves (a) and rows of slanting red boxes at both ends.
-- In the game the front steps out in the right two places already (2 m, x 766 to 779 and 789 to 802), but one hipped raspberry-red tiled roof runs over all of it, without gables. Leave the outline as it is.
+- In the game the front steps out in the right two places already (2 m, x 766 to 779 and 789 to 802), but one hipped raspberry-red tiled roof runs over all of it, without gables. Leave the outline as it is. Built with both gables on 30 December (T40), see [Stampgatan](stampgatan-barnhuset.md).
 - **Before the house** three long lawns inside low railings with a row of small trees, a slab path along the house, paths to the doors beside the bays, small gardens under the windows. In the game lawn with loose patches of slabs.
 
 ## Ramberget's north-eastern top (row 256)

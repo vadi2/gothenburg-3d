@@ -17,7 +17,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} 
 
 let city;
 try {
-  city = await cityPage();
+  city = await cityPage({ looks: false });
   const { page } = city, errors = [];
   for (const [name, x, z] of PLACES) {
     const r = await page.evaluate(async ({ x, z }) => {

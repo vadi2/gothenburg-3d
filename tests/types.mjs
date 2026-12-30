@@ -1,6 +1,6 @@
 // Finds names that don't exist, before a browser does. The TypeScript compiler reads the plain JavaScript (tsconfig.json); no browser, no build, a few seconds, and
 // nothing of it is in the game. It reports only what is almost certainly a mistake, and is silent about everything else.
-// It finds: a name that is not declared, or used above its const; an import of what our own file doesn't export; a property, also of ctx, that nobody gives or nobody reads and
+// It finds: a name that is not declared, declared or imported twice, or used above its const; an import of what our own file doesn't export; a property, also of ctx, that nobody gives or nobody reads and
 // that is nearly one that exists (setTiem); too many arguments to a function of ours; a name that hides the function one means to call; typeof x === 'nubmer'; ctx.load() and
 // new URL() of a file that isn't there; two functions of one name in one place.
 // It doesn't find: wrong values and missing arguments, misspelled options ({ roughnes: 1 }), wrong names shorter than 6 letters, wrong names that exist somewhere else or
@@ -35,6 +35,7 @@ const OUTSIDE = [
 // The compiler's errors that count; all others are ignored. 2345, 2322, 2339 and the like are nearly always correct JavaScript.
 const UNDECLARED = new Set([2304, 2552, 2580, 2581, 2582, 2583, 2584, 2591, 2592, 2593, 2662, 2663, 2867, 2868, 18004]);
 const EARLY = new Set([2448, 2449, 2588]); // used above its const or class; a new value for a const
+const TWICE = new Set([2300, 2440, 2451]); // the same name declared or imported twice in one place
 const IMPORTS = new Set([1192, 2305, 2307, 2613, 2614, 2724]);
 const TYPEOF = new Set(['bigint', 'boolean', 'function', 'number', 'object', 'string', 'symbol', 'undefined']);
 const AT_ONCE = new Set(['map', 'forEach', 'filter', 'some', 'every', 'find', 'findIndex', 'flatMap', 'sort']); // these call the function they get before they return
@@ -128,9 +129,9 @@ function declared(name) {
   if (symbol?.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol); // imported
   return symbol?.declarations?.length === 1 && !symbol.declarations[0].path.includes('/node_modules/') ? symbol.declarations[0].resolve({ program, checker }) : null;
 }
-for (const d of program.getSyntacticDiagnostics()) if (sources.has(d.fileName) && !isComment(sources.get(d.fileName).text, d.pos)) fault(d.fileName, d.pos, d.text);
+for (const d of program.getSyntacticDiagnostics()) if (sources.has(d.fileName)) fault(d.fileName, d.pos, d.text);
 for (const { fileName: file, code, pos, text, messageChain = [] } of program.getSemanticDiagnostics()) {
-  const n = sources.has(file) && (UNDECLARED.has(code) || EARLY.has(code) || IMPORTS.has(code) || code === 2349 || code === 2554) && nodeAt(file, pos), whole = sources.get(file)?.text;
+  const n = sources.has(file) && (UNDECLARED.has(code) || EARLY.has(code) || TWICE.has(code) || IMPORTS.has(code) || code === 2349 || code === 2554) && nodeAt(file, pos), whole = sources.get(file)?.text;
   if (!n || isComment(whole, pos)) continue;
   const name = /'([^']*)'/.exec(text)?.[1];
   if (UNDECLARED.has(code)) {
