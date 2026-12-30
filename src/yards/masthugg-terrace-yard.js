@@ -33,10 +33,11 @@ export const TERRACE_YARD_GROUND = [
 /** Nothing is planted there by chance, and nobody stands in the beds. */
 export const TERRACE_YARD_KEPT = [APRON, MIDDLE, WEST_BED, SLOPE, PLACE_NORTH, PLACE_SOUTH, ...WALL_BEDS.map(bed)];
 
-/** Low shrubs in the beds at the walls, for place.js (as GARDEN_ROWS): in short pieces, for it leaves out what stands before a door. */
+/** Low shrubs in the beds at the walls, for place.js (as GARDEN_ROWS): in short pieces, for it leaves out what stands before a door.
+ * Slim ones, the last number: the kerb runs 0.8 m from the wall, and a usual shrub grows into it. */
 export const TERRACE_WALL_ROWS = WALL_BEDS.flatMap(([wall, from, to]) => {
   const n = Math.round((to - from) / 3), each = (to - from) / n;
-  return Array.from({ length: n }, (_, i) => [...at(wall, from + (i + 0.5) * each, 0.5), ...wall[1], each - 0.3, 0.45 + 0.35 * ((i * 0.618) % 1), 'shrubs']);
+  return Array.from({ length: n }, (_, i) => [...at(wall, from + (i + 0.5) * each, 0.46), ...wall[1], each - 0.3, 0.45 + 0.35 * ((i * 0.618) % 1), 'shrubs', 0.6]);
 });
 
 const DARK = [0.12, 0.2, 0.075]; // evergreen, linear; the others have the usual colours of features/yards.js: the photo of April shows them without leaves
