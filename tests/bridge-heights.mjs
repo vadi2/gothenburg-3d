@@ -379,6 +379,17 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   taperDecks(segments, decks);
   const slim = decks.flatMap((d) => (roadWidth(d.s) > 7 ? d.pts.filter((p) => Math.hypot(p.x - 1598.9, p.z + 767.8) < 1).map((p) => p.slim ?? 0) : []));
   check('a wide ramp narrows where two that lie on each other go on from it', slim.length === 1 && slim[0] > 1, `at Redbergsvägen by ${slim.map((v) => v.toFixed(2)).join(', ')} m`);
+  // The deck of a path stops at its own edge above a lower path, unless that one ends on it: there its railing would shut the top of the stairs.
+  const foot = decks.filter((d) => d.land && !d.rail && WALKS.has(d.s.c)), tongues = [];
+  for (const d of foot) for (const { piece: q } of d.pts) if (q) for (const [side, gap] of [[1, q.gapL], [-1, q.gapR]]) if (gap) {
+    const { a, b } = q, o = (d.hw + gap) * side, y = (a.y + b.y) / 2, n = surfaceAt((a.x + b.x) / 2 + a.nx * o, (a.z + b.z) / 2 + a.nz * o, y, d);
+    if (!n || !foot.includes(n.piece.d) || y - n.y < 0.6) continue;
+    const { pts } = n.piece.d, joins = [pts[0], pts[pts.length - 1]].some((p) => p.y > Math.min(a.y, b.y) - 0.6 && p.y < Math.max(a.y, b.y) + 0.6 && distSqToSegment(p.x, p.z, a.x, a.z, b.x, b.z) < d.hw ** 2);
+    if (!joins) tongues.push([a.x.toFixed(0), a.z.toFixed(0)]);
+  }
+  check('a path beside a lower one does not hang over it', !tongues.length, `at ${tongues.slice(0, 5).join(' ') || 'none'}, of ${foot.length} paths`);
+  const stairs = [[-888.7, 2486.4, 'gapR'], [-357, -1458.7, 'gapL']].filter(([x, z, side]) => !foot.some((d) => d.s.c === 'cycleway' && d.pts.some((p) => Math.hypot(p.x - x, p.z - z) < 0.3 && p.piece?.[side])));
+  check('it stays open where stairs come up to it', !stairs.length, `shut: ${stairs.join(' ') || 'none'}`);
   let ramps = 0;
   const above = [];
   for (const { i, j, land } of holes) if (land) {
