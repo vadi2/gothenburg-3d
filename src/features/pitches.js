@@ -66,6 +66,7 @@ import { RINGON_GROUND } from '../yards/ringon-park.js';
 import { OVERAS_GROUND } from '../yards/overas-grounds.js';
 import { DELSJO_GROUND } from '../yards/delsjo-grounds.js';
 import { MASTHUGG_GARDEN, MASTHUGG_GROUND } from '../yards/masthuggstorget.js';
+import { MASTHUGGET_PLAY_GROUND, MASTHUGGET_PLAY_KEPT } from '../yards/masthugget-play.js';
 
 export const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that. What lies on a yard of asphalt (car-park-ground.js: higher) or beyond the city (coarser) says its own height, in dm, after its outline
 const SQUARE = 400, NEAR = 700;  // m: the goals and nets are drawn in squares, and how far they are seen
@@ -137,7 +138,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 47
   ...JOHANNEBERG_GROUND, ...RINGON_GROUND,
   ...RAMBERG_GROUND, ...KEILLERS_GROUND, ...DANCE_FLOOR, ...QUAY_PAINT, ...LUNDBY_GROUND,
   ...OVERAS_GROUND, ...DELSJO_GROUND,
-  ...KAGGELED_GROUND, ...MASTHUGG_GROUND,
+  ...KAGGELED_GROUND, ...MASTHUGG_GROUND, ...MASTHUGGET_PLAY_GROUND,
   ...CARE_GROUND,
   ['mint', TORPA_COURT],
   ...GRIMMERED_PRESCHOOL_GROUND,
@@ -198,7 +199,7 @@ export default {
   },
 };
 
-const KEPT = [SITE, HOGSBO_YARD, TORPA_COURT, KAGGELED_SQUARE, MASTHUGG_GARDEN, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...BLACK_ROW_GROUND, ...ROW_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND, ...PLATFORM_GROUND, ...DELSJO_GROUND].map(([, ring]) => ring), ...PLACES].map((ring) => ring.flat());
+const KEPT = [SITE, HOGSBO_YARD, TORPA_COURT, KAGGELED_SQUARE, MASTHUGG_GARDEN, ...MASTHUGGET_PLAY_KEPT, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...BLACK_ROW_GROUND, ...ROW_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND, ...PLATFORM_GROUND, ...DELSJO_GROUND].map(([, ring]) => ring), ...PLACES].map((ring) => ring.flat());
 /** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard, in the yards by Delsjön, on Torpa's ball court, on a patio in Kålltorp or in a bed or on the paving of the new gardens of Kärralund and Kvillebäcken or of Härlanda's long rows, on its two small places, or in the gardens and yards of Änggården, on the cleared plot on Kilsgatan or on the platform of yards/hill-platform.js: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);

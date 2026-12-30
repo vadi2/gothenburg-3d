@@ -11,6 +11,9 @@ const WHITE = '#e4e1d7', RUST = '#7b5c52', SHEET = '#4a312c', FELT = '#5d6063';
 // Strips the width of a window from the ground to the roof, in rust red, between white panels: [from, to] as parts of the wall.
 const strips = (n, wide) => Array.from({ length: n }, (_, i) => [(i + 0.5) / n - wide / 2, (i + 0.5) / n + wide / 2]);
 
+/** Bangatan's long brown house; its roof is told in masthugget-roofs.js. */
+export const BANGATAN_BROWN = { style: LAMELLA, plain: 1, walls: ['#76503f'], brick: 1, roof: 'flat', felt: FELT, cap: '#6b6e6e', foot: [3, '#8f897e'], streetFoot: 1, fields: { col: '#47403b', at: strips(6, 0.06) } };
+
 export const LOOKS = {
   // Kvarteret Vita Björn, about 1970: five slabs of nine floors end-on to Bangatan and a long one of five along Djurgårdsgatan,
   // white panels, on each roof one more floor set back in dark brown sheet.
@@ -20,7 +23,6 @@ export const LOOKS = {
   // Kvarteret Signalen, 1966 to 1968: red-brown brick on the long sides, white panels with balconies towards the street, a top floor set back, shops below.
   signalen: { style: LAMELLA, walls: ['#775142'], brick: 1, hall: 6, roof: 'flat', felt: FELT, cap: '#c9cbc8', foot: [2.9, '#b9b2a4'], streetFoot: 1, clad: { col: '#e2e0d8', faces: [{ to: WEST }] }, set: [2.5, 2.4, '#775142'], balcony: { cols: ['#dcdad2'], to: WEST, min: 4, every: 2 } },
   // The house of 100 m north of them: brown brick and darker bays by turns.
-  bangatanBrown: { style: LAMELLA, plain: 1, walls: ['#76503f'], brick: 1, roof: 'flat', felt: FELT, cap: '#6b6e6e', foot: [3, '#8f897e'], streetFoot: 1, fields: { col: '#47403b', at: strips(7, 0.06) } },
   // The square. North side, both of the 1940s: yellow brick with an old cinema in it, and orange-brown brick down the slope.
   stigbergNorth: { style: LAMELLA, plain: 1, walls: ['#c4a46a'], brick: 1, hall: 6, tight: 1, roof: 'gabled' },
   stigbergsliden: { style: LAMELLA, plain: 1, walls: ['#b08a63'], brick: 1, hall: 6, roof: 'hipped' },
@@ -43,7 +45,7 @@ export const LOOKS = {
 const HOUSES = [
   [-1901.5, 1194.3, 'vitaBjorn', 263, 1], [-1892, 1242.5, 'vitaBjorn', 266, 1], [-1883.8, 1290.5, 'vitaBjorn', 278, 1], [-1874.2, 1337.8, 'vitaBjorn', 280, 1], [-1864.5, 1386.5, 'vitaBjorn', 280, 1],
   [-1944.3, 1286.8, 'vitaBjornLong', 167, 1], [-1944.3, 1226.4, 'vitaBjornPoint'],
-  [-1821.3, 1302, 'signalen', 187, 1], [-1812.8, 1346.5, 'signalen', 183, 1], [-1795.3, 1385, 'signalen', 179, 1], [-1840.7, 1224.7, 'bangatanBrown'],
+  [-1821.3, 1302, 'signalen', 187, 1], [-1812.8, 1346.5, 'signalen', 183, 1], [-1795.3, 1385, 'signalen', 179, 1],
   [-2721.1, 2468.5, 'kungsladugardsskolan'], [-2675.2, 2454.4, 'kungsladugardsWing'], [-2729.7, 2516.4, 'kungsladugardsWing'],
   [-1965.9, 869.5, 'stigbergNorth', 195, 1], [-1874.2, 856.2, 'stigbergsliden'], [-1849.8, 921.8, 'stigbergEastSide'],
   [-1705, 899.8, 'slidenYellow'], [-1699, 851.6, 'slidenBrown'], [-1707.3, 863.6, 'slidenLow', 44, 1],
