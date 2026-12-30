@@ -24,7 +24,8 @@ Right in the game then: outline, three courts, brick, four floors. The brick is 
 - **thick pale ventilation pipes** lie along the roof on all sides, with grey boxes; two white boxes stand on the south side, near (-159,15) and (-126,4), the second beside an open frame with machines.
 - **Courts**: the western has a tree and green, the middle one a green corner, cars and store of building goods (a), the eastern a planted corner. *Game*: bare asphalt in all three.
 
-## The German church's garden (-120,28; row 203)
+## The German church's garden (-120,28)
+**Built since** (898f494db): wall, fence, gate and large trees. Left: the trees stand in two groups with lawn between them, real they nearly close. *Game* below is as it was before.
 - **Iron fence on a stone wall** along Köpmansgatan: dark iron bars about 1.2 m high on a mossy wall of dark stone, about 0.9 m (a: from the height of the bicycles), with square iron posts; at the path a **tall gate with a wrought, scrolled arch** over it, about (-125,15). *Game*: the lawn runs open into the pavement, without wall, fence or gate. (It has a low stone wall on the garden's east side, by (-96,32), from the city's survey: join it.)
 - **Large old trees whose crowns touch**: along the fence, along both sides and in the middle, about ten, crowns 8 to 13 m wide, some branching low into many stems. They stand close behind the fence and hang over the street. *Game*: the trees are there, in roughly the right places, but only the group in the north-east is large; the others are 3 to 5 m wide like fruit trees.
 - One straight path from the gate to the church, pale: right.

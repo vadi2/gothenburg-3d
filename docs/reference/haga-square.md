@@ -3,7 +3,7 @@
 Compared on 30 December 2026 on b24f1f910, 14:00. Seen in photo [haga-above] (September 2023, evening sun) unless marked: (air) = the city's aerial photo of 2025, (a) = estimated or assumed.
 From -583,974.5, 8.5 m up, facing yaw 283, pitch -10, field of view 50, the game lies over the photo.
 
-**Built on 30 December** as `haga-school.js` (the school and Haga Nygata 15) and in `haga-kaptenen.js` (the yellow house, with the shop behind its red door): the tables tell how it was before. Left: the large trees (T02) and the ground.
+**Built on 30 December** as `haga-school.js` (the school and Haga Nygata 15) and in `haga-kaptenen.js` (the yellow house, with the shop behind its red door): the tables tell how it was before. The large trees stand since #2662. Left: the ground (row 163).
 
 ## The school of 1988 (block Soldaten, -598,1017; x -626 to -579, z 981 to 1036)
 | | Real | In the game |
