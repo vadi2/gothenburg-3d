@@ -44,7 +44,7 @@ export const GOODS = [
   ['container', 0.05, ['red', 'works', 'orange', 'works'], 2, NONE, [1233.5, 1281], [1236.6, 1281.2], [1239.7, 1281.4]],
   ['container', 0.35, ['pale', 'works'], 1, NONE, [1177, 1271], [1181, 1269.8]],
   ['container', 1.25, ['yellow', 'red'], 1, NONE, [-331, 800], [-323.6, 797.5]],
-  ['container', 1.5, ['pale', 'white', 'yellow', 'white', 'white', 'pale'], 1, NONE, [-392.5, 746], [-392, 749.2], [-391.4, 752.4], [-390.8, 755.6], [-390, 758.8]],
+  ['container', 1.5, ['pale', 'white', 'yellow', 'white', 'white'], 1, NONE, [-392.5, 746], [-392, 749.2], [-391.4, 752.4], [-390.8, 755.6], [-390, 758.8]],
   ['container', 1.5, ['works', 'white', 'orange', 'works'], 2, NONE, [-432, 721], [-425, 721.4], [-432, 727], [-425, 727.4]],
   ['container', 0.4, ['works', 'white'], 1, NONE, [-277, 860]],
   ['barrier', 1.4, NONE, 1, NONE, [1212, 1277], [1214.4, 1276.6], [1216.8, 1276.2]],

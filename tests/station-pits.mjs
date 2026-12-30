@@ -18,7 +18,7 @@ const things = [ // name, points, whether it stands down in a pit
   ...MACHINES.map(([kind, x, z, turn, , y]) => { const [w, back, front] = REACH[kind]; return [`${kind} at ${x}, ${z}`, spots(x, z, turn, -w, back, w, front), y !== undefined]; }),
   ...TOWER_CRANES.map(([x, z, tx, tz]) => [`tower crane at ${x}, ${z}`, spots(x, z, Math.atan2(tx - x, tz - z), -5.2, -5.2, 5.2, 5.2)]),
   ...TENTS.map(([x, z, turn, wide, long, y]) => [`tent at ${x}, ${z}`, spots(x, z, turn, -wide / 2, -long / 2, wide / 2, long / 2), y !== undefined]),
-  ...CABINS.map(([x, z, turn, n]) => [`cabins at ${x}, ${z}`, spots(x, z, turn, -n * 1.25, -3.1, n * 1.25, 4.3, 24)]),
+  ...CABINS.map(([x, z, turn, n, , lift]) => [`cabins at ${x}, ${z}`, [...spots(x, z, turn, -n * 1.25, -3.1, n * 1.25, 4.3, 24), ...spots(x, z, turn, n * 1.25, 3.1, n * 1.25 + (lift + 2.8) * 0.95, 4.3)]]), // the second: their stairs
 ];
 const lines = HOARDINGS.flatMap(([kind, ...p]) => Array.from({ length: p.length / 2 - 1 }, (_, i) => [`${kind} from ${p[2 * i]}, ${p[2 * i + 1]}`, Array.from({ length: 41 }, (_, k) => [0, 1].map((j) => p[2 * i + j] + ((p[2 * i + 2 + j] - p[2 * i + j]) * k) / 40))]));
 const pits = PITS.map(({ name, quad: q }) => [name, Array.from({ length: 41 * 41 }, (_, i) => { const u = (i % 41) / 40, v = Math.floor(i / 41) / 40; return [0, 1].map((j) => (q[j] * (1 - u) + q[2 + j] * u) * (1 - v) + (q[6 + j] * (1 - u) + q[4 + j] * u) * v); })]);

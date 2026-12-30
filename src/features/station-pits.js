@@ -146,7 +146,7 @@ function fittings(pit, heightAt, bulbs) {
       const [x, z] = at(0.06 + luck(i, 13) * 0.2, 0.08 + luck(i, 17) * 0.84), high = 0.5 + luck(i, 6);
       f.box(1.3, high, 2.8, x, floor + high / 2, z, pick([FORM, FORM, PLY, STEEL], i, 7));
     }
-    for (const [u, v] of [[0.1, 0.22], [0.13, 0.7], [0.2, 0.88]]) { const [x, z] = at(u, v); f.box(2.44, 2.6, 6.06, x, floor + 1.3, z, '#c8622b'); }
+    for (const [u, v] of [[0.1, 0.22], [0.16, 0.6], [0.2, 0.88]]) { const [x, z] = at(u, v); f.box(2.44, 2.6, 6.06, x, floor + 1.3, z, '#c8622b'); }
     const low = 1.4, high = 3.9, n = 20; // the girder along the eastern edge, below the street
     for (const y of [low, high]) for (const u of [0.972, 0.988]) f.bar(point(u, 0.02, y), point(u, 0.98, y), 0.35, RUST[0]);
     for (let i = 0; i < n; i++) for (const u of [0.972, 0.988]) f.bar(point(u, 0.02 + (0.96 * i) / n, i % 2 ? low : high), point(u, 0.02 + (0.96 * (i + 1)) / n, i % 2 ? high : low), 0.18, RUST[2]);
@@ -315,7 +315,7 @@ export default {
     const { scene, camera } = ctx, heightAt = (x, z) => ctx.heightAt(x, z);
     const { points } = await ctx.load('furniture');
     clearLamps(points.street_lamp, NO_LAMPS.map(([x, z]) => ({ x, z })));
-    for (const { quad } of PITS) { (ctx.groundHoles ??= []).push(quad); ctx.addCollider(Float64Array.from(quad), 'landmark'); }
+    for (const { quad } of PITS) { (ctx.groundHoles ??= []).push(quad); ctx.addCollider(Float64Array.from(quad), 'pit', { h: 0 }); }
     const material = ctx.materials.cover(new MeshLambertMaterial({ vertexColors: true, name: 'station-pits' }), 'concrete');
     const walls = new Mesh(mergeGeometries(PITS.map((pit) => shell(pit, heightAt))), material);
     walls.name = 'station-pits';
@@ -331,7 +331,7 @@ export default {
         mesh.geometry.computeBoundingSphere();
         const { center } = mesh.geometry.boundingSphere;
         await add(mesh);
-        ctx.onUpdate(() => { mesh.visible = camera.position.distanceTo(center) < seen; });
+        ctx.onUpdate(() => { mesh.visible = camera.position.distanceTo(center) < seen; }, 'station-pits');
       };
       const inWest = (x) => x < 400; // Haga and Rosenlund, or Korsvägen
       for (const west of [false, true]) {
@@ -349,11 +349,13 @@ export default {
         await show(place + '-machines', low, NEAR);
         await show(place + '-cranes', tall, FAR);
       }
-      const string = faces();
-      for (const [x, y, z] of bulbs) string.box(0.16, 0.16, 0.16, x, y, z, '#ffffff');
+      const [mx, my, mz] = bulbs[0], string = faces();
+      for (const [x, y, z] of bulbs) string.box(0.16, 0.16, 0.16, x - mx, y - my, z - mz, '#ffffff');
       const glow = new MeshBasicMaterial({ color: '#000000' }), lamps = new Mesh(string.geometry(), glow);
       lamps.name = 'korsvagen-bulbs';
+      lamps.position.set(mx, my, mz);
       await add(lamps);
+      ctx.onUpdate(() => { lamps.visible = camera.position.distanceTo(lamps.position) < 2 * NEAR; }, 'station-pits');
       ctx.sky?.onChange?.(({ night }) => { glow.color.set('#fff1d6').multiplyScalar(0.25 + 1.5 * night); });
     }, { standard: true });
   },
