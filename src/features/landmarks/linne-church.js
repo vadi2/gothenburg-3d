@@ -1,8 +1,8 @@
 // Linnéakyrkan on the corner of Linnégatan and Övre Djupedalsgatan, and the house next to it, no. 37, built together in 1902.
 // Heights and windows are scaled from the elevation printed in Göteborgs-Posten on 29 August 1902, plans are the map's, and an old photograph
 // confirms the tower, lantern, spire, gable and the row of tall windows in the side street. The brick is read off a photograph of the entrance, the
-// red tiles and the dark spire with green at its foot are noted in docs/reference/linnegatan.md.
-// Guesses: the colours of no. 37, the yard sides, how far the rounded tower stands out above the ground floor. The inscriptions are left out.
+// dark spire with green at its foot is noted in docs/reference/linnegatan.md. The red roof is sheet in the city's air photo of 2025.
+// Guesses: the colours of the walls of no. 37, the yard sides, how far the rounded tower stands out above the ground floor. The inscriptions are left out.
 import { paint } from '../../core/landmark-kit.js';
 import { gardenRows } from '../../yards/linnegatan-west-gardens.js';
 import { around, onto } from './corner-turrets.js';
@@ -12,7 +12,7 @@ import { corbels } from './masonry.js';
 import { at } from './school-jarntorget.js';
 
 const brick = (h) => paint(h, 'brick'), stone = (h) => paint(h, 'step'), granite = (h) => paint(h, 'granite'), flat = (h) => paint(h, 0), slate = (h) => paint(h, 'slate');
-const BRICK = brick('#ab9683'), STONE = granite('#8f897f'), TRIM = stone('#a39d91'), SLATE = slate('#5b5c5e'), SPIRE = slate('#3c3d40'), TILE = paint('#8f5646', 'tile'), GREEN = paint('#7f9a8c', 'copper'), LEAD = paint('#6d7471', 'copper'), SASH = flat('#4a3830'), OAK = paint('#5a3a2a', 'wood'), IRON = flat('#26282a'), DARK = flat('#1b1c1f'), CHIMNEY = brick('#8d6a5e'), TIMBER = paint('#4d3a2f', 'wood'), PLASTER = paint('#cdbfa2', 'ochre');
+const BRICK = brick('#ab9683'), STONE = granite('#8f897f'), TRIM = stone('#a39d91'), SLATE = slate('#5b5c5e'), SPIRE = slate('#3c3d40'), RED_SHEET = paint('#944f4b', 'copper'), GREEN = paint('#7f9a8c', 'copper'), LEAD = paint('#6d7471', 'copper'), SASH = flat('#4a3830'), OAK = paint('#5a3a2a', 'wood'), IRON = flat('#26282a'), DARK = flat('#1b1c1f'), CHIMNEY = brick('#8d6a5e'), TIMBER = paint('#4d3a2f', 'wood'), PLASTER = paint('#cdbfa2', 'ochre');
 const O = [-910, 1385], L = (x, z) => [x - O[0], z - O[1]];
 
 export default [
@@ -38,7 +38,7 @@ function church(p, f, drop) {
   for (const e of [E, N]) { corbels(f, e, Y + 21.3, TRIM, { pitch: 0.62, w: 0.24, h: 1.3, d: 0.2 }); ledge(f, e, Y + 19.75, Y + 19.95, 0.1, TRIM); }
   // Hipped towards both streets' corner, a ridge along the nave.
   const o = 0.45, a = V(off(off(s, E.n, o), N.n, -0.02), EAVE), b = V(off(off(n, E.n, o), N.n, o), EAVE), c = V(off(nb, N.n, o), EAVE), d = V(sb, EAVE), r0 = V(off(at(E, E.len / 2), E.n, -6), RIDGE), r1 = V(at(W, W.len / 2), RIDGE);
-  f.tri(TILE, a, b, r0, [E.n[0], 0.7, E.n[1]]); f.quad(TILE, b, c, r1, r0, [N.n[0], 0.7, N.n[1]]); f.quad(TILE, d, a, r0, r1, [-N.n[0], 0.7, -N.n[1]]); f.tri(BRICK, c, d, r1, [W.n[0], 0, W.n[1]]);
+  f.tri(RED_SHEET, a, b, r0, [E.n[0], 0.7, E.n[1]]); f.quad(RED_SHEET, b, c, r1, r0, [N.n[0], 0.7, N.n[1]]); f.quad(RED_SHEET, d, a, r0, r1, [-N.n[0], 0.7, -N.n[1]]); f.tri(BRICK, c, d, r1, [W.n[0], 0, W.n[1]]);
   // Front: the gate on the left, a pointed window on the right, tall windows over both.
   { const g = p.ground(...at(E, 2.05)) + 0.12; F.window(2.05, g, 2.3, Y + 4.2 - g, { ...pointed, glass: OAK, bar: OAK, door: true, panels: 0, bars: [1, 2], fw: 0.5, out: 0.2 }); if (Y - 0.1 > g) p.steps(...at(E, 2.05), ...E.n, 3, g, 0.8); }
   F.window(11.2, Y + 1.4, 2, 2.75, { ...pointed, bars: [1, 1], fw: 0.42, out: 0.16 });
@@ -64,7 +64,7 @@ function church(p, f, drop) {
 
 function house(p, f, drop) {
   const q = { s: L(-898.6, 1396.8), n: L(-901, 1385.5), bn: L(-913.9, 1388), bs: L(-911.6, 1398.9) }, Y = p.ground(...off(at(edge(q.s, q.n), 5.9), [1, 0], 0.3)) - 0.15, EAVE = Y + 21.7, BR = brick('#a9826b'), FOOT = granite('#a19a8e'), S = [8.5, 11.9, 15.35, 18.75], H = [2.05, 2.05, 2.05, 1.75];
-  const { M } = shell(p, f, q, -drop, EAVE, EAVE + 3.6, BR, SLATE, { foot: FOOT, footTop: Y + 7.6, over: 0.4 }), F = front(f, M), C = [2.35, 5.85, 9.3], o = { frame: TRIM, bar: SASH, bars: [0, 1], fw: 0.1, out: 0.05, depth: 0.22, lit: 0.42 }, N = [M.n[0], 0, M.n[1]], P = onto(...at(M, 5.85), M.n);
+  const { M } = shell(p, f, q, -drop, EAVE, EAVE + 3.6, BR, RED_SHEET, { foot: FOOT, footTop: Y + 7.6, over: 0.4 }), F = front(f, M), C = [2.35, 5.85, 9.3], o = { frame: TRIM, bar: SASH, bars: [0, 1], fw: 0.1, out: 0.05, depth: 0.22, lit: 0.42 }, N = [M.n[0], 0, M.n[1]], P = onto(...at(M, 5.85), M.n);
   for (const [y0, y1, d] of [[4.75, 5, 0.16], [7.45, 7.75, 0.18], [21.1, 21.3, 0.14], [21.3, 21.7, 0.42]]) ledge(f, M, Y + y0, Y + y1, d, TRIM); corbels(f, M, Y + 21.3, TRIM, { pitch: 0.55, w: 0.2, h: 0.4, d: 0.2 });
   // Shops and the door under three wide round arches, three storeys of paired windows with stone at their sides.
   C.forEach((t, i) => {

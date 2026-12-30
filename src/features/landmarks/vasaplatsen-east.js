@@ -13,7 +13,7 @@ import { corbels } from './masonry.js';
 import { at, balcony } from './school-jarntorget.js';
 
 const brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), stone = (h) => paint(h, 'step'), plaster = (h) => paint(h, 'ochre'), flat = (h) => paint(h, 0);
-const IRON = flat('#26282a'), DARK = flat('#17181b'), GREY = sheet('#878d92');
+const IRON = flat('#26282a'), DARK = flat('#17181b'), GREY = sheet('#808d99');
 const from = ([x, z], ring) => ring.map(([a, b]) => [a - x, b - z]);
 const O2 = [161.6, 755], O4 = [168, 803], O6 = [186, 827];
 export default [
