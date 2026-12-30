@@ -335,7 +335,7 @@ const COMMON = (deep) => /* glsl */`
   // Footpaths and driveways: the colour holds direction, centre line, width and kind (see footpathColor in ribbons.js).
   // x = metres from the centre line, y = metres along it.
   vec2 dir_; // along the path
-  // cos and sin of 0 to pi, to 1e-7. A graphics card may round its own to 5e-4, and 3 km from the origin that moves the middle of a path by 1.5 m: pieces of it were missing.
+  // cos and sin of 0 to pi, as exact as a float can be. A graphics card may round its own to 5e-4, and 3 km from the origin that moves the middle of a path by 1.5 m: pieces of it were missing.
   vec2 direction(float t) {
     float u = t - 1.57079633, q = u * u;
     return vec2(-u * (1.0 - q / 6.0 * (1.0 - q / 20.0 * (1.0 - q / 42.0 * (1.0 - q / 72.0 * (1.0 - q / 110.0))))),

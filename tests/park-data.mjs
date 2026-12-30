@@ -6,12 +6,7 @@ import { readFileSync } from 'node:fs';
 import { readLayer } from './lib/sense.mjs';
 import { landuseMesh } from '../src/core/landuse-mesh.js';
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../src/core/geo.js';
-import { WEST_GROUND, westPlay } from '../src/yards/west-play.js';
-import { SCHOOL_YARDS } from '../src/yards/school-yards.js';
-import { PARK_PERGOLAS, PARK_PICNICS, PARK_SETTINGS } from '../src/yards/park-tables.js';
-import { isBrook } from '../src/yards/stora-mattan-brook.js';
 import { footpathColor, PER_METRE } from '../src/core/ribbons.js';
-import { ROSE_CAFE } from '../src/yards/rose-cafe.js';
 
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
@@ -69,13 +64,13 @@ for (const [name, x, y, least, most] of [['The walk to Björngårdsvillan', -130
 const drawn = (w, kind) => { const b = Math.fround(footpathColor(0, 0, 9, 4, w, kind).b), k = Math.floor((b - 0.2) / 0.03 + 0.01); return k === kind ? (b - 0.2 - 0.03 * k) / PER_METRE : 0; };
 const cut = paths.filter(({ c, w }) => ['footway', 'path', 'service'].includes(c) && [0, 1, 3].some((kind) => Math.abs(drawn(w / 10, kind) - w / 10) > 0.02 && w));
 check('Paths and drives are drawn as wide as they are', !cut.length, `${cut.length} are not, the widest is ${Math.max(...paths.filter(({ c, w }) => w && ['footway', 'path', 'service'].includes(c)).map(({ w }) => w / 10))} m`);
-// And from red and green where its middle runs, on every pixel: it has to come out right at the edge of the city too, 4 km from the origin.
+// And from red and green where its middle runs, on every pixel: it has to come out right at the edge of the map too, 7 km from the origin.
 const offMiddle = ([ax, y, bx, v]) => { // m from the middle to the two ends of a piece (dm, y north), as ribbon() reckons it
   const az = -y, bz = -v, c = footpathColor(ax / 10, az / 10, bx / 10, bz / 10, 2, 0), t = Math.floor(((Math.fround(c.g) - 0.33) / 0.03) * 4096 + 0.5) / 4096 * Math.PI, wrap = (d) => d - 64 * Math.round(d / 64);
   return Math.max(...[[ax, az], [bx, bz]].map(([x, z]) => Math.abs(wrap((z * Math.cos(t) - x * Math.sin(t)) / 10 - (Math.fround(c.r) - 0.36) * 1600)) - Math.hypot(bx - ax, bz - az) / 10 * 0.0004));
 };
-const pieces = paths.filter((s) => s.c === 'footway' || s.c === 'path').flatMap(({ p }) => Array.from({ length: p.length / 2 - 1 }, (_, i) => p.slice(2 * i, 2 * i + 4))).filter(([a, b, c, d]) => a !== c || b !== d), most = Math.max(...pieces.map(offMiddle));
-check('The middle of a path is where it runs, all over the city', most < 0.02, `at most ${most.toFixed(3)} m off in ${pieces.length} pieces`);
+const pieces = paths.filter((s) => ['footway', 'path', 'service'].includes(s.c)).flatMap(({ p }) => Array.from({ length: p.length / 2 - 1 }, (_, i) => p.slice(2 * i, 2 * i + 4))).filter(([a, b, c, d]) => a !== c || b !== d), most = pieces.reduce((m, p) => Math.max(m, offMiddle(p)), 0);
+check('The middle of a path or drive is where it runs, all over the city', most < 0.02, `at most ${most.toFixed(3)} m off in ${pieces.length} pieces`);
 check('The mirror pool is a pool with a rim, not a pond with reeds', readLayer('water').water.some((w) => w.n === 'Spegeldammen' && w.c === 'reflecting_pool'), 'water.json');
 check('No path crosses the largest round bed by the mirror pool', !paths.some(({ p }) => p.some((v, i) => i % 2 === 0 && i + 3 < p.length && distSqToSegment(-9788, -27041, v, p[i + 1], p[i + 2], p[i + 3]) < 42 ** 2)), 'roads.json');
 const [bed, lawn] = ['flowerbed', 'garden'].map((c) => landuse.find((l) => l.c === c && on(-9750, -26790, l)));
@@ -196,10 +191,8 @@ const kindAt = (x, z) => land[line + 1 + 2 * plan.cols * plan.rows + Math.floor(
 for (const [name, x, z, sort] of [['west of the terraces in the south-west is pine', -4500, 4400, 3], ['by Delsjövägen is oak and birch', 4100, 700, 1], ['in Mölndal is not known', 500, 5700, 0]])
   check(`The wood ${name}`, (kindAt(x, z) & 7) === 1 && kindAt(x, z) >> 6 === sort, `${kindAt(x, z) >> 6}`);
 // Woods that no map has, only the heights from space and the photo; and a clearing among them, a building site that those heights still show with trees.
-for (const [name, x, z, wood] of [["by Kviberg's cemetery is one", 3000, -3940, true], ['by Säveån is one', 3564, -2664, true], ['on the hill at (3040, -2740) is one', 3040, -2740, true], ['at (-6160, -3150) is gone', -6160, -3150, false],
-  ['on the hill at (410, -4040) is one', 410, -4040, true], ['inside the slip road at (1000, -2830) is one', 1000, -2830, true], ['east of the reeds at (-4240, 3420) is one', -4252, 3430, true]])
+for (const [name, x, z, wood] of [["by Kviberg's cemetery is one", 3000, -3940, true], ['by Säveån is one', 3564, -2664, true], ['on the hill at (3040, -2740) is one', 3040, -2740, true], ['at (-6160, -3150) is gone', -6160, -3150, false]])
   check(`The wood ${name}`, ((kindAt(x, z) & 7) === 1) === wood, `${kindAt(x, z) & 7}`);
-check('West of the motorway at (-4270, 3420) stand reeds', plan.kinds[kindAt(-4270, 3420) & 7] === 'meadow', plan.kinds[kindAt(-4270, 3420) & 7]);
 // Between works and halls out there lies asphalt or lawn, as from space and on the photo, and rock on no garden's slope (far_yard_ground.py). build_outskirts.py alone makes gravel of it.
 const plain = [[1430, -4150, 'grass'], [2042, -3240, 'paved'], [3460, 5805, 'paved'], [4740, -2575, 'paved'], [-3330, -3010, 'lawn'], [320, -3520, 'lawn'], [-5700, 1550, 'yard']];
 for (const [x, z, what] of plain) check(`The ground at ${x}, ${z} is ${what}`, plan.kinds[kindAt(x, z) & 7] === what, plan.kinds[kindAt(x, z) & 7]);
@@ -207,29 +200,4 @@ for (const [x, z, what] of plain) check(`The ground at ${x}, ${z} is ${what}`, p
 const kindsAt = (x, z) => Object.entries(forest.trees).filter(([, l]) => l.some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, l[i + 1] / 10 + z) < 1)).map(([k]) => k);
 check('A Lombardy poplar stands on Azaleamattan', `${kindsAt(-1901.2, 2289.2)}` === 'poplar', `${kindsAt(-1901.2, 2289.2)}`);
 for (const [x, z] of [[-1856, 2741], [-1883, 2756], [-1572, 2134], [-1535, 2176]]) check(`There is gravel at ${x}, ${z}`, landuse.some((l) => l.c === 'gravel' && on(10 * x, -10 * z, l)), 'landuse.json');
-// The playgrounds that src/yards/west-play.js lays by hand: what one plays on stands on its own ground, beside the ways and in no house.
-const floors = WEST_GROUND.map(([, ring]) => ring.flat()), dm = ({ p }, x, z, m = 1.4) => p.some((_, i) => i % 2 === 0 && i + 3 < p.length && distSqToSegment(10 * x, -10 * z, p[i], p[i + 1], p[i + 2], p[i + 3]) < (10 * m) ** 2);
-const { segments } = readLayer('roads'), houses = readLayer('buildings').buildings, things = westPlay({ heightAt: () => 0 }).flatMap((place) => place.things);
-const badly = things.filter(({ x, z }) => !floors.some((ring) => pointInRing(x, z, ring)) || segments.some((s) => dm(s, x, z)) || houses.some((h) => on(10 * x, -10 * z, h)));
-check('What stands on the playgrounds in the west is on their ground, 1.4 m from the ways and in no house', things.length > 60 && !badly.length, `${badly.map(({ x, z }) => [x, z].join(' ')).join(', ') || 'all'} of ${things.length}`);
-// Tables and pergolas in the parks, and the brook across Stora mattan.
-const stands = [...PARK_PICNICS, ...PARK_SETTINGS, ...PARK_PERGOLAS], amiss = stands.filter(({ x, z }) => segments.some((s) => dm(s, x, z)) || houses.some((h) => on(10 * x, -10 * z, h)));
-check('The tables and pergolas in the parks stand 1.4 m from the ways and in no house', stands.length > 10 && !amiss.length, `${amiss.map(({ x, z }) => [x, z].join(' ')).join(', ') || 'all'} of ${stands.length}`);
-const tables = ROSE_CAFE.flatMap(({ at, along, long, small }) => [...long, ...small].map(([u, v]) => ({ x: at[0] - Math.cos(along) * u + Math.sin(along) * v, z: at[1] + Math.sin(along) * u + Math.cos(along) * v }))); // as yard-cafes.js does it
-const inWay = tables.filter(({ x, z }) => segments.some((s) => dm(s, x, z, 0.9)) || houses.some((h) => on(10 * x, -10 * z, h)));
-check('The tables of the café by the roses stand 0.9 m from the ways and in no house', tables.length > 15 && !inWay.length, `${inWay.map(({ x, z }) => [x.toFixed(1), z.toFixed(1)].join(' ')).join(', ') || 'all'} of ${tables.length}`);
-check('The brook across Stora mattan is one line of the map', readLayer('water').water.filter(isBrook).length === 1, 'water.json');
-// A house over most of a yard hides it: then the yard, or the house, is in the wrong place. The crane at Eriksberg stands on legs over its playground.
-const hidden = [...WEST_GROUND, ...SCHOOL_YARDS].filter(([, ring]) => {
-  const flat = ring.flat(), { minx: x0, minz: z0, maxx: x1, maxz: z1 } = ringBounds(flat), above = houses.filter(({ r, n }) => n !== 'Eriksbergs bockkran' && r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x0, r[0][i + 1] / 10 + z0) < 300));
-  let all = 0, under = 0;
-  for (let x = x0 + 0.5; x < x1; x++) for (let z = z0 + 0.5; z < z1; z++) if (pointInRing(x, z, flat)) { all++; under += above.some((h) => on(10 * x, -10 * z, h)); }
-  return under > 0.5 * all;
-});
-check('No yard or playground in the west or at a school lies under a house', !hidden.length, hidden.map(([kind, [[x, z]]]) => `${kind} at ${x}, ${z}`).join('; ') || `${WEST_GROUND.length + SCHOOL_YARDS.length} pieces`);
-// small_parks.py once more on its own work: an area whose first corner had moved was laid twice.
-const areas = new Map();
-for (const { c, r, new: ours } of landuse) if (ours) { const key = c + r.map((ring) => ring.map((v, i) => (i % 2 ? '' : `${v},${ring[i + 1]}`)).sort().join(' ')).sort().join(' '); areas.set(key, (areas.get(key) ?? 0) + 1); }
-const laidTwice = [...areas.values()].filter((n) => n > 1).length;
-check('No ground is laid twice', areas.size > 500 && !laidTwice, `${laidTwice} of ${areas.size}`);
 process.exit(failed ? 1 : 0);

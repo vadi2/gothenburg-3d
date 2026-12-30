@@ -8,27 +8,29 @@ import { Grid } from './spatial.js';
 
 const WALK = new Set(['footway', 'path', 'cycleway', 'pedestrian', 'steps', 'bridleway', 'track']); // no carriageways
 const TOP = 0.095;                     // m above the path's own height: just over the dropped kerb, and over the street's edge
-const UNDER = 0.035;                   // m: further in the path lies below the street's asphalt
+const UNDER = 0.035, DEEP = 0.012;     // m: at the edge of a lane without a kerb, and further in, where the path lies so far below the asphalt that it stays hidden on bumpy ground too
 const IN = -0.3, OUT = 0.05;           // m from the street's edge, between which it comes down
 const PAVED = 2.3, LEVEL = 4.5;        // m from the street's edge: as far as the paving reaches, and where the path lies on the ground again
 const BED = { tram: 1.5, standard_gauge: 2.1 }, FLAT = 0.4, FOOT = 2.8, ACROSS = 0.4; // m from the middle of a track to the edge of its bed; m from there: as far as a path lies as high as the bed, and on the ground again; sine of the angle from which it crosses
 const LANE = 0.6, OFF = 2;             // m beside a carriageway where tracks still lie in its asphalt, without a bed (track-beds.js), and m from there until a path is as high as the bed
 const EVERY = 0.35, ALONG = 1.5, FINE = 0.008; // m between two looks along the path, where it crosses a street and where it follows one, and how far from the real height a straight piece may be
+const NARROW = 0.8, STONE = 0.2, UNDERLAP = 0.06; // m between a path and a kerb: more can be grass; as wide as the kerbstone, which covers a smaller gap; m that the filling reaches under the path
+const LOOK = 2.5, SHORTEST = 1, BESIDE = 0.2; // m between two looks along the path, m of the shortest filling; sine of the angle up to which a street runs beside it
 
 /** m that a path lies higher, `over` m from the street's edge. level: beside a lane without a kerb, which it meets as high as the asphalt. */
 function riseAt(over, level) {
-  if (level) return (UNDER * (LEVEL - Math.max(0, over))) / LEVEL;
+  if (level) return over < 0 ? UNDER + (DEEP - UNDER) * Math.min(1, over / IN) : (UNDER * (LEVEL - over)) / LEVEL;
   if (over >= LEVEL) return 0;
   if (over > PAVED) return (TOP * (LEVEL - over)) / (LEVEL - PAVED);
   if (over >= OUT) return TOP;
-  return over > IN ? UNDER + ((TOP - UNDER) * (over - IN)) / (OUT - IN) : UNDER;
+  return over > IN ? DEEP + ((TOP - DEEP) * (over - IN)) / (OUT - IN) : DEEP;
 }
 
 /** The same `over` m from the edge of a track's bed. */
 const bedAt = (over) => TOP * Math.max(0, Math.min(1, (FOOT - over) / (FOOT - FLAT)));
 
-/** segments: of roads.json. owns(s): is it drawn as a deck? Those have no kerbs here. onGround(s): where the tracks of a deck lie on the ground, as lines of x, z. */
-export function pathRise(segments, owns = () => false, onGround = () => []) {
+/** segments: of roads.json. owns(s): is it drawn as a deck? Those have no kerbs here. onGround(s): where the tracks of a deck lie on the ground, as lines of x, z. hidden(x, z): does the asphalt of a junction cover paths there? */
+export function pathRise(segments, owns = () => false, onGround = () => [], hidden = () => false) {
   const grid = new Grid(20);
   function add(s, line, hw, bed, lane = false) {
     const m = hw + LEVEL;
@@ -46,6 +48,7 @@ export function pathRise(segments, owns = () => false, onGround = () => []) {
   }
   const along = (q, ux, uz) => q.bed && Math.abs(ux * q.uz - uz * q.ux) < ACROSS; // a path beside a track stays on the ground
   function above(list, x, z, ux, uz) { // ux, uz: where the path leads
+    if (hidden(x, z)) return DEEP;
     let over = LEVEL, level = false, bed = FOOT, lane = LANE + OFF;
     for (const q of list) {
       const dx = x - q.ax, dz = z - q.az, t = Math.max(0, Math.min(q.len, dx * q.ux + dz * q.uz)), ox = dx - q.ux * t, oz = dz - q.uz * t, far = q.hw + (q.bed ? bed : q.lane ? lane : over);
@@ -115,5 +118,64 @@ export function pathRise(segments, owns = () => false, onGround = () => []) {
     }
     return any ? { xz: Float64Array.from(out), lifts } : null;
   }
-  return { at, shape };
+  /**
+   * Where a kerb runs close beside line xz of a path of this width, no grass grows between them: the paving goes up to the kerb.
+   * Ribbons [{ xz, width, halves, lifts }] that fill those gaps, from just under the path to the middle of the kerbstone, and end at a street that crosses.
+   */
+  function strips(xz, width) {
+    const out = [], h = width / 2;
+    let ax, az, ux, uz, len, side;
+    /** The gap to the kerb t m along this piece: { x, z, gap, up }, or null if nothing is to be filled there. */
+    function look(t) {
+      const ox = -uz * side, oz = ux * side, ex = ax + ux * t + ox * h, ez = az + uz * t + oz * h, near = grid.at(ex, ez);
+      let gap = NARROW + 0.01, level = false;
+      for (const q of near) {
+        if (q.bed || q.lane || Math.abs(ux * q.uz - uz * q.ux) > BESIDE) continue;
+        const rx = ex - q.ax, rz = ez - q.az, s = rx * q.ux + rz * q.uz, off = rz * q.ux - rx * q.uz, far = Math.abs(off) - q.hw;
+        if (s < -0.5 || s > q.len + 0.5 || far >= gap || off * (oz * q.ux - ox * q.uz) > 0) continue; // well past its end (in a bend its pieces leave a wedge), or on the other side of the path
+        gap = far; level = noPavement(q.np, q.from + Math.max(0, Math.min(q.len, s))) > 3;
+      }
+      if (gap > NARROW || gap < STONE) return null;
+      const x = ex + (ox * gap) / 2, z = ez + (oz * gap) / 2;
+      for (const q of near) { // on a street, its asphalt lies there
+        if (q.bed || q.lane) continue;
+        const rx = x - q.ax, rz = z - q.az, s = Math.max(0, Math.min(q.len, rx * q.ux + rz * q.uz));
+        if (Math.hypot(rx - q.ux * s, rz - q.uz * s) < q.hw) return null;
+      }
+      const mid = (gap - STONE / 2 - UNDERLAP) / 2;
+      return { x: ex + ox * mid, z: ez + oz * mid, half: mid + UNDERLAP, up: riseAt(gap / 2 + OUT, level) };
+    }
+    for (side of [-1, 1]) {
+      let row = [], from = 0, gone = 0;
+      const end = (to) => {
+        if (row.length > 1 && to - from >= SHORTEST) out.push({ xz: Float64Array.from(row.flatMap((p) => [p.x, p.z])), width: 2 * Math.max(...row.map((p) => p.half)), halves: row.map((p) => p.half), lifts: row.flatMap((p) => [p.up, p.up]) });
+        row = [];
+      };
+      const add = (p) => { // inside a corner of the path the next point can lie behind the last
+        const o = row.at(-1);
+        if (!o || (p.x - o.x) * ux + (p.z - o.z) * uz > 0.1) row.push(p);
+      };
+      for (let i = 0; i + 3 < xz.length; i += 2) {
+        ax = xz[i]; az = xz[i + 1]; ux = xz[i + 2] - ax; uz = xz[i + 3] - az; len = Math.hypot(ux, uz);
+        if (len < 0.01) continue;
+        ux /= len; uz /= len;
+        for (let k = gone ? 1 : 0, n = Math.ceil(len / LOOK), before = 0; k <= n; k++) {
+          const t = (len * k) / n, p = look(t);
+          if (!p !== !row.length && k) { // it begins or ends between these two
+            let on = p ? t : before, off = p ? before : t, last = p;
+            for (let m = 0; m < 4; m++) { const half = (on + off) / 2, q = look(half); if (q) { on = half; last = q; } else off = half; }
+            if (p) from = gone + on;
+            if (last && on !== t) add(last);
+            if (!p) end(gone + on);
+          }
+          if (p) add(p);
+          before = t;
+        }
+        gone += len;
+      }
+      end(gone);
+    }
+    return out;
+  }
+  return { at, shape, strips };
 }
