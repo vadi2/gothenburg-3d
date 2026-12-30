@@ -1,4 +1,4 @@
-// Bältespännarparken by Avenyn: the shallow bowl of pale stone that can be walked and ridden over, with its jets, the bronze wrestlers
+// Bältespännarparken by Avenyn: the shallow bowl of dark stone (src/landmarks/fountain-bowl.js) that can be walked and ridden over, with its jets, the bronze wrestlers
 // by J. P. Molin (pipeline/statues/wrestlers.mjs) on their plinth, a raised bed on each side of them, and the clipped hedges towards the
 // street. Where everything lies and how wide it is: the city's plan of the park. Heights: an aerial photo, by the people in it. That
 // there are six jets round the tall one, the plants, and what the reliefs show on three of the four sides are guesses.
@@ -8,9 +8,10 @@ import { Drops, around, hash, thrown } from '../../landmarks/falling-water.js';
 const TAU = Math.PI * 2;
 /** Local x runs along Avenyn to the south-east, local z out towards it. */
 export const PARK = { x: 302.5, z: 458.8, rot: Math.atan2(-0.795, 0.606), solid: 5.4, bowl: 12.4 }; // bowl: how far out it is laid
-const BOWL = PARK.bowl, WET = 7.2;
+const BOWL = PARK.bowl;
 const STATUE = { x: 0.85, z: 18.35 }, BEDS = [{ x: -8.6, z: 19.4 }, { x: 8.45, z: 19.2 }], BED = 2.35; // half as wide
-const LIFT = [[0, 0.035], [1.8, 0.035], [3.6, 0.035], [5.4, 0.035], [WET, 0.036], [9, 0.045], [10.6, 0.055], [12, 0.07], [BOWL, 0.075]]; // how far out, how high above the setts, m
+/** The bowl lies on the setts like a coin, with a rim one can roll over. */
+export const LIFT = [[0, 0.035], [1.8, 0.035], [3.6, 0.035], [5.4, 0.035], [7.2, 0.036], [9, 0.045], [10.6, 0.055], [12, 0.07], [BOWL, 0.075]]; // how far out, how high above the setts, m
 /** How high the bowl lies above the ground at a place in the world: wheels and feet stand on it. */
 export function bowlAt(x, z) {
   const d = Math.max(Math.abs(x - PARK.x), Math.abs(z - PARK.z));
@@ -21,11 +22,11 @@ export function bowlAt(x, z) {
   return u + ((v - u) * (r - a)) / (b - a);
 }
 const COS = Math.cos(PARK.rot), SIN = Math.sin(PARK.rot);
-const world = (x, z) => [PARK.x + x * COS + z * SIN, PARK.z - x * SIN + z * COS], local = (x, z) => [(x - PARK.x) * COS - (z - PARK.z) * SIN, (x - PARK.x) * SIN + (z - PARK.z) * COS];
+export const world = (x, z) => [PARK.x + x * COS + z * SIN, PARK.z - x * SIN + z * COS], local = (x, z) => [(x - PARK.x) * COS - (z - PARK.z) * SIN, (x - PARK.x) * SIN + (z - PARK.z) * COS];
 // Along the edge of the lawns on both sides of the square, as x, z: where the hedge begins, where it ends, in how many pieces
 const HEDGES = [[253.0, 422.8, 274.3, 450.8, 4], [303.2, 488.2, 310.6, 498.0, 2]], GAP = 1.3, HEDGE = { h: 0.95, wide: 1.25 }, FLOWERS = 1.25; // m further out
 
-const PALE = paint('#b9b4ab', 'step'), RIM = paint('#a5a097', 'step'), DAMP = paint('#a3acad', KIND.water + 32), KERB = paint('#9b968c', 'step'), SOIL = paint('#4a3d31', 0);
+const KERB = paint('#9b968c', 'step'), SOIL = paint('#4a3d31', 0);
 const BASE = paint('#8b857b', 'step'), BRONZE = paint('#4d5f55', KIND.bronze), RAISED = paint('#5f7468', KIND.bronze), DEEP = paint('#3c4a43', KIND.bronze), GRILLE = paint('#3a3c3c', 0);
 
 const pieces = HEDGES.flatMap(([ax, az, bx, bz, n]) => {
@@ -60,15 +61,6 @@ export const parkSolids = () => {
 export const wrestlersAt = (heightAt) => ({ k: 1, x: STATUE.x, z: STATUE.z, y: heightAt(...world(STATUE.x, STATUE.z)) - heightAt(PARK.x, PARK.z) + 2.03 });
 
 export function buildPark(THREE, p) {
-  // The bowl lies on the setts like a coin: rings that follow the ground, a rim one can roll over
-  const N = 72, ring = (r, lift) => Array.from({ length: N + 1 }, (_, i) => { const a = (i / N) * TAU, x = Math.sin(a) * r, z = Math.cos(a) * r; return [x, p.ground(x, z) + lift, z]; });
-  const band = (r0, y0, r1, y1, hex) => {
-    const A = ring(r0, y0), B = ring(r1, y1), t = [];
-    for (let i = 0; i < N; i++) { if (r0 > 0) t.push(...A[i], ...B[i], ...A[i + 1]); t.push(...A[i + 1], ...B[i], ...B[i + 1]); }
-    p.tris(t, hex);
-  };
-  for (let i = 1; i < LIFT.length; i++) { const [a, u] = LIFT[i - 1], [b, v] = LIFT[i]; band(a, u, b, v, b <= WET ? DAMP : b <= 12 ? PALE : RIM); }
-  band(BOWL, LIFT.at(-1)[1], BOWL + 0.03, -0.1, RIM);
   p.cyl(0.42, 0.42, 0.05, 20, GRILLE, 0, 0.045, 0);
   for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + TAU / 12; p.cyl(0.16, 0.16, 0.05, 12, GRILLE, Math.sin(a) * 0.75, 0.05, Math.cos(a) * 0.75); }
   // Kerbs where the setts meet the lawns
@@ -127,7 +119,7 @@ export function buildReliefs(THREE, p) {
   }
 }
 
-/** A column 8 m high in the middle and six that lean out, 5.5 m high, landing 4.9 m away, where the shader of the water has its rings. */
+/** A column 8 m high in the middle and six that lean out, 5.5 m high, landing 4.9 m away. */
 export function parkWater() {
   const drops = new Drops(), Y = 0.05;
   for (let i = 0; i < 1700; i++) { // most of it goes up nearly to the top, and falls back in a skirt that widens downwards
