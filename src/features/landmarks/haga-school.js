@@ -26,7 +26,7 @@ const O = [-632, 974], INN = [[-621.4, 970.6], [-640.9, 965.9], [-643.5, 976.4],
 
 export default [
   { name: 'Haga, school of 1988', at: [-603, 1008], origin: [-616.9, 980.8], heading: -12.63, door: [22, -0.5], sea: SEA, build: school },
-  { name: 'Haga Nygata 15', at: O, origin: O, heading: 0, door: off(at(edge(INN[0], INN[1]), DOOR), edge(INN[0], INN[1]).n, 0.5), sea: SEA, build: inn, shops: [counter(edge(INN[0], INN[1]), [2.2, 7.4], DOOR, 3.55, 7.1, true)] },
+  { name: 'Haga Nygata 15', at: O, origin: O, heading: 0, door: off(at(edge(INN[0], INN[1]), DOOR), edge(INN[0], INN[1]).n, 0.5), sea: SEA, build: inn, shops: [counter(edge(INN[0], INN[1]), [2.2, 7.4], DOOR, 3.55, 7.1, true), counter(edge(INN[0], INN[1]), [13.4], 15.8, 3, 7.1, true)] },
 ];
 
 /** Saddle roof with its ridge along v at u = `m`: eaves (outer edge) at `y`, ridge at `top`; gables in `hex` at the ends v0 and v1 where `ends` says so, with rafters under the overhang. */

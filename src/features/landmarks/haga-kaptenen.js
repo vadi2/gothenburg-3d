@@ -8,9 +8,10 @@
 import { paint } from '../../core/landmark-kit.js';
 import { awning } from './corner-turrets.js';
 import { front, spread } from './haga-corners.js';
+import { counter } from './haga-dragonen.js';
 import { shop } from './haga-linne.js';
 import { back, door, shell } from './linne-east.js';
-import { ledge, off } from './linne-row.js';
+import { edge, ledge, off } from './linne-row.js';
 import { at } from './school-jarntorget.js';
 
 const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), flat = (h) => paint(h, 0);
@@ -48,6 +49,7 @@ const HOUSES = {
   eastNorth: { look: 'russet', tile: 1, ring: [EAST, [-563.7, 928.1], [-575.4, 927.5], [-575.6, 934], [-585.2, 933.5], MID], street: { 0: 5 }, party: [1, 4, 5], doors: { 0: [2] } },
   northEast: { look: 'sand', ring: [[-563.7, 928.1], [-562.7, 912.6], [-565.5, 909.9], [-581.1, 908.9], [-581.9, 920], [-574.2, 920.2], [-574.3, 927.6]], street: { 0: 7, 2: 7 }, cut: 1, party: [3, 6], doors: { 2: [3] } },
 };
+const SOUTH = edge(...plan(HOUSES.south.ring)), AXES = spread(0.45, SOUTH.len - 0.45, HOUSES.south.street[0]);
 const block = (name, where, door, ...houses) => ({ name: `Haga, block of 1898, ${name}`, at: where, origin: O, heading: 0, door: [door[0] - O[0], door[1] - O[1]], build: (p, f, drop) => houses.forEach((h) => house(p, f, drop, HOUSES[h])), fine: houses.includes('south') });
 
 export default [
@@ -55,7 +57,8 @@ export default [
   block('north-east corner', [-570, 915], [-573.3, 909.4], 'northEast'),
   block('east side', [-570, 940], [-564.1, 934], 'eastNorth', 'eastSouth'),
   block('south-east corner', [-570, 965], [-565.8, 960.8], 'southEast'),
-  block('south side', [-589, 964], [-593.7, 969.3], 'south'),
+  // The shop behind its door and the two windows under the striped awnings; the name hangs between the door and the ledge.
+  { ...block('south side', [-589, 964], [-593.7, 969.3], 'south'), shops: [counter(SOUTH, AXES.slice(1, 3), AXES[0], 3.1, EAVE, true, { y: 3.1, out: 0.08 })] },
 ];
 
 /** Fire wall over the roof along a party wall that runs from a street to a yard or on to another house. */
