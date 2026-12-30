@@ -19,7 +19,7 @@ const drawn = [], GLASS = { cabin: { g: 1 } };
 const world = ([u, v, y]) => { const [e, n, a] = at, c = Math.cos(a), k = Math.sin(a); return [e + u * c - v * k, n + u * k + v * c, y]; };
 const put = (...points) => drawn.push(...points.map(world));
 const landing = buildShip({
-  at: (...a) => { at = a; }, finish() {}, rope() {}, beam: (a, b) => put(a, b), poly: (p) => put(...p), grid: (rows) => rows.forEach((r) => put(...r)), railing: (ring, y) => put(...ring.map((p) => [...p, y])),
+  at: (...a) => { at = a; }, finish() {}, photo() {}, rope() {}, beam: (a, b) => put(a, b), poly: (p) => put(...p), grid: (rows) => rows.forEach((r) => put(...r)), railing: (ring, y) => put(...ring.map((p) => [...p, y])),
   box: (u0, u1, v0, v1, y0, y1) => put([u0, v0, y0], [u1, v1, y1], [u0, v1, y0], [u1, v0, y1]), prism: (ring, y0, y1) => put(...ring.flatMap((p) => [[...p, y0], [...p, y1]])), loft: (levels) => levels.forEach(([ring, y]) => put(...ring.map((p) => [...p, y]))),
   quad: (a, b, c, d, k) => { put(a, b, c, d); if (k.g) panes.push([a, b, c]); },
 }, ship, outline, GLASS);
