@@ -11,6 +11,7 @@ import { openWedges } from '../src/bridges/wedges.js';
 import { besideRoads } from '../src/bridges/beside-road.js';
 import { levelAsphalt } from '../src/bridges/level-asphalt.js';
 import { taperDecks } from '../src/bridges/tapers.js';
+import { loosePanels } from '../src/bridges/loose-rails.js';
 import { tiltDecks } from '../src/bridges/tilt.js';
 import { isLattice } from '../src/bridges/lattice-place.js';
 import { buildShore } from '../src/bridges/shore.js';
@@ -394,5 +395,16 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   check('traffic islands between ramps are no pits, and lawns there no paving', !pits.length && !lawns.length, `${holes.length - wet} cells, open: ${pits.join(' ') || 'none'}, paved: ${lawns.join(' ') || 'none'}`);
   const kind = (x, z) => decks.filter((d) => d.s.c === 'footway' && d.wet && d.pts.some((p) => Math.hypot(p.x - x, p.z - z) < 4)).map(isJetty);
   check('the pavement of Levgrensvägen is no jetty, and Pir 4 is one', kind(1403, 314).length && !kind(1403, 314).includes(true) && kind(-2853, 700).includes(true), `${kind(1403, 314)}; ${kind(-2853, 700)}`);
+}
+{ // Railings between two cuts, on a roadway 21 m wide and 5 m up, x -10.5 to 10.5, z -50 to 50.
+  const roadway = (cap) => (x, z) => (Math.abs(x) < 10.5 && Math.abs(z) < 50 ? { y: 5, cap, off: x * x, piece: { d: { hw: 3 } } } : null);
+  const rail = (x, from, to, more) => ({ a: [x, 5, from], b: [x, 5, to], ...more });
+  const alone = rail(0, 0, 3), two = [rail(-8, 20, 22), rail(-7.8, 22.2, 24)], edge = [rail(10.3, 0, 3), rail(10.3, 3, 6)], long = [0, 1, 2, 3, 4].map((k) => rail(4, k * 3, k * 3 + 3)), post = rail(10.3, 20, 20.3);
+  const closed = [rail(-4, 0, 2), rail(-4, 2, 3, { fixed: true })], all = [alone, ...two, ...edge, ...long, post, ...closed], loose = loosePanels(all, roadway(false));
+  check('a railing alone in the roadway goes, and so does a lone post', [alone, ...two, post].every((p) => loose.has(p)) && loose.size === 4, `${loose.size} of ${all.length}`);
+  const joined = loosePanels([rail(8.9, 0, 3), rail(8.9, 3, 6)], roadway(false));
+  check('one along an edge, a long one, and one that closes a gap stay', !joined.size && ![...edge, ...long, ...closed].some((p) => loose.has(p)), `${joined.size} along the edge`);
+  const guessed = loosePanels([rail(4, 0, 3)], roadway(true)).size;
+  check('nor does one go where deckAt only guesses past the end of a deck', guessed === 0, `${guessed} of 1`);
 }
 if (failed) process.exit(1);
