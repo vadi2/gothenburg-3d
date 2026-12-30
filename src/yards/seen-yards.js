@@ -68,13 +68,15 @@ export const OVAL_EDGES = {
 
 /** The restaurant's garden on Heden, for parked.js: no cars in it. */
 export const HEDEN_GARDEN = [649.8, 369.6, 665.6, 390.3, 681.9, 378.3, 689.9, 371.6, 684, 362.7, 677.5, 357, 655, 366];
+/** The yard behind the point houses at Chapmans torg, for parked.js: its two rows of cars come from bays.json, not from the lanes round them. */
+export const CHAPMAN_YARD = [-2850.5, 1549.5, -2868, 1576, -2852.5, 1590.5, -2819, 1557, -2836, 1541.5, -2843, 1546];
 /** For traced-fences.js. The fence round the restaurant's garden on Heden (672, 378) and that of the car park beside it, as the survey has them; that it is a railing, and the hedge inside it, which is low and has gaps on the photo, are guesses. */
 export const HEDEN_EDGES = {
   look: { h: 1 }, area: [6460, -3600, 7000, -3600, 7000, -4100, 6460, -4100],
   railing: [[6498, -3696, 6665, -3915], [6656, -3903, 6819, -3783, 6899, -3716, 6846, -3628], [6547, -4065, 6706, -3942, 6691, -3919, 6665, -3915]],
   hedge: [[6509, -3698, 6657, -3890], [6664, -3887, 6806, -3782], [6890, -3712, 6843, -3635]],
 };
-/** For traced-fences.js: hedges inside the low walls (plot-edges.json) of the small gardens along the block at Sannaplan (-2945, 2575), off the photo to about half a metre. */
+/** For traced-fences.js: hedges of the small gardens along the block at Sannaplan (-2945, 2575), most of them inside the low walls that plot-edges.json has there, off the photo to about half a metre. */
 export const SANNAPLAN_EDGES = {
   look: { h: 1 }, area: [-29920, -25800, -29100, -25800, -29100, -26200, -29920, -26200],
   hedge: [
