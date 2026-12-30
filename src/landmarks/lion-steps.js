@@ -13,6 +13,8 @@ export const world = (u, v) => [X + u * DX + v * DZ, Z + u * DZ - v * DX];
 
 const QUAY = 0.32, STREET = DROP + 0.02, STEPS = 12, TREAD = 0.37, FOOT = 2.3, RISE = (STREET - QUAY) / STEPS; // y of the quay; v where the stair begins
 const FRONT = -0.8, WALL = FOOT + (STEPS - 1) * TREAD, BACK = WALL + 0.7, SOUTH = 22, NORTH = -4.2; // v of the quay's edge, of the wall below the street and of the back of its slabs; u of the two ends
+/** m the low quay lies above the canal, whose water is at y 0.05. */
+export const ABOVE_WATER = QUAY - 0.05;
 const LOW = 4, PAST = 16.9, FLANK = FOOT + LOW * TREAD; // so many steps run on past the pedestals: round the northern one, and to this u beyond the southern one; v where the others begin
 const PEDESTALS = [{ u: [1.1, 2.15], v: [FLANK, 7.1] }, { u: [14.8, 15.85], v: [FLANK, 7.3] }], HIGH = STREET + 1.25;
 const range = (n) => Array.from({ length: n }, (_, i) => i);

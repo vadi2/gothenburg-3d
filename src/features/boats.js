@@ -14,6 +14,7 @@ import { atTourBoats } from '../landmarks/moat-boat.js';
 import { byPassengerBoats } from '../landmarks/passenger-boats.js';
 import { byBooms } from '../bridges/dock-booms.js';
 import { BERTHS as BY_HOUSEBOATS, byHouseboats } from '../landmarks/ringon-houseboats.js';
+import { ABOVE_WATER, depthAt } from '../landmarks/lion-steps.js';
 import { byPlanks } from '../bridges/plank-shore.js';
 import { KERB, pillarQuay } from '../bridges/pillar-quays.js';
 import { noBerth } from '../bridges/slipway.js';
@@ -70,7 +71,7 @@ export default {
         dummy.updateMatrix();
         const a = dummy.matrix.elements, from = beam * 0.2, to = beam / 2 + 0.95;
         const px = boat.x + to * a[0], pz = boat.z + to * a[2], pier = ctx.bridges?.pierAt?.(px, pz) ?? null; // a pier has no granite edge
-        const shore = pier ?? Math.max(level + 0.2, ctx.heightAt(px + 0.3 * a[0], pz + 0.3 * a[2]) + (moatSide(px, pz) === 'wall' ? SLABS : onNewEdge(px - 0.35 * a[0], pz - 0.35 * a[2]) ? 0.01 : pillarQuay(px - 0.35 * a[0], pz - 0.35 * a[2], 1.5) ? KERB : QUAY)); // Packhuskajen's edge lies flush, that by Lindholmen's dock is low
+        const shore = pier ?? (depthAt(px, pz) !== null ? level + ABOVE_WATER : null) ?? Math.max(level + 0.2, ctx.heightAt(px + 0.3 * a[0], pz + 0.3 * a[2]) + (moatSide(px, pz) === 'wall' ? SLABS : onNewEdge(px - 0.35 * a[0], pz - 0.35 * a[2]) ? 0.01 : pillarQuay(px - 0.35 * a[0], pz - 0.35 * a[2], 1.5) ? KERB : QUAY)); // Packhuskajen's edge lies flush, that by Lindholmen's dock is low
         for (const end of [-1, 1]) {
           const ox = end * len * 0.51 * a[8], oz = end * len * 0.51 * a[10];
           posts.push({ matrix: new THREE.Matrix4().makeTranslation(px + ox, shore, pz + oz), x: px, z: pz, tint: WHITE });
