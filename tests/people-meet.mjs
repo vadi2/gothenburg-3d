@@ -9,7 +9,7 @@ const CORNER = [329.9, 773.5], KERB = [445.4, 809.8], TOUCH = 0.6, LENS = 0.7; /
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
 
-const city = await cityPage();
+const city = await cityPage({ looks: false });
 try {
   const { met, overtaken } = await city.page.evaluate(async ({ paths, square, corner, kerb, lens }) => {
     const { ctx, player, land } = window.__game, P = player.position, met = [], overtaken = [], used = new Set();
