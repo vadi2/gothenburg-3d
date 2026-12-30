@@ -362,7 +362,7 @@ export default {
       if (legs === LEGS_IN.SHORTS) top = rand() < 0.75 ? TOP.TEE : TOP.SWEATER; // dressed for one kind of weather
       if (top === TOP.TEE) flags &= ~F_HAT;
       const tone = (rand() * SKINS.length) | 0, dark = SKINS.length - tone; // dark skin goes with dark hair
-      return { woman, child, gone: 0, near: 1, x: 0, z: 0, side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
+      return { woman, child, gone: 0, near: 1, round: 0, x: 0, z: 0, side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
         hips: child ? 0.52 : woman ? between(0.75, 1) : between(0, 0.25), belly: child ? 0.15 : rand() ** 3, style, top, legs,
         shirt: packed(pick(top === TOP.COAT ? COATS : TOPS), 0.2), trousers: packed(pick(legs === LEGS_IN.JEANS ? JEANS : LEGS), 0.2), skin: packed(SKINS[tone], 0.08),
         hair: packed(dark > 4 ? pick(HAIRS) : pick(dark > 3 ? DARK_HAIRS : DARK_HAIRS.slice(2)), 0.2) };
@@ -725,20 +725,22 @@ export default {
       return !!(inWay(x + dx, z + dz, dx, dz) || inWay(x + dx * (1 + body), z + dz * (1 + body), dx, dz));
     }
 
-    /** Where somebody at x,z who walks towards dx,dz really goes: round a post they would touch, on the side where they are already. */
-    function roundPost(x, z, dx, dz) {
+    /** Where p, who would be at x,z and walks towards dx,dz, really goes: round a post they would touch, on the side where they are already, until they are past it. */
+    function roundPost(p, x, z, dx, dz) {
       const hit = byPost(x, z, SLIM);
-      if (!hit) return [x, z];
+      if (!hit) { p.round = 0; return [x, z]; }
       const rx = x - hit.x, rz = z - hit.z, along = rx * dx + rz * dz, across = rx * dz - rz * dx, room = Math.sqrt(Math.max(0, (hit.r + SLIM) ** 2 - along * along)) + 0.01;
-      for (const side of across < 0 ? [-1, 1] : [1, -1]) {
+      const first = p.round || (across < 0 ? -1 : 1);
+      for (const side of [first, -first]) {
         const by = side * room - across, px = x + dz * by, pz = z - dx * by;
-        if (!byPost(px, pz, SLIM) && !solidAt(px, pz)) return [px, pz];
+        if (!byPost(px, pz, SLIM) && !solidAt(px, pz)) { p.round = side; return [px, pz]; }
       }
       return [x, z];
     }
 
     // Personal space: every few frames groups that are too close, or will be in a moment, drift apart
     // (ax, az = where to). Looking ahead lets people who meet head-on pass each other on the right.
+    const HOP = 3.4; // m/s, the fastest anybody gets out of the way
     const SLIM = 0.2; // m from the middle of somebody to their side
     const ASIDE = [0, 0.5, -0.5, 0.8, -0.8, 1.1, -1.1, 1.4, -1.4]; // m from the middle of the path, past something that stands there
     const AHEAD = 1.4, HASH = 3; // s, m
@@ -927,7 +929,8 @@ export default {
         const off = lat * g.shrink + g.sway;
         tx = cx - uz * off; tz = cz + ux * off;
         const want = Math.atan2(ux, uz);
-        g.h = g.fresh ? want : turnTo(g.h, want, Math.min(1, dt * 5));
+        const turn = Math.min(1, dt * 5), swing = (g.members.length > 1 ? 3 : 6) * dt; // rad: two abreast swing round each other
+        g.h = g.fresh ? want : g.h + Math.max(-swing, Math.min(swing, turnTo(0, want - g.h, turn)));
       } else if (g.mode === 'roam') {
         const dx = g.tx - g.x + g.px, dz = g.tz - g.z + g.pz, d = Math.hypot(dx, dz);
         if (d < 0.6) {
@@ -998,12 +1001,13 @@ export default {
         g.up = Math.max(0, Math.min(1, g.up + (flee || away ? 4 : -1.5) * dt));
         if (g.up < 0.6) quick = 0;
       }
-      const kp = Math.min(1, dt * quick);
-      if (g.mode === 'sit' && dt) g.v = (Math.hypot(wx - g.px, wz - g.pz) * kp) / dt;
+      const far = Math.hypot(wx - g.px, wz - g.pz), kp = Math.min(1, dt * quick, far ? (HOP * dt) / far : 1);
+      if (g.mode === 'sit' && dt) g.v = (far * kp) / dt;
       g.px += (wx - g.px) * kp; g.pz += (wz - g.pz) * kp;
 
       if (g.mode === 'path' && !g.fresh) {
-        const k = Math.min(1, dt * 6); // rounds corners off
+        // Rounds corners off, no faster than a hurried step: at a bend their side of the path is suddenly metres away.
+        const k = Math.min(1, dt * 6, ((flee || zone ? HOP : 0.4) + 1.6 * g.v) * dt / (Math.hypot(tx + g.px - g.x, tz + g.pz - g.z) || 1));
         g.x += (tx + g.px - g.x) * k; g.z += (tz + g.pz - g.z) * k;
       } else { g.x = tx + g.px; g.z = tz + g.pz; }
       if (check && (g.px || g.pz)) {
@@ -1221,7 +1225,7 @@ export default {
             while (p.near > 0 && blocked(p.near)) p.near = Math.max(0, p.near - 0.2);
             x = g.x + (x - g.x) * p.near; z = g.z + (z - g.z) * p.near;
           }
-          if (d < 60 && (g.mode === 'path' || g.mode === 'roam')) [x, z] = roundPost(x, z, sin, cos);
+          if (d < 60 && (g.mode === 'path' || g.mode === 'roam')) [x, z] = roundPost(p, x, z, sin, cos);
           if (foot && bike.on && !g.table && g.mode !== 'sit') { // a bend in the path, or a hurried visitor: shoulders slide past each other
             const rx = x - bike.x, rz = z - bike.z, off = Math.hypot(rx, rz) || 1e-3, k = SHOULDERS / off;
             if (k > 1 && !solidAt(bike.x + rx * k, bike.z + rz * k)) { x = bike.x + rx * k; z = bike.z + rz * k; }
