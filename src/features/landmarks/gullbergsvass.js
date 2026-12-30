@@ -95,9 +95,12 @@ function kampegatan(p, f) {
     for (const s of [-1, 1]) f.quad(UNLIT, [c + 5 * s, BACK - 0.5, z0], [c + 5 * s, BACK - 0.5, z1], [c, h, z1], [c, h, z0], [s, 1.8, 0]);
     for (const [q, dir] of [[z0, -1], [z1, 1]]) f.tri(ROOF, [c - 5, BACK - 0.5, q], [c + 5, BACK - 0.5, q], [c, h, q], [0, 0, dir]);
     // The copper: slopes down to the three outer walls, nearly flat on top with a sunk place for plant, a white box and a low one of glass
-    const foot = rect(x0 - 0.25, x1 + 0.25, COPPER, end + 0.25), brow = rect(x0 + 5.5, x1 - 6.5, COPPER + 0.4, end - 7), Y = BACK + 0.03, high2 = Y + 2.3;
+    const west = z ? x0 - 0.25 : -1.5, foot = rect(west, x1 + 0.25, COPPER, end + 0.25), brow = rect(x0 + 5.5, x1 - 6.5, COPPER + 0.4, end - 7), Y = BACK + 0.03, high2 = Y + 2.3;
     f.slope(foot, brow, Y, high2, VERDIGRIS); f.quad(VERDIGRIS2, ...brow.map(([u, v]) => [u, high2, v]), UP);
-    p.prism(rect(x1 - 13, x1 - 9.4, COPPER + 4, COPPER + 16), high2, high2 + 0.05, BLACK, BLACK); p.prism(rect(x1 - 11.8, x1 - 9.6, COPPER + 1.5, COPPER + 13), high2, high2 + 1.3, SPLAY, SPLAY); p.prism(rect(x1 - 17.4, x1 - 13.4, COPPER + 6, COPPER + 13.5), high2, high2 + 0.5, UNLIT, UNLIT);
+    for (const [l, r] of [[west, c - 5], [c + 5, x1 + 0.25]]) f.quad(VERDIGRIS2, [l, BACK - 0.7, COPPER], [r, BACK - 0.7, COPPER], [r, Y, COPPER], [l, Y, COPPER], [0, 0, -1]);
+    p.prism(rect(x1 - 13, x1 - 9.4, COPPER + 4, COPPER + 16), high2, high2 + 0.05, BLACK, BLACK);
+    p.prism(rect(x1 - 11.8, x1 - 9.6, COPPER + 1.5, COPPER + 13), high2, high2 + 1.3, SPLAY, SPLAY);
+    p.prism(rect(x1 - 17.4, x1 - 13.4, COPPER + 6, COPPER + 13.5), high2, high2 + 0.5, UNLIT, UNLIT);
     for (let q = z0; q <= z1 + 0.1; q += (z1 - z0) / 14) for (const s of [-1, 1]) rod(f, [c + 5 * s, BACK - 0.48, q], [c, h + 0.02, q], 0.05, ROOF);
   }
   solar(f, BACK - 0.7, PANELS);
@@ -136,11 +139,12 @@ const DARK = paint('#4b4f53', 'enamel'), PALE = paint('#b9bbb8', 'granite'), GAT
 const SOLAR = [[-68.5, -59, 1, 10], [-50, -36, 9.6, 14], [-31, -10.5, 9.2, 11], [-63, -55, 14.5, 30], [-68.5, -58, 33, 50], [-11, -6.5, 20, 25], [-12, -7, 27.5, 31], [-29, -25, 27.5, 31.5], [-29, -24.5, 33, 47]];
 const ATRIUM = [[-17.7, 17.4], [-45.2, 17.4], [-52.1, 27.8], [-52.1, 33.1], [-45.3, 43.3], [-37.2, 43.3], [-37.2, 24.5], [-17.7, 24.5]];
 
-/** Saw-tooth roof of glass over a ring, rows along x: a long blue slope, then a short white back. */
+/** Saw-tooth roof of glass over a ring, rows along x: a long blue slope, then a short grey back. */
 function sawTeeth(f, ring, y, step = 2.4, h = 1.25) {
   const zs = ring.map((v) => v[1]), end = Math.max(...zs), E = edges(ring);
   for (let z = Math.min(...zs); z < end - 1; z += step) {
-    const c = Math.min(end, z + step), m = (z + c) / 2, cut = E.filter(({ a, b }) => (a[1] - m) * (b[1] - m) < 0).map(({ a, b }) => a[0] + ((b[0] - a[0]) * (m - a[1])) / (b[1] - a[1])).sort((a, b) => a - b), k = z + (c - z) * 0.72;
+    const c = Math.min(end, z + step), cross = (m) => E.filter(({ a, b }) => (a[1] - m) * (b[1] - m) < 0).map(({ a, b }) => a[0] + ((b[0] - a[0]) * (m - a[1])) / (b[1] - a[1])).sort((a, b) => a - b);
+    const near = cross(z + 0.2), far = cross(c - 0.2), cut = near.map((v, i) => Math[i % 2 ? 'min' : 'max'](v, far[i])), k = z + (c - z) * 0.72;
     for (let i = 0; i + 1 < cut.length; i += 2) {
       const l = cut[i] + 0.3, r = cut[i + 1] - 0.3;
       f.quad(LIGHTS, [l, y, z], [r, y, z], [r, y + h, k], [l, y + h, k], [0, 1, -0.7]); f.quad(MEMBRANE, [l, y + h, k], [r, y + h, k], [r, y, c], [l, y, c], [0, 0.5, 1]);
@@ -210,7 +214,7 @@ function kilsgatan(p, f) {
   const attic = p.grow(RK, -1.3);
   over(f, RK, T, ROOF, UP);
   for (const e of edges(attic)) { const w = onWall(f, e, 0, seed++); glazed(w, 0, e.len, T, H, 1.6, FRAME); }
-  plate(p, f, p.grow(RK, 1.5), H + 0.3, 0.3, 0.9, { deck: MEMBRANE, taken: ATRIUM.flat() });
+  plate(p, f, p.grow(RK, 1.5), H + 0.3, 0.3, 0.9, { deck: MEMBRANE, taken: rect(-52.1, -2.4, 17.4, 43.3).flat() });
   solar(f, H + 0.22, SOLAR);
   p.prism(ATRIUM, H, H + 0.5, FRAME, ROOF); f.band(ATRIUM, H + 0.35, H + 0.55, 0.08, ROOF);
   sawTeeth(f, ATRIUM, H + 0.5); sawTeeth(f, rect(-16.4, -2.4, 33.6, 43.2), H + 0.2);

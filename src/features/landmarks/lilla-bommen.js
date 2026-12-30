@@ -118,7 +118,7 @@ function number6(p, f) {
   // White from end to end, as the aerial photo of 2025 shows it: two long lights of glass, white boxes in rows between them, a low round one in the south
   const Y = H - 0.05;
   for (const [a, b, c, d] of [[[98.6, 591.6], [104.1, 592.6], [106.4, 581.7], [101.1, 580.4]], [[107.8, 558.2], [113.4, 559.4], [116.6, 547], [111.4, 545.2]]]) glassRoof(f, six([a, b, c, d]), Y, 1.5);
-  for (const [u, v] of [[97.4, 575.2], [98.5, 570.8], [99.7, 566.2]]) block(f, six([[u, v], [u + 7.6, v + 1.9], [u + 8.3, v - 0.8], [u + 0.7, v - 2.7]]), Y, Y + 1.5, SNOW);
+  for (const [u, v] of [[100.8, 576], [101.9, 571.6], [103.1, 567]]) block(f, six([[u, v], [u + 4.2, v + 1.1], [u + 4.9, v - 1.6], [u + 0.7, v - 2.7]]), Y, Y + 1.5, SNOW);
   const [DRUM] = six([[118.8, 541]]); block(f, Array.from({ length: 20 }, (_, i) => [DRUM[0] + Math.cos((i * Math.PI) / 10) * 4.4, DRUM[1] + Math.sin((i * Math.PI) / 10) * 4.4]), Y, Y + 0.9, SNOW);
   // Street level. The upper floors rest on columns: over the passage in the south, and along the footway in the north.
   over(f, outline, G - 0.3, SOFFIT, DOWN);
@@ -217,7 +217,7 @@ function number4(p, f) {
     f.walls(r, top, top + 0.35, SNOW);
     r.forEach((a, i) => { const b = r[(i + 1) % 3], m = mix(a, b, 0.5); f.tri(BLUE, P(a, 0.35), P(b, 0.35), P(c, 2.6), [m[0] - c[0], 6, m[1] - c[1]]); for (let k = 0; k < 7; k++) rod(f, P(mix(a, b, k / 7), 0.38), P(c, 2.63), 0.05, SNOW); });
   }
-  for (const q of ROW4) { const [x, y] = q; block(f, four([[x, y], [x + 4.4, y - 2.6], [x + 3.7, y - 3.8], [x - 0.7, y - 1.2]]), top, top + 1.3, METAL); }
+  for (const [x, y] of ROW4) { block(f, four([[x, y], [x + 4.4, y - 2.6], [x + 3.7, y - 3.8], [x - 0.7, y - 1.2]]), top, top + 1.3, METAL); }
   const w = onWall(f, edges(R4)[0], 0, 691); // the inner street
   steelBay(f, w, 52.6, 57.4, 1.35, G + F, 3, F); stair(f, w, 46.4, 51.2, 1, top + 2.4);
   steelBay(f, w, 1.4, 6.2, 1.35, G + F, 3, F); stair(f, w, 7.6, 12.4, 1, top + 2.4);
