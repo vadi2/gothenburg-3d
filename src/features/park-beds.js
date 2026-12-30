@@ -15,6 +15,7 @@ const HIGH = 0.2;     // m, the mound in its middle
 const MAX_ABOVE = 120; // m above the ground
 const PLACE = 40;     // m; beds this near to each other are one place
 const APART = { standard: 0.32, cinematic: 0.26 }, DRIFT = 1.1; // m between perennials; m across a drift of one kind
+const ROSE_BED = 14;  // of the landuse layer: soil where src/yards/park.js sets roses (pipeline/garden_yard.py)
 const GARDEN = 18;    // m; like PLACE, for beds of perennials
 // Perennials: colour of the blossoms, size, 1 is 0.3 m high, and whether the blossoms are flat heads instead of spikes. Two are grasses.
 const KINDS = [[0.2, 0.09, 0.5, 1.8], [0.42, 0.07, 0.26, 2], [0.7, 0.67, 0.6, 1.9], [0.72, 0.42, 0.05, 1.3, true], [0.16, 0.24, 0.07, 2], [0.42, 0.36, 0.2, 2.3]];
@@ -40,8 +41,8 @@ export default {
         place.plants.push({ x: bed.x + s * along + c * across, z: bed.z - c * along + s * across, up: HIGH * (1 - k ** 3), size: (0.7 + 0.35 * rand()) * (1.15 - 0.35 * k), turn: rand() * 6.283, tint: ring.map((q) => q * light) });
       }
     }
-    for (const { c, r: rings } of (await ctx.load('landuse')).landuse) {
-      if (c !== 'flowerbed') continue;
+    for (const { c, r: rings, yard } of (await ctx.load('landuse')).landuse) {
+      if (c !== 'flowerbed' || yard === ROSE_BED) continue;
       const ring = flatToXZArray(rings[0]), { minx: x0, minz: z0, maxx: x1, maxz: z1 } = ringBounds(ring), x = (x0 + x1) / 2, z = (z0 + z1) / 2;
       if (BEDS.some((b) => Math.hypot(b.x - x, b.z - z) < b.a)) continue;
       const place = places.find((p) => p.rings && Math.hypot(p.x - x, p.z - z) < GARDEN);

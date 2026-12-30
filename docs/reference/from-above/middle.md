@@ -83,7 +83,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (1680, 1520) 25 x 30 m: in the game a pale green roof; in the photo orange tile in the middle, brown planted roof in the west, blue-grey copper in the east.
 - (1780, 1560) 80 x 110 m: in the game the wooden roller coaster Balder stands on a clean bright lawn; in the photo on gravel and paving, dark with timber, with sheds, a wall and trees along the street.
 
-## T08: river, quays, boats, ponds (41)
+## T08: river, quays, boats, ponds (40)
 - **(1640, -2540)** 3 jetties, 45 to 95 m each: in the game the three long guide jetties north of the railway bridge are cut off on one straight line at z -2538; in the photo they go on to z -2595, -2628 and -2593.
 - **(450, -1292)** 170 m of quay: in the game five tiny yachts along the whole quay; in the photo it is full of work: a 40 m blue ship, tugs, pontoons, containers, scrap and small cranes on land.
 - **(530, -1255)** 130 x 4 m: in the game open water; in the photo a long timber breakwater runs from 480,-1230 to 570,-1280.
@@ -93,7 +93,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(60, -880)** 2 jetties, 60 m each: in the game the bridge towers stand alone in the water; in the photo timber guide jetties run out from them on the west side too.
 - **(160, -890)** 230 x 5 m: in the game nothing east of the bridge; in the photo a long timber guide jetty runs from the bridge pier to 210,-940, and a shorter one at 85,-905.
 - **(260, -1090)** 170 x 4 m: in the game open water; in the photo a timber breakwater runs north-east from 250,-1065 to 310,-1125 and beyond, with two pale green pontoons (at 238,-1070 and 300,-1130).
-- **(362, -1002)** 85 x 14 m: in the game a row of small wooden yachts; in the photo a big white passenger ship with green decks and funnels, 85 m long, lies at the quay, the largest thing on this shore.
 - **(1729, -1035)** 3 x 90 m: in the game a dead straight dark green stripe runs across tracks, lawn and the strip between the carriageways; in the photo nothing of the kind.
 - **(1360, -60)** 22 x 25 m: in the game still water flows on below the footbridge, with boats on it; in the photo a weir with white water and a stepped fish ladder.
 - **(-810, 2624)** 110 m long: in the game an open stream runs straight through the gardens and under the corners of two villas; in the photo there is no water, only gardens and a building site.
