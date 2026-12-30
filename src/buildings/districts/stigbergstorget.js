@@ -14,6 +14,9 @@ const strips = (n, wide) => Array.from({ length: n }, (_, i) => [(i + 0.5) / n -
 /** Bangatan's long brown house, brown brick and darker bays by turns; its roof is told in masthugget-roofs.js. */
 export const BANGATAN_BROWN = { style: LAMELLA, plain: 1, walls: ['#76503f'], brick: 1, roof: 'flat', felt: FELT, cap: '#6b6e6e', foot: [3, '#8f897e'], streetFoot: 1, fields: { col: '#47403b', at: strips(6, 0.06) } };
 
+/** Stigbergsliden's long house: balconies glazed in from one to the next, in green frames, under a white roof, on the wall of `l` metres. The city's survey has every stack; which floor is the lowest is a guess. */
+const greenGlass = (to, l, from, at) => ({ kind: 'glassbays', to, min: l - 1, max: l + 1, at, w: 3.8, from, out: 1.1, frame: '#5f8c74', hues: ['#6f9a83'], ends: 1, lid: '#e2e3df' });
+
 export const LOOKS = {
   // Kvarteret Vita Björn, about 1970: five slabs of nine floors end-on to Bangatan and a long one of five along Djurgårdsgatan,
   // white panels, on each roof one more floor set back in dark brown sheet.
@@ -26,7 +29,7 @@ export const LOOKS = {
   stigbergNorth: { style: LAMELLA, plain: 1, walls: ['#c4a46a'], brick: 1, hall: 6, tight: 1, roof: 'gabled' },
   stigbergsliden: { style: LAMELLA, plain: 1, walls: ['#b08a63'], brick: 1, hall: 6, roof: 'hipped' },
   // East side, 1960s, and down the slope: pale grey-white tiles, stacks of green balconies with glass over their fronts (in life closed up to the next one).
-  stigbergEastSide: { style: LAMELLA, walls: ['#d6d7d0'], hall: 6, foot: [3.2, '#a3a096'], streetFoot: 1, cap: '#9c5443', glazed: 1, balcony: { cols: ['#6f9a83'], every: 4, min: 9 } },
+  stigbergEastSide: { style: LAMELLA, walls: ['#d6d7d0'], hall: 6, foot: [3.2, '#a3a096'], streetFoot: 1, cap: '#9c5443', stack: 0, glazed: 1, balcony: { cols: ['#6f9a83'], every: 4, min: 9, max: 60 }, art: [greenGlass([-0.32, 0.947], 106.9, 1, [16.3, 34.8, 53.3, 72, 90.7]), greenGlass([0.32, -0.947], 101.1, 2, [6.5, 25.1, 43.6, 62.4, 81, 99.1])] },
   // Stigbergsliden below Sjömanshuset: yellow brick over a dark shop floor under orange tiles, with brown box dormers.
   slidenYellow: { style: LAMELLA, plain: 1, walls: ['#bf9a5c'], brick: 1, hall: 5, foot: [3.3, '#4b4037'], streetFoot: 1, roof: 'gabled', dormers: { col: '#5c4236', every: 7 } },
   // Across from it, beside the office house: brown-yellow brick, the roof since then in green copper, and a low house of shops between the two.
@@ -54,7 +57,16 @@ const HOUSES = [
 // The school's small hoods of green copper and its pale vents, in the middle of each house as in the list above; the air photo's lean of 3 m is taken off.
 const hoods = (...at) => ({ kind: 'stack', w: 1.3, d: 1.3, up: 0.7, col: '#86a596', at });
 const vents = (...at) => ({ kind: 'stack', w: 0.7, d: 0.7, up: 0.8, col: '#b9beba', at });
+// The southern slope of Stigbergsliden's long house: `s` metres from its eastern end, `up` from the wall to the yard. Two rows of solar cells between pale hatches.
+const onSlope = (s, up) => [-1794.9 - 0.9476 * s - 0.3195 * up, 885.2 + 0.3195 * s - 0.9476 * up].map((v) => Math.round(v * 10) / 10);
+const sunCells = (up, d, ...runs) => runs.map(([from, to]) => ({ kind: 'solar', w: to - from, d, at: onSlope((from + to) / 2, up) }));
+const hatches = (size, up, high, ...at) => ({ kind: 'stack', w: size, d: size, up: high, col: '#e4e4e0', at: at.flatMap((s) => onSlope(s, up)) });
 const TOPS = [
+  [-1849.8, 921.8, [
+    ...sunCells(2.9, 2.8, [4.6, 11.6], [15.1, 29.3], [29.7, 43.4], [45.1, 63.9], [65.6, 78.7], [79.2, 90.8], [91.6, 99.5]),
+    ...sunCells(5.7, 1.6, [6.7, 8.4], [10.3, 14.9], [17.7, 22.2], [25, 27.2], [29.3, 33.9], [48, 62.5], [66.9, 71.3], [73.9, 78.6], [85.9, 90], [95.3, 98.6]),
+    hatches(1.8, 5.6, 0.7, 16.2, 23.5, 72.6, 79.9, 91.8), hatches(1.2, 5.8, 0.4, 9.3, 28.2, 46.9, 65.7, 84.7), hatches(0.8, 3.4, 0.7, 13.4, 44.3, 64.8),
+  ]],
   [-2721.1, 2468.5, [hoods(-2700.9, 2447.5, -2699.4, 2451.7, -2736.4, 2491.2), vents(-2706.5, 2458, -2728.3, 2480.2)]],
   [-2675.2, 2454.4, [hoods(-2701, 2441.2, -2687.1, 2449.8, -2676.2, 2452.9, -2666.5, 2455.6, -2655.3, 2459.2),
     vents(-2696.8, 2447.1, -2660.4, 2453.1, -2652.6, 2447.7, -2650.5, 2444.3, -2685.9, 2445, -2678, 2447, -2671.1, 2449.5)]],
@@ -63,6 +75,6 @@ const TOPS = [
 
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
-  for (const b of buildings) if (b.look === 'kungsladugardsskolan' || b.look === 'kungsladugardsWing') b.tops = houseAt(TOPS, b.r[0])?.[2];
+  for (const b of buildings) if (b.look === 'kungsladugardsskolan' || b.look === 'kungsladugardsWing' || b.look === 'stigbergEastSide') b.tops = houseAt(TOPS, b.r[0])?.[2];
   return found;
 }

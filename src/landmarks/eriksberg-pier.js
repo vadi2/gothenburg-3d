@@ -33,7 +33,7 @@ const BOATS = [
 /** Its middle is in the water beside the pier, where the ground of the map is as high as the quay. */
 export const PIER_BOATS = { name: 'Boats at the first pier, Eriksberg', e: -3036, n: -768, afloat: true, build: fleet };
 /** The berths that boats.data.json has by these two piers and along the quay between them give way: on the photo nobody else lies there. */
-export const byFirstPier = (x, z) => x > -3126 && x < -2990 && z > 690 && z < 830;
+export const byFirstPier = (x, z) => x > -3126 && x < -2990 && z > 690 && z < 920;
 
 const PIER_TOP = 1.8; // m over the water
 

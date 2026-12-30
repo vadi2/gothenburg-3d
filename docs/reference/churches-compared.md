@@ -22,7 +22,14 @@ Game: -3135,-38 facing yaw 133; -3114,24 facing yaw 42.
 ## Kristus Konungens kyrka, Parkgatan 14 (657,322), row 258
 Game: 691,297 facing yaw 215.
 
-**Place, nave and yellow brick are right; the front, the tower, the roofs and what stands behind the choir are not.** 1937 to 1938, C. E. Rosell (w).
+**The table describes the game before 30 December.** T40 has rebuilt the church since ([its page](kristus-konungens-kyrka.md), #2657): tower, belfry, low gable, relief, sheet roofs and the wings behind the choir are right. 1937 to 1938, C. E. Rosell (w).
+
+**Left** (row 258; 898f494db, Standard, laid beside [kristus-ne] from the same place, 705,314 facing yaw 263):
+- **The brick is too red and too dark.** In the photo, under a clear noon sky (a), the front is `#ad9a80` to `#b9a68b`, the tower `#a38f77` towards the crossing and `#c69471` towards the street: yellow and pinkish bricks mixed, with wide pale joints. In the game `#7a4d31` and `#b58158`, one even orange-red. [kristus-konungen-front], after which it was built, is an autumn picture in low sun (a), and shows it redder than it is.
+- **The three arches are open**: each is one deep, dark slot from the top step to the arch, and only far back in it are the doors and a tall window. In the game the recess is shallow, with a slim window and a door in plain brick.
+- **Steps**: six, wide, pale granite, across the three arches and further to the right, with thin rails and two bowls of flowers. In the game the doors stand at the pavement.
+- **Roof edges** are thin and dark brown on gable, nave and tower; in the game broad pale stone. The nave's roof is `#8b7d7d`, in the game a paler violet, `#9f97a2`.
+- **The neighbours**: right of the front a house of three floors with pale walls and bands of blue-green windows under red tiles, in the game a green wooden house over brick; on Parkgatan behind the church a house of dark red-brown brick with dark windows, in the game red plaster with white frames.
 
 | | Real | In the game |
 |---|---|---|
@@ -64,4 +71,4 @@ The baptists' church, consecrated on 5 October 1884, by the master builder J. A.
 
 ## Looked at and mostly right
 Carl Johans kyrka, Masthuggskyrkan, Lundby gamla, S:t Johannes, Saronkyrkan, S:t Andrew's (but its roof, row 227), Vasakyrkan, Annedalskyrkan, Örgryte gamla, Betlehemskyrkan, Mariakyrkan, Sankt Jakob, the synagogue, Brämaregårdens kyrka and Linnéakyrkan: right in kind from the air. S:t Johannes had scaffolding in 2025.
-Not judged: Tyska kyrkan's roof (which slopes are copper), Rambergskyrkan's wings, Sjömanskyrkan, Finska Pingstkyrkan and Sankt Pauligården. Örgryte nya kyrka is on Team B's ground.
+Not judged: Tyska kyrkan's roof (which slopes are copper), Sjömanskyrkan, Finska Pingstkyrkan and Sankt Pauligården. Örgryte nya kyrka is on Team B's ground.
