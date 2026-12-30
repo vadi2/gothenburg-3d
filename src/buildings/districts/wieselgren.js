@@ -4,6 +4,8 @@
 // yellow ends of the slabs at Stillestorpsgatan. Which of the other slabs has which pale colour is a guess.
 import { LAMELLA, MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
+import { houseAt } from './settle.js';
+import { DORMERS } from './wieselgren-dormers.js';
 
 const slab = (walls) => ({ style: LAMELLA, walls, foot: [0.7, '#a39e92'], roof: 'gabled', pitch: 0.5 });
 
@@ -83,4 +85,8 @@ const HOUSES = [
   [-1720, 1168, 'linjal'], [-1754, 1131, 'linjal'], [-1893, 1180, 'linjal'], [-1862, 1132, 'linjal'],
 ];
 
-export const settle = (buildings) => settlePostwar(buildings, HOUSES);
+export function settle(buildings) {
+  const found = settlePostwar(buildings, HOUSES);
+  for (const b of buildings) if (b.look === 'lowPlaster') { const tops = houseAt(DORMERS, b.r[0])?.[2]; if (tops) { b.tops = tops; b.panes = ''; } }
+  return found;
+}

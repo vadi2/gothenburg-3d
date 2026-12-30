@@ -54,3 +54,15 @@ export function bedBench(x, z) {
   }
   return null;
 }
+
+const BIN = 0.5; // m from the rim to the middle of a waste bin
+/** Where a waste bin of the map stands: outside the rim, if the map has it in a bed or against it. */
+export function besideBed(x, z) {
+  for (const ring of BEDS) {
+    const off = ({ a, nx, nz }) => (x - a[0]) * nx + (z - a[1]) * nz, sides = sidesOf(ring), inside = pointInRing(x, z, ring.flat());
+    if (!inside && !sides.some(({ a, b }) => distSqToSegment(x, z, ...a, ...b) < BIN ** 2)) continue;
+    const s = sides.reduce((p, q) => (off(q) > off(p) ? q : p)), out = BIN - off(s);
+    return [x + s.nx * out, z + s.nz * out];
+  }
+  return [x, z];
+}

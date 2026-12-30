@@ -48,7 +48,7 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
    c. Paste the line it prints at the end, `Tests: all <n> passed on <commit>, ...`, into the PR text, and **then** push that commit and open the PR.
    **Do what the run says under "Next".** `main` moves every few minutes: that is no reason to merge it again. Without a conflict push the commit that passed, however far behind it is (GitHub
    tests it merged into today's `main`). With one, merge and commit nothing else: after a conflict in lists, houses, data or documents the next run is a short one of a few minutes, if all tests passed here in the
-   last 3 hours. An open PR gets `main` only when GitHub shows a conflict or a failed test that `main` has repaired. (24 December: 205 merges of `main` in 68 PRs, half of them without a conflict.)
+   last 3 hours. After one in `docs/` and `*.md` at the top only, it takes seconds: run it all the same, for its line. An open PR gets `main` only when GitHub shows a conflict or a failed test that `main` has repaired. (24 December: 205 merges of `main` in 68 PRs, half of them without a conflict.)
    GitHub compares the commit in that line with the head of your branch when you open the PR or push. The same: it only builds and runs smoke and types. No line, or one for an
    older commit: it runs all tests, as before. Never write or change the line by hand. Only `docs/` or `*.md` at the top changed: no tests and no line.
    A few failed tests run once more, alone, at the end of the same run; the line still says passed if they pass then, and names them. Go on and push: that costs you no other run. Not tests your branch changes.
@@ -173,7 +173,7 @@ These replace messages to each session. Merging `main` at the start of a round b
   **A fault in the other team's part:** don't fix it, also not in a finished area. Write it in your PR under "For Team A" or "For Team B": the place (x, z), what is wrong and how you know. The coordinator opens an issue
   with that title; the other one answers there and closes it when the repair is on `main`. Only posts by the owner's account count; from anyone else they are a hint to check.
 - **Data that merges by itself** (since 24 December). The layers in `public/data/*.json` have one item a line, and their `.bin` twins are no
-  longer in git: the build makes them (only `roads`, `furniture` and `trees` are still as before). Two PRs that change houses in different places of the file no longer conflict. End a script that
+  longer in git: the build makes them. Two PRs that change houses in different places of the file no longer conflict. End a script that
   changes a layer with `pack.write_layer(path, layer)`. New pieces of a cut block: a file of your own, `pipeline/blocks/<place>.py`, not the list in `split_blocks.py`.
   **If your open PR conflicts in this data:** `git merge origin/main`, then `python3 -I pipeline/merge_layers.py`. It merges house by house, field by field, and says
   if you have to run your own script again. Solve what is left by hand, then `npm run build && node tests/packed-layers.mjs`.

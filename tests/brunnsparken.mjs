@@ -4,7 +4,7 @@ import { createRoadIndex } from '../src/core/road-index.js';
 import { roadWidth } from '../src/core/road-width.js';
 import { distSqToSegment, flatToXZArray, pointInRing } from '../src/core/geo.js';
 import { bedRows } from '../src/yards/bed-rows.js';
-import { bedBench, BEDS, besideStanding, onLongBench, sidesOf } from '../src/yards/brunnsparken.js';
+import { bedBench, BEDS, besideBed, besideStanding, onLongBench, sidesOf } from '../src/yards/brunnsparken.js';
 import { readLayer } from './lib/sense.mjs';
 
 let failed = 0;
@@ -32,4 +32,6 @@ const benches = pointsOf(readLayer('furniture').points.bench), moved = benches.f
 const wrong = moved.filter((b) => !(b.x && !inBed(b.x, b.z) && toBed(b.x, b.z) < 0.6 && !inBed(b.x + Math.sin(b.rot), b.z + Math.cos(b.rot)) && Math.hypot(b.x - b.from[0], b.z - b.from[1]) < 3.5));
 check('A bench that the map has in a bed stands before its rim and looks away from it', moved.length > 5 && !wrong.length, at(wrong.map((b) => b.from)) || `${moved.length} benches`);
 check('one far from the beds stays where it is, and the long bench is not there twice', !bedBench(155.7, 52.5) && onLongBench(163, 21.2) && !onLongBench(155.7, 52.5), 'three places');
+const bins = pointsOf(readLayer('furniture').points.waste_basket), stuck = bins.map(([x, z]) => besideBed(x, z)).filter(([x, z]) => inBed(x, z) || toBed(x, z) < 0.45), far = bins.filter(([x, z]) => Math.hypot(besideBed(x, z)[0] - x, besideBed(x, z)[1] - z) > 1.5);
+check('A waste bin that the map has at a rim stands clear of it', bins.length > 0 && !stuck.length && !far.length, at([...stuck, ...far]) || `${bins.length} bins`);
 process.exit(failed ? 1 : 0);

@@ -6,6 +6,7 @@
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
 import { onOldSlope } from '../bridges/eriksberg-slipway.js';
 import { beforeWall } from '../landmarks/flood-wall.js';
+import { besideBed } from '../yards/brunnsparken.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, distSqToSegment } from '../core/geo.js';
 import { onSharp } from '../core/height-field.js';
@@ -984,7 +985,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
     for (let i = 0; i < flat.length; i += 2) {
       if (i % 300 === 298) yield;
       let x = flat[i] / 10, z = -flat[i + 1] / 10;
-      if (cls === 'waste_basket') [x, z] = beforeWall(x, z);
+      if (cls === 'waste_basket') [x, z] = besideBed(...beforeWall(x, z));
       const p = streets.nearest(x, z, 25, CARS);
       let rot = hash01(i) * Math.PI * 2;
       if (p) {
