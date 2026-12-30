@@ -36,7 +36,7 @@ function tiles(f, e, t0, t1, y, h = 0.42) {
 }
 
 function no3(p, f, drop) {
-  const COPPERY = sheet('#a8603f'); // orange sheet on the roof and its round dormers
+  const COPPERY = sheet('#a0644c'); // orange sheet on the roof and its round dormers
   const plan = from(O3, [[128.6, 848.8], [121, 821.3], [117.5, 819.8], [98.4, 825.1], [102.4, 838.4], [111.5, 835.7], [114.2, 847.3], [110, 848.4], [111.5, 854.1]]);
   const EAVE = 19.3, FOOTTOP = 5.6, FLOOR = [6.1, 9.8, 13.3, 16.75], HIGH = [2, 2, 2, 1.75];
   const E = shell(p, f, plan, -drop, EAVE, [[1.5, 2.9], [3.4, 3.5]], { wall: YELLOW, foot: ORANGE, footTop: FOOTTOP, roof: COPPERY, top: FLAT, party: [8], yard: [3, 4, 5, 6, 7], over: 0.6 });

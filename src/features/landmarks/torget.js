@@ -5,7 +5,7 @@ import { edges, rect } from './facade.js';
 
 const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre');
 const TIN = metal('#54595b');
-const GNOME = brick('#8c6250'), GNOME_DARK = brick('#6d493d'), LIME = stone('#cabfa8'), SHEET = paint('#7f423d', 'copper'), FRESCO = plaster('#e9dfc4');
+const GNOME = brick('#8c6250'), GNOME_DARK = brick('#6d493d'), LIME = stone('#cabfa8'), SHEET = paint('#80493f', 'copper'), FRESCO = plaster('#e9dfc4');
 const OAK = paint('#4a3424', 'wood'), OAK_BAR = paint('#694a31', 'wood'), PIPE = paint('#4b4f50', 0), IRON = paint('#25282b', 0), LANTERN = paint('#c8b083', 'paneLit');
 const CAP = paint('#a8382c', 0), SKIN = paint('#d9a988', 0), BEARD = paint('#ece8dc', 0), TOOL = paint('#6a4b30', 0), STEEL = paint('#7d8487', 0), COATS = ['#5d6f7d', '#6d7350', '#7c5f49', '#59616b'].map((h) => paint(h, 0));
 

@@ -8,8 +8,8 @@ import { LIT, UNLIT, edges, rect } from './facade.js';
 import { capitals } from './stroke-letters.js';
 
 const plaster = (h) => paint(h, 'ochre'), flat = (h) => paint(h, 0), wood = (h) => paint(h, 'wood');
-const WALL = plaster('#dcc79a'), MOULD = plaster('#e2d0a8'), STONE = paint('#a8a196', 'step'), CAST = paint('#b9b5aa', 'smooth'), SHEET = paint('#7b3432', 'copper'), GREY = flat('#6c6e74');
-const TILE = paint('#b7633c', 'tile'), SASH = flat('#6b2a26'), OCHRE = wood('#b58a45'), DARK = wood('#4d2a24'), INK = flat('#9b8e9b'), GREEN = flat('#47705c'), PALE = flat('#dcd9cc'), BOARDS = wood('#8f8b82'), BENCH = wood('#6d5138'), STEEL = flat('#8d9294'), SOIL = flat('#5c6b3c');
+const WALL = plaster('#dcc79a'), MOULD = plaster('#e2d0a8'), STONE = paint('#a8a196', 'step'), CAST = paint('#b9b5aa', 'smooth'), SHEET = paint('#8c4d45', 'copper'), GREY = flat('#6c6e74');
+const TILE = paint('#ad6240', 'tile'), SASH = flat('#6b2a26'), OCHRE = wood('#b58a45'), DARK = wood('#4d2a24'), INK = flat('#9b8e9b'), GREEN = flat('#47705c'), PALE = flat('#dcd9cc'), BOARDS = wood('#8f8b82'), BENCH = wood('#6d5138'), STEEL = flat('#8d9294'), SOIL = flat('#5c6b3c');
 
 const L = 68, W = 21.15, MID = W / 2; // z = 0 is the front to Heurlins Plats, z = -W the water; heights are metres over the sea less two
 const COURSE = 4.67, HEAD = 11.9, CORNICE = 12.12, EAVE = 12.86, KINK = 16.5, RIDGE = 19.65, IN = 4.9; // the roof bends IN metres from the wall
