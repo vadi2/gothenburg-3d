@@ -488,6 +488,8 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
         diffuseColor.a = 1.0;
         vec3 n = normalize(vUp);
         bool level = abs(n.y) > (kind == ${EARTH} ? 0.6 : 0.9); // a bank is seen from above
+        bool beneath = level && gl_FrontFacing != (n.y > 0.0); // a strip's normal points up, also where it is seen from below
+        if (beneath && (kind == ${ROAD} || kind == ${PATH})) { kind = ${CONCRETE}; diffuseColor.rgb = vec3(${new THREE.Color(C.concrete).toArray().map((v) => v.toFixed(3))}); } // the slab that carries it
         vec2 along = level ? n.xz : vec2(-n.z, n.x);
         along = dot(along, along) > 0.001 ? normalize(along) : vec2(1.0, 0.0);
         float u = kind == ${COLUMN} ? 0.0 : dot(vAt.xz, along), v = level ? dot(vAt.xz, vec2(-along.y, along.x)) : vAt.y;
@@ -601,8 +603,8 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
           sort = 2;
           diffuseColor.rgb *= (0.74 + 0.5 * tone) * mix((0.88 + 0.24 * detail.r) * (1.0 - 0.5 * joint), 1.0, photoOn);
           diffuseColor.rgb *= mix(vec3(1.0), vec3(0.58, 0.55, 0.5), max(run * 0.75, seep * 0.7) * stained);
-          // Below a deck lies grey asphalt: the light it throws up is not as brown as that of the ground elsewhere (sky-model.js).
-          if (level && n.y < 0.0) { vec3 below = hemisphereLights[0].groundColor; diffuseColor.rgb *= mix(vec3(1.0), dot(below, vec3(0.21, 0.72, 0.07)) / max(below, vec3(0.001)), 0.75); }
+          // Under a deck lies grey asphalt: the light it throws up is not as brown as that of the ground elsewhere (sky-model.js).
+          if (beneath) { vec3 below = hemisphereLights[0].groundColor; diffuseColor.rgb *= mix(vec3(1.0), dot(below, vec3(0.21, 0.72, 0.07)) / max(below, vec3(0.001)), 0.75); }
         }
         if (deck) {
           // Laid out as in the streets, so that the surface runs on over the bridge; setts follow the way.
