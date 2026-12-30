@@ -38,3 +38,20 @@ export function splitTiles(p, stride, idx) {
   }
   return { lists, lo, hi };
 }
+
+/** The original is hidden, and its triangles are those of the tiles: `index` puts them together again if somebody does ask for them. They come tile by tile then, not in the order they had. */
+export function joinWhenRead(index, parts) {
+  const Type = index.array.constructor, { length } = index.array;
+  const become = (value) => Object.defineProperty(index, 'array', { value, writable: true, enumerable: true, configurable: true });
+  Object.defineProperty(index, 'array', {
+    enumerable: true, configurable: true,
+    set: become,
+    get() {
+      const all = new Type(length);
+      let o = 0;
+      for (const { array } of parts) { all.set(array, o); o += array.length; }
+      become(all);
+      return all;
+    },
+  });
+}

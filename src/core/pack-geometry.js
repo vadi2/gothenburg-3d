@@ -35,6 +35,7 @@ const LAST = 6; // corners looked back at: a rectangle is two triangles, and fou
 /** Triangles without an index, with each corner once instead of once per triangle: { attributes, index }, or null if that saves too little.
  * attributes: { name: attribute }, one value per corner in each. Finds corners shared with the triangles just before, as nearly all are in our models. */
 export function shared(attributes) {
+  if (!attributes.position) return null; // a mesh with nothing in it, as when only a part of the city is loaded
   const width = ({ stride, itemSize }) => stride ?? itemSize, { position: { array: position }, ...rest } = attributes, n = position.length / 3;
   const others = Object.values(rest).map((a) => [a.array, width(a)]);
   if (width(attributes.position) !== 3 || position.length < MANY || others.some(([a, k]) => a.length !== n * k)) return null;
