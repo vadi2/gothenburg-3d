@@ -5,7 +5,7 @@ import { edges, lid, rect } from './facade.js';
 
 const stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre');
 const ROUGH = paint('#938b80', 'granite'), BUFF = stone('#bcb09b'), IRON = paint('#25292b', 0), LAMP = paint('#d2bb88', 'paneLit'), FELT = paint('#65686a', 0);
-const VILLA = plaster('#c9bfa9'), VILLA_TRIM = stone('#a99f8d'), VILLA_ROOF = paint('#76564a', 'tile'), VERDIGRIS = paint('#84a89a', 'copper');
+const VILLA = plaster('#c9bfa9'), VILLA_TRIM = stone('#a99f8d'), VILLA_ROOF = paint('#545e69', 'slate');
 const LIME = plaster('#e0ddd3'), LIME_TRIM = plaster('#ebe8de'), LIME_ROOF = paint('#815c4c', 'tile'), SHINGLE = paint('#4b423b', 'wood'), SHINGLE_TRIM = paint('#5f544a', 'wood');
 const OAK = paint('#4c3727', 'wood'), OAK_BAR = paint('#694d38', 'wood'), WHITE_BAR = C.trim;
 
@@ -18,7 +18,7 @@ const mid = (e) => [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2];
 const lantern = (p, x, y, z) => { p.limb([x, y + 0.42, z], [x, y + 0.42, z + 0.5], 0.03, 0.03, IRON, 5); p.box(0.26, 0.44, 0.26, LAMP, x, y + 0.1, z + 0.5); p.box(0.36, 0.08, 0.36, IRON, x, y + 0.36, z + 0.5); };
 const cross = (p, x, y, z, k = 1) => { p.box(0.1 * k, 1.5 * k, 0.1 * k, C.gold, x, y + 0.75 * k, z); p.box(0.8 * k, 0.1 * k, 0.1 * k, C.gold, x, y + 1.05 * k, z); };
 
-/** Heymanska villan: a town villa in pale plaster on granite, with a round corner tower, a bowed porch and tiled roofs. */
+/** Heymanska villan: a town villa in pale plaster on granite, with a round corner tower, a bowed porch and roofs of blue-grey slate, the tower's too. */
 function villa(p, f, drop) {
   const EAVE = 8.2, body = rect(-9.2, 5.8, -10.9, 7), north = rect(5.8, 17.4, -4.1, 8), west = rect(-11.1, 3.8, -17.9, -10.9);
   const w = { frame: VILLA_TRIM, fw: 0.18, bars: [1, 3], bar: WHITE_BAR, sill: 0.16, lit: 0.6 };
@@ -30,11 +30,11 @@ function villa(p, f, drop) {
   // Gable with a curved head over the north wing.
   { const X = 11.6, z = 8.05; f.block(X, z - 0.35, 0, 1, 5, 7.4, 9.6, 0.4, VILLA); f.pediment(X, z, 0, 1, 5, 9.6, 2, 4.5, VILLA, VILLA_TRIM, VILLA_ROOF, 0.25); for (const s of [-1, 0, 1]) f.window(X + s * 1.25, z + 0.05, 0, 1, 7.75, 0.85, s ? 1.4 : 1.7, { ...w, arch: true, bars: [0, 2], fw: 0.12 }); }
   for (const z of [-6, -1]) f.dormer(-7.6, z, -1, 0, 9.3, 1.5, 1.4, 2.6, VILLA, VILLA_ROOF, { rise: 0.6 });
-  // Round tower on the corner, with a copper bell roof.
+  // Round tower on the corner, with a bell roof.
   { const X = -6.2, Z = 6.8, circle = (r) => Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2; return [X + Math.cos(a) * r, Z + Math.sin(a) * r]; }), O = circle(3.05), T = 10.9;
     f.band(O, -drop, 1.15, 0.18, ROUGH); f.walls(O, 1.15, T, VILLA); f.band(O, 4.65, 4.85, 0.12, VILLA_TRIM); f.band(O, 8.35, 8.55, 0.1, VILLA_TRIM); f.band(O, T - 0.35, T, 0.35, VILLA_TRIM);
     edges(O).forEach((e, i) => { const c = mid(e); if (e.n[1] < -0.15 || e.n[0] > 0.98) return; if (i % 2) { f.window(...c, ...e.n, 1.75, 0.62, 2.4, { ...w, fw: 0.1, bars: [0, 3], depth: 0.12 }); f.window(...c, ...e.n, 5.3, 0.62, 2.3, { ...w, fw: 0.1, bars: [0, 2], arch: true, depth: 0.12 }); } f.window(...c, ...e.n, 8.9, 0.5, 1.2, { ...w, fw: 0.09, bars: [0, 1], depth: 0.1, sill: 0.08 }); });
-    p.lathe([[3.1, -0.02], [3.6, 0], [3.35, 0.55], [2.6, 1.5], [1.4, 2.5], [0.62, 3], [0.55, 3.9], [0.85, 4], [0.4, 4.7], [0.05, 6.2]], 24, VERDIGRIS, X, T, Z); p.ball(0.16, C.gold, X, T + 6.25, Z); }
+    p.lathe([[3.1, -0.02], [3.6, 0], [3.35, 0.55], [2.6, 1.5], [1.4, 2.5], [0.62, 3], [0.55, 3.9], [0.85, 4], [0.4, 4.7], [0.05, 6.2]], 24, VILLA_ROOF, X, T, Z); p.ball(0.16, C.gold, X, T + 6.25, Z); }
   // Porch: a bow with a balcony on top.
   { const X = 2.2, Z = 7, r = 2.7, bow = Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * Math.PI; return [X + Math.cos(a) * r, Z + Math.sin(a) * r * 0.95]; }).reverse(), ring = [...bow].reverse();
     f.band(ring, -drop, 1.15, 0.18, ROUGH); f.walls(ring, 1.15, 4.7, VILLA); f.band(ring, 4.4, 4.85, 0.3, VILLA_TRIM); lid(f, p.grow(ring, 0.28), [X, Z + 0.8], 4.86, FELT);

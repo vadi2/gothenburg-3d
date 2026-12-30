@@ -265,6 +265,7 @@ import * as norraGuldheden from './norra-guldheden.js';
 import * as olofshojd from './olofshojd.js';
 import * as orgryte from './orgryte.js';
 import * as oldVillas from './old-villas.js';
+import * as vasaHedenRoofs from './vasa-heden-roofs.js';
 import * as olskroken from './olskroken.js';
 import * as olskrokstorget from './olskrokstorget.js';
 import * as osterOmHeden from './osterOmHeden.js';
@@ -829,6 +830,7 @@ const DISTRICTS = [
   kommendantsangen,
   handelshogskolan,
   idegranen,
+  vasaHedenRoofs, // a few roofs; the walls stay
   oldVillas, // no looks, only roofs, after every table with villas
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];
