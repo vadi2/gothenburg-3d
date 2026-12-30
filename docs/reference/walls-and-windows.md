@@ -107,7 +107,7 @@ Seen [gotaplatsen], against the game at 800,1130:
   doors between pale stone piers. The house behind has red tiles, the next one along Avenyn pale balconies. Before it stand limes cut to **one closed box**, about 3 m high on bare trunks (a).
   *Game* (7997a383a): smooth cream plaster, five rows of small paired windows 3 m apart, a brown-grey ground floor with a wide glass entrance on the side street, no balconies, brick chimneys, five round trees that stand apart.
 - The edge of the square has **bell-shaped dark green cast-iron bollards** with a blue band and a gilded medallion, joined by heavy chain.
-- Planting: tubs of yellow-green flowers in rows, clipped hedge behind Poseidon. Paving is pale warm grey, `#d7cec3` in sun, the same over the whole square; the game has brown-pink setts and asphalt lanes ([from above](gotaplatsen-drottningtorget-from-above.md)).
+- Planting: tubs of yellow-green flowers in rows, clipped hedge behind Poseidon. Paving is pale warm grey, `#d7cec3` in sun, the same up to the houses and the stairs, outside the dark field round the fountain; the game has brown-pink setts and asphalt lanes ([from above](gotaplatsen-drottningtorget-from-above.md)).
 
 **Konstmuseet** [night-ljus, night-guide, bf A3]: one tall, plain, straight block of yellowish brick with **seven high round arches** in a row, close together, filling about the middle
 half of the height; no windows between; a flat cornice; a low terrace with granite walls in front. Game at 800,1130: long and low, with small pale arches.
