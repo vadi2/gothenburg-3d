@@ -550,9 +550,10 @@ export function createGoods(THREE, models, timber) {
         for (let i = 0; i < 9000; i++) { const x = random() * 512, y = random() * 512; g.strokeStyle = i % 2 ? 'rgba(40,34,28,.2)' : 'rgba(255,255,255,.2)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + between(-5, 5), y + between(-5, 5)); g.stroke(); }
       });
       const leather = (color, roughness = 0.5) => new THREE.MeshStandardMaterial({ color, roughness, map: hide, bumpMap: hide, bumpScale: 1.5 });
-      const pair = (name, turn = 0.5, tint = '', gap = 0.1) => { // one scan and its mirror image: a left and a right one
-        const right = thing(name, '', 1, tint), left = thing(name, '', [-1, 1, 1], tint), g = group(at(left, -gap / 2, 0, 0.02), at(right, gap / 2, 0, -0.02));
-        g.rotation.y = turn; return g;
+      const turn = (g, y) => { g.rotation.y = y; return g; };
+      const pair = (name, y = 0.5, tint = '', gap = 0.1) => { // one scan and its mirror image: a left and a right one
+        const right = thing(name, '', 1, tint), left = thing(name, '', [-1, 1, 1], tint);
+        return turn(group(at(left, -gap / 2, 0, 0.02), at(right, gap / 2, 0, -0.02)), y);
       };
       const tube = (points, r, m) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), 48, r, 10), m);
       /** The body of a bag, w by h by d metres: soft, `top` of its depth left at the top and `narrow` of its width, with piping along both faces. */
@@ -573,7 +574,6 @@ export function createGoods(THREE, models, timber) {
         return group(pouch(0.25, 0.185, 0.085, 0.8, 1, m), at(flap, 0, 0.192, 0.046), at(solid(0.256, 0.006, 0.084, m), 0, 0.186, 0.004), at(solid(0.034, 0.022, 0.006, brass), 0, 0.066, 0.056), arch(0.12, 0.188, 0.07, 0, m, 0.0055), ...[-1, 1].map((e) => at(new THREE.Mesh(new THREE.TorusGeometry(0.009, 0.002, 8, 24), brass), e * 0.06, 0.196, 0)));
       };
       const bucket = (color) => { const m = leather(color, 0.6), body = lathe([[0, 0], [0.085, 0], [0.092, 0.01], [0.108, 0.12], [0.098, 0.2], [0.086, 0.232], [0.094, 0.25], [0.088, 0.25], [0.08, 0.23], [0, 0.2]], 56, m); body.scale.z = 0.72; return group(body, at(new THREE.Mesh(new THREE.TorusGeometry(0.089, 0.0035, 8, 56).rotateX(Math.PI / 2).scale(1, 1, 0.72), brass), 0, 0.23, 0), arch(0.17, 0.22, 0.13, 0, m, 0.005)); };
-      const turn = (g, y) => { g.rotation.y = y; return g; };
       const ladies = () => steps(0, pale, 0.12, (i) => [
         [pair('wedge', 0.45), pair('canvas', -0.4, '', 0.095), pair('pump', 0.5), pair('ankle', -0.45)],
         [pair('pump', -0.45, '#8f8f8f'), pair('heel', 0.5), pair('strap', -0.4), pair('pump', 0.45, '#3f3f46')],
@@ -590,7 +590,7 @@ export function createGoods(THREE, models, timber) {
         [pair('brogue', 0.45, '', 0.12), pair('loafer', -0.4, '', 0.115), pair('chukka', 0.45, '', 0.13)],
         [pair('loafer', 0.45, '#5a4a44', 0.115), pair('brogue', -0.45, '#c08a5a', 0.12), pair('loafer', 0.4, '#c9a27a', 0.115)],
         [pair('chukka', -0.4, '#8a7a70', 0.13), pair('brogue', 0.4, '#4c4a4e', 0.12), pair('chukka', -0.45, '', 0.13)]][i].map((g, k) => at(g, (k - 1) * 0.375, 0.012, 0))),
-        ...[-0.34, 0, 0.34].map((x, k) => { const high = [1.42, 1.62, 1.42][k], tint = ['#ffffff', '#6f6a66', '#a9793f'][k], hat = thing('hat', '', 0.92, tint); hat.rotation.y = 0.4 * (k - 1); return at(group(cylinder(0.075, 0.012, 32, steel), at(cylinder(0.008, high, 16, steel), 0, high / 2, 0), at(new THREE.Mesh(new THREE.SphereGeometry(0.075, 32, 16), pale), 0, high, 0), at(hat, 0, high - 0.03, 0)), x, 0, -0.36); }));
+        ...[[-0.34, 1.42, '#ffffff'], [0, 1.62, '#6f6a66'], [0.34, 1.42, '#a9793f']].map(([x, high, tint], k) => at(group(cylinder(0.075, 0.012, 32, steel), at(cylinder(0.008, high, 16, steel), 0, high / 2, 0), at(new THREE.Mesh(new THREE.SphereGeometry(0.075, 32, 16), pale), 0, high, 0), at(turn(thing('hat', '', 0.92, tint), 0.4 * (k - 1)), 0, high - 0.03, 0)), x, 0, -0.36)));
       return [ladies, rack, gentlemen].map((make, i) => at(make(), (i - 1) * PLACE, 0, 0));
     },
   };

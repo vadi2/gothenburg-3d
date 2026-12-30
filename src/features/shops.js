@@ -47,7 +47,7 @@ const REACH = 32;          // how far a place may be from its facade
 const CENTRE = [80, 420];   // the shopping streets inside the moat; Haga and Avenyn are within a kilometre
 const FRONTAGE = 20;       // how far from its centre line a shopping street gets extra shops
 // Trades that keep each other company. Two of any other in one row, such as two pharmacies, look like a mistake, and the map sometimes has one shop under two names.
-const SIDE_BY_SIDE = new Set(['restaurang', 'bar', 'kafe', 'mode', 'frisor', 'second', 'galleri', 'kontor', 'livs']);
+const SIDE_BY_SIDE = new Set(['restaurang', 'bar', 'kafe', 'mode', 'skor', 'frisor', 'second', 'galleri', 'kontor', 'livs']);
 const GLAZED = { torgRow: '#d3c8b0', torgRowAcross: '#d3c8b0' }; // looks of houses with glass from end to end on the ground floor, and the colour of the band over it: Guldhedstorget
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
@@ -603,8 +603,8 @@ function* lonelySights(places, buildings, wanted) {
 function* placeShops(ctx, places, buildings, segments, runsOf) {
   const wanted = [], yards = new Map();
   for (let i = 0; i < places.length; i++) {
-    const [px, py, cat] = places[i];
-    const known = KNOWN[px + ',' + py], type = known?.type ?? typeFor(cat, hash01('t' + i));
+    const [px, py, cat, called] = places[i];
+    const known = KNOWN[px + ',' + py], type = known?.type ?? typeFor(cat, hash01('t' + i), called);
     if (type) wanted.push({ i, type, x: px / 10, z: -py / 10, paint: known?.paint });
     if (i % 2000 === 1999) yield;
   }

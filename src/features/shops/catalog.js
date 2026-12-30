@@ -80,7 +80,7 @@ const MAP = {
   fast_food_restaurant: 'snabbmat', food_court: 'snabbmat',
   cafe: 'kafe', coffee_shop: 'kafe', smoothie_juice_bar: 'kafe', non_alcoholic_beverage_venue: 'kafe',
   bar: 'bar', lounge: 'bar', brewery: 'bar', alcoholic_beverage_venue: 'bar', dance_club: 'bar', music_venue: 'bar',
-  fashion_and_apparel_store: ['mode', 0.8, 'skor'], department_store: 'mode', shopping: 'mode', specialty_store: 'mode',
+  fashion_and_apparel_store: ['mode', 0.93, 'skor'], department_store: 'mode', shopping: 'mode', specialty_store: 'mode',
   personal_or_beauty_service: ['frisor', 0.7], personal_care_and_beauty_store: 'frisor',
   wellness_service: ['halsa', 0.4], complementary_and_alternative_medicine: ['halsa', 0.4], fitness_studio: 'gym', gym: ['gym', 0.6],
   food_and_beverage_store: ['bageri', 0.45, 'livs'], convenience_store: 'livs', flowers_and_gifts_store: 'blommor',
@@ -107,10 +107,12 @@ export const KNOWN = {
 /** Offices, surgeries and gyms, which have no goods to show. Print shops and travel agencies have an office behind the glass too, but are shops. */
 export const officeLike = (type) => !['tryck', 'resa'].includes(type) && ['office', 'gym', 'waiting'].includes(TYPES[type].front);
 
-/** Shop type for a place, or null. `roll` is a stable 0..1 number for that place. */
-export function typeFor(category, roll) {
+const SHOES = /\bsko|skor?\b|shoe|foot|sneak|väsk|hatt/i; // the data files shoe shops under clothes, but their own names say so
+/** Shop type for a place, or null. `roll` is a stable 0..1 number for that place, `name` what it is really called: only read here, never shown. */
+export function typeFor(category, roll, name = '') {
   const m = MAP[category];
   if (!m) return null;
+  if (category === 'fashion_and_apparel_store' && SHOES.test(name)) return 'skor';
   if (typeof m === 'string') return m;
   return roll < m[1] ? m[0] : m[2] ?? null;
 }
