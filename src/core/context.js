@@ -140,8 +140,11 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       return null;
     },
 
-    /** fn(x, z): a roof one can ride under there, as {under, top} (heights of its two sides), or null. */
-    addRoof(fn) { roofFns.push(fn); },
+    /**
+     * fn(x, z): a roof one can ride under there, as {under, top} (heights of its two sides), or null.
+     * box: {minx, minz, maxx, maxz} round all of it, if it stands in one place: fn is asked only in there. A landing asks for hundreds of spots.
+     */
+    addRoof(fn, box) { roofFns.push(box ? (x, z) => (x < box.minx || x > box.maxx || z < box.minz || z > box.maxz ? null : fn(x, z)) : fn); },
     /** The roof over (x, z) that one can ride under, or null under the open sky. */
     roofAt(x, z) {
       for (const fn of roofFns) { const r = fn(x, z); if (r) return r; }
@@ -177,6 +180,12 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     _report: null,
     /** The loading screen stays while busy() is true: for work that has no promise. */
     waitFor(name, busy) { loading.watch(name, busy); },
+    /**
+     * Forgets, once the whole city stands (not if something was given up, which may still be at work), what only its building needed: clear() empties a list or a property of ctx. A function that lives on, like the one of
+     * an updater, keeps everything its maker had at hand, and the browser looks at all of that whenever it clears up, which stops the picture.
+     */
+    whenBuilt(clear) { ctx._scraps.push(clear); },
+    _scraps: [],
     /** What is still to come: see loading.js. */
     loading,
 

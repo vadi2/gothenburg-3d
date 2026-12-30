@@ -8,7 +8,7 @@ import { Grid } from './spatial.js';
 
 const WALK = new Set(['footway', 'path', 'cycleway', 'pedestrian', 'steps', 'bridleway', 'track']); // no carriageways
 const TOP = 0.095;                     // m above the path's own height: just over the dropped kerb, and over the street's edge
-const UNDER = 0.035;                   // m: further in the path lies below the street's asphalt
+const UNDER = 0.035, DEEP = 0.012;     // m: at the edge of a lane without a kerb, and further in, where the path lies so far below the asphalt that it stays hidden on bumpy ground too
 const IN = -0.3, OUT = 0.05;           // m from the street's edge, between which it comes down
 const PAVED = 2.3, LEVEL = 4.5;        // m from the street's edge: as far as the paving reaches, and where the path lies on the ground again
 const BED = { tram: 1.5, standard_gauge: 2.1 }, FLAT = 0.4, FOOT = 2.8, ACROSS = 0.4; // m from the middle of a track to the edge of its bed; m from there: as far as a path lies as high as the bed, and on the ground again; sine of the angle from which it crosses
@@ -17,18 +17,18 @@ const EVERY = 0.35, ALONG = 1.5, FINE = 0.008; // m between two looks along the 
 
 /** m that a path lies higher, `over` m from the street's edge. level: beside a lane without a kerb, which it meets as high as the asphalt. */
 function riseAt(over, level) {
-  if (level) return (UNDER * (LEVEL - Math.max(0, over))) / LEVEL;
+  if (level) return over < 0 ? UNDER + (DEEP - UNDER) * Math.min(1, over / IN) : (UNDER * (LEVEL - over)) / LEVEL;
   if (over >= LEVEL) return 0;
   if (over > PAVED) return (TOP * (LEVEL - over)) / (LEVEL - PAVED);
   if (over >= OUT) return TOP;
-  return over > IN ? UNDER + ((TOP - UNDER) * (over - IN)) / (OUT - IN) : UNDER;
+  return over > IN ? DEEP + ((TOP - DEEP) * (over - IN)) / (OUT - IN) : DEEP;
 }
 
 /** The same `over` m from the edge of a track's bed. */
 const bedAt = (over) => TOP * Math.max(0, Math.min(1, (FOOT - over) / (FOOT - FLAT)));
 
-/** segments: of roads.json. owns(s): is it drawn as a deck? Those have no kerbs here. onGround(s): where the tracks of a deck lie on the ground, as lines of x, z. */
-export function pathRise(segments, owns = () => false, onGround = () => []) {
+/** segments: of roads.json. owns(s): is it drawn as a deck? Those have no kerbs here. onGround(s): where the tracks of a deck lie on the ground, as lines of x, z. hidden(x, z): does the asphalt of a junction cover paths there? */
+export function pathRise(segments, owns = () => false, onGround = () => [], hidden = () => false) {
   const grid = new Grid(20);
   function add(s, line, hw, bed, lane = false) {
     const m = hw + LEVEL;
@@ -46,6 +46,7 @@ export function pathRise(segments, owns = () => false, onGround = () => []) {
   }
   const along = (q, ux, uz) => q.bed && Math.abs(ux * q.uz - uz * q.ux) < ACROSS; // a path beside a track stays on the ground
   function above(list, x, z, ux, uz) { // ux, uz: where the path leads
+    if (hidden(x, z)) return DEEP;
     let over = LEVEL, level = false, bed = FOOT, lane = LANE + OFF;
     for (const q of list) {
       const dx = x - q.ax, dz = z - q.az, t = Math.max(0, Math.min(q.len, dx * q.ux + dz * q.uz)), ox = dx - q.ux * t, oz = dz - q.uz * t, far = q.hw + (q.bed ? bed : q.lane ? lane : over);
