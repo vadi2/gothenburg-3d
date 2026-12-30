@@ -15,7 +15,7 @@ const DRY = ['#a08a5c', '#8b7650', '#6f5b40', '#7e7a4c'].map((h) => paint(h, 0))
 const MAIN = rect(-26, 34.4, -13.7, 16.5), LINK = rect(-32, -25.8, -1.1, 5.3), WEST = rect(-39.8, -31.6, -6.9, 10.7), HALL = [-8.9, -0.1, 16.5, 20.1]; // HALL: the entrance
 const T = -0.35, FRONT = -20, WEST_END = -34.8; // the terrace as the city's survey has it (Baskarta): the cycle path runs right below
 const TERRACE = [[WEST_END, FRONT], [38.9, FRONT], [38.9, -21.9], [51, -21.9], [51, -7], [46, -3], [34, 7], [34, -13], [-25.9, -13], [-25.9, -1.1], [-31.6, -1.1], [-31.6, -6.9], [WEST_END, -6.9]];
-const TOWER = [45.5, -17.5], FOOT = 3.5, TOP = 13;
+const TOWER = [45.5, -17.5], FOOT = 3.5, TOP = 13, RIM = TOP + 3.8;
 const BEDS = [[-18, -10.6, 17.3, 19.1], [1.4, 5.8, 17.4, 19.3], [6.7, 13.2, 17.4, 19.3]];
 const BOLLARDS = [[-9.8, 21.9], [0.8, 21.9], [13.9, 18.4], [-18.7, 18.4]];
 const small = ([x, z]) => rect(x - 0.2, x + 0.2, z - 0.2, z + 0.2);
@@ -46,18 +46,20 @@ const thin = (d, list, hex) => {
   }
 };
 
-/** Slopes all round up to a gutter 7 m in, and in its middle a lower grey roof with a ridge. Not to be seen from the street: the city's aerial photo of 2025, its heights a guess. */
+/** Low slopes all round up to a raised block in the middle, whose own hipped roof stands inside a sunk gutter. All of it copper, green for longer on the outer slopes.
+ * Not to be seen from the street: the plan is off the city's aerial photo of 2025, the heights above the eaves are a guess. */
 function roof(p, f) {
-  const [x0, x1, z0, z1] = [-26.95, 35.35, -14.65, 17.45], EAVES = TOP + 0.84, EDGE_Y = TOP + 2.3, FLOOR = TOP + 1.2;
-  const corners = (d, e = d) => [[x0 + e, z0 + d], [x1 - e, z0 + d], [x1 - e, z1 - d], [x0 + e, z1 - d]], outer = corners(0), inner = corners(6.4, 7.4), up = [0, 1, 0];
+  const [x0, x1, z0, z1] = [-26.95, 35.35, -14.65, 17.45], EAVES = TOP + 0.84;
+  const block = [-17.2, 28.4, -7, 10.5], middle = [-15.6, 25.7, -4.7, 7], FOOT_Y = TOP + 2.4;
+  const ring = ([a, b, c, d]) => [[a, c], [b, c], [b, d], [a, d]], outer = ring([x0, x1, z0, z1]), inner = ring(block);
   outer.forEach((a, i) => {
-    const k = (i + 1) % 4, b = outer[k], c = inner[k], d = inner[i], n = [[0, 0, 1], [-1, 0, 0], [0, 0, -1], [1, 0, 0]][i];
-    f.quad(ROOF, [a[0], EAVES, a[1]], [b[0], EAVES, b[1]], [c[0], EDGE_Y, c[1]], [d[0], EDGE_Y, d[1]], up);
-    f.quad(ROOF, [d[0], EDGE_Y, d[1]], [c[0], EDGE_Y, c[1]], [c[0], FLOOR, c[1]], [d[0], FLOOR, d[1]], n);
+    const k = (i + 1) % 4;
+    f.quad(ROOF, [a[0], EAVES, a[1]], [outer[k][0], EAVES, outer[k][1]], [inner[k][0], FOOT_Y, inner[k][1]], [inner[i][0], FOOT_Y, inner[i][1]], [0, 1, 0]);
   });
-  const [[a, b], , [c, d]] = inner;
-  f.quad(GUTTER, [a, FLOOR, b], [c, FLOOR, b], [c, FLOOR, d], [a, FLOOR, d], up);
-  p.block(a + 1.9, c - 1.9, FLOOR, FLOOR + 0.5, b + 2.4, d - 2.4, MIDDLE); f.hip(a + 1.9, c - 1.9, b + 2.4, d - 2.4, FLOOR + 0.5, FLOOR + 2.1, MIDDLE, { over: 0.2, end: 6.5 });
+  const [a, b, c, d] = middle;
+  p.block(block[0], block[1], EAVES, RIM, block[2], block[3], ROOF);
+  p.block(a - 0.4, b + 0.4, RIM - 0.3, RIM + 0.03, c - 0.4, d + 0.4, GUTTER);
+  p.block(a, b, RIM, RIM + 0.3, c, d, MIDDLE); f.hip(a, b, c, d, RIM + 0.3, RIM + 2.9, MIDDLE, { over: 0, end: 7.8 });
 }
 
 /** The main block: fourteen bays to the park and to the river, seven at the ends. */
@@ -67,7 +69,7 @@ function body(p, f, drop) {
   f.walls(MAIN, FOOT + 0.3, TOP, BRICK);
   for (const [y0, y1, out, hex] of [[TOP, TOP + 0.2, 0.22, CORNICE], [TOP + 0.2, TOP + 0.42, 0.45, CORNICE], [TOP + 0.42, TOP + 0.72, 0.85, CORNICE], [TOP + 0.72, TOP + 0.86, 0.98, GUTTER]]) f.band(MAIN, y0, y1, out, hex);
   roof(p, f);
-  p.block(6, 9.4, TOP + 1.2, TOP + 3, -11.6, -9.2, ROOF); p.limb([-13, TOP + 2, 9], [-13, TOP + 6.5, 9], 0.05, 0.03, POST, 5);
+  p.block(9.4, 14, TOP + 1.2, RIM + 0.2, -9.6, -7, ROOF); p.limb([-13, RIM, 9], [-13, RIM + 3, 9], 0.05, 0.03, POST, 5);
   edges(MAIN).forEach((e, side) => {
     const n = side % 2 ? 7 : 14, bay = e.len / n;
     f.row(e, n, 4.8, 1.6, 3.15, { ...tall, lit: 0.35 }); f.row(e, n, 10.35, 1.5, 1.6, { ...tall, bars: [3, 2], lit: 0.25 });
