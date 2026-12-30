@@ -7,7 +7,8 @@ import { Cutter } from './low-water.js';
 const TILE = 32;        // grid cells per mesh tile (~0.5 km), small enough to cull well
 const MAX_MISS = 0.12;  // m the mesh may miss the true ground by before a cell is split
 const STEEP = [0.17, 0.3]; // m of rise per m, see pavedAt
-const TOWN = 0.9, STEEPER = 0.12; // from how paved on it is town, and how much steeper the ground may be there: see bankAt
+const TOWN = 0.9, STEEPER = 0.12; // from how paved on it is town, and how much steeper a short slope may be there: see bankAt
+const AROUND = 12, LEVEL = [0.12, 0.17]; // m each way, and the slope across them up to which it is level ground: all of STEEPER, none of it
 const APRON = 1600;     // m of extra ground beyond the grid, hidden in the fog
 export const HILL = 35;  // m, height from which the grass has its hill colour
 export const NOISE_SIZE = 256; // pixels, both ways
@@ -43,10 +44,18 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf, fi
   };
   const mapped = between((i) => pave[i] >> 4), up = [0, 1, 0];
   /**
-   * 1 = too steep here for paving, 0 = not at all: between the slopes STEEP. In town, where all is paved, somewhat steeper: beside a street that was
-   * made level the ground slopes a little more than it does in reality, which left scraps of grass between the slabs.
+   * 1 = too steep here for paving, 0 = not at all: between the slopes STEEP. A short slope on level ground in town, where all is paved, may be somewhat
+   * steeper: beside a street that was made level there is one that is not there in reality, and it left scraps of grass between the slabs.
    */
-  const bankAt = (x, z, slope) => Math.min(Math.max((slope - STEEP[0] - STEEPER * Math.max((mapped(x, z) - TOWN) / (1 - TOWN), 0)) / (STEEP[1] - STEEP[0]), 0), 1);
+  const bankAt = (x, z, slope) => {
+    if (slope <= STEEP[0]) return 0;
+    const town = (mapped(x, z) - TOWN) / (1 - TOWN);
+    if (town > 0) {
+      const across = Math.hypot(field.heightAt(x + AROUND, z) - field.heightAt(x - AROUND, z), field.heightAt(x, z + AROUND) - field.heightAt(x, z - AROUND)) / (2 * AROUND);
+      slope -= STEEPER * town * Math.min(Math.max((LEVEL[1] - across) / (LEVEL[1] - LEVEL[0]), 0), 1);
+    }
+    return Math.min(Math.max((slope - STEEP[0]) / (STEEP[1] - STEEP[0]), 0), 1);
+  };
   /** How paved the ground is at x, z: 0 = grass, 1 = paved. Nobody paves a hillside: that turns to grass (and from a slope of 0.4 to rock, terrain.js). */
   const pavedAt = (x, z) => {
     const v = mapped(x, z);
