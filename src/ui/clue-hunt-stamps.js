@@ -176,6 +176,16 @@ const EDGE = (() => {
 })();
 const STAR = 'M0-5.2l1.5 3.4 3.7.4-2.8 2.5.8 3.6L0 2.9l-3.2 1.8.8-3.6-2.8-2.5 3.7-.4z';
 
+let marks = 0;
+/** The postmark of a complete district or theme, as SVG: its name round the top, `words` in the middle, and a day, or nothing, round the bottom. */
+export function postmark(name, words, day) {
+  const id = `postmark-${marks++}`, round = (which, size, text) => `<text font-size="${size}"><textPath href="#${id}-${which}" startOffset="50%">${text.toUpperCase()}</textPath></text>`;
+  return `<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="48" fill="${PAPER}"/>
+    <g fill="none"><path id="${id}-top" d="M0 33.5a33.5 33.5 0 1 1 .01 0"/><path id="${id}-end" d="M0-40a40 40 0 1 0 .01 0"/>
+    <g stroke="currentColor"><circle r="47" stroke-width="3"/><circle r="29" stroke-width="1.5"/></g></g>
+    <g fill="currentColor" font-weight="800" text-anchor="middle">${round('top', name.length > 14 ? 8.5 : 11, name)}${round('end', 8, day)}<text y="5.5" font-size="15">${words}</text></g></svg>`;
+}
+
 /** The year a history says for certain that its building was finished; nothing for "probably", no "about 1946" and no decade ("1880s", "1880-talet"). */
 export function yearOn(years) {
   if (/^(probably|troligen)/.test(years)) return '';
