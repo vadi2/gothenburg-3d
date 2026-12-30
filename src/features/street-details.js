@@ -76,14 +76,14 @@ export default {
         return kerbRuns(ctx, streets, crossings, p, side).filter((r) => r[2] !== NONE).map(([t0, t1]) => [at(t0), at(t1)]);
       };
       state.pavementAt = pavements(streets);
-      /** How high the kerbs and pavements at x,z are above the ground, 0 where there are none. No tile has to be there for it: cafés put their tables on it. It still counts the scraps that kerbRuns leaves out: no table stands there. */
-      const levels = new Map(); // slopedRuns() of the streets that were asked for
+      const levels = { 1: new Map(), [-1]: new Map() }; // side -> piece of a street -> slopedRuns(), of those that were asked for
       const levelAt = (p, side, t) => {
-        const key = `${p.id},${p.i},${side}`;
-        if (!levels.has(key)) levels.set(key, slopedRuns(ctx, streets, crossings, p, side));
-        const r = levels.get(key).find(([t0, t1, st]) => st !== NONE && t >= t0 && t <= t1);
+        if (p.setts || ctx.baysComing) return null; // level everywhere; or the parking bays will still change it
+        if (!levels[side].has(p)) levels[side].set(p, slopedRuns(ctx, streets, crossings, p, side));
+        const r = levels[side].get(p).find(([t0, t1, st]) => st !== NONE && t >= t0 && t <= t1);
         return r && between(r[3], r[4], (t - r[0]) / (r[1] - r[0]));
       };
+      /** How high the kerbs and pavements at x,z are above the ground, 0 where there are none. No tile has to be there for it: cafés put their tables on it. It still counts the scraps that kerbRuns leaves out: no table stands there. */
       state.pavedAt = (x, z) => {
         let top = 0;
         for (const p of streets.kerbedNear(x, z, KERB_W + PAVE_MOST + WIDE_STEPS * STEP_W)) {
@@ -92,8 +92,10 @@ export default {
           if (d < 0 || d > KERB_W + paveW(p, ex, ez) + (t > 0 && t < 1 || goesOn(streets, p, t >= 1) ? p.wide ? WIDE_STEPS : MAX_STEPS : 0) * STEP_W) continue;
           const st = sideState(ctx, streets, crossings, p, cx, cz, ex, ez), kind = st & 3;
           if (kind === NONE || (kind === KERB_ONLY && d >= KERB_W)) continue;
-          const shape = profile(p, st, ex, ez), level = levelAt(p, side, t) ?? shape.level;
-          if (d < KERB_W + shape.width) top = Math.max(top, d < KERB_W ? level.ky : topAt(shape, level, d - KERB_W));
+          const shape = profile(p, st, ex, ez);
+          if (d >= KERB_W + shape.width) continue;
+          const level = levelAt(p, side, t) ?? shape.level;
+          top = Math.max(top, d < KERB_W ? level.ky : topAt(shape, level, d - KERB_W));
         }
         return top;
       };
@@ -596,7 +598,7 @@ function stateBeyond(ctx, streets, crossings, p, side, end) {
   const q = nextPiece(streets, p, end);
   if (q) return sideState(ctx, streets, crossings, q, ...framesOf(q, side)(end ? Math.min(0.02 / q.len, 0.5) : 1 - Math.min(0.02 / q.len, 0.5)));
   const x = end ? p.bx : p.ax, z = end ? p.bz : p.az, out = end ? 1 : -1;
-  const arm = streets.armsAt(x, z).find((a) => a.p !== p && a.p.kerb && (a.ux * p.ux + a.uz * p.uz) * out > 0.9995); // where it turns, bend() closes the gap and slopes
+  const arm = streets.armsAt(x, z).find((a) => a.p !== p && a.p.kerb && (a.ux * p.ux + a.uz * p.uz) * out > 0.9995); // where it turns, bend() slopes on the outside; on the inside the two lie over each other
   return arm ? sideState(ctx, streets, crossings, arm.p, x + arm.ux * 0.1, z + arm.uz * 0.1, -arm.uz * side * out, arm.ux * side * out) : NONE;
 }
 
@@ -608,14 +610,15 @@ function slopedRuns(ctx, streets, crossings, p, side) {
   const runs = kerbRuns(ctx, streets, crossings, p, side), [, , ex, ez] = framesOf(p, side)(0.5), out = [];
   const levelOf = (st) => profile(p, st, ex, ez).level;
   const meet = (st, own, next) => {
-    if (next === NONE || p.setts) return own;
+    if (next === NONE) return own;
     const o = levelOf(next), py = Math.min(own.py, o.py);
     return { ky: Math.min(own.ky, o.ky), py, end: Math.min(py, (next & 3) === KERB_ONLY ? own.end : Math.max(own.end, o.end)) };
   };
   const same = (a, b) => Math.abs(a.ky - b.ky) + Math.abs(a.py - b.py) + Math.abs(a.end - b.end) < 0.005;
   runs.forEach(([t0, t1, st], i) => {
     if (st === NONE) return out.push([t0, t1, st]);
-    const own = levelOf(st), beyond = (end) => (p.setts ? NONE : stateBeyond(ctx, streets, crossings, p, side, end));
+    const own = levelOf(st), beyond = (end) => stateBeyond(ctx, streets, crossings, p, side, end);
+    if (p.setts) return out.push([t0, t1, st, own, own]); // level everywhere
     const a = meet(st, own, i ? runs[i - 1][2] : beyond(0)), b = meet(st, own, i + 1 < runs.length ? runs[i + 1][2] : beyond(1));
     const up = !same(a, own), down = !same(b, own), s = Math.min(SLOPE / p.len, (t1 - t0) / (up && down ? 2 : 1)), ta = up ? t0 + s : t0, tb = down ? t1 - s : t1;
     if (up) out.push([t0, ta, st, a, own]);
@@ -627,10 +630,13 @@ function slopedRuns(ctx, streets, crossings, p, side) {
 
 function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
   const frame = framesOf(p, side), walks = ((p.walks ??= {})[side] = []);
+  let start = 0; // of the run that the sloping parts belong to
   slopedRuns(ctx, streets, crossings, p, side).forEach(([t0, t1, st, a, b], i, all) => {
     if (st === NONE) return;
-    if (!p.setts) wear.gutter(p, side, t0 * p.len, t1 * p.len, flat);
-    follow(t0, t1, st, a, b, all[i - 1]?.[2] !== st, all[i + 1]?.[2] !== st);
+    const first = all[i - 1]?.[2] !== st, last = all[i + 1]?.[2] !== st;
+    if (first) start = t0;
+    if (last && !p.setts) wear.gutter(p, side, start * p.len, t1 * p.len, flat);
+    follow(t0, t1, st, a, b, first, last);
   });
 
   /** Split a run until its straight edge stays within 2 cm of the ground. */
@@ -648,7 +654,7 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
 
   function emitRun(t0, t1, st, a, b, first, last) {
     const A = frame(t0), B = frame(t1), va = (p.from + t0 * p.len) / PAVE.size, vb = (p.from + t1 * p.len) / PAVE.size;
-    const shape = profile(p, st, A[2], A[3]), { width, from, fall } = shape, hw = p.hw, back = hw + KERB_W, edge = back + width;
+    const shape = profile(p, st, A[2], A[3]), { width } = shape, hw = p.hw, back = hw + KERB_W, edge = back + width;
     const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, paveY(ctx, x, z) + y, z]; };
     const nx = -p.uz * side, nz = p.ux * side; // away from the road
     const ky = (l) => l.ky, low = () => 0, top = (d) => (l) => topAt(shape, l, d);
