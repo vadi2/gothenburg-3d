@@ -17,13 +17,12 @@ check('there are islands all over the city', list.length > 450, `${list.length}`
 for (const [name, x, z] of [['Eklandagatan and Gibraltargatan', 1147, 2283], ['the same, to the north', 1168, 2249], ['Fridhemsgatan', -3600, 2775], ['Högsboleden and Slottsskogsgatan', -1968, 3359]]) {
   check(`an island at ${name}`, !!at(x, z) || list.some((o) => Math.hypot(o.x - x, o.z - z) < 4));
 }
-const REACH = 1.5; // m, wider than half of anything
 /** Which islands come closer than `half` to the line xz? */
 function hit(half, xz) {
   const found = new Set();
   for (let i = 0; i + 3 < xz.length; i += 2) {
     const [ax, az, bx, bz] = [xz[i], xz[i + 1], xz[i + 2], xz[i + 3]], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.5) || 1;
-    for (const o of new Set(grid.near((ax + bx) / 2, (az + bz) / 2, Math.hypot(bx - ax, bz - az) / 2 + REACH))) for (let k = 0; k <= n && !found.has(o); k++) {
+    for (const o of new Set(grid.near((ax + bx) / 2, (az + bz) / 2, Math.hypot(bx - ax, bz - az) / 2 + half))) for (let k = 0; k <= n && !found.has(o); k++) {
       const x = ax + ((bx - ax) * k) / n, z = az + ((bz - az) * k) / n, r = o.ring;
       if (pointInRing(x, z, r) || r.some((_, j) => j % 2 === 0 && distSqToSegment(x, z, r[j], r[j + 1], r[(j + 2) % r.length], r[(j + 3) % r.length]) < half * half)) found.add(o);
     }
