@@ -82,7 +82,7 @@ over it all a wide flat roof of corrugated sheet that stands out 2 to 3 m all ro
 ## The square and the park
 - **What the square looks like as a whole** ([linne-tram-report], pages 33, 37 and 42): masts everywhere, a dozen tapering pale grey ones with a web of thin wires between them; hanging white bell-shaped lamps, one or two to a post; large trees only at the edges.
   Footways of concrete slabs, about 35 by 35 cm (a), worn to brown-grey, with single strips of setts between footway and road; traffic islands of setts with a granite kerb; black posts with an orange top. *Game*: white setts under the shelters, round-crowned small trees all over the middle.
-- **Linnéplatsen**: an oval of grass in the middle with pale grey-green masts and traffic lights; the second roundabout is paved with setts. A row of trees before Malmgården.
+- **Linnéplatsen**: an oval of grass in the middle with pale grey-green masts and traffic lights; the second roundabout is paved with setts. **The roundabout at (-811,1889) is paved all over in the aerial photos of 2021 and 2025, without grass**: [from above](linne-haga-majorna-from-above.md). A row of trees before Malmgården.
 - **Entrance to Slottsskogen**: a straight asphalt road, **5 to 6 m wide** (measured in the aerial photos; from people on it this page guessed 8 to 10), grey `#999aa7`, pale further in ([from above](busy-places-from-above.md)), with a pale edge of kerb or setts. **Large trees close on both
   sides, some of them dark red beeches**, big round planters, globe lamps. *Game* from -938,1935 facing yaw 30 (again on 43847963): a plain asphalt road without kerb, planters or beeches; single trees stand well back on lawn, two of them spruces.
 - **Park lamps**: a white ball on a thin dark green mast.
