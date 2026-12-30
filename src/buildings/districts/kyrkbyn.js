@@ -51,7 +51,7 @@ export const LOOKS = {
   // The care home on Byalagsgatan: wings under low hipped roofs of grey sheet, dark brick.
   kyrkCare: { style: LAMELLA, plain: 1, walls: ['#7d5749'], brick: 1, roof: 'gabled', pitch: 0.22, sheet: '#666d70', tiles: 2, boxes: { at: [] } },
   // Byalagsgatan's east side: white slabs under low grey-brown roofs (drawn as sheet; felt on a low gable becomes tiles), and two under brown tiles.
-  kyrkFelt: { style: LAMELLA, walls: ['#dcdad3'], roof: 'gabled', pitch: 0.2, sheet: '#8d877d', trim: 1, balcony: { cols: ['#d6d3ca'], every: 2, to: [-1, 0.2] } },
+  kyrkFelt: { style: LAMELLA, walls: ['#dcdad3'], roof: 'gabled', pitch: 0.2, sheet: '#69625b', trim: 1, balcony: { cols: ['#d6d3ca'], every: 2, to: [-1, 0.2] } },
   kyrkGallery: { style: LAMELLA, walls: ['#dcdad3'], roof: 'gabled', pitch: 0.35, felt: '#8f7468', tiles: 2, trim: 1, boxes: { at: [] }, balcony: { cols: ['#d6d3ca'], every: 3, to: [-1, 0] } },
   kyrkNewWhite: { style: LAMELLA, walls: ['#dcdbd5'], roof: 'flat', cap: '#d0d0cb', felt: '#c4c5c2', fresh: 1, plain: 1 },
 };

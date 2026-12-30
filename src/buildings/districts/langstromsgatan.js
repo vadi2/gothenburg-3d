@@ -4,9 +4,9 @@ import { LAMELLA } from '../styles.js';
 import { withPanels } from './flat-roof-panels.js';
 import { settleHouses } from './settle.js';
 
-const WEST = [-1, 0], GREY_SHEET = '#737d82';
+const WEST = [-1, 0], GREY_SHEET = '#4f5b65';
 // Light grey concrete under a hipped roof of grey sheet; each house has a colour of its own on the ends, which have no windows.
-const slab = (gable) => ({ style: LAMELLA, felt: '#7d878b', sheet: GREY_SHEET, walls: ['#c4c4bf', '#bfc0bc'], roof: 'hipped', hall: 4, fresh: 1, foot: [0.5, '#9a9a96'],
+const slab = (gable) => ({ style: LAMELLA, felt: GREY_SHEET, sheet: GREY_SHEET, walls: ['#c4c4bf', '#bfc0bc'], roof: 'hipped', hall: 4, fresh: 1, foot: [0.5, '#9a9a96'],
   gable, balcony: { cols: ['#d3d6d5'], every: 4, wide: 1, long: 1, to: WEST } });
 const fresh = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'flat', deck: ['#6d757a'], ...more });
 
@@ -24,7 +24,7 @@ export const LOOKS = {
   // "Botellet", 1967: a hotel for unmarried workers. Red brick and red tiles, wide balconies with fronts of light grey concrete.
   langHotel: { style: LAMELLA, felt: '#c08070', walls: ['#7c4a40', '#794a41'], brick: 1, roof: 'hipped', tiles: 1, hall: 4, balcony: { cols: ['#bdbcb6'], every: 5, wide: 1, long: 1 } },
   // Its shops: one floor in grey-white boards.
-  langShops: { style: LAMELLA, felt: '#b37f70', walls: ['#c9c8c1'], roof: 'flat', cap: '#6f8a78', board: 0.4, plain: 1 },
+  langShops: { style: LAMELLA, felt: '#6d6963', walls: ['#c9c8c1'], roof: 'flat', cap: '#6f8a78', board: 0.4, plain: 1 },
 };
 
 LOOKS.langPinkArms = withPanels(-3862, -2162.5, LOOKS.langPinkBrick);
