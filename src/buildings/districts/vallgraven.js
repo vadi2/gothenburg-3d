@@ -1,6 +1,6 @@
 // Houses inside the moat as photos show them: docs/reference/curiosa-artilleriet-old-library.md (the yard behind Magasinsgatan), wall-paintings.md (the hotel
 // at Grönsakstorget), sveahuset-dickson-auction-house.md (Victoriapassagen) rosenlund-canal.md and botanic-pool-ship-hotel.md (Kungstorget). Heights are the city's; colours seen at dusk are made lighter.
-import { MODERN, STONE } from '../styles.js';
+import { LAMELLA, MODERN, STONE } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
 // Windows that several walls share, see grid() in wall-art.js.
@@ -18,9 +18,16 @@ export const LOOKS = {
   yardCream: { style: STONE, walls: ['#e3d6b8'], seed: 110, hall: 3, sheet: '#9a4a40', art: [
     { kind: 'flowers', to: [0.28, -0.96], near: [-267, -460], wall: '#e2d8c2', seed: 11 }, { kind: 'stair', near: [-265, -456], hex: '#6e3529' }] },
   // Grönsakstorget: one outline on the map, three houses.
-  moatHotel: { style: STONE, walls: ['#9a9097'], seed: 85, hall: 4, sheet: '#86aa99', dormers: 1, art: [{ kind: 'hotel', to: [0.45, -0.89] }] },
-  moatNeighbour: { style: STONE, walls: ['#b9ae9c'], seed: 85, hall: 4, sheet: '#6b5a62' },
-  moatLow: { style: STONE, walls: ['#cfc3ac'], seed: 110, hall: 3, sheet: '#86aa99' },
+  moatHotel: { style: STONE, walls: ['#dfddd6'], plain: 1, seed: 85, hall: 4, sheet: '#93a89b', dormers: 0, art: [{ kind: 'hotel', to: [0.45, -0.89] }] },
+  moatNeighbour: { style: STONE, walls: ['#dccfae'], plain: 1, seed: 101, hall: 4, sheet: '#a5cdb9', dormers: 0, corners: '#cfccc3', foot: [4.6, '#cdcac2', 0, 0, 1] },
+  moatLow: { style: STONE, walls: ['#d3d0c8'], plain: 1, seed: 110, hall: 4, sheet: '#a5cdb9' },
+  // The street east of it: a smooth white house round a small yard, round dormers in a green roof; then the store on Kungstorget and its rebuilt corner of the 1980s.
+  basarWhite: { style: LAMELLA, walls: ['#dbdad5'], plain: 1, sober: 2, seed: 85, hall: 4, roof: 'mansard', sheet: '#a9cdb6', dormers: 0, grounded: 2, noPlant: 1, art: [{ kind: 'lucarnes', to: [-0.89, -0.46], min: 10, hex: '#a9cdb6', every: 2.4, w: 1.1, h: 1.2, back: 0.6, y: 0.3, deep: 2 }] },
+  squareStoreCorner: { style: LAMELLA, walls: ['#d8cfc8'], plain: 1, sober: 2, seed: 85, hall: 5, roof: 'hipped', sheet: '#b3d6c6', dormers: 0, grounded: 2, noPlant: 1, foot: [3.6, '#a9a49b', 0, 0, 1], art: [
+    { kind: 'grid', to: [0.83, -0.56], near: [26.3, -503.5], wall: '#8b9d9d', every: 1.25, w: 1.1, h: 2.3, frame: '#dfe6e4', bars: 1 }] },
+  squareStore: { style: STONE, walls: ['#d9ceb4'], plain: 1, seed: 85, hall: 5, sheet: '#a9cdb6', roof: 'flat', skirt: [5, 2, '#a3c9bf'], deck: ['#bcd3bf'], dormers: 0, noPlant: 1, works: [
+    { at: [-30.5, 448.8, -5, 435.6, -2.9, 439.6, -28.4, 452.8], skin: 'panel', walls: 2.9, rise: 0.4 }, { at: [-28.4, 453.2, -2.9, 440, 0.2, 446.4, -25, 459.6], skin: 'white', walls: 2.9, rise: 0.3 },
+    { at: [-0.5, 454, 6.3, 451.6, 9.2, 459.8, 2.4, 462.4], skin: 'dark', walls: 3.2 }, { at: [-14.5, 456.6, -8, 453, -5, 458.4, -11.5, 462], skin: 'steel', walls: 3.6 }, { at: [-9, 462, -4.8, 460.4, -2.8, 465.8, -7.2, 467.4], skin: 'steel', walls: 3.6 }] },
   // Beside Sveahuset: white, that is all the photo shows of it.
   besideSveahuset: { style: STONE, walls: ['#e3e0d8'], seed: 76, hall: 5 },
   // Victoriapassagen, and the east end of the house beside it clad in black slabs.
@@ -85,7 +92,7 @@ export const LOOKS = {
 // A point inside each house (metres east and north) and its look. Heights are the map's.
 const HOUSES = [
   [-281, -465, 'yardPink'], [-249, -447, 'yardCream'],
-  [-70, -488, 'moatHotel', 17.5], [-110, -480, 'moatNeighbour', 17.5], [-75, -461, 'moatLow', 12.7],
+  [-70, -488, 'moatHotel', 19.5, 2], [-110, -480, 'moatNeighbour', 19.5, 2], [-75, -461, 'moatLow', 14.9, 2], [-48, -472, 'basarWhite', 14.6, 2], [-10, -430, 'squareStore', 17.2, 2], [5, -500, 'squareStoreCorner', 18, 2],
   [-248, -205, 'besideSveahuset'],
   [-68, -392, 'victoria'], [-90, -399, 'victoriaNext'],
   [-460, -704, 'barredGlass'],
