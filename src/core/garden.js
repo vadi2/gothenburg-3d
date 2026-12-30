@@ -5,9 +5,10 @@
 const GARDEN = [364, 214, 376, 183, 391, 162, 416, 144, 443, 127, 474, 107, 491, 86, 495, 69, 474, 24, 464, -2, 603, 0, 618, 1, 632, 11, 641, 23, 644, 172, 640, 186, 625, 218, 594, 283, 558, 288, 548, 276, 512, 306, 512, 366, 440, 414, 372, 372, 380, 347, 372, 276];
 const ROSES = [ // narrow paths: a web of them in the rose gardens, and those in and beside the playground, cut through the lawn
   [545, 96, 549, 78, 583, 45, 608, 40, 620, 53, 614, 78, 572, 104, 556, 108], [573, 158, 584, 146, 612, 143, 626, 160, 622, 186, 594, 204, 575, 184],
+  [584, 118, 620, 94, 626, 98, 620, 129, 604, 134, 595, 136], // the thicket behind the greenhouse
   [436, 280, 479, 280, 479, 345, 436, 345],
 ];
-const WIDE = 4, NARROW = 2, BETWEEN_BEDS = 1.5; // m; the last in the two rose gardens, off the photo of 2021. pipeline/garden_yard.py lays the beds beside these
+const WIDE = 4, NARROW = 2, BETWEEN_BEDS = 1.5; // m; the last in the two rose gardens and the thicket, off the photo of 2021. pipeline/garden_yard.py lays the beds beside these
 
 const within = (r, x, z) => {
   let odd = false;
@@ -15,8 +16,16 @@ const within = (r, x, z) => {
   return odd;
 };
 export const inGarden = (x, z) => x > 364 && x < 644 && z > -2 && z < 414 && within(GARDEN, x, z);
-/** Where gravel yards are of the garden's pink-grey stone: there, at the southern end of Heden on the playground and in the preschool's yard, on Odinsplatsen, in the entrance park of Slottsskogsvallen, and in the west of Slottsskogen on the big gravel field and in the dog park. */
-export const pinkGravel = (x, z) => inGarden(x, z) || atEntrance(x, z) || (x > 685 && x < 825 && z > 650 && z < 770) || (x > 1037 && x < 1103 && z > -302 && z < -236) || (x > -1914 && x < -1744 && z > 2822 && z < 3054) || (x > -1783 && x < -1714 && z > 2010 && z < 2082);
+// Where gravel yards are of the garden's pink-grey stone, besides the garden and the entrance park: from x to x, from z to z.
+const PINK = [
+  [685, 825, 650, 770], // the southern end of Heden, on the playground and in the preschool's yard
+  [650, 790, 376, 506], // the northern field there
+  [186, 258, 440, 562], // round Stora Teatern
+  [333, 376, 1110, 1172], // before the tower of Vasakyrkan
+  [1037, 1103, -302, -236], // Odinsplatsen
+  [-1914, -1744, 2822, 3054], [-1783, -1714, 2010, 2082], // in the west of Slottsskogen: the big gravel field, and the dog park
+];
+export const pinkGravel = (x, z) => inGarden(x, z) || atEntrance(x, z) || PINK.some(([west, east, north, south]) => x > west && x < east && z > north && z < south);
 
 /** The entrance park of Slottsskogsvallen: its outline is that of its paths and gravel, see pipeline/small_parks.py. */
 const atEntrance = (x, z) => x > -1692 && x < -1560 && z > 3044 && z < 3192;
@@ -32,7 +41,7 @@ export function gardenPath({ c, p, br, s }) {
   if (there < n / 6) return undefined;
   const m = 2 * (n >> 2), x = (p[m - 2] + p[m]) / 20, z = -(p[m - 1] + p[m + 1]) / 20; // the middle of its middle piece
   const i = ROSES.findIndex((r) => within(r, x, z));
-  return i < 0 ? WIDE : i < 2 ? BETWEEN_BEDS : NARROW;
+  return i < 0 ? WIDE : i < 3 ? BETWEEN_BEDS : NARROW;
 }
 
 /** Seminarieparken, up to the foot of the seminary's hill. */

@@ -50,6 +50,7 @@ import { BASIN_STEPS, BREAKWATER, PONTOONS } from '../landmarks/eriksberg-pontoo
 import { ERIKSBERG_SHIPS } from '../landmarks/eriksberg-ships.js';
 import { PIER_BOATS, SHIP_PROPELLERS, STAGE } from '../landmarks/eriksberg-pier.js';
 import { ERIKSBERG_HALLS } from '../landmarks/eriksberg-halls.js';
+import { JATTESTEN_TERRACE } from '../landmarks/jattesten-terrace.js';
 
 const WHITE = '#ece8df', RED = '#a2372f';
 /** Glass colours mirror the sky (g = how strongly), and `lit` is the share of panes with a light on at night. */
@@ -93,6 +94,7 @@ export default {
       MOAT_BOAT,
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
       ...ERIKSBERG_HALLS,
+      JATTESTEN_TERRACE,
       LOOKOUT,
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
       ...RINGON_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: ringonCrane(c, tips) })),

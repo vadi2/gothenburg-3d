@@ -37,7 +37,7 @@ export const hedgeParts = ({ len }) => [[0, 0.2 - len / 2, 0, len / 2 - 0.2, 0.2
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 const kindOf = (mix, x, z) => { const pick = hash(x, z, 93); return KINDS[mix.findIndex((v) => pick < v)] ?? 'low'; };
 
-/** The squares of cemetery-quarters.json: (x, z) => "s" stones in a lawn, "f" frames in a lawn, "g" frames on gravel, "." elsewhere. */
+/** The squares of cemetery-quarters.json: (x, z) => "s" stones in a lawn, "f" frames in a lawn, "g" frames on gravel, "-" no graves, "." elsewhere. */
 export const quarterAt = ({ cell, yards }) => {
   const squares = new Map(), key = (i, j) => i * 1e5 + j; // the corners of all yards lie on the same lattice
   for (const { x, y, rows } of yards) rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const k = key(x / cell + i, j - y / cell); if (row[i] !== '.' && !squares.has(k)) squares.set(k, row[i]); } });
@@ -85,7 +85,7 @@ export function* placeGraves(ctx) {
     const road = off && ctx.nearestRoad(x, z, off + 1);
     if (off) { last.x = x; last.z = z; last.dist = road ? road.dist : Infinity; }
     if (road && (road.dist < off - 0.25 || road.dist < road.seg.width / 2 + 0.9)) return false; // here another path is nearer: its own rows
-    return !onDrive(x, z) && !ctx.blockedAt(x, z) && !byWall(x, z) && !inDoorway([x, z, x, z, 0.4]) && !ctx.terrain.rockAt?.(x, z) && !(ctx.terrain.woodAt?.(x, z) > 0.5) && !ctx.postAt?.(x, z, 0.5);
+    return !onDrive(x, z) && quarterOf(x, z) !== '-' && !ctx.blockedAt(x, z) && !byWall(x, z) && !inDoorway([x, z, x, z, 0.4]) && !ctx.terrain.rockAt?.(x, z) && !(ctx.terrain.woodAt?.(x, z) > 0.5) && !ctx.postAt?.(x, z, 0.5);
   };
 
   const put = (x, z, rot, mix) => {
