@@ -60,7 +60,7 @@ export const MERGE_LINE = 0.3; // m wide, the dashes between a highway and a lan
 /** After the city's technical handbook: dashes of 1 m every 4 m between the two directions, and an unbroken line towards those who walk. */
 function cycleLines(s) {
   const middle = { w: 0.1, dash: 1, gap: 3 }, parts = dividedPath(s);
-  if (parts) return [{ ...middle, off: parts.ride.off }, { off: parts.walk.off - Math.sign(parts.walk.off) * parts.walk.w / 2, w: 0.1, dash: 4, gap: 0 }];
+  if (parts) return [...(s.ow ? [] : [{ ...middle, off: parts.ride.off }]), { off: parts.walk.off - Math.sign(parts.walk.off) * parts.walk.w / 2, w: 0.1, dash: 4, gap: 0 }];
   return s.f || s.ow || roadWidth(s) < 2 ? [] : [{ ...middle, off: 0 }];
 }
 /** How many lanes a street has, of both directions together: as mapped (`ln`), else two, or one in a one-way street that is narrow or no main street. Never more than fit. */

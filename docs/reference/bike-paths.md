@@ -57,6 +57,10 @@ the squares for bikes and the signal there. `tests/bike-routes.mjs` holds the pa
 - Linnégatan's east side at (-862, 1446), from a photo of 28 April 2025, from the kerb: a strip of setts with trees, lamps and parking machines, grey asphalt with a bike and an arrow painted on it, a white line, and reddish asphalt up to the gardens. The city's measured edge, 3.1 m from the
   kerb, is that white line, not the edge of the path. From the air (2025) the strip by the kerb is about 1.2 m, the asphalt for bikes 1.9 m and the red side 2.4 m wide: `DIVIDER` in `pipeline/ride_side.py`, and `wk` in `roads.json`,
   the width of the side to walk on where it is not the usual 2 m.
+- Sprängkullsgatan's west side from the university's entrance (-461, 1242) to Pilgatan (-395, 1149), from photos of 28 April 2025: slabs from the kerb to the wall, no asphalt for bikes and no line, though OpenStreetMap says so. Trees, benches and bike stands stand in a strip
+  of 1.4 m along the kerb, everybody rides and walks on the 2.4 m behind it. The city has measured both. It is a "path" of slabs in the game (`SEEN` in `pipeline/seen_streets.py`).
+- On either side of most main streets lies a path for bikes in one direction: Linnégatan, Första Långgatan and Stora Badhusgatan among them. OpenStreetMap has it as "oneway:bicycle", yes on 26 km and no on 25 km. `pipeline/one_way_paths.py` marks 103 paths, 25.8 km, that
+  the game had in both directions until 30 December: no dashes down the middle, arrows, and nobody rides against the others.
 - KartaView (https://kartaview.org) shows photos from the street with their place and date, without an account. Used to look at only: nothing of it is in the game.
 
 ### On a hillside
