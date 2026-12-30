@@ -72,6 +72,21 @@ function beside(tracks) {
   return (x, z) => grid.at(x, z).some((s) => distSqToSegment(x, z, ...s) < CLEAR * CLEAR);
 }
 
+/** Gives a function: how high the ground counts for a tram on the track nearest to x, z: evened out as the track is. Undefined where there is none. Not in draw(), or it would keep all the corners there. */
+function tramHeights(trams, H) {
+  const base = (q) => (q.deck ? q.y : Math.max(q.y, H(q.x, q.z)));
+  return (x, z) => {
+    let best = BESIDE * BESIDE, y;
+    for (const [a, b] of trams.at(x, z)) {
+      const d = distSqToSegment(x, z, a.x, a.z, b.x, b.z);
+      if (d >= best) continue;
+      const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+      best = d; y = base(a) + (base(b) - base(a)) * t;
+    }
+    return y;
+  };
+}
+
 async function draw(ctx, tracks, pause) {
   const { THREE } = ctx, group = new THREE.Group(), beds = new Map(), rails = new Map(), iron = Object.fromEntries(Object.entries(RAIL_COLOURS).map(([k, v]) => [k, new THREE.Color(v).toArray()]));
   group.name = 'beyond-rails';
@@ -82,7 +97,7 @@ async function draw(ctx, tracks, pause) {
   };
   const across = (q, u) => [q.x + q.nx * u, q.z + q.nz * u];
   const H = ctx.terrain.drawnAt, ends = bridgeEnds(ctx.bridges), raised = new Grid(20), decks = new Grid(20), all = new Grid(20), walls = new Map(), colours = [CONCRETE, VIADUCT].map((c) => new THREE.Color(c).toArray());
-  const trams = new Grid(20), base = (q) => (q.deck ? q.y : Math.max(q.y, H(q.x, q.z)));
+  const trams = new Grid(20);
   const lines = tracks.map((track) => {
     const line = sections(track);
     line.c = track.c;
@@ -100,17 +115,7 @@ async function draw(ctx, tracks, pause) {
     }
     return line;
   });
-  /** How high the ground counts for a tram on the track nearest to x, z: evened out as the track is. Undefined where there is none. */
-  ctx.farRailAt = (x, z) => {
-    let best = BESIDE * BESIDE, y;
-    for (const [a, b] of trams.at(x, z)) {
-      const d = distSqToSegment(x, z, a.x, a.z, b.x, b.z);
-      if (d >= best) continue;
-      const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
-      best = d; y = base(a) + (base(b) - base(a)) * t;
-    }
-    return y;
-  };
+  ctx.farRailAt = tramHeights(trams, H);
   for (const [n, track] of tracks.entries()) {
     const line = lines[n], yard = holdsWagons(track.p), half = HALF[track.c], lift = LIFT - (n % 4) * 0.006; // where two meet at a switch
     for (const q of line) {
@@ -227,6 +232,7 @@ async function draw(ctx, tracks, pause) {
       const m = new THREE.Mesh(g, material);
       m.name = `beyond-rails-${name}`;
       m.matrixAutoUpdate = false;
+      m.receiveShadow = true;
       if (name === 'rails') m.userData.maxDist = SEEN;
       group.add(m);
     }

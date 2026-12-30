@@ -3,6 +3,7 @@
 // from the other. trees.js places and fades them.
 import { SHAPE_OF, SPECIES } from './close-up.js';
 import { VIEWS } from './cards.js';
+import { CLEAR } from '../../core/tall-fog.js';
 
 export const UPS = [5, 22, 42, 66]; // degrees above the horizon that the pictures are taken from
 export const ABOVE = ['materials/trees-above-colour.webp', 'materials/trees-above-sun.webp'];
@@ -15,6 +16,8 @@ export const BOXES = [
   4.72, -6.32, 3.34, 4.72, -5.89, 3.88, 4.72, -4.94, 4.72, 4.72, -4.19, 5.04, // linden-forked
   4.51, -6.21, 3.98, 4.51, -5.89, 4.19, 4.51, -5.47, 4.09, 4.41, -5.04, 3.88, // linden-full
   4.19, -6.32, 4.51, 4.19, -5.89, 4.51, 4.19, -4.83, 4.62, 4.19, -3.98, 4.51, // linden-oval
+  3.77, -6.21, 4.09, 3.77, -5.89, 4.19, 3.77, -4.83, 4.30, 3.77, -3.34, 4.41, // pine
+  4.41, -6.21, 4.94, 4.41, -5.89, 5.15, 4.41, -4.72, 4.83, 4.30, -3.77, 4.94, // woodland
 ];
 const ROWS = UPS.length * SPECIES.length;
 const between = (k) => { const m = (UPS[k] + UPS[k + 1]) / 2; return `smoothstep(${(m - 4).toFixed(1)}, ${(m + 4).toFixed(1)}, up)`; };
@@ -30,6 +33,10 @@ export function aboveGeometry(THREE) {
   return g;
 }
 
+const HAZY = 0.5;
+/** From high up one sees further than from the street. From CLEAR on fewer and fewer trees are drawn, at last this share of them, d m away; each is so much wider that a wood stays as closed (`spread`). */
+export const hazy = (d) => Math.max(HAZY, Math.min(1, 1 - (d - CLEAR) / (2 * CLEAR)));
+
 /** Turns the card to the camera and picks the pictures: two sides, two heights. Needs uBoxes. (cameraPosition: in the mirror image of the water it is another one.) */
 export const ABOVE_VERTEX = `
   mat3 own = mat3(instanceMatrix);
@@ -40,10 +47,11 @@ export const ABOVE_VERTEX = `
   int one = (int(shape) * ${UPS.length} + int(vLevels.x)) * 3, two = (int(shape) * ${UPS.length} + int(vLevels.x) + 1) * 3;
   vec3 box = vec3(uBoxes[one], uBoxes[one + 1], uBoxes[one + 2]);
   if (vLevels.y > 0.0) box = vec3(max(box.x, uBoxes[two]), min(box.y, uBoxes[two + 1]), max(box.z, uBoxes[two + 2]));
+  float spread = inversesqrt(clamp(1.0 - (distance(cameraPosition, instanceMatrix[3].xyz) - ${CLEAR.toFixed(1)}) / ${(2 * CLEAR).toFixed(1)}, ${HAZY}, 1.0));
   vec2 on = vec2(position.x * box.x, mix(box.y, box.z, position.y));
   vCard = on / ${SQUARE.toFixed(2)} + 0.5; vKind = iKind.x;
   vec3 across = normalize(vec3(toEye.z, 0.0, -toEye.x) + vec3(1e-5, 0.0, 0.0)), along = cross(toEye, across);
-  vec3 off = own[1] * ${MIDDLE.toFixed(2)} + across * on.x * 0.5 * (size.x + size.z) + along * on.y * length(vec2(size.y * along.y, size.x * toEye.y));
+  vec3 off = own[1] * ${MIDDLE.toFixed(2)} + across * on.x * 0.5 * (size.x + size.z) * spread + along * on.y * length(vec2(size.y * along.y, size.x * spread * toEye.y));
   transformed = off * own / (size * size); // back into the tree's own axes
   vec2 side = normalize((toEye * own).xz / size.xz + 1e-5);
   float turn = fract(atan(side.y, side.x) / 6.2831853) * ${VIEWS}.0;

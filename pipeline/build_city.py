@@ -5,7 +5,7 @@ Then: node pipeline/clear_streets.mjs OUT_DIR   (moves or drops buildings that s
 And:  python3 -I pipeline/ghosts.py OUT_DIR   (takes away houses that are not there, from the small file ghosts.json)
 And:  python3 -I pipeline/set_heights.py OUT_DIR   (measured heights, from the small file heights.json; after the steps that move or cut houses)
 And:  python3 -I pipeline/cut_levels.py OUT_DIR   (after set_roofs.py; inner city: cuts outlines where the measured roof jumps)
-And:  python3 -I pipeline/extend_water.py RAW_DIR OUT_DIR   (draws the river on past the edge of the map; build_terrain.py and build_outskirts.py come next)
+And:  python3 -I pipeline/extend_water.py OUT_DIR   (draws the river on past the edge of the map; build_terrain.py and build_outskirts.py come next)
 
 Coordinates: local metres around ORIGIN, x = east, y = north, rounded to 0.1 m and
 stored as integers (decimetres) to keep files small. The client converts to three.js
@@ -20,7 +20,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, bridge_ramps, bridges_over_streets, busways, car_parks, clear_doorsteps, cycle_paths, flex_stops, future_roads, kerbs_by_paths, lay_bys, new_cycle_paths, no_pavements, pack, path_edges, path_room, path_surfaces, pavement_widths, planned_tracks, road_ends, road_widths, round_bends, seen_streets, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, tram_stop_decks, yard_ways
+import around_houses, bridge_ramps, bridges_over_streets, busways, car_parks, clear_doorsteps, cycle_paths, flex_stops, future_roads, kerbs_by_paths, lay_bys, new_cycle_paths, no_pavements, pack, path_edges, path_room, path_surfaces, pavement_widths, planned_tracks, ride_side, road_ends, road_widths, round_bends, seen_streets, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, streets_off_paths, tram_stop_decks, yard_ways
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -340,14 +340,18 @@ def main(raw, out):
         street_widths.fix(segs, *layout, solid, rows)
         busways.fix(segs, *layout)
         bridge_ramps.fix(segs)
-        slid = {}
+        slid, slid_again = {}, {}
         path_edges.fix(segs, layout[1], blds, slid)  # once the streets lie where they are
+        ride_side.fix(segs, layout[1], blds, slid_again)
         road_widths.beside_ramps(segs)  # needs the measured widths
         path_room.fix(segs, blds)
         seen_streets.fix(segs)  # what only the eye finds
         no_pavements.fix(segs, *layout, no_pavements.plots(out))  # needs the widths, and counts along the streets as they are drawn
         pavement_widths.fix(segs, layout[1], no_pavements.plots(out))
         _, along_kerbs = kerbs_by_paths.fix(segs, layout[1], solid)  # once streets and paths are as wide as they are
+        _, along_paths = streets_off_paths.fix(segs, layout[1], solid, rows)
+        slid_out = {}
+        streets_off_paths.paths_out(segs, layout[1], blds, slid_out)
         lay_bys.fix(segs, layout[1], solid, rows)  # last: takes the setts and the missing pavements of its street along
     bridges_over_streets.fix(segs)  # once all that is counted along a street is there
     tram_stop_decks.laid(segs)  # last: it knows the ways up to the platforms by their final lines
@@ -387,8 +391,11 @@ def main(raw, out):
             along(pts.get(name, []))
             seen_streets.take_along(pts.get(name, []))
         path_edges.take_along(pts, slid)
+        path_edges.take_along(pts, slid_again)
         for name in street_middles.ON_STREETS:
             along_kerbs(pts.get(name, []))
+            along_paths(pts.get(name, []))
+        path_edges.take_along(pts, slid_out)
     write(out / "furniture.json", {"points": pts, "lines": lin})
 
     # ---------------- places (for shop signs, labels). Names kept for reference; the

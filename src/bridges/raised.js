@@ -6,6 +6,7 @@
 // them (and from river bridges) where they join.
 import { distSqToSegment } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { DOOR, LEVEL, isUpstairs } from './indoors.js';
 import { levelJoints } from './joints.js';
 import { levelTracks } from './tram-decks.js';
 
@@ -17,6 +18,7 @@ const RAIL_W = 3.2;              // deck width of one track
 const ONLY_BUSES = 2;            // the field "no" of a street, see pipeline/street_access.py
 const STAIRS = 3;                       // steps climb this much faster,
 const STEEP = 0.62;                     // and up to this steep to reach the ground at their foot
+const LOOSE = 2.5;                      // m above the ground up to which a way that just ends must come down to it. What ends higher leads to a door or a deck up there
 const JOINT = 0.6;                      // m above the ground from which a path that joins a bridge gets a ramp
 const STAYS = new Set(['Vegagatan', 'Kustgatan', 'Egnahemsvägen', 'Södra Ågatan']); // streets that lie on the ground on the city's aerial photo, the last by the map: a ramp comes down where it meets one, steeper if need be
 const LEAVES = 25;                      // m: so close to its own bridge such a street may still be on the way down
@@ -75,21 +77,19 @@ export function findViaducts(segments) {
 /**
  * segments, boxes: all streets and their world bounds [x0, z0, x1, z1]. owned: those drawn as bridges over water, bridges:
  * their decks [{ s, pts, hw }], carryOn(pts): brings a raised track down along the bridge it leads to, viaducts: see above, fixed: the height of their vertices by key(). Cut streets are changed in place and their other parts appended to `segments`.
- * Returns { decks: [{ s, pts: [{ x, z, y, base }] }], cuts: [{ s, parts }], free(x, z, r) }, y being the height of the deck and free() whether
- * a column of radius r there stands clear of all streets on the ground.
+ * Returns { decks: [{ s, pts: [{ x, z, y, base }] }], cuts: [{ s, parts }] }, y being the height of the deck.
  */
 export function findRaised(city) {
   const decks = [], cuts = [], above = heights(), water = heights();
   for (const d of city.bridges) water.add(d, d.hw);
-  const frees = [], riders = findRiders(city);
+  const riders = findRiders(city);
   for (const kind of riders.size ? [KINDS[0], KINDS[1], RIDE, KINDS[2]] : KINDS) {
     const found = raise(kind, { ...city, riders }, above, water);
     for (const d of found.decks) { decks.push(d); above.add(d, widthOf(d.s) / 2); }
     cuts.push(...found.cuts);
     if (kind === KINDS[0]) for (const { s, pts } of found.decks) { city.carryOn(pts); riders.delete(s); } // up already, as part of a longer line
-    if (kind.on !== WALK && !kind.ride) frees.push(found.free);
   }
-  return { decks, cuts, free: (x, z, r) => frees.every((f) => f(x, z, r)) };
+  return { decks, cuts };
 }
 
 /** Tram bridges on land that lie in the bridge of a street, vertex on vertex, and the tracks that lead to them. */
@@ -142,10 +142,15 @@ export function cutRailBridges(segments, inWater) {
       return [Math.round(p[2 * i - 2] + (p[2 * i] - p[2 * i - 2]) * t), Math.round(p[2 * i - 1] + (p[2 * i + 1] - p[2 * i - 1]) * t)];
     };
     const wet = (a, b) => { for (let d = a; d <= b; d += 40) { const [x, y] = at(d); if (inWater(x / 10, -y / 10)) return true; } return false; };
+    // To a point of the map close by, if there is one: a piece of 14 cm, in whole decimetres, points up to 45 degrees off, and the rails would follow it.
+    const snap = (d) => {
+      const near = cum.reduce((best, c) => (Math.abs(c - d) < Math.abs(best - d) ? c : best));
+      return d < 15 ? 0 : len - d < 15 ? len : Math.abs(near - d) < 15 ? near : d;
+    };
     const dry = [];
     for (let i = 0; i < s.bs.length; i += 2) {
       const a = Math.max(0, s.bs[i]), b = Math.min(len, s.bs[i + 1]);
-      if (b - a > 40 && !wet(Math.max(0, a - 600), Math.min(len, b + 600))) dry.push([a < 15 ? 0 : a, len - b < 15 ? len : b]);
+      if (b - a > 40 && !wet(Math.max(0, a - 600), Math.min(len, b + 600))) dry.push([snap(a), snap(b)]);
     }
     if (!dry.length) continue;
     const spans = [];
@@ -441,7 +446,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     return n;
   };
   const base = (n) => (n.y ??= (!rails && n.street ? above.at(n.x, n.z, 1) : null) ?? ground(n.x, n.z));
-  const mouths = [];
+  const mouths = [], doors = []; // doors: where bridges end at a house, one floor up
   for (let i = 0; i < segments.length; i++) {
     const s = segments[i], p = s.p;
     if (walks && s.tu && WALK.has(s.c) && near(i)) for (const k of [0, p.length - 2]) { const n = node(p, k); n.street = n.lies = true; } // a path comes down to the mouth of an underpass
@@ -462,7 +467,8 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       paths.set(s, (path = { s, at, cost, along: false }));
       if (walks) continue;
     } else {
-      if (walks || owned.has(s)) for (let k = 0; k < p.length; k += 2) node(p, k).street = true;
+      if (isUpstairs(s)) { if (walks) doors.push(node(p, 0), node(p, p.length - 2)); }
+      else if (walks || owned.has(s)) for (let k = 0; k < p.length; k += 2) node(p, k).street = true;
       if (mine(s)) continue; // over water
     }
     for (let k = 2; k < p.length; k += 2) {
@@ -570,7 +576,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   };
   const accept = (c) => { for (const n of c.dist.keys()) (n.tops ??= []).push(c); };
   /** Height at share f of piece i (between vertices i and i + 1) of a path. */
-  function height({ s, at, cost: flat, along, span }, i, f, x, z, y) {
+  function height({ s, at, cost: flat, along, span, down }, i, f, x, z, y) {
     const a = at[i], b = at[i + 1], l = b ? Math.hypot(b.x - a.x, b.z - a.z) : 0, low = y;
     const reachFrom = (c) => {
       if (c.n && f > 0 && (a === c.n ? b !== c.m : b === c.n && a !== c.m)) return; // the ramp of another way off the bridge
@@ -585,6 +591,10 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     if (a.tops) for (const c of a.tops) reachFrom(c);
     if (b?.tops) for (const c of b.tops) if (!a.tops?.includes(c)) reachFrom(c);
     if (along) { const q = at[i + 1] ?? at[i - 1], h = above.at(x, z, undefined, (q.x - a.x) / (Math.hypot(q.x - a.x, q.z - a.z) || 1), (q.z - a.z) / (Math.hypot(q.x - a.x, q.z - a.z) || 1)); if (h !== null) y = Math.max(y, h); }
+    if (down) for (const { low: foot, slope, far } of down) if (far.has(a) && (!b || far.has(b))) { // its loose ends come down to the ground, see below
+      const from = far.get(a), m = b ? from + (far.get(b) - from) * f : from;
+      y = Math.max(low, Math.min(y, foot + slope * m));
+    }
     return y;
   }
 
@@ -665,6 +675,10 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       const ok = list.every(fits);
       if (ok) { for (const c of list) { c.over = s; accept(c); } crossers.add(s); any = true; }
     }
+  }
+  for (const n of doors) if (n.links.length) {
+    const c = { s: null, i: -1, t: 0, y: ground(n.x, n.z) + DOOR, half: LEVEL, dist: spread([[n, 0]]) };
+    if (fits(c)) { accept(c); any = true; }
   }
   const line = on === DRIVE ? spans(start.filter((s) => !viaducts.has(s)).map((s) => paths.get(s)), base) : null;
   const plans = start.map((s) => {
@@ -850,8 +864,22 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     const q = pts[i - 1], l = q && Math.hypot(p.x - q.x, p.z - q.z);
     return l > 0.5 ? Math.max(most, Math.abs(p.y - q.y) / l - Math.max(steepest, Math.abs(p.base - q.base) / l) - 0.02) : most;
   }, 0);
-  const free = (x, z, r) => !streets(x, z).some((e) => !e.s.br && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < (r + widthOf(e.s) / 2) ** 2);
-  if (!any) return { decks: [], cuts, free };
+  if (!any) return { decks: [], cuts };
+
+  // A small way that just ends, on a square or at a pavement, less than a storey up comes down there: from its last junction on, or if that is too steep or it is a bridge,
+  // all that it comes down from gets steeper, unless a larger road does too. Not beside a raised road: it belongs to that one.
+  const small = (path) => WALK.has(path.s.c) || MINOR.has(path.s.c), large = new Set([...paths.values()].flatMap((path) => (small(path) ? [] : path.at)));
+  for (const path of paths.values()) if (!path.span && !path.along && small(path)) for (const at of [path.at, path.at.toReversed()]) {
+    const n = at.at(-1), low = base(n), end = at.length - 1, tall = (k) => { const m = at[k], y = ground(m.x, m.z); return height(path, path.at.indexOf(m), 0, m.x, m.z, y); };
+    const up = tall(end) - low;
+    if (n.street || n.links.length > 1 || !n.tops || up < 0.3 || up > LOOSE || (walks && (above.at(n.x, n.z) ?? low) > low + 0.3)) continue;
+    const far = new Map([[n, 0]]);
+    let k = end;
+    do { const [a, b] = [at[k], at[--k]]; far.set(b, far.get(a) + Math.hypot(a.x - b.x, a.z - b.z)); } while (k > 0 && at[k].links.length < 3 && !at[k].street);
+    const slope = (tall(k) - low) / far.get(at[k]), need = n.tops.map((c) => (c.y - low) / Math.max(0.1, c.dist.get(n) - c.half));
+    if (slope <= steepest && !path.s.br) (path.down ??= []).push({ low, slope, far });
+    else if (need.every((v) => v <= steepest) && !n.tops.some((c) => [...c.dist.keys()].some((m) => large.has(m)))) n.tops.forEach((c, i) => { c.slope = Math.max(c.slope, need[i]); });
+  }
 
   // ---------- Heights along every street within reach, and the cuts.
   const out = [], drawn = [];
@@ -906,5 +934,5 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     cuts.push(cut);
     cutStreet(segments, s, cut.parts).forEach((part, k) => { if (cut.parts[k].up) out.push({ s: part, pts: cut.parts[k].own }); });
   }
-  return { decks: out, cuts, free };
+  return { decks: out, cuts };
 }

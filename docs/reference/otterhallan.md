@@ -31,4 +31,4 @@ https://bebyggelseregistret.raa.se; (p) photographs of 2007 to 2014 found by add
 | Hvitfeldtsplatsen 4 (-315,607), J A Westerberg 1872 (r) | Yellow brick, a round wooden bay of two floors on the west side (r) | The bay's place and colour |
 | Gegerfeltska villan (-286,600), V von Gegerfelt 1874, listed (r) | Roughcast, pale corner chains (p) | |
 
-Without a source, so not touched: the block with the grey roof (-304,349), the red-roofed houses beside it, and the offices with three glass yards at Hvitfeldtsplatsen.
+Without a source, so not touched: the block with the grey roof (-304,349) and the red-roofed houses beside it. The offices with glass yards at Hvitfeldtsplatsen have a source now: [hvitfeldtsplatsen.md](hvitfeldtsplatsen.md).

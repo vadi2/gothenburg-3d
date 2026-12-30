@@ -1,9 +1,9 @@
 """Pictures of trees with real leaves, for the middle distance in the game (src/features/trees/cards.js). See docs/blender.md.
 
-  python pipeline/blender/tree_pictures.py linden|birch|spruce tree.bin out-prefix [--samples 48] [--views 8] [--up 5,22,42,66]
+  python pipeline/blender/tree_pictures.py linden|birch|spruce|pine|woodland tree.bin out-prefix [--samples 48] [--views 8] [--up 5,22,42,66]
 
 tree.bin comes from export-trees.mjs: the wood of the game's tree, and its cards with leaves on them. In the place of every card grows a
-twig with single leaves, scanned ones; a spruce keeps its scanned boughs, and gets twice as many. Cycles then takes one picture per side, framed as in src/features/trees/cards.js:
+twig with single leaves, scanned ones; a spruce and a pine keep their scanned boughs, and get twice as many. Cycles then takes one picture per side, framed as in src/features/trees/cards.js:
   <prefix>-sky.npy   [view, y, x, rgba]: colour under an even sky, linear, with the shade inside the crown; coverage
   <prefix>-sun.npy   [view, y, x, 4]: how much sunlight comes back: even + slope . direction to the sun (the game's axes), times
                      the colour under the sky. Includes the crown's shadow on itself and the light that comes through the leaves.
@@ -30,8 +30,10 @@ SQUARE, PIXELS = 13.6, 192  # m as in above.js; pack_pictures.py makes 128 pixel
 # Colours: pack_pictures.py turns them into those of trees.js. long: a leaf with its stalk, m; gap: between leaves on a twig, m; hang: how much twigs bend down; through: light through a leaf.
 KINDS = {
     'linden': dict(leaf='#4f6b38', bark='#5d574e', scan='LeafSet004', long=(0.085, 0.135), gap=0.055, hang=0.012, through=(1.1, 1.05, 0.5)),
+    'woodland': dict(leaf='#4f6b38', bark='#746d59', scan='LeafSet004', long=(0.085, 0.135), gap=0.055, hang=0.012, through=(1.1, 1.05, 0.5)),
     'birch': dict(leaf='#6b8149', bark='#d2cfc6', scan='LeafSet024', long=(0.05, 0.085), gap=0.045, hang=0.045, through=(1.1, 1.05, 0.5)),
     'spruce': dict(leaf='#384e37', bark='#54483c', through=(0.2, 0.2, 0.1)),
+    'pine': dict(leaf='#46543c', bark='#655b51', high='#8f5f3c', through=(0.2, 0.2, 0.1)),  # high: from 5.5 m up the bark is thin and orange
 }
 
 a = argparse.ArgumentParser()
@@ -71,7 +73,8 @@ def twig(at, way, up, length, thick):
     return pts, way
 
 
-if a.kind == 'spruce':
+NEEDLES = a.kind in ('spruce', 'pine')
+if NEEDLES:
     c = raw[isleaf]; at = c[..., :3]; q = 0.33; less = 0.93
     again = np.stack([at[..., 0] * math.cos(q) - at[..., 2] * math.sin(q), at[..., 1] - 0.09, at[..., 0] * math.sin(q) + at[..., 2] * math.cos(q)], -1) * [less, 1, less]
     corners = np.concatenate([at, again]); n = len(corners); uv = np.concatenate([c[..., 6:]] * 2) * [3, 1] - [2, 0]; faces = np.arange(n * 3).reshape(-1, 3)
@@ -131,11 +134,11 @@ for pts, thick in twigs:
         A, B = ring[k], ring[(k + 1) % 3]
         stems += [np.stack([A[:-1], B[:-1], B[1:]], 1), np.stack([A[:-1], B[1:], A[1:]], 1)]
 bark = turn(np.concatenate([wood[..., :3]] + stems)).reshape(-1, 3)
-trunk = mesh('wood', bark, np.arange(len(bark)).reshape(-1, 3), tone=np.clip((np.hypot(bark[:, 0], bark[:, 1]) - 0.5) / 0.6, 0, 1))
+trunk = mesh('wood', bark, np.arange(len(bark)).reshape(-1, 3), tone=np.clip((bark[:, 2] - 2.6) / 2.9 if 'high' in K else (np.hypot(bark[:, 0], bark[:, 1]) - 0.5) / 0.6, 0, 1))
 say('built')
 
 # --- materials
-if a.kind == 'spruce':
+if NEEDLES:
     sheet = Image.open(os.path.join(scans.ROOT, 'public', 'cinematic', 'leaves.webp')).convert('RGBA'); w = sheet.width // 3; sheet = sheet.crop((2 * w, 0, 3 * w, sheet.height))
 else:
     sheet = Image.new('RGBA', (512 * 6, 1024))
@@ -168,7 +171,7 @@ def leafy(t, out):
 def barky(t, out):
     d, mix, far = (t.nodes.new(k) for k in ('ShaderNodeBsdfDiffuse', 'ShaderNodeMix', 'ShaderNodeAttribute'))
     mix.data_type = 'RGBA'; far.attribute_name = 'tone'; t.links.new(far.outputs['Fac'], mix.inputs[0])
-    mix.inputs[6].default_value = (*linear(K['bark']), 1); mix.inputs[7].default_value = (0.13, 0.11, 0.1, 1) if a.kind == 'birch' else (*linear(K['bark']), 1)
+    mix.inputs[6].default_value = (*linear(K['bark']), 1); mix.inputs[7].default_value = (0.13, 0.11, 0.1, 1) if a.kind == 'birch' else (*linear(K.get('high', K['bark'])), 1)
     # Dark bands and scars across the white bark of a birch, furrows along the others.
     where, wide, noise, cut, dark = (t.nodes.new('ShaderNode' + k) for k in ('TexCoord', 'Mapping', 'TexNoise', 'MapRange', 'Mix'))
     birch = a.kind == 'birch'; dark.data_type = 'RGBA'; noise.inputs['Scale'].default_value = 1.6; noise.inputs['Detail'].default_value = 3

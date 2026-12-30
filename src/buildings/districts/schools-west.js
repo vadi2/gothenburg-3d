@@ -2,6 +2,7 @@
 // Sources, and what is seen and what only assumed: docs/reference/schools-west.md. The ones of several parts are cut by pipeline/blocks/schools.py.
 import { LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
+import { SHOPS_ROOF } from './eriksberg-roofs.js';
 
 const WHITE = '#dcdbd4', CREAM = '#d9d0b8', BRICK = '#80584a'; // walls
 const ORANGE = '#d08a6c', BROWN = '#94786a', PALE = '#d3d8da', GREY = '#767f83', DARK = '#565c60'; // roofs
@@ -22,12 +23,15 @@ export const LOOKS = {
   taubeSchool: wall(WHITE, { ...planted(SEDUM), hall: 3 }), taubeSports: wall(WHITE, { ...planted(RUST), hall: 2 }), taubeSportsLow: wall(WHITE, planted(RUST)),
   careWhite: wall('#b59a83', { brick: 1, ...sheet(PALE, 0.1), wings: 1, ...HILL }), careBrick: wall(BRICK, { brick: 1, ...flat(DARK), ...HILL }),
   careLow: wall(BRICK, { brick: 1, ...flat(DARK) }), careLink: wall('#c9d0d2', flat(PALE)),
-  shopsBack: wall('#c9cbc8', { ...flat(GREY), ...HILL }), shopsFront: wall(WHITE, flat(GREY)),
+  shopsBack: wall('#c9cbc8', { ...flat('#4b5862', { noPlant: 1, works: SHOPS_ROOF }), ...HILL }), shopsFront: wall(WHITE, flat('#4b5862', { noPlant: 1 })),
   yardHomes: wall('#c8b9a2', { ...sheet('#a5958a', 0.2), span: 15 }), yardJoin: wall('#c8b9a2', flat('#a5958a')), yardEnd: wall('#c8b9a2', sheet(GREY, 0.2)),
   // Preschools.
   preYellow: wall('#dccf9f', { ...sheet(PALE, 0.12), wings: 1 }), preYellowEnd: wall('#dccf9f', planted(RUST)),
-  preHipped: wall(WHITE, { roof: 'hipped', wings: 1, pitch: 0.5, felt: ORANGE }), preAngle: wall(WHITE, { roof: 'hipped', wings: 1, pitch: 0.4, sheet: '#8494a0' }),
-  preBlueGrey: wall('#c6c8c4', sheet('#7f909c', 0.14)), preGrey: wall('#c9cbc6', sheet(GREY)), preModules: wall('#c8cac7', flat('#c9cdcb')),
+  preHipped: wall(WHITE, { roof: 'hipped', wings: 1, pitch: 0.5, felt: ORANGE }), preAngle: wall(WHITE, { roof: 'hipped', wings: 1, pitch: 0.4, sheet: '#5d6c79', cells: [{ at: [[-3797.5, -559.6], [-3763, -569], [-3764.1, -573.4], [-3798.6, -564]], rows: 4, cols: 24, fill: [0.93, 0.93] }] }),
+  preBlueGrey: wall('#c6c8c4', { ...sheet('#53626f', 0.14), cells: [
+    { at: [[-3966.4, -2013.8], [-3964.9, -1987.4], [-3959, -1987.7], [-3960.4, -2014.1]], rows: 3, cols: 16, fill: [0.96, 0.9] },
+    { at: [[-3948.8, -1993], [-3949.9, -2013], [-3955.8, -2012.7], [-3954.8, -1993]], rows: 3, cols: 12, fill: [0.96, 0.9] },
+  ] }), preGrey: wall('#c9cbc6', sheet(GREY)), preModules: wall('#c8cac7', flat('#c9cdcb')),
   prePlanted: wall(WHITE, planted(SEDUM)), preOrange: wall(WHITE, tiled(ORANGE, 0.4)), preOrangeAngle: wall(WHITE, { ...tiled(ORANGE, 0.4), wings: 1 }),
   preFelt: wall('#cfcbbd', { ...sheet('#6b6966', 0.2), wings: 1 }), preFeltPale: wall(WHITE, { ...sheet('#9a9088', 0.2), wings: 1 }),
   // The hut by the street at Jättestensskolan, whose end wall is painted: src/landmarks/wall-paintings.js.

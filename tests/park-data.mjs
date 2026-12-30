@@ -3,6 +3,7 @@
 // And what the graves of three cemeteries look like, against photos.
 // No browser or build needed: node tests/park-data.mjs
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { readLayer } from './lib/sense.mjs';
 import { landuseMesh } from '../src/core/landuse-mesh.js';
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../src/core/geo.js';
@@ -21,15 +22,29 @@ check('No parking bays on it', !parked.length, `${parked.length} rows`);
 const fences = readLayer('park-fences').fences.filter(({ p }) => p.some((_, i) => i % 2 === 0 && Math.hypot(p[i] - X, p[i + 1] - Y) < 300));
 check('It has its fence', fences.some((f) => f.h === 30), `${fences.length} pieces`);
 
-const { groves } = readLayer('trees'), { rocks } = readLayer('rocks');
+const { groves } = readLayer('trees'), cells = gunzipSync(readFileSync('public/data/bare-rock.bin')), [X0, Z0, COLUMNS, ROWS] = [0, 4, 8, 12].map((i) => cells.readInt32LE(i));
+/** 0 to 15 at x, y in dm: from 8 on terrain.js draws bare rock, 4 is heath between rocks (pipeline/bare_rock.py). `about`: the most within so many m. */
+const bare = (x, y, about = 0) => {
+  let most = 0;
+  for (let c = Math.floor((x / 10 - about - X0) / 6); c <= Math.floor((x / 10 + about - X0) / 6); c++) for (let r = Math.floor((-y / 10 - about - Z0) / 6); r <= Math.floor((-y / 10 + about - Z0) / 6); r++) most = Math.max(most, cells[16 + r * COLUMNS + c]);
+  return most;
+};
+check('The map of bare rock is whole', cells.length === 16 + COLUMNS * ROWS, `${COLUMNS} x ${ROWS}`);
 for (const [name, x0, y0, x1, y1] of [['Guldheden', -800, -31900, 3200, -28400], ['1400, 2300', 13690, -23330, 14300, -22640], ['2630, 1640', 25770, -17840, 26870, -14980], ['-2720, 3300 in Västra kyrkogården', -27600, -33000, -26700, -32700]]) {
   let wood = 0, both = 0;
-  for (let x = x0; x < x1; x += 20) for (let y = y0; y < y1; y += 20) if (groves.some((g) => on(x, y, g))) { wood++; if (rocks.some((r) => on(x, y, r))) both++; }
+  for (let x = x0; x < x1; x += 20) for (let y = y0; y < y1; y += 20) if (groves.some((g) => on(x, y, g))) { wood++; if (bare(x, y) > 7) both++; }
   check(`The hill at ${name} is a wood, and no bare rock under it`, wood * 4 > 1500 && both <= wood * 0.02, `${wood * 4} m2 of wood, ${both * 4} m2 of it rock`);
 }
-check('The top of the hill in Västra kyrkogården is bare rock', rocks.some((r) => on(-27300, -31200, r)) && !groves.some((g) => on(-27300, -31200, g)), 'rocks.json');
+check('The top of the hill in Västra kyrkogården is bare rock', bare(-27300, -31200, 12) > 7 && !groves.some((g) => on(-27300, -31200, g)), 'bare-rock.bin');
 
-check('The hill at 1480, 2510 is long grass with outcrops', !rocks.some((r) => on(14800, -25100, r)) && [[15120, -25120], [14950, -25000], [15030, -25360]].every(([x, y]) => rocks.some((r) => on(x, y, r))), 'rocks.json');
+check('The ground at 1480, 2510 is no rock, with an outcrop east of it and heath round that', !bare(14800, -25100) && bare(15120, -25120) > 7 && [[14950, -25000], [15030, -25360]].every(([x, y]) => bare(x, y, 6) > 3), 'bare-rock.bin');
+
+// Where pipeline/small_parks.py has to run after the scripts that make woods and land use anew.
+const { woods } = readLayer('trees');
+for (const [x, y] of [[-7550, -12320], [5150, -29400], [13650, 8260]]) check(`The slope at ${x / 10}, ${-y / 10} is a thicket`, groves.some((g) => on(x, y, g)), 'trees.json');
+for (const [x, y] of [[-6693, -40615], [35762, 24922], [31674, 15618]]) check(`The closed wood at ${x / 10}, ${-y / 10} is on no map, and a wood here (pipeline/wood_edges.py)`, groves.some((g) => on(x, y, g)), 'trees.json');
+for (const [x, y] of [[-12500, -16800], [4320, -41100]]) check(`The gap at ${x / 10}, ${-y / 10} is wood`, woods.some((g) => on(x, y, g)), 'trees.json');
+check('The strip below Ramberget is long grass, and no wood', readLayer('landuse').landuse.some((l) => l.c === 'meadow' && l.yard === 12 && on(-19000, 5050, l)) && ![[-19000, 5050], [-18700, 5100]].some(([x, y]) => [...woods, ...groves].some((g) => on(x, y, g))), 'landuse.json, trees.json');
 
 // The yard of Öster om Heden is a garden, and beds lie on top of the park round them (landuse-mesh.js draws them last).
 const { landuse } = readLayer('landuse');
@@ -57,6 +72,13 @@ for (const [name, x, y, least, most] of [['The walk to Björngårdsvillan', -130
 const drawn = (w, kind) => { const b = Math.fround(footpathColor(0, 0, 9, 4, w, kind).b), k = Math.floor((b - 0.2) / 0.03 + 0.01); return k === kind ? (b - 0.2 - 0.03 * k) / PER_METRE : 0; };
 const cut = paths.filter(({ c, w }) => ['footway', 'path', 'service'].includes(c) && [0, 1, 3].some((kind) => Math.abs(drawn(w / 10, kind) - w / 10) > 0.02 && w));
 check('Paths and drives are drawn as wide as they are', !cut.length, `${cut.length} are not, the widest is ${Math.max(...paths.filter(({ c, w }) => w && ['footway', 'path', 'service'].includes(c)).map(({ w }) => w / 10))} m`);
+// And from red and green where its middle runs, on every pixel: it has to come out right at the edge of the map too, 7 km from the origin.
+const offMiddle = ([ax, y, bx, v]) => { // m from the middle to the two ends of a piece (dm, y north), as ribbon() reckons it
+  const az = -y, bz = -v, c = footpathColor(ax / 10, az / 10, bx / 10, bz / 10, 2, 0), t = Math.floor(((Math.fround(c.g) - 0.33) / 0.03) * 4096 + 0.5) / 4096 * Math.PI, wrap = (d) => d - 64 * Math.round(d / 64);
+  return Math.max(...[[ax, az], [bx, bz]].map(([x, z]) => Math.abs(wrap((z * Math.cos(t) - x * Math.sin(t)) / 10 - (Math.fround(c.r) - 0.36) * 1600)) - Math.hypot(bx - ax, bz - az) / 10 * 0.0004));
+};
+const pieces = paths.filter((s) => ['footway', 'path', 'service'].includes(s.c)).flatMap(({ p }) => Array.from({ length: p.length / 2 - 1 }, (_, i) => p.slice(2 * i, 2 * i + 4))).filter(([a, b, c, d]) => a !== c || b !== d), most = pieces.reduce((m, p) => Math.max(m, offMiddle(p)), 0);
+check('The middle of a path or drive is where it runs, all over the city', most < 0.02, `at most ${most.toFixed(3)} m off in ${pieces.length} pieces`);
 check('The mirror pool is a pool with a rim, not a pond with reeds', readLayer('water').water.some((w) => w.n === 'Spegeldammen' && w.c === 'reflecting_pool'), 'water.json');
 check('No path crosses the largest round bed by the mirror pool', !paths.some(({ p }) => p.some((v, i) => i % 2 === 0 && i + 3 < p.length && distSqToSegment(-9788, -27041, v, p[i + 1], p[i + 2], p[i + 3]) < 42 ** 2)), 'roads.json');
 const [bed, lawn] = ['flowerbed', 'garden'].map((c) => landuse.find((l) => l.c === c && on(-9750, -26790, l)));
@@ -94,8 +116,12 @@ const { REAL } = await import('../src/core/beyond-edge.js'), { pitches } = JSON.
 for (const [x, y, c] of [[38890, 8550, 'pitch'], [38000, -15000, 'allotments'], [38700, 3900, 'sand'], [-10520, -29150, 'playground']]) check(`There is ${c} at ${x / 10}, ${-y / 10}`, landuse.some((l) => l.c === c && on(x, y, l)), 'landuse.json');
 for (const [x, z, turf] of [[2464, 1837, 'deepturf'], [2252, 400, 'deepturf'], [2346, 809, 'deepturf'], [3911, -898, 'turf'], [3889, -855, 'turf']]) check(`The court at ${x}, ${z} is for football, on artificial turf`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 3 && p[5] === 'football' && p[6] === turf), 'pitches.json');
 const whole = pitches.filter((p) => !p[7]), twice = whole.filter((p, i) => whole.some((q, k) => k < i && Math.hypot(p[0] - q[0], p[1] - q[1]) < 50));
+for (const [x, z, surface] of [[-2338.5, 1406, 'worngrass'], [-3217.8, 2401.7, 'deepturf'], [-3728, -691, 'greygravel'], [-3659, 879, 'paleturf'], [-3090.6, 2493, 'brightturf'], [-2148, -1335, 'nightturf']]) check(`The pitch at ${x}, ${z} is ${surface}`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 1 && p[6] === surface), 'pitch_looks.py');
+const mistakes = [[-2868.3, 2181.6], [-2352.6, 1412.5], [-2300.5, 1391.7], [-3224.6, 2401.5], [-3184.3, 2398.9]].filter(([x, z]) => pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 1));
+check('No asphalt under the gravel pitch at -3728, -691', !landuse.some((l) => l.c === 'asphalt' && on(-37280, 6910, l)), 'inner_yards.py goes before pitch_looks.py');
+check('No pitch that is part of another one, or gone', !mistakes.length, mistakes.join(' ') || 'pitch_looks.py');
 check('No pitch is there twice', !twice.length, twice.map((p) => `${p[0] / 10},${-p[1] / 10}`).join(' ') || 'none');
-for (const [x, z, surface] of [[2224, 5666, 'turf'], [-4350, -3085, 'turf'], [-4411, -3087, 'greygravel']]) check(`Beyond the streets there is a pitch of ${surface} at ${x}, ${z}`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 3 && p[6] === surface), 'pitches.json');
+for (const [x, z, surface] of [[2224, 5666, 'turf'], [-4350, -3085, 'deepturf'], [-4411, -3087, 'greygravel']]) check(`Beyond the streets there is a pitch of ${surface} at ${x}, ${z}`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 3 && p[6] === surface), 'pitches.json');
 const stems = Object.values(forest.trees).flatMap((l) => l.flatMap((v, i) => (i % 2 ? [] : [[v / 10, -l[i + 1] / 10]])));
 for (const [i, [x0, z0, x1, z1]] of REAL.entries()) {
   const n = stems.filter(([x, z]) => x > x0 && x < x1 && z > (i ? 4150 : z0) && z < z1).length; // in the south-west what lies south of the old edge
@@ -141,8 +167,9 @@ const through = ways.filter(([x, y]) => [meadow, ...beds].some((b) => b && on(x,
 check('No path runs through them', ways.length > 100 && through === 0, `${through} of ${ways.length} m`);
 check('Its path runs along the foot of the meadow', ways.some(([x, y]) => Math.hypot(x + 14130, y - 18706) < 10), 'roads.json');
 const tall = (x, z) => readLayer('canopy').rows[Math.floor((z + 3000) / 10)].h[Math.floor((x + 4200) / 10)] !== '0';
-for (const [name, x, z] of [['by Eklandagatan', 1145, 1555], ['in Sanna', -3930, 2660]]) check(`There is a wood ${name}, with trees`, forest.woods.some((w) => on(10 * x, -10 * z, w)) && tall(x, z), 'trees.json, canopy.json');
+for (const [name, x, z] of [['by Eklandagatan', 1145, 1555], ['in Sanna', -3930, 2660], ['above Radiomotet', -3155, 3365]]) check(`There is a wood ${name}, with trees`, forest.woods.some((w) => on(10 * x, -10 * z, w)) && tall(x, z), 'trees.json, canopy.json');
 // Trees behind the outlines of the woods, and a grove beside a building site that is not one itself (wood_edges.py).
+check('No trees on the animals\' trodden ground in Slottsskogen', !tall(-1655, 2225) && !tall(-1582, 2169), 'BARE in wood_edges.py');
 const grove = stems.filter(([x, z]) => Math.hypot(x - 1008, z - 1182) < 18).length;
 check('The grove east of Götaplatsen stands', grove >= 15, `${grove} trees`);
 for (const [name, x, z] of [['in the south', 1590.4, 2972.4], ['in the west', -3432.4, 449.6], ['in the east', 2100.4, 862.4]]) check(`A tree stands behind the edge of a wood ${name}`, stems.some(([a, b]) => Math.hypot(a - x, b - z) < 0.2), `${x}, ${z}`);
@@ -172,7 +199,7 @@ const kindAt = (x, z) => land[line + 1 + 2 * plan.cols * plan.rows + Math.floor(
 for (const [name, x, z, sort] of [['west of the terraces in the south-west is pine', -4500, 4400, 3], ['by Delsjövägen is oak and birch', 4100, 700, 1], ['in Mölndal is not known', 500, 5700, 0]])
   check(`The wood ${name}`, (kindAt(x, z) & 7) === 1 && kindAt(x, z) >> 6 === sort, `${kindAt(x, z) >> 6}`);
 // Woods that no map has, only the heights from space and the photo; and a clearing among them, a building site that those heights still show with trees.
-for (const [name, x, z, wood] of [["by Kviberg's cemetery is one", 3000, -3940, true], ['by Säveån is one', 3564, -2664, true], ['at (-6160, -3150) is gone', -6160, -3150, false]])
+for (const [name, x, z, wood] of [["by Kviberg's cemetery is one", 3000, -3940, true], ['by Säveån is one', 3564, -2664, true], ['on the hill at (3040, -2740) is one', 3040, -2740, true], ['at (-6160, -3150) is gone', -6160, -3150, false]])
   check(`The wood ${name}`, ((kindAt(x, z) & 7) === 1) === wood, `${kindAt(x, z) & 7}`);
 // Between works and halls out there lies asphalt or lawn, as from space and on the photo, and rock on no garden's slope (far_yard_ground.py). build_outskirts.py alone makes gravel of it.
 const plain = [[1430, -4150, 'grass'], [2042, -3240, 'paved'], [3460, 5805, 'paved'], [4740, -2575, 'paved'], [-3330, -3010, 'lawn'], [320, -3520, 'lawn'], [-5700, 1550, 'yard']];

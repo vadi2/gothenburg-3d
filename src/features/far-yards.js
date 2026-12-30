@@ -123,16 +123,19 @@ export default {
         ctx.stats.farYards = YARDS.length;
       } finally { ctx.farContainers ??= []; }
     }, { standard: true });
-    let housed = false; // the houses under the decks have come
-    ctx.farHouses?.then(() => { housed = true; }, () => {}); // eastern-estates.js says so
+    let houses = ctx.farHouses ? null : []; // for the decks: with the height of their roof, `top`, once they are built
+    ctx.farHouses?.then((all) => ctx.farEntrances.then(() => { houses = all.some((b) => b.top !== undefined) ? all : []; }), () => { houses = []; }); // eastern-estates.js says so
     ctx.parking?.push(function* (cars, pick, found) {
-      while (ctx.outskirtsBuilding) yield 'wait';
+      while (ctx.outskirtsBuilding || !houses) yield 'wait';
       if (!ctx.terrain?.drawnAt) return; // the job above says so
       const ground = Object.create(ctx, { groundAt: { value: ctx.terrain.drawnAt } }), stats = { bays: 0, cars: 0 };
       const jobs = ROWS.map((row) => [ground, row, on]);
       const cover = (deck) => { // a house of cars, with more of them on its roof
-        if (!housed) return;
-        const ring = flatToXZArray(flat(deck.ring)), level = (deck.floor ?? Math.min(...deck.ring.map(([x, z]) => ctx.farGround(x, z)))) + deck.high - PARAPET;
+        if (!houses.length) return;
+        const ring = flatToXZArray(flat(deck.ring)), [x0, z0, x1, z1] = deck.rows[0], house = houses.find((b) => pointInRing((x0 + x1) / 2, (z0 + z1) / 2, flatToXZArray(b.r[0])));
+        if (house && house.top === undefined) return; // it could not be built
+        const floor = () => deck.floor ?? Math.min(...deck.ring.map(([x, z]) => ctx.farGround(x, z))); // of a deck that no house stands under
+        const level = house?.top ?? floor() + deck.high - PARAPET;
         const roof = Object.create(ctx, { groundAt: { value: (x) => level - LIFT + 0.02 + (deck.split && x > deck.split[0] ? deck.split[1] : 0) }, blockedAt: { value: () => false }, postAt: { value: null }, trees: { value: null } }); // the house under it is no obstacle
         for (const row of deck.rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, ring)]);
       };
@@ -326,6 +329,8 @@ const STONE_GREY = 3.3; // the model's stones are this much darker than white: w
 const PACK = [1.15, 1.1]; // m: about as wide and as high as one pack of planks
 const INSIDE = { side: 0.036, end: 0.023, top: 0.07 }; // how much smaller the plain box is than the model of a container round it, at each side and end as a part of its width and length: behind the ribs and the slit between the doors, which stretch with it; m at the top
 
+const postBars = () => [[0, 0, 0, 0, THIN / 2]], playBars = ({ sort }) => SORTS[sort].bars; // not in standing(): they live on, and would keep every box there
+
 /** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. Near the rider terrain-yards.js draws its container, with ribs and doors, round each box of that size on the ground or on another one, its packs of planks and its pallets of stones: ctx.farContainers. */
 export function standing(ctx, material) {
   const { THREE } = ctx, high = ctx.terrain.drawnAt, posts = [], containers = [];
@@ -381,8 +386,8 @@ export function standing(ctx, material) {
   }
   ctx.farContainers = containers;
   const things = PLAY.map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: high(x, z) + COURT, rot, luck, paint }));
-  ctx.posts?.push({ kind: 'post', items: posts, parts: () => [[0, 0, 0, 0, THIN / 2]] });
-  ctx.posts?.push({ kind: 'play', items: things, parts: ({ sort }) => SORTS[sort].bars });
+  ctx.posts?.push({ kind: 'post', items: posts, parts: postBars });
+  ctx.posts?.push({ kind: 'play', items: things, parts: playBars });
   const pieces = [grain(THREE, model(THREE, parts), parts, (_, n) => parts[n][2] ?? 0), ...things.map((t) => build(THREE, t.sort, t.paint, t.luck).rotateY(t.rot).translate(t.x, t.y, t.z))];
   const mesh = new THREE.Mesh(mergeGeometries(pieces), material);
   mesh.name = 'far-yards-things';

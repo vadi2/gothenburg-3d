@@ -21,6 +21,7 @@ import { behindKerb, elbowRoom, doorways, MAST } from './elbow-room.js';
 import { quayBench } from '../landmarks/museum-quay.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
 import { inFloodWall, isQuayLamp, passageBench } from '../landmarks/flood-wall.js';
+import { gardenBench } from '../yards/masthuggstorget.js';
 import { isWirePole } from './street-poles.js';
 import { overStreet } from './sky-hung-lamps.js';
 import { onBikeWay } from '../core/bike-ways.js';
@@ -34,6 +35,7 @@ const POLE = [[0, 0, 0, 0, 0.1]], FOOT = [[0, 0, 0, 0, 0.36]], SEAT = [[-0.75, -
 const HEAD = [[1.5, 7.9], [1.0, 5.9], [0, 4.1], null, [0, 3.72], [0, 4.1], [1.7, 10.8], [1.7, 10.8], [0, 3.48], [0.95, 7.15], [0, 3.86]]; // arm length, height of the light
 // Chalmers, Guldheden, Högsbo: [west, north, east, south] in metres.
 const MODERN = [[400, 1540, 880, 2360], [355, 1925, 401, 2000], [-150, 2380, 900, 3350], [-3300, 3450, -1700, 4200]];
+const SLUSSPLATSEN = [351.6, -2.3]; // four old lanterns stand round its fountain: docs/reference/slussplatsen.md
 const LANTERN_QUAY = 'Stora Nygatan'; // the street along the moat with old lanterns by the water
 const WOOD = ['#8f8776', '#6a3b30', '#7d7463', '#34402f']; // the city's: yellow-grey glaze (NCS S 3502-Y), English red (6030-Y80R), dark green (8010-G10Y)
 
@@ -136,6 +138,7 @@ function* placeLamps(ctx, flat, streets, room) {
     if (onTorget(x, z) && Math.hypot(x - 1, z - 9) < 9) continue; // the four round the king: landmarks-city/gustaf.js
     if (onTorget(x, z)) kind = SQUARE; // Gustaf Adolfs torg: no street lamps, also along its edges
     if (kind === SHORT && ctx.nearestRoad(x, z, 9, isCarriageway)?.seg.name === LANTERN_QUAY) kind = SQUARE; // docs/reference/stora-nygatan-ostra-hamngatan.md
+    if (Math.hypot(x - SLUSSPLATSEN[0], z - SLUSSPLATSEN[1]) < 9) kind = LANTERN;
     // Järntorget: tall masts with four lamps. Of two mapped side by side the second is one of the white globes (a guess).
     if (kind === LANTERN && Math.hypot(x + 818, z - 828) < 34) kind = items.some((it) => it.kind === FOUR && Math.hypot(it.x - x, it.z - z) < 8) ? GLOBE : FOUR;
     const verge = offPath(ctx, streets, x, z);
@@ -322,7 +325,7 @@ function* placeBenches(ctx, flat, streets, room) {
       items.push({ kind: BEAMS, ...quay, roll: 0, y: ctx.heightAt(quay.x, quay.z) - (ctx.sunkAt?.(quay.x, quay.z) ?? 0) });
       continue;
     }
-    const fixed = passageBench(x, z);
+    const fixed = passageBench(x, z) ?? gardenBench(x, z);
     let rot = hash01(i) * Math.PI * 2;
     const street = streets.covering(x, z, M_ALL);
     const r = street ? null : ctx.nearestRoad(x, z, 12, (s) => s.cls !== 'steps');

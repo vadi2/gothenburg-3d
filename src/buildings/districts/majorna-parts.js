@@ -11,6 +11,9 @@ const flat = (walls, more) => ({ style: LAMELLA, plain: 1, walls, roof: 'flat', 
 const hall = (cap, felt) => ({ style: MODERN, seed: 60, walls: PALE, roof: 'flat', cap, felt });
 const OCHRE = { cols: ['#c4a24e'], every: 3, min: 9 };
 export const LOOKS = {
+  // Kungssten: the shops under the car park (its deck: parking-west.js) have a terracotta roof along two sides and a box on the corner. Their walls are a guess.
+  kungsstenRoof: { style: LAMELLA, plain: 1, blind: 1, walls: ['#cfc3ae'], gable: '#cfc3ae', roof: 'hipped', tiles: 1, felt: '#bd9684', pitch: 1.2, cap: '#b48f7f', stack: 0, lights: 0, noPlant: 1, shop: { to: [[-0.75, 0.66]], h: 2.2, canopy: '#8a5a48', portal: null } },
+  kungsstenCorner: { style: LAMELLA, plain: 1, walls: ['#cfc3ae'], gable: '#cfc3ae', roof: 'flat', deck: ['#ad8a7b'], cap: '#b48f7f', noPlant: 1 },
   // Karl Johansskolan. Gunnar Asplund's house of 1922 to 1925: yellow brick, four floors, a low slate roof that hangs far out; the school of 1875: red brick.
   asplund: { style: LAMELLA, plain: 1, hall: 4, walls: ['#b39a68'], brick: 1, roof: 'gabled', pitch: 0.3, span: 22, eaves: 1.1, felt: SLATE, cap: '#5d5a55' },
   asplundWing: { style: LAMELLA, plain: 1, walls: ['#b39a68'], brick: 1, roof: 'gabled', sheet: '#9db0a6', cap: '#9db0a6' },
@@ -43,7 +46,6 @@ export const LOOKS = {
   // Mariaplan: a slab under tiles, a row of shops in front of it.
   mariaplanSlab: { style: LAMELLA, walls: ['#c9a77c'], roof: 'gabled', tiles: 1, felt: '#a9735f' },
   mariaplanShops: flat(['#c9a77c'], { style: MODERN, seed: 60, felt: '#9fb6a6', cap: '#9fb6a6' }),
-  graHome: flat(['#b08d55'], { plain: 0, brick: 1, glazed: 1, balcony: { cols: ['#7a6a55'], every: 3, min: 9 }, cap: '#4a4038', felt: '#55524f' }), // 1979: yellow brick, brown sheet, glazed balconies
   graHomeLow: { style: LAMELLA, plain: 1, walls: ['#dedbd1'], roof: 'gabled', pitch: 0.35, sheet: '#a3bfae', cap: '#a3bfae' },
   graOldSlab: { style: WOOD, seed: 6, walls: ['#c8974c'], roof: 'gabled', tiles: 1, felt: '#b9775a' },
   koopmans: { style: LAMELLA, plain: 1, walls: PALE, roof: 'gabled', tiles: 1, felt: '#bd7857' },
@@ -70,6 +72,7 @@ export const LOOKS = {
 const THREE = 103; // dm, landshövdingehus
 // Middle of each house on the map (x east, z south, metres), its look, its height where it is known better than by measure.
 const HOUSES = [
+  [-3233.4, 1876.4, 'kungsstenRoof'], [-3241, 1906.2, 'kungsstenCorner'],
   [-2217, 1381, 'asplund'], [-2201, 1337, 'asplundWing'], [-2165, 1346, 'school1875'],
   [-3151, 2477, 'sannaHall'], [-3154, 2504, 'sanna'], [-3163, 2466, 'sanna'], [-3094, 2442, 'sanna'], [-3131, 2446, 'sanna'],
   [-2391, 1133, 'kronan'], [-2426, 1136, 'kronanYard'], [-2373, 1111, 'kronanYard'], [-2493, 1172, 'hallGreen'], [-2476, 1164, 'hallMoss'], [-2435, 1158, 'hallPale'],
@@ -77,7 +80,7 @@ const HOUSES = [
   [-1867, 1065, 'bangatan10'], [-1850, 1097, 'bangatanYard', THREE, 1], [-1861, 1130, 'bangatan16'], [-1839, 1125, 'bangatan16'], [-1848, 1146, 'bangatan18', 72, 1],
   [-1889, 999, 'bangatan6'], [-1873.5, 995.9, 'bangatanPainted'], [-1877.5, 1002.8, 'bangatan6'], [-1884, 1026, 'bangatan8'], [-1861, 1012, 'asgatan'],
   [-2676, 2195, 'mariaplanSlab'], [-2677, 2204, 'mariaplanShops'],
-  [-2640, 1943, 'graHome'], [-2609, 1958, 'graHomeLow'], [-2871, 1878, 'graOldSlab'],
+  [-2609, 1958, 'graHomeLow'], [-2871, 1878, 'graOldSlab'],
   [-2120, 1376, 'koopmans'], [-2134, 1382, 'koopmansHall'],
   [-1306, 1246, 'fjallgatan2'], [-1254, 1295, 'jungmansgatan'],
   [-3430, 2296, 'bruksTower'], [-3397, 2306, 'bruksRow'], [-3415, 2277, 'bruksLow'],

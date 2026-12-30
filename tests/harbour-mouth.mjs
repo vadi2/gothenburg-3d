@@ -1,7 +1,9 @@
-// The breakwater and piers off Nya Varvet and the tankers' jetty (src/bridges/harbour-mouth.js), and the jetties at Bellevue: all are planned, stand in the water and hang together with the land.
+// The breakwater and piers off Nya Varvet and the tankers' jetty (src/bridges/harbour-mouth.js), the jetties at Bellevue, the deck at Eriksberg and the piers by Hisingsbron: all are planned, stand in the water and hang together with the land.
 // No browser or build needed: node tests/harbour-mouth.mjs
 import { HARBOUR_MOUTH, JETTIES, drawJettyPipes } from '../src/bridges/harbour-mouth.js';
 import { BELLEVUE_JETTIES } from '../src/bridges/bellevue-jetties.js';
+import { ERIKSBERG_DECK } from '../src/bridges/eriksberg-deck.js';
+import { BY_HISINGSBRON } from '../src/bridges/by-hisingsbron.js';
 import { planPiers } from '../src/bridges/piers.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { distSqToSegment, pointInRing } from '../src/core/geo.js';
@@ -10,7 +12,7 @@ import { readLayer } from './lib/sense.mjs';
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 const shore = buildShore(readLayer('water').water, readLayer('meta').extent_m, () => 0), piers = planPiers([], shore, () => null, () => 0), all = planPiers(readLayer('furniture').lines, shore, () => null, () => 0);
-check('every pier of the photo is planned', piers.length === HARBOUR_MOUTH.length + BELLEVUE_JETTIES.length, `${piers.length} of ${HARBOUR_MOUTH.length} here and ${BELLEVUE_JETTIES.length} at Bellevue`);
+check('every pier of the photo is planned', piers.length === HARBOUR_MOUTH.length + BELLEVUE_JETTIES.length + ERIKSBERG_DECK.length + BY_HISINGSBRON.length, `${piers.length} of ${HARBOUR_MOUTH.length} here, ${BELLEVUE_JETTIES.length} at Bellevue, ${ERIKSBERG_DECK.length} at Eriksberg and ${BY_HISINGSBRON.length} by Hisingsbron`);
 
 const own = new Set(piers.map((p) => p.edge.join())), under = all.filter((p) => !own.has(p.edge.join()) && piers.some((q) => { for (let i = 0; i < p.edge.length; i += 2) if (pointInRing(p.edge[i], p.edge[i + 1], q.edge)) return true; return false; }));
 check('no pier of the map lies in one of them', all.length > piers.length + 100 && !under.length, `${under.map((p) => p.edge.slice(0, 2).map(Math.round).join(', ')).join('; ') || 'none'}`);
@@ -21,7 +23,7 @@ const touch = (p, q) => walk(p.edge).some(([x, z]) => pointInRing(x, z, q.edge) 
 const onLand = (p) => walk(p.edge).some(([x, z]) => [[0, 0], [0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]].some(([a, b]) => !shore.inWater(x + a, z + b)));
 const reached = new Set(piers.filter(onLand)), first = reached.size;
 for (let more = true; more;) { more = false; for (const p of piers) if (!reached.has(p) && [...reached].some((q) => touch(p, q) || touch(q, p))) { reached.add(p); more = true; } }
-const loose = piers.filter((p) => !reached.has(p)).map((p) => p.edge.slice(0, 2).map(Math.round).join(', '));
+const loose = piers.filter((p) => !p.free && !reached.has(p)).map((p) => p.edge.slice(0, 2).map(Math.round).join(', '));
 check('one can ride on to every one, from land or from another', !loose.length, `${first} from land, not reached: ${loose.join('; ') || 'none'}`);
 
 for (const j of JETTIES) {

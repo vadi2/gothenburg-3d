@@ -5,6 +5,8 @@ const SHUTTER = 0.02; // s a drop moves while it is seen: the length of its stre
 const FAR = 320; // m from the camera where the water has faded out; it starts to at half of this
 
 export const hash = (a, b) => Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1;
+/** One of a list, by chance, the same one every time for the same a and b. */
+export const pick = (list, a, b) => list[Math.floor(hash(a, b) * list.length)];
 
 /** A point `r` m from the middle at height `y`, in the direction `a`. */
 export const around = (a, r, y) => [Math.sin(a) * r, y, Math.cos(a) * r];

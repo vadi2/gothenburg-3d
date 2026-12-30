@@ -2,12 +2,13 @@
 const TIP = 6; // triangles in a rounded end
 
 export const WIDEST = 9.5, PER_METRE = 0.003; // the width in the colour of a footpath: at most, m, and blue per metre. Together below the 0.03 between two kinds
+export const CODED = new Set(['roads', 'paths']); // the meshes with such colours: perf.js keeps all their digits. In two bytes a number a path 3 km out lay up to 2.3 m off, and pieces of it were not drawn
 let COS, SIN; // of the 4096 directions that a piece of footpath can have
 /**
  * One piece of a footpath, a to b: its direction, centre line and width go into its colour, which stays close to that of
  * paving stone. street-surfaces.js reads them back, so that a path has two edges. kind: 0 gravel, 1 slabs, 2 steps, 3 asphalt,
  * 4 the fine rolled gravel of Trädgårdsföreningen, 5 a bed of flat granite that shows on both sides of 6, pale crushed stone,
- * 7 the grey crushed stone beside a highway, 8 reddish asphalt.
+ * 7 the grey crushed stone beside a highway, 8 reddish asphalt, 9 asphalt on ground that is paved too: no grass at its sides.
  */
 export function footpathColor(ax, az, bx, bz, width, kind) {
   const a = Math.atan2(bz - az, bx - ax) / Math.PI, k = Math.round((a - Math.floor(a)) * 4096) % 4096, t = k / 4096;

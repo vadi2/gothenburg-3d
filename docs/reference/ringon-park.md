@@ -3,7 +3,7 @@
 For T43, with parts for T16 (ground), T08 (deck, boats), T02 (trees) and T09 (paintings). Until now the island had been read from the museum's inventory and from the air; here is one place from the street, with a plan of every tree.
 Sources in [photos.md](photos.md): [ringon-thesis] (photos of February and March 2018, a plan at 1:500), [ringon-2014] (photos of summer 2014 and March 2015) and the city's aerial photo of 2025 (o), which shows the park unchanged.
 (p) = seen on a photo, (w) = written there, (a) = assumed. Places are read off the plan, laid over the aerial photo: good to about 4 m. Colours carry the light of the photo.
-Compared in Standard on ad83a26b from 541,-1590 facing yaw 238, 494,-1553 facing yaw 57, 490,-1592 facing yaw 60, 505,-1575 facing yaw 335, 330,-1476 facing yaw 60 and from above at 490,-1520. Not compared in Cinematic. What was built then (T43, 26 December): `src/features/landmarks/ringon-quay-park.js` (park, boat club's hall, green house, growing beds), `src/yards/ringon-park.js` and `ringon-works.js`, `pipeline/blocks/ringon.py`. What is left: rows 118 and 119 of [worst-first.md](worst-first.md).
+Compared in Standard on ad83a26b from 541,-1590 facing yaw 238, 494,-1553 facing yaw 57, 490,-1592 facing yaw 60, 505,-1575 facing yaw 335, 330,-1476 facing yaw 60 and from above at 490,-1520. Not compared in Cinematic. What was built then (T43, 26 December): `src/features/landmarks/ringon-quay-park.js` (park, boat club's hall, green house, growing beds), `src/yards/ringon-park.js` and `ringon-works.js`, `pipeline/blocks/ringon.py`. Rows 117 to 119 of [worst-first.md](worst-first.md) are done (#2042, #2465); left: row 120, the yards on Järnmalmsgatan's east side.
 
 ## The ground
 **Nobody has laid slabs here** (p, o). Everything that is not grass is old asphalt, `#a4a3a3` from the air, `#89868d` in summer light, with cracks, patches and holes; on open lots grey-brown gravel `#8b8f92` with puddles and weeds.
@@ -35,7 +35,12 @@ From the street to the water (plan, p, o):
 - The paintings belong to their artists: make motifs of our own ([how](wall-paintings.md)). They cover sheet, doors, frames and pipes alike, and hoardings too.
 
 ## The basin
-2018: sailing boats and motor boats along narrow wooden jetties (p). **2025: about a dozen floating boathouses, flat-roofed boxes of some 5 x 9 m side by side** along the north shore and the jetties, roofs light grey `#9fa5a3` or turquoise `#427080` (o). *Game*: two motor boats and a sailing boat.
+2018: sailing boats and motor boats along narrow wooden jetties (p). **2025: thirteen houseboats of a small hotel** (its own page speaks of sixteen), flat-roofed, some 4 x 11 m and two of 3.3 x 7.5 m, lying side by side with one end at the jetties, the two short ones along theirs (o). They are of three kinds (the hotel's own photos, for reference only):
+- **Three at the long jetty by the quay**: a white square steel frame round black walls, one panel on each side red or turquoise, a glazed room at the outer end, open at the jetty's end with a dark ladder up to a railed roof; two dark solar panels on the outer end of the roof.
+- **Nine low ones**: lying boards, larch or blue-grey, round windows in dark frames, a glazed end with a small deck. Roofs light grey `#9fa5a3`; four have turquoise turf `#427080` on a third or half of it, one is half dark.
+- **One bigger, furthest in**: grey corrugated sheet, on its roof a railed terrace and a small pale glazed cabin.
+- Jetties of grey timber, 2 to 2.6 m wide, about half a metre over the water; the base map still has the older ones of the marina, which run elsewhere. A motor yacht and a small boat between them.
+- *Game*: so, but the yacht is a cabin boat of 6 m. Places, sizes, roofs from the aerial photo; heights, which low house has which boards, and which framed house has which colour are guesses. The jetties are for guests: the quay stays the edge for a bike, but the marina's last jetty, south-east of them, can still be ridden. The two gangways are guesses too. The hotel's name stays away.
 
 ## Typical of the whole island (w, p)
 - Halls of one or two floors spread over large plots, streets wide enough for lorries. Trees only on Ringögatan and Järnmalmsgatan: **slim upright poplars in groups of three to six**, dark walls of green between the halls; elsewhere hardly any.

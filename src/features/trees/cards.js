@@ -16,6 +16,8 @@ export const OUTLINE = [
   0.46, 0.88, 3.48, 4.20, 4.20, 4.20, 0.08, 0.08, // linden-forked
   0.46, 4.10, 4.20, 4.20, 4.20, 3.67, 2.16, 0.08, // linden-full
   0.39, 0.92, 3.57, 4.07, 4.20, 4.20, 3.02, 0.08, // linden-oval
+  0.36, 0.46, 0.52, 3.67, 3.84, 3.84, 2.29, 0.08, // pine
+  0.26, 0.29, 0.69, 4.20, 4.20, 4.20, 3.48, 0.08, // woodland
 ];
 
 /** One upright card: x = -1 or 1 for the side, y = 0..1 up, z = which row. The shader turns it and cuts it to the tree's outline. */

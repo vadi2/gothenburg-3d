@@ -7,7 +7,7 @@ const ROSES = [ // narrow paths: a web of them in the rose gardens, and those in
   [545, 96, 549, 78, 583, 45, 608, 40, 620, 53, 614, 78, 572, 104, 556, 108], [573, 158, 584, 146, 612, 143, 626, 160, 622, 186, 594, 204, 575, 184],
   [436, 280, 479, 280, 479, 345, 436, 345],
 ];
-const WIDE = 4, NARROW = 2; // m
+const WIDE = 4, NARROW = 2, BETWEEN_BEDS = 1.5; // m; the last in the two rose gardens, off the photo of 2021. pipeline/garden_yard.py lays the beds beside these
 
 const within = (r, x, z) => {
   let odd = false;
@@ -15,8 +15,8 @@ const within = (r, x, z) => {
   return odd;
 };
 export const inGarden = (x, z) => x > 364 && x < 644 && z > -2 && z < 414 && within(GARDEN, x, z);
-/** Where gravel yards are of the garden's pink-grey stone: there, at the southern end of Heden on the playground and in the preschool's yard, on Odinsplatsen, and in the entrance park of Slottsskogsvallen. */
-export const pinkGravel = (x, z) => inGarden(x, z) || atEntrance(x, z) || (x > 685 && x < 825 && z > 650 && z < 770) || (x > 1037 && x < 1103 && z > -302 && z < -236);
+/** Where gravel yards are of the garden's pink-grey stone: there, at the southern end of Heden on the playground and in the preschool's yard, on Odinsplatsen, in the entrance park of Slottsskogsvallen, and in the west of Slottsskogen on the big gravel field and in the dog park. */
+export const pinkGravel = (x, z) => inGarden(x, z) || atEntrance(x, z) || (x > 685 && x < 825 && z > 650 && z < 770) || (x > 1037 && x < 1103 && z > -302 && z < -236) || (x > -1914 && x < -1744 && z > 2822 && z < 3054) || (x > -1783 && x < -1714 && z > 2010 && z < 2082);
 
 /** The entrance park of Slottsskogsvallen: its outline is that of its paths and gravel, see pipeline/small_parks.py. */
 const atEntrance = (x, z) => x > -1692 && x < -1560 && z > 3044 && z < 3192;
@@ -31,7 +31,8 @@ export function gardenPath({ c, p, br, s }) {
   for (let i = 0; i < n; i += 2) if (within(GARDEN, p[i] / 10, -p[i + 1] / 10)) there++;
   if (there < n / 6) return undefined;
   const m = 2 * (n >> 2), x = (p[m - 2] + p[m]) / 20, z = -(p[m - 1] + p[m + 1]) / 20; // the middle of its middle piece
-  return ROSES.some((r) => within(r, x, z)) ? NARROW : WIDE;
+  const i = ROSES.findIndex((r) => within(r, x, z));
+  return i < 0 ? WIDE : i < 2 ? BETWEEN_BEDS : NARROW;
 }
 
 /** Seminarieparken, up to the foot of the seminary's hill. */

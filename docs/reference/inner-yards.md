@@ -22,6 +22,7 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
   invents along paths and bays still stand beside them where there is room.
   Left out: lines more than 25 m from a home, and what the game already draws from another source (bridges, highways, quays, cemeteries, preschools, pitches).
   Where the survey shows a yard closed all round, it can't be entered by bike: a dozen small ones, the largest 460 m² at (-943, 1533).
+  Where a wall or a railing ends on another one they meet (`meeting()` there, 29 December); before, each stopped 0.8 m short. The short wall by itself at (-1546, 1258) was one of those: it runs from the corner of the wall beside it.
 
 - Building sites and cleared land (`pipeline/building_sites.py`): the map knows where they are, and the game laid them with slabs. 76 areas, 62 ha, in the whole city
   but Team B's districts, have what the photo shows: grey crushed stone (30 ha: Packhusplatsen, Skeppsbron, Frihamnen), reddish stone (27 ha: Gullbergsvass) or grass (5 ha), and new asphalt at (-2227, -539). Steep ground keeps its rock and turf.
@@ -71,3 +72,22 @@ that look black. In JPEG copies the shade is only noise. The hue is still off: r
 | (29, 1285), Annedal | A garden 4 m down between walls with three places of slabs, a paved way above it with planted beds | `front_lawns.py`; what grows in the beds is invented |
 | (-770, 1660), Linnéstaden | A lawn of some 260 m² in the deep shade of the houses, a clipped hedge zigzagging along its south side | `front_lawns.py`, `traced-fences.js`; the hedge's height is a guess |
 | (889, 893), off Avenyn | A long wall; smooth asphalt above it, a lawn and old paving below | `asphalt_yards.py`, `front_lawns.py`, `traced-fences.js`; the wall's height over the asphalt is a guess |
+
+## Open ground read by hand (T42, 29 December 2026)
+Car parks, gravel and cleared fields where neither the map nor `inner_yards.py` was right: outlines in `pipeline/seen_ground.py`, rows of cars in `traced_bays.py`, both off the photo of 2025. Things to know:
+- Fine grey stone and worn asphalt look the same on the photo. Under rows of parked cars (155, -595) asphalt is assumed, and so are painted bays there: the photo shows low bars between the rows, no lines.
+- The pear-shaped "pond" by Nordostpassagen (-1145, 1543) lies empty on the photo, half of it full of sand. It may hold shallow water in summer; the game has it dry.
+- `terrain-yards.js` scatters containers over industrial land and building sites by chance; its list `EMPTY` holds places where the photo shows none.
+- A path through a yard of asphalt gets slabs or a grassy edge unless it is in `BLACK` in `seen_streets.py` ("s": 8 in `roads.json`): then the yard is all there is.
+
+## Yards read off the photo, 29 December
+
+Ground: `pipeline/seen_ground.py`; trees: `pipeline/yard_trees.py`; rubber and toys: `src/yards/seen-yards.js`. Where things are is seen on the city's aerial photo of 2025, to about a metre. Which toy it is, the sort of each tree and all heights are guesses.
+
+- **The oval court on Kvarnberget** (-443, 331): a pale strip of slabs along the house, a walk of reddish gravel, a lawn with large trees round a knoll 5 m high (laser scan), two round places with dark ground, a play yard of sand. The south lay in the shadow of the house: that it is asphalt is a guess. Its walls and fences are the city's survey (`OVAL_EDGES`); that the fences are of iron is a guess.
+- **Schoolyard on Bangatan** (-1640, 1411): only the row of trees in the south; the ground and the toys are `src/yards/masthugget-play.js` (T39).
+- **Yard behind the long house at Nordostpassagen** (-1222, 1700): gravel, 5 to 11 m wide, level at 39.5 m over the sea, with the rock standing about 10 m high behind it (laser scan). The scan's grid lets the rock begin 2 m too early; `FLAT` in `pipeline/level_streets.py` puts its foot where the photo has it. The game had the hill come down to the wall of the house.
+- **The strip on the edge of Heden** (556, 600): reddish gravel with birches and benches between two pale paths. The game had asphalt.
+- **Beds before the red brick house in Annedal** (-443, 1370): shrubs on brown earth between the house and the drive. Those farther south (-447, 1388) lay in shadow: that they are planted is a guess, their outline is the city's survey.
+- **South of the car park by Valhalla** (1390, 576): asphalt and a small lawn, up to the football ground.
+- **The blue playground by Lilla Bommen** (40, -575): asphalt between low walls, beds, a game of five squares painted in white, everything else blue. The game had a lawn. Half of it lies in the shadow of the white house on the photo: the toys there are the least certain, and that the long blue band in the east lies flat, like paint, is a guess.

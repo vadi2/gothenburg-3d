@@ -10,6 +10,5 @@ Read off the city's aerial photo of 2025 and its survey; no photo from the stree
 - **Preschool** at (-4786, -4658): 32 m long under pink sheet, a yard of sand west of it, a hard court, six bays by the lane. The red walls and the sorts of play things are a guess.
 - **Walls of the villas** come by chance, as in all villas beyond the old edge; heights are the survey's.
 - **Drives and patios** come from five photos (2017 to 2025). Along Björlandavägen the road works of 2025 looked like paving: those pieces are taken out by hand (`"bare"`).
-- **Lanes where drives were found in pieces** (Klaralidsvägen, Skogsvägen, Skalbacksvägen, Asplyckevägen and nine more, `"joined"`) are one strip of asphalt from end to end since 27 December, after OpenStreetMap: `helgered-lanes.js`, by `far_small_streets.py`. They are ground, not streets: the map and the cyclists don't know them. Run that script first, then `far_paving.py`: it lets the drives begin at the edge of the lane.
-- **Missing:** Lyckhöjdsvägen, Forsbäcksvägen, Hagvägen and Helgeredsvägen are not drawn. The drives there end in the lawn.
+- **Lanes** are streets of the ground beyond the city like all others since 30 December (`outskirts.bin`, laid by `far_streets.py` after OpenStreetMap): one rides on them, and they have kerbs between the villas.
 - **The works west of it,** Östergärde: `ostergarde.md`.

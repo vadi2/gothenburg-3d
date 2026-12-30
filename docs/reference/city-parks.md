@@ -57,18 +57,18 @@ Hidden on a hill between tall houses; neglected and wild (w). *Real*:
 - On the highest rock in the east **a small square lookout tower of rough natural stone** `#4f545a` (w: "vattentorn/utsiktstorn"), with graffiti, a railing of two iron bars on top, and the rest of an old wall beside it.
 - A long steep stone stair with a cast-iron railing down to Nedre Fogelbergsgatan, and old stairs to the houses on Viktoriagatan (w). Lamps: grey posts with white globes.
 
-*Game*: **light grey wire-mesh fences on steel tubes** along a pale path (still so on df8c4ac4f), green lawn with tall grass, big white birches (61 of the 148 trees), black lantern lamps; no bare rock or sand, although the map has the whole hill as rock. The tower stands since 26 December, on a rock of its own; the sides away from the path are a guess, and no way up is known.
+*Game*: a black iron fence with points along a pale path since (seen on 1e02b8447; wire mesh before), trees close together on grass and herbs, black lantern lamps; no bare rock or sand, although the map has the whole hill as rock. The tower stands since 26 December, on a rock of its own; the sides away from the path are a guess, and no way up is known.
 
 ## Molinsparken (255,1145) and Vasakyrkan (400,1115)
 *Real*: from the crossing on Aschebergsgatan Molinsparken is **one closed mass of tall old trees**, wider than high, about 20 m (a); dusk below it, a few round shrubs, and in the middle a clipped round hedge with benches (w).
-*Game*: three thin clumps of 15 trees in all on an open lawn; the church and the houses show between them.
+*Game*: a closed group of old trees since #2085 (seen on 7997a383a); before, three thin clumps of 15 trees in all.
 
 *Real*: Vasakyrkan is **brown-red rough granite** (`#352f2f` to `#584d47` in dull light) under green copper. Along its terrace runs a row of **rounded stone posts with an iron rail** between them, over a lawn that slopes to the street, with hawthorns and shrubs as tall as a house door; the pavement is strips of slabs between strips of setts.
 *Game*: walls of pale grey upright planks (T23 has that already), one round tree. The stone posts with their iron rail stand since round 16 of T42, on the fence line of the city's survey; their size and distance are guesses.
 
 ## Vasagatan's avenue
 *Real*: two rows of old limes, trunks nearly black `#141011`, lumpy, bare up to 4–5 m (a), a closed roof above. Between them **two lanes of dark asphalt `#4a494f` for walking and cycling with a line of setts down the middle**, whole fields of setts at every crossing, low kerbs; under the trees gravel, bare earth and worn grass with leaves; granite bollards.
-*Game*: two rows are there, but with gaps, and the crowns do not meet; the walk is **pale grey with a painted white line and symbols**, slabs and setts beside it instead of gravel, earth and worn grass, no bollards at the trees. (Part of the difference in tone is light: the photo is taken in shade against the sun.)
+*Game*: the two rows are old limes of one size since 30 December 2026, their crowns meet over the walk (T02; the three small ones in the southern row between 316,841 and 359,809, and the small ones from 392 east on, are small in the city's aerial photo of 2025 too); the walk is **pale grey with a painted white line and symbols**, slabs and setts beside it instead of gravel, earth and worn grass, no bollards at the trees. (Part of the difference in tone is light: the photo is taken in shade against the sun.)
 
 ## Haga Kyrkoplan
 *Real*: south of the church **a wide plan of pale grey gravel** `#908a8e` that flows into the paths `#9d9ca2` without any edge, clipped hedges at its rim, beds of tall ornamental grass and orange flowers, white globe lamps. Two very tall old trees stand close to the church's south wall; four old horse chestnuts line the way up to it from the north (w).
@@ -82,11 +82,11 @@ Hidden on a hill between tall houses; neglected and wild (w). *Real*:
 
 ## Johannebergs landeri (1133,1220)
 *Real*: two terraces. **The upper one**: mown lawn with young fruit trees in stakes, in straight rows (w), a gravel path, and along the wood **a wall of rough grey-brown stone** `#575155` about 2 m high (a) with a small white door in it; the white wooden houses at its end. **The lower one**, by Södra Vägen: a dark asphalt path between lawns, young limes in stakes, a broad stone stair up the bank.
-*Game*: **not a place to build from these photos.** The map has a building site on the lower terrace (the railway tunnel) and the new university building beside the upper one. The game shows bare rock and grass on the slope and the white houses; how it looks today needs a newer photo.
+*Game*: **not a place to build from these photos.** The map has a building site on the lower terrace (the railway tunnel) and the new university building beside the upper one. The game shows bare rock and grass on the slope and the white houses; how it looks today needs a newer photo. The houses themselves can be built: [Korsvägen](korsvagen-liseberg-orgryte.md#johannebergs-landeri-side-by-side-row-172).
 
 ## The others, shortly
 - **Kungsparken**: open lawn under oaks and elms with wide crowns; a dark asphalt path `#4d4e53` a few metres from the moat; low spreading bushes and hedges only towards Parkgatan and the water.
 - **Nya Allén**: rows of limes on strips of grass, **trunks mostly 20–30 cm** (w), so young ones (a), the crowns `#43511e` in shade, `#858e71` where the sun shines through; the road worn pale grey `#888689`.
-- **Vasaparken**: reddish asphalt `#6a6176`, lawns that rise to a wood, a trunk wrapped in shoots, long dark benches before a clipped hedge; a stone wall towards the west (w); shrubs only along the street.
+- **Vasaparken**: reddish asphalt `#6a6176`, lawns that rise to a wood, a trunk wrapped in shoots, long dark benches before a clipped hedge; a stone wall towards the west (w); shrubs only along the street. Its two playgrounds and the block of evergreens: [row 191](parks-and-yards-from-above.md).
 - **Örgryte's old churchyard**: graves close together, slabs, broken columns and low cast-iron fences round family graves, under birches and elms; a path of setts. A row of limes outside the wall (w).
 - **Slottsskogen in November**: orange and rust-brown oaks and beeches round a lawn that is still green, leaves so thick that they hide the ground.

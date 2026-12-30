@@ -266,11 +266,11 @@ const narrow = (rows) => rows.filter(([x0, z0, x1, z1, n, turn]) => { const a = 
 const badly = [...strays(own, ground, inHouse), ...overEdge(own, ground), ...inStreet(own), ...inStreet(sides, 0.4), ...parkedTwice, ...narrow([...far('ROWS'), ...kerbs])];
 check(kerbs.length > 30 && !badly.length, `${own.length} bays and places at the kerb of the places with a file of their own, with room for a car, on their asphalt, slabs or gravel, in no house and no street${badly}`);
 // The allotments in those files: PLOTS, planted by placeFarAllotments as Kortedala's are
-const beds = Object.fromEntries(Object.keys(grown).map((k) => [k, []])), plots = garden.placeFarAllotments(beds, far('PLOTS')), asphalt = [...laid.YARDS.map(([r]) => r.flat()), ...laid.GRAVEL.map(([r]) => r.flat())];
+const beds = Object.fromEntries(Object.keys(grown).map((k) => [k, []])), plots = garden.placeFarAllotments(beds, far('PLOTS')), asphalt = [...laid.YARDS, ...laid.GRAVEL].map((rings) => rings.map((r) => r.flat())), sealed = (x, z) => asphalt.some(([rim, ...holes]) => pointInRing(x, z, rim) && !holes.some((h) => pointInRing(x, z, h)));
 const holds = (p, x, z) => { const c = Math.cos(p.rot), s = Math.sin(p.rot), dx = x - p.x, dz = z - p.z; return Math.abs(c * dx - s * dz) < p.a && Math.abs(s * dx + c * dz) < p.b; };
 const inPlots = Object.values(beds).flat(), walks = JSON.parse(readFileSync('public/data/roads.json', 'utf8')).segments.flatMap(({ p, w = 20 }) => p.slice(3).flatMap((_, i) => (i % 2 ? [] : [[p[i] / 10, -p[i + 1] / 10, p[i + 2] / 10, -p[i + 3] / 10, w / 20]])));
 const walksAt = byPlace(walks, ([x0, z0, x1, z1, half]) => [Math.min(x0, x1) - half, Math.min(z0, z1) - half, Math.max(x0, x1) + half, Math.max(z0, z1) + half]), onWay = (x, z) => walksAt(x, z).some(([x0, z0, x1, z1, half]) => distSqToSegment(x, z, x0, z0, x1, z1) < half ** 2);
-const misplanted = inPlots.filter(({ x, z }) => inHouse(x, z) || onWay(x, z) || asphalt.some((r) => pointInRing(x, z, r)) || plots.filter((p) => holds(p, x, z)).length > 1);
+const misplanted = inPlots.filter(({ x, z }) => inHouse(x, z) || onWay(x, z) || sealed(x, z) || plots.filter((p) => holds(p, x, z)).length > 1);
 check(plots.length > 15 && inPlots.length > 100 && !misplanted.length, `${plots.length} plots of allotments with ${inPlots.length} beds, huts and barrels: in no house, on no path or asphalt and not in each other${misplanted.map(({ x, z }) => ` ${Math.round(x)},${Math.round(z)}`)}`);
 // What T57's looks and yards need beyond that: a house for each look, green inside its asphalt, and nothing in a wall
 for (const file of ['backa-works', 'backa-river']) {
@@ -350,4 +350,7 @@ const upside = [...far('BUILT'), ...far('GARDENS')].filter(([x0, z0, x1, z1]) =>
 check(!upside.length && !nameless.length, `their areas run from north-west to south-east, their hedges are in plot-edges.json${upside.map((a) => ` ${a}`)}${nameless}`);
 const empty = far('BUILT').filter(([x0, z0, x1, z1]) => !everyHouse.some((h) => h.minx < x1 && h.maxx > x0 && h.minz < z1 && h.maxz > z0));
 check(!empty.length, `and there are real houses in each of the ${far('BUILT').length} areas without boxes${empty.map((a) => ` ${a}`)}`);
+const { inlaid } = await import('../src/yards/inlaid.js');
+const laidIn = JSON.stringify(inlaid(['A', 'a'], inlaid(['B', 'b'], ['C', 'c']), ['D', 'd']));
+check(laidIn === JSON.stringify([['A', 'a', 'b', 'd'], ['B', 'b', 'c'], ['C', 'c'], ['D', 'd']]), `a court has a hole for each that lies directly in it: ${laidIn}`);
 process.exit(bad ? 1 : 0);

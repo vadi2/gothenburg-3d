@@ -1,0 +1,107 @@
+// The album of the clue hunt: a page over the game with a place for every stamp, by district or by theme. A found stamp opens the story of its
+// building; an empty place gives its clue. A <dialog>: Escape closes it, and the game hears no key meanwhile (src/core/keys.js).
+import { el } from '../../public/updates/feed.js';
+import { lang, t } from '../core/i18n.js';
+import { button } from './live-feed.js';
+import { progress, roughly } from './clue-hunt-state.js';
+import { GRADES, stamp } from './clue-hunt-stamps.js';
+
+/** In the order of the album. The names of districts are Swedish for everybody. */
+const GROUPS = {
+  area: [['nord', () => 'Nordstaden'], ['inom', () => 'Inom Vallgraven'], ['avenyn', () => t('Around Avenyn')], ['haga', () => 'Haga'], ['linne', () => 'Linnéstaden'], ['masthugget', () => t('Masthugget and Majorna')], ['syd', () => t('The hills in the south')], ['ost', () => t('East of the centre')], ['hisingen', () => 'Hisingen']],
+  theme: [['church', () => t('Churches')], ['trade', () => t('Trade and markets')], ['crown', () => t('Crown and defence')], ['stage', () => t('Stage and sport')], ['sea', () => t('Ships and the sea')], ['daily', () => t('Everyday life')], ['learn', () => t('Museums and learning')]],
+};
+
+/** How far one is with the district of a clue, and that its theme is complete: [{ text, full }]. */
+export function standing(clue, clues, album) {
+  const line = (by) => {
+    const [found, all] = progress(clues.filter((c) => c[by] === clue[by]), album), district = GROUPS[by].find(([id]) => id === clue[by])[1](), full = found === all;
+    return { full, text: full ? t('{district}: all {all} found', { district, all }) : t('{district}: {found} of {all}', { district, found, all }) };
+  };
+  const area = line('area'), theme = line('theme');
+  return theme.full ? [area, theme] : [area];
+}
+
+/** The stamp of a found clue, as SVG. */
+export const stampOf = (clue, { hints }) => stamp(clue, clue.place.story.years.en ?? clue.place.story.years, GRADES[hints - 1]);
+
+/** Without what its story says in brackets; Slottsskogsobservatoriet is wider than its stamp and may break. */
+export const nameOf = ({ place }) => place.story.name.replace(/ \(.*\)$/, '').replace(/(skogs)(?=o)/, '$1\u00ad');
+
+/** The day of a find, "29 Dec 2026"; nothing if the storage has something else there. */
+const dayOf = ({ day }) => (/^\d{4}-\d\d-\d\d$/.test(day) && !Number.isNaN(Date.parse(day)) ? new Date(`${day}T12:00`).toLocaleDateString(lang === 'sv' ? 'sv' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+
+/** A distance in words. */
+export function metres(m) {
+  const round = roughly(m);
+  return round < 1000 ? `${round} m` : `${(round / 1000).toLocaleString(lang)} km`;
+}
+
+/** `far(clue)`: metres from the bike; `effort(clue)`: more if the river is between. `open(clue)`: show the story. `take(clue)`: that is the clue now. */
+export function createAlbumPage({ clues, album, far, effort, open, take }) {
+  let dialog = null, by = 'area';
+  const tabs = [['area', () => t('By district')], ['theme', () => t('By theme')]];
+
+  function build() {
+    dialog = el('dialog');
+    dialog.id = 'clue-album';
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }); // beside the page
+    dialog.addEventListener('close', () => { if (document.activeElement !== document.body) document.activeElement.blur(); }); // the keys are the game's again
+    document.body.append(dialog);
+  }
+  function draw() {
+    const [found, all] = progress(clues, album), head = el('header'), name = el('h2', '', t('Your album')), bar = el('div', 'bar'), choice = el('div', 'tabs'), shut = button('shut', '×', t('Close (Esc)'), () => dialog.close());
+    name.id = 'clue-album-name';
+    name.tabIndex = -1;
+    name.autofocus = true; // not the first button: it would look chosen
+    dialog.setAttribute('aria-labelledby', name.id);
+    bar.append(el('i'));
+    bar.firstChild.style.width = `${100 * found / all}%`;
+    choice.append(...tabs.map(([id, words]) => {
+      const b = button('', words(), '', () => { by = id; draw(); dialog.scrollTop = 0; dialog.querySelector('.tabs [aria-pressed=true]').focus(); });
+      b.setAttribute('aria-pressed', String(by === id));
+      return b;
+    }));
+    head.append(name, el('span', 'sum', t('{found} of {all}', { found, all })), shut, bar, choice);
+    const body = el('div', 'groups');
+    body.append(el('p', 'legend', t('A stamp is gold without a hint, silver with one and bronze with all.')));
+    const groups = GROUPS[by].map(([id, words]) => ({ words, of: clues.filter((clue) => clue[by] === id) })).filter(({ of }) => of.length), nearest = ({ of }) => Math.min(...of.map(effort));
+    if (by === 'area') groups.sort((a, b) => nearest(a) - nearest(b)); // the district one is in comes first
+    body.append(...groups.map(({ of, words }) => group(of, words())));
+    dialog.replaceChildren(head, body);
+  }
+  function group(of, name) {
+    const [found, all] = progress(of, album), box = el('section', found === all ? 'full' : ''), title = el('h3', '', name), list = el('ul');
+    title.append(el('span', '', found === all ? t('complete') : t('{found} of {all}', { found, all })));
+    list.append(...of.map((clue) => { const li = el('li'); li.append(album.has(clue.id) ? pressed(clue) : empty(clue)); return li; }));
+    box.append(title, list);
+    return box;
+  }
+  function pressed(clue) {
+    const b = button('stamp', '', '', () => { dialog.close(); open(clue); }), name = el('span', '', nameOf(clue));
+    const find = album.find(clue.id);
+    b.innerHTML = stampOf(clue, find);
+    name.lang = 'sv';
+    b.append(name, el('small', '', dayOf(find)));
+    b.title = t('Read its story');
+    return b;
+  }
+  function empty(clue) {
+    const now = album.now === clue.id, b = button('empty', '', '', () => { dialog.close(); take(clue); });
+    b.append(el('b', '', '?'), el('span', '', now ? t('Your clue now') : t('{far} away', { far: metres(far(clue)) })));
+    b.title = now ? t('Back to this clue') : t('Take this clue');
+    return b;
+  }
+
+  return {
+    open() {
+      if (!dialog) build();
+      if (dialog.open) return;
+      dispatchEvent(new Event('blur')); // whatever is held down is let go
+      draw();
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    },
+    close() { dialog?.close(); },
+  };
+}

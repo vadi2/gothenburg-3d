@@ -23,6 +23,7 @@ export function createLiveCard() {
   head.append(el('i', 'dot'), name, shrink);
   all.href = PAGE;
   all.target = '_blank';
+  all.rel = 'opener'; // so that it finds its way back here: ride-there.js
   card.append(head, count, list, all);
   root.append(badge, card);
   document.body.append(root);
@@ -95,6 +96,7 @@ export function createLiveCard() {
     li.at = u.at;
     a.href = `${PAGE}#u${u.id}`;
     a.target = '_blank';
+    a.rel = 'opener';
     time.dateTime = new Date(u.at).toISOString();
     by.append(el('span', '', agentName(u.agent)), time);
     a.append(titleOf('b', u), by);

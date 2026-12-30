@@ -9,7 +9,7 @@ Photo [torget-north], midday sun, year not known. **This is where the ride start
 | House | Real | In the game |
 |---|---|---|
 | **Stadshuset**, between the other two | **Four storeys**: a white ground floor with arched windows, a low one, a tall one, and an attic row of small windows under the eaves. Pale yellow plaster (about `#f6e2bd` (a)) only as **fields between broad white pilasters**; a white band over the third storey. The top edge is **straight**, a little raised in the middle. No gable is seen, though the statue covers the very centre. Its eaves reach about three quarters of the exchange's height | Two storeys, all yellow, eaves lower than two thirds of the exchange, with a **large gable** and a shield in it. It looks like the guard house before it was raised |
-| **Wenngrenska huset**, left | **White** `#e3e3e3`, three storeys of dark windows, alternate windows on the middle floor with a small gable over them; a low **black** roof `#2d323e` without dormers, two square brick chimneys; dark red door under a curved hood with steps on both sides | Sand-orange plaster, white corner blocks, a high **red tiled roof** with dormers, a balcony over the door |
+| **Wenngrenska huset**, left | **White** `#e3e3e3`, three storeys of dark windows, alternate windows on the middle floor with a small gable over them; a low **black** roof `#2d323e` (against the light; grey sheet from above, [roofs](lejonet-universeum-roofs.md)) without dormers, two square brick chimneys; dark red door under a curved hood with steps on both sides | Sand-orange plaster, white corner blocks, a high **red tiled roof** with dormers, a balcony over the door |
 | Börsen, right | White; right in the game | Right. Statues or busts stand on the brackets along the top edge; the flag is up |
 
 **The statue**
@@ -30,8 +30,21 @@ Photos [gotaplatsen-theatre] and [library-front]. **Built since** (#980, looked 
 | **Ground floor** | **Set back and dark**, all glass, in the shadow of the floor above |
 | **Entrance** | A wide flight of about ten grey steps with thin steel rails, a long balcony with a rail and chairs over the door, a glass front two storeys high, in panes about 2 m wide between thin pale yellow uprights; round lamps hang inside. Which side it is on is not seen (a: towards the square) |
 
+**In the game on 30 December** (7997a383, 752,1136 facing yaw 32, 14:00): shape, shelves and the dark ground floor are right. Left:
+- **Colour**: the fins are cream-yellow `#c3b08f`, in the photo **pink-grey beige `#b1a195`**, lit `#bfaca0`.
+- **Glass**: seen from the square, fins fill four fifths to nine tenths of the front, in the photo **six tenths**. Real fins are thinner, with a dark strip between every two, also on the slanting side.
+- Between the two upper floors the glass has a **pale green band** `#93a79e` all round; missing.
+
 ## Stadsteatern, house 16902, same picture
-Shape right. Left:
+**Checked again on 30 December** (same picture): the brick, nine bays, red letters, doors, stone figures and copper edge are there. Still different:
+- The **columns** are pale like the piers; real dark brown-grey stone with only the carved head pale.
+- The wall between the two canopies is a black board; real the **grey marble with veins runs over the whole width**, small thin letters on it.
+- Black board of ticket windows; real twelve small panes in a pale green frame. The fir trees on the black wall are not in the photo.
+- Both round and upright windows on the brick have white crosses; real one pane in a pale ring. The brick has long dark runs from the eaves; real none, but every brick its own shade.
+- **Steps round Poseidon**: three, cream `#c7c0b1`; real two low ones, `#a39994`. The **bowl** is one pale green `#828c76`; real streaked green, gold-brown and black, `#6e7462`.
+- The planters are boxes of planks with greens; in this photo **black round bowls**, 1 to 1.5 m wide (a), with heather, and pale stone blocks beside them.
+
+What this list said before (24 December):
 - **Brick olive to yellow-green** `#9d9170`, small and lively; in the game orange-beige with brown runs.
 - **Nine** window bays on the upper floor, the game has eight; in front of each a dark round **column** `#373838` with a pale carved head, orange-brown window frames, white curtains.
 - **Ground floor**: to the left **pale grey marble with dark veins** `#b6b2ad` and a low row of ticket windows; to the right nearly black `#15141a`, with doors in a raised black pattern and two carved stone figures as posts. In the game the same plaster all the way.
@@ -75,16 +88,20 @@ Photo [maritiman-quay], May 2023 (a), high sun; the place along the quay is not 
 
 **Built** (T08, round 43, 24 December): the ships and the two floating decks, after [maritiman-air], the museum's own photo straight down, and [maritiman-quay].
 - The map draws the two decks as buildings called Ada I and Ada II; they were built as cargo ships. They are now flat dark decks a bike can ride on, each down a gangway from the quay: the north-eastern one with a red hut, white awnings and a café, the other nearly empty with a boat under a sheet. The other gangways, to the ferry, the destroyer, the monitor, the submarine and the lightship, are drawn but closed.
-- The destroyer has J19 on its sides, white-topped gun houses, rocket launchers on the foredeck, a ball on the bridge and one stout mast with strings of lamps; the lightship is red with FLADEN on it, the ferry lies across with a green deck, and two of the small warships wear brown camouflage.
+- The destroyer has J19 on its sides, white-topped gun houses, rocket launchers on the foredeck, a ball on the bridge and one stout mast with strings of lamps; the lightship is red with FLADEN on it, the ferry lies across with a green deck, and the patrol boat wears brown camouflage.
 - Read off the photos, not measured: heights (decks 1.1 m above the water, about 0.3 m either way), the ships' upper works. Made up: where the café's tables stand, the lamps over them, the pattern of the camouflage, what the far sides look like.
 - **The quay** (round 44): one field of large reddish-brown setts with moss in the joints, no bands of slabs, also on the square behind it. The map's benches on this stretch are of timber beams and stand in one row along the edge; in the map they are scattered up to 14 m from it. That the row is unbroken but for the gangways is made up.
-- **Still open:** the boats and other exhibits that stand on the quay. The old crane in [maritiman-air] stays away: number 89 went in 2021 (shipyard-cranes.md).
+- **Who lies where** (round 60, city's aerial photos of 2021, 2023 and 2025, used as reference only): no warship lies north of the café's deck, where the map has Kalmarsund and HMS Hugin. A camouflaged patrol boat, 36 × 7 m, lies outside the white monitor, bow to the north-east, with a plank between the two; that it is Hugin is judged by size, shape and paint. So Hugin is moved there and Kalmarsund is gone. The lightship is under a white cover in 2023 and away in April 2025; it stays in the game, as nothing says that it has left for good.
+- The boats and other exhibits on the quay in the photo of 2021 are gone in 2023, and in 2025 part of the quay is a building site: nothing to add. The old crane in [maritiman-air] stays away: number 89 went in 2021 (shipyard-cranes.md).
 
 ## Andra Långgatan by the pubs, near -888,860
 Photo [andra-pubs], September 2024 (a), low sun. As in [Långgatorna](langgatorna.md): serving on **both** sides at once, so that only about 4 m of asphalt are left in the middle, and people fill nearly every chair. New here: the fences on the south side are **amber-coloured glass** in black frames, about 1 m high; on the north side clear glass with grey planters, grasses and ivy hanging over; four dark red awnings in a row, one per window. In the game (from -900,866) an open road with narrow footways and four people.
 
 ## Magasinsgatan's corner house, house 15963, from -205,560, 48 m up, facing yaw 342
-**Built since** (#915, looked at in Standard on 8a857466 from -212,548, 22 m up): dome, lantern, stone bands, balcony, awnings. What was wrong before:
+**Built since** (#915, looked at in Standard on 8a857466 from -212,548, 22 m up): dome, lantern, stone bands, balcony, awnings.
+**Moved to its own plot** at (-212,505) on 30 December (T23): until then the model stood one plot too far east, over the house at (-171,487). The outline of the city's map fits its front to a few centimetres.
+The wing along Magasinsgatan, from three photos of goteborg.com taken in the yard across the street (`magasinsgatan_Peter-Kvarnstrom_1807-10`, `Magasinsgatan-peter-jinx`, `Magasinsgatan_Peter-Kvarnstrom_2408-5`, all ©, reference only): red brick between corner stones and thin bands of stone, windows of 3 x 5 panes with three wedge stones over them,
+a green roof, steep below, with round-headed dormers and stout green chimneys, its north gable dark sheet; no stone railing there. Not seen: its lower floors, the yard. What was wrong before all this:
 
 Seen again in [magasin-air]: the most striking house in the street is still missing. **Round corner tower with a pale green copper dome** `#b9d8b8` and lantern, a ring of small windows under it; walls in **bands of red brick and pale stone** `#a79f97`, stone ground floor with round arches and black awnings, a stone railing along the eaves, green roof with round-headed dormers. In the game a yellow plaster house with a green roof and a cut corner.
 

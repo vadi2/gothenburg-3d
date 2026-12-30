@@ -6,8 +6,11 @@ import { isShip } from './ships.js';
 /** Moored ships that landmarks-river.js models by itself: middle in metres, east and north. */
 export const VIKING = { e: -86.5, n: 616 }, EIRA = { e: -612.2, n: -202.6 };
 
-/** Ships that the map still has but that have left: the hotel ship Astoria was towed from Gullbergskajen to Sundsvall in September 2017. */
-const LEFT = new Set(['Astoria']);
+/** Ships that the map still has but that have left: Kalmarsund is on none of the aerial photos of 2021, 2023 and 2025. */
+const LEFT = new Set(['Kalmarsund']);
+
+/** Ships that lie elsewhere than the map has them, with their outline there, off the aerial photos of 2023 and 2025: the patrol boat is outside the monitor Sölve. */
+const MOVED = { 'HMS Hugin': [-4277, 2021, -4299, 2003, -4350, 1955, -4434, 1842, -4492, 1735, -4464, 1708, -4398, 1794, -4327, 1896, -4288, 1959] };
 
 /** Middles (decimetres, east and north) of all that floats: islands of the map there are no land. */
 export function moorings(buildings) {
@@ -32,10 +35,9 @@ export function clearShips({ buildings, water, segments }) {
   const ships = [], at = moorings(buildings);
   for (let i = buildings.length - 1; i >= 0; i--) {
     const b = buildings[i];
-    if (LEFT.has(b.n)) buildings.splice(i, 1);
-    if (LEFT.has(b.n) || !isShip(b)) continue;
+    if (!LEFT.has(b.n) && !isShip(b)) continue;
     buildings.splice(i, 1);
-    ships.push(b);
+    if (!LEFT.has(b.n)) ships.push(b);
   }
   for (const w of water) if (w.r?.length > 1) w.r = w.r.filter((r, k) => !k || !at.some(([x, y]) => pointInRing(x, y, r)));
   // Footways and the destroyer's mine rails would become bridges through the hulls.
@@ -46,5 +48,5 @@ export function clearShips({ buildings, water, segments }) {
     return true;
   });
   for (let i = segments.length - 1; i >= 0; i--) if (aboard(segments[i]) || modelled(segments[i])) segments.splice(i, 1);
-  return ships;
+  return ships.map((b) => (MOVED[b.n] ? { ...b, r: [MOVED[b.n]] } : b));
 }

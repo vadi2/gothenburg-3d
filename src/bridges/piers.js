@@ -5,7 +5,10 @@ import { pileFoot } from '../core/low-water.js';
 import { inDock } from './pontoons.js';
 import { inPool } from './harbour-pool.js';
 import { BELLEVUE_JETTIES } from './bellevue-jetties.js';
+import { ERIKSBERG_DECK } from './eriksberg-deck.js';
+import { byHouseboats } from '../landmarks/ringon-houseboats.js';
 import { HARBOUR_MOUTH, REPLACED } from './harbour-mouth.js';
+import { BY_HISINGSBRON } from './by-hisingsbron.js';
 
 const ABOVE = 0.2;    // m over the quay, below the platforms round houses and the jetties with a footpath
 const HALF = 1.2;     // half the width of a pier that is only a line
@@ -38,11 +41,12 @@ function* spread(r, step) {
 /** Every pier that stands in water and is not drawn as a jetty with a path on it already. */
 export function planPiers(lines, shore, deckAt, ground) {
   const list = [];
-  for (const { c, p, colour, solid } of lines ? [...lines, ...HARBOUR_MOUTH, ...BELLEVUE_JETTIES] : []) {
+  for (const { c, p, colour, solid, up = 0, free } of lines ? [...lines, ...HARBOUR_MOUTH, ...BELLEVUE_JETTIES, ...ERIKSBERG_DECK, ...BY_HISINGSBRON] : []) {
     if (c !== 'pier' || p.length < 4) continue;
     const xz = [...flatToXZArray(p)], n = xz.length, closed = n > 6 && Math.hypot(xz[0] - xz[n - 2], xz[1] - xz[n - 1]) < 0.2;
     if (inDock((xz[0] + xz[n - 2]) / 2, (xz[1] + xz[n - 1]) / 2)) continue; // afloat: pontoons.js
     if (inPool(xz[0], xz[1])) continue; // harbour-pool.js
+    if (byHouseboats((xz[0] + xz[n - 2]) / 2, (xz[1] + xz[n - 1]) / 2)) continue; // it draws its own, afloat
     if (REPLACED.some(([x, z]) => Math.hypot((xz[0] + xz[n - 2]) / 2 - x, (xz[1] + xz[n - 1]) / 2 - z) < 0.5)) continue;
     let edge = closed ? xz.slice(0, n - 2) : strip(xz);
     const size = Math.abs(areaOf(edge));
@@ -54,8 +58,8 @@ export function planPiers(lines, shore, deckAt, ground) {
     if (!all || wet < all * 0.5 || (!closed && decked > all * 0.5)) continue;
     if (areaOf(edge) < 0) edge = turned(edge);
     // Where two piers overlap, the later one lies a hair lower
-    const y = level + ABOVE - (list.length % 7) * 0.006;
-    list.push({ pier: true, edge, y, foot: pileFoot(level), gangway: null, box: null, wide, colour: colour ?? (wide > BROAD ? 'pier' : 'wood'), solid });
+    const y = level + ABOVE + up - (list.length % 7) * 0.006;
+    list.push({ pier: true, edge, y, foot: pileFoot(level), gangway: null, box: null, wide, colour: colour ?? (wide > BROAD ? 'pier' : 'wood'), solid, up, free });
   }
   return list;
 }
@@ -76,14 +80,14 @@ export function pieces(edge) {
   return out;
 }
 
-/** Deck, fascia with a low kerb, and piles. `other` tells the height of another deck at a point. */
+/** Deck, fascia with a low kerb, and piles. `other` tells the height of another deck at a point: one at about the same height joins on, a bridge high above does not. */
 export function drawPiers(list, structure, piles, inWater, other) {
   for (const p of list) {
     const { edge, y, foot, colour, wide, solid } = p, deep = solid ? y - foot : wide > BROAD ? 0.7 : 0.4;
     for (const [a, b, c, d] of pieces(edge)) structure.quad(d[0], y, d[1], c[0], y, c[1], b[0], y, b[1], a[0], y, a[1], colour);
     for (const [ax, az, bx, bz] of sides(edge)) {
       const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, nx = uz, nz = -ux; // outwards: the ring turns that way
-      const n = Math.max(1, Math.round(l / APART)), open = (t) => { const x = ax + ux * t + nx * 0.4, z = az + uz * t + nz * 0.4; return inWater(x, z) && other(x, z, p) === null; };
+      const n = Math.max(1, Math.round(l / APART)), open = (t) => { const x = ax + ux * t + nx * 0.4, z = az + uz * t + nz * 0.4; const h = other(x, z, p); return inWater(x, z) && (h === null || Math.abs(h - y) > 1); };
       for (let k = 0; k < n; k++) {
         let s = (k * l) / n, t = ((k + 1) * l) / n;
         // Only over the water: at the root of a pier the kerb would lie across the quay's coping.

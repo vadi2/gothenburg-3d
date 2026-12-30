@@ -21,7 +21,7 @@ import { CLEAR } from '../core/tall-fog.js';
 import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
-import { BIRCH, BIRCHES, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, LEAF, NAMES, OVAL, shapeOf, SPECIES } from './trees/close-up.js';
+import { BIRCH, BIRCHES, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, LEAF, NAMES, OVAL, PINE, PINE_STEM, shapeOf, SPECIES, WOODLAND, WOODLAND_STEM } from './trees/close-up.js';
 import { singleTrees } from './trees/singles.js';
 import { plantVerges } from './trees/verges.js';
 import { onPaddock } from '../yards/karralund-paddocks.js';
@@ -29,21 +29,24 @@ import { byPlanks } from '../bridges/plank-shore.js';
 import { onSlipway } from '../bridges/slipway.js';
 import { trimByWalls } from './trees/by-walls.js';
 import { TRUNK as STEM } from './posts.js';
-import { ABOVE, ABOVE_CELL, ABOVE_IN_SHADE, ABOVE_MORE, ABOVE_ONE, ABOVE_SHADE, ABOVE_SHADE_PARS, ABOVE_VERTEX, aboveGeometry, BOXES } from './trees/above.js';
+import { ABOVE, ABOVE_CELL, ABOVE_IN_SHADE, ABOVE_MORE, ABOVE_ONE, ABOVE_SHADE, ABOVE_SHADE_PARS, ABOVE_VERTEX, aboveGeometry, BOXES, hazy } from './trees/above.js';
 import { cardGeometry, CARD_CELL, CARD_VERTEX, cardFragment, CARD_SUN, OUTLINE, PICTURES, ROWS } from './trees/cards.js';
 import { nearKerb } from '../core/near-kerb.js';
 import { streetY } from '../core/street-height.js';
 
 // Evergreens stand only where they are mapped, surveyed or green in a photo taken before the leaves were out (pipeline/crowns.py): none by lot.
 const EVERGREEN = new Set(['needle', 'cityneedle', 'scotspine', 'pine']);
-const PINE = 0.4;      // iKind.x of a Scots pine: the shape of a linden, but slim and high on a bare red-brown stem, with a dark blue-green crown
 
 // Size, m below the ground and width of each crown. The hornbeam is an egg: a slim, high crown over a wide middle one and a slightly narrower low one. The maples are low domes, the poplar a column some 20 m high and 5 m wide.
 const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]], maple: [[0.85, 3, 1.5]], lowmaple: [[0.55, 2.1, 1.5]], poplar: [[1.9, 2, 0.36], [1.5, 1.6, 0.5], [1, 0.8, 0.6]] };
-// Trees in rows that are kept alike: size, m below the ground, width, forked or not. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter. gean: a cherry some 9 m high and 7 to 8 wide. lime: 14 m high, some 10 wide. Without the last number about half of them fork.
-const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false], gean: [0.95, 0.5, 1.0], lime: [1.48, 0.9, 0.85] };
+// Trees in rows that are kept alike, and two old willows: size, m below the ground, width, forked or not. willow: some 13 m high and 16 wide, its thick limbs part right above the ground. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter. gean: a cherry some 9 m high and 7 to 8 wide. lime: 14 m high, some 10 wide. avenue: old limes of 15 m, bare up to 4 or 5, whose crowns meet over the walk between two rows, wider than the 7 to 8 m of the real ones, for the rows stand 9 to 10 m apart here. Without the last number about half of them fork.
+const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false], gean: [0.95, 0.5, 1.0], lime: [1.48, 0.9, 0.85], willow: [1.66, 3.1, 0.98, true], avenue: [1.52, 0.4, 0.86] };
 const PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const BAYS = 8;          // m from the middle of a car park's lane to the back of its bays (parked.js)
+const SLIM = 0.66;       // the share of slim, leaning stems among the trees inside a wood
+const THIN_SOIL = 9;     // m: lower woods than this
+// m, x0, z0, x1, z1: the parks of the inner city, and Slottsskogen. What is written about them names few birches (docs/reference/city-parks.md, slottsskogen-parts.md)
+const FEW_BIRCHES = [[-1300, -700, 1500, 1700], [-1990, 1800, -1250, 3250]];
 const BUSH_REACH = 4.4;  // m from the stem of a thicket's bush of size 1 to the tips of its crown
 const CLIPPED = 'Linnégatan'; // the street with the clipped rows, as in pipeline/build_trees.py
 const KERB = 0.9;        // m from the carriageway to the trunks of a clipped row
@@ -69,7 +72,6 @@ const TALLEST = 30;      // m, about the height of the largest tree: how far its
 const UPRIGHT = 20;      // upright cards only below this height: seen from above, they look squashed
 const HIDDEN = 0.7;      // share of the trees further than 50 m away that is left out in the middle of a wood
 const FAR = CLEAR;       // from the street the haze hides most of what is beyond, and towards it trees become fewer, or a whole tile would vanish at once
-const HAZY = 0.5;        // share of the trees beyond the map that is drawn further away than that, from the air
 const FIRM = 254;        // raster: water, tracks and street furniture, no tree at all
 const BLOCKED = 255;     // raster: a building or road, or the margin that invented trees keep to one
 const MAX_GROVE = 1.25;  // how much denser than average a grove can get
@@ -87,7 +89,7 @@ const ROOMY = [0.6, 1.6]; // outside and in a wood: how near neighbours may be, 
 const FORK_REACH = 1.3;  // a forked linden's crown is up to this much wider
 const LOW_CROWN = 0.2;   // of what a tree is taller than TALL: so much of its stem is sunk, for the crowns of old trees begin at 4 or 5 m
 const TALL = 10;         // m
-const PATIENCE = 600;    // frames to wait for the tram masts, at most
+const PATIENCE = 600;    // frames to wait for the tram masts, and for the pavements, at most
 const NO_TREES = new Set(['pitch', 'playground', 'gravel', 'track', 'tee', 'green', 'bunker', 'sand', 'fairway', 'flowerbed', 'plaza',
   'pedestrian', 'stadium', 'railway', 'construction', 'bare', 'marina', 'plant_nursery']);
 
@@ -110,16 +112,18 @@ export default {
       // Nor on the road in a cutting, which is dug wider than the road on the map.
       // Nor inside a house just beyond the map: those came while the trees were being planted, which waited for them.
       while (ctx.furniture && !ctx.furniture.done) yield true; // ends the turn
-      const { room, placed } = ctx.furniture ?? {}, trees = [];
+      for (let i = 0; i < PATIENCE && ctx.streetDetails && !ctx.streetDetails.pavedAt && !ctx.streetDetails.done; i++) yield true;
+      const { room, placed } = ctx.furniture ?? {}, trees = [], pavedAt = ctx.streetDetails?.pavedAt;
+      if (pavedAt) for (const t of planted) if (t.onStrip) { onStrip(ctx, t, pavedAt); yield; }
       for (const [i, t] of planted.entries()) {
         if (i % 500 === 499) yield;
         if (ctx.besideHedges && !ctx.besideHedges(t)) continue; // those just beyond the map: outskirts.js
         if (ctx.blockedAt(t.x, t.z)?.kind !== 'outskirts' && !byPlanks(t.x, t.z) && !onSlipway(t.x, t.z) && !ctx.trenches?.at(t.x, t.z, false, null, 0.3) && (!room || room.fits(t, [[0, 0, 0, 0, STEM[t.sp] * t.s]], placed))) trees.push(t);
       }
       ctx.stats.treesTrimmed = yield* trimByWalls(trees, [...buildings, ...(ctx.edgeHouses ?? [])], [...(ctx.modelled ?? []), ...(ctx.treeWalls ?? [])]); // the last: landmarks whose walls are not those of the map
-      const tiles = yield* buildTiles(ctx, trees, meta.extent_m);
+      const tiles = yield* buildTiles(ctx, trees);
       const shapes = yield* buildShapes(ctx.THREE, DETAIL[ctx.quality].close);
-      const tileOf = tileMaker(ctx, meta.extent_m), again = createMeshes(ctx, tiles, trees.length, photo, shapes, tileOf);
+      const tileOf = tileMaker(ctx), again = createMeshes(ctx, tiles, trees.length, photo, shapes, tileOf);
       ctx.plantTile = (list) => { tiles.push(tileOf(list)); again(); }; // later, for trees/out-there.js
       yield;
       ctx.stats.trees = trees.length;
@@ -132,7 +136,7 @@ export default {
       if (done || !data) return;
       const t = performance.now();
       ctx.spare(() => { const step = job.next(); done = !!step.done; return done || step.value; }, 4); // a city without trees looks bare: these first
-      if (done) ctx.treesComing = false;
+      if (done) { ctx.treesComing = false; data = null; }
       ctx.stats.treesMs = Math.round(spent += performance.now() - t);
     });
   },
@@ -291,7 +295,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     const hit = wallAt(x, z);
     if (hit && hit.kind !== 'water') return;
     const wood = mask.at(x, z) === WOOD; // darker there
-    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.5 : 1), wide: 1, high: 0, street: false, next: undefined };
+    const t = { x, z, sp, s, sunk: sunk ?? 0, a: rand() * Math.PI * 2, tint: rand() * (wood ? 0.75 : 1), wide: 1, high: 0, street: false, next: undefined };
     if (inRack(x, z)) return;
     trees.push(t);
     if (sunk !== undefined) { t.next = null; return; } // null: not in a bucket yet
@@ -326,6 +330,13 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     const low = mask.at(t.x, t.z) === WOOD ? Math.min(WIDER, Math.max(1, CLOSES / t.high)) : 1;
     t.wide = Math.max(NARROWEST, Math.min(WIDEST[t.sp] * (t.street ? CUT_BACK : t.closed ? SPREADING : low), t.room));
   }
+  /** Beside a path through a wood the raster has no wood: there the ground 12 m around decides. */
+  function inWood(x, z) {
+    if (mask.at(x, z) === WOOD) return true;
+    let n = 0;
+    for (let k = 0; k < 8; k++) n += mask.at(x + Math.cos(k * Math.PI / 4) * 12, z + Math.sin(k * Math.PI / 4) * 12) === WOOD;
+    return n > 4;
+  }
   /**
    * Which of the broad-leaved shapes it has. A tree with room around it, or at the edge of a wood, has leaves almost to the ground; inside a wood
    * stems are bare. Not where a path runs below the crown.
@@ -337,6 +348,9 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     const wood = mask.at(t.x, t.z) === WOOD, light = (t.room ?? 1) > ROOMY[+wood] || (wood && around(9, (v) => v === 0));
     const r = REACH[LINDEN] * t.s * t.wide, overPath = () => around(r * 0.4, (v) => v > WOOD) || around(r * 0.8, (v) => v > WOOD);
     if (light && lot < 0.8 && !overPath()) t.form = FULL;
+    else if (t.high && lot < SLIM && inWood(t.x, t.z)) { // it stands on the ground with its whole stem, see grow()
+      const s = t.high / TOP[LINDEN]; t.wide *= t.s / s; t.s = s; t.sunk = 0; t.form = WOODLAND; t.slim = 0.55;
+    }
     else if (lot > 0.7) t.form = OVAL; // the others: see buildTiles
   }
   /** Off these streets and paths? stem: its radius, m, where it is known. */
@@ -400,6 +414,8 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
   const noise = valueNoise(rng(57));
   // Trees come in patches of a kind, so that a street or a grove looks planted together.
   const patch = (x, z, own) => rand() * own + noise(x / 90 + 500, z / 90) * (1 - own);
+  /** Above which patch() a tree in a wood or a park is a birch. h: its height, m, 0 where unknown. On thin soil woods stay low, and birches are at home there. */
+  const birchFrom = (x, z, wood, h, other) => (wood && h > 0 && h < THIN_SOIL ? 0.62 : FEW_BIRCHES.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) ? 0.93 : wood ? 1 - BIRCHES : other);
   const count = (size) => {
     const m = new Map(), key = (x, z) => Math.floor(x / size) * 4096 + Math.floor(z / size);
     return { add(x, z) { const k = key(x, z); m.set(k, (m.get(k) || 0) + 1); }, at: (x, z) => m.get(key(x, z)) || 0 };
@@ -464,11 +480,12 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
       const [size, sunk, wide, fork] = ROW[kind], stood = trees.length;
       add(spot[0], spot[1], LINDEN, size * (0.96 + rand() * 0.08));
       if (trees.length > stood) Object.assign(trees[stood], { sunk, wide, fork, tint: rand() * 0.45 });
+      if (trees.length > stood && kind === 'avenue') trees[stood].onStrip = true;
       continue;
     }
     if (kind === 'belt' && !tall(mx, mz)) continue; // added between the mapped ones: only where crowns were measured
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
-    const pick = patch(x, z, wood ? 0.6 : 0.15), birch = wood ? 0.5 : kind === 'broad' ? 0.85 : 0.66; // the "broad" ones line streets: mostly lindens and their like
+    const pick = patch(x, z, wood ? 0.6 : 0.15), birch = birchFrom(x, z, wood, tall(mx, mz), kind === 'broad' ? 0.85 : 0.66); // the "broad" ones line streets: mostly lindens and their like
     const sp = kind === 'scrub' ? (pick > 0.56 ? BIRCH : LINDEN) : kind === 'scotspine' || kind === 'old' ? LINDEN : EVERGREEN.has(kind) ? SPRUCE : kind === 'leafy' || kind === 'belt' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'birch' ? BIRCH : pick > birch ? BIRCH : LINDEN;
     // The size of those the canopy map doesn't decide.
     let size = kind === 'old' ? 1.3 + rand() * 0.2 : kind === 'scrub' ? 0.55 + rand() * 0.4 : kind === 'pine' ? 0.5 + rand() * 0.15 : kind === 'scotspine' ? 1.05 + rand() * 0.3 : (kind === 'broad' ? 0.52 : 0.4) + rand() * 0.18; // the last: a young one, or a kind that stays low
@@ -489,7 +506,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     if (kind === 'pine') t.wide = 2;
     if (kind === 'scotspine') { t.pine = true; t.wide = 0.62 + rand() * 0.2; }
     if (kind === 'scrub' || kind === 'pine') continue;
-    t.street = kind === 'broad';
+    t.street = kind === 'broad' && !inWood(x, z);
     t.closed = kind === 'belt' || (kind === 'leafy' && inBelt.has(cell(mx, mz)));
     const h = t.closed ? closed(mx, mz) : tall(mx, mz);
     if (h && (kind !== 'old' || h > 8)) grow(t, h); else shape(t); // the canopy map misses some old ones: what stands low there has grown over 13 m all the same. The shape of the grown ones follows when their width is known
@@ -518,7 +535,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
         rand = from(Math.round(px * 10), Math.round(pz * 10));
         const k = patch(px, pz, 0.6);
         const stood = trees.length;
-        add(px, pz, k > 1 - BIRCHES ? BIRCH : LINDEN, 1);
+        add(px, pz, k > birchFrom(px, pz, true, h) ? BIRCH : LINDEN, 1);
         if (trees.length > stood) grow(trees[stood], h);
       }
     }
@@ -586,8 +603,24 @@ function valueNoise(rand) {
 
 // ---------- Drawing ----------
 
+/** Moves a tree at the edge of a raised strip onto it, by at most a metre: its trunk stood half over the edge, on the lower asphalt beside its own pit. */
+function onStrip(ctx, t, pavedAt) {
+  const stem = STEM[LINDEN] * t.s, r = stem + 0.15, masts = ctx.posts.find((p) => p.kind === 'mast')?.items ?? [];
+  const path = (x, z) => ctx.nearestRoad(x, z, 6, (s) => !kerbed(s)), before = path(t.x, t.z)?.dist ?? 6;
+  const free = (x, z) => { // no nearer to where people ride, and clear of the masts, as in plant()
+    const p = path(x, z);
+    return (!p || p.dist >= Math.min(before, p.seg.width / 2 + 0.25 + stem)) && masts.every((m) => Math.hypot(m.x - x, m.z - z) >= Math.max(0.6, stem + 0.35));
+  };
+  const on = (x, z) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].filter(([i, j]) => pavedAt(x + i, z + j) > 0).length;
+  if (on(t.x, t.z) % 5 === 0) return; // wholly on it or wholly beside it
+  for (let d = 0.2; d < 1.1; d += 0.2) for (let a = 0; a < 6.2; a += Math.PI / 6) {
+    const x = t.x + Math.sin(a) * d, z = t.z + Math.cos(a) * d;
+    if (on(x, z) === 5 && free(x, z)) { t.x = x; t.z = z; return; }
+  }
+}
+
 /** Group trees into tiles, with their instance data packed contiguously per tile. */
-function* buildTiles(ctx, trees, extent) {
+function* buildTiles(ctx, trees) {
   const groups = new Map();
   for (let i = 0; i < trees.length; i++) {
     const t = trees[i], k = Math.floor(t.x / TILE) * 100003 + Math.floor(t.z / TILE);
@@ -596,13 +629,13 @@ function* buildTiles(ctx, trees, extent) {
     g.push(t);
     if (i % 4000 === 3999) yield; // there are 170,000
   }
-  const tiles = [], tileOf = tileMaker(ctx, extent);
+  const tiles = [], tileOf = tileMaker(ctx);
   for (const list of groups.values()) { tiles.push(tileOf(list)); yield; }
   return tiles;
 }
 
 /** Gives a function that turns trees standing close together into one tile. */
-function tileMaker(ctx, [west, south, east, north]) { // the city, m
+function tileMaker(ctx) {
   const { THREE, terrain } = ctx;
   const sink = terrain ? groundSink(terrain) : () => 0; // the bare ground is drawn lower; in a lawn the foot is just a little deeper
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), corner = new THREE.Vector3();
@@ -622,7 +655,7 @@ function tileMaker(ctx, [west, south, east, north]) { // the city, m
       const out = REACH[t.sp] * wide * FORK_REACH;
       box.expandByPoint(corner.set(p.x - out, p.y, p.z - out)); box.expandByPoint(corner.set(p.x + out, p.y + TOP[t.sp] * tall, p.z + out));
     });
-    return { n: list.length, mat, kind, box, beyond: list.some(({ x, z }) => x < west || x > east || z < -north || z > -south) };
+    return { n: list.length, mat, kind, box };
   };
 }
 
@@ -690,13 +723,16 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         // From below, the top of a crown is still seen between the boughs and along its edge.
         if (aUv.x >= 0.0 && dot(aOut, toEye) < -0.3 - 1.2 * max(0.0, -toEye.y)) transformed = vec3(0.0);` : ''}
         ${close ? `if (vClose <= 0.0) transformed = vec3(0.0);
-        vLeaf = vec4(position, step(0.0, aUv.x)); vCard = aUv; vKind = iKind.x;` : ''}
+        vLeaf = vec4(position, step(0.0, aUv.x)); vCard = aUv; vKind = iKind.x;${shadow ? '' : `
+        if (abs(iKind.x - 0.4) < 0.05) vLeaf.xz -= (1.0 - vLeaf.w) * ${PINE_STEM};
+        if (iKind.x < -0.42) vLeaf.xz -= (1.0 - vLeaf.w) * ${WOODLAND_STEM}; // the bark goes round the stem, not round the tree's axis`}` : ''}
         ${close && shadow ? `// Where in the crown's shadow this lands: the same for all leaves along a ray of sun, and no matter where the camera is.
         vec3 sun = normalize(vec3(viewMatrix[0].z, viewMatrix[1].z, viewMatrix[2].z)), across = normalize(vec3(sun.z, 0.0, -sun.x) + 1e-4);
         vec3 spot = mat3(instanceMatrix) * transformed;
         vRay = vec3(dot(spot, across) + iKind.y * 37.0, dot(spot, cross(sun, across)) + iKind.y * 61.0, 0.5);` : ''}
         transformed.x += sin(uTime * 1.3 + iKind.y * 40.0 + transformed.y * 0.35) * 0.0012 * transformed.y * transformed.y;
-        ${shadow ? '' : 'if (abs(iKind.x - 0.4) < 0.05) vColor.rgb *= mix(vec3(1.5, 0.95, 0.65), vec3(0.5, 0.66, 0.85), vLeaf.w); // see PINE'}`)
+        ${near || far ? '// The simple model of a Scots pine is a linden with a longer stem and a crown that starts high.\nif (abs(iKind.x - 0.4) < 0.05) transformed.y = aCrown > 0.5 ? 9.95 - 0.62 * (9.95 - transformed.y) : 1.3 * transformed.y;\n// So is a tree inside a wood, with a stem half as thick.\nif (iKind.x < -0.42) transformed = aCrown > 0.5 ? vec3(transformed.x, 9.95 - 0.8 * (9.95 - transformed.y), transformed.z) : transformed * vec3(0.5, 1.35, 0.5);' : ''}
+        ${shadow || card ? '' : 'if (abs(iKind.x - 0.4) < 0.05) vColor.rgb *= mix(mix(vec3(1.15, 1.08, 1.05), vec3(1.9, 1.05, 0.62), smoothstep(2.6, 5.5, position.y)), vec3(0.8, 0.74, 1.3), vLeaf.w); // PINE: grey-brown plates at the foot, orange further up; needles that are more grey than green\nif (iKind.x < -0.42) vColor.rgb *= mix(vec3(1.7, 1.6, 1.35) * mix(vec3(1.0), vec3(0.72, 0.95, 0.45), smoothstep(0.0, 0.8, -(mat3(instanceMatrix) * normal).z / length(instanceMatrix[0].xyz)) * smoothstep(4.5, 0.8, position.y)), vec3(1.0), clamp(vLeaf.w, 0.0, 1.0)); // WOODLAND: grey-brown, with moss on the north side of the foot'}`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         ${far ? `vColor.rgb = ${pick('color', 'color1', 'color2')};` : ''}
         // No two trees alike: from deep blue-green to olive, and lighter or darker regardless of that.
@@ -866,6 +902,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   if (CLOSE) ctx.later('lime-wood', async ({ model }) => growWood(THREE, close[LINDEN].mesh.geometry, LINDEN, await model('models/lime-wood.glb')), { standard: true, first: true });
 
   const cards = lod('trees-cards', shapes.card, cardMaterial, Math.min(total, room * 2)), over = lod('trees-above', shapes.above, aboveMaterial, total);
+  over.mesh.userData.noTile = true; // select() picks and thins these: perf.js would leave out small trees far away once more, and go through all of them in every frame
 
   for (const { mesh } of [near, far, cards, over, ...close]) ctx.prepare(mesh, true);
 
@@ -892,8 +929,9 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   function select() {
     camera.updateMatrixWorld();
     camera.getWorldDirection(dir);
-    const haze = ctx.scene.fog?.far ?? FAR, seen = Math.min(FAR, haze); // from high up one sees further than FAR: there the woods beyond the map go on, or their hills would be bare
-    if (Math.abs(haze - lastSeen) < 20 && camera.position.distanceToSquared(lastPos) < 64 && dir.dot(lastDir) > 0.995) return;
+    const haze = ctx.scene.fog?.far ?? FAR, seen = Math.min(FAR, haze); // from high up one sees further than FAR
+    const still = Math.max(8, (camera.position.y - 600) / 20); // m: from high up a step changes little, and copying all trees of the city takes time
+    if (Math.abs(haze - lastSeen) < still * 2.5 && camera.position.distanceToSquared(lastPos) < still * still && dir.dot(lastDir) > 0.995) return;
     lastSeen = haze;
     lastPos.copy(camera.position); lastDir.copy(dir);
     wide.fov = Math.min(camera.fov + 16, 150); wide.aspect = camera.aspect * 1.1; wide.near = 0.1; wide.far = haze;
@@ -913,7 +951,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
     const behind = 1 - HIDDEN * Math.min(1, Math.max(0, (around50 / 2.5 - 50) / 40)); // about 2.5 ha
     for (const t of tiles) {
       const d = t.box.distanceToPoint(camera.position);
-      if (d > (t.beyond ? haze : seen)) continue;
+      if (d > haze) continue;
       // Tiles right around the camera stay in even when off screen: their shadows may be visible.
       if (d > 30 && !frustum.intersectsBox(aerial ? shaded.copy(t.box).union(shadow.copy(t.box).translate(fall)) : t.box)) continue;
       if (d < NEAR) near.push(t, d > 50 ? behind : 1);
@@ -922,7 +960,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         const away = Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 13] + 5 - camera.position.y, t.mat[m + 14] - camera.position.z);
         if (away < reach) around.push([away, t, i]);
       }
-      const share = Math.min(d > seen ? HAZY : 1, (height < LOW && thin.find(([m]) => d > m)?.[1]) || 1) * behind * (height < LOW ? 1 - THREE.MathUtils.smoothstep(d, 0.75 * seen, seen) : 1);
+      const share = Math.min(hazy(d), (height < LOW && thin.find(([m]) => d > m)?.[1]) || 1) * behind * (height < LOW ? 1 - THREE.MathUtils.smoothstep(d, 0.75 * seen, seen) : 1);
       if (upright && d < CARDS) {
         for (let i = 0, m = 0, n = d > 50 ? t.n * behind : t.n; i < n; i++, m += 16) flats.push([Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 14] - camera.position.z), t, i]);
       }

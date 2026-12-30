@@ -42,7 +42,7 @@ const EVIL = 'Roofs <img src=x onerror="window.hacked=1"><script>window.hacked=1
 const closed = [
   pull(20, 'claude/t07-roofs', EVIL, 5, `Secret words, someone@example.com https://claude.ai/code/session_1\n${picture('haga')}\n${picture('avenyn')}\n![x](https://example.com/spy.jpg)`),
   pull(19, 'claude/t22-ci', 'CI: quicker (T22)', 60),
-  pull(18, 'claude/t99-new', 'Something new (T99)', 90, picture('new', '<b>bold</b>')),
+  pull(18, 'claude/t98-new', 'Something new (T98)', 90, picture('new', '<b>bold</b>')),
   pull(17, 'mdlt/quirky-galileo-1', 'Rules: shorter', 100),
   pull(16, 'claude/t07-fork', 'From a stranger', 110, picture('stranger'), { head: { ref: 'claude/t07-fork', repo: { full_name: 'stranger/gothenburg-3d' } } }),
   pull(15, 'claude/t07-gone', 'Given up', 120, picture('gone'), { merged_at: null }),
@@ -57,7 +57,7 @@ await new Promise((r, j) => {
   server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
 });
 const browser = await pw.chromium.launch();
-/** `github`: 'answers' (after `slow` ms), 'refuses' or 'silent'; `copy`: what updates.json holds, if there is one. */
+/** `list`: what GitHub says of what is closed; null: nothing. `github`: 'answers' (after `slow` ms), 'refuses' or 'silent'; `copy`: what updates.json holds, if there is one. */
 async function visit({ github = 'answers', copy = null, query = '', width = 1280, height = 800, colorScheme = 'light', list = () => closed, slow = 0 } = {}) {
   const page = await (await browser.newContext({ viewport: { width, height }, colorScheme })).newPage();
   const asked = [], errors = [];
@@ -69,7 +69,8 @@ async function visit({ github = 'answers', copy = null, query = '', width = 1280
     if (!url.startsWith('https://api.github.com/') || github === 'silent') return route.abort();
     if (slow) await new Promise((r) => setTimeout(r, slow));
     if (github === 'refuses') return route.fulfill({ status: 403, headers: { 'access-control-allow-origin': '*' }, body: '{}' });
-    return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: url.includes('state=open') ? open : list(url) });
+    const json = url.includes('state=open') ? open : list(url);
+    return json ? route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json }) : route.abort();
   });
   await page.route('**/updates.json', (route) => (copy ? route.fulfill({ json: copy }) : route.fulfill({ status: 404 })));
   await page.goto(`http://localhost:${PORT}/updates.html${query}`);
@@ -82,7 +83,7 @@ const titles = (page) => page.locator('#list article h2').allTextContents();
   await page.waitForSelector('#list article');
   same('titles, newest first', await titles(page), [plainTitle(EVIL), 'Something new']);
   check('HTML in a title stays text', !(await page.evaluate(() => window.hacked)) && !(await page.locator('#list script, #list h2 img, #list b:not(.tag)').count()));
-  same('agents', await page.locator('#list article .agent').allTextContents(), [`T07, ${AGENTS.T07}`, 'T99']);
+  same('agents', await page.locator('#list article .agent').allTextContents(), [`T07, ${AGENTS.T07}`, 'T98']);
   same('pictures', await page.locator('.half.before img').evaluateAll((a) => a.map((i) => i.src.split('/').pop())), ['haga.jpg', 'avenyn.jpg', 'new.jpg']);
   same('places', await page.locator('.place').allTextContents(), ['haga14:00', 'avenyn14:00', '<b>bold</b>']);
   same('without pictures', await page.locator('.small li > span').allTextContents(), ['CI: quicker', 'Rules: shorter']);
@@ -110,6 +111,7 @@ const titles = (page) => page.locator('#list article h2').allTextContents();
   same('next picture', await page.locator('#viewer-place').textContent(), 'avenyn, 14:00');
   await page.keyboard.press('Escape');
   check('Escape closes it', !(await page.locator('#viewer').isVisible()));
+  await page.waitForFunction(() => !history.state?.viewer); // the step back in the history has arrived: Back below is a step of its own
 
   await page.locator('.pair').first().click();
   await page.goBack();
@@ -145,10 +147,10 @@ const titles = (page) => page.locator('#list article h2').allTextContents();
   const ways = (page) => page.locator('.visit').evaluateAll((a) => a.map((e) => [e.textContent, e.getAttribute('href')]));
   const { page, errors } = await visit({ github: 'refuses', copy: { at: now, built: now - 30 * 60_000, from: 0, scanned: 2, open: [], updates }, height: 500 });
   await page.waitForSelector('.visit');
-  same('ways into the game', await ways(page), [['Finished, and in the next version of the game', null], ['Ride there', './?ride&x=545&z=-800']]);
+  same('ways into the game', await ways(page), [['Finished, and in the next version of the game', null], ['Ride there', './?ride&x=545&z=-800&face']]);
   await page.route((url) => url.pathname === '/', (route) => route.fulfill({ contentType: 'text/html', body: 'the game' }));
   await page.click('a.visit');
-  await page.waitForURL(/\/\?ride&x=545&z=-800$/);
+  await page.waitForURL(/\/\?ride&x=545&z=-800&face$/);
   await page.goBack();
   await page.waitForFunction(() => scrollY > 0);
   const box = await page.locator('#u8').boundingBox();
@@ -159,6 +161,63 @@ const titles = (page) => page.locator('#list article h2').allTextContents();
   await old.page.waitForSelector('#list article');
   same('none if the copy does not say how old the game is', await ways(old.page), []);
   await old.page.context().close();
+}
+
+{ // A link to a change far down the list: the list begins there. One that is too old for the list: it says so.
+  const many = { at: now, built: now, from: now - 100 * 60_000, scanned: 60, open: [], updates: Array.from({ length: 60 }, (_, i) => ({ id: 100 - i, title: `Change ${100 - i}`, agent: 'T02', at: now - (i + 1) * 60_000, pictures: [{ src: `${RAW}pr-photos/${i}.jpg`, place: 'Haga', detail: '' }] })) };
+  const { page } = await visit({ github: 'refuses', copy: many, query: '#u55', height: 500 });
+  await page.waitForFunction(() => scrollY > 0);
+  same('a link far down the list: it begins there', (await titles(page)).slice(0, 2), ['Change 55', 'Change 54']);
+  check('and few are drawn', (await titles(page)).length <= 10);
+  same('and says how many are newer', await page.locator('#fresh').textContent(), 'Show 45 new improvements');
+  await page.click('#fresh');
+  same('which it shows', (await titles(page))[0], 'Change 100');
+  await page.context().close();
+  const old = await visit({ copy: many, query: '#u5', list: () => [] });
+  await old.page.waitForFunction(() => /too old/.test(document.querySelector('#note').textContent));
+  same('a link to one that is too old says so, above the newest', (await titles(old.page))[0], 'Change 100');
+  await old.page.context().close();
+  // GitHub answers the first question, and then no more: nobody knows how old it is.
+  let asks = 0;
+  const cut = await visit({ copy: many, query: '#u5', list: (url) => { if (Number(new URL(url).searchParams.get('per_page')) === 50) { asks++; return null; } return Array.from({ length: 30 }, (_, i) => pull(100 - i, 'claude/t02-x', `Change ${100 - i}`, i + 1, picture(`c${i}`))); } });
+  await cut.page.waitForFunction(() => document.querySelector('#list article'));
+  for (let i = 0; i < 100 && !asks; i++) await cut.page.waitForTimeout(100);
+  await cut.page.waitForTimeout(500);
+  same('but not when GitHub stops answering, and it is not asked on and on', [await cut.page.locator('#note').textContent(), asks], ['', 1]);
+  await cut.page.context().close();
+}
+
+{ // From the game and back: into the tab that is still open, and nothing is loaded again.
+  const updates = [8, 7].map((id) => ({ id, title: `Change ${id}`, agent: 'T02', at: now - (20 - id) * 60_000, pictures: [{ src: `${RAW}pr-photos/${id}.jpg`, place: 'Haga', detail: '', at: { x: id, z: -800 } }] }));
+  const context = await browser.newContext(), game = await context.newPage();
+  await context.route(/^https?:\/\/(?!localhost)/, (route) => (route.request().url().startsWith(RAW) ? route.fulfill({ contentType: 'image/svg+xml', body: PAIR }) : route.abort()));
+  await context.route('**/updates.json', (route) => route.fulfill({ json: { at: now, built: now, from: 0, scanned: 2, open: [], updates } }));
+  let loaded = 0;
+  await context.route((url) => url.pathname === '/', (route) => { loaded++; return route.fulfill({ contentType: 'text/html', body: `<meta name="updates" content="${new Date(now - 12.5 * 60_000).toISOString()}"><a href="updates.html" target="_blank" rel="opener">See more</a><script>sessionStorage.setItem('gothenburg3d.running', 'this tab')</script>` }); });
+  await game.goto(`http://localhost:${PORT}/?quality=standard`);
+  await game.evaluate(() => { window.__game = { ready: true }; window.same = 1; });
+  const [page] = await Promise.all([context.waitForEvent('page'), game.click('a')]);
+  await page.locator('a.visit').last().waitFor();
+  same('the mark of a running game stays with the game (index.html)', [await game.evaluate(() => sessionStorage.getItem('gothenburg3d.running')), await page.evaluate(() => sessionStorage.getItem('gothenburg3d.running'))], ['this tab', null]);
+  await page.locator('a.visit').last().click();
+  await game.waitForFunction(() => location.hash);
+  same('"Ride there" goes on in the game it came from', [await game.evaluate(() => [location.search + location.hash, window.same]), loaded], [['?quality=standard#ride=7,-800', 1], 1]);
+  check('and the page stays as it is', page.url().endsWith('/updates.html#u7'), page.url());
+  await Promise.all([page.waitForURL(/\/\?ride&x=8&z=-800&face$/), page.locator('a.visit').first().click()]);
+  check('but not for a change that game does not have yet', loaded === 2);
+  // This tab is a game now too, beside the first: a page opened from it leads back to it, not to the other.
+  await page.evaluate(() => { window.__game = { ready: true }; document.querySelector('meta[name=updates]').content = new Date().toISOString(); });
+  const [third] = await Promise.all([context.waitForEvent('page'), page.click('a')]);
+  await third.locator('a.visit').first().click();
+  await page.waitForFunction(() => /#ride=8,-800/.test(location.hash));
+  same('two games: each has a name of its own', [new Set([await game.evaluate(() => window.name), await page.evaluate(() => window.name)]).size, loaded], [2, 2]);
+  await third.close();
+  await page.goBack(); // from the end of the address
+  await page.goBack();
+  await game.close();
+  await Promise.all([page.waitForURL(/\/\?ride&x=7&z=-800&face$/), page.locator('a.visit').last().click()]);
+  check('nor once that tab is closed', loaded === 3);
+  await context.close();
 }
 
 const copy = { at: now - 30 * 60_000, from: 0, scanned: 200, open: [], updates: [{ id: 3, title: 'From the copy', agent: 'T02', at: now - 40 * 60_000, pictures: [{ src: `${RAW}pr-photos/tree.jpg`, place: 'Allén', detail: '' }] }] };

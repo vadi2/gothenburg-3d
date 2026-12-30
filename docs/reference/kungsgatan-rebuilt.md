@@ -31,8 +31,8 @@ Same plaster, three of the same bands. Then a railing, a strip of glass, and a *
 - Above and round it a **new addition of two floors in white metal**, with narrow tall windows; the upper one stands back at the south end.
 - South of Vallgatan follows a cream house with a red roof.
 
-*Game* (Standard, f48679a9, -188,326 facing yaw 132): the tall house is an old palace in cream plaster, three rows of single small windows, gables over the lowest row, a flat top. The low part is grey with five small windows a floor under a dark sheet roof. The bank is cream plaster with small windows too.
-Nothing of the bands, the red-brown canopy or the copper floors.
+*Game* (T23, `stromshuset.js`): the tall corner, the low part and the bank with its white floors are built from the photos and the air photo. The sign with letters in boxes is left out.
+Guesses: how high the set-back floors are behind their eaves, everything towards the yards, the bank's ground floor (behind a scaffold in the photo) and its front on Vallgatan, drawn like the one on Västra Hamngatan.
 
 ## Kvarteret Hernhutaren, Kungsgatan 55 to 57 and Vallgatan 40
 Rebuilt 2019 to 2023. The fronts to Kungsgatan and the lower roof with its dormers were kept, all behind them is new; the front on Vallgatan was taken down and built again (w) [hern].
@@ -47,10 +47,10 @@ Rebuilt 2019 to 2023. The fronts to Kungsgatan and the lower roof with its dorme
 - White plaster, **five axes, three floors over four arched openings**. Flat pilasters with scrolls at the top, a **low triangular gable with a half-round window**, dark red windows.
 - Its left neighbour is yellow with red dormers. The right one is grey-cream with rich window frames; on its roof blue solar panels (air).
 
-*Game* (Standard, f48679a9):
-- **Kungsgatan** (100,268 facing yaw 205, looking up 14 degrees): the beige house is **ochre brick with dark red-brown bands**, nine axes as real, but of small windows, over a ground floor in grey stone; the white house is **red-brown** with a broad plain gable. Two floors over the shop, as real. No frames, no red metal floor, no dormers.
-- **Vallgatan 40** (116,338 facing yaw 300): the same ochre brick, four axes, a broad gable, ordinary shop fronts in grey stone; no arches, no pilasters. The right neighbour is white with arches, real grey-cream with rich frames. The left one is yellow in both; its red dormers are missing.
-- From Avenyn's end (226,412 facing yaw 315) nothing red rises over the roofs.
+*Game* (T23, `hernhutaren.js`): the beige and the white house, the red floors and Vallgatan 40 are built from the photos of 2023 and the air photo. Read off those photos as well:
+- Nine axes 2.66 m apart; ledge over the shop at 4.8 m, top of the cornice at about 12.2 m; the red front above it leans back and has nine windows, each of two pairs of lights three panes high.
+- The white house has **seven axes in groups of two, three and two**, the middle ones a little proud (in the game only marked by two strips), medallions between the upper windows, and seven red dormers with small gables. Its shop floor has broad white pillars, slender columns before the glass and three globes, of which the game has two.
+Guesses: how high the new red floors and the terrace behind Vallgatan's gable are, and all walls towards the yards. Left out: the shop's name, the yellow neighbour's red dormers.
 
 ## Kochska huset, Kyrkogatan at the corner of Korsgatan (-24,229)
 Built in the 1820s for the merchant Hans Christian Koch as an inn, wine cellar and home; from the 1920s to 2022 the glass shop of the Josephsson family. Restored by Wallenstam, ready in 2025, architects Kaka (w) [kochska].
@@ -68,4 +68,5 @@ In the data 11.6 m high, 23 m on Korsgatan and 28 m on Kyrkogatan. The place fol
 - **Korsgatan is laid in pale pinkish slabs** `#c3b8bc` with a darker strip `#b8b1b8`; setts begin in Kyrkogatan.
 - The neighbour on Korsgatan is yellow brick, two rows of windows and a small red dormer. (The pink house across the street is only cut by the picture's edge.)
 
-*Game* (Standard, 720b25240, -43.5,255.5 facing yaw 37): the right height, corner and green colour, but a **white plaster palace, two equal floors of windows with white frames over arches, under a steep green roof with dormers**. No brick, no cornice in the middle, no plaster floor, no copper edge. Korsgatan is all setts at the crossing. The yellow neighbour is there.
+*Game* (T23, `kochska.js`): built from the photo, with a floor of brick, the plaster floor, the copper edge, the wooden shop windows and the drainpipes. The restaurant's name is left out.
+Guesses: the three axes of Kyrkogatan furthest east, which the photo does not reach, and the yard's walls. Korsgatan is still all setts at the crossing (T16).

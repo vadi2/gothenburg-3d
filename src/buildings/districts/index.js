@@ -12,6 +12,8 @@ import * as bagaregarden from './bagaregarden.js';
 import * as backaRiver from './backa-river.js';
 import * as backaWorks from './backa-works.js';
 import * as stampen from './stampen.js';
+import * as quayTops from './quay-tops.js';
+import * as stationTops from './station-tops.js';
 import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
 import * as brackeVillas from './bracke-villas.js';
@@ -55,6 +57,7 @@ import * as ovreEriksberg from './ovre-eriksberg.js';
 import * as farjenas from './farjenas.js';
 import * as sannegardSlabs from './sannegard-slabs.js';
 import * as schoolsWest from './schools-west.js';
+import * as lundbyHalls from './lundby-halls.js';
 import * as smallRows from './small-rows.js';
 import * as westOddHouses from './west-odd-houses.js';
 import * as villaRoofsWest from './villa-roofs-west.js';
@@ -135,6 +138,10 @@ import * as morsBacke from './mors-backe.js';
 import * as godhemsBacke from './godhems-backe.js';
 import * as borgen from './borgen.js';
 import * as masthuggetHeights from './masthugget-heights.js';
+import * as masthuggetRoofs from './masthugget-roofs.js';
+import * as majornaRoofs from './majorna-roofs.js';
+import * as sandarnaWorks from './sandarna-works.js';
+import * as majornaSolar from './majorna-solar.js';
 import * as majnabbe from './majnabbe.js';
 import * as hangmattanWest from './hangmattan-west.js';
 import * as amiralitetsgatan from './amiralitetsgatan.js';
@@ -227,6 +234,7 @@ import * as slattaDammWorks from './slatta-damm-works.js';
 import * as nansensgatan from './nansensgatan.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
+import * as lundbyWorks from './lundby-works.js';
 import * as porslinsfabriken from './porslinsfabriken.js';
 import * as propellern from './propellern.js';
 import * as rambergsstaden from './rambergsstaden.js';
@@ -252,6 +260,7 @@ import * as molndal from './molndal.js';
 import * as majberget from './majberget.js';
 import * as majorna from './majorna.js';
 import * as majornaParts from './majorna-parts.js';
+import * as masthuggetBend from './masthugget-bend.js';
 import * as lunden from './lunden.js';
 import * as lundenHill from './lundenHill.js';
 import * as lundenPark from './lundenPark.js';
@@ -264,6 +273,7 @@ import * as norraGuldheden from './norra-guldheden.js';
 import * as olofshojd from './olofshojd.js';
 import * as orgryte from './orgryte.js';
 import * as oldVillas from './old-villas.js';
+import * as vasaHedenRoofs from './vasa-heden-roofs.js';
 import * as olskroken from './olskroken.js';
 import * as olskrokstorget from './olskrokstorget.js';
 import * as osterOmHeden from './osterOmHeden.js';
@@ -465,6 +475,7 @@ const DISTRICTS = [
   avenyn,
   bagaregarden,
   stampen,
+  quayTops, stationTops, // only what stands on the roofs
   strommensberg,
   slattaDammWorks, backaplan,
   brackeVillas,
@@ -489,6 +500,7 @@ const DISTRICTS = [
   farjenas,
   sannegardSlabs,
   schoolsWest,
+  lundbyHalls,
   smallRows,
   westOddHouses,
   villaRoofsWest, // only roofs
@@ -708,7 +720,7 @@ const DISTRICTS = [
   kvarteretJohanna,
   kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, otterhallan, vasagatanSouth, foreningsgatan, fairHall,
   newTown,
-  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
+  lindholmen, bjurslatt, fyrklover, lundbypark, lundbyWorks, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
   backa, sagengatan, backaTop, brunnsbo, brunnsboHills, brunnsboNorth, brunnsboRoofs,
   railwayWorks, railwayWorksNorth, skalltorp,
@@ -725,6 +737,7 @@ const DISTRICTS = [
   majberget,
   majorna,
   majornaParts,
+  masthuggetBend, masthuggetRoofs, majornaRoofs, sandarnaWorks, majornaSolar,
   linnegatan,
   lunden,
   lundenHill,
@@ -828,6 +841,7 @@ const DISTRICTS = [
   kommendantsangen,
   handelshogskolan,
   idegranen,
+  vasaHedenRoofs, // a few roofs; the walls stay
   oldVillas, // no looks, only roofs, after every table with villas
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];

@@ -20,6 +20,7 @@ The outline is 37 by 7 m; the end at 185,405 lies nearest the bridge.
 - Over the stern an open **terrace with a white parapet** on braced posts; beside it on the quay a **shed of grey slats** with a flat dark roof and the ramp down.
 - By the bridge a floating stage with white rails, two lifebuoys, a dark parasol, a mast with signal flags, an open boat with blue seats and a yellow stripe; at the other end boats with a green stripe.
 - Made up: the side towards the quay, the parasols on the terrace, the steps from the stage. The footbridge in the middle is the map's. The painted board shows a bowl; the name is left out.
+- **The sightseeing boats** (aerial photo of 2025): **17 m long and 4.2 m wide**, not 9.4 m as first built. One at the landing stage, **three side by side at the jetty by the quay** and one astern of them, bow the other way, beside a low float. White hull and bow, about fourteen rows of blue seats with a gangway, the helm astern. *Game*: so; how the rows are divided and the colours of the stripes are guesses, and the photo is from the season's start: in summer some of them are out.
 - **Still open:** the stairs with yellow rails. The edge on the park side and the rough dark quay wall were built in #1063, see [the two sides of the moat](moat-sides.md); not compared yet.
 
 Around it, seen from the path on the park side:
@@ -27,6 +28,15 @@ Around it, seen from the path on the park side:
 - Old limes and elms (a) hang over it, trunks more than a metre thick with moss; the shadow of the leaves covers the ground. Black lamp posts with a glass lantern, about 5 m.
 - The bridge is **brown-pink stone** `#947c6e` with a low flat arch and a closed stone parapet; in the game paler, with a light balustrade.
 - The houses behind, left to right: grey-beige with awnings; white, three floors, orange tile; **yellow, two floors under a high black-brown curved roof** (at Kungsportsplatsen's west side); the gap with the green horseman; the grey house in [Kungsportsplatsen](curiosa-artilleriet-old-library.md). In the game they are all taller, with pale green roofs on the nearest.
+
+## The park side by Stora Teatern, 200,500 (row 173)
+Read off the city's aerial photos of 2021 and 2025 (straight down, bare trees; sizes ±1 m) and [moat-boat]; the game in Standard on 1e02b8447, 30 December 2026. From the water to the theatre:
+- **The slope of rough stone and a strip of rough grass**, 6 to 9 m wide, open, no trees in it but bushes by the bridge. In the game this strip is right, but the lawn goes on behind it.
+- **A floor of pink-brown gravel**, `#978b8b` to `#a69693` in spring sun, from the grass right up to the theatre and round its north-west side to Avenyn, 10 to 25 m wide. No edge stones to be seen, and no path in it: all of it is walked on. In the game lawn with a grey path 2 m wide. In [moat-boat] the walk by the water, further north or south (its place is an estimate), looks like grey asphalt.
+- **Big old trees in a loose row** along the grass, about x 193 to 206, z 462 to 505: five or six, crowns 9 to 12 m across. In the game there are single small ones.
+- **The round pale floor** in front of the theatre (about 222,470) is there in both.
+- **No house.** The outline 203 to 232, 488 to 513 is a low red brick house with a grey foot and a wooden door in the game. In 2021 an **open-air stage** stood there, about 11 by 12 m under a grey striped roof with an opening in the middle; in 2025 the roof is gone and a **floor of boards** is left, about 9 by 11 m, its corners at 204,496, 211,491, 215,501 and 208,505. What it looks like from the side is not seen.
+- Round it **long curved benches or edges in red-brown**, 5 to 8 m each, in two arcs west and north of the stage (rusty steel or wood, a). The black iron fence in the game is not in the photos.
 
 ## The Book, Lisebergsgatan 10, from 1665,1775 facing yaw 70
 **Built since** (#964, looked at in Standard on 5748da1c from both places): dark tower with a glass half and a ribbed half, brick house in front, planters. The ground south of it is still an empty car park. What was wrong before:

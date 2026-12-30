@@ -66,8 +66,26 @@ function evenColour(rgb, n, flat) {
   return out;
 }
 
+/** Fills raked joints (`flush` in the table) in the colour, the normals and the occlusion. Mortar is told from brick by its colour, more blue for its red, and by its depth. */
+function fillJoints(rgb, normal, arm, n, lighter) {
+  const FILLED = 0.75, blue = new Float32Array(n * n), step = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  let open = 0;
+  for (let i = 0; i < n * n; i++) { blue[i] = toLinear[rgb[3 * i + 2]] / Math.max(0.01, toLinear[rgb[3 * i]]); open += arm[3 * i] / (n * n); }
+  const usual = Float32Array.from(blue).sort()[(n * n) >> 1];
+  const joint = blue.map((v, i) => Math.max(step(1.1, 1.35, v / usual), step(0.75, 0.5, arm[3 * i] / open)));
+  const reach = Math.round(n / 512); // the edges of the bricks lean into the joint
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const i = y * n + x;
+    let edge = 0;
+    for (let v = -reach; v <= reach; v++) for (let u = -reach; u <= reach; u++) edge = Math.max(edge, joint[((y + v + n) % n) * n + ((x + u + n) % n)]);
+    for (let c = 0; c < 3; c++) rgb[3 * i + c] = Math.round(toSrgb(Math.min(1, toLinear[rgb[3 * i + c]] * (1 + (lighter[c] - 1) * joint[i]))));
+    for (let c = 0; c < 2; c++) normal[3 * i + c] += Math.round((127.5 - normal[3 * i + c]) * FILLED * edge);
+    arm[3 * i] += Math.round(Math.max(0, open - arm[3 * i]) * FILLED * edge);
+  }
+}
+
 async function make(name) {
-  const { source: id, own, flat, standard = true } = MATERIALS[name];
+  const { source: id, own, flat, flush, busy, standard = true } = MATERIALS[name];
   const files = own ? null : await json(`https://api.polyhaven.com/files/${id}`), info = own ? null : await json(`https://api.polyhaven.com/info/${id}`);
   const get = own ? (kind) => mine(name, kind) : (kind) => map(id, files, kind);
   const [colour, normal, arm] = [await get('Diffuse'), await get('nor_gl'), await get('arm')];
@@ -75,6 +93,7 @@ async function make(name) {
   for (const [level, { px, dir, planes, quality }] of Object.entries(LEVELS)) {
     if (level === 'standard' && !standard) continue;
     const [rgb, n, a] = await Promise.all([colour, normal, arm].map((m) => pixels(m.data, px)));
+    if (flush) fillJoints(rgb, n, a, px, flush);
     const from = { x: [n, 0], y: [n, 1], occlusion: [a, 0], roughness: [a, 1] }, relief = Buffer.alloc(px * px * planes.length);
     planes.forEach((p, k) => {
       const [data, c] = from[p];
@@ -93,7 +112,7 @@ async function make(name) {
     const packed = (q) => sharp(relief, { raw: { width: px, height: px * planes.length, channels: 1 } }).webp({ quality: q, effort: 6 });
     await save(packed, quality.relief, path('relief'));
     // Gravel, leaves and bark are so busy that a lower quality does not show, and Standard may fetch 8 MB in all.
-    if (level === 'standard' && statSync(path('relief')).size > px * px * 0.8) await packed(quality.relief - 22).toFile(path('relief'));
+    if (level === 'standard' && (busy || statSync(path('relief')).size > px * px * 0.8)) await packed(quality.relief - 22).toFile(path('relief'));
     sizes[level] = ['colour', 'relief'].map((w) => Math.round(statSync(path(w)).size / 1024));
   }
   console.log(name, own ?? id, JSON.stringify(sizes));

@@ -1,7 +1,7 @@
 """The land around the play area, as far as one can see: public/data/outskirts.bin.
 
 Usage: python3 -I pipeline/build_outskirts.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
-Run after build_terrain.py (needs its heights and its RAW_DIR/dem). Fetches the map data it needs into RAW_DIR/outer.
+Run after build_terrain.py (needs its heights and its RAW_DIR/dem), and then far_heights.py: the heights here are a radar satellite's, with roofs and treetops in them. Fetches the map data it needs into RAW_DIR/outer.
 
 The game's city is cut out along a straight line. What lies beyond is only looked at from afar, so it is kept very simple:
 a coarse height grid, a ground map with 8 m pixels, streets as centre lines, and every house as a box.
@@ -58,7 +58,17 @@ LOOSE = {"unpaved", "gravel", "dirt"}
 MINOR = 1400.0   # m from the play area up to which the small streets, from "unclassified" on, get lines too: farther off they stay pixels ...
 LINED = {"service": 500.0, "path": 300.0}  # ... and the narrower ones (m): farther off, paths are left out
 LANDING = 45.0   # m
-LIVED = shapely.box(4640, -200, 5830, 2150)  # but here every street and path gets one: real houses (far_houses.py), and one rides between them
+LIVED = shapely.union_all([  # but here every street and path gets one: real houses (far_houses.py), and one rides between them
+    shapely.box(4640, -200, 5830, 3331), shapely.box(5000, 3331, 5830, 3420),  # Sävenäs, Fräntorp, Utby and the west of Partille
+    shapely.box(0, 3450, 1003, 5150),       # Backa
+    shapely.box(-4000, 3190, -3250, 3450),  # the west of Tuve
+    shapely.box(-3250, 3565, -2500, 4004),  # and its north
+    shapely.box(-2110, 4070, -1890, 4412),  # Håkansdal
+    shapely.box(-4960, 1000, -4500, 1500),  # Mistralen
+    shapely.box(-5380, 3750, -4180, 4800), shapely.box(-5380, 4800, -5060, 5000),  # Helgered and Östergärde
+    shapely.box(3800, 1915, 5830, 5150),    # Kviberg, Kortedala, Bergsjön and the north of Utby
+    shapely.box(-6260, -6742, -4180, -2985),  # Hagen, Önnered and Tynnered, down to where the ground ends
+])
 GARDENS = 450.0  # m from the play area up to which gardens get hedges and trees
 MEADOW = {"meadow", "farmland", "crop", "golf_course", "fairway", "pitch", "scrub", "wetland", "heath"}
 YARD = {"industrial", "commercial", "retail", "railway", "construction", "brownfield", "plaza", "landfill", "quarry"}
@@ -99,10 +109,11 @@ def streets(roads, play, frame):
     names, kept, rest = list(STREETS), {}, []
     small, near = names.index("unclassified"), {k: play.buffer(LINED.get(k, MINOR)).union(LIVED) for k in names}
     for g, subtype, cls, flags, made in zip(*(roads[k] for k in COLUMNS["segments"])):
-        if subtype != "road" or cls not in WIDTH and cls not in PATHS or play.contains(g):
+        steps = cls == "steps" and g.intersects(LIVED)  # drawn as the walk that they are part of
+        if subtype != "road" or cls not in WIDTH and cls not in PATHS and not steps or play.contains(g):
             continue
         ground = made[0].get("value") if made else None
-        walk = cls in PATHS and g.intersects(LIVED) and (cls in WALKS if ground in (None, "unknown") else ground not in LOOSE)
+        walk = steps or cls in PATHS and g.intersects(LIVED) and (cls in WALKS if ground in (None, "unknown") else ground not in LOOSE)
         # Fractions of the length where something begins or ends
         rules = [(*span(f), set(f.get("values") or ())) for f in flags or []]
         cuts = sorted({0, 1, *(v for a, b, _ in rules for v in (a, b))})

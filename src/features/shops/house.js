@@ -10,6 +10,7 @@ import { bayWarp, doorsOnWall, EVEN, yields } from '../../buildings/mapped-doors
 import { BAY, baysOf, LAMELLA, LANDSHOVDING, MODERN, STONE, TIGHT_BAY, WOOD } from '../../buildings/styles.js';
 import { SIGN_ASPECT, STRIPES } from './atlas.js';
 import { letterGlass } from './lettering.js';
+import { roomNumber } from './rooms.js';
 
 const LOW = 14, KEPT = 0.55;                     // metres; of the taller stone houses this share keeps its wall too, for the rest see claddingOf
 const CLAD = 0.7, CLADDING = ['#d3ccbe', '#a6a7a6', '#b79a89', '#c4b8a3', '#858482', '#b9b7b2']; // pale limestone, grey and red granite
@@ -187,21 +188,30 @@ export function modelFront(t, s, { atlas, T, late, night, shuts, h }) {
   return top + (axes.length ? 0.3 : 0.45); // over the awnings of a model that has its own
 }
 
+/** What is left of a sign from afar, `sw` and `sh` to each side of (`c`, `y`), `out` from the wall: the name from the sheet, and its colour from there to both ends. */
+export function signFace(t, s, atlas, T, c, y, sw, sh, out, glow) {
+  const { uv, part } = atlas.signs[s.type][s.nameIdx], half = sw * part;
+  const piece = (a, b, ...look) => t.quad([[c + a, y - sh, out], [c + b, y - sh, out], [c + b, y + sh, out], [c + a, y + sh, out]], ...look);
+  t.coarse = true;
+  piece(-half, half, '#ffffff', uv, glow);
+  if (part < 1) { piece(-sw, -half, T.bg, atlas.white, glow); piece(half, sw, T.bg, atlas.white, glow); }
+  t.coarse = false;
+}
+
 /** The name on a board as wide as `wide` to each side of `c`, at the height `y`, `out` from the wall; the lettering is `sw` wide to each side. */
 function nameBoard(t, s, atlas, T, c, y, sw, wide, out, late, night) {
   const sh = sw / SIGN_ASPECT;
   t.k = BOARD;
   t.box(c - wide, c + wide, y - sh - 0.02, y + sh + 0.02, 0, out, T.bg, false, late);
-  t.coarse = true;
-  t.quad([[c - sw, y - sh, out + 0.005], [c + sw, y - sh, out + 0.005], [c + sw, y + sh, out + 0.005], [c - sw, y + sh, out + 0.005]], '#ffffff', atlas.signs[s.type][s.nameIdx], night || late);
-  t.coarse = false; t.k = 0;
+  signFace(t, s, atlas, T, c, y, sw, sh, out + 0.005, night || late);
+  t.k = 0;
 }
 
 /** Everything on the wall. `o`: { atlas, T, light, late, night, group, shuts, h, letters }. */
 export function houseFront(t, panes, s, o) {
   const { atlas, T, light, late, night, group, shuts, h, letters } = o, { n, bw, door, rise, stone, arched, wood } = s.house, f = atlas.fronts[s.look];
   const pick = (list, k) => list[Math.floor(h(k) * list.length) % list.length];
-  const plain = door >= n / 2, hw = s.w / 2, tall = stone ? 3.3 : 2.8, glow = night || 0.8 * late, room = (plain ? 1 : -1) * (s.w + 100 * group);
+  const plain = door >= n / 2, hw = s.w / 2, tall = stone ? 3.3 : 2.8, glow = night || 0.8 * late, room = roomNumber(s, !plain, group);
   // Boards, also over the brick ground floor of a landshövdingehus, where there is room for their cornice (3.45 m).
   const boards = !stone && s.head > rise + 3.45 && h('bo') < 0.2 ? pick(BOARDED, 'bc') : null;
   const trim = boards ? boards[1] : pick(TRIM, 'f'), dark = '#' + t.c.set(trim).multiplyScalar(0.72).getHexString(), leaf = h('dl') < 0.5 ? trim : pick(TRIM.slice(2, 7), 'dc');

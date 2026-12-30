@@ -17,7 +17,9 @@
 // Local frame: metres, +x along `heading` (degrees counter-clockwise from east), +z out of the main front, y = 0 at the door.
 // A worker shapes the models (core/worker-landmarks.js), two seconds of work, while the main thread goes on with the rest of the city.
 // landmarks-ready.js waits for them before the first feature that looks where their steps are.
-import { createSites } from '../core/landmark-kit.js';
+import { onLookout } from '../landmarks/lookout-court.js';
+import { createSites, SEA } from '../core/landmark-kit.js';
+import { toAttribute } from '../core/pack-geometry.js';
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { heightField } from '../core/height-field.js';
@@ -27,7 +29,6 @@ import { turfMaterial } from '../landmarks/turf.js';
 import { clearLamps } from '../bridges/stone.js';
 import { loadPassages, passageHeight, resample } from './passages.js';
 
-const SEA = 2; // m above the sea where the game's height is 0
 // Started right away: it has to load its code and tell which houses there are before we can begin.
 const modeller = startWorker();
 
@@ -57,6 +58,7 @@ export default {
         data.carved = true; // so passages.js keeps it
         for (const run of open.runs) gates.push({ ...run, h: passageHeight(run.h, data.h / 10), outline });
       }
+      for (const [x, z] of b.covers ?? []) { const r = replace(x, z, { reach: 150, solid: false }); if (r) (ctx.modelled ??= []).push(taken.get(r)); } // the model stands there too, within its own `solids`: no door of a neighbour, no tree
       for (const [x, z] of b.gone ?? []) replace(x, z, { solid: false }); // pulled down since the map was drawn
       if (b.lampsGone) ctx.load('furniture').then(({ points }) => clearLamps(points.street_lamp, b.lampsGone), () => {}); // reported by the furniture feature
       const [x, z] = b.origin, rot = (b.heading * Math.PI) / 180, [lx, lz] = b.door ?? [0, 0];
@@ -69,7 +71,7 @@ export default {
       }
       if (b.pits) (ctx.groundHoles ??= []).push(...b.pits.map((q) => q.flatMap((v) => world(...v)))); // terrain-trenches.js opens the ground
       for (const r of b.fences ?? []) ctx.addCollider(Float64Array.from(r.flatMap((v) => world(...v))), 'landmark');
-      for (const r of b.roofs ?? []) { const over = Float64Array.from(r.ring.flatMap((v) => world(...v))), roof = { under: level + r.under, top: level + r.top, bays: r.bays }; ctx.addRoof((x, z) => (pointInRing(x, z, over) ? roof : null)); }
+      for (const r of b.roofs ?? []) { const over = Float64Array.from(r.ring.flatMap((v) => world(...v))), roof = { under: level + r.under, top: level + r.top, bays: r.bays }; ctx.addRoof((x, z) => (pointInRing(x, z, over) ? roof : null), ringBounds(over)); }
       for (const [a, c, s] of b.trees ?? []) (ctx.gardenTrees ??= []).push([...world(a, c), s]); // trees.js plants them
       for (const h of b.hedges ?? []) { const [hx, hz] = world(h.x, h.z); (ctx.gardenHedges ??= []).push({ ...h, x: hx, z: hz, rot: h.rot + rot, ...(h.top === undefined ? {} : { top: level + h.top }) }); } // yards.js does
       for (const { at, out, eave, head, ...s } of b.shops ?? []) { // shops.js opens them
@@ -91,7 +93,7 @@ export default {
       laidGrid.insert(w, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
     }
     const onDeck = (x, z) => deckGrid.at(x, z).some(({ box: b, ring }) => x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, ring));
-    ctx.terraceAt = (x, z) => onDeck(x, z) || laidGrid.at(x, z).some((w) => onFlight(w, x, z) >= 0); // stone: nothing grows here
+    ctx.terraceAt = (x, z) => onLookout(x, z) || onDeck(x, z) || laidGrid.at(x, z).some((w) => onFlight(w, x, z) >= 0); // stone: nothing grows here
     // From the first frame on: streets and lawns are laid on the hill by then, and stay under the stone.
     ctx.onUpdate(function raise() {
       if (raise.done) return;
@@ -105,22 +107,25 @@ export default {
 
     let triangles = 0;
     const made = new Map();
-    const mesh = ({ arrays, sphere: [x, y, z, r], ...rest }) => {
+    const mesh = ({ attributes, index, sphere: [x, y, z, r], ...rest }) => {
       const geometry = new THREE.BufferGeometry();
-      for (const name in arrays) geometry.setAttribute(name, new THREE.BufferAttribute(...arrays[name]));
+      for (const name in attributes) geometry.setAttribute(name, toAttribute(THREE, attributes[name]));
+      if (index) geometry.setIndex(new THREE.BufferAttribute(index, 1));
       geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, y, z), r);
-      triangles += geometry.attributes.position.count / 3;
+      triangles += (geometry.index ?? geometry.attributes.position).count / 3;
       return { ...rest, geometry };
     };
     ctx.landmarksReady = modeller.model({ jobs, grid, quality: ctx.quality }, (one) => made.set(one.i, one)).then(() => {
       const broken = [];
       for (const { i, x, z, rot } of jobs) { // in the order of the list, whichever way they came
-        const { name } = houses[i], { house, details, bays, error } = made.get(i);
+        const { name } = houses[i], { house, details, bays, panes, error } = made.get(i);
         if (error) { broken.push(name); console.error(`[landmarks-buildings] ${name}: ${error}`); continue; }
         if (bays.length) (ctx.modelBays ??= []).push(...bays); // shops.js opens shops in them
+        if (panes.length) (ctx.modelPanes ??= []).push(...panes.map((q) => ({ ...q, of: name }))); // and puts rooms behind these
         const m = place(name, x, z, rot, mesh(house));
+        m.userData.house = true; // for the rays of src/webgpu/
         if (houses[i].deck) m.userData.terrace = true; // people and bikes use its floor
-        if (details) place(`${name}, details`, x, z, rot, mesh(details), m);
+        if (details) place(`${name}, details`, x, z, rot, mesh(details), m).userData.house = true;
       }
       noGrass(bare);
       ctx.stats.landmarkBuildings = group.children.length;

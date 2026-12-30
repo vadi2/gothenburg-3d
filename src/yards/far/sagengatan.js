@@ -173,6 +173,6 @@ export const PLAY = [
 
 /** Two parking decks: Sägengatan's, and the large one by Backa's old square, which no map has: their corners, how high the floor is above the sea and the edge of the roof above the floor, both as the game draws the house, and the rows of bays on it. */
 export const DECKS = [
-  { ring: [[664.4, -4301.3], [709.4, -4383.1], [694.1, -4391.5], [649.1, -4309.7]], floor: 21.9, high: 2.9, rows: [[663.4, -4305.9, 705, -4381.5, 36, 151, 28], [653.5, -4311.3, 695.1, -4386.9, 36, 151, 28]] },
+  { ring: [[664.4, -4301.3], [709.4, -4383.1], [694.1, -4391.5], [649.1, -4309.7]], floor: 20, high: 2.9, rows: [[663.4, -4305.9, 705, -4381.5, 36, 151, 28], [653.5, -4311.3, 695.1, -4386.9, 36, 151, 28]] },
   { ring: [[641.2, -3920], [665.2, -3964], [634.6, -3980.6], [610.6, -3936.6]], floor: 30.1, high: 2.2, rows: [[640.2, -3924.6, 660.8, -3962.4, 18, 152, 35], [629.9, -3930.1, 650.5, -3968, 18, 152, 40], [625.5, -3932.5, 646.1, -3970.4, 18, 152, 50], [615, -3938.2, 635.6, -3976, 18, 152, 35]] },
 ];

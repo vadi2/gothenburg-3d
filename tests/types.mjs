@@ -2,13 +2,25 @@
 // nothing of it is in the game. It reports only what is almost certainly a mistake, and is silent about everything else.
 // It finds: a name that is not declared, or used above its const; an import of what our own file doesn't export; a property, also of ctx, that nobody gives or nobody reads and
 // that is nearly one that exists (setTiem); too many arguments to a function of ours; a name that hides the function one means to call; typeof x === 'nubmer'; ctx.load() and
-// new URL() of a file that isn't there.
+// new URL() of a file that isn't there; two functions of one name in one place.
 // It doesn't find: wrong values and missing arguments, misspelled options ({ roughnes: 1 }), wrong names shorter than 6 letters, wrong names that exist somewhere else or
 // resemble nothing, a property set with one letter for another or with one s more (stats.horses may be right) or on a short, common name of a variable, too many arguments to three.js. Imports that three.js doesn't have stop `npm run build`.
-// Usage: node tests/types.mjs
+// Usage: node tests/types.mjs (beside a full run it may have to wait for memory, 15 minutes at most)
 // run-all: 13 s, 2.2 GB
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { freeMemory } from './lib/memory.mjs';
+
+// By hand, beside a full run: run-all.mjs has given nearly all the memory to its tests, and without this wait Linux kills one of their browsers (29 December). In a run it has its own share.
+const NEEDS = 3.2; // GB: the 2.2 it takes, and one that stays free
+const scarce = () => freeMemory() < NEEDS; // no, where it is not known (NaN)
+if (!process.argv[2] && scarce()) {
+  console.log(`Less than ${NEEDS} GB of memory free: waiting for up to 15 minutes. If your shell gives up before that, start this in the background.`);
+  for (const end = Date.now() + 15 * 60_000; scarce();) {
+    if (Date.now() > end) { console.error('FAIL still too little memory after 15 minutes: nothing was checked, run it again later.'); process.exit(1); }
+    await new Promise((r) => { setTimeout(r, 2000); });
+  }
+}
 
 let ts;
 try { ts = { ...await import('typescript/ast'), ...await import('typescript/sync') }; } catch (e) {
@@ -56,6 +68,8 @@ for (const [file, source] of sources) {
   const readWhole = (owner) => whole.add(owner).add(`${file} ${owner}`);
   const visit = (n) => {
     const { kind, name, parent } = n;
+    if (kind === K.FunctionDeclaration && name && parent.statements?.some((f) => f !== n && f.pos < n.pos && f.kind === kind && f.name?.text === name.text)) // the compiler lets it pass in JavaScript
+      fault(file, name.getStart(), `a second function \`${name.text}\` in the same place: it silently replaces the first`);
     if (kind === K.PropertyAccessExpression && nameOf(n.expression) !== 'dataset') { // which html and styles use too
       if (isGiven(n)) {
         give(name.text, parent.right);

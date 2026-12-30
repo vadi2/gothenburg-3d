@@ -1,9 +1,10 @@
 // Tall yellow grass where nobody mows: beside the highways, on the natural banks of the small rivers, on the shores at
-// Röda Sten and in Frihamnen, and on the unmown meadows of landuse.json. All of it is invented, but always in the same places. It is placed around the rider only, in one instanced mesh.
+// Röda Sten and in Frihamnen, on the unmown meadows of landuse.json, and with heather on the heath in Änggårdsbergen. All of it is invented, but always in the same places. It is placed around the rider only, in one instanced mesh.
 import { Grid } from '../core/spatial.js';
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { UNMOWN } from '../core/landuse-mesh.js';
 import { inParkHarbour } from '../bridges/park-harbour.js';
+import { HEATHS } from '../yards/park-ground.js';
 import { toWild } from '../bridges/frihamnen-shore.js';
 import { likeMesh } from '../core/warm-programs.js';
 
@@ -15,6 +16,7 @@ const BANK = 5;            // m from the water
 const TRACK = 2.6;         // m from the middle of a railway or tram track
 const CLEAR = 1.1;         // m beside every street, path and track that stay free
 const BESIDE = 0.4;        // m beside a garden's stair, wall or fence
+const BEFORE_SHOP = 5;     // m out from a shop's front, and 1 m past its ends
 const WIDTHS = [[0, 4], [4, 7], [7, 11], [11, 24]].map(([a, b]) => [b, (s) => !s.bridge && (s.width || 3.4) > a && (s.width || 3.4) <= b]);
 const BLOCK = 12, STEP = 0.7, MOVE = 4, MAX_ABOVE = 25; // m
 /** The rough shore west of the art hall at Röda Sten: along this line, and as far inland. */
@@ -53,6 +55,8 @@ export default {
       }
     });
     const within = (areas) => (x, z) => areas.at(x, z).some(([ring, ...holes]) => pointInRing(x, z, ring) && !holes.some((h) => pointInRing(x, z, h)));
+    const heaths = HEATHS.map((h) => h.flat()), onHeath = (x, z) => heaths.some((r) => pointInRing(x, z, r));
+    for (const r of heaths) { const b = ringBounds(r); meadows.insert([r], b.minx, b.minz, b.maxx, b.maxz); }
     const onSquare = within(squares), onMeadow = within(meadows);
     ctx.load('water').then(({ water }) => addBanks(banks, water));
     const highway = (s) => HIGHWAYS.has(s.cls), high = (s) => s.bridge;
@@ -87,7 +91,16 @@ export default {
       }
       return false;
     };
-    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !ctx.bridges?.inWater(x, z) /* where a pier lies over it */ && !ctx.farPaved?.(x, z) && !ctx.terraceAt?.(x, z) && !parked(x, z) && !onSquare(x, z) && !onTrack(x, z) && !(ctx.trackBedAt?.(x, z) > 0) && !onEdge(x, z) && !ctx.nearestRoad(x, z, 12, high)
+    let fronts = null; // ctx.shops, which come late too
+    const listFronts = () => {
+      fronts = new Grid(16);
+      for (const s of ctx.shops) { const r = Math.hypot(s.w / 2 + 1, BEFORE_SHOP); fronts.insert(s, s.x - r, s.z - r, s.x + r, s.z + r); }
+    };
+    const beforeShop = (x, z) => fronts?.at(x, z).some((s) => {
+      const a = x - s.x, b = z - s.z, out = a * s.nx + b * s.nz;
+      return out > -0.5 && out < BEFORE_SHOP && Math.abs(a * s.nz - b * s.nx) < s.w / 2 + 1;
+    });
+    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !ctx.bridges?.inWater(x, z) /* where a pier lies over it */ && !ctx.farPaved?.(x, z) && !ctx.terraceAt?.(x, z) && !parked(x, z) && !onSquare(x, z) && !onTrack(x, z) && !(ctx.trackBedAt?.(x, z) > 0) && !onEdge(x, z) && !beforeShop(x, z) && !ctx.nearestRoad(x, z, 12, high)
       && !(ctx.nearestRoad(x, z, 13.1) && WIDTHS.some(([w, like]) => ctx.nearestRoad(x, z, w / 2 + CLEAR, like))) && !(ctx.streetDetails?.pavedAt?.(x, z) > 0);
     const tuftsIn = (bx, bz) => {
       const out = [], n = Math.round(BLOCK / STEP);
@@ -99,7 +112,8 @@ export default {
         const dense = wild(x, z, 0);
         if (!dense || luck > dense + k * 0.6 || !free(x, z)) continue; // none is none, also in the middle of a patch
         const dead = 0.45 + 0.45 * hash(a, b, 6);
-        out.push({ x, z, s: 0.55 + 0.6 * hash(a, b, 4) + k * 0.2, rot: 6.283 * hash(a, b, 5), colour: [0.12 + 0.2 * dead, 0.16 + 0.11 * dead, 0.05 + 0.055 * dead] });
+        const heather = hash(a, b, 7) < 0.7 && onHeath(x, z);
+        out.push({ x, z, s: (0.55 + 0.6 * hash(a, b, 4) + k * 0.2) * (heather ? 0.55 : 1), rot: 6.283 * hash(a, b, 5), colour: heather ? [0.1 + 0.05 * dead, 0.085 + 0.02 * dead, 0.05] : [0.12 + 0.2 * dead, 0.16 + 0.11 * dead, 0.05 + 0.055 * dead] });
       }
       return out;
     };
@@ -113,6 +127,7 @@ export default {
         bays = ctx.baysAt; beds = ctx.trackBedAt; pavements = ctx.streetDetails?.pavedAt;
         blocks.clear(); at.x = Infinity;
       }
+      if (!fronts && ctx.shops) { listFronts(); blocks.clear(); at.x = Infinity; }
       if (!edges && ctx.plotEdges) { listEdges(); blocks.clear(); at.x = Infinity; }
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { mesh.visible = false; at.x = Infinity; return; }

@@ -3,7 +3,7 @@
 // it out itself, through the same packing. No three.js or ctx here.
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
+import { isIndoors } from './indoors.js';
 import { poolStreet } from './harbour-pool.js';
 import { levelPaths } from './level-paths.js';
 import { openPassages } from './passages.js';
@@ -113,7 +113,7 @@ function plan({ segments, shore, ground }) {
   const boxes = new Float32Array(segments.length * 4); // world bounds of every segment
   for (let si = 0; si < segments.length; si++) {
     const s = segments[si], p = s.p;
-    if (isLisebergBridge(s)) owned.add(s); // indoors: no open deck, and nothing climbs to it
+    if (isIndoors(s)) owned.add(s); // no open deck, and nothing climbs to it
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < p.length; i += 2) {
       const x = p[i], y = p[i + 1];
@@ -217,7 +217,11 @@ function plan({ segments, shore, ground }) {
       if (!alone) q.shared = true;
       if (!alone) for (let g = 0.5; g <= 4.5; g += 0.5) {
         const o = (d.hw + g) * side, n = deckAt(mx + a.nx * o, mz + a.nz * o, my, d);
-        if (n && Math.abs(n.y - my) < 1 && !onwards(n, a, b) && !isLattice(d) && !isLattice(n.piece.d)) { gap = g; break; } // the water shows beside that one
+        if (!n || Math.abs(n.y - my) >= 1 || onwards(n, a, b) || isLattice(d) || isLattice(n.piece.d)) continue; // the water shows beside a lattice
+        // A path on land well above another one beside it ends there: it would hang over that one. Not where that one comes up to it, as stairs do.
+        // Streets do reach over: guard rails stand on that asphalt.
+        if (!(isPath(d) && isPath(n.piece.d) && my - n.y > OVER) || comesUp(n.piece.d, d, a, b)) gap = g;
+        break;
       }
       q[side > 0 ? 'gapL' : 'gapR'] = gap;
     }
@@ -225,10 +229,14 @@ function plan({ segments, shore, ground }) {
   besideStreets(decks, segments, owned, ground);
   const flat = layFlat(segments, owned, (x, z) => trackAt('tram', x, z, widthOf({ t: 'rail' })));
   openPassages(grid, segments, owned, ground);
-  chooseFeet(decks.filter((d) => d.land), land.free);
+  chooseFeet(decks, roomBelow(decks, segments, grid));
   return { decks, deckAt, cuts: [...railCuts, ...longer, ...land.cuts, ...flat] };
 }
 
+const OVER = 0.5; // m
+const isPath = (d) => d.land && !d.rail && !isCar(d.s);
+/** Does path o end on the stretch of deck d from a to b? */
+const comesUp = (o, d, a, b) => [o.pts[0], o.pts[o.pts.length - 1]].some((p) => p.y > Math.min(a.y, b.y) - OVER && p.y < Math.max(a.y, b.y) + OVER && distSqToSegment(p.x, p.z, a.x, a.z, b.x, b.z) < d.hw * d.hw);
 const isCar = (s) => !PATHS.has(s.c) && s.c !== 'cycleway';
 
 /** Which samples keep their height in levelAsphalt: at a bridge over water (fixed), and low ones where a street on the ground goes on from them or crosses them. */
@@ -649,6 +657,41 @@ function dress(d) {
   });
 }
 
+const WIDE = 5; // m between points of two tracks whose asphalt may overlap (a point every 3 m, 3 to 4 m of asphalt)
+const BENT = 0.94; // cosine of the angle between two tracks up to which one goes on in the other
+/** Where a track goes on from one deck to the next at a slight angle, both end on one line, halfway: square to its own way, each would leave a wedge open between them.
+ *  d.next: the decks that go on from d; d.layer, of a tram track: 0 to 3, for its asphalt (track-beds.js), the same for all decks of one track. */
+function joinTracks(decks) {
+  const ends = new Map();
+  for (const d of decks) if (d.rail) for (const [p, q] of [[d.pts[0], d.pts[1]], [d.pts.at(-1), d.pts.at(-2)]]) {
+    const k = `${Math.round(p.x * 10)},${Math.round(p.z * 10)}`, l = Math.hypot(q.x - p.x, q.z - p.z) || 1, end = { d, p, x: (q.x - p.x) / l, z: (q.z - p.z) / l };
+    if (ends.has(k)) ends.get(k).push(end); else ends.set(k, [end]);
+  }
+  for (const l of ends.values()) if (l.length === 2 && l[0].x * l[1].x + l[0].z * l[1].z < -BENT) { // not two that part there
+    const [{ d, p }, { d: o, p: q }] = l, back = p.nx * q.nx + p.nz * q.nz < 0 ? -1 : 1; // -1: the two are drawn in opposite directions
+    const nx = p.nx + back * q.nx, nz = p.nz + back * q.nz, n = Math.hypot(nx, nz);
+    p.nx = nx / n; p.nz = nz / n; q.nx = back * p.nx; q.nz = back * p.nz;
+    (d.next ??= []).push(o); (o.next ??= []).push(d);
+  }
+  const lines = [], seen = new Set();
+  for (const first of decks) if (first.rail && first.s.c === 'tram' && !seen.has(first)) {
+    const line = [first];
+    seen.add(first);
+    for (const d of line) for (const o of d.next ?? []) if (!seen.has(o)) { seen.add(o); line.push(o); }
+    lines.push(line);
+  }
+  // The layer that the tracks over it or beside it have least: none of them, if there is one.
+  const cells = new Map(), cell = (x, z) => Math.floor(x / WIDE) * 10007 + Math.floor(z / WIDE);
+  for (const line of lines) {
+    const taken = [0, 0, 0, 0];
+    for (const d of line) for (const p of d.pts) for (const ox of [-WIDE, 0, WIDE]) for (const oz of [-WIDE, 0, WIDE]) for (const { q, layer } of cells.get(cell(p.x + ox, p.z + oz)) ?? []) {
+      if (Math.abs(q.y - p.y) < 0.5) taken[layer] += Math.max(0, WIDE - Math.hypot(q.x - p.x, q.z - p.z)) ** 2;
+    }
+    const layer = taken.indexOf(Math.min(...taken));
+    for (const d of line) { d.layer = layer; for (const q of d.pts) { const k = cell(q.x, q.z), l = cells.get(k); if (l) l.push({ q, layer }); else cells.set(k, [{ q, layer }]); } }
+  }
+}
+
 /** Ends of a river deck that join no other one, each with its direction towards the bridge. */
 function openEnds(d, majors) {
   if (d.open) return d.open;
@@ -674,15 +717,30 @@ const endsOn = (a, b) => touches(b, a[0], a[1]) || touches(b, a[a.length - 2], a
 /** Where columns stand under a deck on land, across it in shares of half its width. */
 export const feet = (d) => (d.hw > 2.5 ? [-0.55, 0.55] : [0]);
 
+/** Tells whether a column of deck d that is y high at (x, z) and r around stands clear of every street, path and track that passes below: on the ground, or on a lower deck. */
+function roomBelow(decks, segments, grid) {
+  const MOST = 1.1, lines = new Grid(20), own = new Set(decks.map((d) => d.s));
+  for (const s of segments) if ((s.t === 'road' || s.t === 'rail') && !(s.lv < 0 && (s.tu || s.t === 'rail' && s.c !== 'tram')) && !s.onTracks) { // not a tunnel, nor a street on a raised track: that is on its deck
+    const hw = widthOf(s) / 2, m = hw + MOST, raised = own.has(s);
+    for (let i = 2; i < s.p.length; i += 2) {
+      const ax = s.p[i - 2] / 10, az = -s.p[i - 1] / 10, bx = s.p[i] / 10, bz = -s.p[i + 1] / 10;
+      lines.insert({ s, hw, raised, ax, az, bx, bz }, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
+    }
+  }
+  const above = (e, x, z, y) => e.raised && grid.at(x, z).some(({ a, b, d }) => d.s === e.s && (a.y + b.y) / 2 > y - 1.5 && distSqToSegment(x, z, a.x, a.z, b.x, b.z) < (d.hw + MOST) ** 2);
+  return (d, x, z, y, r) => !lines.at(x, z).some((e) => e.s !== d.s && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < (e.hw + r) ** 2 && !above(e, x, z, y));
+}
+
 /** Marks the samples under which columns stand, moved along where a street is in the way. */
 function chooseFeet(decks, free) {
   const taken = new Grid(20);
   for (const d of decks) {
+    if (!d.land) continue;
     const apart = d.hw > 2.5 ? 22 : 14;
     for (const p of d.pts) {
-      const { x, z, h, nx, nz } = p;
-      if (h < 2.6 || taken.near(x, z, apart).some((c) => c.hw === d.hw && Math.hypot(c.x - x, c.z - z) < apart)) continue;
-      if (!feet(d).every((f) => free(x + nx * d.hw * f, z + nz * d.hw * f, 1.1))) continue;
+      const { x, z, y, h, nx, nz } = p;
+      if (h < 2.6 || taken.near(x, z, apart).some((c) => c.hw === d.hw && Math.hypot(c.x - x, c.z - z) < apart && Math.abs((c.x - x) * nx + (c.z - z) * nz) < 2 * d.hw + 1)) continue; // not those of a bridge beside it
+      if (!feet(d).every((f) => free(d, x + nx * d.hw * f, z + nz * d.hw * f, y, 1.1))) continue;
       taken.insert({ x, z, hw: d.hw }, x, z, x, z);
       p.foot = true;
     }
@@ -758,6 +816,7 @@ export function openPlan(a, segments) {
     d.box = [x0 / UNITS, z0 / UNITS, x1 / UNITS, z1 / UNITS];
     dress(d);
   }
+  joinTracks(decks);
   const { deckAt, coveredAt, heightOn, trackAt } = indexDecks(decks);
   for (const d of decks) for (const { piece: q, more } of d.pts) if (q) {
     q.shared = !!(more & 4); q.open = !!(more & 4096); q.streetL = !!(more & 8192); q.streetR = !!(more & 16384);

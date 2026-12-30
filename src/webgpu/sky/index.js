@@ -18,7 +18,9 @@ const LUX = [[-18, 0.002], [-12, 0.02], [-9, 0.35], [-6, 5], [-3, 80], [0, 750],
 // A camera's balance on a dry day by the sun's height: gains for red, green, blue. At night it leaves the lamps warm; round sunset three wavelengths alone make the light in the streets purple (measured there: 1.43, 0.77, 0.80
 // at half a degree), and what is left here is a warm grey, then a blue one; before that it is set for the shade, so that the streets are not blue and the sun is golden.
 const WHITE = [[-7, 1.01, 0.97, 0.95], [-4.6, 0.84, 1.08, 1.14], [-3, 0.82, 1.09, 1.14], [-1.2, 0.82, 1.15, 1.08], [0.5, 0.8, 1.22, 1.14], [2.4, 0.83, 1.13, 1.14], [4.2, 0.91, 1.07, 1.06], [8, 1, 1.01, 0.98], [12, 1.03, 1, 0.95], [25, 1, 1, 1]];
-const BAYER = [0, 10, 2, 8, 5, 15, 7, 13, 1, 11, 3, 9, 4, 14, 6, 12];
+const BLOCK = 8; // of BLOCK x BLOCK texels of the dome of clouds each picture makes one (clouds.wgsl, merge.wgsl)
+/** The how-many-th texel of a block, spread evenly (Bayer's pattern): bits of x and y turned round and woven. */
+const spread = (i) => { let x = 0, y = 0; for (let b = 0; b < 3; b++) { const two = (i >> (2 * b)) & 3; x |= ((two ^ (two >> 1)) & 1) << (2 - b); y |= (two & 1) << (2 - b); } return [x, y]; };
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -63,7 +65,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
     trans: texture('sky transmittance', [256, 64], 'rgba16float', T | S),
     multi: texture('sky multiple', [32, 32], 'rgba16float', T | S),
     view: texture('sky view', [192, 108], 'rgba16float', T | S),
-    dome: texture('sky dome', [512, 512], 'rgba16float', T | R),
+    dome: texture('sky dome', [1024, 1024], 'rgba16float', T | R),
     fresh: texture('sky fresh', [128, 128], 'rgba16float', T | S),
     noise: texture('sky noise', [64, 64, 64], 'rgba8unorm', T | S, '3d'),
   };
@@ -116,11 +118,13 @@ export async function createSky(device, { level = 'standard' } = {}) {
   const cloudG = group(cloudP, 0, { 0: uniform, 1: sampler, 2: views.view, 3: views.noise, 4: tiled, 5: views.fresh });
   const mergeG = group(mergeP, 0, { 0: views.fresh });
   const outG = device.createBindGroup({ layout: outLayout, entries: [{ binding: 0, resource: { buffer: sh } }] });
-  const slices = BAYER.map((_, i) => {
-    const at = BAYER.indexOf(i), b = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    device.queue.writeBuffer(b, 0, new Uint32Array([at % 4, at >> 2, 0, 0]));
+  const slice = (i, mask) => {
+    const b = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(b, 0, new Uint32Array([...spread(i), mask, 0]));
     return { buffer: b, march: group(cloudP, 1, { 0: { buffer: b } }), put: group(mergeP, 1, { 0: { buffer: b } }) };
-  });
+  };
+  const slices = Array.from({ length: BLOCK * BLOCK }, (_, i) => slice(i, 7));
+  const coarse = Array.from({ length: slices.length / 4 }, (_, i) => slice(i, 6)); // the first quarter are the even texels: the whole dome at half its sharpness
 
   const run = (encoder, pipeline, groups, x, y = 1, z = 1) => {
     const pass = encoder.beginComputePass();
@@ -158,8 +162,10 @@ export async function createSky(device, { level = 'standard' } = {}) {
     bias: 0,
     /** 0..1: its meter looks at the street rather than at the sky. */
     low: 0,
-    /** 0..1: how far its white balance follows the light on what is in view: by day, in dry weather. Lower down the sun's height gives it (WHITE). */
+    /** 0..1: how far its white balance follows the light on what is in view, how much less the sky counts for the meter, and where shade begins to darken: by day, in dry weather. Lower down the sun's height gives it (WHITE). */
     adapt: 0,
+    /** 0..1: how far its exposure does: until sunset, in dry weather. */
+    shady: 0,
 
     /** Once a picture, before whatever reads the sky. See docs/webgpu/sky-and-film.md. */
     update(encoder, { sunDir: toSun, rain = 0, night = 0, fog = 0, snow = 0, seconds = 0, camera: eye = [0, 2, 0], moonDir = [-0.35, 0.55, 0.75], drift, end = 0, cover = 1 }) {
@@ -186,6 +192,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
       sky.bias = 0.35 * golden; // and a little brighter: the shade is most of what one sees then
       sky.low = dry * (1 - smooth(10, 25, el)) * (1 - night); // the meter looks at the street rather than at a sky that is far brighter
       sky.adapt = dry * smooth(8, 20, el) * (1 - night);
+      sky.shady = dry * smooth(0, 5, el) * (1 - night);
       const lid = (clearLux * 0.22 * 9) / (7 * 1e5);
       const lamps = mix(0.3, 1, night), glow = lamps * (1 + 1.6 * snow + 1.5 * fog); // a snowy city throws much more of its light back up, and fog keeps it over the streets
       const away = drift ?? [5.5 * seconds, -2.5 * seconds]; // the wind of sky-cloud-shade.js
@@ -200,7 +207,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
         5.4e-5 * glow, 3.6e-5 * glow, 2.4e-5 * glow, viewR,
         0.95 * lid, 0.99 * lid, 1.06 * lid, haze,
         ...away, hazeBeta, hazeHeight,
-        end, frame % 64, cover, snow,
+        end, frame % 1021, cover, snow,
         ...SOLAR, sky.lit,
         ...sky.white.map((now, i) => (sky.lit * WHITE[0][i + 1]) / now), 0,
       ]);
@@ -216,8 +223,8 @@ export async function createSky(device, { level = 'standard' } = {}) {
       }
       const viewChanged = hazeChanged || jumped || Math.abs(el - last.el) > 0.03 || Math.abs(viewR - last.viewR) > 0.02 || s[0] !== last.s[0] || Math.abs(unit / last.unit - 1) > 0.01;
       if (viewChanged) run(encoder, viewP, [viewG], 24, 14);
-      if (jumped) { for (const slice of slices) clouds(encoder, slice, 1); } // the whole dome at once
-      else clouds(encoder, slices[frame % 16], 0.65);
+      if (jumped) { for (const part of coarse) clouds(encoder, part, 1); } // the whole dome at once, sharp within the next 64 pictures
+      else clouds(encoder, slices[frame % slices.length], 0.65);
       if (jumped || frame % 8 === 0) {
         run(encoder, aroundP, [bindGroup, outG], 1);
         encoder.copyBufferToBuffer(sh, 0, uniform, SH_AT, 144);
@@ -231,7 +238,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
     destroy() {
       for (const t of Object.values(tex)) t.destroy();
       uniform.destroy(); sh.destroy();
-      for (const s of slices) s.buffer.destroy();
+      for (const s of [...slices, ...coarse]) s.buffer.destroy();
     },
   };
   return sky;

@@ -21,6 +21,7 @@ const GRIP = 0.85 * G;       // most sideways force in a corner: the faster, the
 const RADIUS = 0.45;         // collision radius
 const WALL_TURN = 2.5;       // rad/s at most that a wall turns the bike
 const DEAD_END = 12, WAY_OUT = 20; // m: with less than this ahead a landing turns round, if there is this much the other way
+const BESIDE = 4;            // m: what is nearer than this one need not turn towards
 const FAR_STREET = 150;      // m: a landing goes to no street that is further away, if there is open ground by the place itself
 const POST_RADIUS = 0.3;     // the same against trunks, lamps and other posts: a near miss is a miss
 const CHANGE = 0.7;          // s for the camera from the saddle to one's own eyes, and back
@@ -62,11 +63,37 @@ export function createBike(ctx) {
       chase.reset(); // on foot too: a landing asks what it would see
       if (player.walking) walk.reset();
     },
+    /** After spawnOnRoad(x, z), which ends right beside the place: back along the street, or beyond it and facing the other way, until the place lies ahead at an angle. Else one looks straight across the street, from behind its trees and lamps. */
+    stepBack(x, z) {
+      const { x: px, y, z: pz } = player.position, h = player.heading, off = Math.hypot(x - px, z - pz), d = Math.min(Math.max(off, 10), 30);
+      if (off < BESIDE || Math.cos(Math.atan2(x - px, z - pz) - h) > 0.7) return;
+      /** m from the first wall on the way to the place: 0 in the open, more if it is inside a house or behind one. */
+      const hidden = () => {
+        const dx = x - player.position.x, dz = z - player.position.z, far = Math.hypot(dx, dz);
+        for (let m = 1; m < far; m++) if (ctx.blockedAt(player.position.x + dx * m / far, player.position.z + dz * m / far)) return far - m;
+        return 0;
+      };
+      const most = hidden() * 1.5 + 3; // at an angle the same wall is further from what is behind it
+      for (const way of [h, h + Math.PI]) {
+        const tx = px - Math.sin(way) * d, tz = pz - Math.cos(way) * d;
+        player.spawnOnRoad(tx, tz, way, true);
+        if (Math.hypot(player.position.x - tx, player.position.z - tz) < 7 && Math.cos(player.heading - way) > 0.7 && hidden() < most) return;
+      }
+      player.spawn(px, pz, h, y);
+    },
+    /** Turns the view, not the bike, towards what stands at x,z, till one rides on. */
+    faceTo(x, z) {
+      const dx = x - player.position.x, dz = z - player.position.z;
+      if (Math.hypot(dx, dz) < BESIDE) return;
+      player.look.turn(Math.atan2(dx, dz) - player.heading, 0);
+      chase.reset();
+    },
     /** Snap to the nearest rideable road near x,z, on the right-hand side. facing: the way to go along it, if it
      *  matters. outside: not under a roof, nor right beside one (for landings from the air). here: at this very place, if it is free. */
     spawnOnRoad(x, z, facing = null, outside = false, here = false) {
       const rideable = (s) => !['motorway', 'trunk', 'steps', 'layby'].includes(s.cls) && s.level === 0;
       let r = ctx.nearestRoad(x, z, 400, rideable);
+      const eyeInCar = () => [player.position.y, eye.y].some((h) => ctx.parkedAt?.(eye.x, eye.z, h, 0.3)); // on a steep slope the car behind you stands higher than you
       // Beyond the streets of the map: where you asked, or the nearest spot round it on the same level that is clear of walls, posts and parked cars, the camera too. From there you look at what you asked for.
       const openGround = () => {
         const from = facing !== null && !outside && !here ? player.position.y : undefined; // starting over while riding: not up on the bridge above you
@@ -76,7 +103,7 @@ export function createBike(ctx) {
           const { y } = player.position;
           const h = player.heading, car = (d) => ctx.parkedAt?.(px + Math.sin(h) * d, pz + Math.cos(h) * d, y, 1); // not in an empty bay or across an aisle, a car before you and one behind
           if ([2, 4, 5.5].some(car) && [-2, -4, -5.5].some(car)) return false;
-          return !(Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 1) || ctx.parkedAt?.(eye.x, eye.z, y, 0.3)
+          return !(Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 1) || eyeInCar()
             || ctx.penAt?.(px, pz) || ctx.roofAt(px, pz) || ctx.postAt?.(px, pz, RADIUS)
             || ctx.nearestRoad(px, pz, 12, (s) => ['motorway', 'trunk'].includes(s.cls))); // Älvsborgsbron
         };
@@ -132,7 +159,7 @@ export function createBike(ctx) {
         for (let d = 3; d <= 15 && walled(at); d += 3) at = along(d) ?? at;
         const start = (q) => player.spawn(q.x, q.z, q.heading, surfaceOf(q.seg, q.x, q.z));
         // Nor over a parked car. It leans to the open side of the street, so ask where it is.
-        const overCar = (q) => { start(q); chase.view(eye, aim); return !!ctx.parkedAt?.(eye.x, eye.z, player.position.y, 0.3); };
+        const overCar = (q) => { start(q); chase.view(eye, aim); return eyeInCar(); };
         if (overCar(at)) {
           let better = null; // metre by metre: cars side by side stand about 3 m apart, and steps of 3 m went from one to the next. Rarely further than 6 m: only where cars stand on both sides of a long row
           for (let d = 1; d <= 45 && !better; d++) better = [d, -d].map(along).find((q) => q && !overCar(q));

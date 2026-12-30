@@ -20,7 +20,7 @@ vec3 gOwn = vec3(0.0); // light of its own, besides what the chunks find
 /** For Lambert and Phong: [in the name of the material or its object, roughness, metal, mirror]. The first that fits. Metal only below 0.45 rough: the
  *  light traces those; rougher metal gets no reflection from it yet and would be black. */
 const NAMED = [
-  [/^(fern|reeds|sedge|park-flower|yard-(spray|wild|blossom|bloom))$|^garden-(greens|potatoes|beans|blooms|border|roses)|^grave-(afar|bed|flowers)$/, 0.7, 0, 2], // leaves and petals: 2 in the place of the mirror
+  [/^(fern|reeds|sedge|park-flower|yard-(spray|wild|blossom|bloom))$|^garden-(greens|potatoes|beans|blooms|border|roses)|^grave-(afar|bed|flowers)$/, 0.9, 0, 2], // leaves and petals: 2 in the place of the mirror
   [/guard-rail|switchyard|cemetery-net|grey steel|flood-wall-steel|entrance-park-steel|beyond-rails-rails|buffer-stops/, 0.4, 0.6], // bare and galvanized steel
   [/\biron\b|black paint|bridge-bars|bridge-posts|platform-railing|vasa-(posts|brackets)|kampe|quay-bollards|quay-tubes|handrails|Landmark railings/, 0.45, 0], // painted iron
   [/-lamps|street-poles|catenary|furniture|tram-stop-sign/, 0.5, 0], // painted steel, signs, lamp heads
@@ -80,6 +80,25 @@ gMirror = clear; if (clear > 0.5) gRough = 0.03;
 fRound += (viewMatrix[1].xyz * tilt + right * (fract(id * 17.0) - 0.5)) * 0.025 * clear; // no two panes hang quite alike`],
     ['if (kind == 11) photo = fSheet(', 'if (kind == 11) gRough = 0.45;\nif (kind == 11) photo = fSheet('],
   ]],
+  // Gateways (core/passage-look.js): the bowls of their lamps glow; what they throw on walls and ceiling is worked out by the light (stand-in.js).
+  ['LAMP * (lit * burn * 2.6)', [
+    ['reflectedLight.indirectDiffuse += LAMP * burn * 2.2 + vec3(0.5, 0.42, 0.3) * burn;', 'gOwn = (LAMP * 2.2 + vec3(0.5, 0.42, 0.3)) * burn;'],
+    ['else reflectedLight.indirectDiffuse += diffuseColor.rgb * LAMP * (lit * burn * 2.6);', ''],
+  ]],
+  // The light of the nearest street lamp, painted onto people, bikes and prams (people-body.js, people/scanned.js, people/pram.js, cyclists/bike-model.js): the lamps here light them, with shadows.
+  ...['diffuseColor.rgb * vLamp * uNight;', 'diffuseColor.rgb * vGlow.rgb;'].map((lamp) => [`totalEmissiveRadiance += ${lamp}`, [[`totalEmissiveRadiance += ${lamp}`, '']]]),
+  ['(vLamp * uNight + (kit ?', [['(vLamp * uNight + (kit ?', '((kit ?']]],
+  // The same onto the brick walls of landmarks (core/landmark-kit.js); their floodlights stay.
+  ['if (k == 1 && vPane > 3.5) return uFlood', [['if (k == 1 && vPane > 3.5) return uFlood * c * vec3(0.9, 0.66, 0.4) * 0.3 * (0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0)) * vWall;', 'if (k == 1 && vPane > 3.5) return vec3(0.0);']]],
+  // The same onto cars, with the lamps and lit windows they mirror (cars/street-at-night.js): both are traced. (The painting stays, uncalled, as above.)
+  ['vec3 streetAtNight(', [['vec3 streetAtNight(vec3 at, vec3 n, vec3 away, out vec3 light, out vec3 broad) {', 'vec3 streetAtNight(vec3 at, vec3 n, vec3 away, out vec3 light, out vec3 broad) { light = broad = vec3(0.0); return vec3(0.0); }\nvec3 streetPainted(vec3 at, vec3 n, vec3 away, out vec3 light, out vec3 broad) {']]],
+  // Nordstan's indoor streets (features/nordstan-inside.js): the light of their many lamps is part of the colours, so they give it off themselves.
+  ['vec3 inside(vec3 base)', [['diffuseColor.rgb = inside(vColor.rgb);', 'diffuseColor.rgb = inside(vColor.rgb); gOwn = diffuseColor.rgb * 2.2;']]],
+  // The same for road and railway tunnels (core/tunnel-look.js), whose lamps burn day and night.
+  ['float fallOff(float x)', [
+    ['int kind = int(vSkin.w + 0.5);', 'gOwn = diffuseColor.rgb * 2.2;\nint kind = int(vSkin.w + 0.5);'],
+    ['diffuseColor.rgb *= mix(vec3(1.0), tone, photoOn);', 'diffuseColor.rgb *= mix(vec3(1.0), tone, photoOn); gOwn = diffuseColor.rgb * 2.2;'],
+  ]],
   // Landmarks: core/landmark-kit.js
   ['float paneMirror(', [
     // What its finishes are (granite, copper, steel), which three's Lambert never asks. Before the panes below, which have the last word.
@@ -96,9 +115,14 @@ fRound += (viewMatrix[1].xyz * tilt + right * (fract(id * 17.0) - 0.5)) * 0.025 
   ['outgoingLight * mix(0.42, 1.0, uNight)', [
     ['outgoingLight = mix(outgoingLight * mix(0.42, 1.0, uNight), mix(mirror, uHaze * street.rgb, street.a), paneMirror(V, normal));', 'outgoingLight *= mix(0.42, 1.0, uNight);\ngMirror = 1.0; gRough = 0.03;'],
     ['outgoingLight = mix(outgoingLight * mix(0.7, 1.0, uNight), mix(mirror, uHaze * street.rgb, 0.35 * street.a), mix(0.6, 0.25, uNight));', 'gRough = 0.38; gMetal = 0.8; // stainless steel, its hammering is in the normal'],
+    ['outgoingLight += airMirrored(R * mat3(viewMatrix), uHaze) * sheen;', ''], // sheet roofs: their finish above mirrors the sky already
   ]],
   ['day /= 1.0 + uNight * 5.0 * day.g;', [
     ['outgoingLight = totalEmissiveRadiance + mix(day, uHaze * street.rgb * paneMirror(V, normal), street.a) + uHaze * 0.012 * (1.0 - uNight);', 'if (vKind > 13.5) { outgoingLight *= mix(0.42, 1.0, uNight); gMirror = 1.0; gRough = 0.03; }'],
+  ]],
+  // The wet bowl of a fountain: landmarks/fountain-bowl.js
+  ['float bowlOut', [
+    ['outgoingLight += airMirrored(R * mat3(viewMatrix), uHaze) * sheen;', 'gMirror = wet; gStraight = 0.02; gRough = mix(0.6, 0.08, wet);'],
   ]],
   // Shop windows: the room behind (features/shops.js), lit by its own lamps.
   ['vec3 shopRoom()', [
@@ -146,7 +170,7 @@ else if (vGloss > 0.0) gRough = 0.5;`],
   ['uMouths[', [
     ['vec3 eye = toEye / far;', 'if (isOrthographic) gl_FragColor.rgb = vec3(0.05, 0.05, 0.1);', `// Far off a pixel holds many waves: rougher there, more in wind and rain
 gStraight = 0.02; gMirror = 1.0; gRough = clamp(0.03 + smoothstep(30.0, 600.0, far) * (0.08 + 0.2 * wind) * (1.0 - 0.7 * still) + 0.08 * uRain, 0.03, 0.35);
-if (isOrthographic) diffuseColor.rgb = vec3(0.05, 0.05, 0.1); // the ground seen from above: no grass grows on blue`, 'span'],
+if (isOrthographic) plain_ = vec3(0.05, 0.05, 0.1); // the ground seen from above: no grass grows on blue`, 'span'],
   ]],
   // Dry streets (features/street-surfaces.js): the roughness their photos and stones have, also in Lambert; the trams' rails are polished steel.
   ['float rough = 0.95; // used in Cinematic only', [
@@ -156,7 +180,7 @@ if (isOrthographic) diffuseColor.rgb = vec3(0.05, 0.05, 0.1); // the ground seen
   // Wet streets (features/sky-wet.js): a film makes the ground smoother, a puddle is a mirror. The darkening stays.
   ['wetShine = paved', [
     ['outgoingLight += mirrored * wetShine;', `if (film > 0.0) {
-  float shore_ = paved * level * smoothstep(0.5, 0.74, n), wet_ = mix(mix(0.9, 0.18, film), 0.03, shore_); // a puddle runs out into the wet street, it has no edge like a sheet of metal
+  float shore_ = paved * level * smoothstep(0.5, 0.74, n), wet_ = mix(mix(0.9, mix(0.36, 0.24, film), smoothstep(0.0, 0.3, film)), 0.03, shore_); // a puddle runs out into the wet street, it has no edge like a sheet of metal. Under water all of it is smooth enough for an image of its own (light/finish.wgsl), or a rim of sky would shine round each puddle
   gRough = gRough < 0.0 ? wet_ : min(gRough, wet_);
   if (shore_ > gMirror) { gMirror = shore_; gStraight = 0.02; } normal = N; // level water, with the rings of the drops
 }`],

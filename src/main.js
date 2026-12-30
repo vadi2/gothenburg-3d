@@ -9,6 +9,7 @@ import { keys, isGameKey } from './core/keys.js';
 import { firstDraws } from './core/first-draws.js';
 import { look } from './core/look.js';
 import { optimiseScene, prepareScene } from './core/perf.js';
+import { wideFormats } from './core/pack-geometry.js';
 import { createPost } from './core/post.js';
 import { onePass, warmPrograms } from './core/warm-programs.js';
 import { tellIfSoftware } from './core/graphics-card.js';
@@ -28,6 +29,7 @@ const ours = new URLSearchParams(location.search).get('renderer') === 'webgpu' ?
 /** Its file did not come: often a page from just before a new version of the game was published. Loading again gets the new one. */
 function notThere(err) { console.error('[webgpu]', err); cover.fail('network'); return new Promise(() => {}); }
 const renderer = ours ?? new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic' && !isLight(), powerPreference: 'high-performance' });
+if (!ours) wideFormats(renderer.getContext());
 renderer.setPixelRatio(Math.min(devicePixelRatio, isLight() ? 1 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = !look('noshade');
@@ -94,19 +96,21 @@ let landing = null;
 /** On the bike at once, for `?ride` and the tests. */
 function landNow(x, z) { player.spawnOnRoad(x, z); ctx.mode = 'ride'; }
 
-/** Down from the air, or (still) away to another place on the map without a flight. along: a street that ctx.nearestRoad() doesn't know runs right here, this way. First builds what stands around there, while the picture stays as it is. */
-function land(x, z, still = false, along = null) {
-  landing ??= goTo(x, z, still, along).catch((err) => { console.error('[landing]', err); landNow(x, z); }).finally(() => { landing = null; });
+/** Down from the air, or (still) away to another place on the map without a flight. along: a street that ctx.nearestRoad() doesn't know runs right here, this way. face: look towards x, z from there. First builds what stands around there, while the picture stays as it is. */
+function land(x, z, still = false, along = null, face = false) {
+  landing ??= goTo(x, z, still, along, face).catch((err) => { console.error('[landing]', err); landNow(x, z); }).finally(() => { landing = null; });
 }
-async function goTo(x, z, still, along) {
+async function goTo(x, z, still, along, face) {
   const swoop = !still && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   // From the air: ride off the way you were looking, so that the view need not swing round.
   const view = swoop ? Math.atan2(x - camera.position.x, z - camera.position.z) : null, back = view !== null && along !== null && Math.cos(along - view) < 0;
   player.spawnOnRoad(x, z, along === null ? view : along + (back ? Math.PI : 0), swoop, along !== null);
+  if (face) player.stepBack(x, z);
   const from = camera.position.clone(), facing = camera.quaternion.clone();
   const at = player.position.clone(), { heading } = player;
   await prepare();
   player.spawn(at.x, at.z, heading, at.y);
+  if (face) player.faceTo(x, z);
   if (!swoop) return;
   camera.position.copy(from); camera.quaternion.copy(facing);
   ctx.mode = 'landing';
@@ -230,14 +234,20 @@ async function boot() {
   const tp = performance.now();
   ctx._as('perf', () => optimiseScene(ctx, warm));
   ctx.timings.perf = Math.round(performance.now() - tp);
+  let facing = null; // what `&face` asks to look at
   if (!resume(ctx)) { // not after a switch of quality, which goes on where you were
     const sx = parseFloat(params.get('x')), sz = parseFloat(params.get('z'));
     if (params.has('ride') || params.has('walk')) landNow(isNaN(sx) ? 0 : sx, isNaN(sz) ? 0 : sz); else ctx.mode = 'fly';
+    if (ctx.mode === 'ride' && params.has('face') && !isNaN(sx + sz)) { facing = [sx, sz]; player.stepBack(sx, sz); }
   }
   const riding = ctx.mode === 'ride', at = player.position.clone(), { heading } = player;
   /** To where the player begins. */
   const start = () => {
-    if (riding) { player.spawn(at.x, at.z, heading, at.y); ctx.mode = 'ride'; } else { player.model.visible = false; ctx.mode = 'fly'; placeFly(); }
+    if (riding) {
+      player.spawn(at.x, at.z, heading, at.y);
+      if (facing) player.faceTo(...facing);
+      ctx.mode = 'ride';
+    } else { player.model.visible = false; ctx.mode = 'fly'; placeFly(); }
   };
   start();
   compileNew();
@@ -256,6 +266,7 @@ async function boot() {
   }
   first.done();
   await loading.settle(update, { calm: 5 });
+  if (loading.complete()) for (const clear of ctx._scraps.splice(0)) clear();
   const settled = performance.now();
   ctx.stats.tidied = await loading.tidy();
   ctx.timings.tidy = Math.round(performance.now() - settled);

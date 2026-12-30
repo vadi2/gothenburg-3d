@@ -110,6 +110,19 @@ def add(o, spot, faces=None, window=None):
         near /= np.maximum(count, 1)[:, None]; odd = np.abs(S - near).sum(1) > .6; S[odd] = near[odd]; print(spot, 'odd weights', odd.sum())
     if spot == 'top' and 'swing' in more: # a loose hem goes along with both legs: bound to the thigh under it alone, it tears up in the middle at every step. Sitting stays as it was, both thighs rise then
         l, r = (names.index('mixamorig:' + k + 'UpLeg') for k in ('Left', 'Right')); both = S[:, l] + S[:, r]; own = (S[:, l] - S[:, r]) * more['swing']; S[:, l] = (both + own) / 2; S[:, r] = (both - own) / 2
+    if spot == 'top' and not tucked: # the hem goes with the legs as one piece: its middle bound to the hips and the cloth beside it to a thigh, it breaks into steps while walking
+        E = np.array([e.vertices[:] for e in me.edges]); count = np.maximum(np.bincount(E.ravel(), minlength=len(P)), 1)[:, None]; body_ = [i for i, n in enumerate(names) if any(k in n for k in ('Hips', 'Spine', 'UpLeg'))]
+        much = np.clip((level(o)[1] + .2 - P[:, 2]) / .15, 0, 1) * (S[:, body_].sum(1) > .9)
+        for _ in range(40):
+            near = np.zeros_like(S)
+            for a, b in (E.T, E.T[::-1]): np.add.at(near, a, S[b])
+            S += (near / count - S) * (much * .5)[:, None]
+        S /= S.sum(1, keepdims=True)
+    if spot == 'top' and not CAST[who].get('short'): # a sleeve bends over 16 cm: from bone to bone within three, thick cloth folds over itself at the elbow and a dark line runs round it
+        for side in ('Left', 'Right'):
+            up, fore, hand = (np.array(rig.pose.bones['mixamorig:' + side + n].head) for n in ('Arm', 'ForeArm', 'Hand')); way = (fore - up) / np.linalg.norm(fore - up) + (hand - fore) / np.linalg.norm(hand - fore)
+            a, b = (names.index('mixamorig:' + side + n) for n in ('Arm', 'ForeArm')); both = S[:, a] + S[:, b]; q = np.clip((P - fore) @ way / np.linalg.norm(way) / .16 + .5, 0, 1); q = q * q * (3 - 2 * q); on = both > .5
+            S[on, b] = both[on] * q[on]; S[on, a] = both[on] * (1 - q[on])
     posed[spot] = P
     if rig.data.pose_position == 'POSE':
         M = np.array([np.array(rig.matrix_world @ rig.pose.bones[n].matrix @ rig.data.bones[n].matrix_local.inverted() @ rig.matrix_world.inverted()) for n in names])
@@ -219,17 +232,74 @@ def leather(nn):
 
 def under(whole, S, T, U):
     """Which triangles of the trousers stay: not those covered by what hangs over them, which would shine through where it lies close."""
-    P = posed['legs']; K = next(p[3] for p in parts if p[0] == 'top'); top = BVHTree.FromPolygons(posed['top'].tolist(), K.tolist()); mid = P[:, :2].mean(0); hid = np.zeros(len(P), bool)
+    P = posed['legs']; arm, K = next((p[2][:, [i for i, n in enumerate(names) if 'Arm' in n or 'Hand' in n]].sum(1), p[3]) for p in parts if p[0] == 'top') # a sleeve beside the thigh is no hem
+    top = BVHTree.FromPolygons(posed['top'].tolist(), K[arm[K].max(1) < .5].tolist()); mid = P[:, :2].mean(0); hid = np.zeros(len(P), bool); back = np.zeros((len(P), 3))
     for i, p in enumerate(P):
-        way = Vector((*(p[:2] - mid), 0)).normalized(); over = [bool(top.ray_cast(Vector(p) - way * .035 - Vector((0, 0, low)), way, .1)[0]) for low in (0, .012, .025)]; hid[i] = all(over)
-        if over[0]: back = .02 * np.array(way); posed['legs'][i] -= back; whole[i] -= back # what stays at the hem lies behind it, also while walking
+        way = Vector((*(p[:2] - mid), 0)).normalized(); over = lambda up: top.ray_cast(Vector(p) - way * .035 + Vector((0, 0, up)), way, .1)[3]; hid[i] = all(over(up) is not None for up in (0, -.012, -.025))
+        near, far = next(((1 - k / 16, d) for k in range(16) if (d := over(k * .01)) is not None), (0, 0)); back[i] = .025 * near * near * (3 - 2 * near) * min(1, (.1 - far) / .04) * np.array(way) # what stays lies well behind the hem, also while walking, and comes forward again within 16 cm below it
+    E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); count = np.maximum(np.bincount(E.ravel(), minlength=len(P)), 1)[:, None]
+    for _ in range(8): # no step between two points of which only one has cloth in front of it
+        near = np.zeros_like(back)
+        for a, b in (E.T, E.T[::-1]): np.add.at(near, a, back[b])
+        back += (near / count - back) * .5
+    posed['legs'] -= back; whole -= back
     return ~hid[T].all(1)
 trousers = lambda o: any(k in o.name for k in ('jean', 'pants', 'trouser'))
+def rounded(o, coarse=4000):
+    """Trousers of few large faces crumple into spikes above the shoe and end in a jagged hem: evened out below the knee, and every face cut into four on a smooth curve."""
+    if len(o.data.vertices) > coarse: return
+    bm = bmesh.new(); bm.from_mesh(o.data); to = {}
+    for v in bm.verts:
+        much = min(1, max(0, (.42 - v.co.z) / .12)) * .5; by = [e.other_vert(v).co for e in v.link_edges if e.is_boundary or not v.is_boundary] # a hem follows only itself
+        if much and by: to[v] = v.co.lerp(sum(by, Vector()) / len(by), much)
+    for v, c in to.items(): v.co = c
+    bm.to_mesh(o.data); bm.free(); o.modifiers.new('fine', 'SUBSURF').levels = 1
+def level(o):
+    """The open edge at the hem of a top, how low its cloth hangs (a hem turned in lies lower than its edge), and how much of every point is sleeve."""
+    me = o.data; n = np.bincount([l.edge_index for l in me.loops], minlength=len(me.edges)); by = {}; rims = []
+    for e in me.edges:
+        if n[e.index] == 1:
+            for a, b in (e.vertices, e.vertices[::-1]): by.setdefault(a, []).append(b)
+    while by:
+        rim = set(); todo = [next(iter(by))]
+        while todo:
+            v = todo.pop()
+            if v in by: rim.add(v); todo += by.pop(v)
+        rims.append(np.array([(o.matrix_world @ me.vertices[v].co)[:] for v in rim]))
+    rim = max((r for r in rims if abs(r[:, 0].mean()) < .05), key=lambda r: np.ptp(r[:, 0]) - 3 * (r[:, 2].min() - .5)); arm = {g.index for g in o.vertex_groups if 'Arm' in g.name or 'Hand' in g.name}
+    sleeve = np.array([sum(g.weight for g in v.groups if g.group in arm) for v in me.vertices]).clip(0, 1); return rim, min((o.matrix_world @ v.co).z for v, a in zip(me.vertices, sleeve) if a < .2), sleeve
+def hung(o):
+    """A hem in one gentle curve: a shirt ends in a sharp point where its fronts meet, and is drawn in on both sides of it."""
+    rim, low, sleeve = level(o)
+    if rim[:, 2].max() > low + .15 or rim[:, 2].min() > low + .02: return # open in front: its edge runs up to the neck; or turned in, and smooth where it is folded
+    mid = rim[:, :2].mean(0); turn = lambda q: np.arctan2(q[:, 0] - mid[0], q[:, 1] - mid[1]); at = turn(rim); order = at.argsort(); at, rim = at[order], rim[order]
+    even = np.linspace(-np.pi, np.pi, 180, endpoint=False); waves = lambda t, n: np.stack([np.ones_like(t)] + [f(k * t) for k in range(1, n + 1) for f in (np.sin, np.cos)], 1)
+    P = np.array([(o.matrix_world @ v.co)[:] for v in o.data.vertices]); to = turn(P); far = np.hypot(*(P[:, :2] - mid).T); much = np.clip((low + .22 - P[:, 2]) / .15, 0, 1) * (1 - np.clip(sleeve * 3, 0, 1)); much = much * much * (3 - 2 * much); by = []
+    for q, n in ((rim[:, 2], 2), (np.hypot(*(rim[:, :2] - mid).T), 4)):
+        q = np.interp(even, at, q, period=2 * np.pi); by.append(np.interp(to, even, waves(even, n) @ np.linalg.lstsq(waves(even, n), q, rcond=None)[0] - q, period=2 * np.pi) * much)
+    print('hem moved by', *(round(float(np.abs(q).max()), 3) for q in by)); P[:, 2] += by[0]; P[:, :2] += (P[:, :2] - mid) * (by[1] / np.maximum(far, .05))[:, None]; back = o.matrix_world.inverted()
+    for v, p in zip(o.data.vertices, P): v.co = back @ Vector(p)
+def calm(o, rounds=20):
+    """Where the arm came down the cloth lies crumpled in the armpit and along the upper arm: smoothed there, out and in by turns, so that it keeps its width."""
+    P = np.array([(o.matrix_world @ v.co)[:] for v in o.data.vertices]); E = np.array([e.vertices[:] for e in o.data.edges]); count = np.maximum(np.bincount(E.ravel(), minlength=len(P)), 1)[:, None]; much = np.zeros(len(P))
+    for side in ('Left', 'Right'):
+        a, b = (np.array(rig.pose.bones['mixamorig:' + side + n].head) for n in ('Arm', 'ForeArm')); along = np.clip((P - a) @ (b - a) / ((b - a) @ (b - a)), .15, 1.1); much = np.maximum(much, np.clip((.17 - np.linalg.norm(P - a - along[:, None] * (b - a), axis=1)) / .06, 0, 1))
+    n = np.bincount([l.edge_index for l in o.data.loops], minlength=len(E)); much[np.unique(E[n == 1])] = 0
+    for k in range(rounds * 2):
+        near = np.zeros_like(P)
+        for a, b in (E.T, E.T[::-1]): np.add.at(near, a, P[b])
+        P += (near / count - P) * (much * (-.53 if k % 2 else .5))[:, None]
+    back = o.matrix_world.inverted()
+    for v, p in zip(o.data.vertices, P): v.co = back @ Vector(p)
 drapes = sorted((o for o in O if o.name.endswith('-drape')), key=trousers) # the top first
 tucked = any(c and c.get('hem') == 1 for c in CAST[who]['drape'].values())
 for o in drapes:
     for m in list(o.modifiers): o.modifiers.remove(m)
     spot = 'legs' if trousers(o) else 'top'
+    if spot == 'legs': rounded(o)
+    else:
+        if not CAST[who].get('short'): calm(o)
+        if not tucked: hung(o)
     add(o, spot, under if spot == 'legs' and not tucked else None); c, n = cloth(o, spot); paste(c.convert('RGBA'), spot)
     if n: paste(mend(picture(n, 'RGB'), spot), spot, on=normal)
     if spot == 'top' and 'folds' in more: folds(more['folds'])
@@ -286,7 +356,11 @@ for o in O:
     else: p = spread(p, True)
     if spot == 'brows': # hairs of brown, not paint; thin ones vanish in the smaller sizes of the picture
         a = p.getchannel('A').point(lambda v: min(225, int(v * 1.3))); p = Image.new('RGBA', p.size, (*rgb(more.get('brows', '#422e22')), 255)); p.putalpha(a)
-    if spot == 'eyes': p = p.point(lambda v: int(v * .84))
+    if spot == 'eyes': # an iris is about half as light as the white round it: as light, eyes glow
+        q = np.asarray(p).astype(np.float32).copy(); h, w = q.shape[:2]; Y, X = np.mgrid[:h, :w]
+        for x, y in ((.702, .293), (.293, .702)):
+            on = np.clip((.125 - np.hypot(X / w - x, Y / h - y)) / .012, 0, 1); light = q[on == 1][:, :3].mean(); q[..., :3] *= (1 + on * (min(1, 78 / light) - 1))[..., None]
+        p = Image.fromarray(np.uint8(q * (.84, .84, .84, 1)))
     if spot == 'hair' and 'hair' in more: a = p.getchannel('A'); p = curls(p) if 'curls' in more else dye(p, 'hair').convert('RGBA'); p.putalpha(a)
     paste(p, spot)
     if nn and spot in ('shoes', 'hair'): paste(picture(nn, 'RGB'), spot, on=normal)
@@ -371,8 +445,12 @@ for spot, _, _, T, V, _ in parts:
     t.nodes.active = im
     for p in me.polygons: p.use_smooth = True
 bpy.context.view_layer.update()
-for o in all_: o.select_set(True)
-bpy.context.view_layer.objects.active = all_[0]; bpy.ops.object.bake(type='AO', margin=8, use_clear=False)
+chest = next((o for o in all_ if bare and o.name.startswith('vest')), None)
+for own in ([o for o in all_ if o != chest], [chest]): # the skin put in under an open collar shades nothing: its edge would draw a line round the neck
+    if own == [None]: continue
+    for o in all_: o.select_set(o in own)
+    if chest: chest.hide_render = own != [chest]
+    bpy.context.view_layer.objects.active = own[0]; bpy.ops.object.bake(type='AO', margin=8, use_clear=False)
 a = np.empty(W * H, np.float32); shade.pixels.foreach_get(a); a = Image.fromarray(np.uint8(np.clip(a.reshape(H // 2, W // 2, 4)[::-1, :, 0], 0, 1) * 255)); a.save(out + '/shade.png')
 if 'dots' in more: x, y, w, h = [v // 2 for v in SPOT['top']]; q = (x, y, x + w, y + h); a.paste(a.crop(q).filter(ImageFilter.MaxFilter(21)).filter(ImageFilter.MinFilter(21)), q) # spots under buttons
 a = np.asarray(a.filter(ImageFilter.GaussianBlur(1)).resize((W, H), Image.BICUBIC)).astype(np.float32)[..., None] / 255; k = np.ones((H, W, 3), np.float32)

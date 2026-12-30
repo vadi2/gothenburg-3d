@@ -18,6 +18,8 @@ export const AGENTS = {
   T61: 'Änggården', T62: 'Toltorp', T63: 'Toltorp and Mölndal', T64: 'northern Skår', T65: 'northern Krokslätt',
   T66: 'Kärralund', T67: 'Torpa and Björkekärr', T68: 'Kålltorp', T69: 'northern Grimmered', T70: 'southern Grimmered',
   T71: 'checking houses from the street', T72: 'Brunnsbo', T73: 'Slätta Damm', T74: 'Härlanda', T75: 'walking',
+  T76: 'which tram runs where', T77: 'the city from above', T78: 'Hagabadet', T79: 'Rambergsskolan',
+  T99: 'coordinating half of the districts', T103: 'a new way of drawing', T104: 'the clue hunt',
   T120: 'histories of buildings',
   coordinator: 'Coordinator', other: 'Another agent',
 };

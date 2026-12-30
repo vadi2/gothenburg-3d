@@ -1,4 +1,4 @@
-// The clouds, marched into a small picture: each pass fills one texel of every 4 x 4 block of the dome.
+// The clouds, marched into a small picture: each pass fills one texel of every 8 x 8 block of the dome.
 // Broken cumulus, a veil of cirrus high up, and in rain a closed grey lid. (The clouds' shade on the ground is the game's own pattern, not
 // these clouds': that pattern repeats, and overhead one would see its rows. Only the sun's disc goes with the shade, see public.wgsl.)
 @group(0) @binding(0) var<uniform> sky_u: SkyNumbers;
@@ -29,14 +29,15 @@ fn density(p: vec3f, height: f32, fine: bool) -> f32 {
   let cov = coverage(vec3f(p.x, height, p.z));
   if (cov <= 0.01) { return 0.0; }
   let at = vec3f(p.x - sky_u.drift.x, height + sky_u.seconds * 0.6, p.z - sky_u.drift.y);
-  let s = noise(at / 2900.0);
-  // Flat bases, rounded tops that reach higher where there is more cloud.
-  let profile = smoothstep(0.0, 0.07, h) * (1.0 - smoothstep(0.2 + 0.6 * cov * s.a, 0.5 + 0.5 * cov, h));
-  var d = clamp((s.r * profile - (1.0 - 0.62 * cov)) * 4.0, 0.0, 1.0);
-  if (d > 0.0 && fine) { // ragged edges
-    let e = noise(at / 830.0 + 0.31);
-    let worn = mix(1.0 - e.g, e.g, clamp(h * 4.0, 0.0, 1.0));
-    d = clamp((d - worn * 0.75 * (1.0 - d * 0.6)) * 2.0, 0.0, 1.0);
+  // They grow from a flat foot, which is their widest part, into heads: the shape changes slowly on the way up and needs ever more to be cloud.
+  let s = noise(vec3f(at.x, at.y, at.z) / 5600.0); let lumps = noise(at / 1700.0 + 0.13);
+  let grown = s.r - (1.0 - lumps.g) * 0.2 - h * (0.5 - 0.42 * cov) - h * h * h * 0.45 + 0.13;
+  var d = clamp((grown - (1.0 - 0.62 * cov)) * 2.6, 0.0, 1.0) * smoothstep(0.0, 0.05, h);
+  if (d > 0.0 && fine) { // heads like cauliflower, wisps at the foot
+    let e = noise(at / 720.0 + 0.31); let small = noise(at / 250.0 + 0.77);
+    let cells = e.g * 0.6 + small.g * 0.4;
+    let worn = mix(cells, 1.0 - cells, clamp(h * 6.0, 0.0, 1.0));
+    d = clamp((d - worn * 0.9 * (1.0 - d)) * 2.0, 0.0, 1.0);
   }
   return d * 0.04;
 }
@@ -60,34 +61,45 @@ fn cumulus(dir: vec3f, dither: f32) -> vec4f {
   let t0 = reach(dir.y, BASE);
   let t1 = min(reach(dir.y, TOP), t0 + 9000.0);
   if (t0 > 45000.0) { return vec4f(0.0, 0.0, 0.0, 1.0); }
-  let steps = 40;
-  let dt = (t1 - t0) / f32(steps);
+  // Long steps until there is cloud, then short ones from a little before it: with long ones alone its edge was grain.
+  let far = (t1 - t0) / 32.0; let near = min(far, max(far * 0.25, 30.0));
   let c = dot(dir, sky_u.sunDir);
   let sunE = sky_u.cloudSun;
   // Light from the sky above and from below (by day the lit town, at night its lamps).
   let above = skyAt(vec3f(0.0, 1.0, 0.0)) * 1.5 + skyAt(normalize(vec3f(-sky_u.sunDir.x, 0.25, -sky_u.sunDir.z))) * 0.5 + sky_u.nightZenith * 2.0;
-  let below = skyAt(normalize(vec3f(sky_u.sunDir.x, 0.03, sky_u.sunDir.z))) * 0.25 + skyAt(vec3f(0.0, 1.0, 0.0)) * 0.5
+  // Once the sun is down, the bright strip it leaves on the horizon is all that lights a cloud from the side: only the side that looks there, and little of it.
+  let strip = skyAt(normalize(vec3f(sky_u.sunDir.x, 0.03, sky_u.sunDir.z)));
+  let aside = normalize(vec3f(sky_u.sunDir.x, max(sky_u.sunDir.y, 0.02), sky_u.sunDir.z)); // to the sun, but never down: out through the flat foot of a cloud each step's height would show as grain
+  let gone = 1.0 - smoothstep(-0.05, 0.03, sky_u.sunDir.y);
+  let below = strip * mix(0.25, 0.03, gone) + skyAt(vec3f(0.0, 1.0, 0.0)) * 0.5
     + sunE * max(sky_u.sunDir.y, 0.0) * 0.03 + sky_u.nightGlow * 0.9;
   var L = vec3f(0.0); var T = 1.0; var first = -1.0;
-  for (var i = 0; i < steps; i++) {
-    let t = t0 + (f32(i) + dither) * dt;
+  var next = t0 + dither * near; var empty = 9;
+  for (var i = 0; i < 96 && next < t1; i++) {
+    let t = next; let looking = empty > 4; let dt = near;
     let height = max(sky_u.camera.y, 1.0) + dir.y * t + (t * t * (1.0 - dir.y * dir.y)) / (2.0 * EARTH);
     let p = sky_u.camera + dir * t;
-    let d = density(p, height, true);
-    if (d <= 0.0) { continue; }
+    let d = density(p, height, !looking);
+    if (looking) {
+      if (d > 0.0) { empty = 0; next = max(t - far + near, t0 + dither * near); } else { next = t + far; }
+      continue;
+    }
+    next = t + near;
+    if (d <= 0.0) { empty++; continue; }
+    empty = 0;
     if (first < 0.0) { first = t; }
     // How much cloud lies between here and the sun.
     var depth = 0.0; var reach_ = 0.0; var len = 45.0;
     for (var j = 0; j < 5; j++) {
-      let q = p + sky_u.sunDir * (reach_ + len * 0.5);
-      depth += density(q, height + sky_u.sunDir.y * (reach_ + len * 0.5), j < 2) * len;
+      let q = p + aside * (reach_ + len * 0.5);
+      depth += density(q, height + aside.y * (reach_ + len * 0.5), j < 2) * len;
       reach_ += len; len *= 1.9;
     }
     // Scattered more than once: ever weaker, deeper reaching and more even (Wrenninge's octaves).
     var sunIn = vec3f(0.0); var a = 1.0; var b = 1.0; var k = 1.0;
     for (var o = 0; o < 3; o++) { sunIn += sunE * a * exp(-depth * b) * phase(c, k); a *= 0.55; b *= 0.3; k *= 0.55; }
     let h = clamp((height - BASE) / (TOP - BASE), 0.0, 1.0);
-    let S = sunIn * 2.4 + mix(below, above, h) * (0.45 + 0.45 * h);
+    let S = sunIn * 2.4 + strip * gone * (0.13 * exp(-depth * 0.25) + 0.05 * exp(-depth * 0.06)) + mix(below, above, h) * (0.45 + 0.45 * h);
     let step = exp(-d * dt);
     L += T * S * (1.0 - step);
     T *= step;
@@ -128,8 +140,8 @@ fn lid(dir: vec3f) -> vec3f {
 }
 
 @compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3u) {
-  let px = id.xy * 4u + pass_.xy;
-  let q = (vec2f(px) + 0.5) / 512.0 * 2.0 - 1.0;
+  let px = id.xy * 8u + pass_.xy;
+  let q = (vec2f(px) + 0.5) / sky_DOME * 2.0 - 1.0;
   let rr = length(q);
   let el = max(0.004, (1.0 - min(rr, 1.0)) * 0.5 * sky_PI);
   let flat_ = select(vec2f(1.0, 0.0), q / rr, rr > 1e-4);

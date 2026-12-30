@@ -12,6 +12,7 @@ import { CAR_PARK_GROUND } from '../yards/karralund-lots.js';
 import { WORKS as LAST_WORKS } from '../yards/slatta-damm-last-yards.js';
 import { SCHOOL } from '../yards/krokslatt-courts.js';
 import { WORKS as TUVE_WORKS } from '../yards/tuve-works-yard.js';
+import { WORKS as RINGON_YARD_WORKS } from '../yards/ringon-yards.js';
 import { WORKS as TUVEVAGEN_WORKS } from '../yards/tuvevagen-works-yard.js';
 import { barsOf, doorways } from '../features/elbow-room.js';
 import { PART } from './models.js';
@@ -19,7 +20,7 @@ import { besideQuay } from './quay-row.js';
 import { alongKungstorget, onKungstorget } from './kungstorget.js';
 import { onSkanstorget } from './skanstorget.js';
 import { kerbParking } from './kerb-parking.js';
-import { carParks, GROUND_LIFT, HARD_LIFT } from './car-park-ground.js';
+import { carParks, CHINK_LIFT, GROUND_LIFT, HARD_LIFT } from './car-park-ground.js';
 import { carParkFill, fillKey } from './car-park-fill.js';
 import { boxes, coach, crate, createParkedFar, farReach, HAND_OVER, plainShape } from './parked-far.js';
 import { groundY } from '../core/street-height.js';
@@ -44,7 +45,7 @@ const STRIP_MOST = 5;                    // m: no wider than this, what lies bet
 const OPEN = [[[1334, 720], [1352, 716], [1353, 700], [1378, 703], [1440, 694.5], [1453, 693], [1456, 711], [1477, 708], [1479, 742], [1457, 745], [1455, 757], [1354, 772], [1320, 768], [1320, 760], [1334, 748]]]; // Valhallagatan, south of Valhalla IP
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']), PATH_HALF = 1.3;
 
-const TRACED = [...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...LAST_WORKS, CAR_PARK_GROUND, SCHOOL.flat()]; // yards where slatta-damm-yard.js and karralund-cars.js set out the cars that a photo shows, and that of a school
+const TRACED = [...RINGON_YARD_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...LAST_WORKS, CAR_PARK_GROUND, SCHOOL.flat()]; // yards where slatta-damm-yard.js and karralund-cars.js set out the cars that a photo shows, and that of a school
 
 /** What chance starts from in the street or aisle xz: its place and which way it sets off, not its number, or one more anywhere would change the cars in all that come after it. */
 const placeSeed = (h, xz) => (Math.imul(h, 31) + Math.round(xz[0]) * 8191 + Math.round(xz[1]) + Math.round(xz[2]) * 131 + Math.round(xz[3]) * 524287) >>> 0;
@@ -403,8 +404,8 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     geo.setIndex(new THREE.BufferAttribute(made.lists[0], 1));
   }
 
-  /** The asphalt under the bays, and of whole car parks (`areas`: rings of each) and other hard ground (`hard`), but not across the way down to a tunnel: what the map shows as lawn or yard is paved. Of the streets' own material, and named like them: that keeps the grass away. */
-  function* lay(rows, areas, hard) {
+  /** The asphalt under the bays, and of whole car parks (`areas`: rings of each) and other hard ground (`hard`), and the small holes of junctions (`chinks`), but not across the way down to a tunnel: what the map shows as lawn or yard is paved. Of the streets' own material, and named like them: that keeps the grass away. */
+  function* lay(rows, areas, hard, chinks) {
     const streets = ctx.scene.getObjectByName('roads'), material = streets?.material ?? streets?.children[0]?.material;
     if (!material || !ctx.terrain) return;
     const tiles = new Map(), { r, g, b } = new THREE.Color('#4b4e53');
@@ -416,17 +417,17 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     }
     for (const ring of OPEN) tiles.set(ring, triangulateRings([ring.flatMap(([x, z]) => [x * 10, -z * 10])], 0));
     // The car parks themselves, below the bays.
-    const parks = new Map(), lowest = new Map();
+    const parks = new Map(), lowest = new Map(), between = new Map();
     let n = 0;
-    for (const [list, low] of [[areas, parks], [hard, lowest]]) for (const rings of list) {
+    for (const [list, low] of [[areas, parks], [hard, lowest], [chinks, between]]) for (const rings of list) {
       const key = `${Math.floor(rings[0][0] / 10 / TILE)},${Math.floor(-rings[0][1] / 10 / TILE)}`;
       if (!low.has(key)) low.set(key, []);
       for (const v of triangulateRings(rings, 0)) low.get(key).push(v);
       if (++n % 20 === 0) yield;
     }
-    for (const key of new Set([...lowest.keys(), ...parks.keys(), ...tiles.keys()])) { // one mesh per tile
+    for (const key of new Set([...lowest.keys(), ...parks.keys(), ...between.keys(), ...tiles.keys()])) { // one mesh per tile
       const parts = [];
-      for (const [flat, lift, tol = lift / 2] of [[lowest.get(key), HARD_LIFT, 0.025], [parks.get(key), GROUND_LIFT], [tiles.get(key), LIFT]]) {
+      for (const [flat, lift, tol = lift / 2] of [[lowest.get(key), HARD_LIFT, 0.025], [parks.get(key), GROUND_LIFT], [between.get(key), CHINK_LIFT, 0.02], [tiles.get(key), LIFT]]) {
         if (!flat) continue;
         parts.push(drape({ position: flat, color: null, lift, tol }, ctx.terrain));
         yield;
@@ -481,7 +482,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     yield* shapes(new Set(found.cars.map((c) => c.type)));
     far = yield* createParkedFar(ctx, found.cars, matrices, (type) => sets.get(type).size);
     const asphalt = [...found.rows, ...found.strips];
-    yield* lay(asphalt, outlined?.areas ?? [], outlined?.hard ?? []);
+    yield* lay(asphalt, outlined?.areas ?? [], outlined?.hard ?? [], outlined?.chinks ?? []);
     const bays = new Grid(20);
     for (const q of asphalt) bays.insert(q, Math.min(q[0], q[2], q[4], q[6]), Math.min(q[1], q[3], q[5], q[7]), Math.max(q[0], q[2], q[4], q[6]), Math.max(q[1], q[3], q[5], q[7]));
     /** How far the asphalt under the bays, or of the car park round them, lies above ctx.heightAt; 0: none here. */

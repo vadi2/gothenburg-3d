@@ -44,10 +44,15 @@ export const LOOKS = {
   ringTall: { style: LAMELLA, plain: 1, walls: [PALE], roof: 'flat', cap: '#a7adb0', board: 0.4, deck: ['#a3b0b0'] },
   ringDark: flat(['#3b3f41']),
   ringSilo: flat(['#dcddd8'], { cap: '#c9cac5', deck: ['#d5d6d1'] }), // the concrete works' row of silos
+  // By the Tingstad tunnel, off the aerial photo of 2025; walls as guessed as the rest.
+  ringRoundSilo: flat(['#c4c4be'], { blind: 1, gable: '#c4c4be', cap: '#a9a9a4', deck: ['#a8a8a2'] }), // the round silo, 35 m
+  ringTwoTone: ridge(['#7d3a32'], { sheet: '#6b4c42', sheetBy: { col: '#a34a3f', at: [[1365, -1650]] } }), // red sheet to the south-west, brown to the north-east
+  ringTunnel: flat(['#8f9290'], { blind: 1, gable: '#8f9290', cap: '#6d7478', deck: ['#6f777b'] }), // the tunnel's southern building
   ringPark: flat(['#a9aca9'], { deck: ['#8d9395'] }), // the rail and tram depots
 };
 
 const HOUSES = [
+  [1336, 1639, 'ringRoundSilo'], [1384, 1682, 'ringTwoTone'], [1379, 1656, 'ringDark'], [1332, 1477, 'ringTunnel'], [1334, 1473, 'ringTunnel'], [1325, 1465, 'ringTunnel'],
   // The report shows these, or the aerial photo does.
   [594, 1986, 'ringTent'], [653, 1964, 'ringConcrete', 7.3, 2], [555, 1958, 'ringTent'], [516, 1943, 'ringTent'], [662, 1935, 'ringTent', 3.5, 1],
   [388, 1918, 'ringPark'], [29, 1778, 'ringPark'], [912, 1736, 'ringBlueSilver'],
@@ -55,7 +60,7 @@ const HOUSES = [
   [-189, 1614, 'ringPale'], [-230, 1589, 'ringArches'], 
   [395, 1561, 'ringRedRoof'], [656, 1550, 'ringPlaster'], [349, 1534, 'ringBrick'], [615, 1532, 'ringPlaster'],
   [-54, 1472, 'ringBrown'], [503, 1390, 'ringGreen'], [92, 1345, 'ringGarage'], [-62, 1333, 'ringRed'],
-  [-124, 1329, 'ringBoards'], [56, 1321, 'ringGarage'], [-29, 1289, 'ringRed'], [-53, 1268, 'ringYellowRidge'], [177, 1255, 'ringTent'],
+  [-124, 1329, 'ringBoards'], [56, 1321, 'ringGarage'], [-29, 1289, 'ringRed'], [-53, 1268, 'ringYellowRidge'], [177, 1255, 'ringTent'], [144, 1311, 'ringTent'], [1016, 1713, 'ringTent'],
   [1250, 1859, 'ringTent'], [-104, 1236, 'ringCream'], [253, 1193, 'ringTent'], [-12, 1157, 'ringYellow'], [61, 1130, 'ringWood'],
   // The halls cut apart in pipeline/blocks/ringon.py, block by block as there, and the houses added to them. Roofs from the aerial photo; the walls
   // of ringFlat, ringRidge, ringNave…, ringCreamRoof, ringPyramid, ringTall, ringSilo and ringDark are guesses.
@@ -76,7 +81,7 @@ const HOUSES = [
   [666, 1765, 'ringFlat'], [622, 1782, 'ringFlat'], [574, 1747, 'ringTent'], [830, 1716, 'ringRidge'], [738, 1715, 'ringRidge'],
   [649, 1738, 'ringFlat'], [47, 1238, 'ringGarage', 2.5, 2], [81, 1243, 'ringGarage', 2.5, 2], [704, 1606, 'ringTent'],
   [425, 1865, 'ringYellowSheet'], [401, 1856, 'ringFlat'], [444, 1867, 'ringTent'], [450, 1845, 'ringTent'], [454, 1868, 'ringTent'],
-  [384, 1853, 'ringSilo'], [328, 1822, 'ringFlat'], [469, 1875, 'ringFlat'],
+  [384, 1853, 'ringSilo'], [328, 1822, 'ringTent'], [469, 1875, 'ringFlat'],
   // Walls guessed.
   [390, 1375, 'ringFlat'], [580, 1846, 'ringFlat'], [531, 1470, 'ringFlat'], [47, 1530, 'ringFlat'], [-69, 1629, 'ringFlat'], [441, 1671, 'ringFlat'],
   [650, 2017, 'ringFlat'], [541, 2005, 'ringRidge'], [612, 1995, 'ringRidge'], [557, 1982, 'ringRidge'], [513, 1979, 'ringRidge'],

@@ -12,54 +12,34 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 
 **Why so many streets are missing:** `pipeline/build_outskirts.py` gives the small streets a line only up to `MINOR`, 1400 m from the old play area, or inside `LIVED`. Farther off they "stay pixels", of 8 m, in the picture of the ground: the grey smears below. In `outskirts.bin` there is no line within 40 m of (-2430, 6385), (-3788, 6400), (-2830, 6420), (-2180, 6490), (-3795, 5700), (-3150, 5584) or (-3135, 5820). There are lines at (-3955, 5880) and (-1375, 5512): those two have another cause.
 
-## T01: rock and the height of the ground (37)
-- **(-6366, 4570)** 120 x 70 m: in the game a smooth lawn with a few trees; in the photo bare grey rock, heather and scrub.
-- **(-6231, 4240)** 110 x 110 m: in the game a flat empty lawn; in the photo a hill of bare grey rock with heather.
-- **(-6179, 4345)** 110 x 60 m: in the game a smooth lawn between the houses; in the photo one large slab of bare grey rock.
+## T01: rock and the height of the ground (19)
 - **(3930, 4290)** 340 x 220 m: in the game the clearing under the power lines is a smooth yellow meadow with stair-stepped edges; in the photo brown brushwood and heath with many bare rock slabs, for example (4060-4110,4300-4350).
-- **(-6540, 5913)** 150 x 90 m: in the game a straw-coloured meadow; in the photo a hill of bare grey rock with pines.
-- **(-6029, 5796)** 100 x 90 m: in the game a smooth lawn; in the photo bare rock slabs and scrub.
 - **(-2655, 5890)** 55 x 230 m: in the game a broad pale sand-coloured band with stepped, right-angled edges runs through the wood, nearly bare of trees; in the photo pine wood with a chain of grey rock slabs 10 to 15 m wide.
 - **(-2310, 5455)** 150 x 200 m: in the game a flat dark green floor between the trees, and a path that stops in the middle of it at -2320,5470; in the photo a hill of bare grey rock, single slabs up to 40 m, with pine wood round it.
-- **(-6225, 6560)** 110 x 100 m: in the game a smooth green lawn between the villas; in the photo large humps of bare grey rock with heather.
-- **(-6340, 6625)** 100 x 130 m: in the game a smooth green lawn; in the photo a hill of bare layered rock with pines.
 - **(-4545, 6752)** 2090 m long: in the game the ground stops in a straight line at z about 6752 along the whole block (x -6590 to -4500) with flat pale blue beyond it, and houses, streets and trees stick out over it; in the photo the harbour, streets and houses go on.
 - **(-4000, 6752)** 900 m wide: in the game the world ends in a straight line at z 6752 with blue nothing behind it, in the middle of a housing estate; in the photo the blocks, the street and the tram go on.
 - **(900, 6752)** about 3600 m long: in the game the ground stops in a straight line at z about 6752 along the whole block (x -890 to 2700) with flat pale blue beyond; houses at (2545,6755) and (2380,6750) and a road stub at (2272,6760) stand on or over the edge; in the photo the town and fields go on (photo west of x about 1060 only).
 - **(3100, 6752)** 3900 x 1 m: in the game the world ends in a straight line at z 6752 with plain pale blue behind it; it cuts through a block of flats at (2810,6748), a pond at (2950,6750), houses at (3700,6752), (3945,6752) and (4740,6752); roads and tracks stop about 10 to 20 m before it, for example (3422,6725).
 - **(-3965, 6757)** 13 x 60 m: in the game an eight-storey slab sticks 17 m out over the edge of the map into the blue; in the photo it stands on lawn and paths. The houses stand right: the ground ends at z 6752.
 - **(-3548, 6767)** 60 x 30 m: in the game two long slab blocks stick 30 m out over the edge of the map into the blue, at -3570 and -3526; in the photo they stand among lawns and yards. The houses stand right: the ground ends at z 6752.
-- (-5836, 4252) 70 x 60 m: in the game lawn with a few small grey flakes; in the photo a hill of stepped bare rock down to the street.
 - (-4420, 4625) 50 x 40 m, and 40 x 30 m at -4465,4655: in the game plain dark green forest floor; in the photo bare rock slabs in the wood.
 - (-3415, 4310) 80 x 80 m: in the game green floor; in the photo bare slabs of grey rock between the pines.
 - (-1950, 4785) 35 x 75 m: in the game a flat lawn with a few bushes; in the photo a hump of bare rock with brush and dry grass.
-- (-1390, 4470) 60 x 90 m: in the game a smooth dark green floor with trees far apart; in the photo a hill of grey rock and boulders under pines.
-- (1390, 4270) 150 x 150 m: in the game an even sandy plain; in the photo cracked bare rock with shrubs in the clefts.
 - (4290, 4560) 25 x 90 m: in the game a lawn with zigzag-edged olive patches and a flat pale slab; in the photo a slope of brushwood and broken rock.
 - (4933, 4507) 80 x 60 m: in the game flat pale slabs with hard edges lie on the grass at (4970,4507), (4933,4507) and (4899,4457); in the photo rough bare rock in brushwood.
 - (-6590, 5300) about 2100 m long: in the game the ground also stops in a straight line at the western edge, x about -6590, with flat pale blue beyond and trees hanging over it; in the photo rock and wood go on.
-- (-6494, 5118) 80 x 90 m: in the game dark forest floor; in the photo a bare grey rock top in the wood.
-- (-5165, 5397) 45 x 45 m, and a small one at -5170,5362: in the game a flat even field; in the photo a rock hill with a belt of long pale grass and bushes stands in it, with football goals around.
-- (-4889, 5022) 60 x 70 m: in the game lawn between the villas; in the photo a hill of bare grey rock and heather.
-- (-3115, 4945) 70 x 50 m: in the game green forest floor; in the photo big slabs of bare grey rock.
 - (-1262, 4835) 50 x 95 m: in the game a flat speckled patch of gravel with small trees; in the photo an old quarry: a rock face round a knoll of bare rock, the bottom in deep shadow.
-- (-6539, 5500) 110 x 60 m: in the game a straw-coloured meadow with straight dark edges in the wood; in the photo bare grey rock with pines and heather.
 - (-5240, 5945) 30 x 35 m: in the game a straw patch and lawn; in the photo a wood edge and bare rock at -5226,5925.
 - (-3445, 5905) 50 x 40 m: in the game a flat patch of grey gravel; in the photo a hill of bare rock with grass, the road going round it.
-- (-1012, 5455) 90 x 100 m: in the game a smooth green floor under scattered trees; in the photo a slope of bare grey rock with pines in the cracks.
-- (-6554, 6310) 150 x 120 m: in the game a green lawn with small round bushes; in the photo rock and pines.
-- (-5993, 6095) 45 x 45 m: in the game a smooth lawn round the house; in the photo bare grey rock slabs south and north of it.
 - (-5829, 6619) 36 x 20 m: in the game flat grass beside the roundabout; in the photo a rock mound with dry grass, inside a cut lawn.
 
-## T02, T46: trees, parks, playgrounds, cemeteries, allotments (33)
+## T02, T46: trees, parks, playgrounds, cemeteries, allotments (25)
 - **(-3510, 5200)** 160 x 300 m: in the game the wood is thin: single round crowns 10 to 20 m apart on a smooth green floor; in the photo closed pine wood, crown to crown.
-- **(-2533, 5140)** 45 x 65 m: in the game lawn with four bushes; in the photo allotments with some 60 plots, sheds and paths.
 - **(-3440, 5470)** 240 x 190 m: in the game the wood north of the terraces is scattered single trees on a smooth dark lawn; in the photo dense pine wood.
 - **(950, 5438)** 115 x 95 m: in the game a bare lawn with two red sheds; on OpenStreetMap an area of allotment gardens on both sides of a path.
 - **(1085, 5790)** 300 x 350 m: in the game the cemetery Fassbergs kyrkogard is a bare lawn with a few loose pieces of path and not one grave; on OpenStreetMap a cemetery with about 15 footpaths, among them four long curved ones between (1060,5850) and (1200,5800).
 - **(-2720, 6110)** 130 x 280 m: in the game single trees 10 to 25 m apart on a smooth dark floor; in the photo dense pine wood with patches of rock.
 - **(4830, 6470)** 130 x 160 m: in the game the southern part of the cemetery Kikas kyrkogard is an empty lawn, path stubs end in it and not one grave is drawn; on OpenStreetMap a full net of about ten footpaths.
-- **(-1700, 6600)** 130 x 110 m: in the game an empty lawn with a few trees; in the photo a cemetery: many hundred graves in rows on red gravel paths, a lawn section with stones in the west, rows of trees in the south.
 - **(2467, 6663)** 126 x 100 m: in the game a bare lawn; on OpenStreetMap the allotment gardens Gardesplans odlingsomrade.
 - (690, 4200) 60 x 90 m: in the game lawn behind the houses; in the photo dense wood right up to them.
 - (1285, 4395) 10 to 20 m wide, over 120 m: in the game lawn on both sides of the main road; in the photo belts of wood on both sides, on to about (1330,4500).
@@ -68,18 +48,12 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (2937, 4268) 35 x 65 m: in the game rubble patches, broken paving and 8 trees; in the photo gardens with dense trees.
 - (3160, 4310) 45 x 120 m: in the game lawn and rubble between the railway and the industry; also at (3085,4230); in the photo a closed belt of wood.
 - (3900, 4200) 100 x 80 m: in the game a loose mixed wood with bright lawn between the trees; in the photo a dense dark wood of pine and spruce.
-- (-4748, 5165) 75 x 50 m: in the game lawn with about ten trees; in the photo a closed wood.
 - (-3705, 5300) whole wood, 300 x 300 m: in the game single trees stand far apart on a plain dark green floor; in the photo a closed pine wood with rock in it.
-- (-3410, 5200) 60 x 110 m: in the game the forest floor ends in straight edges and right angles, a dark block against bright lawn; in the photo the meadow has a soft edge along the trees.
 - (-4866, 5415) 130 m: in the game a few single small trees beside the main road; in the photo a dense double belt of trees with a cycle path in it.
-- (-4320, 5840) 45 x 90 m: in the game two thin rows of trees and lawn; in the photo a closed wood on the slope up to the house.
 - (-1952, 5850) 30 x 250 m: in the game lawn with a few trees and a dark band with a dead straight east edge between path and motorway; in the photo a thicket the whole way, reeds beside it.
 - (-190, 5700) 30 x 120 m: in the game about 12 trees in the valley; in the photo a closed strip of wood.
 - (400, 5965) 120 x 25 m: in the game a straw-coloured meadow behind the houses; in the photo a wooded slope with rock.
-- (-6040, 6080) 80 x 110 m: in the game open lawn with scattered trees and a few dark squares of forest floor; in the photo a closed pine wood on rock.
 - (-4000, 6080) about 70 x 60 m: in the game small single bushes on the lawn; in the photo groups of large trees, and boulders and a small terrace with a white parasol at -3969,6098.
-- (-2901, 6398) 55 x 32 m: in the game a grid of paths on plain lawn; in the photo allotments, every square with beds, frames and sheds.
-- (-2512, 6080) 45 x 110 m: in the game a bright lawn with stepped, right-angled edges in the wood; in the photo wood, with a gravel clearing of 15 x 35 m beside the road.
 - (-377, 6365) 20 x 90 m: in the game lawn beside the road; in the photo a belt of bushes and trees with a path along it.
 - (-35, 6100) 85 x 110 m: in the game a straw-coloured meadow with about 15 trees; the same at (-30,6200); in the photo dense scrub and young wood with bare rock.
 - (230, 6290) about 120 m: in the game no trees along the street; in the photo rows of street trees.
@@ -113,9 +87,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (2940, 4700) 60 x 40 m: in the game two railway tracks begin from nothing in the lawn at (2930,4693); in the photo they run in a deep cutting under the ramp, with brushwood round the spiral road.
 - (-2482, 4945) 40 m long: in the game only two bare tracks in lawn; in the photo a tram stop with platforms, shelter and a path across the tracks.
 - (-3840, 6729) 25 m short: in the game the double tram track stops dead in a lawn 25 m before the edge of the map; in the photo it runs on south-west beside the street.
-
-## T35: shadows (1)
-- **(-5588, 4926)** all of the outer ground: in the game shadows lie only on streets, paving and houses, cut off at their edge, and never on grass, gravel or forest floor, so houses and trees seem to float: the outer ground is built with `ground.receiveShadow = false` (src/features/outskirts.js:182); also (-6536, 690), (5000, -1000), (5500, -3500), (-5300, -1500), (0, 5500); in the photo shadows lie on everything.
 
 ## T45, T16: streets (127)
 - **(-4607, 4439)** 75 m: in the game the ramp crosses both carriageways of the motorway at the same level, as a brown band over the lanes; in the photo it is a bridge high over the motorway, with railings.
