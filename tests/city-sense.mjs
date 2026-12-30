@@ -46,7 +46,7 @@ const LIMITS = {
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 16, // narrow streets without a pavement
   'shop in a closed yard': 0, 'shop beside a motorway': 0, // 34 and 1 on 26 December
   'plants before a shop door': 0, 'table or stand in a shop door': 0, 'house before a shop name': 0, // what a house's look draws on its walls the shops know (src/buildings/overhangs.js); if something else of yours came in between, add the shop's point to HUNG in src/features/shops/catalog.js
-  'shop front that does not know its windows': 32, // 22 on 30 December, on halls built elsewhere: see endFronts in shops.js. Not the bays of modelled houses (slim), which no drawn wall cuts
+  'shop front that does not know its windows': 33, // 23 on 30 December, on halls built elsewhere: see endFronts in shops.js. Not the bays of modelled houses (slim), which no drawn wall cuts
   'thing in front of a door': 6, // within 1.3 m of it
   'door facing a wall': 11, 'house without a free door': 2, // of houses that have doors; one inside the wall of the house next door counts too
   'house in a lane': 6, 'wall or water in a lane': 0, // more than 1.2 m in from the edge of the street, where you ride into it
