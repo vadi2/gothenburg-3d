@@ -350,6 +350,16 @@ async function without() { // Somebody who does not want it
   await page.keyboard.press('KeyJ');
   same('full districts are the last in the album', await page.evaluate(() => [...document.querySelectorAll('#clue-album section')].map((s) => s.classList.contains('full'))), [false, ...Array(new Set(clues.map((c) => c.area)).size - 1).fill(true)]);
   await page.keyboard.press('Escape');
+  /** What the game draws on the big map: [stamps, circles]. */
+  const onMap = () => page.evaluate(() => {
+    const drawn = [0, 0], g = new Proxy({}, { get: (_, name) => () => { if (name === 'fillRect') drawn[0]++; if (name === 'arc') drawn[1]++; }, set: () => true });
+    for (const mark of window.__game.ctx.mapMarks) mark(g, { x: 0, z: 0, px: 1 });
+    return drawn;
+  });
+  same('every find is on the map', await onMap(), [clues.filter(({ area }) => area !== 'hisingen').length, 0]);
+  await page.click('#clue-hunt-toggle');
+  same('without the game none is', await onMap(), [0, 0]);
+  await switchOn(page);
   await page.evaluate(() => localStorage.setItem('g3d-hunt-album', JSON.stringify({ now: 'karlatornet' })));
   await open(); // with streets
   const offered = async () => [await placeOf(page), await page.evaluate(() => JSON.parse(localStorage.getItem('g3d-hunt-album')).now), /The next clue is .*Take me closer/s.test(await card(page))];
@@ -359,6 +369,8 @@ async function without() { // Somebody who does not want it
   await page.waitForFunction(() => window.__game.ctx.hunt.clue && window.__game.ctx.mode === 'ride' && !window.__game.ctx.loading.active);
   const tower = histories.find(({ id }) => id === 'karlatornet').at[0], here = await page.evaluate(() => { const { x, z } = window.__game.ctx.player.position; return [x, z]; }), off = Math.hypot(here[0] - tower[0], here[1] - tower[1]);
   check('“Take me closer” does', await placeOf(page) === 'karlatornet' && off > 200 && off < 400 && north(...here), `${Math.round(off)} m, ${here}`);
+  await page.keyboard.press('KeyI'); await page.keyboard.press('KeyI');
+  same('with all hints a circle is on the map', await onMap(), [0, 1]);
   // One from the album that is far away says so first; and one can go there by oneself.
   await page.evaluate(() => window.__game.land(1200, 1200));
   await page.keyboard.press('KeyJ');

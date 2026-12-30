@@ -5,6 +5,7 @@ import { el } from '../../public/updates/feed.js';
 import { lang, t } from '../core/i18n.js';
 import { button, keepToItself } from './live-feed.js';
 import { createAlbumPage, howItWorks, metres, nameOf, stampOf, standing } from './clue-hunt-album.js';
+import { GRADES, METAL } from './clue-hunt-stamps.js';
 import { choose, closer, FAR, HINTS, north, progress, towards } from './clue-hunt-state.js';
 import './clue-hunt.css';
 
@@ -271,9 +272,19 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
   /** Whether a name on the horizon (skyline.js) would tell the answer. */
   ctx.unnamed = (x, z) => on && !!clue && clue.place.parts.some((p) => Math.hypot(p.x - x, p.z - z) < TELLS);
 
-  // ---------- On the big map: a circle, once all hints are asked for
+  // ---------- On the big map: a small stamp where one found something, and a circle once all hints are asked for
   (ctx.mapMarks ??= []).push((g, view) => {
-    if (!on || !clue || album.hints(clue.id) < HINTS) return;
+    if (!on) return;
+    g.strokeStyle = '#fff'; g.lineWidth = 2;
+    for (const { id, place: { parts: [{ x, z }] } } of known) {
+      const find = album.find(id);
+      if (!find) continue;
+      const left = (x - view.x) * view.px - 4, top = (z - view.z) * view.px - 5;
+      g.strokeRect(left, top, 8, 10);
+      g.fillStyle = METAL[GRADES[find.hints - 1]];
+      g.fillRect(left, top, 8, 10);
+    }
+    if (!clue || album.hints(clue.id) < HINTS) return;
     const [{ x, z }] = clue.place.parts, turn = [...clue.id].reduce((sum, c) => sum * 31 + c.charCodeAt(0), 7) % 360; // beside the building, always the same way
     g.beginPath();
     g.arc((x + Math.sin(turn) * ASIDE - view.x) * view.px, (z + Math.cos(turn) * ASIDE - view.z) * view.px, Math.max(CIRCLE * view.px, 14), 0, Math.PI * 2);

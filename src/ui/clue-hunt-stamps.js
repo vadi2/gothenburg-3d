@@ -13,7 +13,7 @@ const FIELD = {
   learn: ['#a07a2c', '#fbf0d2', '#4f390f', '#b8432f'],
 };
 export const GRADES = ['gold', 'silver', 'bronze']; // with one, two or three hints
-const METAL = { gold: '#c8922a', silver: '#8b97a1', bronze: '#a8683f' };
+export const METAL = { gold: '#c8922a', silver: '#8b97a1', bronze: '#a8683f' };
 
 // Pieces of paths. Windows are holes in the light side, painted in the dark one.
 const box = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`;
