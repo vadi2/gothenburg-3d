@@ -414,12 +414,12 @@ const C = {
   ...RAIL_COLOURS, asphalt: '#4b4e53', paving: '#a8a194', cycle: '#5b5e63', red: '#6f4540', plaza: '#968b81', setts: '#968b81', steel: '#3a3530', gap: '#0d0d0d', wood: '#7d7568', plank: '#c1ad8e',
   concrete: '#b4b3ac', pier: '#8b8a83', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', sage: '#717b72', moss: '#5b7353', line: '#d9d9d2', earth: '#566a35',
   pylon: '#a39b91', truss: '#88bbb6', cable: '#d3e4ea', hull: '#efe9da', // the two great bridges (../bridges/great.js)
-  post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', slip: '#84827e', worn: '#8d8a84', 'old-rust': '#7a4f3f', shade: '#1b231e', pane: '#3d484f', chain: '#26282a', alu: '#a3a5a3', buoy: '#d06e4c', faded: '#d8a48c', rubble: '#6b6258', riprap: '#736e66', shingle: '#7a7772', turf: '#6d7f43', gneiss: '#888680', 'damp-gneiss': '#74736c', 'wet-gneiss': '#55564d', sand: '#c0b193', 'pipe-blue': '#6d9bb8', 'pale-green': '#9cc79d', rusty: '#9d8068', // along the water (../bridges/edges.js)
+  post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', slip: '#84827e', worn: '#8d8a84', 'old-rust': '#7a4f3f', shade: '#1b231e', pane: '#3d484f', chain: '#26282a', alu: '#a3a5a3', buoy: '#d06e4c', faded: '#d8a48c', rubble: '#6b6258', riprap: '#736e66', shingle: '#7a7772', gravel: '#857e75', turf: '#6d7f43', gneiss: '#888680', 'damp-gneiss': '#74736c', 'wet-gneiss': '#55564d', sand: '#c0b193', 'pipe-blue': '#6d9bb8', 'pale-green': '#9cc79d', rusty: '#9d8068', // along the water (../bridges/edges.js)
 };
 
 // Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
 const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8, EARTH = 9, TOWER = 10;
-const MADE_OF = { asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, sand: EARTH, gneiss: COLUMN, 'damp-gneiss': COLUMN, 'wet-gneiss': COLUMN, 'pipe-blue': PAINT, 'pale-green': PAINT, rusty: PAINT, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, shingle: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, 'old-rust': PAINT, chain: PAINT, alu: PAINT };
+const MADE_OF = { asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, sand: EARTH, gravel: EARTH, gneiss: COLUMN, 'damp-gneiss': COLUMN, 'wet-gneiss': COLUMN, 'pipe-blue': PAINT, 'pale-green': PAINT, rusty: PAINT, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, shingle: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, 'old-rust': PAINT, chain: PAINT, alu: PAINT };
 
 // Photographed walls, coping stones, concrete, what the streets are paved with, and the banks (core/materials.js); "sort" in the shader is the place in this list.
 const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts', 'lawn', 'soil', 'rubble'];
@@ -1432,7 +1432,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
     const k = o ? 1 + e.nx * o.nx + e.nz * o.nz : 0;
     return k > MITRE ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz];
   };
-  const walled = (e) => !['slope', 'bank', 'stones', 'wild', 'rock', 'sand'].includes(e.side) && (e.edge === 'parapet' || e.edge === 'quay' || (e.p.quay && e.g <= 4));
+  const walled = (e) => !['slope', 'bank', 'stones', 'wild', 'rock', 'sand', 'shingle'].includes(e.side) && (e.edge === 'parapet' || e.edge === 'quay' || (e.p.quay && e.g <= 4));
   const piecesOf = (e) => Math.max(1, Math.round(Math.hypot(e.bx - e.ax, e.bz - e.az) / (e.edge === 'deck' ? 4.5 : e.far && e.edge === 'quay' ? 2 : 8)));
   /** Does the quay's edge lie flush with the ground here: at Packhuskajen, and under the deck of the park on Ringön? */
   const lowEdge = (x, z) => onNewEdge(x, z) || byParkDeck(x, z);
@@ -1460,7 +1460,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
       drawStones(structure, stones, [e.ax, e.az], [e.bx, e.bz], first, last, ground, foot, beside, [IN, OUT, edgeTop]);
       continue;
     }
-    if (e.side === 'rock' || e.side === 'sand') {
+    if (['rock', 'sand', 'shingle'].includes(e.side)) {
       const end = (o) => (!o ? null : goesOn(e, o) ? 'same' : wall(o) ? 'wall' : null);
       drawFarShore(structure, rocks, e.side, [e.ax, e.az], [e.bx, e.bz], first, last, ground, foot, [end(ends.get(key(e.ax, e.az))), end(starts.get(key(e.bx, e.bz)))], [IN, OUT, edgeTop], roof);
       continue;

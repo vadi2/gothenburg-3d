@@ -28,6 +28,8 @@ LOWEST, SHORTEST = 0.35, 5  # m above the lower side: less than that is a kerb; 
 BESIDE, CLEAR, SCRAP = 0.8, 1.2, 1.0  # m: a fence this near a wall stands on it; how far others keep off; the shortest that is left of one
 # The wall at the foot of Skansberget. The survey has only its buttresses, one every 5.5 m: their middles and tops.
 SKANSBERGET = np.array([(-580.2, -1236.8, 14.1), (-583.7, -1239.9, 14.1), (-584.7, -1245.4, 14.1), (-585.7, -1250.9, 14.2), (-586.5, -1256.4, 14.2), (-587.3, -1262, 14.3), (-588.1, -1267.5, 14.3), (-588.9, -1273, 14.3), (-589.8, -1278.5, 14.4), (-590.7, -1284, 14.4)])
+# The wall of the German church's garden along Köpmansgatan, not in the survey: its corners and tops off a photo (docs/reference/kopmansgatan-residenset.md) and the ground there, 0.9 m high, an iron fence on top.
+CHURCH = {"s": "blocks", "t": 4, "p": [-1478, -258, 41, 9, 9, -1419, -240, 40, 9, 9, -1359, -221, 39, 9, 9, -1240, -185, 36, 9, 9, -1062, -129, 33, 9, 9, -1002, -111, 31, 9, 9], "f": "railing"}
 line = lambda p, n=2: shapely.LineString(np.reshape(p, (-1, n))[:, :2] / 10)
 
 
@@ -54,6 +56,7 @@ def main(raw="data-raw", out="public/data"):
         fence = flat(p).intersection(nets).length > 0.6 * flat(p).length
         walls.append({"s": "blocks", "t": round(thick * 10), "p": dm(rows)} | ({"f": "mesh"} if fence else {}))
         fenced += [flat(p)] * fence
+    walls.append(CHURCH)
     # That fence stands on the wall now, not at its foot.
     free, fences = shapely.union_all(fenced).buffer(CLEAR), []
     for f in load("park-fences")["fences"]:

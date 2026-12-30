@@ -125,7 +125,7 @@ export default {
       if (r.kind === 'hedge') {
         const sort = SORTS[Math.floor(r.luck * 0.999 * 3)], many = Math.max(1, Math.round(r.len)), l = r.len / many, wide = r.wide ?? 0.7 + 0.25 * hash(r.rot, r.h, 21);
         for (let i = 0; i < many; i++) {
-          const a = (i + 0.5) * l - r.len / 2, x = r.x + dx * a, z = r.z + dz * a, y0 = h(x - (dx * l) / 2, z - (dz * l) / 2), y1 = h(x + (dx * l) / 2, z + (dz * l) / 2);
+          const a = (i + 0.5) * l - r.len / 2, x = r.x + dx * a, z = r.z + dz * a, y0 = r.top ?? h(x - (dx * l) / 2, z - (dz * l) / 2), y1 = r.top ?? h(x + (dx * l) / 2, z + (dz * l) / 2);
           m.makeBasis(X.set(dz * wide, 0, -dx * wide), Y.set(0, r.h, 0), Z.set(dx * l, y1 - y0, dz * l)).setPosition(x, (y0 + y1) / 2 - 0.04, z);
           list.push({ x, z, place: Float32Array.from(m.elements), tint: sort, bed: bedOf(x, z, 0.85, r.rot) });
         }

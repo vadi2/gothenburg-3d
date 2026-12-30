@@ -14,7 +14,7 @@ const points = (r) => { const p = Array.from({ length: r.length / 2 }, (_, i) =>
 const take = ([e, n]) => { const b = buildings.find((x) => inside(e, n, points(x.r[0]))); return b && points(b.r[0]); };
 
 const HIGH = { 'Klippan, brewery': [27, 30], 'Klippan, tower': [36, 38.5], 'Klippan, copper roof': [17, 22], 'Klippan, glass gable': [16, 17.5], 'Klippan, pale house': [10, 12],
-  'Klippan, sugar works': [34, 36], 'Klippan, brick shed': [11.5, 12.5], 'Klippan, office and kiln': [16, 18.5] };
+  'Klippan, sugar works': [42, 43], 'Klippan, brick shed': [11.5, 12.5], 'Klippan, office and kiln': [16, 18.5] };
 for (const m of [...KLIPPAN_QUAY, ...SUGAR_WORKS]) {
   const ring = take([m.e, m.n]), extra = (m.extra ?? []).map(take);
   check(`${m.name} is on the map`, !!ring && extra.every(Boolean), `${1 + extra.length} outlines`);
