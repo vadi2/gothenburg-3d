@@ -25,7 +25,7 @@ export function rounds(net, lines) {
       const other = both[1 - way], last = b.steps.at(-1), first = other.steps[0], mine = b.steps.map((e) => ({ e, way }));
       if (steps.length && steps.at(-1).e === mine[0].e) mine.shift(); // turned on the way, see below
       steps.push(...mine);
-      if (!last.next.length) { steps.at(-1).leaves = true; return; }
+      if (!last.next.length || last.leaves) { steps.at(-1).leaves = true; return; }
       // The way round: nothing if both are one edge or follow each other.
       const round = last === first && other.start > b.end ? [] : cheapest(last, (e) => e.next.includes(first), (e) => e.len, TURN)?.slice(1);
       if (!round) { lost.push(`line ${n} cannot turn at ${ways[way].to}`); return; }
@@ -116,7 +116,7 @@ function along(net, p) {
     for (const [x, z, dx, dz] of list) {
       let best = null, bd = BESIDE;
       for (const [ax, az, bx, bz, e, before] of net.grid.near(x, z, BESIDE)) {
-        const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, t = Math.max(0, Math.min(l, (x - ax) * ux + (z - az) * uz)), d = Math.hypot(ax + ux * t - x, az + uz * t - z);
+        const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, t = Math.max(0, Math.min(l, (x - ax) * ux + (z - az) * uz)), d = Math.hypot(ax + ux * t - x, az + uz * t - z) + (e.below ? 1 : 0); // a track rather than the tunnel that begins at its end
         if (ux * dx + uz * dz > 0.5 && d < bd) { bd = d; best = { e, s: before + t }; }
       }
       if (best) return best;

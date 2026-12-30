@@ -4,7 +4,7 @@ Most of what stands between Ånäsvägen, Härlandavägen and Landerigatan was b
 
 Source, for all of it: the city museum's conservation programme, *Kulturhistoriskt värdefull bebyggelse i Göteborg, del II*, Bagaregården (area 42), text, block map and black-and-white photos: https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_2_del_1.pdf
 Heights: eaves measured from air photos in the City of Gothenburg's base map (CC0, https://opengeodata.goteborg.se/downloads/baskarta/baskarta_shp_v2.zip): 9.5 to 11.2 m over the ground on the blocks, 6 to 7 m on the widows' and mothers' homes, 4.9 m on the school.
-(w) = written there, (p) = seen in its photos, (a) = assumed. **No colour photo was at hand: apart from "dark brown" and "red brick", every colour is (a)**, only light or dark is (p).
+(w) = written there, (p) = seen in its photos, (a) = assumed. **No colour photo was at hand: apart from "dark brown" and "red brick", every colour is (a)**, only light or dark is (p). The roofs' colour is known since 30 December: orange tiles, see [Gamlestaden and Bagaregården from above](gamlestaden-bagaregarden-from-above.md).
 
 | House | Place x,z | Real |
 |---|---|---|
