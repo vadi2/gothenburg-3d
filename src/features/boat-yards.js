@@ -41,9 +41,10 @@ export default {
           group.add(mesh);
         });
         ctx.posts.push({ kind: 'boat-yard', items: boats.map(([x, z, rot, size]) => ({ x, z, rot, size })), parts: ({ size }) => [[0, -0.36 * size, 0, 0.36 * size, 0.14 * size]] });
+        ctx.boatsOnLand = boats;
         await add(group);
         ctx.stats.boatsOnLand = boats.length;
-      } finally { ctx.boatsOnLand = boats; } // without them, too, or the yards would stay empty
+      } finally { ctx.boatsOnLand ??= []; } // without them, too, or the yards would stay empty
     }, { standard: true });
   },
 };

@@ -15,9 +15,9 @@ const H = 2.9, LOW = -1.5; // a floor; how far the walls go into the ground
 
 // Metres east and south of the tower's south-western corner.
 const TOWER = [[0, 0], [14.8, 0.7], [14.9, -4.4], [13.7, -14.2], [10.3, -22.8], [0, -22.8]];
-const WING = [[0, -22.8], [10.3, -22.8], [10.4, -35.5], [10.4, -45], [0.1, -44.9]];
+const WING = [[0, -22.8], [10.3, -22.8], [10.36, -35.5], [10.4, -45], [0.1, -44.9]];
 const HOUSE = [[17.1, -44.1], [51.5, -42.8], [51, -32.1], [20.2, -33.4]];
-const PLANTED = [[14.9, -4.4], [34, -3.6], [34.4, -13.2], [13.7, -14.2]], LINK = [[10.4, -35.5], [19.6, -35.5], [17.1, -44.1], [10.4, -44.6]];
+const PLANTED = [[14.9, -4.4], [34, -3.6], [34.4, -13.2], [13.7, -14.2]], LINK = [[10.36, -35.5], [19.6, -35.5], [17.1, -44.1], [10.4, -44.6]];
 
 /** Wall from a to b that faces the side `out` points to; t runs from a. */
 function side(f, a, b, out, seed) {
@@ -125,17 +125,18 @@ function wing(p, f) {
   const base = 4.1, top = base + 6 * H + 0.6, [a, b, c, d, e] = WING;
   [[a, e, [-1, 0], 1, [[4, 8.4, 1.4]]], [e, d, [0, -1], 1, []], [d, c, [1, 0], 0, []], [c, b, [1, 0], 0, [[3, 7.4, 1.4]]]].forEach(([from, to, out, shops, stacks], i) => {
     const w = side(f, from, to, out, 41 + i);
-    front(f, w, base, 6, top, 41 + i, stacks);
+    front(f, w, base, 6, top, 41 + i, stacks, i === 2 ? (k) => dice(w, 1.4, w.len - 0.5, k, 43) : null); // clear of the noise screen
     if (i === 2) w.quad(WALL, 0, w.len, LOW, base); else foot(w, base, shops, 51 + i); // behind the link
   });
   flatRoof(p, f, [a, b, d, e], top, { up: 0.5, coping: CAP, inside: CAP, busy: 0.6, edge: 0.3 });
 }
 
 function house(p, f) {
-  const base = 3, top = base + 5 * H + 2.5, [nw, ne, se, sw] = HOUSE; // seven floors
+  const base = 3, top = base + 6 * H, [nw, ne, se, sw] = HOUSE; // seven floors
   const south = side(f, sw, se, [0, 1], 61), yard = [[0.4, 4.2, 1.5], [8.6, 14.1, 1.5], [14.3, 19.7, 1.5], [26.6, 30.3, 1.5]];
   const north = side(f, nw, ne, [0, -1], 62), ends = [side(f, sw, nw, [-1, 0], 63), side(f, ne, se, [1, 0], 64)];
-  for (const [w, stacks] of [[south, yard], [north, []], [ends[0], []], [ends[1], []]]) front(f, w, base, 6, top, 61 + stacks.length, stacks);
+  for (const [w, stacks] of [[south, yard], [ends[0], []], [ends[1], []]]) front(f, w, base, 6, top, 61 + stacks.length, stacks);
+  front(f, north, base, 6, top, 62, [], (k) => [[0.5, 8.8], [14.1, 24], [29.2, north.len - 0.5]].flatMap(([a, b], i) => dice(north, a, b, k, 62 + i))); // none behind the stairs
   foot(south, base, 0, 71); foot(north, base, 1, 72); foot(ends[0], base, 0, 73); foot(ends[1], base, 0, 74);
   for (const [a, b] of [[9.2, 13.7], [24.4, 28.8]]) { // the stairs stand out over the street
     const o = side(f, [north.P(a, 0, 1.4)[0], north.P(a, 0, 1.4)[2]], [north.P(b, 0, 1.4)[0], north.P(b, 0, 1.4)[2]], [0, -1], 81);
@@ -162,9 +163,10 @@ function low(p, f) {
   street.quad(WALL, 0, street.len, LOW, yl); doors(street, 1.6, 4.6, 0.05, 0.12);
   flatRoof(p, f, LINK, yl, { up: 0.3, coping: CAP, inside: CAP, busy: 0, edge: 0.2 });
   sedum(f, [10.9, 17, -43.6, -36], yl - 0.3, { seed: 6 });
-  for (const k of [0, 1, 2, 3]) street.box(STEEL, (street.len - 0.12) * (k / 3), (street.len - 0.12) * (k / 3) + 0.12, yl, high, -0.35, -0.2);
-  for (let h = yl; h < high + 0.1; h += (high - yl) / 8) street.box(STEEL, 0, street.len, h - 0.05, h + 0.05, -0.34, -0.21);
-  for (const [N, o] of [[street.N, -0.27], [street.N.map((v) => -v), -0.29]]) f.quad(CLEAR, street.P(0, yl, o), street.P(street.len, yl, o), street.P(street.len, high, o), street.P(0, high, o), N);
+  const inner = side(f, t, s, [0, 1], 97), foot0 = yl - 0.3, bar = (a, b, y0, y1) => { street.box(STEEL, a, b, y0, y1, -0.35, -0.2); inner.quad(STEEL, a, b, y0, y1, 0.35); }; // a box has no back
+  for (const k of [0, 1, 2, 3]) { const a = (street.len - 0.12) * (k / 3); bar(a, a + 0.12, foot0, high); }
+  for (let i = 0; i < 9; i++) { const h = yl + (high - yl) * (i / 8); bar(0, street.len, h - 0.05, h + 0.05); }
+  for (const [w, d] of [[street, -0.27], [inner, 0.29]]) w.quad(CLEAR, 0, w.len, foot0, high, d);
 }
 
 export default [
