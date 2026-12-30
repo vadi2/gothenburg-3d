@@ -115,7 +115,7 @@ function towers(p, f, drop) {
   const bows = STAIRS.flatMap((t) => [t - 5.3, ...(t + 5.3 < M.len - 1.6 ? [t + 5.3] : [])]), pairs = [4.3, ...STAIRS.flatMap((t) => [t - 2.75, t + 2.75])].filter((t) => t < M.len - 1);
   for (const t of pairs) { S.forEach((y) => F.window(t, y, 1.25, 1.3, o)); for (const u of [-0.42, 0.42]) F.window(t + u, TOP + 0.32, 0.62, 0.62, { ...o, bars: [0, 0], frame: DARK, fw: 0.03, proud: 0.09 }); }
   for (const t of bows) {
-    for (let k = 1; k < 6; k++) { F.block(t, 2.6, G0 + k * FLOOR - 0.1, G0 + k * FLOOR + 2.3, 0.05, WHITE); bow(t, k); F.window(t, S[k] + 0.1, 2.15, 1.25, { ...o, bars: [2, 0], proud: 0.06 }); }
+    for (let k = 1; k < 6; k++) { F.block(t, 2.6, G0 + k * FLOOR - 0.1, G0 + (k + 1) * FLOOR - 0.25, 0.05, WHITE); bow(t, k); F.window(t, S[k] + 0.1, 2.15, 1.25, { ...o, bars: [2, 0], proud: 0.06 }); }
     F.block(t, 2.9, TOP - 0.18, TOP, 0.75, WHITE); F.window(t, S[0], 2.5, 1.25, { ...o, bars: [3, 0], fw: 0.2 }); for (const u of [-0.8, 0, 0.8]) if (Math.round(t) % 3) F.window(t + u, TOP + 0.32, 0.62, 0.62, { ...o, bars: [0, 0], frame: DARK, fw: 0.03, proud: 0.09 });
   }
   // The stair towers: plain brick, a pale ring on top, a low gabled box in sheet behind.
@@ -129,7 +129,7 @@ function towers(p, f, drop) {
   for (const [t0, n] of [[15.4, 9], [24.2, 3], [29.8, 5], [39.4, 3], [44.6, 11], [59, 6]]) for (let i = 0; i < n; i++) { const v = Math.abs(Math.sin((t0 + i) * 12.9898) * 43758.5453) % 1, w = Math.abs(Math.sin((t0 + i) * 78.233) * 9631.17) % 1, t = t0 + i * 0.62, d1 = 6.55 - w * w * 2.2, d0 = Math.max(1.2, d1 - 1 - v * 4.4); f.quad(WORN, W(t - 0.24, d1, 0.02), W(t + 0.24, d1, 0.02), W(t + 0.12 + v * 0.12, d0, 0.02), W(t - 0.2 + w * 0.1, d0, 0.02), [M.n[0], 1.3, M.n[1]]); }
   // The white corner towards Frigångsgatan, on the slant of the map's outline, under a small pointed roof.
   const Q = [[3.1, -1.8], [2.6, -2.9], [-0.6, -1.1], [0, 0], [2.6, 1.6]], X = Q.map((a, i) => edge(a, Q[(i + 1) % 5])), nose = front(f, X[1]), tip = [1.5, -0.6];
-  f.walls(Q, -drop, G0 - 0.4, FOOT); f.walls(Q, G0 - 0.4, EAVE, WALL); for (const y of S) { f.band(Q, y - 1.05, y - 0.12, 0.1, WHITE); nose.window(X[1].len / 2, y, 2.9, 1.3, { ...o, bars: [3, 0] }); } f.band(Q, TOP, EAVE, 0.08, WHITE); nose.window(X[1].len / 2, TOP + 0.32, 2.7, 0.62, { ...o, bars: [3, 0], frame: DARK, fw: 0.03, proud: 0.11 });
+  f.walls(Q, -drop, G0 - 0.4, FOOT); f.walls(Q, G0 - 0.4, EAVE, WALL); for (const [k, y] of S.entries()) { f.band(Q, y - (k ? FLOOR - 1.5 : 1.05), y - 0.12, 0.1, WHITE); nose.window(X[1].len / 2, y, 2.9, 1.3, { ...o, bars: [3, 0] }); } f.band(Q, TOP, EAVE, 0.08, WHITE); nose.window(X[1].len / 2, TOP + 0.32, 2.7, 0.62, { ...o, bars: [3, 0], frame: DARK, fw: 0.03, proud: 0.11 });
   { const lip = inner(X, X.map(() => -0.35)); lip.forEach((a, i) => { const b = lip[(i + 1) % 5]; f.tri(ROOF, [a[0], EAVE, a[1]], [b[0], EAVE, b[1]], [tip[0], EAVE + 2.3, tip[1]], [X[i].n[0], 1, X[i].n[1]]); }); }
   for (const t of spread(1, N.len - 3.6, 4)) { S.forEach((y) => D.window(t, y, 1.25, 1.3, o)); for (const u of [-0.42, 0.42]) D.window(t + u, TOP + 0.32, 0.62, 0.62, { ...o, bars: [0, 0], frame: DARK, fw: 0.03, proud: 0.09 }); }
   // Street level follows the hill: shop fronts under a flat canopy, a door beside each tower.
