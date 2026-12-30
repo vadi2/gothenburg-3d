@@ -196,8 +196,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     if (o.isSkinnedMesh) return true;
     if (!o.isInstancedMesh) return false;
     if (o.parent?.isInstancedMesh && o.parent.material === o.material) o = o.parent; // a copy of those in view, chosen anew whenever one looks round (core/perf-instances.js)
-    const { version, usage } = o.instanceMatrix;
-    if (usage === 35044) return false; // three's StaticDrawUsage
+    const { version } = o.instanceMatrix; // not its usage: the cabins of the big wheel and the trains of the coasters are said to stand still
     let r = rewritten.get(o); if (!r) rewritten.set(o, r = { version, frame: -9, times: 0 });
     if (r.version !== version) { r.times = frame - r.frame < 3 ? r.times + 1 : 1; r.version = version; r.frame = frame; }
     return r.times > 30 || frame - r.frame < 3; // after 30 pictures in a row for good: a car stays one while the game waits
