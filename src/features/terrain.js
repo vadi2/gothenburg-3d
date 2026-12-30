@@ -91,7 +91,7 @@ function buildMesh(ctx, T, head, buf, fine) {
   }).then(({ tiles, noise }) => {
     tiles.forEach(({ index, ...arrays }, i) => {
       const g = meshes[i].geometry;
-      for (const name in arrays) g.setAttribute(name, new THREE.BufferAttribute(arrays[name], name === 'paved' ? 2 : 3));
+      for (const name in arrays) g.setAttribute(name, name === 'paved' ? new THREE.BufferAttribute(arrays[name], 2, true) : new THREE.BufferAttribute(arrays[name], 3));
       g.setIndex(new THREE.BufferAttribute(index, 1));
     });
     const t = groundNoise(THREE);

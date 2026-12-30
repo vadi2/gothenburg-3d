@@ -4,6 +4,6 @@ import { coarsen } from './far-shapes.js';
 self.onmessage = ({ data: { id, parts } }) => {
   try {
     const made = coarsen(parts);
-    self.postMessage({ id, made }, made.flatMap((m) => (m ? Object.values(m).map((a) => a.array.buffer) : [])));
+    self.postMessage({ id, made }, made.flatMap((m) => (m ? [m.index, ...Object.values(m.attributes).map((a) => a.array)].flatMap((a) => a?.buffer ?? []) : [])));
   } catch (err) { self.postMessage({ id, error: err.message }); }
 };

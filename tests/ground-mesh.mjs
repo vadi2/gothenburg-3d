@@ -37,7 +37,8 @@ for (const { position: p, index } of tiles) for (let k = 0; k < index.length; k 
 // In cells with corrections, where one square is split and the one beside it is not, the edge between them must have the same paving and light on both sides.
 const side = cell / fine.N, onGrid = (v) => Math.abs(v / side - Math.round(v / side)) < 1e-3;
 let edges = 0, uneven = 0, pairs = 0, unlike = 0;
-for (const { position: p, normal, paved, index } of tiles) {
+for (const { position: p, normal, paved: short, index } of tiles) {
+  const paved = Float32Array.from(short, (v) => v / 32767); // as the graphics card reads it
   const ends = new Map(), key = (x, z) => `${x.toFixed(2)},${z.toFixed(2)}`; // the middle of a whole side -> its two ends
   const isSide = (a, b) => Math.abs(Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 2] - p[b * 3 + 2]) - side) < 1e-3 && (p[a * 3] === p[b * 3] || p[a * 3 + 2] === p[b * 3 + 2]);
   const isFine = (a) => [-1, 1].every((i) => [-1, 1].every((j) => fine.at[Math.floor((p[a * 3 + 2] + j - z0) / cell) * cols + Math.floor((p[a * 3] + i - x0) / cell)])); // on both sides, if it is on a border
