@@ -221,7 +221,7 @@ export default {
   },
 };
 
-const WEDGE = 0.1; // m, twice as wide as the wedge at the edge of the street that nobody sees
+const WEDGE = 0.1; // m, turn x width of the street: at its edge the wedge is half of that wide, and 5 cm nobody sees
 /**
  * The map cuts streets into parts, and each is drawn with square ends. Where the next part goes on at an angle that leaves
  * a wedge without asphalt on the outside of the bend: short ribbons [{ xz, width, stone: between two streets of setts }] around such corners.

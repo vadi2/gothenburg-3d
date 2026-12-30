@@ -46,8 +46,11 @@ FIELDS = {  # x, z, m: places that are one field of asphalt on the photo, whatev
 JUNCTIONS = {  # the same for junctions: holes too large for a chink are filled too, and the bus lanes across it get no kerb
     "Engelbrektsgatan and Södra Vägen": [(744, 823), (756, 818), (772, 826), (768, 836), (757, 845), (743, 834)],
 }
-MOUTHS = [(743, 838), (2287, -1242), (1986, 2587), (-2494, 1205), (1591, -247),
-          (447.2, 713.9), (444.5, 719.2), (448, 723.5), (453, 722)]  # x, z of holes at the mouth of a side street, between it and a cycle crossing, or among the tram tracks of a junction (Avenyn and Vasagatan): carriageway on the photo
+MOUTHS = [(743, 838), (2287, -1242), (1986, 2587), (-2494, 1205), (1591, -247)]  # x, z of holes at the mouth of a side street, between it and a cycle crossing: carriageway on the photo
+AMONG_TRACKS = [  # x, z, m: open to a tram track that lies in the asphalt of a junction on the photo, so no hole between streets: Avenyn and Vasagatan
+    [(451, 719), (456, 723), (458.5, 727), (456.5, 730), (453, 726), (450, 721.5)],
+    [(446, 710.5), (450, 716), (449, 718.5), (445, 712)],
+]
 CAR = 2.5                      # m: what is not grey but smaller than this is a car or a painted line
 
 
@@ -134,7 +137,7 @@ def chinks(segments):
         edge, (at_street, at_path, at_both) = hole.exterior.length, (hole.exterior.intersection(shapely.union_all(g).buffer(SLIT)).length for g in (streets, ways, streets + ways))
         if at_street > ASPHALT * edge or at_path < PATHS * edge and at_both > ASPHALT * edge or any(hole.contains(shapely.Point(x, -z)) for x, z in MOUTHS):
             found.append(hole.buffer(SLIT / 2, join_style="mitre"))  # a little under the streets, so that no line of ground stays along them
-    found += [g.intersection(p) for p in seen for g in drives if g.intersects(p)]
+    found += [g.intersection(p) for p in seen for g in drives if g.intersects(p)] + [plot(ring) for ring in AMONG_TRACKS]
     # The thin ends of a hole count as closed; they belong to it. Not between a street and a cycle path: there stands the kerb.
     tree = shapely.STRtree(found)
     found += [slit.buffer(0.1) for slit in polygons(close(carriageways).difference(ground)) if slit.area > 0.3 and len(tree.query(slit, predicate="intersects"))]
@@ -195,6 +198,7 @@ def main(raw, data, only_chinks=False):
 
 def write(data, areas, holes, clear):
     small = [flat(q.simplify(0.1)) for p in holes for q in polygons(clear(p))]
+    small = [rings for rings in small if rings[0]]
     rows = lambda list_: ",\n".join(json.dumps(a, separators=(",", ":")) for a in sorted(list_))
     text = f'{{"areas":[\n{rows(areas)}\n],"chinks":[\n{rows(small)}\n]}}\n'
     (data / "road-asphalt.json").write_text(text, encoding="utf-8")
