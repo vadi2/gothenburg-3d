@@ -31,7 +31,7 @@ const LIMIT = 20 * 60_000; // per test, for one that hangs, not for a slow one: 
 // room for it beside what runs. The whole city takes most while it loads. Tests on a shared city take next to nothing themselves. Without: LITTLE.
 const GUESS = 80, LITTLE = 1, WITHOUT_BROWSER = 0.2;
 // Measured 30 December, one at a time, less what the machine takes by itself: up to 7.5 while a city loads, 7.9 with tests that draw on it, 5.5 to 6.2 after those.
-const LOADING = 7.5, DRAWING = 8, LOADED = 6.4; // a shared city, with a test on it that says no number of its own; DRAWING: for the tests that draw on it, see lib/city-page.mjs
+const LOADING = 7.5, DRAWING = 8, LOADED = 6.4; // the shared city, with a test on it that says no number of its own; DRAWING: for the tests that draw on it, see lib/city-page.mjs
 // Tests that load the city or draw many large pictures, on all processors at once: only one of these at a time, and none starts while a shared city loads. Beside both parts of houses-drawn, cinematic was
 // not even loaded after 400 s on GitHub (25 December), and alone with smoke it had passed in 140. Beside houses-drawn
 // and blue-hour the shared city was not there after 540 s, and alone in 276 (27 December).
@@ -75,8 +75,8 @@ if (full) {
   process.chdir(dir);
   execFileSync('npm', ['run', 'build'], { stdio: 'inherit' });
 }
-// Tests that use lib/city-page.mjs: one after another on the same loaded page. One page on a machine of 16 GB, two where both
-// fit: a page takes 6 to 8 GB. Read after the change of folder above, so that a full run looks at the tests of the commit.
+// Tests that use lib/city-page.mjs: one after another on the same loaded page. A second page beside it would save a minute
+// or two: the other tests need the memory. Read after the change of folder above, so that a full run looks at the tests of the commit.
 const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileSync(join('tests', f), 'utf8').includes("from './lib/city-page.mjs'")).map((f) => f.slice(0, -4));
 const says = (words) => (t) => words.test(readFileSync(join('tests', `${t}.mjs`), 'utf8'));
 const DRAW = SHARE.filter(says(/cityPage\(\{[^}]*draws: true/)); // pictures of the shared city
@@ -173,8 +173,8 @@ async function run({ test, part, parts }, city, suffix = '', limit = LIMIT) {
 }
 
 const results = [], again = [], room = freeMemory() - 1 || Infinity; // GB for the tests; Infinity: not known
-/** Runs these tests, `jobs` at a time, with at most `pages` shared cities open. */
-async function runAll(names, pages) {
+/** Runs these tests, `jobs` at a time. The first job has the shared city. */
+async function runAll(names) {
   const queue = names.flatMap((test) => Array.from({ length: PARTS[test] ?? 1 }, (_, i) => ({ test, part: i + 1, parts: PARTS[test] ?? 1 })));
   queue.sort((a, b) => seconds(b.test) - seconds(a.test));
   const drawing = queue.filter(({ test }) => DRAW.includes(test)), plain = queue.filter(({ test }) => SHARE.includes(test) && !DRAW.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
@@ -196,39 +196,25 @@ async function runAll(names, pages) {
     taken -= memory(next.test);
     painting -= PAINTERS.includes(next.test);
   };
-  // A page that has let go of its graphics (lib/city-page.mjs) cannot draw again: the first city has the tests that draw, and does them first. The second loads when they are done, for a
-  // page that loads and one that draws do not fit side by side.
-  // A second page that never finds room would keep everything else waiting, so none is planned then.
-  pages = Math.min(pages, jobs, room >= LOADED + LOADING ? 2 : 1);
-  let drawn = false, coming = pages > 1; // the first city has no tests left that draw; the second is still to be loaded
-  const needed = ({ test }) => Math.max(LOADED, needs.get(test).gb ?? 0);
+  // A page that has let go of its graphics (lib/city-page.mjs) cannot draw again: the tests that draw come first.
   await Promise.all(Array.from({ length: jobs }, async (_, job) => {
     let city = null, held = 0, failed = 0; // held: GB, by the city; failed: cities that did not load
     const hold = (gb) => { taken += gb - held; held = gb; };
     const close = () => { city?.close(); city = null; hold(0); };
-    const left = () => (job < pages ? [...(job ? [] : drawing), ...plain] : []);
-    // Until the first city has been drawn, the job of the second tests something else.
-    while (job > 0 && !drawn && left().length > 1) { const next = await take(); if (next) await runOther(next); else await pause(); }
-    const worthIt = () => !job || city || plain.reduce((sum, { test }) => sum + seconds(test), 0) > 200; // loading takes over a minute
-    while (left().length && worthIt()) {
+    const left = () => (job ? [] : [...drawing, ...plain]);
+    while (left().length) {
       if (!city) {
         wanted += LOADING;
-        while (left().length && !fits(LOADING)) await pause();
+        while (!fits(LOADING)) await pause();
         wanted -= LOADING;
-        if (!left().length) break; // the other city had time for the last ones
         hold(LOADING);
-        if (left().length > 1) { busy++; painting++; city = await openCity(); busy--; painting--; if (job) coming = false; if (!city.page) failed++; } // else the test loads one itself
+        if (left().length > 1) { busy++; painting++; city = await openCity(); busy--; painting--; if (!city.page) failed++; } // else the test loads one itself
       }
-      const draws = !job && drawing.length > 0;
-      // The longest that fits beside what there is, and beside the other city while that is to come; if none does, the longest, which waits.
-      const fitting = draws ? 0 : plain.findIndex((t) => taken - held + needed(t) + (!job && coming ? LOADING : 0) <= room);
-      if (!job && !draws) drawn = true;
-      const next = draws ? drawing.shift() : plain.splice(Math.max(0, fitting), 1)[0];
-      if (!next) break;
+      const draws = drawing.length > 0, next = (draws ? drawing : plain).shift();
       if (city?.page) { // without one the test loads a city itself, for which LOADING is held
-        const need = draws ? Math.max(DRAWING, needs.get(next.test).gb ?? 0) : needed(next), more = Math.max(0, need - held);
+        const need = Math.max(draws ? DRAWING : LOADED, needs.get(next.test).gb ?? 0), more = Math.max(0, need - held);
         wanted += more;
-        while (more && busy && !fits(more)) await pause(); // busy: two cities must not wait for each other
+        while (more && busy && !fits(more)) await pause(); // busy: something runs that will make room
         wanted -= more;
         hold(need);
       }
@@ -236,7 +222,6 @@ async function runAll(names, pages) {
       if (!result.ok || !city || (!city.page && failed < 3)) close(); // whatever went wrong may still be in the page; a city that did not load is tried again, twice
     }
     close();
-    if (job) { if (job < pages) coming = false; } else drawn = true;
     for (let next = await take(); next; next = await take()) await runOther(next);
   }));
 }
@@ -244,7 +229,7 @@ async function runAll(names, pages) {
 const t0 = Date.now();
 let least = freeMemory(); // the least that was free at any moment, in GB
 const watch = setInterval(() => { least = Math.min(least, freeMemory()); }, 1000);
-await runAll(tests, full ? 2 : 1);
+await runAll(tests);
 // If Linux killed a program for lack of memory while a test ran, its failure says nothing certain about the game: once more, with the machine to itself, and that counts.
 for (const next of again) results.push({ ...await run(next), again: 'alone after the memory ran out' });
 // What this branch changes; main is no branch. Not for a run by hand of a few tests: who repairs one wants to see it fail.

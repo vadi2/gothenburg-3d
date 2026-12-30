@@ -38,7 +38,7 @@ function createViewer() {
   viewer.append(head, stage, foot);
   document.body.append(viewer);
 
-  let viewed = null, at = 0;
+  let viewed = null, at = 0, leaving = false; // leaving: history.back() was called, and has not got there yet. On a slow computer the next picture may be open by then
   const pull = (to) => { wipe.value = to; stage.style.setProperty('--x', `${wipe.value}%`); wipe.setAttribute('aria-valuetext', t('{percent} percent after', { percent: 100 - Math.round(wipe.value) })); };
   function open(update, index) {
     viewed = update; at = index;
@@ -52,11 +52,17 @@ function createViewer() {
       b.disabled = !pictures[index + step];
     }
     pull(50);
-    if (!viewer.open) { viewer.showModal(); wipe.focus(); history.pushState({ viewer: true }, ''); }
+    if (!viewer.open) { viewer.showModal(); wipe.focus(); if (!leaving) enter(); }
   }
   // On a phone the back button is how you close a picture.
-  addEventListener('popstate', () => { if (viewer.open) viewer.close(); });
-  viewer.addEventListener('close', () => { if (history.state?.viewer) history.back(); });
+  const enter = () => history.pushState({ viewer: true }, '');
+  addEventListener('popstate', () => {
+    if (leaving) { leaving = false; if (viewer.open) enter(); } else if (viewer.open) viewer.close();
+  });
+  viewer.addEventListener('close', () => {
+    if (viewer.contains(document.activeElement) && !viewer.open) document.activeElement.blur(); // the browser itself does so only with its next frame, and keys typed until then would be lost
+    if (history.state?.viewer && !leaving) { leaving = true; history.back(); }
+  });
   after.addEventListener('load', () => {
     const w = halfWidth(after), shape = w / after.naturalHeight;
     stage.style.setProperty('--shape', shape);

@@ -55,6 +55,6 @@ export function packShapes(scene) {
     });
     saved += byteLength - list.byteLength - short.byteLength;
   }
-  users.clear(); // the functions above keep it, and with it every array there was
+  users.clear(); seen.clear(); // the functions above keep both, and with them every array there was
   return Math.round(saved / 1e6);
 }

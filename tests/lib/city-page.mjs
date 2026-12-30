@@ -67,7 +67,7 @@ async function load(debug) {
     // The houses beyond the map come late, as on a slow line: after most trees are planted. city-sense.mjs looks whether a tree stands in one.
     await page.route('**/data/outskirts.bin', async (r) => { await pause(15_000); await r.continue(); });
     await page.goto(`http://localhost:${port}/?ride&x=0&z=0&t=19.25`, { waitUntil: 'commit' });
-    // The browser clears up only when it must, and lets 1.5 GB of rubbish pile up meanwhile. Another city may stand beside this one (run-all.mjs).
+    // The browser clears up only when it must, and lets up to 1 GB of rubbish pile up meanwhile, for which other tests would have to wait.
     let loading = true;
     const clearing = (async () => { while (loading) { await pause(8000); if (loading) await tidy(page); } })();
     clearing.catch(() => {}); // the page is gone: gameReady says so
@@ -87,7 +87,7 @@ async function load(debug) {
     await page.evaluate(`(${quickRays})(window.__game.ctx.THREE); 0`); // 0: what it returns would undo it
     // For the tests that load a city themselves later: run-all.mjs says where to.
     if (process.env.KEEP_BAKED) writeFileSync(process.env.KEEP_BAKED, JSON.stringify(await page.evaluate(() => { const kept = window.__kept; delete window.__kept; delete window.__bake; return kept; })));
-    await pack(page); // 0.4 GB, so that two cities fit on a machine of 16 GB
+    await pack(page); // 0.4 GB, so that loading.mjs fits beside it on a machine of 16 GB
     await tidy(page); // of what loading left behind, 0.5 GB
     say('ready', '');
     return { page, browser: context.browser(), context, log, close };
@@ -114,7 +114,7 @@ export async function cityPage({ x = 0, z = 0, t = null, draws = false } = {}) {
   const from = lines().length;
   await page.evaluate(({ x, z, t, draws }) => {
     const { ctx, player, land } = window.__game;
-    // What the loading screen handed to the graphics card takes 1.4 GB of memory here. It never comes back: run-all.mjs gives a page to the tests that draw first.
+    // What tests that draw have handed to the graphics card takes up to 2 GB of memory here. It never comes back: run-all.mjs gives a page to the tests that draw first.
     const lost = ctx.renderer.getContext().isContextLost();
     if (draws && lost) throw new Error('this page cannot draw any more: a test without draws: true has used it');
     if (!draws && !lost) {
