@@ -44,15 +44,6 @@ export function highwayLanes(s) {
   return { lanes, lane, off: Math.min(0, INNER - (w - lanes * lane) / 2) };
 }
 
-const DIRTY = 1.2, BESIDE_LINE = 0.15; // m
-/** Where nobody drives and grit gathers along the guard rails of a highway with these painted lines, `half` m from the drawn line to the asphalt's edge: [from, to] left and right, in metres to the right of that line. */
-export function dirtyEdges(lines, half) {
-  return lines.filter((l) => !l.gap).map(({ off, to = off }) => { // where the road tapers the edge line slides from off to `to`
-    const side = Math.sign(off);
-    return [side * Math.max(half - DIRTY, side * off + BESIDE_LINE, side * to + BESIDE_LINE), side * half];
-  }).filter(([a, b]) => Math.abs(b) - Math.abs(a) > 0.1);
-}
-
 export const DASH = { off: 0, w: 0.12, dash: 3, gap: 9 };
 // Trafikverket 2012:179, tables 7.2-1 and 7.2-2: how wide the lines of a highway are. A ramp has the edge lines of its highway.
 const EDGE = { motorway: 0.3, trunk: 0.2, primary: 0.2 }, LANE = 0.15;

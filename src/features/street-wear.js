@@ -5,7 +5,6 @@
 // layers that overlap never flicker through each other. `solid` has things with a colour of their own. `tint` only makes
 // what is below it darker or lighter: it needs no light or shadow of its own, which makes it cheap although it is big.
 import { hash01, pointInRing } from '../core/geo.js';
-import { dirtyEdges } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
 import { MAJOR, RAIL, CARS, M_RAIL } from './street-index.js';
 import { underStreet } from '../core/street-height.js';
@@ -211,7 +210,7 @@ export function* createWear(ctx, streets) {
   }
 
   const at = (p, t, d) => [p.ax + p.ux * t - p.uz * d, p.az + p.uz * t + p.ux * d];
-  const clear = (p, t, d, isEdge) => t > 0 && t < p.len && !streets.unpainted(p, ...at(p, t, d), isEdge);
+  const clear = (p, t, d) => t > 0 && t < p.len && !streets.unpainted(p, ...at(p, t, d));
 
   /** Where the piece of track p lies in a street: [from, to, whether in setts, whether that is worn], in metres along it. */
   function inStreet(p) {
@@ -333,7 +332,7 @@ export function* createWear(ctx, streets) {
       }
     }
     const pt = (t, d) => { const [x, z] = at(p, t, d); return [x, underStreet(ctx, x, z, ROAD_Y + LIFT) + ROAD_Y + LIFT, z]; };
-    for (const o of [-0.12, 0.12]) paint(out, pt(s, ends[0] + o - 0.05), pt(e, ends[1] + o - 0.05), pt(e, ends[1] + o + 0.05), pt(s, ends[0] + o + 0.05), e - s, hash01(p.id + s));
+    for (const o of [-0.12, 0.12]) paint(out, pt(s, ends[0] + o - 0.05), pt(e, ends[1] + o - 0.05), pt(e, ends[1] + o + 0.05), pt(s, ends[0] + o + 0.05), e - s, hash01(p.id + s), p.worn);
   }
 
   /** Wheel tracks and manholes on one piece of street, and its wear if it is worn. */
@@ -344,29 +343,27 @@ export function* createWear(ctx, streets) {
     // Every street has its age: a third are new enough to be whole, and some have had their cracks sealed with tar.
     const age = Math.max(0, hash01(`age${p.id}`) * 1.5 - 0.5), sealed = hash01(`tar${p.id}`) < 0.3;
     const w = Math.min(2.5, (p.driven?.w ?? p.hw) * 0.86), n = Math.max(1, Math.round(p.len / step));
-    const bands = lanes.map((d) => [d - w / 2, d + w / 2, 'lane']);
-    if (highway && p.worn) for (const [d0, d1] of dirtyEdges(p.lines, p.hw)) bands.push([d0, d1, 'gutter']);
-    for (const [d0, d1, name] of bands) {
-      const on = [], d = (d0 + d1) / 2, isEdge = name === 'gutter'; // no grit where ramps join: everybody drives there
-      for (let k = 0; k <= n; k++) on.push(clear(p, Math.min(p.len - 0.02, Math.max(0.02, (k / n) * p.len)), d, isEdge) ? 1 : 0);
+    for (const d of lanes) {
+      const on = [];
+      for (let k = 0; k <= n; k++) on.push(clear(p, Math.min(p.len - 0.02, Math.max(0.02, (k / n) * p.len)), d) ? 1 : 0);
       let s = 0;
       for (let k = 1; k <= n; k++) {
         // Long even stretches become one strip.
         if (k < n && on[k] === on[k - 1] && on[k + 1] === on[k] && on[s] === on[k]) continue;
-        if (on[s] || on[k]) strip(out, p, (s / n) * p.len, (k / n) * p.len, d0, d1, name, { a0: on[s], a1: on[k] });
+        if (on[s] || on[k]) strip(out, p, (s / n) * p.len, (k / n) * p.len, d - w / 2, d + w / 2, 'lane', { a0: on[s], a1: on[k] });
         s = k;
       }
     }
-    const covers = () => { if (!highway && !(p.ramp && (p.cls === 'motorway' || p.cls === 'trunk'))) manholes(p, out); }; // last: they lie on top
-    if (!p.worn) return covers();
+    const covers = () => { if (!highway && !(p.ramp && (p.cls === 'motorway' || p.cls === 'trunk'))) manholes(p, out); }; // last: they lie on top of the patches
+    if (!p.worn) return covers(); // highways are never worn (worn-streets.js)
     // The seam where two widths of asphalt meet.
-    if (p.hw > 2.9 && !highway) for (let t = 0, k = 0; t < p.len; t += 7, k++) {
+    if (p.hw > 2.9) for (let t = 0, k = 0; t < p.len; t += 7, k++) {
       const e = Math.min(p.len, t + 7), h = hash01(`s${p.id}:${p.i}:${k}`);
       if (h < 0.5 * age && e - t > 1 && clear(p, t + 0.02, 0.28) && clear(p, e - 0.02, 0.28)) crack(out, p, (t + e) / 2, 0.28, false, 0.4, e - t, sealed && h < 0.25 ? 'sealed' : 'seam', h * 2);
     }
     every(p, 17, 'p', (t, h, k) => {
       const w1 = 1.1 + 1.6 * h[1], l = 1.4 + 5 * h[2] * h[2], d = (h[3] - 0.5) * 2 * (p.hw - w1 / 2 - 0.4);
-      if (h[0] > (highway ? 0.12 : 0.5) || !clear(p, t - l / 2, d) || !clear(p, t + l / 2, d)) return;
+      if (h[0] > 0.5 || !clear(p, t - l / 2, d) || !clear(p, t + l / 2, d)) return;
       const c = h[4] < 0.6 ? 0.84 + 0.35 * h[4] : 1.05 + 0.35 * h[4]; // new asphalt is darker, old lighter
       item(out, ...at(p, t, d), p.ux, p.uz, w1, l, 'patch', { col: [c, w1 / PATCH_MAX, l / PATCH_MAX], a: 0.78 }); // the wear of the street goes on over it
     });

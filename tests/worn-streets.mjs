@@ -16,7 +16,7 @@ const percent = (v) => `${(100 * v).toFixed(1)}%`;
 const city = share(() => true), main = share((s) => ['primary', 'secondary'].includes(s.c));
 check(city > 0.05 && city < 0.15, `about a tenth of the length of the streets looks worn: ${percent(city)}`);
 check(main < 0.05, `hardly any of the main streets: ${percent(main)}`);
-for (const name of ['Kungsportsavenyen', 'Rambergsvägen', 'Vasagatan', 'Linnégatan', 'Östra Hamngatan', 'Södra Vägen']) check(share((s) => s.n === name) === 0, `${name} is well kept`);
+for (const name of ['Kungsportsavenyen', 'Rambergsvägen', 'Vasagatan', 'Linnégatan', 'Östra Hamngatan', 'Södra Vägen', 'Danska Vägen', 'Stigbergstorget']) check(share((s) => s.n === name) === 0, `${name} is well kept`);
 const again = pick([...segments].reverse(), landuse);
 check(segments.every((s) => worn(s) === again(s)), 'the same streets, whatever the order they come in');
 process.exit(bad ? 1 : 0);
