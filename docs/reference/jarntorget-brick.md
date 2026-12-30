@@ -1,6 +1,6 @@
 # The brick house on Järntorget, between Linnégatan and Landsvägsgatan (-830,865)
 
-Built since as `src/features/landmarks/jarntorget-brick.js` (T47).
+Built since as `src/features/landmarks/jarntorget-brick.js` (T47); its first model (T23) had three round towers and no gables.
 
 Read off [Järntorget July 2024 01](https://commons.wikimedia.org/wiki/File:J%C3%A4rntorget_July_2024_01.jpg) (ArildV, CC BY-SA 4.0, from a tower in the northwest) and
 [Järntorget, den 1 juli 2006, bild 1](https://commons.wikimedia.org/wiki/File:J%C3%A4rntorget,_den_1_juli_2006,_bild_1.JPG) (CC BY-SA 3.0, from the tram stop), both only looked at, and off the city's aerial photo of 2025.
@@ -8,7 +8,7 @@ Read off [Järntorget July 2024 01](https://commons.wikimedia.org/wiki/File:J%C3
 | Part | What is there |
 |---|---|
 | Front to the square | Bends in the middle. Six windows west of the bend, seven east of it, about 2.6 m apart, and one more on each side of the column at the bend on the first floor |
-| Floors | Shops, then four floors of 3.95 m. **Walls end about 20 m above the square; the steep strip of slate ends at 23 m.** The base map's 25.9 m over the sea is the upper edge of the slate, not the eaves |
+| Floors | Shops, then four floors of 3.95 m. **Walls end about 20 m above the square; the steep strip of slate ends at 23.4 m**, the edge to the yard is at 19.8 m (both from the base map). The base map's 25.9 m over the sea is the upper edge of the slate, not the eaves |
 | Walls | Orange-pink brick, pale and dark stone dashes beside the windows, two dotted lines between the floors; grey ornament panels between the windows of the top floor. Window frames dark wine red |
 | Bend | Round bay from the second floor up, on a striped column, striped itself; an attic with arched windows, a large grey onion with a long spike |
 | Corners | Cut off; from the second floor a square striped turret stands before the cut, its face to the diagonal, with an attic and a four-sided sheet dome with small gables |

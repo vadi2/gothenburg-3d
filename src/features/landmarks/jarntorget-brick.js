@@ -1,12 +1,12 @@
 // The brick house on the south side of Järntorget, between Linnégatan and Landsvägsgatan: a front with a bend in the middle under a round bay with an onion, square turrets on both corners.
 // Read off two photographs on Commons (docs/reference/jarntorget-brick.md): the order of windows, stripes, panels, balconies, gables, shops and doors. The heights are measured in the one from the air, with the camera
-// worked out from the corners of the two pavilions, and agree with the base map: slate up to 25.9 m over the sea, so the walls end about 3 m below that. The city's aerial photo gives the number of gables on each
+// worked out from the corners of the two pavilions, and agree with the base map: slate up to 25.9 m over the sea, so the walls end about 3 m below that (and the edge to the yard, 19.8 m over the square, read there by T23). The city's aerial photo gives the number of gables on each
 // side, the slate strip and the roof windows. Guesses: the side to Landsvägsgatan (its number of gables is known), the west front beyond its first windows, the yard but its three round stairs, and how the shops are divided.
 import { paint } from '../../core/landmark-kit.js';
 import { around, awning, onto } from './corner-turrets.js';
 import { edges } from './facade.js';
 import { front } from './haga-corners.js';
-import { counter } from './haga-dragonen.js';
+import { counter, gateway } from './haga-dragonen.js';
 import { shop } from './haga-linne.js';
 import { back, door, inner } from './linne-east.js';
 import { ledge, plate, rail } from './linne-row.js';
@@ -15,7 +15,7 @@ import { at } from './school-jarntorget.js';
 
 const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), wood = (h) => paint(h, 'wood'), flat = (h) => paint(h, 0);
 const WALL = brick('#b98a75'), LOW = brick('#8c5f52'), GREY = plaster('#a9a8a2'), PANEL = plaster('#8f908c'), INK = flat('#4d4745'), SASH = flat('#5b2c2b'), FOOT = paint('#8c867e', 'step'), OAK = wood('#74452c');
-const SLATE = flat('#7d878c'), SEAM = flat('#99a2a5'), LEAD = sheet('#8b959b'), ONION = sheet('#71808d'), RED = sheet('#a8675b'), CAP = plaster('#c9c9c4'), YARD = plaster('#cdb98c'), YARDSASH = flat('#5b4a3c'), CHIM = brick('#a5675a'), PIPE = flat('#8a8f92');
+const SLATE = flat('#6d767b'), SEAM = flat('#838c90'), LEAD = sheet('#7f888d'), ONION = sheet('#68747e'), RED = sheet('#a8675b'), CAP = plaster('#c9c9c4'), YARD = plaster('#cdb98c'), YARDSASH = flat('#5b4a3c'), CHIM = brick('#a5675a'), PIPE = flat('#8a8f92');
 
 const O = [-828.5, 852.2], from = (ring) => ring.map(([x, z]) => [x - O[0], z - O[1]]);
 const RING = from([[-854.7, 874.3], [-842.7, 878.2], [-839.7, 868.7], [-829.8, 866.8], [-819, 869.4], [-820.3, 875.5], [-808.7, 874.2], [-805, 858.3], O, [-849.4, 856.7]]);
@@ -23,7 +23,7 @@ const E = edges(RING), [SOUTHWEST, Y1, Y2, Y3, Y4, SOUTHEAST, EAST, NE, NW, WEST
 // The two corners are cut off, and the turrets stand before the cuts. OPEN: the part of each front between the cuts.
 const CUT = 1.7, LOWRING = [...RING.slice(0, 7), at(EAST, EAST.len - CUT), at(NE, CUT), RING[8], at(NW, NW.len - CUT), at(WEST, CUT)], LOWEDGE = edges(LOWRING), [EASTCUT, WESTCUT] = [LOWEDGE[7], LOWEDGE[10]];
 const OPEN = new Map([[EAST, [0, EAST.len - CUT]], [NE, [CUT, NE.len]], [NW, [0, NW.len - CUT]], [WEST, [CUT, WEST.len]]]);
-const SHOPS = 3.6, SILL = [4.95, 8.9, 12.85, 16.8], H = 2.2, EAVE = 20.15, BACK = 19.3, TOP = 23.1, RIDGE = 25.3, HANG = 8.2; // m over the square; HANG = where turrets and bay begin
+const SHOPS = 3.6, SILL = [4.95, 8.9, 12.85, 16.8], H = 2.2, EAVE = 20.15, BACK = 19.8, TOP = 23.4, RIDGE = 25.6, HANG = 8.2; // m over the square; HANG = where turrets and bay begin
 // Middles of the windows along each front, counted along its wall, whose outside is on the right of the way from its first corner to its second.
 const row = (e, first, step, n) => Array.from({ length: n }, (_, i) => first + step * i).map((t) => (e === EAST || e === NE ? e.len - t : t));
 const COLS = new Map([[EAST, row(EAST, 4.4, 2.4, 5)], [NE, row(NE, 3.7, 2.65, 7)], [NW, row(NW, 4.4, 2.53, 6)], [WEST, row(WEST, 4.4, 2.5, 6)]]);
@@ -32,10 +32,10 @@ const turret = (x, z, n) => ({ x: x - O[0], z: z - O[1], n });
 const TURRETS = [turret(-848.15, 857.65, [-0.625, -0.781]), turret(-806.8, 859.25, [0.876, -0.483])], SIDE = 1.6;
 const STAIRS = from([[-820, 873.3], [-835.2, 867.6], [-841.6, 872.8]]);
 
-const [ne, nw, west] = [NE, NW, WEST].map((e) => COLS.get(e));
+const [ne, nw, west] = [NE, NW, WEST].map((e) => COLS.get(e)), BEND = NE.len - 1.3, GATE = NE.len - 9.39; // the shop window beside the bend, and the map's path into the yard
 export default [
-  { name: 'Järntorget, brick house with three turrets', at: [-830, 865], origin: O, heading: 0, door: [0, -2.4], build,
-    shops: [counter(NE, [ne[0], ne[2]], ne[1], 3.1, EAVE), counter(NW, [nw[1], nw[2]], nw[0], 3.1, EAVE, true), counter(WEST, [west[1], west[2]], west[3], 3.1, EAVE)] },
+  { name: 'Järntorget 6', at: [-830, 865], origin: O, heading: 0, door: [0, -2.4], build,
+    shops: [counter(NE, [ne[0], BEND], ne[1], 3.1, EAVE), counter(NW, [nw[1], nw[2]], nw[0], 3.1, EAVE, true), counter(WEST, [west[1], west[2]], west[3], 3.1, EAVE)] },
 ];
 
 const o = { frame: SASH, bar: SASH, bars: [1, 1], fw: 0.06, out: 0.015, depth: 0.2, lit: 0.42 };
@@ -104,7 +104,7 @@ function square(p, f, c) {
 /** The round bay at the bend, on a striped column, with a large onion. */
 function round(p, f) {
   const A = around(p, MIDDLE, 20), ring = A.ring(R), y1 = EAVE + 3.2, foot = around(p, { ...MIDDLE, z: MIDDLE.z - 1.85 }, 10);
-  A.stack([[0.9, HANG - 0.95], [1.9, HANG - 0.6], [R + 0.15, HANG - 0.25], [R + 0.15, HANG]], GREY); f.walls(ring, HANG, y1, WALL); f.walls(foot.ring(0.36), SHOPS + 0.2, HANG - 0.6, WALL); for (let y = SHOPS + 0.5; y < HANG - 0.9; y += 0.55) f.band(foot.ring(0.36), y, y + 0.18, 0.02, GREY); f.band(foot.ring(0.36), SHOPS + 0.2, SHOPS + 0.45, 0.14, GREY); f.band(foot.ring(0.36), HANG - 1.1, HANG - 0.85, 0.14, GREY);
+  A.stack([[0.9, HANG - 0.95], [1.9, HANG - 0.6], [R + 0.15, HANG - 0.25], [R + 0.15, HANG]], GREY); f.walls(ring, HANG, y1, WALL); foot.stack([[0.05, SHOPS - 0.5], [0.42, SHOPS + 0.05], [0.42, SHOPS + 0.2]], GREY); f.walls(foot.ring(0.36), SHOPS + 0.2, HANG - 0.6, WALL); for (let y = SHOPS + 0.5; y < HANG - 0.9; y += 0.55) f.band(foot.ring(0.36), y, y + 0.18, 0.02, GREY); f.band(foot.ring(0.36), SHOPS + 0.2, SHOPS + 0.45, 0.14, GREY); f.band(foot.ring(0.36), HANG - 1.1, HANG - 0.85, 0.14, GREY);
   for (const [a, b, d, hex] of [[SILL[1] + 2.85, SILL[1] + 3.05, 0.18, GREY], [SILL[1] + 3.45, SILL[1] + 3.6, 0.12, GREY], [SILL[2] + 2.85, SILL[2] + 3.05, 0.18, GREY], [SILL[2] + 3.45, SILL[2] + 3.6, 0.12, GREY], [EAVE - 0.1, EAVE + 0.12, 0.26, GREY], [EAVE + 0.12, EAVE + 0.45, 0.4, LEAD], [y1 - 0.3, y1 - 0.1, 0.18, WALL], [y1 - 0.1, y1 + 0.1, 0.32, LEAD]]) f.band(ring, a, b, d, hex);
   const LOOKS = [-0.72, 0, 0.72]; // its windows, by their angle
   for (const a of LOOKS) {
@@ -135,15 +135,15 @@ function build(p, f, drop) {
       F.keep(t - 0.42, t + 0.42, SILL[3], SILL[3] + 2.3); F.block(t, 0.72, SILL[3] + 0.05, SILL[3] + 2.2, 0.06, PANEL); F.block(t, 0.42, SILL[3] + 0.3, SILL[3] + 1.95, 0.1, GREY);
     }
     const span = OPEN.get(e); F.lines([0.1, 0.6, 1.1, 1.6, 2.1].map((v) => SILL[3] + v), 0.18, GREY, ...span); lines(F, ...span); F.lines([EAVE - 0.95], 0.12, INK, ...span);
-    for (const i of [1, 3, 5].filter((i) => i < cols.length)) gable(f, e, cols[e === NW ? [1, 4][(i - 1) / 2] ?? 1 : i]);
+    for (const i of e === NW ? [1, 4] : [1, 3, 5].filter((i) => i < cols.length)) gable(f, e, cols[i]);
   }
   const [E0, F, G, W] = STREET.map((e) => fronts.get(e));
   // The windows beside the column at the bend, on the first floor and in the shops.
-  for (const [Q, t] of [[F, NE.len - 1.3], [G, 1.3]]) { window(Q, t, SILL[0]); shop(p, Q, t, 1.7, 3.1, glass); }
+  for (const [Q, t] of [[F, BEND], [G, 1.3]]) { window(Q, t, SILL[0]); shop(p, Q, t, 1.7, 3.1, glass); }
   for (const y of SILL.slice(0, 3)) { rail(f, NE, ne[3], y - 0.12, 1.5, 0.95); rail(f, NW, (nw[2] + nw[3]) / 2, y - 0.12, 2.75, 0.95); rail(f, WEST, west[1], y - 0.12, 1.3, 0.9); }
-  // Street level, from the photo on the square: a door under the single balcony, another between two shop windows, a wide entrance west of the bend.
+  // Street level, from the photo on the square: a door under the single balcony, another between the gateway and a shop window, a wide entrance west of the bend.
   const wide = { ...glass, bars: [1, 0] };
-  for (const i of [0, 2, 4, 5, 6]) shop(p, F, ne[i], 1.9, 3.1, wide); for (const i of [1, 3]) door(p, F, ne[i], 1.35, 3.1, { ...o, frame: LOW });
+  gateway(F, GATE); for (const i of [0, 4, 5, 6]) shop(p, F, ne[i], 1.9, 3.1, wide); for (const i of [1, 3]) door(p, F, ne[i], 1.35, 3.1, { ...o, frame: LOW });
   for (const i of [1, 2, 3, 4, 5]) shop(p, G, nw[i], 1.9, 3.1, wide); door(p, G, nw[0], 1.9, 3.1, { ...glass, glass: INK }); awning(f, at(NW, nw[0]), NW.n, 4.4, 2.95, 3.4, 0.9, flat('#7d2b2a'));
   west.forEach((t, i) => (i === 3 ? door(p, W, t, 1.4, 3.1, { ...o, frame: LOW }) : shop(p, W, t, 1.9, 3.1, wide))); COLS.get(EAST).forEach((t, i) => (i === 2 ? door(p, E0, t, 1.4, 3.1, { ...o, frame: LOW }) : shop(p, E0, t, 1.7, 3.1, wide)));
   for (const e of [EASTCUT, WESTCUT]) { const Q = front(f, e); door(p, Q, e.len / 2, 1.3, 3.1, { ...o, frame: LOW }); window(Q, e.len / 2, SILL[0], 1); Q.lines([0.15, 0.7, 1.25, 1.8, 2.35].map((v) => SILL[0] + v), 0.2, GREY); }
