@@ -45,6 +45,7 @@ body:has(#sky-ui:not(.closed)) #clue-hunt, body:has(#histories .card.right:not([
 @media (max-width: 800px) { body:has(#histories .card:not([hidden])) #clue-hunt { display: none; } }
 @media (max-height: 900px) { body:has(#live-card.open) #clue-hunt { display: none; } }
 
+html.flying #clue-hunt { display: none; } /* also the note that the clues are off, when somebody flies up at once: it would lie over the clock */
 /* On a phone below the words of the menu, over the whole width; while riding only its first line, so that the street can be seen. */
 html.touch { --clue-top: calc(12px + var(--menu, 40px)); }
 html.touch:has(#live-card:not([hidden])):not(:has(#clue-hunt.deep:not(.folded, [hidden]))) { --clue-top: calc(56px + var(--menu, 40px)); } /* below the changes of today */
@@ -77,7 +78,7 @@ html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; 
   html.touch body:has(#clue-hunt.deep:not(.folded, [hidden])) #hud-place { visibility: hidden; }
   html.touch #clue-hunt.folded { display: flex; min-width: 0; width: auto; }
   html.touch:has(#live-card:not([hidden])) #clue-hunt.folded { left: max(236px, calc(50% - 200px)); } /* beside the news of the day */
-  html.touch body:has(#clue-hunt:not(.folded, [hidden])) #live-card:not(.open) { visibility: hidden; } /* no room for both */
+  html.touch:not(.flying) body:has(#clue-hunt:not(.folded, [hidden])) #live-card:not(.open) { visibility: hidden; } /* no room for both */
 }
 @media (max-height: 520px) and (max-width: 779px) { /* a small one: between the stick and the buttons, and with all hints in the place of the stick */
   html.touch #clue-hunt { left: 166px; min-width: 0; width: calc(100vw - 396px); max-width: none; }

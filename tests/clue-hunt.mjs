@@ -460,6 +460,7 @@ async function sizes() {
     }
     await page.evaluate(() => { window.__game.ctx.mode = 'fly'; });
     await page.waitForSelector('html.flying', { state: 'attached' });
+    same('the note that the clues are off does not fly along', await page.evaluate(() => { const c = document.getElementById('clue-hunt'); c.hidden = false; return c.checkVisibility(); }), false); // its 7 s may be over by now
     await look('from the air');
     same(`nothing lies on anything, and nothing is cut, ${how}`, faults, []);
     const beside = await page.evaluate(() => [...window.__beside ?? []]);
