@@ -22,8 +22,12 @@ export function drape({ ribbons, position: a, color: C, lawns, lift, tol, cut },
   if (ribbons) ({ position: a, color: C } = ribbonMesh(ribbons));
   if (cut) ({ position: a, color: C } = new Cutter(cut).trim(a, C));
   const { cols, rows, cell, x0, z0, h, fine, heightAt, normalAt } = T;
-  // m between the places where the ground may bend in a box: less where a street has its own bed
-  const steps = (ax, az, bx, bz) => (fine && patchesIn(T, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz)) ? cell / fine.N : cell);
+  // m between the places where the ground may bend in a box: less where a street has its own bed, least along a wall with a step in the ground
+  const steps = (ax, az, bx, bz) => {
+    if (!fine) return cell;
+    const box = [Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz)];
+    return patchesIn(T, ...box, fine.sharpSums) ? cell / fine.sharpN : patchesIn(T, ...box) ? cell / fine.N : cell;
+  };
   const size = Math.ceil(a.length * 1.6);
   const pos = new Floats(size), nor = new Floats(size), col = C ? new Floats(size) : null;
   let cr = 0, cg = 0, cb = 0;

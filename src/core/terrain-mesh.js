@@ -1,7 +1,7 @@
 // The arithmetic of the ground: heights, the tiles of its mesh and the noise in its material.
 // No three.js or ctx here: worker-terrain.js runs this too.
 import { distSqToSegment } from './geo.js';
-import { fineHeights, heightField } from './height-field.js';
+import { fineHeights, heightField, startOf, stepsOf } from './height-field.js';
 import { Cutter } from './low-water.js';
 
 const TILE = 32;        // grid cells per mesh tile (~0.5 km), small enough to cull well
@@ -83,12 +83,13 @@ function cellFit(T, i) {
 
 /** The same for a cell with corrections: along their steps. If the worst square misses too much, every square that misses more than that one will once it is split, a quarter, is split too. */
 function fineFit({ h, cols, fine }, i) {
-  const { N, at, d } = fine, fits = fine.fits ??= [];
-  const p = at[i] - 1;
+  const { at, d } = fine, fits = fine.fits ??= [];
+  const p = at[i] - 1, N = stepsOf(fine, p), start = startOf(fine, p);
   if (fits[p]) return fits[p];
+  if (p >= fine.sharpFrom) return fits[p] = { n: N, twisted: 0, down: 0.1, sharp: true }; // steps of 1 m need no splitting, and the diagonals of its squares run along the lower side
   const whole = (h[i] + h[i + cols + 1] - h[i + 1] - h[i + cols]) / (N * N);
   const missAt = (j) => {
-    const k = p * (N + 1) ** 2 + j + (j / N | 0);
+    const k = start + j + (j / N | 0);
     return Math.abs(whole + d[k] + d[k + N + 2] - d[k + 1] - d[k + N + 1]) / 4;
   };
   let miss = 0, twisted = 0;
@@ -114,11 +115,13 @@ export function groundSink(T) {
     const c = Math.min(u | 0, cols - 2), r = Math.min(v | 0, rows - 2), fu = u - c, fv = v - r;
     const down = (corner(r, c) * (1 - fu) + corner(r, c + 1) * fu) * (1 - fv) + (corner(r + 1, c) * (1 - fu) + corner(r + 1, c + 1) * fu) * fv;
     // The triangle it lies in, cut as in terrainTiles().
-    const { n: N, twisted } = cellFit(T, r * cols + c), square = Math.min(fv * N | 0, N - 1) * N + Math.min(fu * N | 0, N - 1);
+    const { n: N, twisted, sharp } = cellFit(T, r * cols + c), square = Math.min(fv * N | 0, N - 1) * N + Math.min(fu * N | 0, N - 1);
     const n = twisted >> square & 1 ? 2 * N : N;
     const a = Math.min(fu * n | 0, n - 1), b = Math.min(fv * n | 0, n - 1), p = fu * n - a, q = fv * n - b;
     const at = (i, j) => high(r, c, (a + i) / n, (b + j) / n), one = at(1, 0), two = at(0, 1);
-    const flat = p + q < 1 ? at(0, 0) * (1 - p - q) + one * p + two * q : at(1, 1) * (p + q - 1) + one * (1 - q) + two * (1 - p);
+    const other = sharp && at(0, 0) + at(1, 1) < one + two; // cut the other way, as fold() in terrainTiles()
+    const flat = other ? (p > q ? at(0, 0) * (1 - p) + one * (p - q) + at(1, 1) * q : at(0, 0) * (1 - q) + two * (q - p) + at(1, 1) * p)
+      : p + q < 1 ? at(0, 0) * (1 - p - q) + one * p + two * q : at(1, 1) * (p + q - 1) + one * (1 - q) + two * (1 - p);
     return high(r, c, fu, fv) - flat + down;
   };
 }
@@ -223,6 +226,12 @@ export function terrainTiles(T, low, high, water = []) {
       idx[q++] = b; idx[q++] = c; idx[q++] = d;
     };
     const quad = (a, width) => four(a, a + 1, a + width, a + width + 1);
+    /** The same, folded along the diagonal that keeps it under the ground, where a wall's step may run across it. high: the heights of the four. */
+    const fold = (a, b, c, d, high) => {
+      if (high[0] + high[3] >= high[1] + high[2]) return four(a, b, c, d);
+      idx[q++] = a; idx[q++] = c; idx[q++] = d;
+      idx[q++] = a; idx[q++] = d; idx[q++] = b;
+    };
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
       const i = clamp(r, rows) * cols + clamp(c, cols);
       vertex(px(c), pz(r), h[i], sink[i]);
@@ -252,7 +261,11 @@ export function terrainTiles(T, low, high, water = []) {
       };
       for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) {
         point(a, b);
-        if (a < n && b < n && !isTwisted(r, c, a, b, n)) quad(first + b * (n + 1) + a, n + 1);
+        if (a < n && b < n && !cellFit(T, i).sharp && !isTwisted(r, c, a, b, n)) quad(first + b * (n + 1) + a, n + 1);
+      }
+      if (cellFit(T, i).sharp) for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
+        const m = first + b * (n + 1) + a, high = (e, f) => T.heightAt(px(c) + ((a + e) / n) * cell, pz(r) + ((b + f) / n) * cell);
+        fold(m, m + 1, m + n + 1, m + n + 2, [high(0, 0), high(1, 0), high(0, 1), high(1, 1)]);
       }
       if (!twisted[i]) continue;
       for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
