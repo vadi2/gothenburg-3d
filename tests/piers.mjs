@@ -1,7 +1,7 @@
 // The piers of the map: they are planned, hang together with the quays, lie clear of the ferries' route, and no moored boat lies in one.
 // No browser or build needed: node tests/piers.mjs
 import { readFileSync } from 'node:fs';
-import { pieces, planPiers } from '../src/bridges/piers.js';
+import { drawPiers, pieces, planPiers } from '../src/bridges/piers.js';
 import { HARBOUR_MOUTH } from '../src/bridges/harbour-mouth.js';
 import { BELLEVUE_JETTIES } from '../src/bridges/bellevue-jetties.js';
 import { BY_HISINGSBRON } from '../src/bridges/by-hisingsbron.js';
@@ -53,4 +53,9 @@ const wrong = berths.filter((b) => hull(b).some(([x, z]) => !shore.inWater(x, z)
 check('They lie in the water and clear of each other', !wrong.length, `${wrong.length} do not`);
 let others = 0; for (let i = 0; i < moored.length; i += 4) if (inDock(moored[i + 1] / 10, -moored[i + 2] / 10)) others++;
 check('No other boats among them', !others, `${others}`);
+
+// Where another deck joins on at the same height a pier has no side; under a high bridge it has.
+const faces = (other) => { let n = 0; drawPiers([piers[0]], { quad: () => n++ }, [], () => true, () => other); return n; };
+const [free, joined, under] = [faces(null), faces(piers[0].y), faces(piers[0].y + 7)];
+check('A pier has its sides under a high bridge, not against a deck beside it', under === free && joined < free, `${free} faces, ${joined} beside a deck`);
 process.exit(failed ? 1 : 0);

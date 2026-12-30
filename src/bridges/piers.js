@@ -80,14 +80,14 @@ export function pieces(edge) {
   return out;
 }
 
-/** Deck, fascia with a low kerb, and piles. `other` tells the height of another deck at a point. */
+/** Deck, fascia with a low kerb, and piles. `other` tells the height of another deck at a point: one at about the same height joins on, a bridge high above does not. */
 export function drawPiers(list, structure, piles, inWater, other) {
   for (const p of list) {
     const { edge, y, foot, colour, wide, solid } = p, deep = solid ? y - foot : wide > BROAD ? 0.7 : 0.4;
     for (const [a, b, c, d] of pieces(edge)) structure.quad(d[0], y, d[1], c[0], y, c[1], b[0], y, b[1], a[0], y, a[1], colour);
     for (const [ax, az, bx, bz] of sides(edge)) {
       const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, nx = uz, nz = -ux; // outwards: the ring turns that way
-      const n = Math.max(1, Math.round(l / APART)), open = (t) => { const x = ax + ux * t + nx * 0.4, z = az + uz * t + nz * 0.4; return inWater(x, z) && other(x, z, p) === null; };
+      const n = Math.max(1, Math.round(l / APART)), open = (t) => { const x = ax + ux * t + nx * 0.4, z = az + uz * t + nz * 0.4; const h = other(x, z, p); return inWater(x, z) && (h === null || Math.abs(h - y) > 1); };
       for (let k = 0; k < n; k++) {
         let s = (k * l) / n, t = ((k + 1) * l) / n;
         // Only over the water: at the root of a pier the kerb would lie across the quay's coping.

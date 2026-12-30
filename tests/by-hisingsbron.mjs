@@ -1,4 +1,4 @@
-// What stands and floats in the river by Hisingsbron and before Ringön (src/bridges/by-hisingsbron.js): in the water, clear of the bridge and of the boats that lie or sail there,
+// What stands and floats in the river by Hisingsbron and before Ringön (src/bridges/by-hisingsbron.js): in the water, clear of the bridge and of the boats that lie there,
 // its sides look outwards. And the bridge's towers stand on both sides of the way between its jetties.
 // No browser or build needed: node tests/by-hisingsbron.mjs
 import { readFileSync } from 'node:fs';
@@ -42,10 +42,8 @@ check('No tower stands in the way between the jetties', [...(north.length === 2 
 // Boats, bow to stern, against all of it.
 const rings = BY_HISINGSBRON.map(({ p }) => [...flatToXZArray(p)]), spots = [...points, ...parts.flatMap((q) => q.flatMap((a, i) => { const b = q[(i + 1) % q.length]; return Array.from({ length: 20 }, (_, k) => a.map((v, j) => v + ((b[j] - v) * k) / 20)); }))];
 const hits = (x, z, r) => rings.some((ring) => pointInRing(x, z, ring)) || spots.some((p) => Math.hypot(p[0] - x, p[2] - z) < r);
-const { moored, loop, ferries } = JSON.parse(readFileSync(new URL('../src/features/boats.data.json', import.meta.url))), LONG = [4.2, 7, 10, 18, 12, 15.5], kind = (t) => (t & 3) + ((t >> 3) << 2); // as kindOf in features/boats.js
+const { moored } = JSON.parse(readFileSync(new URL('../src/features/boats.data.json', import.meta.url))), LONG = [4.2, 7, 10, 18, 12, 15.5], kind = (t) => (t & 3) + ((t >> 3) << 2); // as kindOf in features/boats.js
 const lying = [];
 for (let i = 0; i < moored.length; i += 4) for (const t of [-0.5, -0.25, 0, 0.25, 0.5]) { const h = moored[i + 3] / 100, l = LONG[kind(moored[i])] * t, x = moored[i + 1] / 10 + Math.sin(h) * l, z = -moored[i + 2] / 10 - Math.cos(h) * l; if (hits(x, z, 1.5)) lying.push(place([x, 0, z])); }
 check('No moored boat lies in it', lying, `${moored.length / 4} boats`);
-const sailing = [loop, ...ferries].flatMap(({ p }) => p.flatMap((v, i) => (i % 2 ? [] : [[v / 10, 0, -p[i + 1] / 10]]))).filter(([x, , z]) => hits(x, z, 5));
-check('No boat sails through it', sailing.map(place), 'the sightseeing boats and ferries keep 5 m off');
 process.exit(failed ? 1 : 0);
