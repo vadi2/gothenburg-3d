@@ -15,8 +15,8 @@ const GROUPS = {
 /** How far one is with the district of a clue, and that its theme is complete: [{ text, mark }], and the postmark of what is complete. */
 export function standing(clue, clues, album) {
   const line = (by) => {
-    const [found, all] = progress(clues.filter((c) => c[by] === clue[by]), album), district = GROUPS[by].find(([id]) => id === clue[by])[1](), full = found === all;
-    return { mark: full && markOf(clues.filter((c) => c[by] === clue[by]), district, album), text: full ? t('{district}: all {all} found', { district, all }) : t('{district}: {found} of {all}', { district, found, all }) };
+    const of = clues.filter((c) => c[by] === clue[by]), [found, all] = progress(of, album), district = GROUPS[by].find(([id]) => id === clue[by])[1](), full = found === all;
+    return { mark: full && markOf(of, district, album), text: full ? t('{district}: all {all} found', { district, all }) : t('{district}: {found} of {all}', { district, found, all }) };
   };
   const area = line('area'), theme = line('theme');
   return theme.mark ? [area, theme] : [area];
@@ -37,7 +37,7 @@ export const nameOf = ({ place }) => place.story.name.replace(/ \(.*\)$/, '').re
 const dayOf = ({ day }) => (/^\d{4}-\d\d-\d\d$/.test(day) && !Number.isNaN(Date.parse(day)) ? new Date(`${day}T12:00`).toLocaleDateString(lang === 'sv' ? 'sv' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 /** The postmark of a complete district or theme, with the day of its last find. */
-const markOf = (clues, name, album) => postmark(name, t('All {all}', { all: clues.length }), dayOf({ day: clues.map(({ id }) => album.find(id).day).sort().at(-1) }));
+const markOf = (clues, name, album) => postmark(name, t('All {all}', { all: clues.length }), clues.map(({ id }) => album.find(id)).sort((a, b) => (a.day < b.day ? -1 : 1)).map(dayOf).filter(Boolean).at(-1) ?? '');
 
 /** A distance in words. */
 export function metres(m) {
@@ -82,11 +82,12 @@ export function createAlbumPage({ clues, album, far, effort, open, take }) {
     dialog.replaceChildren(head, body);
   }
   function group(of, name) {
-    const [found, all] = progress(of, album), sorted = of.toSorted((a, b) => album.has(b.id) - album.has(a.id) || (album.has(a.id) ? 0 : far(a) - far(b))), box = el('section', found === all ? 'full' : ''), title = el('h3', '', name), list = el('ul');
+    const [found, all] = progress(of, album), rank = (c) => (album.has(c.id) ? -1 : far(c)), box = el('section', found === all ? 'full' : ''), title = el('h3', '', name), list = el('ul');
     title.append(el('span', '', found === all ? t('complete') : t('{found} of {all}', { found, all })));
-    list.append(...sorted.map((clue) => { const li = el('li'); li.append(album.has(clue.id) ? pressed(clue) : empty(clue)); return li; }));
+    list.append(...of.toSorted((a, b) => rank(a) - rank(b)).map((clue) => { const li = el('li'); li.append(album.has(clue.id) ? pressed(clue) : empty(clue)); return li; }));
     if (found === all) {
       const mark = el('li', 'mark');
+      mark.ariaHidden = 'true'; // the title says it
       mark.innerHTML = markOf(of, name, album);
       list.append(mark);
     }
