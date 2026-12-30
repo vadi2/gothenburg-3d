@@ -298,9 +298,9 @@ try {
         if (!data.subarray(from, from + joints.length * 12).every(Number.isFinite)) { broken.push(who); continue; }
         const up = Math.min(...['L', 'R'].map((s) => where(p, `${s}_Foot`).y)) - a[n * 16 + 13]; // the ankle
         if (up < ANKLE[0] || up > ANKLE[1]) sunk.push([who, +up.toFixed(3)]);
-        for (const s of 'LR') for (const l of 'LR') { // a wrist inside a thigh
+        for (const s of 'LR') for (const l of 'LR') { // a wrist inside a thigh; right at the hip joint it lies in the lap or beside the body
           const w = where(p, `${s}_Hand`), H = where(p, `${l}_Thigh`), K = where(p, `${l}_Calf`), way = K.clone().sub(H), t = w.clone().sub(H).dot(way) / way.lengthSq(), off = w.clone().sub(H).addScaledVector(way, -t);
-          if (t > 0 && t < 1 && Math.hypot(off.x, off.z) < 0.05 && off.y > -0.03 && off.y < IN_LEG) inLeg.push([who, `${s} in ${l}`, +off.y.toFixed(3)]);
+          if (t > 0.05 && t < 1 && Math.hypot(off.x, off.z) < 0.05 && off.y > -0.03 && off.y < IN_LEG) inLeg.push([who, `${s} in ${l}`, +off.y.toFixed(3)]);
         }
         const neck = where(p, 'Neck'), hips = where(p, 'Pelvis'), sin = a[n * 16 + 8], cos = a[n * 16 + 10];
         leans.push(+((neck.x - hips.x) * sin + (neck.z - hips.z) * cos).toFixed(3));

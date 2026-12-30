@@ -304,21 +304,23 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
   return { mat, depth };
 }
 
-/** How far the front of the thighs, trousers included, is from the line between hip and knee: at the hip, halfway and so on (m). */
-function thighs({ position, joint, weight }, place, bones) {
-  const STEPS = 4, front = new Array(STEPS + 1).fill(0), H = bones.map((_, i) => place(`Bip01_${'LR'[i]}_Thigh`)), K = bones.map((_, i) => place(`Bip01_${'LR'[i]}_Calf`));
-  for (let v = 0; v < position.count; v++) {
-    const i = bones.indexOf(joint.getX(v)), x = position.getX(v), y = position.getY(v), z = position.getZ(v);
-    if (i < 0 || weight.getX(v) < 0.4) continue;
-    const t = (H[i].y - y) / (H[i].y - K[i].y), n = Math.round(t * STEPS);
-    if (n < 0 || n > STEPS || Math.abs(x - H[i].x - (K[i].x - H[i].x) * t) > 0.05) continue;
-    const r = z - H[i].z - (K[i].z - H[i].z) * t;
-    if (r > 0.04) front[n] = Math.max(front[n], r); // the sides of a leg do not count
+/** How far the front of the thighs, trousers included, is from the line between hip and knee: at the hip, halfway and so on (m). On the surface itself: a coarse net has few corners there. */
+function thighs(THREE, { position, index, joint, weight }, place, legs) {
+  const STEPS = 4, front = new Array(STEPS + 1).fill(0), ends = ['L', 'R'].map((side) => [place(`Bip01_${side}_Thigh`), place(`Bip01_${side}_Calf`)]);
+  const corners = [0, 1, 2].map(() => new THREE.Vector3()), p = new THREE.Vector3();
+  const ofLeg = (v) => legs.includes(joint.getX(v)) && weight.getX(v) >= 0.4;
+  for (let i = 0; i < index.count; i += 3) {
+    if (![0, 1, 2].some((k) => ofLeg(index.getX(i + k)))) continue;
+    const [a, b, c] = corners.map((corner, k) => corner.fromBufferAttribute(position, index.getX(i + k)));
+    const twice = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
+    if (Math.abs(twice) < 1e-9) continue; // seen edge on
+    for (const [H, K] of ends) for (let n = 0; n <= STEPS; n++) {
+      p.lerpVectors(H, K, n / STEPS);
+      const u = ((p.x - a.x) * (c.y - a.y) - (c.x - a.x) * (p.y - a.y)) / twice, v = ((b.x - a.x) * (p.y - a.y) - (p.x - a.x) * (b.y - a.y)) / twice;
+      if (u >= 0 && v >= 0 && u + v <= 1) front[n] = Math.max(front[n], a.z + (b.z - a.z) * u + (c.z - a.z) * v - p.z);
+    }
   }
-  return front.map((r, n) => { // where no corner of a coarse net lies: as on both sides of it
-    const a = front.slice(0, n + 1).findLast(Boolean), b = front.slice(n).find(Boolean);
-    return a && b ? (a + b) / 2 : a || b || 0.09;
-  });
+  return front.map((r, n) => r || front.slice(n).find(Boolean) || 0.09); // no surface of the leg there: as further down
 }
 
 /** Downloads everybody. Returns { cast(p), draw(...), begin(dt), end() } once they can be drawn. */
@@ -393,7 +395,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       levels.push({ mesh, who, dye, hair, n: 0 });
     }
     const own = CAST[person.name];
-    everybody.push({ ...person, top: 0, legs: 0, hair: 0, photo: person, ...own, hairDyes: own?.hair && HAIR_DYES.filter((c) => lum(new THREE.Color(c)) < lum(new THREE.Color(own.hair[1])) * 5 + 0.01), offset, inverse, levels, lives, thigh: thighs(plain[0], joint, ['Bip01_L_Thigh', 'Bip01_R_Thigh'].map((n) => order.get(n))) });
+    everybody.push({ ...person, top: 0, legs: 0, hair: 0, photo: person, ...own, hairDyes: own?.hair && HAIR_DYES.filter((c) => lum(new THREE.Color(c)) < lum(new THREE.Color(own.hair[1])) * 5 + 0.01), offset, inverse, levels, lives, thigh: thighs(THREE, plain[0], joint, ['Bip01_L_Thigh', 'Bip01_R_Thigh', 'Bip01_L_Calf', 'Bip01_R_Calf'].map((n) => order.get(n))) });
     // To the graphics card, a few per frame.
     ctx.renderer.initTexture(material.map); if (photo) ctx.renderer.initTexture(material.normalMap);
     if (i % 3 === 2) await tools.frame();
@@ -586,7 +588,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         const over = smoothstep(t, -0.12, 0.05) * (1 - smoothstep(t, 0.95, 1.1)) * (1 - smoothstep(Math.abs(aside), 0.7 * r, r)) * smoothstep(high, -0.1, -0.04);
         if (over > 0) up = Math.max(up, (Math.sqrt(r * r - aside * aside) - high) * over);
       }
-      up = s.raise[i] = s.raise[i] < 0 ? up : s.raise[i] + (up - s.raise[i]) * Math.min(1, step * 5);
+      up = s.raise[i] = s.raise[i] < 0 ? up : s.raise[i] + (up - s.raise[i]) * Math.min(1, step * (up > s.raise[i] ? 12 : 5)); // up sooner than down: a hand that swings over the leg must not go through it
       if (up < 0.0005) continue;
       sole.copy(turned[hand]); goal.copy(at[hand]); goal.y += up * share; side.subVectors(at[elbow], at[shoulder]);
       fold(q, h, offset, shoulder, elbow, hand);
