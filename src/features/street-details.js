@@ -8,6 +8,7 @@ import { onOldSlope } from '../bridges/eriksberg-slipway.js';
 import { beforeWall } from '../landmarks/flood-wall.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, distSqToSegment } from '../core/geo.js';
+import { onSharp } from '../core/height-field.js';
 import { Grid } from '../core/spatial.js';
 import { streetIndex, along, bareSide, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
 import { streetY, thingY, underStreet } from '../core/street-height.js';
@@ -337,6 +338,8 @@ function photographed(mat, photo) {
 
 const NONE = 0, FULL = 1, DROPPED = 2, KERB_ONLY = 3;
 // state >> 3 = extra pavement steps needed to reach the wall behind it; OPEN: there is no wall.
+/** Does the ground at x,z lie more than a metre above y, behind a wall that holds it back (pipeline/sharp_steps.py)? */
+const heldBack = (ctx, x, z, y) => !!ctx.terrain && onSharp(ctx.terrain, x, z) && ctx.heightAt(x, z) > y + 1;
 const OPEN = 4, STEP_W = 1.8, MAX_STEPS = 3, WIDE_STEPS = 8;
 const BACK_Y = 0.12, OPEN_Y = 0.05; // the back of a wide footway, just above the paths; and where the paving ends in the open
 const ROWS = 0.25; // m, two rows of setts
@@ -386,6 +389,11 @@ function bridgeOver(ctx, x, z) {
 }
 /** Height below the paving. It stays on the ground beside a ramp, up to its wall, and doesn't climb it. */
 const paveY = (ctx, x, z) => { const on = bridgeOver(ctx, x, z); return on && !ctx.bridges.inWater(x, z) ? ctx.groundAt(x, z) : streetY(ctx, x, z); };
+/** The same `d` metres from the middle of the street, on the side of ex, ez, whose kerb is hw from it: paving that reaches into a wall that holds the ground back stays as low as its kerb. */
+function paveAt(ctx, x, z, ex, ez, hw, d) {
+  const kerb = d > hw ? paveY(ctx, x + ex * hw, z + ez * hw) : Infinity;
+  return heldBack(ctx, x + ex * d, z + ez * d, kerb) ? kerb : paveY(ctx, x + ex * d, z + ez * d);
+}
 
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
@@ -438,6 +446,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
     if (streets.covering(x1, z1, M_ALL)) break;
     const wall = ctx.blockedAt(x1, z1);
     if (wall) return wall.kind === 'building' && !hasGarden(streets, wall, p, k, x1, z1) ? state | (k << 3) : state | OPEN;
+    if (heldBack(ctx, x1, z1, ctx.heightAt(qx(near), qz(near)))) break; // the house stands on a terrace, behind a wall
   }
   return state | OPEN;
 }
@@ -614,7 +623,7 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
   function emitRun(t0, t1, st) {
     const A = frame(t0), B = frame(t1), va = (p.from + t0 * p.len) / PAVE.size, vb = (p.from + t1 * p.len) / PAVE.size;
     const { ky, py, width, from, fall, top } = profile(p, st, A[2], A[3]), hw = p.hw, back = hw + KERB_W, edge = back + width;
-    const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, paveY(ctx, x, z) + y, z]; };
+    const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, paveAt(ctx, ...F, hw, d) + y, z]; };
     const nx = -p.uz * side, nz = p.ux * side; // away from the road
     const strip = (d0, y0, d1, y1, nrm, c, u0, u1) =>
       quad(out, pt(A, d0, y0), pt(B, d0, y0), pt(B, d1, y1), pt(A, d1, y1), nrm, c, [u0, va, u0, vb, u1, vb, u1, va].map((q, i) => (i % 2 ? q : q / PAVE.size)));
