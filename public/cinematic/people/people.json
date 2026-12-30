@@ -318,7 +318,7 @@
    "hair": "#211b19",
    "sex": "m",
    "child": false,
-   "tall": 1.875,
+   "tall": 1.876,
    "leg": 0.9538,
    "fine": true
   },
@@ -342,7 +342,7 @@
    "hair": "#99958e",
    "sex": "m",
    "child": false,
-   "tall": 1.727,
+   "tall": 1.726,
    "leg": 0.8661,
    "fine": true
   },
@@ -418,7 +418,7 @@
    "hair": "#625c56",
    "sex": "m",
    "child": false,
-   "tall": 1.739,
+   "tall": 1.74,
    "leg": 0.8684,
    "fine": true,
    "bare": true
@@ -431,7 +431,7 @@
    "hair": "#211c1b",
    "sex": "m",
    "child": false,
-   "tall": 1.737,
+   "tall": 1.736,
    "leg": 0.8746,
    "fine": true
   }
