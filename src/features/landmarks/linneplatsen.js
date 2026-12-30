@@ -1,7 +1,8 @@
 // Linnéplatsen: Malmgården, the dark brick block of 1913 whose front bends round the square, and the old station of the railway to Särö, now a kiosk.
 // Read off the photos in the city's report on the new tramway (linne-tram-report in docs/reference/photos.md): floors, windows, the tower, the corner turrets, bands of tile, balconies,
 // roofs and colours of the front, of the end towards Linnégatan and of most of the side towards the hill; the kiosk's south and west sides. Read off the city's aerial photo: roofs, where turrets, tower and balconies stand.
-// Guesses: heights to about half a metre, the side towards Rosengatan, the yard, the ground floor behind trees, the kiosk's east and most of its north side. Signs are left out.
+// Malmgården's eaves, the tower's edge and the turrets' rims have the heights of the city's base map (38.2, 42.2 and 40.5 m over the sea).
+// Guesses: how the floors share that height, the side towards Rosengatan, the yard, the ground floor behind trees, the kiosk's east and most of its north side. Signs are left out.
 import { paint } from '../../core/landmark-kit.js';
 import { around } from './corner-turrets.js';
 import { UNLIT } from './facade.js';
@@ -25,7 +26,7 @@ const WALLS = round(PLAN), TOWER = 6.1, BAY = 3.7; // the tower's middle on its 
 const southBay = () => around(null, nook(WALLS[8], WALLS[9], 3), 8).ring(BAY), towerBox = () => [[-3, -4.5], [-3, 0.75], [3, 0.75], [3, -4.5]].map(([t, d]) => off(at(WALLS[11], TOWER + t), WALLS[11].n, d)); // both come down to the pavement outside the outline
 
 export default [
-  { name: 'Malmgården, Linnéplatsen', at: [-930, 1807], origin: O, heading: 0, door: [1.5, 1.5], build: malmgarden, solids: [southBay(), towerBox()], shops: [counter(WALLS[12], [1.8, 5.2], 3.5, 3.3, 20), counter(WALLS[14], [3.2, 7.2], 5.2, 3.3, 20)] },
+  { name: 'Malmgården, Linnéplatsen', at: [-930, 1807], origin: O, heading: 0, door: [1.5, 1.5], build: malmgarden, solids: [southBay(), towerBox()], shops: [counter(WALLS[12], [1.8, 5.2], 3.5, 3.3, 21.7), counter(WALLS[14], [3.2, 7.2], 5.2, 3.3, 21.7)] },
   { name: 'Kiosk in the old station, Linnéplatsen', at: [-850, 1962], origin: K, heading: 0, door: [2, 13.5], build: kiosk, open: true, solids: [HUT] },
 ];
 
@@ -45,15 +46,15 @@ export function nook(a, b, inward) { const l = Math.hypot(a.n[0] + b.n[0], a.n[1
 /* ---------- Malmgården, 1913 ---------- */
 function malmgarden(p, f, drop) {
   const WALL = brick('#a5988e'), DEEP = brick('#74493f'), STONE = paint('#aca193', 'step'), TILE = paint('#8c5c51', 'tile'), GREEN = sheet('#7f998d'), TRIM = flat('#d8d5ca'), SASH = flat('#e4e2d9'), DARK = flat('#2f2c2b'), WOOD = flat('#3a332f'), GRANITE = paint('#a0978b', 'granite'), RED = flat('#6d2622'), PIPE = flat('#4b403b'), SLAB = flat('#6f675f');
-  const EAVE = 20, S = [0, 1, 2, 3, 4].map((k) => 4.9 + 3.2 * k), E = round(PLAN), y = EAVE;
+  const EAVE = 21.7, S = [0, 1, 2, 3, 4].map((k) => 4.9 + 3.55 * k), E = round(PLAN), y = EAVE;
   const o = { frame: TRIM, bar: SASH, bars: [1, 2], thick: 0.02, fw: 0.05, out: 0.01, depth: 0.16, lit: 0.4 }, streets = [8, 9, 10, 11, 12, 13, 14, 15];
   f.walls(PLAN, -drop, EAVE, WALL);
   mansard(f, E, RIDGE, TO, y, TILE, WOOD);
   const F = new Map(streets.map((i) => [i, Object.assign(front(f, E[i]), { trim: TRIM })]));
   /** `n` windows close together in every floor of `ks`; round heads on the top floor. */
-  const group = (G, t, n = 2, ks = [0, 1, 2, 3, 4], w = 0.85) => { for (const k of ks) if (S[k] > p.ground(...at(G.e, t)) + 0.6) for (const u of spread(-0.6 * n, 0.6 * n, n)) G.window(t + u, S[k], w, 1.65, { ...o, arch: k === 4 }); };
+  const group = (G, t, n = 2, ks = [0, 1, 2, 3, 4], w = 0.85) => { for (const k of ks) if (S[k] > p.ground(...at(G.e, t)) + 0.6) for (const u of spread(-0.6 * n, 0.6 * n, n)) G.window(t + u, S[k], w, 1.8, { ...o, arch: k === 4 }); };
   /** Little roof of tiles along a wall, under the top row of windows. */
-  const pent = (e, t0, t1, y1 = 17.4) => { const a = at(e, t0), b = at(e, t1), a1 = off(a, e.n, 0.4), b1 = off(b, e.n, 0.4), y0 = y1 - 0.75; f.quad(TILE, V(a1, y0), V(b1, y0), V(b, y1), V(a, y1), [e.n[0], 0.5, e.n[1]]); under(f, WOOD, y0, a, a1, b1, b); for (const [q, q1, s] of [[a, a1, -1], [b, b1, 1]]) f.tri(WALL, V(q, y0), V(q1, y0), V(q, y1), [-e.n[1] * s, 0, e.n[0] * s]); };
+  const pent = (e, t0, t1, y1 = S[4] - 0.3) => { const a = at(e, t0), b = at(e, t1), a1 = off(a, e.n, 0.4), b1 = off(b, e.n, 0.4), y0 = y1 - 0.75; f.quad(TILE, V(a1, y0), V(b1, y0), V(b, y1), V(a, y1), [e.n[0], 0.5, e.n[1]]); under(f, WOOD, y0, a, a1, b1, b); for (const [q, q1, s] of [[a, a1, -1], [b, b1, 1]]) f.tri(WALL, V(q, y0), V(q1, y0), V(q, y1), [-e.n[1] * s, 0, e.n[0] * s]); };
   const dorm = (e, t, w = 1.5) => { const [x, z] = off(at(e, t), e.n, -0.35); f.dormer(x, z, ...e.n, y + 0.95, w, 1.75, 1.3, WOOD, TILE, { ...o, rise: 0.12, frame: WOOD, bars: [1, 2], trim: 0.35, sill: 0.15 }); };
   /** Arch on the ground floor where the street leaves room for one. */
   const arch = (G, t, w = 2) => { const s = low(p, G.e, t, 0.5); if (s < 2) G.window(t, s, w, 3.35 - s, { ...o, frame: WALL, bar: WOOD, bars: [2, 1], arch: Math.min(0.85, (3.35 - s) * 0.5), depth: 0.35, lit: 0.8 }); };
@@ -76,23 +77,23 @@ function malmgarden(p, f, drop) {
 
   // Slim turrets with green caps at both ends of the side to Linnégatan and at the west end of Rosengatan.
   for (const [a, b] of [[13, 14], [14, 15], [15, 0]]) {
-    const A = around(p, nook(E[a], E[b], 1.25), 8), r = 1.95, y0 = 3.6, y1 = EAVE + 0.3;
+    const A = around(p, nook(E[a], E[b], 1.25), 8), r = 1.95, y0 = 3.6, y1 = EAVE + 0.8;
     A.stack([[1.1, y0 - 0.9], [r, y0]], DEEP); f.walls(A.ring(r), y0, y1, WALL); f.band(A.ring(r), y0 - 0.05, y0 + 0.18, 0.08, DEEP); f.band(A.ring(r), S[1] - 0.85, S[1] - 0.6, 0.06, DEEP);
-    A.faces(r, 0.3, (q) => { const H = front(f, q); for (const s of S) H.window(q.len / 2, s, 0.72, 1.6, o); });
+    A.faces(r, 0.3, (q) => { const H = front(f, q); for (const s of S) H.window(q.len / 2, s, 0.72, 1.75, o); });
     A.faces(r, -2, (q) => corbels(f, q, y1, WOOD, { pitch: 0.5, w: 0.2, h: 0.35, d: 0.14 }));
     f.walls(A.ring(r + 0.12), y1, y1 + 1.5, WOOD); A.faces(r + 0.12, -0.8, (q) => front(f, q).window(q.len / 2, y1 + 0.25, 1, 1, { ...o, bars: [1, 1], frame: WOOD, depth: 0.05 }));
     A.stack([[r + 0.4, y1 + 1.45], [r + 0.3, y1 + 1.6], [0.1, y1 + 4.8]], GREEN); under(f, WOOD, y1 + 1.45, ...A.ring(r + 0.4));
   }
   // The south corner: a wide bay, its top floor all dark glass, under a hip of tiles that runs into the roof.
   { const A = around(p, nook(E[8], E[9], 3), 8), r = BAY, y1 = EAVE + 0.4;
-    f.walls(A.ring(r), -drop, y1, WALL); A.faces(r, 0.3, (q) => { const H = front(f, q); H.trim = TRIM; S.forEach((s, k) => { if (s > p.ground(...at(q, q.len / 2)) + 0.6) H.window(q.len / 2, s, 1.05, 1.65, { ...o, arch: k === 4 }); }); arch(H, q.len / 2, 1.5); foot(p, H, GRANITE, 0.6); });
+    f.walls(A.ring(r), -drop, y1, WALL); A.faces(r, 0.3, (q) => { const H = front(f, q); H.trim = TRIM; S.forEach((s, k) => { if (s > p.ground(...at(q, q.len / 2)) + 0.6) H.window(q.len / 2, s, 1.05, 1.8, { ...o, arch: k === 4 }); }); arch(H, q.len / 2, 1.5); foot(p, H, GRANITE, 0.6); });
     f.walls(A.ring(r + 0.1), y1, y1 + 1.75, WOOD); f.band(A.ring(r), y1 - 0.12, y1 + 0.1, 0.25, WOOD); A.faces(r + 0.1, -0.2, (q) => front(f, q).window(q.len / 2, y1 + 0.4, q.len - 0.35, 1.1, { ...o, bars: [4, 1], frame: WOOD, depth: 0.06, lit: 0.6 }));
     A.stack([[r + 0.45, y1 + 1.7], [r + 0.4, y1 + 1.85], [0.1, y1 + 6.2]], TILE); under(f, WOOD, y1 + 1.7, ...A.ring(r + 0.45));
   }
 
   // Towards Linnégatan: four balconies with pale stone parapets, large arches on the ground floor.
   { const e = E[14], G = F.get(14), c = 5.2;
-    for (const k of [0, 1, 2, 3, 4]) for (const t of [3.3, 5.2, 7.1]) G.window(t, S[k] - (k ? 0.3 : 0), 1.05, k ? 1.95 : 1.65, { ...o, arch: k === 0 || k === 4 });
+    for (const k of [0, 1, 2, 3, 4]) for (const t of [3.3, 5.2, 7.1]) G.window(t, S[k] - (k ? 0.3 : 0), 1.05, k ? 2.1 : 1.8, { ...o, arch: k === 0 || k === 4 });
     for (const k of [1, 2, 3, 4]) { const y0 = S[k] - 0.6, B = bay(f, e, c - 2.95, c + 2.95, 1.05), H = front(f, B.face); p.prism(B.ring, y0 - 0.22, y0, SLAB); f.walls(B.ring, y0, y0 + 0.95, STONE); p.prism(p.grow(B.ring, 0.05), y0 + 0.93, y0 + 1.03, STONE, STONE); H.block(B.face.len / 2, B.face.len, y0 - 0.02, y0 + 0.08, 0.06, SLAB); for (const u of spread(0.2, B.face.len - 0.2, 7)) H.block(u, 0.22, y0 + 0.2, y0 + 0.8, 0.012, DARK); }
     for (const t of [3.2, 7.2]) arch(G, t, 2.1); way(p, G, 5.2, 1.2, 3);
   }

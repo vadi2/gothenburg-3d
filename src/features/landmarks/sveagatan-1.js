@@ -19,7 +19,7 @@ const SASH = flat('#43322d'), PLUM = flat('#4b2f3a'), IRON = flat('#232527'), OA
 const O = [-800, 1360];
 // The house on the left: Sveagatan from the south, the cut corner, Djupedalsgatan; then the neighbour, the yard, the neighbour.
 const PLAN = [[-792, 1376.5], [-797.7, 1350], [-799.1, 1349.1], [-820.9, 1354], [-818, 1366.9], [-806.6, 1364.8], [-807.4, 1372.3], [-806.1, 1379.5]].map(([x, z]) => [x - O[0], z - O[1]]);
-const BASE = 3.85, EAVE = 18.8, FLOOR = 3.58, S = [0, 1, 2, 3].map((k) => 4.1 + k * FLOOR), PORTAL = 17.7;
+const BASE = 3.85, EAVE = 18.9, FLOOR = 3.58, S = [0, 1, 2, 3].map((k) => 4.1 + k * FLOOR), PORTAL = 17.7;
 /** Arches at street level: place on the front, a door or not, top of the opening. */
 const SHOPS_V = [[1.7], [3.1, true], [4.5], [7.7], [9.1, true], [10.5], [12.25], [13.65], [15.05, true], [20.35, true], [21.75], [23.15], [25.4]];
 const SHOPS_N = [[2.4], [5.6, false, 2.1], [7, true, 2.1], [8.4, false, 2.1], [11, false, 1.6], [12.4, true, 1.6], [15.2, false, 1.1], [16.6, false, 1.1], [19.2, true, 0.7], [20.6, false, 0.7]];
@@ -77,14 +77,14 @@ function build(p, f, drop) {
   FV.block(PORTAL, 1.88, 5.85, 5.98, 0.06, STONE); FV.block(PORTAL, 2.08, 5.98, 6.08, 0.03, BRICK); FV.window(PORTAL, 4.15, 1.24, 1.62, { ...o, bars: [1, 0] });
   { const y = p.ground(...off(at(V, PORTAL), V.n, 0.5)) + 0.05; FV.window(PORTAL, y, 2, 3.1 - y, { ...o, frame: OAK, bar: OAK, glass: OAK, bars: [1, 2], arch: true, door: true, panes: true, depth: 0.35 }); arch(f, FV, PORTAL, 2.06, 1.1, 0.42, 0.12); }
   for (const s of [-1, 1]) { const [x, , z] = onto(...at(V, PORTAL), V.n)(s * 1.32, 0, 0.3); FV.block(PORTAL + s * 1.32, 0.09, 2.2, 2.5, 0.3, IRON); p.ball(0.15, GLOBE, x, 2.66, z); }
-  S.slice(1).forEach((y, i) => { const t = 18.94, Y = y - 0.47; balcony(f, ...at(V, t), V.n, Y, 1.37, 1.15, IRON, IRON, CREAM, false); if (i < 2) { const [x, z] = off(at(V, t - 1.27), V.n, 1.08); p.limb([x, Y + 0.95, z], [x, Y + FLOOR - 0.25, z], 0.022, 0.022, IRON, 5); } });
+  S.slice(1).forEach((y, i) => { const t = 18.94, Y = y - 0.47; balcony(f, ...at(V, t), V.n, Y, 1.37, 1.15, IRON, IRON, CREAM, false); if (i < 2) { const [x, z] = off(at(V, t - 1.27), V.n, 1.08); p.limb([x, Y + 0.95, z], [x, Y + FLOOR - 0.19, z], 0.022, 0.022, IRON, 5); } });
   // The cut corner and Djupedalsgatan, where the street falls away and the ground floor grows taller.
   column(FC, C.len / 2, 0.8); first(FC, C.len / 2, 0.8);
   for (const t of [1.5, 3.4, 10.6, 12.6, 14.6, 16.7, 18.8, 20.8]) column(FN, t); for (const t of [2.2, 7, 11.2, 14.6, 17.8, 20.6]) first(FN, t, t === 7 ? 1.35 : 1.5);
   for (const s of SHOPS_N) shop(FN, SHOPS_N, s);
   for (const t of [15.2, 16.6, 19.2, 20.6]) FN.window(t, 2, 0.9, 1.25, { ...o, arch: 0.12 });
   oriel(FN, 7);
-  for (const F of [FV, FN]) F.lines([6.05], 0.05, TRIM);
+  for (const F of [FV, FN]) F.lines([6.12], 0.05, TRIM);
   for (const [e, t] of [[V, 0.3], [V, 6.62], [N, 0.4], [N, 21.9]]) f.drain(e, t, -drop, EAVE, { out: 0.1, hex: PIPE });
   for (const [e, ts] of [[V, [2.6, 5.2, 12.9, 15.7, 18.3, 24.8]], [N, [2.6, 11.4, 14.4, 17.4, 20.2]]]) for (const t of ts) f.dormer(...at(e, t, -0.05), ...e.n, EAVE + 0.75, 1.05, 1.3, 1.5, ROOF, ROOF, { bars: [1, 0], bar: SASH, frame: ROOF });
   // Yard: the same cream, a round stair bay under its own roof.
