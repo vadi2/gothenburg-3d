@@ -126,11 +126,12 @@ function onions(p, f, drop) {
     f.quad(ROOF, P(lip[i], EAVE), P(lip[i + 1], EAVE), P(inner[i + 1], TOP), P(inner[i], TOP), [n[0], 0.6, n[1]]);
     f.quad(RED, P(inner[i], TOP), P(inner[i + 1], TOP), P(ridge[i + 1], RIDGE), P(ridge[i], RIDGE), UP); f.quad(RED, P(lip[a], LOW), P(lip[b], LOW), P(ridge[i + 1], RIDGE), P(ridge[i], RIDGE), UP);
   }
-  for (const [i, k, m, e] of [[0, 9, 0, all[9]], [4, 5, 4, all[4]]]) { // the fire walls against the neighbours
-    const rim = [P(lip[i], LOW), P(lip[i], EAVE), P(inner[i], TOP), P(ridge[m], RIDGE)];
+  for (const [i, k, e, front] of [[0, 9, all[9], west], [4, 5, all[4], side]]) { // the fire walls against the neighbours, and their edge to the street
+    const rim = [P(lip[i], LOW), P(lip[i], EAVE), P(inner[i], TOP), P(ridge[i], RIDGE)];
     for (let j = 0; j < 3; j++) f.tri(YARD, P(lip[k], LOW), rim[j], rim[j + 1], [e.n[0], 0, e.n[1]]);
+    f.quad(YARD, P(ring[i], LOW), P(lip[i], LOW), P(lip[i], EAVE), P(ring[i], EAVE), [front.n[0], 0, front.n[1]]);
   }
-  for (const [k, t] of [[0, 0.5], [1, 0.3], [1, 0.75], [2, 0.25], [2, 0.6], [3, 0.5]]) f.chimney(ridge[k][0] + (ridge[k + 1][0] - ridge[k][0]) * t, ridge[k][1] + (ridge[k + 1][1] - ridge[k][1]) * t + 1, TOP + 0.6, TOP + 2.7, 1.3, 0.7, BRICK);
+  for (const [k, t] of [[0, 0.5], [1, 0.3], [1, 0.75], [2, 0.25], [2, 0.6], [3, 0.5]]) f.chimney(ridge[k][0] + (ridge[k + 1][0] - ridge[k][0]) * t, ridge[k][1] + (ridge[k + 1][1] - ridge[k][1]) * t + 1, TOP + 0.2, TOP + 2.7, 1.3, 0.7, BRICK);
   const o = { frame: SASH, fw: 0.07, out: 0.03, bar: SASH, bars: [1, 1], thick: 0.05, arch: 0.22, lit: 0.45, depth: 0.18 };
 
   /** One street front: windows centred at the distances `ts`, free of the corner bays between `t0` and `t1`. */
