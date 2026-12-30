@@ -120,7 +120,8 @@ def main(raw, data):
         line = line.difference(along.buffer(0.1))
         if name == "service":
             line = line.difference(TRACED)
-        for things, room in ((walls, half + ROOM if name in NARROW else 0), *([(bays, half)] if name in YARDS else [])):
+        clearance = half + ROOM if name in NARROW else 0
+        for things, room in ((walls, clearance), *([(bays, clearance or half)] if name in YARDS else [])):
             line = line.difference(near(things, line, room).buffer(room))
         rest = lambda g: g.length < SHORT and (all(along.dwithin(shapely.Point(g.coords[i]), 0.2) for i in (0, -1)) and near(paved, g, ASIDE).buffer(ASIDE).covers(g) or g.intersection(near(paved, g, 0)).length > 0.8 * g.length)
         return [g for g in shapely.get_parts(line) if g.length and not rest(g)]
@@ -146,7 +147,7 @@ def main(raw, data):
     def join(line, name):
         """The parts of the line that are not there already, up to what they come from and go to."""
         for part in shapely.get_parts(line.difference(there[name in ON_FOOT])):
-            if part.length >= LEAST:
+            if part.length >= LEAST or part.length > 1 and all(len(maps[name in ON_FOOT].query(shapely.Point(part.coords[i]), "dwithin", 0.3)) > 1 for i in (0, -1)):  # or a link between two
                 yield shapely.LineString([*end(part, 0, name), *part.coords, *end(part, -1, name)])
 
     maps = {on: shapely.STRtree([g for k, _, g in known if (names[k] in ON_FOOT) == on]) for on in (True, False)}
