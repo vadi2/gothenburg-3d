@@ -17,8 +17,8 @@ For the drive with its two rows of young trees and the lawns beside it see also 
 | Bar across the north end, not brick, by its look younger than the rest (a): glassy, pale green-grey front to the south | 908 to 968 | 126 to 144 | Pale grey `#b4babd`, a long low box on the western two thirds |
 | **Yard** between it and the brick house | 920 to 957 | 145 to 180 | In the middle a **low roof with brown sedum** (a), on both sides the ground; a low flat link along x 909 to 919 |
 | Two short wings, west and east of the yard | 909 to 920; 957 to 969 | 160 to 180 | Framed glass or netting, perhaps over the exercise yards of the cells (a; that such yards are on the roof: w), one small green-edged hut on each |
-| Brick bar | 909 to 969 | 179 to 190 | Grey felt `#707979`, brown-red lines (rails or pipes) all along it |
-| **Spine** | 931 to 950 | 190 to 226 | The same grey, three raised boxes one behind the other |
+| Brick bar | 909 to 969 | 179 to 189 | Grey felt `#707979`, brown-red lines (rails or pipes) all along it |
+| **Spine** | 931 to 950 | 189 to 226 | The same grey, three raised boxes one behind the other |
 | **Court under a glass roof**, west of the spine | 916 to 931 | 192 to 227 | Pale glass in squares `#b2bdbd`, falling both ways; clearly lower than the bars, about 15 m up (a) |
 | **Hall** beside it | 900 to 916 | 194 to 224 | Plain and nearly white in the sun `#d6d9d3`; as low as the glass (a) |
 | West part | 878 to 909, middle only to 898 | 180 to 238 | White `#ced2d5` with pale green fields and a brown square; a lattice mast; about as high as the brick (a) |
@@ -56,5 +56,11 @@ The square lies between the two brick bars; its back wall is the spine's east si
 - East of the street by the car park: three **bicycle shelters** with pale ribbed roofs, two from x 984 (11 m long at z 220, 7 m at z 227) and one along x 999, z 215 to 226. *Game*: bare slabs and asphalt.
 
 ## Checked at the same time, from where the book's photos stand
-Right: the brick house on Kungsgatan by Ekelundsgatan (set-back top floors, rows of windows, canopy), NK's closed stone wall, the violet Folksam house, the two banks in white marble on Östra Hamngatan, the look of Opalen.
+Right: the pale stone house on Kungsgatan by Ekelundsgatan (set-back top floors, rows of windows, canopy); NK's closed dark wall (its material: [kvarteret-varnamo.md](kvarteret-varnamo.md)); the two banks on Östra Hamngatan, one in white marble, one in dark cast aluminium;
+Opalen's hotel and the slab beside it. Opalen's front slab (1093,766) has been raised since the photo, so it cannot be compared with it.
+
+**The violet office house at Södra Vägen and Storgatan (451,592; row 208)** has its sheet, its bands of windows and its eight floors. Its foot is missing. Photo (Sanja Peter, ©, [centrum] PDF page 72, from Parkgatan):
+- a **shop floor** of large panes between slim posts, pale signs over them, about 4 m high (a);
+- over it a **thin canopy with a green copper edge** running round the corner along both streets, and right above it one low band of large panes before the violet sheet begins (names on the house: leave them out).
+- *Game*: bands of violet sheet and office windows down to the pavement, seen from 462,552 facing yaw 196.
 **Norges Hus** (1150,480) is still a red-brick box; T40 has it in hand (`norges-hus.md` comes with it).
