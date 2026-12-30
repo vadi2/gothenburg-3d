@@ -1,10 +1,12 @@
 // Houses in Masthugget, Majorna and Sandarna that stood far too high or too low, by the roof edges and the ground of the city's base map. docs/reference/masthugget-heights.md says what is
 // measured and what is assumed.
 import { LAMELLA, MODERN } from '../styles.js';
+import { LARGE_WORKS, LEVELS, PAVED_WORKS } from '../../yards/majviken-decks.js';
 import { DOOR_PATHS, SOUTH_WORKS, WALK_BEDS } from '../../yards/nordost-deck.js';
 import { houseAt, settleHouses } from './settle.js';
 
 const GREY = { style: MODERN, walls: ['#a9a79f'], seed: 60, plain: 1 }, GARDEN = { ...GREY, roof: 'flat', cap: '#8a877d', deck: ['#6f7350'], planted: 1, rim: 0.1, noPlant: 1 };
+const COURT = { style: MODERN, walls: ['#a9a79f'], blind: 1, plain: 1, roof: 'flat', cap: '#8a877d', rim: 0.1, noPlant: 1 }, ON = 0.1; // m from the floor up to the edge
 export const LOOKS = {
   // The hall by the river: clad in grey sheet, without windows in its high part.
   masthuggetHall: { style: MODERN, walls: ['#8d9292'], gable: '#8d9292', blind: 1, roof: 'flat', cap: '#6d7374', deck: ['#82898a'], noPlant: 1 },
@@ -12,6 +14,8 @@ export const LOOKS = {
   masthuggetRow: { ...GREY, sheet: '#b4706c' }, // the low row on Tredje Långgatan, between the high wings of the block
   roofGarden: GARDEN,
   nordostStrip: { ...GARDEN, works: DOOR_PATHS }, nordostSouth: { ...GARDEN, works: SOUTH_WORKS },
+  // The courts by Majviken: walls without windows.
+  majvikenPaved: { ...COURT, deck: ['#8e938c'], works: PAVED_WORKS }, majvikenHall: { ...COURT, deck: ['#5f6a48'], planted: 1 }, majvikenSmall: { ...COURT, deck: ['#95978f'] }, majvikenLarge: { ...COURT, deck: ['#85847f'], works: LARGE_WORKS },
   oljekvarn: { style: LAMELLA, walls: ['#96543f'], brick: 1, roof: 'gabled', felt: '#a87465', tiles: 1, balcony: { cols: ['#c9c6bd'], to: [0.22, -0.98], every: 3 } }, // the brick is what the game had
   roofWalk: { ...GREY, roof: 'flat', cap: '#8a877d', deck: ['#b3aea2'], rim: 0.1, noPlant: 1, works: WALK_BEDS },
 };
@@ -26,6 +30,8 @@ const HOUSES = [
   [-1321, 929.4, 'masthuggetRow', 1, 10.3], [-1255.5, 889.7, 0, 3.4, 9.6], [-1250.6, 897.9, 0, 3.4, 9.6],
   [-1242.6, 980.4, 'roofGarden', 2.2, 9.8],
   [-1159.8, 1685.5, 'nordostStrip', 28, 32.5], [-1155.4, 1691.7, 'roofWalk', 28, 32.5], [-1161.7, 1740.5, 'nordostSouth', 28, 32.5],
+  // The courts by Majviken, whose middles are those in pipeline/blocks/majviken_decks.py
+  [-2655.8, 1339, 'majvikenPaved', 8.3, LEVELS.paved + ON], [-2636.7, 1333.2, 'majvikenHall', 9, LEVELS.hall + ON], [-2642.5, 1324.2, 'majvikenSmall', 9.5, LEVELS.small + ON], [-2623.2, 1319.6, 'majvikenLarge', 10.5, LEVELS.large + ON],
   [-3490.9, 2833.6, 0, 28.2, 34], [-3526.3, 2835, 0, 28.2, 34.7], [-3512.7, 2842.3, 0, 28.2, 31.3],
   [-2886, 1949, 0, 10.2, 25],
   // Djurgårdsgatan 47, then Oljekvarnsgatan 8, 10, 12, 14 A and 14 B
