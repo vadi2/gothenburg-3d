@@ -367,7 +367,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Kvarteret Johanna | 208,72 to 301,78 | Right since 30 December, all fronts after the photos of the finished houses (row 146); the corner house of 1887 since #2487 | kvarteret-johanna |
 | Kungsgatan: Strömshuset, Hernhutaren | -146,360; 94,285; 99,330 | Strömshuset and Hernhutaren are built by hand (T23) | kungsgatan-rebuilt |
 | The auction house, Klippan | -3692,2018 | Right since #1509 | sveahuset |
-| The street at Klippan | -3637,2036 | The sugar works is right since #1509; the cycle track pale grey, real black; the flats built from photos since #1616 | klippan-karl |
+| The street at Klippan | -3637,2036 | The sugar works is right since #1509; the cycle track mid-grey, real black; the flats built from photos since #1616 | klippan-karl |
 | Karl Johansgatan at Kommendörsgatan (a) | -2178,1034 | Both corners built since: red turret and bay on the left, two balconies on the right | klippan-karl |
 | The hotel at Lindholmen's river front | -1421,-14 | The house is right since (T43): squares, leaning end, concrete legs | klippan-karl |
 | Oceanen | -1984,948 | The wall is stained since 24 December; the ground is painted in summer only | klippan-karl, stigbergstorget |
@@ -377,7 +377,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | The cathedral | -182,300 | Brick tower, dark green clock storey and dome right since #830; the brick a little smooth; the gravel path has dense bushes on both sides since #958 | landmarks-compared |
 | Saluhallen, Kronhuset | 128,462; -150,-15 | Both houses right since #852; Kronhuset's yard has its setts, cobbles and lanterns since T16's round 30 | landmarks-compared |
 | The lookout tower in Slottsskogen | -1369,1612 | Right since #809 | landmarks-compared |
-| The park hotel on Avenyn, Bältespännarparken | 610,1000, 45 m up; 430,575, 70 m up | The hotel is right since T40 rebuilt it; the fountain was not checked | landmarks-compared |
+| The park hotel on Avenyn, Bältespännarparken | 660,1003; 430,575, 70 m up | The hotel's two bodies are there since T40 rebuilt it; its top floor, roof, rows of windows and awnings are not right (row 263); the fountain was not checked | landmarks-compared |
 | Slakthuset | 1985,-2440 | Right since #794 and #827 | slakthuset |
 | Stenpiren and the view across the river | -604,112 | Cranes and red sheds right since #587; the Delaware monument is missing (row 218), and the northern half of the pier has setts, not slabs (row 219) | harbour, stenpiren |
 | Skeppsbron | -603,215 | Otterhall and the blue chimney are right since #586 and #607, the houses beside them since #694 | harbour |
@@ -426,7 +426,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Skansen Lejonet | 1268,-790, 14 m up | Outline right; tower, roofs, stone and lion wrong (row 195) | lejonet-universeum-roofs |
 | The cathedral, central station, Ostindiska huset from above | -35,345, 32 m up; 375,-85, 42 m up; -205,135, 48 m up | Fronts right; roofs, the ground south of the cathedral and the museum's court wrong (rows 199 to 201) | cathedral-station-museum-from-above, landmarks-compared |
 | Köpmansgatan, the German church's garden | -137,18.5 facing 72 | Setts and brick right; the offices right since #2619; the fence and the trees wrong (row 203) | kopmansgatan-residenset |
-| Residenset's court | -407,176, 12 m up | Fronts right; blank walls to the court, no garden (row 204) | kopmansgatan-residenset |
+| Residenset's court | -407,176, 12 m up | Fronts right; blank walls to the court (row 204); the garden is there now | kopmansgatan-residenset |
 | Universeum | 1300,1395, 35 m up; 1286,1372 | The dome and wing of 2023 are missing, the glass hall is in the wrong place (row 196) | lejonet-universeum-roofs |
 | City library | 752,1136 | Right since #980: pale upright fins, dark glass foot. **The roof is a plain lid** (row 209) | torget-library-kuggen, library-roof-heden-kungsparken |
 | Heden, north-eastern pitch | 790,520 facing 315, 45 m up | Gravel with a piece of turf since #2574; the lamp masts are missing (row 210) | library-roof-heden-kungsparken |
@@ -484,7 +484,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Park49, Parkgatan 49 | 700,285; 747,250; 731,280 | Low green body with white wavy screens, pale tall one with its point over the roof: right since T40 built them; the platform under the point is missing | park49 |
 | Fogelbergsparken, Molinsparken, Vasakyrkan | -121,1268; -150,1262; 222,1112; 330,1104 | Black iron fence and lookout tower stand now, but a wood on grass for rock and sand (row 94); Molinsparken a closed group of old trees since #2085 | city-parks |
 | Haga Kyrkoplan, Hvitfeldtsparken, Johannebergs landeri | -262,1000; 501,1212; 1120,1292; 1152,1292 | Hagakyrkan's roof and spire right since #2439; lawn for a gravel plan and a reedy pond for a stone basin (row 217); birches on a lawn for an avenue of crooked whitebeams; the terraces by Korsvägen have been a building site since the photo | city-parks |
-| Vasagatan's middle walk | 285,861 | Pale grey with a painted line, real dark asphalt with a line of setts under closed crowns | city-parks |
+| Vasagatan's middle walk | 285,861 | Mid-grey asphalt with a painted line, real dark with a line of setts; the crowns are closed since #2580 | city-parks |
 | Banérsgatan 6 | 2558,-2389; 2563,-2443 | Right since December 2026, but for the shop windows, the balconies in the yard and a moulding too many | banersgatan-kilsgatan |
 | Kilsgatan | 402,-733; 392,-731 | Rebuilt on 25 December: the red brick house, the dark grey office and the cleared site | banersgatan-kilsgatan |
 | Jättesten's centre | -3657,-1203; -3676,-1291; -3650,-1204; -3617,-1221 | Boiler house, chimney, shops, garages and slabs right since #1851; its granite terrace since #2607 | jattesten-centre |

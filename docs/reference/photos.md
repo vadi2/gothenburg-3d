@@ -162,7 +162,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | saluhallen | [goteborg.com guides](https://www.goteborg.com/en/guides/architecture-in-gothenburg) (`Saluhallen_Peter-Kvarnstrom_1912-2`) | Peter Kvarnström, © | Dec 2019 (a) | Market hall, barrel roof and awnings | 128,462 / 318 (a) |
 | kronhuset | goteborg.com guides (`Kronhusomradet_-Kvarnstrom_2311-5`) | Peter Kvarnström, © (a) | Nov 2023 (a) | Kronhuset and its yard | -150,-15 / 325 (a) |
 | vattentornet | goteborg.com guides (`Vattentornet-i-Slottsskogen_Higab-Hans-Wretling`) | Higab, Hans Wretling, © | date unknown | The water tower in Slottsskogen | -1369,1612 / 180 |
-| hotel-avenyn | goteborg.com guides (`eliteparkavenue`) | © goteborg.com | date unknown, summer | The park hotel, both bodies | 610,1000 / 45 (a) |
+| hotel-avenyn | goteborg.com guides (`eliteparkavenue`) | © goteborg.com | date unknown, summer | The park hotel, both bodies | 660,1003 / 28 (a) |
 | balte | goteborg.com guides (`baltesspannarparken-43-1`) | © goteborg.com | date unknown, summer | The park, its fountain, Stora Teatern | 430,575, 70 m up / 312 (a) |
 | jubileumsbadet | goteborg.com guides (`Frihamnen-Jubileumsbadet_Happy-Visuals_2306_04`) | Happy Visuals, © | Jun 2023 (a) | Pool, piers, sauna | -557,-945, 23 m up / 342 |
 | feske-air | [goteborg.com guides](https://www.goteborg.com/en/guides/architecture-in-gothenburg) (`Feskekorka_House-of-Vision_2408_10`) | House of Vision, © | Aug 2024 (a), evening | Feskekörka, the canal, Draken | -447,742, 37 m up / 289 |
