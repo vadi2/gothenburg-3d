@@ -1,6 +1,9 @@
 // Humps of bare rock that are seen on the city's aerial photo of 2025 (CC0), by hand (T59): the others are invented, see rocks.js. How high each is, and which of the shapes, is a guess.
+import { CUT_ROCKS } from './sandarna-yards.js';
+
 // x east, z south, half its length in m, turn in rad, shape (SORTS in rock-models.js)
 export const PLACED = [
+  ...CUT_ROCKS,
   // the knoll in the court at (-4275, -1630) in Norra Biskopsgården
   [-4278.4, -1642.6, 6, 0.89, 2], [-4271.8, -1643.4, 7.2, 0.7, 2], [-4264.1, -1642.3, 9.6, 1.11, 2], [-4267.7, -1637.3, 8, 0.91, 2], [-4259.1, -1633.2, 6.4, 0.47, 1], [-4255.5, -1638.6, 5.4, 0.99, 0],
   [-4275.5, -1632.7, 6.4, 0.9, 0], [-4271.8, -1626.4, 6.4, 0.53, 1], [-4264.5, -1626.4, 6.4, 1.06, 1], [-4277.3, -1615.9, 8.8, 0.83, 2], [-4269.1, -1615.9, 8, 0.62, 2], [-4263.6, -1617.7, 5.8, 0.6, 1],

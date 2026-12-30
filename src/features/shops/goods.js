@@ -6,7 +6,7 @@ import { plantStand } from './flowers.js';
 /** What each type of shop puts out, and how many of them do: in an old house, and elsewhere. */
 const OUT = {
   livs: [['crates', 'crates'], 0.95, 0.85], second: [['rail', 'crockery'], 0.95, 0.7], mode: [['rail'], 0.6, 0],
-  bok: [['books', 'books'], 0.9, 0.6], leksaker: [['toys'], 0.8, 0.4], jarn: [['baskets', 'pots'], 0.8, 0.45], galleri: [['crockery'], 0.5, 0], blommor: [['plants'], 0.95, 0.9],
+  bok: [['books', 'books'], 0.9, 0.6], leksaker: [['toys'], 0.8, 0.4], jarn: [['baskets', 'pots'], 0.8, 0.45], inredning: [['baskets', 'crockery'], 0.6, 0.3], galleri: [['crockery'], 0.5, 0], blommor: [['plants'], 0.95, 0.9],
 };
 const LONG = 1.5, MID = 0.52, DEEP = 0.27; // m: length along the wall, distance of the middle from it, half the depth
 export const FOOT = [[-0.55, 0, 0.55, 0, 0.28]];
