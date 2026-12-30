@@ -328,6 +328,13 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     const low = mask.at(t.x, t.z) === WOOD ? Math.min(WIDER, Math.max(1, CLOSES / t.high)) : 1;
     t.wide = Math.max(NARROWEST, Math.min(WIDEST[t.sp] * (t.street ? CUT_BACK : t.closed ? SPREADING : low), t.room));
   }
+  /** Beside a path through a wood the raster has no wood: there the ground 12 m around decides. */
+  function inWood(x, z) {
+    if (mask.at(x, z) === WOOD) return true;
+    let n = 0;
+    for (let k = 0; k < 8; k++) n += mask.at(x + Math.cos(k * Math.PI / 4) * 12, z + Math.sin(k * Math.PI / 4) * 12) === WOOD;
+    return n > 4;
+  }
   /**
    * Which of the broad-leaved shapes it has. A tree with room around it, or at the edge of a wood, has leaves almost to the ground; inside a wood
    * stems are bare. Not where a path runs below the crown.
@@ -339,7 +346,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     const wood = mask.at(t.x, t.z) === WOOD, light = (t.room ?? 1) > ROOMY[+wood] || (wood && around(9, (v) => v === 0));
     const r = REACH[LINDEN] * t.s * t.wide, overPath = () => around(r * 0.4, (v) => v > WOOD) || around(r * 0.8, (v) => v > WOOD);
     if (light && lot < 0.8 && !overPath()) t.form = FULL;
-    else if (wood && t.high && lot < SLIM) { // it stands on the ground with its whole stem, see grow()
+    else if (t.high && lot < SLIM && inWood(t.x, t.z)) { // it stands on the ground with its whole stem, see grow()
       const s = t.high / TOP[LINDEN]; t.wide *= t.s / s; t.s = s; t.sunk = 0; t.form = WOODLAND;
     }
     else if (lot > 0.7) t.form = OVAL; // the others: see buildTiles
@@ -496,7 +503,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     if (kind === 'pine') t.wide = 2;
     if (kind === 'scotspine') { t.pine = true; t.wide = 0.62 + rand() * 0.2; }
     if (kind === 'scrub' || kind === 'pine') continue;
-    t.street = kind === 'broad';
+    t.street = kind === 'broad' && !inWood(x, z);
     t.closed = kind === 'belt' || (kind === 'leafy' && inBelt.has(cell(mx, mz)));
     const h = t.closed ? closed(mx, mz) : tall(mx, mz);
     if (h && (kind !== 'old' || h > 8)) grow(t, h); else shape(t); // the canopy map misses some old ones: what stands low there has grown over 13 m all the same. The shape of the grown ones follows when their width is known
