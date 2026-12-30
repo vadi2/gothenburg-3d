@@ -60,7 +60,7 @@ const HOUSES = [
   [-189, 1614, 'ringPale'], [-230, 1589, 'ringArches'], 
   [395, 1561, 'ringRedRoof'], [656, 1550, 'ringPlaster'], [349, 1534, 'ringBrick'], [615, 1532, 'ringPlaster'],
   [-54, 1472, 'ringBrown'], [503, 1390, 'ringGreen'], [92, 1345, 'ringGarage'], [-62, 1333, 'ringRed'],
-  [-124, 1329, 'ringBoards'], [56, 1321, 'ringGarage'], [-29, 1289, 'ringRed'], [-53, 1268, 'ringYellowRidge'], [177, 1255, 'ringTent'],
+  [-124, 1329, 'ringBoards'], [56, 1321, 'ringGarage'], [-29, 1289, 'ringRed'], [-53, 1268, 'ringYellowRidge'], [177, 1255, 'ringTent'], [144, 1311, 'ringTent'], [1016, 1713, 'ringTent'],
   [1250, 1859, 'ringTent'], [-104, 1236, 'ringCream'], [253, 1193, 'ringTent'], [-12, 1157, 'ringYellow'], [61, 1130, 'ringWood'],
   // The halls cut apart in pipeline/blocks/ringon.py, block by block as there, and the houses added to them. Roofs from the aerial photo; the walls
   // of ringFlat, ringRidge, ringNave…, ringCreamRoof, ringPyramid, ringTall, ringSilo and ringDark are guesses.
