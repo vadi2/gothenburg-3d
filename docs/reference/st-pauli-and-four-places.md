@@ -1,6 +1,6 @@
 # Sankt Pauli kyrka, and four places from above: Chapmans torg, Näckrosdammen, Stampgatan, Ramberget
 
-For T23 (church), T09, T39, T40, T46, T16, T01. Photos of the church: [pauli-west], [pauli-south], [pauli-book] in [photos.md](photos.md). The rest is read off the city's aerial photos (Ortofoto, CC0) of April 2025 and of 2021.
+For T23 (church), T09, T39, T40, T42, T45, T46, T16, T01. Photos of the church: [pauli-west], [pauli-south], [pauli-book] in [photos.md](photos.md). The rest is read off the city's aerial photos (Ortofoto, CC0) of April 2025 and of 2021.
 **Seen** unless marked (w) = written, (a) = assumed. Places in metres, x east, z south, good to about half a metre. The photos are bright and contrasty: take the hue of a colour, not its lightness.
 The game was looked at in Standard on 479e4324b, 14:00.
 
