@@ -2,7 +2,7 @@
 // Known: beam 120 m long and 8 m high, 107.85 m between the rails, 73 m clear below it, red since 2021. The rest is measured in the photos.
 // Drawn with the sculptor of landmarks-river.js: u runs along the beam to the east, v across it to the north.
 
-const RED = '#d04c3e', DEEP = '#a53a30', SEAM = '#bb4337', IRON = '#59617a', STEEL = '#5a5f61', PALE = '#e6e2da', YELLOW = '#c79a35', ORANGE = '#cf6a2c';
+const RED = '#d04c3e', DEEP = '#a53a30', SEAM = '#bb4337', IRON = '#59617a', STEEL = '#5a5f61', PALE = '#e6e2da', YELLOW = '#c79a35', ORANGE = '#cf6a2c', WALKWAY = '#c9c6bf';
 const GLASS = { hex: '#3c4c58', g: 1, lit: 0 };
 const A = 0.1045, E = -3440.45, N = -1091.8, UNDER = 73, TOP = 81, HALF = 4.2, RAIL = 107.85 / 2, SILL = 4.6;
 
@@ -36,12 +36,12 @@ export function eriksbergCrane(s, ring, ground) {
   // One deep box beam. Its west end runs into the stiff leg; in the east the top reaches out over the slender one.
   const low = rect(-57.4, 56.2, -HALF, HALF), high = rect(-56.6, 60, -HALF, HALF);
   s.loft([[low, UNDER], [high, TOP]], RED, DEEP); s.cap(low, UNDER, DEEP, true);
+  s.cap(rect(-56.2, 59.6, -3.5, 3.5), TOP + 0.03, WALKWAY); // pale between red edges, seen from above
   for (const d of [-1, 1]) {
     const v = d * (HALF + 0.04), side = (u0, u1, y0, y1, k) => d < 0 ? s.quad([u0, v, y0], [u1, v, y0], [u1, v, y1], [u0, v, y1], k) : s.quad([u1, v, y0], [u0, v, y0], [u0, v, y1], [u1, v, y1], k);
     for (let u = -46; u < 56; u += 11.3) side(u, u + 0.16, UNDER + 1.4, TOP - 0.1, SEAM);
     side(-56.6, 57, UNDER + 3.9, UNDER + 4.02, SEAM);
     s.box(-49, 52, d > 0 ? HALF : -HALF - 0.5, d > 0 ? HALF + 0.5 : -HALF, UNDER + 0.75, UNDER + 1.15, DEEP); // the ledge the hook's trolley runs on
-    s.box(-55, 58, d * 2.6 - 0.12, d * 2.6 + 0.12, TOP, TOP + 0.22, STEEL);
     s.railing([[-56.2, d * 4.05], [59.6, d * 4.05]], TOP, 1.1, DEEP, 3, true);
     // The name of the district, readable from both sides.
     const size = 4.3, WIDE = 1.5, name = 'ERIKSBERG', wide = (c) => (c === 'I' ? 0.42 : 0.8) * size * WIDE, all = [...name].reduce((n, c) => n + wide(c), 0);

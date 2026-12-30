@@ -138,6 +138,7 @@ python3 -I pipeline/gravel_tone.py data-raw public/data      # which gravel yard
 python3 -I pipeline/ramberg_school.py public/data            # paths and trees in the yard of Rambergsskolan; every time after crowns.py
 python3 -I pipeline/keillers_pond.py public/data             # the pond in Keillers park and its birches; every time after crowns.py
 python3 -I pipeline/wood_edges.py data-raw public/data       # trees no map has at the edges of woods, small woods and gaps in large ones, by heights from space and the photo; last of all that changes trees, lawns, houses or streets
+node pipeline/drive_garages.mjs public/data                 # small buildings that a drive runs straight into become garages, with a gate; just before door_ends.py
 python3 -I pipeline/door_ends.py public/data                # drives that the map ends inside a house stop at its wall; after every script that lays streets or puts up houses
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
 python3 -I pipeline/far_streets.py data-raw public/data      # only the lines of the small streets there, without making the rest again
