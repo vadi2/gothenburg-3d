@@ -22,13 +22,14 @@ import { GOODS as RAILWAY_GOODS, WORKS as RAILWAY_WORKS } from '../yards/railway
 import { GOODS as NORTH_RAILWAY_GOODS, WORKS as NORTH_RAILWAY_WORKS } from '../yards/railway-works-north.js';
 import { GOODS as LAST_GOODS, WORKS as LAST_WORKS } from '../yards/slatta-damm-last-yards.js';
 import { GOODS as SLATTA_GOODS, WORKS as SLATTA_WORKS } from '../yards/slatta-damm-works-yard.js';
+import { GOODS as STATION_GOODS, WORKS as STATION_WORKS } from '../yards/station-pits.js';
 import { GOODS as TUVE_GOODS, WORKS as TUVE_WORKS } from '../yards/tuve-works-yard.js';
 import { GOODS as RINGON_GOODS, WORKS as RINGON_WORKS } from '../yards/ringon-works.js';
 import { GOODS as RINGON_YARD_GOODS, WORKS as RINGON_YARD_WORKS } from '../yards/ringon-yards.js';
 import { SANDARNA_GOODS, SANDARNA_WORKS } from '../yards/sandarna-yards.js';
 import { GOODS as TUVEVAGEN_GOODS, WORKS as TUVEVAGEN_WORKS } from '../yards/tuvevagen-works-yard.js';
 
-const GOODS = [...BRUNNSBO_GOODS, ...SANDARNA_GOODS, ...FERRY_GOODS, ...FREIGHT_GOODS, ...SLATTA_GOODS, ...LAST_GOODS, ...TUVE_GOODS, ...TUVEVAGEN_GOODS, ...RAILWAY_GOODS, ...NORTH_RAILWAY_GOODS, ...OLD_RIVER_GOODS, ...KROKSLATT_GOODS, ...RINGON_GOODS, ...RINGON_YARD_GOODS], WORKS = [...BRUNNSBO_WORKS, ...SANDARNA_WORKS, FERRY_WORKS, ...FREIGHT_WORKS, ...SLATTA_WORKS, ...LAST_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...RAILWAY_WORKS, ...NORTH_RAILWAY_WORKS, ...OLD_RIVER_WORKS, ...KROKSLATT_WORKS, ...RINGON_WORKS, ...RINGON_YARD_WORKS]; // where a photo says what stands there
+const GOODS = [...BRUNNSBO_GOODS, ...SANDARNA_GOODS, ...FERRY_GOODS, ...FREIGHT_GOODS, ...SLATTA_GOODS, ...LAST_GOODS, ...TUVE_GOODS, ...TUVEVAGEN_GOODS, ...RAILWAY_GOODS, ...NORTH_RAILWAY_GOODS, ...OLD_RIVER_GOODS, ...KROKSLATT_GOODS, ...RINGON_GOODS, ...RINGON_YARD_GOODS, ...STATION_GOODS], WORKS = [...STATION_WORKS, ...BRUNNSBO_WORKS, ...SANDARNA_WORKS, FERRY_WORKS, ...FREIGHT_WORKS, ...SLATTA_WORKS, ...LAST_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...RAILWAY_WORKS, ...NORTH_RAILWAY_WORKS, ...OLD_RIVER_WORKS, ...KROKSLATT_WORKS, ...RINGON_WORKS, ...RINGON_YARD_WORKS]; // where a photo says what stands there
 const LEVELS = { standard: { large: 230, small: 100 }, cinematic: { large: 420, small: 190 } }; // m to which they are drawn
 const ROOM = 220;       // at most this many of each kind, or its own `room`
 const STEP = 6;         // m the camera may move before the nearest are chosen again
