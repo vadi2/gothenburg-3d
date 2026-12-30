@@ -19,6 +19,7 @@ ASPHALT, LAWN, SAND = {"c": "asphalt", "yard": 1}, {"c": "grass"}, {"c": "sand"}
 RED, GREY, BALLAST, DRY = {"c": "bare", "yard": 4}, {"c": "bare", "yard": 5}, {"c": "bare", "yard": 24}, {"c": "meadow", "yard": 12}
 GRAVEL, GREY_GRAVEL, SLABS, BED = {"c": "gravel"}, {"c": "gravel", "yard": 9}, {"c": "plaza", "yard": 2}, {"c": "flowerbed"}
 LEAST = 3  # m2
+# "edges": the outline goes to the edges of the streets as they are drawn and is not cut by STREETS, which leaves room for a pavement
 USES = {"residential", "commercial", "retail", "industrial", "construction", "brownfield", "greenfield", "railway", "school", "university", "education", "religious", "park", "kindergarten"}  # say what a place is for: left whole
 
 
@@ -105,6 +106,10 @@ GROUND = {
     "between the car park by Valhalla and the football ground": [  # up to the edge of the car park's area in car-parks.json
         (LAWN, [(1380.5, 574.6), (1395, 572.2), (1396.3, 579.4), (1382, 581.5)]),
         (ASPHALT, [(1360, 542.5), (1366, 541), (1370.3, 566.5), (1365.1, 567), (1366, 572.1), (1412.6, 564.9), (1411.6, 556.4), (1426, 552.6), (1425, 563), (1425.5, 577), (1381, 581.6), (1359, 586), (1356, 580), (1358, 573.5), (1362, 573)])],
+    "between Operagatan and Södra Sjöfarten beside the ramp to the tunnel": [({**ASPHALT, "edges": 1}, [
+        (18.7, -445.5), (17.8, -435), (18, -427), (19.6, -423.2), (9, -423.6), (-11.2, -416.2), (-17, -414.3), (-17, -416.9), (-10.7, -420.8), (-0.3, -430.4), (15.1, -442.7)])],
+    "the crossroads of Backavägen and Södra Deltavägen": [({**ASPHALT, "edges": 1}, [
+        (-587, -1799), (-584.5, -1786), (-578, -1777), (-572, -1774.5), (-563, -1779), (-558, -1786), (-557.5, -1797), (-558.5, -1808), (-568, -1808.5), (-580, -1807)])],
     "the strip with birches on the edge of Heden": [(GRAVEL, [  # between the two paths as roads.json has them, about 2 m south-west of where the photo has them
         (536.6, 576.4), (530, 573), (524, 577), (520.9, 580), (567, 622.2), (572.6, 624.4)])],
     "beds before the red brick house in Annedal": [  # the second one lay in shadow: that it is planted is a guess, its outline is the low wall of the survey
@@ -205,7 +210,7 @@ def main(out="public/data"):
             after.append(a)
         else:
             after += [{**a, "r": rings(p)} for p in parts(g.difference(taken))]
-    after += [{"r": rings(p), **mark, "new": 1} for mark, g in laid for p in parts(g.difference(hard))]
+    after += [{"r": rings(p), **{k: v for k, v in mark.items() if k != "edges"}, "new": 1} for mark, g in laid for p in parts(g if "edges" in mark else g.difference(hard))]
     land["landuse"] = in_place(before, after)
     pack.write_layer(out / "landuse.json", land)
 

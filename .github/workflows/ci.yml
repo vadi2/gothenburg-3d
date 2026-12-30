@@ -11,9 +11,10 @@ permissions:
 
 concurrency:
   # A newer push to a PR cancels its older run. Runs on main finish; of the merges that arrive meanwhile only the
-  # newest is tested, which covers the ones before it.
+  # newest is tested, which covers the ones before it. Except when main is red: a merge whose title begins with "Repairs main" (T22's, and only then; the title of its only commit too)
+  # stops the run that lacks it, which could not pass any more. On 30 December such a repair waited 40 minutes.
   group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || startsWith(github.event.head_commit.message, 'Repairs main') }}
 
 env:
   PLAYWRIGHT_VERSION: '1.63.0'
@@ -52,19 +53,19 @@ jobs:
           path: test-results/
           if-no-files-found: warn
 
-  # Everything else, and main: all tests, on three machines side by side: tests/run-all.mjs says which one does what. On two, the second needed more than
-  # 50 minutes on 26 December, and the site stood still. Not more than needed, because each repeats the setup, and with many PRs at once they have to wait for one.
+  # Everything else, and main: all tests, on five machines side by side: tests/run-all.mjs says which one does what. On three, one took 18, 25 and 30 minutes on 30 December,
+  # and what is merged waits for the longest. Not more than needed: each repeats the setup, and building the site takes 18 minutes anyway.
   test:
-    name: Tests, machine ${{ matrix.machine }} of 3
+    name: Tests, machine ${{ matrix.machine }} of 5
     if: >-
       !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
       && contains(github.event.pull_request.body, format(' passed on {0},', github.event.pull_request.head.sha)))
     runs-on: ubuntu-latest
-    timeout-minutes: 75 # usually 20 to 30: some machines are half as fast as others, the city grows, and what failed runs once more. run-all.mjs knows this number
+    timeout-minutes: 75 # usually 15 to 20: some machines are half as fast as others, the city grows, and what failed runs once more. run-all.mjs knows this number
     strategy:
       fail-fast: false # one run shows everything that is wrong
       matrix:
-        machine: [1, 2, 3]
+        machine: [1, 2, 3, 4, 5]
     permissions:
       contents: read
       actions: read
@@ -73,9 +74,18 @@ jobs:
       passed_1: ${{ steps.tests.outputs.passed_1 || steps.scope.outputs.untested }}
       passed_2: ${{ steps.tests.outputs.passed_2 || steps.scope.outputs.untested }}
       passed_3: ${{ steps.tests.outputs.passed_3 || steps.scope.outputs.untested }}
+      passed_4: ${{ steps.tests.outputs.passed_4 || steps.scope.outputs.untested }}
+      passed_5: ${{ steps.tests.outputs.passed_5 || steps.scope.outputs.untested }}
       unstable_1: ${{ steps.tests.outputs.unstable_1 }}
       unstable_2: ${{ steps.tests.outputs.unstable_2 }}
       unstable_3: ${{ steps.tests.outputs.unstable_3 }}
+      unstable_4: ${{ steps.tests.outputs.unstable_4 }}
+      unstable_5: ${{ steps.tests.outputs.unstable_5 }}
+      near_1: ${{ steps.tests.outputs.near_1 }}
+      near_2: ${{ steps.tests.outputs.near_2 }}
+      near_3: ${{ steps.tests.outputs.near_3 }}
+      near_4: ${{ steps.tests.outputs.near_4 }}
+      near_5: ${{ steps.tests.outputs.near_5 }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -107,11 +117,12 @@ jobs:
         run: |
           npm install -g "playwright@$PLAYWRIGHT_VERSION"
           playwright install --only-shell chromium
-      - name: Run a third of the tests in tests/
+      - name: Run a fifth of the tests in tests/
         id: tests
         if: steps.scope.outputs.untested == ''
         run: node tests/run-all.mjs --machine=${{ matrix.machine }}
       - name: Upload screenshots and reports
+        continue-on-error: true # one run of main was red only because GitHub could not store the pictures
         if: ${{ !cancelled() && steps.scope.outputs.untested == '' }}
         uses: actions/upload-artifact@v6
         with:
@@ -210,25 +221,27 @@ jobs:
         with:
           path: site
 
-  # Tests that failed on main and passed when they ran again: the site goes out, and they are written down, or nobody would ever repair them.
+  # Tests that failed on main and passed when they ran again: the site goes out, and they are written down, or nobody would ever repair them. And counts that are one below
+  # their limit, or at it: the next house may turn main red, as with the doors on 30 December, where 5 of 6 stood only in the log.
   unstable:
     name: Note unstable tests
     continue-on-error: true # the site is out: no reason for a red main
     needs: test
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.test.outputs.unstable_1 != '' || needs.test.outputs.unstable_2 != '' || needs.test.outputs.unstable_3 != '') }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
       issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UNSTABLE: ${{ format('{0} | {1} | {2} | {3} | {4}', needs.test.outputs.unstable_1, needs.test.outputs.unstable_2, needs.test.outputs.unstable_3, needs.test.outputs.unstable_4, needs.test.outputs.unstable_5) }}
+      NEAR: ${{ format('{0} | {1} | {2} | {3} | {4}', needs.test.outputs.near_1, needs.test.outputs.near_2, needs.test.outputs.near_3, needs.test.outputs.near_4, needs.test.outputs.near_5) }}
     steps:
       - uses: actions/checkout@v6
-      - run: bash scripts/note-unstable.sh "Failed on main, and passed when run again alone" "$FIRST | $SECOND | $THIRD"
-        env:
-          GH_TOKEN: ${{ github.token }}
-          FIRST: ${{ needs.test.outputs.unstable_1 }}
-          SECOND: ${{ needs.test.outputs.unstable_2 }}
-          THIRD: ${{ needs.test.outputs.unstable_3 }}
+      - run: bash scripts/note-unstable.sh "Failed on main, and passed when run again alone" "$UNSTABLE"
+      - if: ${{ !cancelled() }}
+        run: ONCE=1 bash scripts/note-unstable.sh "A count has come to its limit, or to one below it, and the next house may turn main red" "$NEAR"
 
   # The checks branch protection asks for by name. These jobs run only to fail: if the tests passed they are skipped, which GitHub counts
   # as passed (https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions), and
@@ -241,34 +254,34 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: echo "::error::A test failed, see the logs of the three machines, or of build and smoke"; exit 1
+      - run: echo "::error::A test failed, see the logs of the five machines, or of build and smoke"; exit 1
 
   city:
     name: Test city
     needs: [test, quick]
-    if: ${{ !cancelled() && needs.quick.result != 'success' && !contains(format(' {0} {1} {2} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2, needs.test.outputs.passed_3), ' city ') }}
+    if: ${{ !cancelled() && needs.quick.result != 'success' && !contains(format(' {0} {1} {2} {3} {4} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2, needs.test.outputs.passed_3, needs.test.outputs.passed_4, needs.test.outputs.passed_5), ' city ') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: echo "::error::city did not pass, see the logs of the three machines"; exit 1
+      - run: echo "::error::city did not pass, see the logs of the five machines"; exit 1
 
   docks:
     name: Test bike-share-docks
     needs: [test, quick]
-    if: ${{ !cancelled() && needs.quick.result != 'success' && !contains(format(' {0} {1} {2} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2, needs.test.outputs.passed_3), ' bike-share-docks ') }}
+    if: ${{ !cancelled() && needs.quick.result != 'success' && !contains(format(' {0} {1} {2} {3} {4} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2, needs.test.outputs.passed_3, needs.test.outputs.passed_4, needs.test.outputs.passed_5), ' bike-share-docks ') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: echo "::error::bike-share-docks did not pass, see the logs of the three machines"; exit 1
+      - run: echo "::error::bike-share-docks did not pass, see the logs of the five machines"; exit 1
 
   touch:
     name: Test touch-controls
     needs: [test, quick]
-    if: ${{ !cancelled() && needs.quick.result != 'success' && !contains(format(' {0} {1} {2} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2, needs.test.outputs.passed_3), ' touch-controls ') }}
+    if: ${{ !cancelled() && needs.quick.result != 'success' && !contains(format(' {0} {1} {2} {3} {4} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2, needs.test.outputs.passed_3, needs.test.outputs.passed_4, needs.test.outputs.passed_5), ' touch-controls ') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: echo "::error::touch-controls did not pass, see the logs of the three machines"; exit 1
+      - run: echo "::error::touch-controls did not pass, see the logs of the five machines"; exit 1
 
   # Shown on the run's summary page. Warns when loading got slower, but does not fail for it, and nothing waits for it.
   # A PR checkout is the PR merged into its base, so the first parent is exactly that base. On main: everything since it was last green.
