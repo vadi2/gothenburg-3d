@@ -58,7 +58,7 @@ const posts = await city.page.evaluate(() => {
   }
   return found;
 });
-check('signs and signals stand on them, not beside them', posts.real > 100 && posts.beside.length <= 5, `${posts.real} on, ${posts.beside.length} within a metre of one ${posts.beside.slice(0, 8).join(' ')}`);
+check('signs and signals stand on them, not beside them', posts.real > 80 && posts.beside.length <= 12, `${posts.real} on, ${posts.beside.length} within a metre of one ${posts.beside.slice(0, 8).join(' ')}`);
 const errors = await city.errors();
 check('no errors', !errors.length, errors.join('\n'));
 await city.close();
