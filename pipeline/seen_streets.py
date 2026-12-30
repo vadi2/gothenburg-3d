@@ -18,6 +18,8 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
 # "c", "sc", "w" (dm), "s", "ln" and "np" (as in no_pavements.py) are set as they stand; "sc" or "s": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there.
 SEEN = [
+    # Centralstationen: the low strips between the tracks, for the carts of those who work there: no streets, and no tyre marks (T24, src/features/train-platforms.js)
+    {"ends": [(397.5, -209.4), (669.4, -296.1)], "drop": True}, {"ends": [(386.1, -243.7), (557.5, -299.7)], "drop": True}, {"ends": [(391.9, -226.1), (663.7, -309.6)], "drop": True},
     # The lanes of the bus station at Heden: asphalt like all the ground there, where the map has pavers
     *({"ends": ends, "s": None} for ends in (
         [(494.3, 539.0), (517.7, 513.2)], [(482.9, 528.1), (509.3, 502.0)], [(487.7, 533.5), (513.2, 506.9)],

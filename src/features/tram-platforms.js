@@ -213,9 +213,10 @@ function* build(ctx, photo) {
   ctx.scene.add(group);
   /** Height of a platform on a viaduct above x,z, or undefined. */
   ctx.highPlatformAt = (x, z) => { const y = upstairs.at(x, z); return y > -Infinity ? y : undefined; };
-  ctx.platformAt = platformAt; // others take its presence as a sign that all platforms are there
+  const trains = ctx.trainPlatforms; // train-platforms.js
+  ctx.platformAt = trains ? (x, z, y) => platformAt(x, z, y) || trains.at(x, z, y) : platformAt; // others take its presence as a sign that all platforms are there
   for (let n = 0; n < PATIENCE && ctx.postsIndexed === false; n++) yield true; // or people would wait inside the new glass
-  ctx.platforms = platforms;
+  ctx.platforms = trains ? platforms.concat(trains.waits) : platforms;
   ctx.stats.tramPlatforms = { count, triangles: tris, railing: railed };
 }
 

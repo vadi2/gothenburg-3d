@@ -478,7 +478,7 @@ export default {
         const pair = it.on.w > 1.7 && rand() < 0.25, place = platformSpot(it, pair);
         if (!place) return;
         const members = pair ? circle(2) : [person(0, 0, 0, rand() < 0.45 ? POSE_PHONE : POSE_NONE)];
-        addGroup({ mode: 'stand', waiting: true, x: place.x, z: place.z, y: 0.3, at: highAt(place.x, place.z), h: place.h, it, place, members });
+        addGroup({ mode: 'stand', waiting: true, x: place.x, z: place.z, y: it.on.top ?? 0.3, at: highAt(place.x, place.z), h: place.h, it, place, members });
       } else if (it.kind === 'bench') {
         if (solidAt(it.x, it.z) || solidAt(it.x + Math.sin(it.h) * 0.5, it.z + Math.cos(it.h) * 0.5)) return;
         const two = rand() < 0.4, side = between(0.3, 0.5) * (rand() < 0.5 ? 1 : -1);
