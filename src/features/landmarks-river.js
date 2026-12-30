@@ -17,6 +17,7 @@ import { harbourPool } from '../landmarks/harbour-pool.js';
 import { posthuset } from '../landmarks/post-office.js';
 import { artMesh } from '../landmarks/graffiti.js';
 import { EIRA, VIKING, clearShips } from '../landmarks/afloat.js';
+import { eira } from '../landmarks/eira.js';
 import { MOAT_BOAT } from '../landmarks/moat-boat.js';
 import { THREE_MASTER } from '../landmarks/three-master.js';
 import { DROP } from '../core/low-water.js';
@@ -1442,51 +1443,6 @@ function shelter(s, screens, ring, height, ground) {
     for (const o of [0.5, w - 0.5]) s.box(u + o - 0.04, u + o + 0.04, V - 0.44, V - 0.18, y - 0.3, y + 0.42, STEEL);
   }
   return [[-L + 0.4, V - 0.5], [L - 0.4, V - 0.5], [L - 0.4, V + 0.1], [-L + 0.4, V + 0.1]].map((p) => world(...p));
-}
-
-/**
- * The ship "Eira" at Skeppsbron. Only its name and outline (38 x 7 m) are known from the map data, so this is a plain
- * old passenger boat of that size, not a portrait.
- */
-function eira(s) {
-  s.at(-612.2, -202.6, 0.853); // u points north-east to the bow, -v to the quay
-  const HULL = '#26384a', WHITE_ = '#efece3', WOOD = '#8a5f3c', DECK = '#a58a63', L = 18.6, B = 3.35;
-  s.finish([HULL, WHITE_], 0.35); s.finish([WOOD], 0.45);
-  const sheer = (t) => 1.75 + (t > 0 ? 1.15 : 0.5) * t * t;
-  const hull = (t, y) => {
-    const h = Math.max(0, Math.min(1, y / sheer(t))), a = Math.abs(t);
-    return [t * (L - (t > 0 ? 1.8 : 1.2) * (1 - h)), B * (0.9 + 0.1 * h) * Math.max(0, t > 0 ? 1 - a ** (2 + 1.2 * h) : (1 - a ** (2.6 + 2 * h)) ** 0.8)];
-  };
-  const T = Array.from({ length: 25 }, (_, i) => Math.sin(((i / 12 - 1) * Math.PI) / 2));
-  const LEVELS = [() => -1.4, () => 0.25, (t) => sheer(t) * 0.6, (t) => sheer(t) - 0.35, sheer, (t) => sheer(t) + 0.12];
-  const PAINT = ['#703832', HULL, HULL, WHITE_, WOOD];
-  for (const d of [-1, 1]) s.grid(LEVELS.map((f) => T.map((t) => { const [u, w] = hull(t, f(t)); return [u, d * w, f(t)]; })), (r) => PAINT[r], d < 0);
-  for (let i = 0; i < T.length - 1; i++) {
-    const [a, wa] = hull(T[i], 9), [b, wb] = hull(T[i + 1], 9), ya = sheer(T[i]) - 0.05, yb = sheer(T[i + 1]) - 0.05;
-    s.quad([a, -wa, ya], [b, -wb, yb], [b, wb, yb], [a, wa, ya], DECK);
-  }
-  // Long saloon, upper deck with railing and wheelhouse, funnel and mast.
-  const cabin = [[-12, -2.4], [8, -2.4], [9.2, 0], [8, 2.4], [-12, 2.4]];
-  s.prism(cabin, 1.6, 4.1, WHITE_, DECK);
-  s.windows(cabin, 2.5, 3.6, WOOD, { step: 1.7, gap: 0.4, out: 0.04 });
-  s.windows(cabin, 2.6, 3.5, HALL, { step: 1.7, gap: 0.6, out: 0.07 });
-  s.prism(offset(cabin, 0.45), 4.1, 4.25, WHITE_, DECK, WHITE_);
-  s.railing(offset(cabin, 0.35), 4.25, 1, WHITE_, 1.6);
-  const wheel = [[3.6, -1.5], [6.2, -1.5], [6.8, 0], [6.2, 1.5], [3.6, 1.5]];
-  s.prism(wheel, 4.2, 6.5, WOOD, WHITE_);
-  s.windows(wheel, 5.2, 6.2, HALL, { step: 1, gap: 0.2, out: 0.05 });
-  s.prism(offset(wheel, 0.3), 6.5, 6.65, WHITE_, WHITE_, WHITE_);
-  s.beam([-0.5, 0, 4.2], [-0.8, 0, 7.6], 0.62, 0.58, '#c9a13b', 14, true);
-  s.beam([-0.8, 0, 7.6], [-0.86, 0, 8.3], 0.6, 0.58, '#22282c', 14, true);
-  s.beam([10.8, 0, 1.8], [10.5, 0, 11], 0.13, 0.06, WOOD, 8, true);
-  s.rope([10.5, 0, 10.6], [L - 0.3, 0, 3]); s.rope([10.5, 0, 10.6], [6, 0, 6.6]);
-  for (const d of [-1, 1]) for (let u = -10; u <= 6; u += 4) s.rope([u, d * 3.2, 1.8], [u, d * 2.8, 4.1]);
-  // Gangway, fenders and mooring lines to bollards on the quay.
-  const Q = DROP + 0.12, rise = 1.85 - Q;
-  s.quad([-2, -6.2, Q], [-0.7, -6.2, Q], [-0.7, -3, 1.85], [-2, -3, 1.85], WOOD, true);
-  for (const u of [-2, -0.7]) { s.beam([u, -6.2, Q + 1], [u, -3, 2.85], 0.03, 0.03, WHITE_, 4); for (const t of [0, 0.5, 1]) s.beam([u, -6.2 + 3.2 * t, Q + rise * t], [u, -6.2 + 3.2 * t, Q + 1 + rise * t], 0.03, 0.03, WHITE_, 4); }
-  for (const u of [-9, -4, 3, 8]) s.beam([u, -3.45, 0.2], [u, -3.45, 1.3], 0.2, 0.2, '#1d1f20', 8, true);
-  for (const [u, q] of [[13, 16], [-14, -17]]) { s.beam([q, -5, DROP - 0.3], [q, -5, DROP + 0.55], 0.2, 0.24, '#2b2e30', 8, true); s.rope([u, -2, sheer(u / L)], [q, -5, DROP + 0.45]); }
 }
 
 // ---------------------------------------------------------------- geometry kit
