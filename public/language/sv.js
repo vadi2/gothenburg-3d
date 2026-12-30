@@ -191,6 +191,7 @@ export default {
   'By theme': 'Efter tema',
   complete: 'komplett',
   'Read its story': 'Läs om huset',
+  'A stamp is gold without a hint, silver with one and bronze with all.': 'Ett märke är guld utan tips, silver med ett och brons med alla.',
   'Your clue now': 'Din ledtråd nu',
   '{far} away': '{far} bort',
   'Back to this clue': 'Tillbaka till ledtråden',

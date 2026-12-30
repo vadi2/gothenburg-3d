@@ -33,6 +33,7 @@
 #clue-hunt.found strong { display: block; margin-bottom: 4px; font-size: 19px; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; } /* maskinverkstaden in one line */
 #clue-hunt.found p { margin: 0; text-wrap: balance; }
 #clue-hunt.found .district { margin-top: 6px; font-size: 13px; }
+#clue-hunt.found .district.full { font-weight: 700; }
 #clue-hunt.found .acts button:not(.main) { background: #1d2b3818; }
 .stamp svg { display: block; width: 100%; }
 @keyframes stamped { 0% { opacity: 0; transform: scale(2.1) rotate(9deg); } 65% { opacity: 1; transform: scale(.95) rotate(-4deg); } 100% { transform: rotate(-3deg); } }
@@ -86,6 +87,8 @@ html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; 
 #clue-album ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 16px 14px; margin: 0; padding: 0; list-style: none; }
 #clue-album li button { display: block; width: 100%; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.25; }
 #clue-album li span { display: block; margin: 6px -5px 0; overflow-wrap: anywhere; hyphens: auto; } /* a little wider than the stamp: Masthuggskyrkan in one line */
+#clue-album small { display: block; font-size: 12px; font-weight: 400; color: #4c5a66; }
+#clue-album .legend { margin: 12px 0 0; font-size: 14px; color: #4c5a66; text-wrap: balance; }
 #clue-album .stamp svg { filter: drop-shadow(0 1px 2px #0005); }
 #clue-album .stamp:hover svg { filter: drop-shadow(0 3px 6px #0007); }
 #clue-album .empty b { display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 120 / 150; border: 2px dashed #1d2b3866; color: #1d2b3880; font-size: 40px; }
