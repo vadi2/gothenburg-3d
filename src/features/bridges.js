@@ -69,7 +69,7 @@ import { byShed } from '../landmarks/moat-boat.js';
 import { LEVEL, crossesStreet, streetsBeside } from '../bridges/streets-beside.js';
 import { leans, HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, isJetty, layWedges, openPlan, packPlan, onwards } from '../bridges/plan.js';
 import { endWalls, isSolid } from '../bridges/passages.js';
-import { openWedges } from '../bridges/wedges.js';
+import { openBends, openWedges } from '../bridges/wedges.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
 const planFile = import.meta.env?.PROD ? readPlan().catch((err) => console.warn(`bridges: ${err.message}; working them out here`)) : null;
@@ -176,6 +176,7 @@ export default {
       surface.quad(...at(tip), ...at(b), ...at(a), ...at(tip), 'asphalt');
       if ([a, b].some((q) => inWater(...q))) structure.quad(...at(a, 0.4), ...at(b, 0.4), ...at(b), ...at(a), 'granite');
     }
+    for (const bend of openBends(decks, deckAt, (x, z, y) => holeBeside(x, z, y) !== null || noRailAt(coveredAt, x, z, y, null))) drawBend(bend, surface, structure, bars);
     const starts = dashStarts(segments);
     for (const d of decks) drawLines(d, lines, deckAt, starts.get(d.s));
     for (const d of decks) if (d.land && !d.rail) closeEnds(d, structure, bars, deckAt, coveredAt);
@@ -818,6 +819,15 @@ function closeEnds(d, structure, bars, deckAt, coveredAt) {
     const c = [p.x + uz * w, p.z - ux * w, p.x - uz * w, p.z + ux * w], at = (y0, y1, o, k) => o.quad(c[0], p.y + y0, c[1], c[2], p.y + y0, c[3], c[2], p.y + y1, c[3], c[0], p.y + y1, c[1], k);
     at(0.24, 1, bars, 'iron'); at(0.19, 0.24, structure, 'iron'); at(1, 1.05, structure, 'iron'); at(-0.45, 0.12, structure, 'concrete');
   }
+}
+
+/** Asphalt or paving in the triangle that stays open on the outer side of a bend between two decks; where nothing goes on beyond it, its edge and the railing as well (openBends in wedges.js). */
+function drawBend({ tip, a, b, colour, open }, surface, structure, bars) {
+  const at = ([x, y, z], up) => [x, y + up, z], across = (y0, y1, o, k) => o.quad(...at(a, y0), ...at(b, y0), ...at(b, y1), ...at(a, y1), k);
+  surface.quad(...at(tip, -0.03), ...at(b, -0.03), ...at(a, -0.03), ...at(tip, -0.03), colour);
+  if (!open) return;
+  across(-0.45, 0.12, structure, 'concrete'); across(0.24, 1, bars, 'iron');
+  across(0.19, 0.24, structure, 'iron'); across(1, 1.05, structure, 'iron');
 }
 
 /** Wall across a deck on land, down to the ground, where a solid part of it ends (endWalls in passages.js). */
