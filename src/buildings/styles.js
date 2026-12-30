@@ -26,3 +26,9 @@ export const SOBER = 64; // added to the floors of a wall without a moulding und
 export const ENTRANCES = 5; // a post-war block has a stairwell every so many bays, see the shader
 export const GARAGE_DOORS = 2, SHED_DOOR = 3, STEPS = 4, DRESSED = 5; // sent to the shader as the "floors" of a plain wall
 export const DORMER = [1.3, 1.5]; // m, width and height of the front of a dormer
+/**
+ * Wear is the exception (CLAUDE.md): a house shows all of it or none, and its seed says which. fract(seed / 255 * WORN_BY) is over WORN on 24 of the 256 seeds,
+ * hardly ever on one that a look has chosen, and over WORN_WORKS on a quarter of them, for works and halls. The one choice for runs, stains, flakes and moss, also in the shader.
+ */
+export const WORN_BY = 132, WORN = 0.9, WORN_WORKS = 0.75;
+export const isWorn = (seed, style) => ((seed / 255) * WORN_BY) % 1 > (style === INDUSTRY ? WORN_WORKS : WORN);

@@ -1,7 +1,7 @@
 // Eklanda in Mölndal, x 0 to 560 and z 5740 to 6480: homes of about 1990 to 2010 below a wooded hill, with a school and a nursery (T63). Beyond the height grid of the city.
 // The villas at Strågatan and in Fässbergs by, which pipeline/fassberg.py places, are of the same kinds.
 // Outlines, eaves, roofs, the side with the front door and the way to the garages: pipeline/eklanda.py, which gives every house a look by its place. The colours of the walls, the doors and the windows are a guess: docs/reference/eklanda.md.
-import { LAMELLA, PLAIN, WOOD } from '../styles.js';
+import { isWorn, LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 import { boxMiddle } from './settle.js';
 
@@ -42,8 +42,7 @@ const HOMES = {
   ekBrown: { walls: ['#dfd6c0', '#e4e0d2', '#c9b48a'], boards: 1, sides: TWIN(WHITE, '#6b4a35'), single: VILLA(WHITE, '#6b4a35'), short: NARROW(WHITE, '#6b4a35'), ...TILES },
 };
 
-/** Of the shader's 255 sorts of wall those that have aged least: paint that holds, and no streaks below the eaves (`age` in facade-shader.js). */
-const KEPT = Array.from({ length: 255 }, (_, i) => i).filter((i) => [[43.7, 0.33], [47.3, 0.5], [71.3, 0.5]].every(([by, most]) => (i / 255 * by) % 1 < most));
+const KEPT = Array.from({ length: 255 }, (_, i) => i).filter((i) => !isWorn(i)); // new houses
 const SHORT = 9.7; // m: a front that has no room for the long one
 export const WAYS = 12; // the sides that `front` counts, from east over north
 export const turned = (n) => [Math.cos(n * Math.PI * 2 / WAYS), Math.sin(n * Math.PI * 2 / WAYS)];
