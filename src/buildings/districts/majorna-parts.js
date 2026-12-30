@@ -24,7 +24,7 @@ export const LOOKS = {
   // Low yard houses behind the brewery Kronan, which is features/landmarks/kronan.js.
   kronanYard: flat(['#8a5142'], { brick: 1 }),
   // Karl Johansgatan 29, the clothing factory Lyon of the 1930s, now offices: pale yellow, one even row of windows on each floor (their frames are dark, which no look gives yet), a low hipped roof of pale green sheet. The wall is read off the edge of a photo of number 27, the roof off the aerial.
-  karlJohan29: { style: LAMELLA, tight: 1, stack: 0, hall: 4, walls: ['#ddcf9f'], roof: 'hipped', pitch: 0.3, sheet: '#b3cbb9', cap: '#b3cbb9' },
+  karlJohan29: { style: LAMELLA, tight: 1, plain: 1, stack: 0, hall: 4, walls: ['#ddcf9f'], roof: 'hipped', pitch: 0.3, sheet: '#b3cbb9', cap: '#b3cbb9' },
   hallGreen: hall('#8fa79b', '#a3b8ac'), hallMoss: hall('#5f6a5e', '#59655a'), hallPale: hall('#8a8f91', '#a8adb0'),
   // Karl Johansgatan 13 and 17, 1881 and 1882, and between and behind them what was built after 1985.
   oktantenSheet: { style: LANDSHOVDING, walls: ['#d6d5cc'], seed: 205, roof: 'gabled', sheet: '#5f6467' },
