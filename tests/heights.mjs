@@ -19,8 +19,8 @@ const RULES = {
   'still on a guess, beyond the survey': { limit: 2950, is: (b) => b.g && !b.e && !surveyed(...middle(b.r[0])) },
   'a garage or shed over 7 m': { limit: 30, is: (b, h) => OUTBUILDING.has(b.c) && h > 7 },
   'a one-family house over 14 m': { limit: 20, is: (b, h) => HOME.has(b.c) && h > 14 },
-  // A part cut out of a house (a terrace below the roof of its slab, a recess) is not a house: only what rises above the larger part that it is joined to counts.
-  'more than four times as high as it is wide, over 12 m': { limit: 29, is: (b, h, size) => h > 12 && h > 4 * Math.sqrt(size) && h - besideIt(b, size) > 4 * Math.sqrt(size) },
+  // A part cut out of a house (a terrace below the roof of its slab, a recess) is not a house: whatever stands no more than 3 m above the larger part that it is joined to is left out.
+  'more than four times as high as it is wide, over 12 m': { limit: 30, is: (b, h, size) => h > 12 && h > 4 * Math.sqrt(size) && h > besideIt(b, size) + 3 },
   'flats lower than a door': { limit: 40, is: (b, h, area) => b.c === 'apartments' && area > 100 && h < 2.3 },
   'the data without its roofs (run pipeline/set_roofs.py)': { limit: 0, is: (b) => b === buildings[0] && !(buildings.some((o) => o.ro) && buildings.some((o) => o.rx)) },
   'the data without its floors (run pipeline/set_floors.py)': { limit: 0, is: (b) => b === buildings[0] && !(buildings.some((o) => o.f > 0) && buildings.some((o) => o.f < 0)) },
