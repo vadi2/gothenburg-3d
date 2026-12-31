@@ -29,6 +29,7 @@ import { PRISON_GROUND } from '../yards/harlanda-prison-yard.js';
 import { HEDEN_GROUND } from '../yards/heden-play.js';
 import { NACKROS_GROUND } from '../yards/nackros-play.js';
 import { JUBILEE_GROUND } from '../yards/jubileumsparken.js';
+import { SILVERKALLA_GROUND } from '../yards/silverkalla-beds.js';
 import { STAGE_GROUND } from '../yards/teatern-stage.js';
 import { ENTRANCE_GROUND } from '../yards/entrance-ground.js';
 import { SLOTTSSKOGEN_GROUND } from '../yards/slottsskogen-ground.js';
@@ -175,7 +176,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ...GRIMMERED_GROUND,
   ...BLACK_ROW_GROUND,
   ...ROW_GROUND, ...PLACE_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND,
-  ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...SKALLTORP_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...PLATFORM_GROUND, ...HEDEN_GROUND, ...NACKROS_GROUND, ...JUBILEE_GROUND, ...STAGE_GROUND, ...SLAB_FLOORS, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND,
+  ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...SKALLTORP_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...PLATFORM_GROUND, ...HEDEN_GROUND, ...NACKROS_GROUND, ...JUBILEE_GROUND, ...SILVERKALLA_GROUND, ...STAGE_GROUND, ...SLAB_FLOORS, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND,
 ];
 const TURF = ['turf', 'deepturf', 'nightturf', 'paleturf', 'darkturf', 'brightturf'];
 const UNDER = [...TURF, 'grass', 'oldgrass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines, but not over a running track

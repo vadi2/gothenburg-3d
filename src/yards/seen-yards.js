@@ -4,6 +4,7 @@ import { ALLOTMENT_GROUND, ALLOTMENT_KEPT, allotmentPlay } from './allotment-squ
 import { COURTYARD_GROUND, COURTYARD_KEPT, courtyardPlay } from './brantings-courts.js';
 import { REDBERG_GROUND, REDBERG_KEPT, redbergPlay } from './redbergslid-courts.js';
 import { KLIPPAN_KEPT } from './klippan-garden.js';
+import { SILVERKALLA_KEPT } from './silverkalla-beds.js';
 import { TERRACE_YARD_GROUND, TERRACE_YARD_KEPT, terraceBenches } from './masthugg-terrace-yard.js';
 import { SLOPE_GROUND, SLOPE_KEPT, slopePlay } from './nursery-slope.js';
 import { onGround } from './skar-play.js';
@@ -31,7 +32,7 @@ export const SEEN_GROUND = [
 ];
 const TRAM_LOOP = [[1547.7, -411.8], [1552, -428], [1556, -442.6], [1562, -439], [1574.5, -431.8], [1589, -424], [1584, -408], [1581, -392]]; // the open yard before Gårdahallen's northern gates, where the trams turn
 /** Rings in which nothing is planted or set out by chance. */
-export const SEEN_KEPT = [TRAM_LOOP, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERRACE_YARD_KEPT, ...COURTYARD_KEPT, ...REDBERG_KEPT, ...SLOPE_KEPT, ...PARK_KEPT];
+export const SEEN_KEPT = [TRAM_LOOP, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERRACE_YARD_KEPT, ...COURTYARD_KEPT, ...REDBERG_KEPT, ...SLOPE_KEPT, ...PARK_KEPT, ...SILVERKALLA_KEPT];
 
 /** For placePlay(). */
 export const seenPlay = (ctx) => [
