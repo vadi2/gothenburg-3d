@@ -1,9 +1,10 @@
-# Gamlestaden, Marieholm and Bagaregården from above: three steel bridges, tracks in trenches, orange roofs
+# Gamlestaden, Marieholm and Bagaregården from above: three steel bridges, flat tracks, orange roofs
 T29, 30 December. x 1980 to 3420, z -2560 to -1120, set beside the city's aerial photos of 2025 and 2021 ([city's open data](https://opengeodata.goteborg.se), CC0). Standard only, 12:00, on 99c7b2642.
 **Most houses, sheds, yards and car parks lie where they should, and most roofs have the right colour.** All sizes are read off the aerial photos (o), good to about 1 m on the ground and 3 m on what stands high, which leans. Colours are those of hazy pictures from the air: take them as the relation between two surfaces.
 What T77 found here in [the east](from-above/west-east.md) and [the middle](from-above/middle.md) is only named where a size is added: also there are the sawtooth hall (2290,-1950), the quay square by the river houses, the offices' glass court, the halls of the ball-bearing works, the switchgear.
 
 ## Three steel bridges over Säveån (2080,-2100; row 287)
+Built by #2786 (`src/bridges/marieholm-steel.js`), looked at on 799b759cc beside the aerial photo of 2025: right. What follows about the game is from before.
 Game: 2045,-2075 from 4 m up facing yaw 60; 2060,-2110 from 149 m up, straight down.
 - *Game*: two concrete decks with a track each, on round pillars that stand in the river, and a slightly arched road deck; dark green railings on all three. Nothing stands above any of them. T77 has them in three lines of [the middle](from-above/middle.md), (2060,-2080), (2090,-2095) and (2095,-2160); here are the sizes. Whoever builds them deletes those lines too.
 - **Real: the two railway bridges are long steel boxes of open bars, the road bridge hangs from a pair of white arches.** They are the largest things by this river and stand side by side.
