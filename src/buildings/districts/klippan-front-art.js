@@ -6,7 +6,7 @@ import { tools } from './wall-art.js';
 
 const PORTALS = [[6.4, 11.2], [22.6, 28.1], [39.5, 44.3]], BAYS = [[14.4, 16.9, 1], [17.2, 19.7, 0], [31, 33.5, 1], [33.9, 36.3, 0]]; // 1: the far end is flush with the wall
 const DEEP = 0.86, HIGH = 3.2, OUT = 0.62, SURVEYED = 50.6;
-const CONCRETE = '#a7a6a0', BLACK = '#1d1f20', ZINC = '#4d5e63', SEAM = '#415156', LIT = '#5a5548';
+const CONCRETE = '#a7a6a0', BLACK = '#1d1f20', ZINC = '#4d5e63', SEAM = '#415156', LIT = '#5a5548', IRON = '#2f3335', DECK = 1.75;
 
 export const KLIPPAN_FRONT = {
   klippanFront({ t, at, paint, plaster, flat, pane, box, ux, uy, nx, ny }, _, w) {
@@ -37,6 +37,21 @@ export const KLIPPAN_FRONT = {
         paint(BLACK); face.flat(m - 0.72, m + 0.72, y0, y1, 0.03);
         face.pane(m - 0.65, m - 0.03, y0 + 0.07, y1 - 0.07, 0.045); face.pane(m + 0.03, m + 0.65, y0 + 0.07, y1 - 0.07, 0.045);
       }
+    }
+  },
+  /** The balconies on the gables, whose roofs the survey has: to the south one storey up under the eaves and one beside it up in the gable, to the north only that one. */
+  klippanGable({ paint, flat, pane, box, ux, uy }, _, { L, eaves }) {
+    const south = uy > 0.4 ? 1 : 0; // the wall runs from the yard to the street there
+    const place = (from, upto) => (south ? [L - upto, L - from] : [from, upto]); // metres from the corner by the street
+    for (const [from, upto, roof] of south ? [[1.7, 4.5, eaves - 0.2], [4.5, 8.3, eaves + 2.3]] : [[5, 8.8, eaves + 2.3]]) {
+      const [a, b] = place(from, upto), floor = roof - 2.65;
+      const n = roof > eaves ? Math.round((b - a) / 1.2) : 0, wide = (b - a - 0.4) / n; // the lower one hangs before the wall's own windows
+      if (n) { paint(BLACK); flat(a + 0.15, b - 0.15, floor, floor + 2.3, 0.03); }
+      for (let i = 0; i < n; i++) pane(a + 0.2 + i * wide + 0.04, a + 0.2 + (i + 1) * wide - 0.04, floor + 0.08, floor + 2.22, 0.045);
+      paint(IRON); box(a, b, floor - 0.18, floor, DECK); box(a, b, roof - 0.12, roof, DECK);
+      box(a, b, floor + 0.98, floor + 1.04, DECK, DECK - 0.06);
+      for (let s = a + 0.02; s < b; s += 0.13) box(s, s + 0.02, floor, floor + 1, DECK - 0.02, DECK - 0.04);
+      for (const s of [a, b - 0.06]) { box(s, s + 0.06, floor, roof - 0.1, DECK, DECK - 0.06); box(s, s + 0.04, floor + 0.98, floor + 1.04, DECK); box(s + 0.01, s + 0.03, floor + 0.1, floor + 0.98, DECK - 0.06); }
     }
   },
 };

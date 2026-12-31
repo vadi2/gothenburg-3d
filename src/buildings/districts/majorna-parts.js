@@ -65,9 +65,9 @@ export const LOOKS = {
   // The flats on the street down to the river at Klippan: red-brown brick, portals of concrete and bays of zinc to the street (./klippan-front-art.js), under a steep saddle of blue-grey sheet.
   // Its ridge is about 22 m above the sea by its lean and shadow on the aerial photos; a box over each portal, eight towards the yard. Left out: the terrace cut into the roof beside each of the three.
   klippanFlats: {
-    style: LAMELLA, fresh: 1, walls: ['#6b473b'], brick: 1, roof: 'gabled', pitch: 1, steep: 1, eaves: 0.2, sheet: '#76899a', soffit: '#4b5557', cap: '#4b5557', lights: 0,
-    balcony: [{ cols: ['#2f3335'], every: 2, min: 30, to: [-0.8, -0.6] }, { cols: ['#2f3335'], every: 1, from: 0, min: 30, both: 1, to: [0.8, 0.6], at: [0.174, 0.501, 0.828] }], art: [{ kind: 'klippanFront', to: [0.815, 0.58], min: 45 }],
-    boxes: [{ col: '#5f7078', lid: '#8b9093', sill: 0.5, at: [0.13, 0.466, 0.815], wide: 3, to: [0.815, 0.58] }, { col: '#76899a', sill: 2.2, at: [0.07, 0.2, 0.31, 0.4, 0.52, 0.64, 0.73, 0.86], wide: 2, to: [-0.815, -0.58] }],
+    style: LAMELLA, fresh: 1, walls: ['#6b473b'], brick: 1, roof: 'gabled', pitch: 1, steep: 1, eaves: 0.2, sheet: '#6c7f8d', soffit: '#4b5557', cap: '#4b5557', lights: 0,
+    balcony: [{ cols: ['#2f3335'], every: 2, min: 30, to: [-0.8, -0.6] }, { cols: ['#2f3335'], every: 1, from: 0, min: 30, both: 1, to: [0.8, 0.6], overDoors: 1, at: [0.174, 0.501, 0.828] }], art: [{ kind: 'klippanFront', to: [0.815, 0.58], min: 45 }, { kind: 'klippanGable', max: 16, min: 10 }],
+    boxes: [{ col: '#5f7078', lid: '#8b9093', sill: 0.5, at: [0.13, 0.466, 0.815], wide: 3, to: [0.815, 0.58] }, { col: '#6c7f8d', sill: 2.2, at: [0.07, 0.2, 0.31, 0.4, 0.52, 0.64, 0.73, 0.86], wide: 2, to: [-0.815, -0.58] }],
   },
   allmannaTiles: { style: LAMELLA, plain: 1, walls: PALE, roof: 'gabled', tiles: 1, felt: '#a8674c' },
 };
@@ -93,8 +93,11 @@ const HOUSES = [
 /** Karl Johansgatan 13: a door under the balconies of the cut corner, as on the photo, instead of one beside it; the others, one towards the tram and two to the yard, where the game had put them. */
 const CORNER_DOORS = [-2215.6, 1044.4, -2232.4, 1055.2, -2229.5, 1039.2, -2234.8, 1044];
 
+/** One behind each portal of the flats at Klippan, see ./klippan-front-art.js. */
+const PORTAL_DOORS = [-3654, 2037.3, -3663.8, 2023.5, -3673.6, 2009.7];
+
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
-  for (const b of buildings) if (b.look === 'karlJohan13') b.doors = CORNER_DOORS;
+  for (const b of buildings) if (b.look === 'karlJohan13') b.doors = CORNER_DOORS; else if (b.look === 'klippanFlats') b.doors = PORTAL_DOORS;
   return found;
 }
