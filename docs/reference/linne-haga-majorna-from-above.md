@@ -58,7 +58,7 @@ Game: -262,540 from 30 m up facing yaw 235; -282,545 facing yaw 215.
 - **Gegerfeltska villan's roof** is pale: near-white in 2021, `#c3c8cc` to `#d3d8dc`, pale blue-green in 2025, `#bacac9`, when a scaffold with white cloth stood round the house. *Game*: blue-grey.
 
 ## Kungsladugårdsskolan (-2700,2480; row 228)
-**Built (T39)**: the copper boxes, the yard's grey ground with its hedges and play strip, worn earth behind the trees. Left: the mounds and play places there, the pale parts of the roof, the strip's red-brown colour, the round frame. "Game" below is the state before.
+**Built (T39)**: the copper boxes, the yard's grey ground with its hedges and play strip, worn earth behind the trees. Since 31 December also the pale parts of the roof, the strip's red-brown colour, the fence and the round frame; the mesh fence of the preschool on the map, which ran across the yard, is gone. Left: the mounds and play places behind the trees, the ring of logs. "Game" below is the state before.
 
 Game: -2650,2500 from 224 m up, straight down; -2640,2560 from 45 m up facing yaw 310. For the school itself see [Playgrounds and small places](playgrounds-and-small-places.md).
 

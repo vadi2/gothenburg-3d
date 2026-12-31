@@ -15,7 +15,7 @@ window in the nearly blind east end; a glazed bay under an orange awning over th
 Tower: brick, ridge east to west, dark glazed bands, balconies at the narrow ends. In front: a brick house of three floors under a faceted
 blue-green roof with dormers and a deck on top, and an office with a glazed gable. West: a pale house with a tiled roof.
 
-**Estimated.** All heights. The brick of the brewery is 16.4 m, its eaves 21.9 m and its highest ridge 28.4 m, from the storeys in the photo
+**Estimated.** All heights. The brick of the brewery is 16.4 m, its eaves 21.9 m and its long ridge 27.6 m, from the storeys in the photo
 (about 2.9 m each) checked against the aerial; the map data says 19.8 m. The tower's eaves are 28.6 m, its ridge 37 m. The river front is drawn without the
 gap that the map shows at the west gable, because the photo shows one unbroken wall there.
 
