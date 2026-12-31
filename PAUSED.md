@@ -11,7 +11,7 @@ This branch is `claude/t41-roofs-from-above` (commit a9c3561f1) plus this file. 
 
 ## Next
 1. Read `CLAUDE.md` again (rules may have changed), run `node scripts/usage-gate.mjs`.
-2. In `claude/t41-roofs-from-above`: merge `origin/main` once. In `src/buildings/districts/works.js` drop the `...Seen` looks: `asSeen` of #2438 does the same now. Keep `...Flat`. Change the line about it in `docs/reference/roofs-from-above.md`. Have that small change reviewed.
+2. In `claude/t41-roofs-from-above`: merge `origin/main` once. On 31 December `main` was 420 commits ahead and conflicted in eight files: `docs/found/t43.md`, `docs/reference/from-above/middle.md`, `pipeline/ghosts.py`, `districts/index.js`, `extrude.js`, `roof-works.js`, `roofs.js`, `roof-cars.js`. Look first whether others repaired the same places since. In `src/buildings/districts/works.js` drop the `...Seen` looks: `asSeen` of #2438 does the same now. Keep `...Flat`. Change the line about it in `docs/reference/roofs-from-above.md`. Have that small change reviewed.
 3. `node tests/run-all.mjs --jobs=2`, do what it says under "Next", put its line in the text below, push, open the pull request with auto-merge.
 
 ## After that, by place (x, z)
