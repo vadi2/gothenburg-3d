@@ -247,10 +247,10 @@ export default {
         if (!l || on.includes(l)) return;
         on.push(l);
       }
-      const k = v.route.indexOf(exit), from = v.route[k - 1] ?? v.lane, x = exit.from.crossing, to = on.at(-1);
-      v.route.length = k;
+      v.route.length = v.route.indexOf(exit);
       v.route.push(...on);
-      if (x?.holders.has(v)) x.holders.set(v, { from, to, path: wayAcross(from, to, v) }); // it keeps its place at the fork
+      const holders = exit.from.crossing?.holders, held = holders?.get(v), i = held ? held.path.lanes.indexOf(exit) : -1;
+      if (i > 0) holders.set(v, { from: held.from, to: on.at(-1), path: wayAlong([...held.path.lanes.slice(0, i), ...on], v) }); // it keeps its place at the fork
     }
 
     function moveTo(v, side) {
@@ -1353,7 +1353,11 @@ function turnSpeed(a, b) {
 const after = (v, lane) => (lane === v.lane ? 0 : v.route.indexOf(lane) + 1);
 /** The way v takes over a crossing, from the stop line on `from` to the first metres of `to`: x, z every 1.5 m. */
 function wayAcross(from, to, v) {
-  const next = after(v, from), lanes = [from, ...v.route.slice(next, v.route.indexOf(to, next) + 1)], side = to.wide || from.wide ? v.side || (v.looks < 0.5 ? 0.5 : -0.5) : 0; // from the middle there are two ways on, see sideOn
+  const next = after(v, from);
+  return wayAlong([from, ...v.route.slice(next, v.route.indexOf(to, next) + 1)], v);
+}
+function wayAlong(lanes, v) {
+  const from = lanes[0], to = lanes.at(-1), side = to.wide || from.wide ? v.side || (v.looks < 0.5 ? 0.5 : -0.5) : 0; // from the middle there are two ways on, see sideOn
   const known = (from.ways ??= []).find((w) => w.side === side && w.lanes.length === lanes.length && w.lanes.every((l, i) => l === lanes[i]));
   if (known) return known;
   const p = {}, pts = [], at = []; // at: metres along the way
