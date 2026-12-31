@@ -3,9 +3,9 @@ const GLASS = '#33393d', BELL = [[0.5, 0], [0.5, 0.12], [0.43, 0.2], [0.39, 0.36
 
 export const SKANE = {
   /** The ground floor as flat arches of stone, one about every `every` metres, their edges in `dark`, with glass in `frame` between and the door where the wall has one. */
-  stonearches({ paint, quad, flat, pane }, { wall, dark, frame, every }, { L, foot, eaves, floors, bays, door }) {
-    const top = eaves / floors, n = Math.max(1, Math.round(L / every)), bw = L / n, hw = bw / 2 - 0.62, rise = 0.6, arch = 0.2, spring = top - 0.3 - rise, N = 10;
-    const Y = (x) => spring + rise * (1 - x * x), X = (i) => (2 * i) / N - 1;
+  stonearches({ paint, quad, flat, pane }, { wall, dark, frame, every, rise = 0.6 }, { L, foot, eaves, floors, bays, door }) {
+    const top = eaves / floors, n = Math.max(1, Math.round(L / every)), bw = L / n, hw = bw / 2 - 0.62, arch = 0.2, spring = top - 0.3 - rise, N = 10;
+    const Y = (x) => spring + rise * (rise > 0.6 ? Math.sqrt(1 - x * x) : 1 - x * x), X = (i) => (2 * i) / N - 1;
     for (let q = 0; q < n; q++) {
       const m = (q + 0.5) * bw, P = (i, d = 0, up = 0) => [m + (hw + d) * X(i), Y(X(i)) + up];
       paint(wall); for (const [a, b] of [[q * bw, m - hw], [m + hw, (q + 1) * bw]]) flat(a, b, foot, top, 0.12);
