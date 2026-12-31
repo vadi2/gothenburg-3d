@@ -130,7 +130,7 @@ const ROOFS = [
 export const LOOKS = {};
 
 /** Corners on the outline `ring` of the house, or up to 0.8 m past it, a hand's breadth inside: else the sides of a piece lie in the same plane as the wall under them, and both flicker. */
-function within(works, ring) {
+export function within(works, ring) {
   const plan = ring.map((v) => v / 10), p = plan.map((v, i) => (i % 2 ? -v : v)), n = p.length, IN = 0.06, walls = [];
   let area = 0;
   for (let i = 0; i < n; i += 2) area += p[i] * p[(i + 3) % n] - p[(i + 2) % n] * p[i + 1];

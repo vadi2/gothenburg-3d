@@ -33,12 +33,13 @@ Game: 650,60 from 110 m up facing yaw 105, pitch -25; 793,104 from 224 m up, str
 - **Real, both years: one even blue-grey**, `#8f9ea5` to `#adb6bb` in sun, `#65777b` on the slope in shade (2021), `#688895` to `#768c99` (2025); the folds show only by their light. T77 saw the same.
 - Along the inner edge a thin pale rim, and on each side a slim bridge for the lamps.
 
-## The red corner house at Kungsportsplatsen has a round turret (262,258; row 312)
-Game: 215,215 from 45 m up facing yaw 130, pitch -35; 285,256 from 149 m up, straight down.
-- *Game*: a plain hipped roof in the right red, its corner cut off flat; no yard.
-- **Real**: at the corner to the square, about (258,258), a **round turret about 8 m across with a pointed cap of the same red sheet**, the first thing one sees from Kungsportsplatsen. Five long box dormers on the slope to the square, six on the slope to Fredsgatan, a row of roof windows above each, and a **yard with five corners**, about 8 x 9 m, at (269,257).
-- The two houses south-east of it: *game* pink sheet beside a pale flat piece. Real: the first (285,267) has an open terrace (293,258) and a deep yard (288,265) behind its red front; the second, pale grey sheet, has a small yard of its own at (298,277).
-- The orange house (300,235) has **flat** roofs, brown-orange, with two round stair tops by the yard, about 7 and 4 m across; the game gives it pitched ones. Its neighbour's yard (280,225) is right.
+## The red corner house at Kungsportsplatsen has a round turret (262,258; row 312, built)
+Built in `src/buildings/districts/tradgardsgatan.js`; the outlines were cut in `pipeline/blocks/tradgardsgatan.py`. The street south-west of it is **Trädgårdsgatan** (this page said Fredsgatan), the square in front Harry Hjörnes plats.
+- **Roof** (aerials 2021 and 2025): at the corner to the square a **round turret about 8 m across with a low pointed cap of the same red sheet**, standing some 2 m over the eaves (from how far the photo leans). Five long box dormers on the slope to the square and five on that to Trädgårdsgatan, a row of roof windows above each. The city's base map has the **yard with five corners** (corners 268.1,254.4 to 278.5,255.7) and eaves at 19.4 m above the sea.
+- **Walls** (photo 7 in the city's report on the south-east of the old town, `Antikvariskt underlag Sydöstra City`, 2015, p. 22; the photo is the city's, so only looked at): pale warm yellow plaster over a grey-green foot; the ground floor, 5 m high, has tall round arches joined by a ledge at their springing, over it a heavy ledge on small brackets and a band of panels; tall first-floor windows under hoods. *Guesses*: the front to the square (the photo shows only Trädgårdsgatan), how many windows each floor has, all above the second floor.
+- **(285,267)**: cream plaster, three floors, about 11 m to the eaves by the photo; five windows. The base map draws one line from the corner house to Stora Nygatan, so its 22 m there means nothing: that is where the 17.6 m came from. Behind the red front roof an open yard and a low white terrace; the terrace's height, 5 m, is a guess.
+- **(290,287)**: a red front, about 9.5 m, dark below, with the bare wall of the next house high above it; pale grey sheet that rises to a small yard. How many windows, and how the ground floor looks behind the plants, is a guess.
+- **(308,238)**, whose walls are in `stora-nygatan.js`: clay-coloured sheet that rises from the eaves at Stora Nygatan (16.1) to the yard (19.4), a red slope to the lane in the north, and two round stair tops by the yard, about 7 and 4 m across.
 
 ## Blocks under one lid (row 313)
 Game: each from 149 m up, straight down.
