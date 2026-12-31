@@ -39,8 +39,11 @@ SLAB = [(-3736.8, 727.8), (-3727.9, 727.2), (-3727.7, 746.2), (-3732.8, 751.8), 
 
 
 CLEAR = [(-2927, 108), (-2920, 98), (-2905, 84), (-2890, 72), (-2884, 78), (-2893, 101), (-2909, 126)]  # no tree or bush grows here: the plate and the slope over the eastern mouth, and the bank beside it
-# The ground on top of the first metres of the tunnel in the east, behind the plate and the wall there: x, z of the mouth, the way into the hill, the height, from where to where along it and how far to both sides, and over how many m it ends.
-COVERED = {"mouth": (-2912.3, 109.5), "into": (-0.805, 0.593), "height": 8.3, "from": 8.8, "long": 24.0, "half": 7.5, "soft": 10.0}
+# In the west, by x: under the plates the ground is above the ceiling of the tunnel.
+ROOF = {"height": 12.12, "half": 6.8, "soft": 1.5, "from": WEST - 1.5, "to": -3725}
+# The ground on top of the first metres of the tunnel in the east, behind the plate and the wall there: x, z of the mouth, the way into the hill, the height, from where to where along it and how far to both sides, and over how many m it ends;
+# from the mouth to there it is only as wide as the plate that hides its edges, and as high as leaves the rim of the walls below that plate; without it the pit would be seen inside the tunnel, below the ceiling.
+COVERED = {"mouth": (-2912.3, 109.5), "into": (-0.805, 0.593), "height": 8.3, "from": 8.8, "long": 24.0, "half": 7.5, "soft": 10.0, "plate": 5.8, "beside": 0.6, "under": 7.5}
 
 
 def bare(data):
@@ -165,6 +168,8 @@ def ground(data, lines):
             new = np.where(np.abs(o) < SIDE, north[k] + (south[k] - north[k]) * share, real(x, z))
             low = np.minimum(new, bed[k])
             new = np.where((at < EDGE + LAP) & (np.abs(o) < HALF), low, new)
+            over = smooth(np.clip((ROOF["half"] + ROOF["soft"] - np.abs(o)) / ROOF["soft"], 0, 1)) * (at > ROOF["from"]) * smooth(np.clip((ROOF["to"] - at) / 10, 0, 1))
+            new = new + np.maximum(ROOF["height"] - new, 0) * over
             old = base(np.stack([x.ravel(), -z.ravel()], axis=1)).reshape(x.shape)
             cell = r * cols + c
             patch = sharp[cell] if cell in sharp else finer(fine.get(cell, none), N, m)
@@ -177,11 +182,13 @@ def ground(data, lines):
         for c in range(int((ex - 40 - head["x0"]) // size), int((ex + 40 - head["x0"]) // size) + 1):
             x, z = np.meshgrid(head["x0"] + c * size + np.arange(m + 1) * size / m, head["z0"] + r * size + np.arange(m + 1) * size / m)
             on, off = (x - mx) * ix + (z - mz) * iz, np.abs((z - mz) * ix - (x - mx) * iz)
-            much = smooth(np.clip((COVERED["long"] + COVERED["soft"] - on) / COVERED["soft"], 0, 1)) * smooth(np.clip((COVERED["half"] + COVERED["soft"] - off) / COVERED["soft"], 0, 1)) * (on > COVERED["from"])
+            wide = smooth(np.clip((COVERED["long"] + COVERED["soft"] - on) / COVERED["soft"], 0, 1)) * smooth(np.clip((COVERED["half"] + COVERED["soft"] - off) / COVERED["soft"], 0, 1))
+            plate = smooth(np.clip((COVERED["plate"] + COVERED["beside"] - off) / COVERED["beside"], 0, 1)) * (on > -1.5)
+            much = np.where(on > COVERED["from"], wide, plate)
             cell = r * cols + c
             patch = whole.get(cell, finer(fine.get(cell, none), N, m))
             now = base(np.stack([x.ravel(), -z.ravel()], axis=1)).reshape(x.shape) + patch / 100
-            lift = np.maximum(COVERED["height"] - now, 0) * much
+            lift = np.maximum(np.where(on > COVERED["from"], COVERED["height"], COVERED["under"]) - now, 0) * much
             if lift.max() > 0.01:
                 whole[cell] = np.round(patch + lift * 100).astype(int)
     return fine, whole, m

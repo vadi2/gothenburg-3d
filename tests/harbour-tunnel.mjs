@@ -12,7 +12,7 @@ const data = new URL('../public/data/', import.meta.url), packed = (name) => { c
 const read = (name) => JSON.parse(readFileSync(new URL(name, data)));
 const land = terrainField(read('terrain.json'), await packed('terrain.bin'), await packed('terrain-fine.bin')), ground = (x, z) => land.heightAt(x, z);
 const { segments } = read('roads.json'), T = findTrenches(segments, { ground });
-const WEST = [-3771, 749], EAST = [-2912, 110], ROOM = 5; // m: a train with its wire
+const WEST = [-3771, 749], EAST = [-2912, 110], ROOM = 5, CEILING = 5.9; // m above the rails: a train with its wire; OVER_TRACK in tunnel-mouths.js
 const here = ([x, z], r) => T.runs.filter((run) => run.rail && run.pts.some((p) => Math.hypot(p.x - x, p.z - z) < r));
 
 for (const [name, mouth, high] of [['west', WEST, 6.1], ['east', EAST, 1.4]]) {
@@ -20,8 +20,8 @@ for (const [name, mouth, high] of [['west', WEST, 6.1], ['east', EAST, 1.4]]) {
   check(`${name}: both tracks go down to the mouth and into the hill`, open.length === 2 && tubes.length === 2, `${open.length} open, ${tubes.length} covered`);
   const y = open.flatMap((r) => r.pts).filter((p) => Math.hypot(p.x - mouth[0], p.z - mouth[1]) < 8).map((p) => p.y);
   check(`${name}: they lie as deep as measured there, ${high} m`, y.length && y.every((h) => Math.abs(h - high) < 0.4), y.map((h) => h.toFixed(1)).join(' '));
-  const cover = Math.min(...tubes.flatMap((r) => r.pts).filter((p) => { const d = Math.hypot(p.x - mouth[0], p.z - mouth[1]); return d > 6 && d < 25; }).map((p) => ground(p.x, p.z) - p.y));
-  check(`${name}: the ground closes over the first metres of the tunnel`, cover > 4.5, `${cover.toFixed(1)} m from the rails up to it at least, more than 4.5`);
+  const cover = Math.min(...tubes.flatMap((r) => r.pts).filter((p) => { const d = Math.hypot(p.x - mouth[0], p.z - mouth[1]); return d > 5 && d < 50; }).flatMap((p) => [-1, 0, 1].map((k) => ground(p.x + p.nx * p.hw * k, p.z + p.nz * p.hw * k) - p.y)));
+  check(`${name}: behind the beam no ground shows below the ceiling`, cover > CEILING, `${cover.toFixed(2)} m from the rails up to it at least, more than ${CEILING}`);
 }
 
 // A plate, a slope or a fence on a plate may hang over the tracks, but not in the way of a train.

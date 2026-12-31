@@ -13,7 +13,7 @@ Hamnbanan, two tracks: the western mouth at (-3771,749), the eastern one at (-29
 - East: one orange plate of about 10 x 12 m, an orange slope in the south, brown fences, and in the north a bank of sand-coloured gravel along the trough.
 
 **A guess**
-- How high the plates lie: 13.4 in the west and 8.6 in the east, which is the ground beside them. No photo from the street was found.
+- How high the plates lie: 13.5 in the west and 8.6 in the east, which is the ground beside them. No photo from the street was found.
 - What they are made of: here painted concrete.
 - The slope in the tunnel itself, which nobody sees: 3 %.
 

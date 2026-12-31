@@ -10,14 +10,14 @@ const POST = 1.9, POST_WIDE = 0.07, GAP = 1.5; // m: how high a fence is, how th
 
 // The plates: `top` in m above the quay, corners clockwise as seen from above, x and z in m.
 export const PLATES = [
-  { top: 13.4, colour: ORANGE, ring: [[-3771.9, 744.9], [-3762.1, 741.1], [-3758.3, 753.1], [-3769, 756.2]] },
-  { top: 13.4, colour: PALE, ring: [[-3762.1, 741.1], [-3738.3, 731.8], [-3741.9, 747.2], [-3758.3, 753.1]] },
+  { top: 13.5, colour: ORANGE, ring: [[-3771.9, 744.9], [-3762.1, 741.1], [-3758.3, 753.1], [-3769, 756.2]] },
+  { top: 13.5, colour: PALE, ring: [[-3762.1, 741.1], [-3738.3, 731.8], [-3741.9, 747.2], [-3758.3, 753.1]] },
   { top: 8.6, colour: ORANGE, ring: [[-2922.8, 108.8], [-2915.9, 104.8], [-2908.7, 114], [-2916.7, 119.1]] },
 ];
 // The slopes: the edge at their top, at the height of the plate, and the edge at their foot, which lies on the ground, from one end to the other.
 export const SLOPES = [
-  { top: 13.4, colour: SHADED, high: [[-3771.9, 744.9], [-3762.1, 741.1], [-3738.3, 731.8]], low: [[-3783.6, 749], [-3768.8, 735.8], [-3741.2, 731.2]] },
-  { top: 13.4, colour: ORANGE, high: [[-3741.9, 747.2], [-3758.3, 753.1], [-3769, 756.2]], low: [[-3742.6, 748.2], [-3756.3, 758.9], [-3780.7, 760.6]] },
+  { top: 13.5, colour: SHADED, high: [[-3771.9, 744.9], [-3762.1, 741.1], [-3738.3, 731.8]], low: [[-3783.6, 749], [-3768.8, 735.8], [-3741.2, 731.2]] },
+  { top: 13.5, colour: ORANGE, high: [[-3741.9, 747.2], [-3758.3, 753.1], [-3769, 756.2]], low: [[-3742.6, 748.2], [-3756.3, 758.9], [-3780.7, 760.6]] },
   { top: 8.6, colour: ORANGE, high: [[-2908.7, 114], [-2916.7, 119.1]], low: [[-2893.2, 102.7], [-2911.5, 123.4]] },
 ];
 // The walls of the western trough where the ground itself has it, from the end of tunnel-mouths.js on: their faces close behind the walls that plot-edges.js draws from the city's survey, which begin a few metres further on.
@@ -28,8 +28,8 @@ const GREY = '#3c3f40', BROWN = '#7d5236';
 export const FENCES = [
   { colour: GREY, line: [[-3741.2, 730.9], [-3768.9, 735.4], [-3783.9, 747.6], [-3800, 753], [-3840, 767.4], [-3867.7, 780.4], [-3927.7, 803.1], [-3972.7, 821.4]] },
   { colour: GREY, line: [[-3781, 761.4], [-3797.2, 767.9], [-3897.6, 805.5], [-3934.2, 819.7], [-3964.6, 832.3], [-3969.8, 834.8]] },
-  { colour: GREY, up: 13.4, line: [[-3741.6, 746.8], [-3758.3, 752.8], [-3768.9, 755.9]] },
-  { colour: GREY, up: 13.4, line: [[-3738.7, 732.2], [-3742, 746.8]] },
+  { colour: GREY, up: 13.5, line: [[-3741.6, 746.8], [-3758.3, 752.8], [-3768.9, 755.9]] },
+  { colour: GREY, up: 13.5, line: [[-3738.7, 732.2], [-3742, 746.8]] },
   { colour: BROWN, line: [[-2916.4, 104.2], [-2901.7, 93.4], [-2890.1, 84.6], [-2875.8, 72.2], [-2861.4, 59.9], [-2842.5, 41.5], [-2828.5, 27.1]] },
   { colour: BROWN, line: [[-2893, 103], [-2882, 94.7], [-2868.1, 82.8], [-2854, 70.8], [-2828.5, 45.7]] },
   { colour: BROWN, up: 8.6, line: [[-2915.9, 105.2], [-2922.4, 108.9], [-2916.6, 118.7], [-2909.1, 114]] },
