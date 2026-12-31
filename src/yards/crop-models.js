@@ -14,7 +14,7 @@ export function leafMaterial(T) {
 }
 
 /** Small leaves all over a dome r wide and high m high at (x, y, z), each `size` long, turned its own way. For leafMaterial(). */
-function bush(T, parts, x, y, z, r, high, many, size, luck, colours, narrow = 0.3) {
+export function bush(T, parts, x, y, z, r, high, many, size, luck, colours, narrow = 0.3) {
   for (let i = 0; i < many; i++) {
     const l = luckOf(i, luck * 40), k = luckOf(i, luck * 40 + 9), up = (i + 0.5) / many, out = Math.sqrt(1 - up * up) * (0.75 + 0.35 * l), a = 2.4 * i + 1.4 * k, c = Math.cos(a), s = Math.sin(a);
     const px = x + r * out * c, py = y + high * up, pz = z + r * out * s, turn = a + 1.6 * (k - 0.5), rise = 0.9 * (l - 0.45), n = size * (0.75 + 0.5 * l), w = narrow * n, dx = Math.cos(turn) * Math.cos(rise) * n, dy = Math.sin(rise) * n, dz = Math.sin(turn) * Math.cos(rise) * n, ex = -Math.sin(turn) * w, ez = Math.cos(turn) * w, roll = 0.7 * (k - 0.5) * w;
