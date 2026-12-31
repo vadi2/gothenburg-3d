@@ -1,6 +1,6 @@
 // Dicksonska palatset, Parkgatan 2: the house Oscar Dickson had built in 1859 to 1862, its iron fence, coach house, pergola and stable.
 // Sizes and heights: the city's base map (CC0), whose outline is the edge of the roof. What it looks like: the photos in the owner's
-// heritage study, used as reference only. Guesses: the back of the stable, the plan of the roof behind the dormers, and all inner rooms.
+// heritage study, used as reference only. The roof behind the dormers: the city's aerial photo of 2025. Guesses: the back of the stable, how high the things on the roof's flat top are, and all inner rooms.
 // Local frame: +z towards Södra vägen (the porch), +x towards Parkgatan, -x towards Nya Allén, -z the yard.
 import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
@@ -9,8 +9,8 @@ import { on } from './klippan-houses.js';
 import { shrub } from './planters.js';
 
 const WALL = paint('#ece5d8', 'ochre'), JOINT = paint('#cfc4b0', 0), TRIM = paint('#b8aa96', 0), CORNICE = paint('#b7a488', 0), PALE = paint('#e4dccd', 0), CEILING = paint('#fbf8f2', 0);
-const OAK = paint('#3b211c', 0), DOOR = paint('#6d2a1c', 'wood'), DARKDOOR = paint('#33201b', 'wood'), ZINC = paint('#5a656e', 'copper'), LEAD = paint('#4c555c', 0), IRON = paint('#2b2f30', 0);
-const FOOT = paint('#77736c', 'granite'), GLASS = paint('#8fa3a0', 'pane'), GRAVEL = paint('#a99c86', 'ochre'), SETTS = paint('#8b867e', 'step'), SLATE = paint('#5d6161', 'paving'), LAMP = paint('#f3e2b4', 'paneLit');
+const OAK = paint('#3b211c', 0), DOOR = paint('#6d2a1c', 'wood'), DARKDOOR = paint('#33201b', 'wood'), ZINC = paint('#6f7a83', 'copper'), LEAD = paint('#4c555c', 0), IRON = paint('#2b2f30', 0);
+const FOOT = paint('#77736c', 'granite'), GLASS = paint('#8fa3a0', 'pane'), SKY = paint('#5d7482', 'pane'), GRAVEL = paint('#a99c86', 'ochre'), SETTS = paint('#8b867e', 'step'), SLATE = paint('#5d6161', 'paving'), LAMP = paint('#f3e2b4', 'paneLit');
 const UP = [0, 1, 0], DOWN = [0, -1, 0], TAU = Math.PI * 2;
 
 const HERE = { origin: [435.2, 481.7], heading: -51.2 };
@@ -106,13 +106,13 @@ function dormer(f, x, z, nx, nz, louvres) {
   f.window(x, z, nx, nz, y + 0.3, 0.9, 1.1, { arch: true, frame: LEAD, fw: 0.22, out: 0.09, bar: louvres ? LEAD : OAK, bars: louvres ? [0, 6] : [1, 1], lit: 0.3, ...(louvres ? { glass: IRON } : {}) });
   for (const [u, v, k] of [[0, s + r + 0.22, 0.13], [-0.52, s + r - 0.1, 0.09], [0.52, s + r - 0.1, 0.09], [-0.86, 0.2, 0.14], [0.86, 0.2, 0.14]]) f.fine.block(...((q) => [q[0], q[2]])(P(u, 0, 0)), nx, nz, k * 2, y + v - k, y + v + k, 0.13, LEAD);
 }
-/** Chimney of the study's photos: a panelled shaft under a flaring cornice and a curved lid. */
-function chimney(f, x, z) {
-  const w = 1.05, d = 0.55, R = (k) => rect(x - w - k, x + w + k, z - d - k, z + d + k), y = DECK - 1.2, top = 22;
+/** Chimney of the study's photos: a panelled shaft under a flaring cornice and a curved lid. `turned`: its long side runs along z. */
+function chimney(f, x, z, turned) {
+  const w = 1.05, d = 0.55, [a, b] = turned ? [d, w] : [w, d], R = (k) => rect(x - a - k, x + a + k, z - b - k, z + b + k), y = DECK - 1.2, top = 22;
   f.walls(R(0.06), y, y + 1.5, LEAD); f.walls(R(0), y + 1.5, top, WALL);
   for (const [k, a, b] of [[0.08, -0.55, -0.35], [0.2, -0.35, -0.2], [0.36, -0.2, 0]]) f.band(R(0), top + a, top + b, k, PALE);
-  const n = 6, V = (i, s) => [x - (w + 0.4) + ((2 * w + 0.8) * i) / n, top + Math.sin((i / n) * Math.PI) * 0.34, z + s * (d + 0.4)];
-  for (let i = 0; i < n; i++) { f.quad(ZINC, V(i, -1), V(i + 1, -1), V(i + 1, 1), V(i, 1), UP); for (const s of [-1, 1]) f.quad(PALE, [V(i, s)[0], top, V(i, s)[2]], [V(i + 1, s)[0], top, V(i, s)[2]], V(i + 1, s), V(i, s), [0, 0, s]); }
+  const n = 6, V = (i, s, y = top + Math.sin((i / n) * Math.PI) * 0.34) => { const u = (w + 0.4) * ((2 * i) / n - 1), v = s * (d + 0.4); return turned ? [x + v, y, z + u] : [x + u, y, z + v]; };
+  for (let i = 0; i < n; i++) { f.quad(ZINC, V(i, -1), V(i + 1, -1), V(i + 1, 1), V(i, 1), UP); for (const s of [-1, 1]) f.quad(PALE, V(i, s, top), V(i + 1, s, top), V(i + 1, s), V(i, s), turned ? [s, 0, 0] : [0, 0, s]); }
   f.quad(PALE, ...R(0.4).map(([a, b]) => [a, top, b]), DOWN);
 }
 /** Six-sided street lantern on an iron post. */
@@ -138,12 +138,17 @@ function palace(p, f, drop) {
   f.band(BLOCK, 16.45, 16.8, OVER - 0.12, CORNICE); f.band(BLOCK, 16.8, 17.08, OVER, CORNICE); f.band(BLOCK, 17.08, EAVE, OVER + 0.05, LEAD);
   const inner = BLOCK.map(([x, z]) => [Math.sign(x) * (A - 5), Math.abs(z) > 7 ? Math.sign(z) * (B - 5) : z]);
   f.slope(p.grow(BLOCK, OVER + 0.05), inner, EAVE, DECK, ZINC); f.quad(ZINC, ...rect(5 - A, A - 5, 5 - B, B - 5).map(([x, z]) => [x, DECK, z]), UP);
-  f.walls(rect(-2, 2, -2.6, 2.6), DECK - 0.1, DECK + 0.5, LEAD); f.hip(-2, 2, -2.6, 2.6, DECK + 0.5, DECK + 1.3, GLASS, { over: 0.1 }); // light over the stairs: a guess
-  for (const [x, z] of [[7.2, -6.6], [7.2, -1.2], [7.2, 6.6], [-6.6, 4.6]]) chimney(f, x, z);
-  for (const z of [-8.3, -4.8, -2.4, 0, 2.4, 4.8, 8.3]) dormer(f, A - 0.55, z, 1, 0, z < -8);
-  for (const z of [-8.3, -3, 0, 3, 8.3]) dormer(f, 0.55 - A, z, -1, 0);
-  for (const x of [-6.9, -3.6, 0, 3.6, 6.9]) dormer(f, x, B - 0.55, 0, 1);
-  for (const x of [-5.4, -1.8, 1.8, 5.4]) dormer(f, x, 0.55 - B, 0, -1);
+  // On the flat top: the glass roof over the stairs, nine chimneys round it, a low house for the lift, hatches and vents.
+  f.walls(rect(-1.8, 1.9, -1.9, 5.3), DECK - 0.1, DECK + 0.5, LEAD); f.slope(rect(-1.9, 2, -2, 5.4), [[0.05, -2], [0.05, -2], [0.05, 5.4], [0.05, 5.4]], DECK + 0.5, DECK + 1.2, SKY);
+  for (const z of [-2, 5.4]) f.tri(LEAD, [-1.9, DECK + 0.5, z], [2, DECK + 0.5, z], [0.05, DECK + 1.2, z], [0, 0, z]);
+  for (let i = 0; i <= 6; i++) { const z = -1.94 + i * 1.213; for (const s of [-1, 1]) f.quad(LEAD, [0.05, DECK + 1.24, z - 0.04], [0.05, DECK + 1.24, z + 0.04], [0.05 + s * 1.97, DECK + 0.54, z + 0.04], [0.05 + s * 1.97, DECK + 0.54, z - 0.04], UP); }
+  for (const [x, z] of [[6.9, -6.8], [6.9, -1.2], [6.9, 6.4], [-6, 6.5], [-6, -6.8]]) chimney(f, x, z);
+  for (const [x, z] of [[-2.5, 8], [3.5, 8], [-2.8, -8.2], [3.5, -8.2]]) chimney(f, x, z, true);
+  { const r = rect(0.3, 3.7, -6.2, -3); f.walls(r, DECK - 0.1, DECK + 1.1, LEAD); f.band(r, DECK + 1, DECK + 1.12, 0.12, ZINC); f.hip(0.3, 3.7, -6.2, -3, DECK + 1.12, DECK + 1.4, ZINC, { over: 0.12 }); }
+  for (const [x, z, h] of [[-5.1, -4.2, 0.4], [-4.9, -1.3, 0.8], [-5.1, 0.6, 0.4], [-5.1, 2.9, 0.4], [4.7, 1.5, 0.5]]) f.walls(rect(x - 0.5, x + 0.5, z - 0.5, z + 0.5), DECK - 0.1, DECK + h, LEAD), f.quad(ZINC, ...rect(x - 0.5, x + 0.5, z - 0.5, z + 0.5).map(([a, b]) => [a, DECK + h, b]), UP);
+  for (const z of [-9.6, -4.8, -2.4, 0, 2.4, 4.8, 9.6]) dormer(f, A - 0.55, z, 1, 0, z < -8);
+  for (const z of [-9.6, -4, 0, 9.6]) dormer(f, 0.55 - A, z, -1, 0);
+  for (const x of [-5.4, -1.8, 1.8, 5.4]) for (const s of [-1, 1]) dormer(f, x, s * (B - 0.55), 0, s);
 
   // Three floors of windows. Ground floor: splayed joints and a flat arch.
   const LOW = { frame: PALE, fw: 0.1, arch: 0.24 }, HIGH = { arch: 0.2, cross: false };

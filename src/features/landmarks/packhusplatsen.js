@@ -245,7 +245,7 @@ function court(p, f, drop) {
 
 /** Residenset and Landsstatshuset: a pale pink palace of nine bays with a carved doorway, and a grey roughcast office of the same height. */
 function residence(p, f, drop) {
-  const PINK = plaster('#f3e0d3'), YELLOW = plaster('#ebe5bd'), GREY = plaster('#cfccca'), LOW = stone('#e0dad3'), TRIM = stone('#d2cac0'), PALE = stone('#e6e0d8'), CARVED = stone('#8b7a69'), BASE = granite('#a3948b'), SASH = wood('#5a2e28'), WHITE = wood('#d9d4ca'), TIN = metal('#8394a6'), OAK = wood('#33261f'), JOINT = stone('#b9b2a9');
+  const PINK = plaster('#f3e0d3'), YELLOW = plaster('#ebe5bd'), GREY = plaster('#cfccca'), LOW = stone('#e0dad3'), TRIM = stone('#d2cac0'), PALE = stone('#e6e0d8'), CARVED = stone('#8b7a69'), BASE = granite('#a3948b'), SASH = wood('#5a2e28'), WHITE = wood('#d9d4ca'), TIN = metal('#8394a6'), OAK = wood('#33261f'), GLAZED = paint('#5d7482', 'pane'), JOINT = stone('#b9b2a9');
   const EAVE = 15.3, EAVE2 = 14.4, Zf = -26, street = (z) => p.ground(-33.3, z); // half a metre outside the west wall
   const main = rect(-32.8, -5.3, Zf, -10.9), W = rect(-32.8, -18.2, -11, 13.5), [front, , , mw] = edges(main), [, we, ws, ww] = edges(W);
   const o = { frame: TRIM, fw: 0.18, out: 0.09, bar: SASH, bars: [1, 2], lit: 0.45, thick: 0.05 };
@@ -315,5 +315,9 @@ function residence(p, f, drop) {
   plain(E, EAVE2, 17.4, 5); plain(Q, 17.4, 20.6, 4.5); f.walls(N, -drop, EAVE2, GREY); lid(f, p.grow(N, 0.3), EAVE2, TIN);
   const [, ee, , ew] = edges(E), [, qe, qs, qw] = edges(Q);
   for (const y of [6.8, 10.6]) { f.row(span(ee, 0.5, 22), 6, y, 1.25, 2, q); f.row(span(ew, 7.6, 29), 6, y, 1.25, 2, q); } for (const [e, n] of [[qe, 4], [qs, 3], [qw, 2]]) f.row(e, n, 14, 1.2, 1.9, q);
+  // At the east end of the office's roof: two broad dormers with flat roofs to the yard, three roof lights to the street (the city's aerial photo of 2025).
+  const roof = (z) => EAVE2 + (3.2 * (8.1 - Math.abs(z + 18.45))) / 8.1;
+  for (const x of [22.6, 26.2]) f.dormer(x, -13.2, 0, 1, roof(-13.2) - 0.05, 2.4, 17.5 - roof(-13.2), 5, PALE, TIN, { ...q, rise: 0, bars: [2, 0] });
+  for (const x of [20.4, 24, 27.6]) { const V = (u, z, h) => [x + u, roof(z) + h, z]; f.quad(GLAZED, V(-0.42, -21.9, 0.1), V(0.42, -21.9, 0.1), V(0.42, -20.9, 0.1), V(-0.42, -20.9, 0.1), [0, 1, 0]); f.quad(PALE, V(-0.5, -22, 0.06), V(0.5, -22, 0.06), V(0.5, -20.8, 0.06), V(-0.5, -20.8, 0.06), [0, 1, 0]); }
   for (const [x, z, y] of [[3, -18.4, 19.3], [18, -18.4, 19.3], [16.3, 4, 19.4]]) f.chimney(x, z, 15.5, y, 1.8, 0.9, TIN);
 }
