@@ -1,6 +1,6 @@
 // Buses, cars and vans on two bus depots and a car park of gravel near the inner city, read by eye off the city's aerial photo of 2025 (CC0), to about half a metre. As in depots.js; placed by src/features/standing-lorries.js.
 // Most of these buses are articulated, 18 m long; the game's own bus of 12 m stands in the middle of the place of each. The marked bays: pipeline/inner_car_parks.py.
-import { LORRIES } from '../yards/steel-yards.js';
+import { CARS, LORRIES, VANS } from '../yards/steel-yards.js';
 
 const BLUE = '#2f8fbb', WHITE = '#e4e5e1';
 
@@ -23,6 +23,7 @@ export const INNER_BUSES = [
 ];
 // The way they are driven in, and the middle of each
 export const INNER_CARS = [
+  ...CARS,
   // Deltavägen: the staff's car park, and outside its fence
   [[0.64, -0.77], [[-751.7, -2357.8], [-745.9, -2351.7], [-744.1, -2350], [-742.4, -2348], [-738.9, -2351.9], [-737.4, -2350.3], [-740.6, -2346.1], [-755.3, -2346.1], [-751.9, -2341.9], [-765.3, -2355], [-744.4, -2334.8]]],
   [[0.5, 0.87], [[-741, -2328.3], [-738.8, -2331.1], [-737.4, -2333.7], [-735.3, -2335.6], [-732.9, -2336.9], [-730.3, -2260.3], [-735.4, -2253]]],
@@ -35,5 +36,5 @@ export const INNER_CARS = [
   [[0.45, -0.89], [[-3966, 2454.6], [-3968.4, 2453], [-3974, 2446.6]]],
   [[0.45, 0.89], [[758.7, -1638.9], [763, -1641.1], [777.3, -1636.3], [782.2, -1634], [773.3, -1628], [775.5, -1629.8], [764.3, -1628.3], [768, -1625.6]]],
 ];
-export const INNER_VANS = [[[0.45, 0.89], [[745.7, -1671], [751.5, -1682.3], [755.9, -1663.7], [775, -1655.5], [764.3, -1687]]]];
+export const INNER_VANS = [...VANS, [[0.45, 0.89], [[745.7, -1671], [751.5, -1682.3], [755.9, -1663.7], [775, -1655.5], [764.3, -1687]]]];
 export const INNER_LORRIES = [...LORRIES, [756.3, -1627.7, 752, -1637.7, WHITE]]; // the same place, by the hall

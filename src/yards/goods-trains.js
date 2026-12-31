@@ -1,16 +1,16 @@
 // The goods wagons that wait in the railway yard north of Ringön, track by track, as they stand on the city's aerial photo of 2025 (CC0). Drawn by features/goods-trains.js.
-// Their places, lengths and roofs are the photo's; the kind of each was told from its outline and its shadow, the heights are those of common wagons. See docs/reference/ringon-works.md.
+// Their places, lengths and roofs are the photo's; the kind of each was told from its outline and its shadow, the heights are those of common wagons. See docs/reference/goods-yard.md.
 
-const RUST = ['#75493a', '#6b4336', '#7d5242', '#6f4a3d'], IRON = ['#55524e', '#5f5a53', '#4d4c4b'], YELLOW = ['#d2a92c', '#c9a02a', '#d8b340'], PALE = ['#b9b6ab', '#aaa79d'];
+const RUST = ['#664f46', '#5b463e', '#6f574c', '#614b43'], IRON = ['#55524e', '#5f5a53', '#4d4c4b'], YELLOW = ['#c2a243', '#b8983d', '#c8aa52'], PALE = ['#b9b6ab', '#aaa79d'];
 const HOPPERS = ['#d8d4cb', '#c9c5b8', '#a9aeb4', '#c4a49b', '#bd9f97', '#c3c8c6', '#c7aaa2', '#a7a4a0', '#b9a9b0', '#c6cac8', '#b99d97', '#cfc49f', '#cbbf98', '#c4b993', '#c9bd96', '#a9bccb'];
 const GAP = 1.2; // m from one wagon's body to the next, over their buffers
 
 /** [where the westernmost one ends, x and z, a metre or two beside its track; what stands there, from west to east: [kind, how many, length of a body in m, colours in turn]. */
 export const ROWS = [
-  [[4, -1897], [['flat', 1, 16, ['#c96a35']]]],
+  [[4, -1897], [['flat', 1, 16, ['#a5683f']]]],
   [[25, -1905], [['flat', 5, 17.4, ['#4f5a68', ...IRON]]]],
-  [[4.5, -1892.5], [['flat', 1, 16, ['#c4622f']]]],
-  [[-33, -1873], [['ballast', 1, 13.2, ['#a5694c']], ['ballast', 1, 13.2, ['#cbb9a0']], ['ballast', 8, 13.2, YELLOW], ['van', 1, 19.4, ['#d9bf45']]]],
+  [[4.5, -1892.5], [['flat', 1, 16, ['#9d6442']]]],
+  [[-33, -1873], [['ballast', 1, 13.2, ['#8f6a55']], ['ballast', 1, 13.2, ['#cbb9a0']], ['ballast', 8, 13.2, YELLOW], ['van', 1, 19.4, ['#c9b352']]]],
   [[-166, -1813.8], [['flat', 19, 17.4, IRON]]],
   [[100, -1910], [['van', 1, 10.4, ['#8f8c88']], ['van', 1, 10.4, ['#d9dad8']], ['van', 1, 16.6, ['#4a5a6c']]]],
   [[-159, -1790], [['hopper', 16, 15.6, HOPPERS]]],

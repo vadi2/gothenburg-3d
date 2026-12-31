@@ -1,16 +1,15 @@
 // Stacks of rusty beams, pipes, concrete blocks, sheds and old iron in two yards north of Ringön (T36). What lies where: yards/steel-yards.js.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { rng } from '../core/geo.js';
-import { fillBays } from '../traffic/car-park.js';
 import { heapRing, scrap } from '../yards/heaps.js';
 import { excavator, kit, loader, tractor } from '../yards/machines.js';
-import { BARRELS, BLOCK, BLOCKS, CARS, JIBS, MACHINES, PIPES, SCRAP, SCRAP_COLOURS, SHEDS, STACKS, STEP, TRESTLES, VANS } from '../yards/steel-yards.js';
+import { BARRELS, BLOCK, BLOCKS, JIBS, MACHINES, PIPES, SCRAP, SCRAP_COLOURS, SHEDS, STACKS, STEP, TRESTLES } from '../yards/steel-yards.js';
+import { whole } from './goods-trains.js';
+import { weathered } from './trams/yard-wagons.js';
 
 const SEEN = 800; // m from the camera
 const BEAM = 0.32, LAYER = 0.31, AIR = 0.035; // m: a beam's width and height, and the gap beside it
 const PIPE = 0.17, APART = 0.62; // m: half a pipe's thickness, and from one to the next
-const IRON = '#4e4540', SHADE = '#2e2622', TIMBER = '#7d6f5c', CONCRETE = ['#d3d0c6', '#c8c5bb', '#dad7ce', '#bfbcb2'], SHEET = '#454c52';
+const IRON = '#4e4540', SHADE = '#2e2622', TIMBER = '#7d6f5c', CONCRETE = ['#b1afa5', '#a5a39a', '#bab8ae', '#999790'], SHEET = '#4a555e';
 const MAKE = { excavator, loader, tractor }, RAD = Math.PI / 180;
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -30,7 +29,7 @@ function pipes(k, [x, z, , long, wide]) {
   for (const t of [-0.35, 0.35]) k.box(wide, 0.1, 0.12, 0, 0.05, t * long, TIMBER);
   for (let i = 0, n = Math.round(wide / APART); i <= n; i++) {
     const luck = hash(x, z, i);
-    k.part(new THREE.CylinderGeometry(PIPE, PIPE, long - luck * 1.2, 9, 1, true).rotateX(Math.PI / 2).translate(-wide / 2 + i * APART, 0.1 + PIPE, (luck - 0.5) * 0.8), luck < 0.5 ? '#a9adab' : '#969b9a');
+    k.part(new THREE.CylinderGeometry(PIPE, PIPE, long - luck * 1.2, 9, 1, true).rotateX(Math.PI / 2).translate(-wide / 2 + i * APART, 0.1 + PIPE, (luck - 0.5) * 0.8), luck < 0.5 ? '#8b908e' : '#7a7f7d');
   }
 }
 
@@ -43,9 +42,9 @@ function trestle(k, [, , , long, wide]) {
 /** Walls and a flat slope of dark sheet with its ribs; the gate is a darker field in one long side. */
 function shed(k, [, , , long, wide, high]) {
   k.box(wide, high, long, 0, high / 2 - 0.1, 0, SHEET);
-  k.box(wide + 0.5, 0.12, long + 0.5, 0, high, 0, '#3d444a');
-  for (let i = 1, n = Math.round(long / 0.9); i < n; i++) k.box(wide + 0.5, 0.05, 0.05, 0, high + 0.08, (i / n - 0.5) * long, '#4c545a');
-  for (const s of [-1, 1]) for (let i = 1, n = Math.round(long / 1.2); i < n; i++) k.box(0.05, high - 0.2, 0.08, s * (wide / 2 + 0.01), high / 2, (i / n - 0.5) * long, '#525a60');
+  k.box(wide + 0.5, 0.12, long + 0.5, 0, high, 0, '#46525c');
+  for (let i = 1, n = Math.round(long / 0.9); i < n; i++) k.box(wide + 0.5, 0.05, 0.05, 0, high + 0.08, (i / n - 0.5) * long, '#53606a');
+  for (const s of [-1, 1]) for (let i = 1, n = Math.round(long / 1.2); i < n; i++) k.box(0.05, high - 0.2, 0.08, s * (wide / 2 + 0.01), high / 2, (i / n - 0.5) * long, '#56636d');
   k.box(0.08, Math.min(3, high - 0.5), Math.min(4, long * 0.4), wide / 2 + 0.03, Math.min(3, high - 0.5) / 2, 0, '#2f3539');
 }
 
@@ -80,19 +79,12 @@ function things(ctx) {
   return parts;
 }
 
-const bays = (list, long, wide) => list.map(([x, z, ax, az]) => ({ x, z, ax, az, long, wide, painted: true }));
-
 export default {
   name: 'steel-yards',
   order: 21, // before terrain-yards.js, whose goods keep clear of what is solid
   init(ctx) {
-    ctx.parking?.push(function* (cars, pick, found) {
-      const random = rng(3651);
-      fillBays(ctx, { bays: bays(VANS, 6.2, 2.7), full: 1, on: () => true }, cars, (r) => pick(r, 'van'), found, random);
-      fillBays(ctx, { bays: bays(CARS, 4.7, 2.3), full: 1, on: () => true }, cars, pick, found, random);
-    });
-    const material = new THREE.MeshLambertMaterial({ vertexColors: true, name: 'steel-yards' });
-    const mesh = new THREE.Mesh(mergeGeometries(things(ctx).flat().map((g) => (g.index ? g.toNonIndexed() : g))), material);
+    const material = weathered(new THREE.MeshLambertMaterial({ vertexColors: true, name: 'steel-yards' }));
+    const mesh = new THREE.Mesh(whole(things(ctx).flat()), material);
     mesh.name = 'steel-yards'; mesh.userData.maxDist = SEEN;
     mesh.castShadow = mesh.receiveShadow = true;
     ctx.scene.add(mesh);

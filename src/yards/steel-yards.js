@@ -1,6 +1,6 @@
 // The yard for steel beams between the railway and Ringön's halls, and the yard for old iron south-west of it, as they stand on the city's aerial photo of 2025 (CC0, T36).
 // Places, lengths and colours are the photo's; heights were told from the shadows (a stack throws one two thirds as long as the shed beside it). Drawn by features/steel-yards.js, the
-// containers by features/terrain-yards.js. No names, no marks. See docs/reference/ringon-works.md.
+// containers by features/terrain-yards.js. No names, no marks. See docs/reference/goods-yard.md.
 
 /** Nothing is invented in these yards: features/terrain-yards.js, traffic/parked.js. [x, z] in m, laid flat. */
 export const WORKS = [
@@ -9,9 +9,15 @@ export const WORKS = [
   [[691, -1778], [735, -1761], [752, -1738], [744, -1728], [715, -1712], [702, -1700], [680, -1700], [668, -1734], [680, -1757]],
 ].map((r) => r.flat());
 
+/** What lies underfoot, as BESIDE of features/pitches.js: pale grey gravel pressed flat by lorries, and the brown grit among the old iron. */
+export const GROUND = [
+  ['yardgravel', [[598, -2032], [620, -2034.6], [641, -2034], [662, -2041.6], [684, -2048.8], [703.5, -2054.4], [710.5, -2054.4], [712.4, -2046], [734, -2040], [750, -2034.6], [753.6, -2028], [749, -1995], [738, -1981], [706, -1986], [684, -1991], [664, -1989.4], [646, -1994], [646, -2009], [620, -2008], [600, -2012]]],
+  ['ironyard', [[692, -1777.6], [704, -1773], [735, -1761], [752, -1738], [744, -1731], [716, -1709], [704, -1699], [681, -1699], [680.6, -1716], [668.4, -1733.4], [680.4, -1756]]],
+];
+
 /** Stacks of beams, layer on layer: middle, the way they lie (degrees, from east to north), length, width, height in m, colours. */
-const RUST = ['#7c4c33', '#6b4230', '#8a5636', '#744a35', '#94603c'], OLD = ['#6b5a3e', '#76633f', '#62543c', '#7c6a48'], GREY = ['#83898b', '#747b7e', '#969b9c'];
-export const SCRAP_COLOURS = ['#6d4736', '#7d5340', '#59483f', '#565b5e', '#3f5d78', '#8a8d8c', '#493f3a'];
+const RUST = ['#715744', '#614a3c', '#7c604a', '#695141', '#86694f'], OLD = ['#665844', '#6f5f48', '#5d513f', '#75664e'], GREY = ['#83898b', '#747b7e', '#969b9c'];
+export const SCRAP_COLOURS = ['#655045', '#735b4c', '#554942', '#565b5e', '#4a5c6b', '#7f8281', '#473f3b'];
 export const STACKS = [
   [609.6, -2027.6, 10, 18.4, 6.2, 2.5, RUST], [651, -2031.4, 16, 19.5, 5.6, 2.5, OLD], [672.6, -2038.2, 19, 20, 5, 2.4, OLD], [694.2, -2045.3, 19, 19.6, 4.4, 2.4, RUST],
   [740, -2017.6, -8, 19, 3, 1.1, RUST], [741.4, -2021.4, -8, 13, 1.1, 0.7, RUST], [679.6, -2000.6, -55, 12, 1.1, 0.7, RUST], [746.9, -2027.6, 84, 5.5, 2.2, 0.8, GREY],
@@ -39,12 +45,13 @@ export const MACHINES = [['excavator', 719.6, -1756.4, 200, '#5d6f7c'], ['loader
 
 const TEAL = '#2f6b78', BED = '#b9b2a2';
 export const LORRIES = [[666.5, -2012.3, 651.5, -2003.6, TEAL, BED], [668, -2008.7, 654.2, -2000.8, TEAL, BED], [670, -2005, 655.4, -1997.5, TEAL, BED]]; // rear end, cab, their colours
-export const VANS = [[703.3, -1744.2, 0.42, -0.91], [713.6, -1749.3, 0.98, -0.18], [711.4, -1762.6, 0.36, -0.93]]; // middle, the way it stands
-export const CARS = [[742.7, -1735, 0.93, -0.37], [744.4, -1742.4, 0.5, 0.87], [719.4, -1716.3, 0.45, 0.89]];
+/** As INNER_CARS and INNER_VANS of traffic/inner-depots.js: the way they were driven in, the middle of each. */
+export const VANS = [[[0.42, -0.91], [[703.3, -1744.2], [711.4, -1762.6]]], [[0.98, -0.18], [[713.6, -1749.3]]]];
+export const CARS = [[[0.93, -0.37], [[742.7, -1735]]], [[0.5, 0.87], [[744.4, -1742.4], [719.4, -1716.3]]]];
 
 /** As GOODS in brunnsbo-works.js. */
 export const GOODS = [
-  ['container', 1.74, ['red'], 1, [1, 1, 0.88], [637.3, -2026.6]],
+  ['container', 1.74, ['orange'], 1, [1, 1, 0.88], [637.3, -2026.6]],
   ['container', 0.06, ['blue'], 1, [1.1, 1, 0.66], [731.6, -1984.2], [735.2, -1983.6]],
   ['container', 0.52, ['rust', 'rust'], 1, null, [728.6, -1722], [731.4, -1723.6]],
   ['container', 0.52, ['white'], 1, [1.7, 1, 1], [735.2, -1726]],

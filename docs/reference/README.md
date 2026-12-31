@@ -296,6 +296,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [curiosa-artilleriet-old-library.md](curiosa-artilleriet-old-library.md) | Liseberg's hotel in granite and tan brick; Artilleriet's yellow hall and the yard with the painted gables; the old library's sandstone; Kungsportsplatsen's grey house; Gamlestaden's gables; the main gate's screen and globe lamps |
 | [gullbergskajen.md](gullbergskajen.md) | The hotel ship at Gullbergskajen, back since 2022; the breakwaters in the river that are still missing |
 | [gullbergskajen-ships.md](gullbergskajen-ships.md) | The 45 old ships at Gullbergskajen that people live on, from the aerial photo |
+| [goods-yard.md](goods-yard.md) | The goods yard north of Ringön: which wagons wait on which track, their lengths and colours; the yard for steel beams and the yard for old iron beside it |
 | [ringon-ships.md](ringon-ships.md) | The ships, tugs, barges and pontoons at Ringön's quays, from the aerial photo |
 | [dammet.md](dammet.md) | Dämmet, the weir by Ullevi: crest, fish pass, dam and stones, the two levels of the water; where Gullbergsån runs under ground |
 | [moat-bridge-and-vasaplatsen.md](moat-bridge-and-vasaplatsen.md) | Kungsportsbron in reddish-brown granite, the white sightseeing boats, the block by Kungsportsplatsen, the box letters over Trädgårdsföreningen's gate; two brick houses by Vasaplatsen: creeper and stone gable, green windows under a stepped arch |
@@ -527,6 +528,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Platinan by Hisingsbron | 225,-570; 252,-615; 345,-640 | Built from aerial photos and one photo of its corner (T36, 30 December); ground floor assumed | platinan |
 | Ringön, the quay park | 494,-1553; 541,-1590; 490,-1592 | Deck, sidings, fences, painted hall, green house and boathouses are built (#2042, #2465) | ringon-park |
 | Ringön, three yards | 357,-1820; 150,-1290; 975,-1690 | Built from the aerial photos (T36, 30 December); not seen from the street | ringon-works |
+| The goods yard and two steel yards | 60,-1870; 690,-2015; 710,-1745 | Built from the aerial photo (T36, 31 December); not seen from the ground | goods-yard |
 | Heden, the restaurant garden in the north | 700,400, 20 m up, facing 310 | The fenced yard with its tables since #2705 and #2714 | heden |
 | Heden, Engelbrektsgatan, Opalen | 783,832 to 965,688; 1055,625 | The playground is right since #1382; the brick front is right since #1361, Opalen since #1347, the hotel since #1369. The court (865,470) is built after the real one since #2619 | heden |
 | Stigbergstorget, Allmänna vägen | -1950,920; -2068,1028 | Right since #1402 | stigbergstorget |
