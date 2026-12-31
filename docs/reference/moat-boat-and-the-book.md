@@ -3,7 +3,7 @@
 Set beside the game in Standard on 0f80d1c6, 24 December 2026; not compared in Cinematic. **Seen** = in the photo, (a) = assumed or estimated.
 Photo names: [photos.md](photos.md). Leave out the names on the houses.
 
-## The restaurant boat below Kungsportsbron, "house" 16251, from 186,476 facing yaw 352
+## The restaurant boat below Kungsportsbron, "house" 16251, from 186,476 facing yaw 352 (the photo rather from 185,500)
 Photo [moat-boat], May 2023. **On the map a boat, in the game a block of flats of five storeys that stands in the water.** It is what one sees first from the bridge between Avenyn and the old town (235,420 facing yaw 275).
 **Since #933** (20b181ba) it is a long white shed of one floor under a red tiled roof: no longer a tower, still a house.
 
@@ -27,7 +27,7 @@ Around it, seen from the path on the park side:
 - **The path** is grey asphalt, 3 m wide, with a soft edge of grass and bare earth down to the water, **no wall and no railing on this side**. In the game a stone wall until #1063.
 - Old limes and elms (a) hang over it, trunks more than a metre thick with moss; the shadow of the leaves covers the ground. Black lamp posts with a glass lantern, about 5 m.
 - The bridge is **brown-pink stone** `#947c6e` with a low flat arch and a closed stone parapet; in the game paler, with a light balustrade.
-- The houses behind, left to right: grey-beige with awnings; white, three floors, orange tile; **yellow, two floors under a high black-brown curved roof** (at Kungsportsplatsen's west side); the gap with the green horseman; the grey house in [Kungsportsplatsen](curiosa-artilleriet-old-library.md). In the game they are all taller, with pale green roofs on the nearest.
+- The houses behind, left to right: grey-beige with awnings; white, three floors, orange tile; **yellow, two floors under a high black-brown curved roof** (at Kungsportsplatsen's west side); the gap with the green horseman; the grey house in [Kungsportsplatsen](curiosa-artilleriet-old-library.md). House by house, beside the game of 31 December: [the block](moat-bridge-and-vasaplatsen.md#the-block-between-kungsportsplatsen-and-the-moat-row-333).
 
 ## The park side by Stora Teatern, 200,500 (row 173)
 Read off the city's aerial photos of 2021 and 2025 (straight down, bare trees; sizes ±1 m) and [moat-boat]; the game in Standard on 1e02b8447, 30 December 2026. From the water to the theatre:

@@ -21,6 +21,8 @@ const CROSS = [[-1.45, 4.35], [1.45, 4.35], [-4.35, 1.45], [4.35, 1.45]].flatMap
   return [34.75 + 0.918 * u - 0.397 * v, -573.5 + 0.397 * u + 0.918 * v];
 })]));
 
+/** The white line round the painted island below Hisingsbron's ramp (244, -316), round which the street goes (T45). */
+const PAINTED_ISLAND = [disc(243.7, -315.5, 3.2), disc(243.7, -315.5, 3)].reduce((out, inn) => out.map((p, i) => ['painted', [p, out[(i + 1) % 16], inn[(i + 1) % 16], inn[i]]]));
 const HAGA_RUBBER = [[-497, 1077.6], [-488.4, 1079.6], [-490, 1088], [-498.4, 1085.8]]; // the playground in the court between Haga Östergata and Landsvägsgatan
 const OLSKROKEN_GARDEN = [[1996.7, -1074], [2007.5, -1088.5], [2012, -1084], [2014, -1072], [2023, -1056], [2023, -1013], [2011, -1027], [1995, -1056]];
 
@@ -30,7 +32,7 @@ export const SEEN_GROUND = [
   ['slate', disc(-419.4, 335.2, 4)],
   ['green', [[-477.6, 333.4], [-470, 335.2], [-471.6, 341.2], [-478.2, 339.6]]],
   ['green', HAGA_RUBBER],
-  ...CROSS,
+  ...CROSS, ...PAINTED_ISLAND,
   ['blue', [[50.6, -576.8], [51.9, -576], [43.2, -560.6], [41.9, -561.3]]],
   ['blue', [[56.4, -593.4], [58.6, -593.8], [58.7, -589.5], [57.4, -585.8], [56.2, -586.2], [57.2, -589.8]]],
   ...ALLOTMENT_GROUND, ...TERRACE_YARD_GROUND, ...COURTYARD_GROUND, ...REDBERG_GROUND, ...SLOPE_GROUND, ...PARK_GROUND, ...STORE_GROUND,
