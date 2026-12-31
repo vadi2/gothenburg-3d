@@ -6,6 +6,7 @@ import { inDock } from './pontoons.js';
 import { inPool } from './harbour-pool.js';
 import { BELLEVUE_JETTIES } from './bellevue-jetties.js';
 import { ERIKSBERG_DECK } from './eriksberg-deck.js';
+import { inMarina } from '../landmarks/bommen-marina.js';
 import { byHouseboats } from '../landmarks/ringon-houseboats.js';
 import { HARBOUR_MOUTH, REPLACED } from './harbour-mouth.js';
 import { BY_HISINGSBRON } from './by-hisingsbron.js';
@@ -13,7 +14,7 @@ import { BY_HISINGSBRON } from './by-hisingsbron.js';
 const ABOVE = 0.2;    // m over the quay, below the platforms round houses and the jetties with a footpath
 const HALF = 1.2;     // half the width of a pier that is only a line
 const INTO = 1.2;     // m a line reaches further at its ends, so that it meets the quay
-const BROAD = 6.5;    // from this width on a deck is concrete, narrower ones are timber
+const BROAD = 6.5;    // from this width on a deck is concrete, narrower ones are timber, but for the marina at Lilla Bommen
 const APART = 4;      // m between piles
 
 const areaOf = (r) => { let a = 0; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) a += (r[j] * r[i + 1] - r[i] * r[j + 1]) / 2; return a; };
@@ -59,7 +60,7 @@ export function planPiers(lines, shore, deckAt, ground) {
     if (areaOf(edge) < 0) edge = turned(edge);
     // Where two piers overlap, the later one lies a hair lower
     const y = level + ABOVE + up - (list.length % 7) * 0.006;
-    list.push({ pier: true, edge, y, foot: pileFoot(level), gangway: null, box: null, wide, colour: colour ?? (wide > BROAD ? 'pier' : 'wood'), solid, up, free });
+    list.push({ pier: true, edge, y, foot: pileFoot(level), gangway: null, box: null, wide, colour: colour ?? (wide > BROAD || inMarina(xz[0], xz[1]) ? 'pier' : 'wood'), solid, up, free });
   }
   return list;
 }
