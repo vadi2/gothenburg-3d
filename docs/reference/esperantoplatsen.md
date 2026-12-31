@@ -43,7 +43,7 @@ Between Esperantoplatsen, Stora Badhusgatan and Kungshöjd. Game: -590,470 from 
 Game: -655,500 from 50 m up, straight down; -672,515 facing yaw 50.
 - **The lawn** is there in the game with the right outline: corners about (-659.5,491.7), (-638.5,499), (-656.5,504).
 - **Missing: a pale square of 6.2 x 6.2 m with a star in it**, in the notch of the lawn at (-656.5,493.7), flat on the ground.
-- **Missing: a low pale wall along the southern edge of the lawn, with three long dark benches in one row**, each about 4.5 m, about 8.5 m from start to start; the third lies past the lawn's eastern tip, and the wall runs on beside it.
+- **Missing: a low pale wall along the southern edge of the lawn, with three long dark benches in one row**, each about 5 m, about 9 m from start to start; the third lies past the lawn's eastern tip, and the wall runs on beside it.
 - **Floor**: slabs with **pale lines about 4 m apart**, across the whole square and the mill's yard: light grey, slightly pinkish when dry, dark grey when wet (`#8f9194`, November 2023); beyond a row of black bollards near the monument real small setts; *game*: grey setts in fans.
 - **Beds**: brown earth and grass with old trees; the crowns of the three or four in the north grow into one, about 15 m across. *Game*: bright flower beds with small round trees.
 - In front of the copper-roofed house long rows of outdoor tables (2021 and 2023), *game* parked cars. In the mill's yard over thirty tables, *game* two.
