@@ -66,9 +66,9 @@ Photo [sjomanskyrkan], May 2023; game -1928,874 facing yaw 8. Now used for music
 
 ## Oscar Fredrik's church and Masthuggskyrkan, seen from Skansen Kronan
 Photo [oscar-air], March 2018; game -716,1236 facing yaw 277.
-- **Spire**: **dark grey-green**, `#405050`, nearly the colour of slate; in the game light mint green. It is also slimmer: height to width at the foot about 4.8 to 1, in the game 3.5 to 1. Four thin dark corner spires. The brick is a **darker, browner red** than the game's, with pale stone bands.
+- **Spire**: **dark grey-green**, `#405050`, nearly the colour of slate; in the game light mint green (nearly black since #1031: too dark; this is its shaded side, in sun it is pale grey-green, and the ridge turret has been brown since 2021: [from above](landmarks-from-above.md#oscar-fredriks-church-row-350)). It is also slimmer: height to width at the foot about 4.8 to 1, in the game 3.5 to 1. Four thin dark corner spires. The brick is a **darker, browner red** than the game's, with pale stone bands.
 - What *is* light green, `#8fbab4`: the slim ridge turret, the small gables along the roof and the spires round the choir. The roof itself is dark slate with a pattern.
-- **Masthuggskyrkan** behind it: brown brick tower `#6a625b` in haze, and a **dark green-grey cap like a bullet**, `#45595b`, on a ring of small openings; no light green.
+- **Masthuggskyrkan** behind it: brown brick tower `#6a625b` in haze, and a **green-grey cap like a bullet**, `#45595b` in that haze (green copper: [from above](landmarks-from-above.md#masthuggskyrkan-rows-350-and-352)), on a ring of small openings.
 - Between them long white slabs of four floors with brown tile roofs `#d9c9bb`/`#87634f`, following the hill; to the right white houses of eight floors, flat roofs, glazed balconies. The game has ochre and white houses with old-style roofs there.
 - In front, Linné's roofs: pale green copper `#86b3b3` and dark red sheet, with skylights, dormers and terraces cut in.
 
@@ -95,7 +95,8 @@ So it is in the game since then (`pipeline/seen_ground.py`, `src/yards/thicket.j
 Seen from the tower, the roofs around are bright red tile and green copper with many dormers, not large pale green areas.
 
 ## Masthuggskyrkan close up
-Photo masthugg-winter; game -1500,900 from 45 m up facing yaw 226. The tower is red-brown brick; its top steps in to an eight-sided part with small corner turrets and clocks. **The cap is one tall pointed bullet, nearly black**, in the game two light green steps, much lower. The church's roof is very steep and long. Bare rock right up to the wall.
+Photo masthugg-winter; game -2010,1355 from 45 m up facing yaw 50 (this page first had the wrong side of the hill). The tower is red-brown brick; its top steps in to a part with small corner turrets and clocks. **The cap is one tall pointed bullet of grey-green copper**, the upright walls below it darker and browner.
+This page said "nearly black" until 31 December; the city's aerial photos of four years show pale grey-green in sun. Shape and height are right in the game, the colour is not: [from above and from the river](landmarks-from-above.md#masthuggskyrkan-rows-350-and-352). The church's roof is very steep and long. Bare rock right up to the wall.
 
 ## Saluhallen, the market hall
 Photo saluhallen, December 2019; game 128,462 facing yaw 318.
@@ -266,4 +267,4 @@ Photo [central-roofs], 2022 (a), dusk. The game (houses 19101 to 19105) has the 
 - **Glass is clear and dark**, full height, with **thin pale upright fins about every 1.4 m** (a) and a pale sheet edge on every second floor. It mirrors the sky: one side gold, the other dark. In the game opaque grey fields, some of them beige.
 - **Roofs are used**: low planting (sedum and grass) on most of them; one is a **terrace in pale planks** behind a glass railing, with a box of trees, pink tables and chairs, a pergola of dark steel beams and a hut with planted roof. In the game grey roofing felt with a few hoods.
 - Outside stairs in steel climb from roof to roof; at night they are lit yellow.
-- Läppstiftet's lower wing is banded white and dark, with a **sloping red roof end**; in the game a flat grey roof over yellow bands.
+- Läppstiftet's lower wing is banded white and dark, with a **sloping red roof end**; in the game a flat grey roof over yellow bands. The roof from above: [landmarks from above](landmarks-from-above.md#the-red-and-white-tower-at-lilla-bommen-row-349).
