@@ -595,7 +595,7 @@ float skylight() {
   const vec2 PANE = vec2(0.62, 2.4);
   float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), dirt = mix(sHash(floor(vSurf / PANE)), 0.5, smoothstep(0.12, 0.45, px)); // from afar the panes run together
   float bars = max(sLine(vSurf.x, PANE.x, 0.06, px), sLine(vSurf.y, PANE.y, 0.08, px));
-  return (0.12 + 0.42 * smoothstep(0.25, 0.8, sNoise(vSurf * 0.2 + 11.0))) * (0.6 + 0.7 * dirt) * (1.0 - 0.8 * bars);
+  return (0.24 + 0.26 * smoothstep(0.15, 0.85, sNoise(vSurf * 0.2 + 11.0))) * (0.6 + 0.7 * dirt) * (1.0 - 0.8 * bars);
 }
 // After dark: floodlights at the foot of the walls, lit windows, and lights running round the wheel.
 vec3 nightLight(vec3 c, vec3 v, vec3 n) {
