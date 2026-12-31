@@ -12,7 +12,7 @@ of any size in `src/buildings/districts/lansmansgarden-west.js`. The city's heig
 | Ten in the south, -4657,-2807 to -4719,-2571 | three floors, 11 m; red-brown ends, white balconies on both long sides; low hipped roofs of green-grey sheet with chimneys in pairs |
 | Seven in the north, -4368,-3456 to -4244,-3208 | three floors, 11 m; dark grey sheet, solar panels on the west side; the ends orange (-4353,-3385, -4374,-3309, -4320,-3494) or peach |
 | The white quarter, 45 houses, -4722,-3162 to -4788,-2933 | villas of about 90 m2 with the ridge along the longer side, and rows of three to five homes; two floors; brown-grey sheet north of z -3040, pale green-grey south of it; white edges |
-| Three bent houses of six floors on the hill, -4116,-3653 · -4115,-3495 · -4172,-3398 | 21 to 22 m, up to 175 m long; peach walls, balconies on both sides, a flat dark roof with a row of lift houses and a wide edge of sheet: turquoise on the northern one, red on the others. The red ones step down twice at their ends (-4115,-3495 at both, -4172,-3398 in the north), under brown tiles |
+| Three bent houses of six floors on the hill, -4116,-3653 · -4115,-3495 · -4172,-3398 | 21 to 22 m, up to 175 m long; peach walls, balconies on both sides, a flat dark roof with a row of lift houses and a wide edge of sheet: turquoise on the northern one, red on the others. The red ones come down in steps at their ends (-4115,-3495 at both, -4172,-3398 in the north): three below the top one, four in the south of -4115,-3495, 2.6 to 2.8 m each, but the first under the top one 5.4 m in the north and 2.1 m in the south; on each a sunken terrace between slopes of brown tiles (`src/buildings/districts/lansmansgarden-steps.js`) |
 | Beside them | a hall for cars under orange sheet, -4034,-3557; three rows of garages under brown tiles, -4100,-3460 to -4076,-3451 |
 | Two towers in steps, -4120,-3354 and -4106,-3308 | eight floors, white, dark flat roof |
 | A tower by the main road, -4000,-3396 | lower at two corners, pale grey roof, dark ones on the corners; its height, 16 m, from the shadow |
@@ -36,7 +36,7 @@ of any size in `src/buildings/districts/lansmansgarden-west.js`. The city's heig
 
 - That the yellow and the red-brown walls are brick, by the colour. No photo from the street was at hand.
 - Colours of walls that face north, the place of each balcony, doors.
-- How high the steps of the red houses are (18 and 13.5 m): from how far their edges lean in the photo of 2025. That the hall at -4034,-3557 is for cars is the map's word; its walls show in no photo.
+- Of the red houses' steps: the edges of the roofs are in the base map as single points, so where one step ends is right to about 2 m, and the western side of each end, up to 3 m lower than the eastern in the map, is drawn as high as the eastern. The slopes rise 1.8 m, a guess from their shadows; the small gables across them are left out. That the hall at -4034,-3557 is for cars is the map's word; its walls show in no photo.
 - Which sort each thing on the playgrounds is: read off its shadow.
 - The height of the garages (2.4 m) and of two decks that the base map has no eaves for (3 m).
 
