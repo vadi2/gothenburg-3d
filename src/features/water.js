@@ -133,7 +133,7 @@ function lampsByWater(ctx, flat, water) {
       for (let k = 0; k < n; k++) shore.add(key((r[j] + (r[i] - r[j]) * k / n) / 10, -(r[j + 1] + (r[i + 1] - r[j + 1]) * k / n) / 10));
     }
   }
-  const out = [];
+  const out = (ctx.bridges?.lamps || []).map((l) => ({ x: l.x, y: l.y + l.up, z: l.z }));
   for (let i = 0; i < flat.length; i += 2) {
     const x = flat[i] / 10, z = -flat[i + 1] / 10;
     let near = !!ctx.bridges?.inWater(x, z); // on a bridge

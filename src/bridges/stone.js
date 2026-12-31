@@ -15,6 +15,8 @@ const PITCH = 0.3, PEDESTAL = 0.4, FLANK = 0.42, CLOSED = 0.9; // m between balu
 const STEPS = 14, WEDGES = 21; // pieces of a vault, stones in a ring
 const STONES = ['redstone', 'redstone', 'red-pale', 'red-dark']; // colours of features/bridges.js
 const POST = 3.05;  // m from a pedestal to the middle of its upper lantern
+const SINGLE = 0.86; // how high the lamps with one lantern are, a share
+export const SINGLE_UP = SINGLE * POST;
 
 /** Is this deck part of the stone bridge? */
 export function isStone(d) {
@@ -185,14 +187,12 @@ export function clearLamps(lamps, own) {
 
 /** The lamps, 3.6 m high: a stout cast-iron foot with scrolls, two arms and three tapered lanterns with green caps. single: with one lantern, a little lower, on the green bridges. */
 export function addLamps(ctx, group, lamps) {
-  for (const l of lamps) l.up ??= SINGLE * POST;
   addKind(ctx, group, lamps.filter((l) => !l.single), false); addKind(ctx, group, lamps.filter((l) => l.single), true);
   if (!lamps.length) return;
   let told = false; // their glow, once furniture.js has listed the others
   ctx.onUpdate(() => { if (!told && ctx.lampHeads) { told = true; announce(ctx, lamps); } });
 }
 
-const SINGLE = 0.86; // how high those are, a share
 function addKind(ctx, group, lamps, single) {
   if (!lamps.length) return;
   const { THREE } = ctx, IRON = '#5d6d65', CAP = '#33705a', GLASS = '#efeee8', parts = [];

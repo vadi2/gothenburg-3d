@@ -322,6 +322,7 @@ export default {
     const deckOf = new Map(decks.map((d) => [d.s, d]));
     ctx.bridges = {
       quaysFrom,
+      lamps: lampPosts, // that stand on a pillar, [{ x, y, z, up: m from there to the light }]: water.js mirrors them
       owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, deckUnder, stairTowers: towers.list, noRailAt: (x, z, y, skip) => noRailAt(coveredAt, x, z, y, skip), heightOn: (s, x, z, within) => (poolStreets.has(s) ? floorAt(x, z, s.br ? Infinity : undefined) ?? undefined : heightOn(s, x, z, within)), trackAt, inWater, poolAt: floorAt, pierAt: (x, z) => platforms.at(x, z),
       /** What the shore next to a place in the moat is: 'bank', 'wall' or nothing; elsewhere also 'stones' or 'wild'. */
       moatSide: (x, z) => { const near = shore.edgesNear(x, z, 8); return near.length ? near.reduce((a, b) => (Math.hypot(a.mx - x, a.mz - z) < Math.hypot(b.mx - x, b.mz - z) ? a : b)).side : undefined; },
@@ -1565,7 +1566,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
 }
 
 /** data: flat [x, y, z, heightScale, ...] */
-const SEEN = { 'kampe-balusters': 300, 'vasa-rivets': 35, 'vasa-brackets': 200, 'vasa-plaques': 250, 'vasa-rounds': 250, 'iron-bars': 90, 'iron-rings': 70, 'bridge-balusters': 250 }; // m: thinner than a pixel beyond that
+const SEEN = { 'kampe-balusters': 300, 'vasa-rivets': 35, 'vasa-brackets': 200, 'vasa-plaques': 250, 'vasa-rounds': 250, 'bridge-balusters': 250 }; // m: thinner than a pixel beyond that
 function instances(ctx, group, name, geo, colour, data, stone = null) {
   const { THREE } = ctx, n = data.length / 4;
   if (!n) return;

@@ -3,6 +3,7 @@
 import { lowWater } from '../core/low-water.js';
 import { overWater } from './bommen.js';
 import { NAMES } from './old-green-place.js';
+import { SINGLE_UP } from './stone.js';
 
 export const GREEN = '#93aa9d', RAIL_GREEN = '#54705c';
 const RAIL = 1.08, INSIDE = 0.14; // m above the deck; from the edge of the deck in to the railing
@@ -26,10 +27,10 @@ const STRUTS = [[111.6, 28, 0.255, 0.967], [142.9, 18.6, 0.235, 0.972]];
 
 const mix = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
 
-/** Draws them between the edges of their decks, [{ d, side, pts: [{ x, y, z }] }]. Returns their lamps, [{ x, y, z, rot }], and the rings of the pillars, for riders to run into. */
+/** Draws them between the edges of their decks, [{ d, side, pts: [{ x, y, z }] }]. Returns their lamps, [{ x, y, z, rot, up }], and the rings of the pillars, for riders to run into. */
 export function drawOldGreen(sides, structure, inWater) {
-  const lamps = [], walls = [], water = lowWater(0.1), names = new Set(sides.map((e) => e.d.s.n));
-  for (const name of names) {
+  const lamps = [], walls = [], water = lowWater(0.1);
+  for (const name of NAMES) {
     const edges = sides.filter((e) => e.d.s.n === name && e.pts.length > 2);
     // Fontänbron is two strips with the streets between them: of all edges the two that lie furthest apart.
     let pair = null, far = 0;
@@ -37,7 +38,7 @@ export function drawOldGreen(sides, structure, inWater) {
     for (const a of edges) for (const b of edges) { const p = middle(a), q = middle(b), l = Math.hypot(p.x - q.x, p.z - q.z); if (l > far) { far = l; pair = [a, b]; } }
     if (pair) drawOne(LOOKS[name], pair, structure, inWater, water, lamps, walls);
   }
-  for (const s of names.has('Brunnsparksbron') ? STRUTS : []) drawStrut(s, structure, inWater, water);
+  for (const s of sides.some((e) => e.d.s.n === 'Brunnsparksbron') ? STRUTS : []) drawStrut(s, structure, inWater, water);
   return { lamps, walls };
 }
 
@@ -58,6 +59,8 @@ function drawOne(look, pair, structure, inWater, water, lamps, walls) {
   lines.forEach((line, k) => {
     const n = across[k], at = (p, o, y) => [p.x + n.x * o, p.y + y, p.z + n.z * o], L = line.length;
     const band = (a, b, o, ya, yb, o2, ya2, yb2, colour = 'old-green') => structure.quad(...at(a, o, ya), ...at(b, o, yb), ...at(b, o2, yb2), ...at(a, o2, ya2), colour);
+    // The deck may begin a step before the water does: its edge is closed there too, behind the girder.
+    pair[k].pts.slice(1).forEach((q, i) => { const p = pair[k].pts[i]; band(p, q, 0, -0.32, -0.32, 0, 0.02, 0.02, 'dressed'); });
     look.spans.forEach((kind, i) => {
       const from = ends[i] + look.half / L, to = ends[i + 1] - look.half / L, m = Math.max(2, Math.round(((to - from) * L) / look.panel)), deep = under[i];
       const step = kind === 'arch' ? 2 : 1;
@@ -71,8 +74,8 @@ function drawOne(look, pair, structure, inWater, water, lamps, walls) {
         const da = -deep(u), db = -deep(v), web = kind === 'arch' ? -0.36 : da;
         band(a, b, 0.03, web, web, 0.03, -0.15, -0.15);
         const flange = (ya, yb, h) => { band(a, b, 0.12, ya, yb, 0.12, ya + h, yb + h); band(a, b, 0.12, ya + h, yb + h, 0.03, ya + h, yb + h); band(a, b, 0.12, ya, yb, -0.25, ya, yb); };
-        if (kind === 'girder') flange(da, db, 0.05);
-        else { band(a, b, 0.05, da, db, 0.05, da + 0.24, db + 0.24); flange(da, db, 0.05); band(a, b, 0.05, da + 0.24, db + 0.24, -0.2, da + 0.24, db + 0.24); }
+        flange(da, db, 0.05);
+        if (kind === 'arch') { band(a, b, 0.05, da, db, 0.05, da + 0.24, db + 0.24); band(a, b, 0.05, da + 0.24, db + 0.24, -0.2, da + 0.24, db + 0.24); }
       }
       if (kind === 'arch') spandrels(line, n, from, to, deep, structure, at);
       railing(look, line, from, to, m, structure, at);
@@ -80,12 +83,13 @@ function drawOne(look, pair, structure, inWater, water, lamps, walls) {
     ends.forEach((u, i) => {
       walls.push(pillar(line.at(u), n, look, i > 0 && i < ends.length - 1, foot, structure));
       const p = line.at(u);
-      if (look.lamps.includes(i)) lamps.push({ x: p.x, y: p.y + PILLAR, z: p.z, rot: Math.atan2(n.x, n.z), single: true });
+      if (look.lamps.includes(i)) lamps.push({ x: p.x, y: p.y + PILLAR, z: p.z, rot: Math.atan2(n.x, n.z), up: SINGLE_UP, single: true });
     });
   });
   // From one side to the other: the floor with its girders, and the piers.
+  const [p, q] = lines.map((l) => l.at(0.5)), girders = Math.max(3, Math.round(Math.hypot(p.x - q.x, p.z - q.z) / 2));
   look.spans.forEach((kind, i) => {
-    const N = 10, [from, to] = [ends[i], ends[i + 1]], girders = Math.max(3, Math.round(lines[0].length ? Math.hypot(lines[0].at(0.5).x - lines[1].at(0.5).x, lines[0].at(0.5).z - lines[1].at(0.5).z) / 2 : 3));
+    const N = 10, [from, to] = [ends[i], ends[i + 1]];
     for (let j = 0; j < N; j++) {
       const [u, v] = [j, j + 1].map((k) => from + ((to - from) * k) / N), [a, b, c, d] = [lines[0].at(u), lines[0].at(v), lines[1].at(v), lines[1].at(u)];
       structure.quad(...[a, b, c, d].flatMap((p) => [p.x, p.y - 0.3, p.z]), 'girder');
