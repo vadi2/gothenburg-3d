@@ -1,6 +1,6 @@
 // Fine shapes of houses that are in memory only while the rider is near. scripts/bake.mjs makes them when the site is published: one file for each house, and one for all of them with
 // what is always there: where it stands, what stops the bike, and its far version (far-models.js). perf.js says when a house comes near, and shows the far version until the fine one is there.
-// Without the files (a build at home, the tests, ?only=, Cinematic, WebGPU, ?perf=off) the browser models all houses itself, as features/landmarks-buildings.js does.
+// Without the files (a build at home, most tests, ?only= without the terrain, Cinematic, WebGPU, ?perf=off) the browser models all houses itself, as features/landmarks-buildings.js does.
 import * as THREE from 'three';
 import { loading } from './loading.js';
 import { toAttribute } from './pack-geometry.js';
@@ -10,7 +10,8 @@ export const BEHIND = 600;  // m after it was last to be seen: it is let go of. 
 const AGAIN = 3000;         // ms until a file that did not come is asked for once more
 
 const query = typeof location === 'undefined' ? null : new URLSearchParams(location.search);
-const names = !query || query.has('only') || query.get('perf') === 'off' ? [] : (document.querySelector('meta[name="pieces"]')?.content ?? '').split(' ');
+const flat = query?.has('only') && !query.get('only').split(',').includes('terrain'); // then the houses stand elsewhere
+const names = !query || flat || query.get('perf') === 'off' ? [] : (document.querySelector('meta[name="pieces"]')?.content ?? '').split(' ');
 
 let worker = null, ids = 0, all = null;
 const asked = new Map(), arrived = [];
