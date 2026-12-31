@@ -556,8 +556,8 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
 // How bright a lit hall is behind its pane, seen from the street: a wall 11 m in, pillars and beams before it, and rows of hanging lamps.
 float hall(vec3 v, vec3 n) {
   vec3 Y = viewMatrix[1].xyz;
-  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = 1.0 - smoothstep(0.1, 0.35, px), glow = 0.42 + 0.6 * sNoise(vSurf * 0.45 + 11.0);
-  if (near <= 0.0) return glow; // from afar
+  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = (1.0 - smoothstep(0.1, 0.35, px)) * step(abs(dot(n, Y)), 0.3), glow = 0.42 + 0.6 * sNoise(vSurf * 0.45 + 11.0);
+  if (near <= 0.0) return glow; // from afar, and in lit ceilings
   vec2 into = -vec2(dot(v, cross(Y, n)), dot(v, Y)) / max(dot(v, n), 0.2), back = vSurf + into * 11.0;
   float up = fract(back.y / 5.0) * 5.0, light = (0.42 + 0.3 * sNoise(back * 0.3 + 5.0) + 0.07 * up) * mix(0.45, 1.0, smoothstep(1.0, 1.15, back.y + 0.5 * step(0.6, sHash(vec2(floor(back.x / 2.3), 7.0))))); // counters along the foot of it
   light = mix(0.42 + 0.2 * sNoise(back * vec2(0.3, 0.1) + 60.0), light, step(0.0, back.y)); // the floor
@@ -575,7 +575,7 @@ float hall(vec3 v, vec3 n) {
 // How bright a lit room is behind its pane: cupboards and shelves along a back wall 4 m in, and a row of lamps half way.
 float room(vec3 v, vec3 n) {
   vec3 Y = viewMatrix[1].xyz;
-  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = (1.0 - smoothstep(0.08, 0.3, px)) * vRoom;
+  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = (1.0 - smoothstep(0.08, 0.3, px)) * step(abs(dot(n, Y)), 0.3) * vRoom; // not in lit ceilings
   if (near <= 0.0) return 0.42 + 0.6 * sNoise(vSurf * 0.45 + 11.0);
   vec2 into = -vec2(dot(v, cross(Y, n)), dot(v, Y)) / max(dot(v, n), 0.2), back = vSurf + into * 4.0, mid = vSurf + into * 2.0;
   float y = fract(back.y / 3.5) * 3.5, storey = floor(back.y / 3.5), soft = px * 1.5 + 0.03;
@@ -609,7 +609,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 1 && vPane > 0.5) return vPane > 1.5 ? c * vec3(0.9, 0.6, 0.34) * 0.12 * uFlood : c * vec3(3.4, 1.75, 0.22) * (0.75 + 0.35 * sNoise(vSurf * 0.6 + 30.0)) * mix(1.35, 0.22, smoothstep(11.6, 12.8, vSpot.y)); // the museum's frieze, lit from the ledge below it
   if (k == 2 && vPane > 2.5) return uFlood * c * vec3(1.9, 1.6, 1.25) * vWall * mix(1.6, 0.25, clamp((vSpot.y - 5.0) / 4.8, 0.0, 1.0)); // kind 98: pillars on a balcony 5 m up, each with a lamp at its foot
   if (k == 20) return c * vec3(0.5, 0.32, 0.17) * vWall;
-  if ((k == 9 || k == 15) && abs(dot(n, viewMatrix[1].xyz)) > 0.3) return vec3(1.0, 0.6, 0.27) * skylight(); // glass that slopes or lies flat; hall() and room() need an upright pane
+  if ((k == 9 || k == 15) && dot(n, viewMatrix[1].xyz) > 0.3 && length(fwidth(vAlong)) < length(fwidth(vSpot))) return vec3(1.0, 0.6, 0.27) * skylight(); // glass that faces the sky; not lit ceilings, nor the round lamps, whose faces turn within less than a metre
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);
   if (k == 15) return vec3(1.0, 0.56, 0.22) * (vRoom > 1.5 ? hall(v, n) : room(v, n));
