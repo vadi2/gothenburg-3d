@@ -2,6 +2,7 @@
 // of the national register of buildings, house by house, roofs those of the city's aerial photo of 2025; what is a guess stands in docs/reference/viktoriagatan.md.
 import { LAMELLA, MODERN, STONE } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
+import { keepDecks } from './settle.js';
 
 const N = [-0.28, 0.96], S = [0.28, -0.96], E = [0.96, 0.28], W = [-1, 0.07], WEST = [-0.96, -0.28];
 const RED = '#86504a', BROWN = '#7d5a4c', ORANGE = '#8f5a44', GREY = '#7f868c', DARK = '#54595d', GREEN = '#93a896', IRON = '#2b2d2e';
@@ -97,4 +98,8 @@ const HOUSES = [
   [5, -807, 'vikCastlePark', 24, 2], [-1, -828, 'vikCastleWing', 20.3, 2], [-11, -811, 'vikCastleSide', 19.5, 2], [24, -815, 'vikCastleEast', 20.3, 2],
 ];
 
-export const settle = (buildings) => settlePostwar(buildings, HOUSES);
+export function settle(buildings) {
+  const n = settlePostwar(buildings, HOUSES);
+  keepDecks(buildings, LOOKS, /^vikTower$/);
+  return n;
+}

@@ -2,15 +2,14 @@
 // report on the south-east of the old town, roofs and yards off its aerial photo of 2025 and its base map: docs/reference/centre-from-above.md. Where one house ends in the data: pipeline/blocks/tradgardsgatan.py
 import { STONE } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
-import { within } from './inner-roofs.js';
-import { houseAt } from './settle.js';
+import { settleRoofs } from './inner-roofs.js';
 import { dormers } from './viktoriagatan.js';
 
 const evenly = (L, n) => Array.from({ length: n }, (_, i) => +(((i + 0.5) * L) / n).toFixed(2));
 const YELLOW = '#d6c596', PALE = '#ddd1ad', SAGE = '#b9bfa9', CREAM = '#d8cdae', RED = '#ab4c51', SHEET = '#96504b', FRAME = '#454a4c';
 const SQUARE = [-0.923, 0.385], STREET = [-0.644, -0.765], LOWER = [-0.63, -0.777]; // out from the walls, east and north
 
-/** A front of the corner house: arches over a pale green foot, a heavy ledge on small brackets, hoods over the tall windows of the first floor. */
+/** A front of the corner house, whose round corner is grey-green up to the ledge: arches, a heavy ledge on small brackets, hoods over the tall windows of the first floor. */
 const front = (to, min, at, doors) => [
   { kind: 'rows', to, min, wall: YELLOW, top: 5, frame: FRAME, rows: [{ y: 2.95, w: 1.35, h: 1.8, arch: 1, at: at.filter((_, i) => !doors.includes(i)), trim: [PALE, 0.16], sill: PALE }, { y: 1.95, w: 1.35, h: 3.8, arch: 1, at: at.filter((_, i) => doors.includes(i)), trim: [PALE, 0.16] }] },
   { kind: 'rows', to, min, wall: YELLOW, foot: 5, frame: FRAME, rows: [{ y: 7.05, w: 1.2, h: 2.2, at, trim: [PALE, 0.16], head: 1 }, { y: 10.4, w: 1.15, h: 1.9, at, trim: [PALE, 0.14], sill: PALE }, { y: 13, w: 1.1, h: 1.4, at, trim: [PALE, 0.12], sill: PALE }],
@@ -20,8 +19,8 @@ const front = (to, min, at, doors) => [
 const plain = (wall, floors, more) => ({ style: STONE, walls: [wall], seed: 85, hall: floors, dormers: 0, roof: 'flat', stack: 0, noPlant: 1, shut: 1, ...more });
 
 export const LOOKS = {
-  tgTurret: plain(YELLOW, 4, { foot: [5, SAGE], sheet: SHEET, towers: [[257.2, -259.3, 3.95, 'tent', 1.8, 1, SHEET]], art: [
-    ...front(STREET, 18, evenly(20.8, 7), [3]), ...front(SQUARE, 15, evenly(17.7, 6), [1, 3]), dormers(STREET, SHEET, 2.97, { min: 18, less: [2, 0], back: 0.9, y: 0.9, deep: 4 }), dormers(SQUARE, SHEET, 2.2, { min: 15, less: [0, 3], back: 0.9, y: 0.9, deep: 4 })] }),
+  tgTurret: plain(YELLOW, 4, { foot: [5, SAGE], sheet: SHEET, towers: [[257.2, -259.3, 3.95, 'tent', 1.8, 4, SHEET]], art: [
+    ...front(STREET, 18, evenly(20.8, 7), [3]), ...front(SQUARE, 15, evenly(17.7, 6), [1, 3]), dormers(STREET, SHEET, 2.97, { min: 18, less: [2, 0], back: 0.9, y: 0.4, h: 2, deep: 4 }), dormers(SQUARE, SHEET, 2.2, { min: 15, less: [0, 3], back: 0.9, y: 0.4, h: 2, deep: 4 })] }),
   tgCream: plain(CREAM, 3, { art: [{ kind: 'rows', to: STREET, min: 10, wall: CREAM, frame: FRAME, rows: [{ y: 2.2, w: 1, h: 2.9, at: evenly(12.9, 5), trim: [PALE, 0.1] }, { y: 5.95, w: 0.95, h: 1.4, at: evenly(12.9, 5) }, { y: 8.55, w: 0.95, h: 1.7, at: evenly(12.9, 5) }],
     ledges: [[4.85, 0.2, 0.16, PALE], [10.5, 0.4, 0.28, PALE]] }] }),
   tgRed: plain(RED, 3, { art: [{ kind: 'rows', to: LOWER, min: 12, wall: RED, foot: 3.8, frame: FRAME, rows: [{ y: 5.5, w: 0.8, h: 1.6, at: evenly(17.6, 8) }, { y: 8, w: 0.8, h: 1.5, at: evenly(17.6, 8) }] },
@@ -65,10 +64,4 @@ const ORNATE = [
 // [x east, z south of the middle of the box round the house, its pieces, the colour under them]
 const ROOFS = [[270.9, 258.25, TURRET, '#a5575a'], [278.85, 275.8, CREAMS, '#a5575a'], [290.2, 286.6, REDS, '#9aa09f'], [308.55, 237.7, ORNATE, '#8f6350']];
 
-export function settle(buildings) {
-  for (const b of buildings) {
-    const line = houseAt(ROOFS, b.r[0]);
-    if (line) Object.assign(b, { rs: 'flat', rc: line[3], works: within(line[2], b.r[0]) });
-  }
-  return settlePostwar(buildings, HOUSES);
-}
+export const settle = (buildings) => settleRoofs(buildings, ROOFS.map(([x, z, works, rc]) => [x, z, { rs: 'flat', rc, works }])) + settlePostwar(buildings, HOUSES);

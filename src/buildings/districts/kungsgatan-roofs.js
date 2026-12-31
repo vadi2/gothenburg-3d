@@ -1,7 +1,6 @@
 // Roofs of the two blocks along Kungsgatan between the cathedral and Östra Hamngatan, which the map drew as one flat lid each: glass over yards, solar panels, terraces, slopes to the streets; and of the black slate block at Vallgatan.
 // Read off the city's aerial photo of 2025; how high each level stands over the eaves is a guess from the shadows. The walls stay as they are. docs/reference/centre-from-above.md
-import { frame, within } from './inner-roofs.js';
-import { houseAt } from './settle.js';
+import { frame, settleRoofs } from './inner-roofs.js';
 
 const UP = { ridge: 1 }, DOWN = { ridge: 0 }, MOSS = 'innerMoss', MINT = 'copperPale', PINK = 'pinkSheet', RED = 'innerRed';
 const hole = (f, [u0, u1], [v0, v1]) => f.quad(u0, v0, u1, v0, u1, v1, u0, v1);
@@ -14,8 +13,8 @@ const each = (us, f) => us.map(f);
 // By the cathedral, moss green. `u` along Kungsgatan from the west, `v` north from it; the west wall stands at u -2.9.
 const dom = frame(-17.4, 300.8, 49.7, -14);
 const DOM = [
-  dom.across(MOSS, 0, [-2.9, 5.1], [3, 27.8], { rise: 3, ...UP }), dom.across('innerSage', 0, [-2.9, 7.2], [27.8, 44], { rise: 3.2, ...UP }), dom.along(MOSS, 2.8, [-2.9, 28.4], [39.4, 48.4]), dom.along(MOSS, 0, [-2.9, 28.4], [48.4, 51.2], { rise: 2.8, ...DOWN }),
-  ...each([4.6, 9.4, 15.6, 19, 25.4], (v) => dom.along(MOSS, 1, [-2, 1.6], [v - 0.7, v + 0.7], { rise: 1.2 })), ...each([29.6, 32.4, 35.2, 38.8, 42.4], (v) => dom.along('innerSage', 1, [-2, 1.4], [v - 0.6, v + 0.6], { rise: 1.1 })),
+  dom.across(MOSS, 0, [-2.9, 5.1], [3, 27.8], { rise: 3, ...UP }), dom.across('innerSage', 0, [-2.9, 7.2], [27.8, 44], { rise: 3.2, ...UP }), dom.along(MOSS, 2.8, [-2.9, 28.4], [39.4, 48.4]), dom.along(MOSS, 0, [-0.8, 28.4], [48.4, 51.2], { rise: 2.8, ...DOWN }),
+  ...each([4.6, 9.4, 15.6, 19, 25.4], (v) => dom.along(MOSS, 1, [-2, 1.6], [v - 0.7, v + 0.7], { rise: 1.2 })), ...each([29.6, 32.4, 35.2, 38.8], (v) => dom.along('innerSage', 1, [-2, 1.4], [v - 0.6, v + 0.6], { rise: 1.1 })),
   ...each([[-1, 2.6], [4.4, 9.4], [11, 14.6], [16.4, 18.4]], (u) => dom.along(MOSS, 2.3, u, [48.6, 50.7])),
   // the first glass roof, and north of it one of solar cells beside pale sheet
   dom.across('glass', 3, [5.2, 12], [9, 22.8], { rise: 1.2 }), dom.along('blueglass', 2.6, [7, 20], [35.4, 39.2], { rise: 0.8, ...DOWN }), dom.along('cream', 2.6, [7.2, 19.4], [31, 35.4]), dom.along('link', 2, [7.4, 17.4], [26.7, 31], { rise: 0.5 }),
@@ -49,7 +48,7 @@ const PALE = [
   pal.along(MINT, 1.1, [16, 54.5], [13.9, 24.9]), pal.along(MINT, 0.5, [16, 36.3], [24.9, 31.3]), pal.along('panel', 0.8, [16.2, 35.4], [25.4, 30.3], { rise: 0.7, ridge: 1, rows: 2, fill: 0.94 }), pal.along(MINT, 1.4, [14.8, 36.3], [31.3, 36.2]), pal.along(MINT, 2.2, [14.8, 36.3], [36.2, 46]),
   pal.along(MINT, 0, [2.8, 46.7], [46, 49.5], { rise: 2.2, ...DOWN }),
   pal.along('zinc', 2.6, [36.3, 45.4], [29.8, 46]), pal.along('tarred', 1.2, [36.3, 45.4], [25, 29.8]), pal.along('zinc', 2.4, [2.8, 9.8], [40.2, 46]), pal.along('zinc', 2.1, [11, 14.6], [39.3, 46]), pal.along('zinc', 1.8, [2.8, 14.8], [25.2, 33.8]),
-  pal.along('zinc', 2.8, [0.1, 9.7], [8.6, 25.2]), pal.along('zinc', 2.2, [9.7, 15.8], [13, 23.2]), pal.along('tarred', 1.6, [9.7, 15.8], [7.4, 12.8]), ...each([[4.4, 37.6], [7.6, 35.6], [11.5, 32.4]], ([u, v]) => pal.along('light', 3, [u - 0.9, u + 0.9], [v - 1, v + 1])),
+  pal.along('zinc', 2.8, [0.1, 9.7], [8.6, 23.2]), pal.along('zinc', 2.8, [2.8, 9.7], [23.2, 25.2]), pal.along('zinc', 2.2, [9.7, 15.8], [13, 23.2]), pal.along('tarred', 1.6, [9.7, 15.8], [7.4, 12.8]), ...each([[4.4, 37.6], [7.6, 35.6], [11.5, 32.4]], ([u, v]) => pal.along('light', 3, [u - 0.9, u + 0.9], [v - 1, v + 1])),
 ];
 
 // Red sheet from Vallgatan to Kungsgatan: a house round a small yard with three round-topped dormers, a terrace behind glass at the corner, long slopes to Kungsgatan.
@@ -74,37 +73,24 @@ const HIPPED = [red.along(RED, 0, [-7.4, 2.8], [45, 49.5], { rise: 2.6, ...DOWN 
 // the long yard; pale green sheet and a pyramid of glass north of them.
 const slt = frame(-240.9, 431, 44.6, -12.7), INK = 'quaySheet';
 const SLATE = [
-  slt.along(INK, 0, [16, 64.7], [0, 9], { rise: 3.6, ridge: 0.62 }), slt.across(INK, 0, [16.5, 27.2], [0, 6], { rise: 3.4 }), ...each([29.2, 33.4, 37.5, 41.7, 45.9, 50.1, 54.4], (u) => slt.across(INK, 0.9, [u - 0.75, u + 0.75], [0.7, 4], { rise: 0.75, arch: 'soot' })),
-  slt.along(INK, 0, [-2.5, 16], [0, 4], { rise: 3, ...UP }), slt.across(INK, 0, [-2.6, 1.6], [4, 15], { rise: 3, ...UP }), slt.along(INK, 3, [1.6, 8.6], [4, 15]), slt.along(INK, 3, [8.6, 16], [4, 6.5]), slt.along(INK, 3, [8.6, 16], [12.2, 15]),
+  { ...slt.along(INK, 0, [16, 64.7], [0, 9], { rise: 3.6, ridge: 0.62 }), at: slt.quad(16, 0, 61.6, 0, 64.7, 9, 16, 9) }, slt.across(INK, 0, [16.5, 27.2], [0, 6], { rise: 3.4 }), ...each([29.2, 33.4, 37.5, 41.7, 45.9, 50.1, 54.4], (u) => slt.across(INK, 0.9, [u - 0.75, u + 0.75], [0.7, 4], { rise: 0.75, arch: 'soot' })),
+  { ...slt.along(INK, 0, [-2.4, 16], [0, 4], { rise: 3, ...UP }), at: slt.quad(0, 0, 16, 0, 16, 4, -2.4, 4) }, slt.across(INK, 0, [-2.6, 1.6], [4, 15], { rise: 3, ...UP }), slt.along(INK, 3, [1.6, 8.6], [4, 15]), slt.along(INK, 3, [8.6, 16], [4, 6.5]), slt.along(INK, 3, [8.6, 16], [12.2, 15]),
   slt.across(INK, 0, [15.5, 22.7], [6, 22.8], { rise: 3.8, ridge: 0.35 }), slt.along(INK, 0, [22.7, 43.2], [15.7, 21.4], { rise: 2.8, ...UP }),
-  slt.along(MINT, 1.5, [-2.6, 15.5], [15, 29]), slt.along(MINT, 1.5, [15.5, 32], [22.8, 29.6]), pyramid(slt, 2.9, [15.4, 21.9], [24, 32.6], 1.9),
+  slt.along(MINT, 1.5, [-2.6, 15.5], [15, 29]), slt.along(MINT, 1.5, [15.5, 32], [22.8, 29.6]), pyramid(slt, 2.9, [15.4, 21.9], [24, 32.6], 1.9), slt.along(PINK, 1.8, [34.6, 39], [22.4, 30.6]),
 ];
 const SLATE_EAST = [
-  slt.along(INK, 0, [44.4, 58], [12.4, 21.2], { rise: 2.4 }), slt.across(INK, 0, [58, 64.7], [12.3, 21.2], { rise: 3 }), slt.along('stone', 0.8, [44.4, 64.6], [21.2, 28.4]), slt.along('stone', 0.8, [54.2, 64.6], [28.4, 31.8]), slt.along(PINK, 0.5, [34.6, 39], [22.4, 30.6]),
+  slt.along(INK, 0, [50.1, 58], [12.3, 21.2], { rise: 2.4 }), slt.along(INK, 0, [44.4, 50.1], [16.8, 21.2], { rise: 2.4, ...DOWN }), slt.across(INK, 0, [58, 64.7], [12.3, 21.2], { rise: 3 }), slt.along('stone', 0.8, [44.4, 64.6], [21.2, 28.4]), slt.along('stone', 0.8, [54.2, 64.6], [28.4, 31.8]),
 ];
-const SLOPE = [slt.across('glass', 0.8, [29.3, 33.8], [31.2, 38.3], { rise: 1.2, ...DOWN })];
 
-/** [x east, z south of the middle of the box round the house, what is set]; `open`: a yard that goes down through the house. */
+/** [x east, z south of the middle of the box round the house, what is set]. */
 const ROOFS = [
   [-0.55, 272.3, roof(DOM, '#66735f')], [50.35, 262.5, roof(SHAFT, '#a9c5b3')], [68.3, 250.2, roof(PYRAMIDS, '#a9c5b3')],
   [88.1, 229.8, { works: CORNER, open: [hole(grn, [46.6, 51.8], [39.6, 46])] }], [95.75, 240.9, { works: CINEMA }],
   [40.9, 323.25, roof(PALE, '#c6e0d3')], [79.85, 323.1, roof(YARD, '#b3827b', hole(red, [5.4, 15], [12.5, 20.5]))], [95.9, 319, roof(GLAZED, '#bc877f')],
-  [-215.45, 411.5, roof(SLATE, '#4b5359', hole(slt, [8.7, 15.4], [6.6, 12.1]))], [-199.7, 394.6, roof(SLATE_EAST, '#4b5359')], [-237.2, 387.3, { works: SLOPE }],
+  [-215.45, 411.5, roof(SLATE, '#4b5359', hole(slt, [8.7, 15.4], [6.6, 12.1]))], [-199.7, 394.6, roof(SLATE_EAST, '#4b5359')],
   [74, 298.45, roof(LONG, '#bc877f')], [93.1, 293.35, roof(LONGER, '#bc877f')], [61.65, 303.2, roof(HIPPED, '#bc877f')],
 ];
 
 export const LOOKS = {};
 
-/** Returns how many houses were found. */
-export function settle(buildings) {
-  let n = 0;
-  for (const b of buildings) {
-    const place = houseAt(ROOFS, b.r[0]);
-    if (!place) continue;
-    const { open = [], works, ...set } = place[2];
-    Object.assign(b, set, { works: within(works, b.r[0]) });
-    if (b.r.length === 1) for (const ring of open) b.r.push(ring.map((n, i) => Math.round(i % 2 ? -n * 10 : n * 10)));
-    n++;
-  }
-  return n;
-}
+export const settle = (buildings) => settleRoofs(buildings, ROOFS);

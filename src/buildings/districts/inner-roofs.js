@@ -153,15 +153,21 @@ export function within(works, ring) {
   });
 }
 
-export function settle(buildings) {
+/** Gives the houses of `list`, [x, z, what is set], their roofs. `open`: yards that go down through the house. Returns how many were found. */
+export function settleRoofs(buildings, list) {
+  const near = 150, xs = list.map((p) => p[0]), zs = list.map((p) => p[1]), [west, east, north, south] = [Math.min(...xs) - near, Math.max(...xs) + near, Math.min(...zs) - near, Math.max(...zs) + near];
   let n = 0;
   for (const b of buildings) {
-    const place = houseAt(ROOFS, b.r[0]);
+    const r = b.r[0], x = r[0] / 10, z = -r[1] / 10;
+    if (x < west || x > east || z < north || z > south) continue;
+    const place = houseAt(list, r);
     if (!place) continue;
     const { open = [], ...set } = place[2];
-    Object.assign(b, set, set.works && { works: within(set.works, b.r[0]) });
+    Object.assign(b, set, set.works && { works: within(set.works, r) });
     if (b.r.length === 1) for (const ring of open) b.r.push(ring.map((n, i) => Math.round(i % 2 ? -n * 10 : n * 10)));
     n++;
   }
   return n;
 }
+
+export const settle = (buildings) => settleRoofs(buildings, ROOFS);
