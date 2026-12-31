@@ -3,7 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { planPiers } from '../src/bridges/piers.js';
 import { distSqToSegment, pointInRing } from '../src/core/geo.js';
-import { MAJNABBE_FERRY, byFerry } from '../src/landmarks/majnabbe-ferry.js';
+import { B, L, MAJNABBE_FERRY, SPEC, byFerry } from '../src/landmarks/majnabbe-ferry.js';
+import { hull as plating } from '../src/landmarks/ship-parts.js';
 import { openCity, readLayer } from './lib/sense.mjs';
 
 let failed = 0;
@@ -15,11 +16,14 @@ const away = ([e, n], ring) => (pointInRing(e, n, ring.flat()) ? 0 : Math.sqrt(M
 let at = [0, 0, 0], corners = 0;
 const drawn = [], ropes = [], put = (...p) => { corners += p.length; drawn.push(...p); };
 const flat = (ring, y) => put(...ring.map(([u, v]) => [u, v, y]));
+const panes = []; // what is laid on the plating
 const [hull] = MAJNABBE_FERRY.build(new Proxy({
-  at: (...a) => { at = a; }, rope: (...r) => ropes.push(r), quad: (a, b, c, d) => put(a, b, c, d), poly: (r) => put(...r), grid: (rows) => rows.forEach((r) => put(...r)), prism: (r, a, b) => { flat(r, a); flat(r, b); }, loft: (l) => l.forEach(([r, y]) => flat(r, y)),
+  at: (...a) => { at = a; }, rope: (...r) => ropes.push(r), quad: (a, b, c, d) => { put(a, b, c, d); if (a[2] < 15) panes.push(a, b, c, d); }, poly: (r) => put(...r), grid: (rows) => rows.forEach((r) => put(...r)), prism: (r, a, b) => { flat(r, a); flat(r, b); }, loft: (l) => l.forEach(([r, y]) => flat(r, y)),
   box: (a, b, c, d, y0, y1) => { if (d <= -15) return; /* the quay's fenders */ flat([[a, c], [b, c], [b, d], [a, d]], y0); flat([[a, c], [b, c], [b, d], [a, d]], y1); }, beam: (a, b) => { if (a[2] !== 1.5) put(a, b); },
 }, { get: (d, k) => d[k] ?? (() => {}) }));
 const [E, N, turn] = at, world = ([u, v]) => [E + u * Math.cos(turn) - v * Math.sin(turn), N + u * Math.sin(turn) + v * Math.cos(turn)];
+const { plate } = plating({ grid() {}, quad() {} }, L, B, SPEC), beyond = panes.map(([u, v, y]) => { const [e, w] = plate(Math.sign(u), y); return Math.max(Math.abs(u) - Math.abs(e), u < 1 - L ? Math.abs(v) - w : 0); });
+check('What lies on the plating ends with it', beyond.filter((d) => d > 0.1).map((d) => `${d.toFixed(2)} m`), `${panes.length} corners, at most ${Math.max(...beyond).toFixed(2)} m beyond`);
 const { water } = readLayer('water'), { wetAt } = openCity({ buildings: [], segments: [], water }), wet = ([e, n]) => !!wetAt(e, -n), shore = { inWater: (x, z) => !!wetAt(x, z) };
 
 const far = Math.max(...hull.map((a) => Math.max(...hull.map((b) => Math.hypot(a[0] - b[0], a[1] - b[1])))));
