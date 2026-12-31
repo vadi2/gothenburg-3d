@@ -85,9 +85,9 @@ function store3(p, f, drop) {
 const YX0 = -57.9, YX1 = -41.2, YZ0 = 12.6, WZ = 19.3;
 function back(p, f, drop) {
   const o = 0.55, r = 17.4, zm = (N + YZ0) / 2, xm = (W + YX0) / 2, k = 0.41;
-  // Walls to the yard and over the neighbours.
+  // Walls to the yard and over the neighbours; the one stands against the east wall from z = 21.3 on.
   const pane = { frame: OCHRE, bar: PALE, fw: 0.05, out: 0.02, lit: 0.45, thick: 0.05, bars: [1, 0] };
-  for (const [a, b, n, m] of [[[YX0, YZ0], [YX1, YZ0], [0, 1], 5], [[YX1, YZ0], [YX1, WZ], [-1, 0], 2], [[YX0, YZ0], [YX0, S], [1, 0], 6]]) { wallTo(f, OCHRE, a, b, -drop, EAVES, n); belt(f, n[0] > 0 ? [a, b] : [b, a], EAVES - 0.25, EAVES, 0.3, PALE); for (let i = 0; i < m; i++) { const t = (i + 0.5) / m, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; for (const [y, h] of [[3.2, 1.9], [6.6, 2], [10.2, 2]]) cross(f, x, z, n, y, 1.2, h, pane); } }
+  for (const [a, b, n, m, free = 1] of [[[YX0, YZ0], [YX1, YZ0], [0, 1], 5], [[YX1, YZ0], [YX1, WZ], [-1, 0], 2], [[YX0, YZ0], [YX0, S], [1, 0], 2, (21 - YZ0) / (S - YZ0)]]) { wallTo(f, OCHRE, a, b, -drop, EAVES, n); belt(f, n[0] > 0 ? [a, b] : [b, a], EAVES - 0.25, EAVES, 0.3, PALE); for (let i = 0; i < m; i++) { const t = (free * (i + 0.5)) / m, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; for (const [y, h] of [[3.2, 1.9], [6.6, 2], [10.2, 2]]) cross(f, x, z, n, y, 1.2, h, pane); } }
   // Red tiles: a range along each street, hipped at the cut corner.
   const s = (r - EAVES) / (zm - N + o), P = (x, z, y) => [x, y, z], c = [[W - o, A[1] - 0.2], [B[0] - 0.2, N - o]], t0 = [xm, zm];
   f.quad(TILE, P(...c[1], EAVES), P(E5, N - o, EAVES), P(E5, zm, r), P(xm, zm, r), [0, 1, -k]); f.tri(TILE, P(...c[0], EAVES), P(...c[1], EAVES), P(...t0, r), [-1, 2, -1]); f.quad(TILE, P(...c[0], EAVES), P(W - o, S, EAVES), P(xm, S, r), P(...t0, r), [-k, 1, 0]);

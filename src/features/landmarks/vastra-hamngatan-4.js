@@ -17,6 +17,8 @@ const FRONT = [[W, Z1], [W, Z0]], UPON = [[SET, Z1], [SET, Z0]];
 function vaults(p, f, drop) {
   const g = f.fine, bay = (i) => Z0 + STEP * (i + 0.5), S = (z) => onto(W, z, WEST);
   wallTo(f, GREY, ...FRONT, -drop, 3.4, WEST); wallTo(f, ROSE, ...FRONT, 3.4, FLOOR, WEST);
+  // It stands a step before Skandiahuset: the end of that step.
+  for (const [hex, y0, y1] of [[GREY, -drop, 3.4], [ROSE, 3.4, FLOOR], [SAND, FLOOR, EAVES]]) wallTo(f, hex, [W, Z0], [-1.55, Z0], y0, y1, [0, -1]);
   belt(f, FRONT, -drop, 0.9, 0.1, GREY); belt(f, FRONT, 0.9, 1.02, 0.16, STONE); for (const y of [1.55, 2.05, 2.55]) g.block(W, (Z0 + Z1) / 2, ...WEST, Z1 - Z0, y, y + 0.025, 0.012, STONE);
   belt(f, FRONT, 3.3, 3.42, 0.1, STONE); belt(f, FRONT, 3.42, 3.55, 0.2, STONE); belt(f, FRONT, 6.95, 7.05, 0.1, STONE); belt(f, FRONT, 7.05, 7.2, 0.22, STONE);
   for (let i = 0; i < 4; i++) {

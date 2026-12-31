@@ -12,7 +12,7 @@ export const CORNER = { origin: [-212, 176], heading: 16.2, sea: 3, fine: true }
 
 const STONE = paint('#b3aea4', 'ochre'), ROUGH = paint('#a29c92', 'granite'), DEEP = paint('#979186', 'ochre'), FIELD = paint('#a19b8f', 'ochre'), FOOT = paint('#918c82', 'granite'), PLAIN = paint('#afa99d', 'ochre');
 const SASH = paint('#3b302b', 0), OAK = paint('#3e2c22', 'wood'), COPPER = paint('#5f7264', 'copper'), ROOF = paint('#7dab95', 'copper'), DARK = paint('#4c6a5d', 'copper'), DECK = paint('#8c918c', 'roofing');
-const CLOTH = paint('#ddd8cc', 0), IRON = paint('#25282a', 0), POT = paint('#34373a', 0), BUSH = paint('#33482f', 0), LAMP = paint('#e9dfc6', 'paneLit');
+const CLOTH = paint('#ddd8cc', 0), IRON = paint('#25282a', 0), POT = paint('#34373a', 0), BUSH = paint('#33482f', 0);
 
 const W = -1.6, N = 1.5, E = 13.15, S = 22.2, R = 2.4, NORTH = [0, -1], WEST = [-1, 0], H = Math.SQRT1_2, DIAG = [-H, -H];
 const TURN = [0, 13, 26, 64, 77, 90].map((g) => { const a = (g * Math.PI) / 180; return [W + R - R * Math.cos(a), N + R - R * Math.sin(a)]; }), MID = [(TURN[2][0] + TURN[3][0]) / 2, (TURN[2][1] + TURN[3][1]) / 2];
@@ -26,7 +26,7 @@ function pier(f, x, z, n, w, y0, y1) {
   const g = f.fine, P = (u) => { const q = onto(x, z, n)(u, 0); return [q[0], q[2]]; };
   f.block(x, z, ...n, w, y0, y1, 0.08, STONE);
   for (const s of [-1, 1]) g.block(...P(s * (w / 2 - 0.06)), ...n, 0.12, y0, y1, 0.16, STONE);
-  for (let y = y0 + 0.14; y + 0.26 < y1; y += COURSE) f.block(x, z, ...n, w - 0.3, y, y + 0.26, 0.2, ROUGH);
+  for (let y = y0 + 0.14; y + 0.26 < y1; y += COURSE) g.block(x, z, ...n, w - 0.3, y, y + 0.26, 0.2, ROUGH);
 }
 const pane = { frame: STONE, bar: SASH, fw: 0.1, out: 0.05, bars: [1, 0], thick: 0.045, depth: 0.32 };
 /** A window whose cross-bar sits high, two leaves below it. */
@@ -36,7 +36,7 @@ function tall(f, x, z, n, y, w, h, o = {}) {
 }
 
 /** The floors over the ground floor in one bay `w` wide round (x, z). */
-function bay(p, f, x, z, n, step, w, gable) {
+function bay(p, f, x, z, n, w, gable) {
   const at = onto(x, z, n), g = f.fine;
   for (const [i, [y, h]] of FLOORS.entries()) {
     tall(f, x, z, n, y, w, h); f.block(x, z, ...n, w + 0.2, y - 0.14, y, 0.15, DEEP);
@@ -54,25 +54,25 @@ function bay(p, f, x, z, n, step, w, gable) {
 /** What stands on each pier along the top: a console with a hanging drop, a column, the cornice stepping out over it, a pedestal and an urn. */
 function order(p, f, x, z, n) {
   const at = onto(x, z, n), q = at(0, 0, 0.3);
-  p.limb(at(0, 18.75, 0.2), at(0, 17.9, 0.14), 0.2, 0.1, DEEP, 6); p.ball(0.12, DEEP, ...at(0, 17.8, 0.14));
+  p.limb(at(0, 18.75, 0.2), at(0, 17.9, 0.14), 0.2, 0.1, DEEP, 6); f.fine.block(x, z, ...n, 0.16, 17.7, 17.92, 0.22, DEEP);
   f.block(x, z, ...n, 0.62, 18.75, 19.55, 0.56, STONE); f.fine.block(x, z, ...n, 0.34, 18.92, 19.36, 0.61, DEEP); f.block(x, z, ...n, 0.76, 19.36, 19.55, 0.64, STONE);
   p.cyl(0.17, 0.2, 1.85, 8, STONE, q[0], 20.55, q[2]); f.block(x, z, ...n, 0.52, 19.55, 19.7, 0.54, STONE); f.block(x, z, ...n, 0.54, 21.42, 21.62, 0.55, DEEP);
   f.block(x, z, ...n, 0.66, 21.62, 21.95, 0.6, STONE); f.block(x, z, ...n, 0.86, 21.95, TOP, 0.78, STONE);
   { const b = at(0, 0, -0.06); f.block(b[0], b[2], ...n, 0.56, TOP, RAIL + 0.1, 0.52, STONE); f.back(b[0], b[2], ...n, 0.56, TOP, RAIL + 0.1, STONE); } f.block(x, z, ...n, 0.66, RAIL + 0.1, RAIL + 0.18, 0.5, DEEP);
-  const c = at(0, 0, 0.2); p.cyl(0.2, 0.1, 0.24, 8, STONE, c[0], RAIL + 0.3, c[2]); p.cyl(0.04, 0.2, 0.16, 8, STONE, c[0], RAIL + 0.5, c[2]); p.ball(0.08, DEEP, c[0], RAIL + 0.62, c[2]);
+  const c = at(0, 0, 0.2); p.cyl(0.2, 0.1, 0.24, 8, STONE, c[0], RAIL + 0.3, c[2]); p.cyl(0.04, 0.2, 0.16, 8, STONE, c[0], RAIL + 0.5, c[2]); p.cyl(0.03, 0.08, 0.14, 6, DEEP, c[0], RAIL + 0.64, c[2]);
 }
 /** A shop window under a flat arch over two bays, with cellar lights below and the café's awning. */
 function shop(p, f, x, z, n, w) {
   const at = onto(x, z, n), h = 4.05;
   f.window(x, z, ...n, 0.95, w, h, { frame: STONE, bar: SASH, fw: 0.14, out: 0.1, arch: 1.7, bars: [2, 0], thick: 0.05, lit: 1, depth: 0.45 });
   f.block(x, z, ...n, w + 0.3, 0.83, 0.95, 0.2, STONE);
-  for (let i = 0; i < 15; i++) { const a = (Math.PI * (i + 0.5)) / 15, q = at(-Math.cos(a) * (w / 2 + 0.32), 3.3 + Math.sin(a) * 2.02, 0.03); p.ball(0.1, STONE, ...q); }
+  for (let i = 0; i < 15; i++) { const a = (Math.PI * (i + 0.5)) / 15, q = at(-Math.cos(a) * (w / 2 + 0.32), 3.3 + Math.sin(a) * 2.02); f.fine.block(q[0], q[2], ...n, 0.17, q[1] - 0.085, q[1] + 0.085, 0.12, STONE); }
   for (const u of [-w / 3, 0, w / 3]) { const q = at(u, 0); f.window(q[0], q[2], ...n, 0.3, w * 0.24, 0.34, { frame: DEEP, bar: IRON, fw: 0.05, out: 0.14, bars: [3, 0], thick: 0.02, lit: 0, proud: 0.12, depth: 0 }); }
   dome(f, x, z, n, w + 0.75, 3.2, 2.02, 1.35, CLOTH, 18);
   for (let i = 1; i <= 18; i++) { const c = (i / 18) * Math.PI, c1 = ((i - 1) / 18) * Math.PI, P = (a, y) => at(-Math.cos(a) * (w / 2 + 0.375), y, Math.sin(a) * 1.35 + 0.16); for (const s of [1, -1]) f.quad(CLOTH, P(c1, 2.98), P(c, 2.98), P(c, 3.2), P(c1, 3.2), at(-Math.cos(c) * s, 0, Math.sin(c) * s).map((v, k) => v - at(0, 0, 0)[k])); }
 }
 /** The rounded corner: courses right round, curved windows on four floors, the café's door below and a carved shield on top. */
-function corner(p, f, drop) {
+function corner(p, f) {
   const [x, z] = MID, n = DIAG, at = onto(x, z, n), g = f.fine, sides = [TURN.slice(0, 3), TURN.slice(3)];
   const free = (a, b) => a > 5.98 && FLOORS.every(([y, h]) => b < y - 0.1 || a > y + h + 0.1);
   for (let y = 1.1; y < 18.5; y += COURSE) { if (y > 5.3 && y < 6) continue; if (y > 9 && y < 9.5) continue; const o = 0.12; if (free(y, y + 0.26)) belt(f, TURN, y, y + 0.26, o, ROUGH); else for (const s of sides) belt(f, s, y, y + 0.26, o, ROUGH); }
@@ -83,7 +83,6 @@ function corner(p, f, drop) {
   f.block(x, z, ...n, 1.42, 19.65, 21.45, 0.05, FIELD); g.block(x, z, ...n, 1.16, 19.8, 20.75, 0.1, STONE); g.block(x, z, ...n, 1.3, 20.8, 20.92, 0.13, DEEP); p.disc(0.34, DEEP, ...at(0, 20.27, 0.1), ...n, 0.06); g.block(x, z, ...n, 0.86, 20.92, 21.1, 0.1, STONE); p.disc(0.16, STONE, ...at(0, 21.2, 0.05), ...n, 0.08);
   // Two small conifers in pots beside the door.
   for (const s of [-1, 1]) { const q = at(s * 1.25, 0, 0.62), y = p.ground(q[0], q[2]); p.cyl(0.26, 0.2, 0.5, 8, POT, q[0], y + 0.25, q[2]); p.cyl(0.02, 0.24, 1.05, 8, BUSH, q[0], y + 1.02, q[2]); }
-  void drop;
 }
 
 function skandia(p, f, drop) {
@@ -97,7 +96,7 @@ function skandia(p, f, drop) {
   f.door(W, last, ...WEST, 3.4, 1.3, { frame: STONE, fw: 0.12, out: 0.12, glass: OAK, panes: true, fan: true, bars: [1, 1], depth: 0.5 });
   for (const s of [-1, 1]) { const q = [W - 0.3, last + s * 0.93]; p.cyl(0.13, 0.15, 2.5, 8, STONE, q[0], 2.2, q[1]); f.block(W, q[1], ...WEST, 0.42, -drop, 0.95, 0.5, FOOT); f.block(W, q[1], ...WEST, 0.4, 3.45, 3.65, 0.48, DEEP); } f.block(W, last, ...WEST, 2.4, 3.65, 3.95, 0.55, STONE); f.block(W, last, ...WEST, 2.6, 3.95, 4.08, 0.66, STONE);
   // Upper floors.
-  for (let i = 0; i < 4; i++) bay(p, f, northAt(i + 0.5), N, NORTH, nStep, 1.78); for (let i = 0; i < 7; i++) bay(p, f, W, westAt(i + 0.5), WEST, wStep, 1.36, i === 6);
+  for (let i = 0; i < 4; i++) bay(p, f, northAt(i + 0.5), N, NORTH, 1.78); for (let i = 0; i < 7; i++) bay(p, f, W, westAt(i + 0.5), WEST, 1.36, i === 6);
   for (const [y0, y1] of [[5.98, 9.15], [9.5, 18.6]]) {
     for (let i = 1; i < 4; i++) pier(f, northAt(i), N, NORTH, nStep - 2.02, y0, y1); for (let i = 1; i < 7; i++) pier(f, W, westAt(i), WEST, wStep - 1.6, y0, y1);
     pier(f, E - (nStep - 2.02) / 4 - 0.05, N, NORTH, (nStep - 2.02) / 2 + 0.1, y0, y1); pier(f, W, S - 0.29, WEST, 0.56, y0, y1); pier(f, northAt(0) + 0.27, N, NORTH, 0.5, y0, y1); pier(f, W, westAt(0) + 0.25, WEST, 0.46, y0, y1);
@@ -105,7 +104,7 @@ function skandia(p, f, drop) {
   for (let i = 0; i < 5; i++) order(p, f, i === 4 ? E - 0.42 : northAt(i) + (i ? 0 : 0.27), N, NORTH); for (let i = 0; i < 8; i++) order(p, f, W, i === 7 ? S - 0.42 : westAt(i) + (i ? 0 : 0.25), WEST);
   belt(f, LINE, 5.62, 5.78, 0.16, STONE); belt(f, LINE, 5.78, 5.98, 0.28, STONE); belt(f, LINE, 9.15, 9.3, 0.16, STONE); belt(f, LINE, 9.3, 9.5, 0.3, DEEP);
   belt(f, LINE, 18.72, 18.92, 0.3, STONE); belt(f, LINE, 19.36, 19.55, 0.26, STONE); belt(f, LINE, 21.62, 21.95, 0.14, STONE); belt(f, LINE, 21.95, TOP, 0.46, STONE);
-  corner(p, f, drop);
+  corner(p, f);
   // The balustrade between the pedestals.
   const off = (x, z, n) => [x + n[0] * 0.12, z + n[1] * 0.12], rail = (a, b) => f.balustrade(a, b, TOP, STONE, RAIL - TOP, 0.34);
   for (let i = 0; i < 4; i++) rail(off(northAt(i) + (i ? 0.3 : 0.57), N, NORTH), off(i === 3 ? E - 0.72 : northAt(i + 1) - 0.3, N, NORTH)); for (let i = 0; i < 7; i++) rail(off(W, westAt(i) + (i ? 0.3 : 0.55), WEST), off(W, i === 6 ? S - 0.72 : westAt(i + 1) - 0.3, WEST));
@@ -137,4 +136,4 @@ function crown(p, f) {
   p.box(5.6, 1.6, 4.6, ROOF, 10, EAVES + 0.6, S - 3.6); // a raised flat piece in the south-east
 }
 
-export default [{ name: 'Skandiahuset', at: [-204, 187], ...CORNER, solids: [[...LINE, [E, S]]], door: [MID[0] - 0.4, MID[1] - 0.4], build: skandia }];
+export default [{ name: 'Skandiahuset', at: [-204, 187], ...CORNER, solids: [[...LINE, [E, S]]], build: skandia }];
