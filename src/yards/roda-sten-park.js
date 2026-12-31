@@ -27,7 +27,7 @@ export const TOOTH_HIGH = 1.1;
 
 /** Boxes on the ground: x, z, turned by, how long (along own x), wide and high. */
 export const CONTAINERS = [[-3866, 2029, -0.31, 6.1, 2.4, 2.6], [-3868.3, 2036, -0.31, 6.1, 2.4, 2.6]];
-export const SLATS = [-3867.1, 2032.5, -0.31, 5.2, 4.7]; // the roof of slats between them
+export const SLATS = [-3867.1, 2032.5, -0.31, 5.2, 5.4]; // the roof of slats between them
 export const MAST = [-3841.7, 2031.5];
 export const TABLES = [[-3857.5, 2045.7, 0.6], [-3840, 2045.6, -1.2]];
 

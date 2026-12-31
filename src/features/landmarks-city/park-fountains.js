@@ -28,7 +28,7 @@ export function buildParkFountain(THREE, p, drop, { r, jets }) {
   });
 }
 
-/** Thin jets that fray on their way down. */
+/** Jets that fray on their way down. */
 export function parkFountainWater({ jets }) {
   const drops = new Drops();
   jets.forEach(([n, from, high, to, thick = 1], tier) => {

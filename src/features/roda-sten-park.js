@@ -40,15 +40,15 @@ export default {
 
     for (const [x, z, rot, long, wide, high] of CONTAINERS) {
       stand(x, z, rot, [[box(T, long, high + DEEP, wide, 0, (high - DEEP) / 2, 0), '#4f6f86']]);
-      const c = Math.cos(rot), s = Math.sin(rot), at = (u, v) => [x + u * c + v * s, z - u * s + v * c], y = ground(x, z) - base, a = long / 2, b = wide / 2;
+      const at = (u, v) => corner(x, z, rot, u, v), y = ground(x, z) - base, a = long / 2, b = wide / 2;
       [[[-a, b], [a, b]], [[a, b], [a, -b]], [[a, -b], [-a, -b]], [[-a, -b], [-a, b]]].forEach(([from, to], i) => {
         const l = i % 2 ? wide : long, share = l / 7;
-        spray(...at(...from), ...at(...to), 0.02, y, i % 2 ? 'more' : 'tags', [[0, 0.05], [l, 0.05], [l, high - 0.1], [0, high - 0.1]], 0.1 * i, share);
+        spray(...at(...from), ...at(...to), 0.02, y, i % 2 ? 'more' : 'tags', [[0, 0.05], [l, 0.05], [l, high - 0.1], [0, high - 0.1]], (1 - share) * (i / 3), share);
       });
     }
     {
-      const [x, z, rot, long, wide] = SLATS, shapes = [-1, 1].map((k) => [box(T, 0.1, 0.16, wide, (k * long) / 2 - k * 0.3, 2.62, 0), WOOD]);
-      for (let u = -long / 2; u <= long / 2 + 0.01; u += 0.4) shapes.push([box(T, 0.14, 0.05, wide, u, 2.73, 0), WOOD]);
+      const [x, z, rot, long, wide] = SLATS, shapes = [-1, 1].map((k) => [box(T, 0.1, 0.16, wide, (k * long) / 2 - k * 0.3, 2.68, 0), WOOD]); // from one container to the other, and the slats across them
+      for (let v = -wide / 2 + 0.1; v < wide / 2; v += 0.4) shapes.push([box(T, long, 0.05, 0.14, 0, 2.785, v), WOOD]);
       stand(x, z, rot, shapes);
     }
     for (const [x, z, rot] of TABLES) {
@@ -59,12 +59,14 @@ export default {
     stand(...MAST, 0, [[cyl(T, 0.07, 0.13, 12 + DEEP, 10, 0, 6 - DEEP / 2, 0), STEEL], ...[11.8, 11, 10.1, 9.4].map((y, i) => [box(T, 0.55, 0.3, 0.3, -0.3, y, i % 2 ? 0.12 : -0.12), '#34373a'])]);
     for (const [x, z, rot, long, wide, high] of LEDGES) stand(x, z, rot, [[box(T, long, 0.28, wide, 0, high - 0.14, 0), CONCRETE], ...[-1, 1].map((k) => [box(T, 0.12, high, wide * 0.6, k * long * 0.36, high / 2 - 0.1, 0), '#4b4d4e'])]);
     { const [x, z, rot, long] = RAIL; stand(x, z, rot, [[box(T, long, 0.06, 0.06, 0, 0.32, 0), STEEL], ...[-1, 1].map((k) => [box(T, 0.05, 0.4, 0.05, k * long * 0.42, 0.14, 0), STEEL])]); }
-    { const [x, z, rot, long, wide, high] = WEDGE; stand(x, z, rot, [[profile(T, [[-long / 2, 0], [long / 2, 0], [long / 2, high], [long / 2 - 0.1, high]], wide), '#6b4a36']]); }
+    { const [x, z, rot, long, wide, high] = WEDGE; stand(x, z, rot, [[profile(T, [[-long / 2, -DEEP], [long / 2, -DEEP], [long / 2, high], [long / 2 - 0.1, high], [-long / 2, 0]], wide), '#6b4a36']]); }
     for (const [x, z, rot, long, wide, high, curve] of RAMPS) stand(x, z, rot, ramp(T, long, wide, high, curve));
 
     const things = new T.Mesh(model(T, parts), new T.MeshLambertMaterial({ vertexColors: true }));
     Object.assign(things, { name: 'roda-sten-park', castShadow: true, receiveShadow: true });
     const pink = new T.Mesh(new T.CircleGeometry(PUCK.pink, 32).rotateX(-Math.PI / 2), new T.MeshLambertMaterial({ color: '#cf9a9b', polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+    const slope = (dx, dz) => ground(PUCK.x - dx, PUCK.z - dz) - ground(PUCK.x + dx, PUCK.z + dz); // it lies as the ground does
+    pink.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(slope(PUCK.pink, 0), 2 * PUCK.pink, slope(0, PUCK.pink)).normalize());
     pink.position.set(PUCK.x, ground(PUCK.x, PUCK.z) - base + 0.07, PUCK.z); pink.receiveShadow = true;
     const stones = boulders(ctx, base), group = new T.Group();
     group.position.y = base;
@@ -78,15 +80,15 @@ export default {
     bars(TABLES.map(([x, z, rot]) => ({ x, z, rot, long: 1.8, wide: 1.6 })), lying);
     bars(BOULDERS.concat([[PUCK.x, PUCK.z]]).map(([x, z]) => ({ x, z, rot: 0 })), () => [[0, 0, 0, 0, 0.42]]);
     ctx.posts.push({ kind: 'pole', items: [{ x: MAST[0], z: MAST[1], rot: 0 }], parts: () => [[0, 0, 0, 0, 0.13]] });
-    for (const [x, z, rot, long, wide] of [...CONTAINERS, ...RAMPS]) {
-      const c = Math.cos(rot), s = Math.sin(rot);
-      ctx.addCollider([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = (i * long) / 2, v = (j * wide) / 2; return [x + u * c + v * s, z - u * s + v * c]; }), 'building');
-    }
+    for (const [x, z, rot, long, wide] of [...CONTAINERS, ...RAMPS]) ctx.addCollider([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => corner(x, z, rot, (i * long) / 2, (j * wide) / 2)), 'building');
 
     ctx.onUpdate(() => { const p = camera.position; group.visible = Math.hypot(p.x - X, p.z - Z) < SEEN; });
     ctx.stats.rodaStenPark = { triangles: things.geometry.attributes.position.count / 3, boulders: BOULDERS.length };
   },
 };
+
+/** Where the point (u, v) of a thing that stands at x, z and is turned by rot lies in the world. */
+const corner = (x, z, rot, u, v) => { const c = Math.cos(rot), s = Math.sin(rot); return [x + u * c + v * s, z - u * s + v * c]; };
 
 /** The painted boulders, and the stone in the middle of the concrete place. */
 function boulders(ctx, base) {

@@ -13,6 +13,7 @@ import { PERGOLAS, pergolaFeet } from '../src/features/garden-pergolas.js';
 import { GARDEN_PLAY_GROUND, GARDEN_PLAY_SHRUBS, GARDEN_PLAY_THINGS } from '../src/yards/garden-play.js';
 import { KUNGSHOJD_GROUND, KUNGSHOJD_THINGS } from '../src/yards/kungshojd-play.js';
 import { GOLF_GROUND } from '../src/yards/nya-allen-golf.js';
+import { BOULDERS, CONTAINERS, RAMPS, RODA_STEN_GROUND, WALL } from '../src/yards/roda-sten-park.js';
 import { AVENYN_BEDS } from '../src/yards/thickets.js';
 import { gardenPath } from '../src/core/garden.js';
 import { BEDS } from '../src/yards/park.js';
@@ -198,11 +199,11 @@ check('No foot of a pergola and no bed by Avenyn is on a path', beside > 0.35, `
 const inTheWay = [...[...GARDEN_PLAY_THINGS, ...KUNGSHOJD_THINGS].map(([sort, x, z]) => [sort, x, z, 0.45]), ...GARDEN_PLAY_SHRUBS.map(({ x, z, wide }) => ['bush', x, z, wide * 0.4])].filter(([, x, z, r]) => roomAt([x, z]) < r);
 check('No plaything and no bush of the playgrounds in Trädgårdsföreningen and on Kungshöjd is on a path', !inTheWay.length, inTheWay.map((v) => v.join(' ')).join('; ') || 'garden-play.js, kungshojd-play.js');
 const side = ([ax, az], [bx, bz], [x, z]) => Math.sign((bx - ax) * (z - az) - (bz - az) * (x - ax));
-const knotted = [...GARDEN_PLAY_GROUND, ...KUNGSHOJD_GROUND, ...GOLF_GROUND].filter(([, ring]) => ring.some((a, i) => ring.some((c, j) => {
+const knotted = [...GARDEN_PLAY_GROUND, ...KUNGSHOJD_GROUND, ...GOLF_GROUND, ...RODA_STEN_GROUND].filter(([, ring]) => ring.some((a, i) => ring.some((c, j) => {
   const b = ring[(i + 1) % ring.length], d = ring[(j + 1) % ring.length];
   return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
 })));
-check('No floor drawn by hand crosses its own edge', !knotted.length, knotted.map(([floor, [[x, z]]]) => `${floor} at ${x}, ${z}`).join('; ') || 'three places');
+check('No floor drawn by hand crosses its own edge', !knotted.length, knotted.map(([floor, [[x, z]]]) => `${floor} at ${x}, ${z}`).join('; ') || 'four places');
 const tall = (x, z) => readLayer('canopy').rows[Math.floor((z + 3000) / 10)].h[Math.floor((x + 4200) / 10)] !== '0';
 for (const [name, x, z] of [['by Eklandagatan', 1145, 1555], ['in Sanna', -3930, 2660], ['above Radiomotet', -3155, 3365]]) check(`There is a wood ${name}, with trees`, forest.woods.some((w) => on(10 * x, -10 * z, w)) && tall(x, z), 'trees.json, canopy.json');
 // Trees behind the outlines of the woods, and a grove beside a building site that is not one itself (wood_edges.py).
@@ -264,4 +265,11 @@ check('The beds of the rose garden lie between its paths (garden_yard.py runs af
 const { stageBoards, STAGE_GROUND: [[, , , gravel]] } = await import('../src/yards/teatern-stage.js');
 const clear = stageBoards(heights).flatMap(({ p, q, top }) => [0, 0.25, 0.5, 0.75, 1].map((t) => top[0] + (top[1] - top[0]) * t - gravel / 10 - heights(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)));
 check('The boards west of Stora Teatern lie 3 to 8 cm above the gravel', clear.length > 1000 && Math.min(...clear) > 0.03 && Math.max(...clear) < 0.08, `${Math.min(...clear).toFixed(3)} to ${Math.max(...clear).toFixed(3)} m`);
+// Round Röda Sten's art hall one can get past everything: at least a metre between the hall, the painted wall, the containers, the ramps (which stand side by side) and the boulders.
+const sides = (x, z, rot, long, wide) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i * long) / 2, v = (j * wide) / 2, c = Math.cos(rot), n = Math.sin(rot); return [x + u * c + v * n, z - u * n + v * c]; });
+const hall = readLayer('buildings').buildings.find(({ n }) => n === 'Röda Sten Konsthall').r[0], ringOf = (flat) => { const xz = flatToXZArray(flat); return Array.from({ length: xz.length / 2 }, (_, i) => [xz[2 * i], xz[2 * i + 1]]); };
+const outlines = [[ringOf(hall)], ...CONTAINERS.map((b) => [sides(...b)]), RAMPS.map((b) => sides(...b))].map((rings) => rings.flatMap((ring) => ring.flatMap((a, i) => { const b = ring[(i + 1) % ring.length]; return Array.from({ length: 40 }, (_, k) => [a[0] + ((b[0] - a[0]) * k) / 40, a[1] + ((b[1] - a[1]) * k) / 40]); })));
+const wallPoints = WALL.slice(1).flatMap((b, i) => Array.from({ length: 20 }, (_, k) => [WALL[i][0] + ((b[0] - WALL[i][0]) * k) / 20, WALL[i][1] + ((b[1] - WALL[i][1]) * k) / 20]));
+const groups = [...outlines, wallPoints, BOULDERS], tight = groups.flatMap((a, i) => groups.slice(i + 1).map((b) => Math.min(...a.flatMap((p) => b.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1]))))));
+check("What stands round Röda Sten's art hall leaves room to get past", BOULDERS.length === 53 && Math.min(...tight) > 1, `${groups.length} things, ${Math.min(...tight).toFixed(1)} m at the least`);
 process.exit(failed ? 1 : 0);

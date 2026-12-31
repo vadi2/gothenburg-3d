@@ -43,8 +43,9 @@ export function gardenGate(T) {
     iron.push([cyl(T, 0.04, 0.07, 0.2, 8, outer, low + 0.1, 0), IRON], [new T.SphereGeometry(0.18, 12, 8).translate(outer, low + 0.36, 0), GLOBE]);
     // What holds the letters: a broad flat bar behind the pier, that bends inwards on its way up.
     const [hx, hy] = on(0.5 + s * 0.3);
-    rod(T, iron, Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [(1 - t ** 2) * s * (WIDE / 2 + TALL.w + 0.02) + t ** 2 * hx, 1.7 + (hy - 1.72) * t]; }), 0.13, IRON, -0.3, 0.07);
-    rod(T, iron, [[hx, hy - 0.03], [hx, hy + 0.12]], 0.13, IRON, -0.2, 0.3);
+    rod(T, iron, Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [(1 - t ** 2) * s * (WIDE / 2 + TALL.w + 0.02) + t ** 2 * hx, 1.7 + (hy - 1.72) * t]; }), 0.13, IRON, -0.62, 0.07);
+    for (const y of [1.85, 2.4]) iron.push([box(T, 0.12, 0.1, 0.3, inner + s * 0.3, y, -0.5), IRON]);
+    rod(T, iron, [[hx, hy - 0.03], [hx, hy + 0.12]], 0.13, IRON, -0.38, 0.55);
     // All wings stand open, turned inwards: the wide ones against the tall posts, the narrow ones against the low.
     for (const [w, high, x] of [[WIDE / 2 - 0.03, LEAF, s * (WIDE / 2 - 0.05)], [SIDE - 0.35, 2, s * (WIDE / 2 + TALL.w + SIDE - 0.05)]]) for (const [g, c] of leaf(T, w, high)) iron.push([g.rotateY(Math.PI / 2).translate(x, 0, -0.1), c]);
     solid.push([s * (WIDE / 2 - 0.05), -0.1 - (WIDE / 2 - 0.03) / 2, WIDE / 2, 0.05, Math.PI / 2], [s * (WIDE / 2 + TALL.w + SIDE - 0.05), -0.1 - (SIDE - 0.35) / 2, SIDE - 0.35, 0.05, Math.PI / 2]);
@@ -117,7 +118,7 @@ function letters(T) {
     g.restore();
   }
   g.fillStyle = GOLD; g.font = `700 ${Math.round((NAME * 0.8 * k) / 0.7)}px Georgia, "Liberation Serif", Tinos, serif`;
-  g.fillText(text, c.width / 2, c.height - 0.05 * k, (WIDE - 0.15) * k);
+  g.fillText(text, c.width / 2, c.height - 0.05 * k, (WIDE - 0.3) * k);
   const map = new T.CanvasTexture(c), all = 2 * H + GOLDEN, at = [], uv = [], normal = [], index = [];
   map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
   /** A sheet over the whole sign at z, its foot at y, showing the canvas from v0 to v1 (m from its bottom). */
