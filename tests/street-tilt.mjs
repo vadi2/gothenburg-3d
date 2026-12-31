@@ -56,7 +56,7 @@ for (const s of readLayer('roads').segments) {
 }
 check('cycle paths tilt no more than 12 % sideways', leaning / paths < PATHS, `${leaning} m of ${Math.round(paths / 1000)} km do, at most ${Math.round(PATHS * paths)} m; most ${(steepest * 100).toFixed(0)} % at ${where}`);
 
-// A pavement from the kerb to its back: a hill or a drop that begins behind it must not pull it up or down.
+// A pavement from the kerb to its back, at its measured or usual width: a hill or a drop that begins behind it must not pull it up or down. Lay-bys are left out, junctions and paved ground up to a house not told apart.
 let walked = 0, sloping = 0;
 const stretches = [], NEAR = 30; // m: slopes of one street this near each other are told as one
 for (const s of streets) {
