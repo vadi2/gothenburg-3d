@@ -52,7 +52,7 @@ PAVED_BETWEEN = [  # the slabs stay as they are
     (747, 1092), (629, 942), (628, 946), (131, 789), (161, 946), (91, 967), (20, 988), (1487, 1094), (1417, 1109), (1580, 1089), (1130, 771), (1065, 316), (990, 325),
     (820, 451), (876, 406), (2272, 1879), (2272, 1965), (2290, 1887), (2355, 1856), (2415, 1811), (2240, 2039), (1984, 2577), (1803, 2251), (1711, 1948), (1519, 1733),
     (997, 2346), (995, 2367), (1030, 2415), (1121, 2317), (1133, 2226), (1165, 2255), (1230, 2944), (1923, 2602), (1998, 2593), (2089, 2582), (2267, 2497), (2180, 3006),
-    (2640, 2486), (2935, 721), (2969, 728), (-2916, -289), (-2611, -322), (-2598, -280), (-2676, -1059), (-310, -2203), (-1234, -1849), (-1063, -2498), (-1925, -1516),
+    (2640, 2486), (2935, 721), (2969, 728), (1773, 2180), (1791, 2203), (5, -222), (-2916, -289), (-2611, -322), (-2598, -280), (-2676, -1059), (-310, -2203), (-1234, -1849), (-1063, -2498), (-1925, -1516),
     (-1295, -857), (-1336, -765), (-1386, -670), (-1337, -733), (-1410, -453), (-1429, -511), (-1236, -574), (-1125, -1049), (-1291, -1462), (-412, -1004), (-256, -294),
     (-34, -409), (320, -484), (277, -544), (521, -645), (504, -713), (131, -2210), (220, -2274), (450, -2413), (1259, -2187), (1285, -2254), (1322, -2315), (1410, -1132),
     (839, -1115), (881, -1056), (919, -995), (1257, -449), (1322, -508), (2163, -885), (2244, -883), (2400, -399), (2485, -1870), (1944, -2214), (2003, -2169), (2145, -2308),
@@ -186,9 +186,9 @@ def islands(streets):
 
 
 def between(segs, ways):
-    """Marks the side of a carriageway that lies towards the one of the other direction: the left, as one drives on the right. ways: those one drives on. Returns its metres."""
+    """Marks the side of a carriageway that lies towards the one of the other direction: the left, as one drives on the right. Its kerb stays, also where the other side has no pavement either. ways: those one drives on."""
     streets = [s for s in segs if s["t"] == "road" and s["c"] in PAVED and s.get("ow") == 1 and s.get("n") and not s.get("tu") and not s.get("br")]
-    lines, metres = [line_of(s["p"], 0.1) for s in streets], 0
+    lines = [line_of(s["p"], 0.1) for s in streets]
     tree = STRtree(lines)
     shapes = [line_of(w["g"]) for w in ways]
     mapped = STRtree(shapes)
@@ -221,17 +221,18 @@ def between(segs, ways):
         runs = steady([other_way(s, line, at) and not walked(line, at) for at in [(i + 0.5) * step for i in range(n)]], step)
         if not any(on for on, _, _ in runs):
             continue
-        marks = [(round(first * step * 10), on) for on, first, _ in runs]
+        marks = []
+        for on, first, _ in runs:
+            at = round(first * step * 10)
+            near = min(old[::2], key=lambda m: abs(m - at), default=at)
+            marks.append((near if abs(near - at) < SHORT * 10 else at, on))  # no stub of a pavement between two stretches without one
         np = []
         for at in sorted({m for m, _ in marks} | set(old[::2])):
             bits = next((old[i + 1] for i in range(len(old) - 2, -1, -2) if old[i] <= at), 0)
             bits |= LEFT if [on for m, on in marks if m <= at][-1] else 0
             if not np or np[-1] != bits:
                 np += [at, bits]
-        if np != old:
-            metres += sum(places * step for on, _, places in runs if on)
-            s["np"] = np
-    return metres
+        s["np"] = np
 
 
 def fix(segs, ways, kerbs, walls):

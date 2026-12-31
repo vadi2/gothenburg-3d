@@ -338,10 +338,10 @@ SEEN = [
         (-515.5, 1305.4), (-512.6, 1300.2), (-510.4, 1296.8), (-504.7, 1289.3), (-499.3, 1282.6), (-497.9, 1281.2), (-491.4, 1273.5), (-485.6, 1266.4), (-483.3, 1262.1),
         (-481.0, 1256.6), (-480.0, 1254.9), (-477.1, 1251.4), (-470.4, 1245.2), (-466.5, 1245.3), (-464.3, 1244.2), (-462.4, 1243.5), (-460.8, 1242.3)],
      "at": {(-530.5, 1342.1): (-531.3, 1341.8), (-528.7, 1337.6): (-529.4, 1337.4), (-526.4, 1327.5): (-526.7, 1327.4), (-504.4, 1289.5): (-504.7, 1289.3)}},
-    # Litteraturgatan's western carriageway runs between two strips of grass
+    # Litteraturgatan's western carriageway has grass on both sides, then paint in the middle, and farther south reddish paving there
     {"ends": [(400.8, -3450.0), (356.4, -3131.4)], "np": [0, 3]},
     {"ends": [(358.3, -3130.7), (367.6, -3103.8)], "np": [0, 3]},
-    {"ends": [(367.6, -3103.8), (398.3, -3021.4)], "np": [0, 3]},
+    {"ends": [(367.6, -3103.8), (398.3, -3021.4)], "np": [0, 2]},
     # Hjalmar Brantingsgatan: past the island by the motorway as wide as in the photo of 2021 (in 2025 there were works), and east of the bridge between the barrier and the edge.
     # There only the barrier stands between it and the slip road
     {"ends": [(-651.1, -1447.2), (-604.3, -1446.5)], "w": 90},
