@@ -9,7 +9,7 @@
 //   mesh    - a mesh has broken (NaN or infinite) coordinates
 //   kept    - what was built around earlier rides and taken out of the scene since stays in memory (1 GB on 25 December)
 //   baked   - the bridges the build worked out were not used, as something changed the streets or water before (0.5 s slower)
-//   ballast - missing between two tracks, or lying on a road, a bank or a sunken track, at one of twelve known places
+//   ballast - missing between two tracks, or lying on a road, a bank or a sunken track, at one of the known places
 //   onBridges, inStreets - a tram track lies in ballast, asphalt or grass where the aerial photo shows another of them, at known places
 //   paving  - the asphalt of a tram track ends in a step beside the street, at one of three known places
 //   lakes   - one of four lakes beyond the city's streets lets the bike in, or shuts it out of its island, or nothing grows on their shores
@@ -134,8 +134,8 @@ try {
     // but not on a service road between tracks, over a track in its cutting, or on a bank.
     const bedAt = (x, z) => window.__game.ctx.trackBedAt?.(x, z) ?? NaN;
     const ballast = [
-      ...[[2229.9, -2290], [3265, -1967], [1842, -1238], [549, -231], [494, -241], [579, -269], [2068.5, 2277], [-3031.1, 2192.9], [2263.3, -2360]].filter(([x, z]) => !(bedAt(x, z) > 0.1)),
-      ...[[3738.1, -2148.5], [1197.1, -619], [2333, 2888], [3487.1, -2139.7], [3400.6, -2071.6]].filter(([x, z]) => bedAt(x, z) !== 0),
+      ...[[2229.9, -2290], [3265, -1967], [1842, -1238], [549, -231], [494, -241], [579, -269], [2068.5, 2277], [-3031.1, 2192.9], [2263.3, -2360], [3738.1, -2148.5]].filter(([x, z]) => !(bedAt(x, z) > 0.1)),
+      ...[[1073.2, -496.7], [1897.5, 1876.1], [1197.1, -619], [2333, 2888], [3487.1, -2139.7], [3400.6, -2071.6]].filter(([x, z]) => bedAt(x, z) !== 0),
     ];
     // Tram bridges: ballast on nearly all of them, asphalt by Marklandsgatan, the Central Station, Ullevi, Axel Dahlströms torg, and where a path crosses.
     const beds = [], { THREE } = window.__game.ctx;
