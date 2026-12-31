@@ -3,7 +3,8 @@
 // the map; the balconies and where their stacks hang; the factory's stripes, its lower corner and the wall of its terrace. Read off its first drawing, by Gustaf Wickman (city museum's programme): seven bays, windows, blind panels, ledges.
 // Read off a photo of Skolgatan in the same report: the corner house's front on the square as far as 15 m from the corner, its balconies and pointed roof.
 // Read off the city's aerial photo of 2025: where one house ends and the next begins, the colours and slopes of the roofs, the factory's saw-tooth roof. Heights of the eaves: the city's survey.
-// Guesses: the third house from the square, the front on Risåsgatan, the square front's eastern end, what the camera cuts off of the first floors, the factory's sides and back, all yards. Signs are left out.
+// Guesses: the third house from the square, the front on Risåsgatan, the square front's eastern end, what the camera cuts off of the first floors, the factory's sides and back, the windows and walls of all yards. Signs are left out.
+// The yard behind Risåsgatan and Kastellgatan: which wings stand there, their eaves, the three round bays and the chimneys are the city's survey and its aerial photo of 2025.
 import { pointInRing } from '../../core/geo.js';
 import { paint } from '../../core/landmark-kit.js';
 import { bow } from './barken-west.js';
@@ -26,7 +27,13 @@ const CREAM = ringOf([[-620.9, 1371.15], [-630.8, 1383.9], [-623, 1389.9], [-613
 const THIRD = ringOf([[-600.2, 1344.6], [-611, 1358.4], [-604.2, 1363.7], [-592.1, 1349.9]]), ROUGH = ringOf([[-590, 1331.6], [-600.2, 1344.6], [-592.1, 1349.9], [-582, 1337.1]]);
 const SQUARE = ringOf([[-578.5, 1316.4], [-590, 1331.6], [-581.9, 1337.1], [-576.1, 1329.7], [-567.7, 1333.3], [-569.6, 1338.4], [-562.9, 1341.2], [-554.9, 1324.5], [-575, 1315.6]]);
 // What stands behind them in the yards: wings, stair towers.
-const WINGS = { corner: [[[-619.2, 1411], [-616.6, 1407.2], [-618.7, 1404.5], [-621.5, 1402.5], [-624.8, 1402.5], [-626.8, 1406.1]]], middle: [[[-617.4, 1383], [-596.5, 1396.6], [-590.7, 1388.3], [-609, 1373]], [[-612.7, 1393.2], [-605.3, 1399], [-600.6, 1395], [-608.7, 1388.6]], [[-604, 1377.3], [-595.3, 1385.9], [-591.5, 1378.5], [-599.2, 1372.5]]], north: [[[-598.5, 1355.6], [-578.6, 1369.4], [-571.4, 1357.4], [-588.6, 1345.5]]] };
+const WINGS = { corner: [[[-619.2, 1411], [-616.6, 1407.2], [-617.4, 1405.4], [-624.6, 1402.8], [-626.8, 1406.1]]],
+  // The long wing, the hipped one south of it, the low row north of it.
+  middle: [[[-617.6, 1380.3], [-609.5, 1385.6], [-594.6, 1396.1], [-589.7, 1387.7], [-609.5, 1372.2]], [[-612.7, 1391.9], [-604.2, 1397.9], [-599.9, 1391.6], [-608.4, 1385.6]], [[-602.9, 1377.6], [-594.4, 1384], [-591.2, 1378.4], [-599, 1372.5]]],
+  north: [[[-598.5, 1355.6], [-578.6, 1369.4], [-571.4, 1357.4], [-588.6, 1345.5]]] };
+
+/** Round bays to the yard, [middle, radius]. */
+const BAYS = [[[-629.9, 1397.9], 1.95], [[-630.9, 1405], 1.9], [[-620.4, 1404.4], 1.85]];
 
 /* The fronts. lower, upper: walls; band: top of the ground floor; storey: height of each of the five floors above it; ts: middles of the windows from the left, [middle, width] for wide ones; stack: [middle, width] of the
  * balconies on the four upper floors; low: the ground floor, [middle, width, what]. */
@@ -102,12 +109,27 @@ function yard(f, E, list, sills, others, bar = BOX) {
   }
 }
 /** What stands in the yard behind the houses `fronts`. */
-function wings(p, f, drop, list, eave, roof, open, fronts = []) {
+function wings(p, f, drop, list, eaves, roof, open, fronts = [], steps = [1.6, 0.7]) {
   const rings = list.map(ringOf);
   rings.forEach((ring, i) => {
-    const top = eave - i * 0.6, E = shell(p, f, rings[i], -drop, top, [[1.6, 0.7]], { wall: YARD, roof, over: 0.25 });
+    const top = eaves[i], E = shell(p, f, ring, -drop, top, [steps], { wall: YARD, roof, over: 0.25 });
     if (open) yard(f, E, open[i] ?? [], [1.4, 4.4, 7.4, 10.4, 13.4, 16.4].filter((y) => y + 1.9 < top), [...fronts, ...rings.filter((other) => other !== ring)]);
   });
+}
+/** A round bay from the ground to above the eaves, its windows under each other; `others`: the houses it stands against. */
+function roundBay(p, f, drop, [middle, r], top, S, others) {
+  const [x, z] = place(middle), ring = Array.from({ length: 10 }, (_, i) => [x + r * Math.cos(-i * Math.PI / 5), z + r * Math.sin(-i * Math.PI / 5)]), E = round(ring);
+  f.walls(ring, -drop, top, YARD); f.band(ring, top - 0.25, top - 0.05, 0.1, YARD);
+  for (const e of round(p.grow(ring, 0.25))) f.tri(S.roof, V(e.a, top), V(e.b, top), [x, top + 0.45, z], [e.n[0] * 0.2, 1, e.n[1] * 0.2]);
+  E.forEach((e, i) => { if (i % 2 === 0 && !others.some((o) => pointInRing(...off(at(e, e.len / 2), e.n, 0.3), o.flat()))) for (const y of rows(S)) f.row(e, 1, y, 0.7, 1.65, { frame: YARD, bar: BOX, fw: 0.06, out: 0.02, bars: [1, 1], lit: 0.4, depth: 0 }); });
+}
+/** Small gabled roofs across the edge `e` of a low wing, their middles at `ts`. */
+function gables(f, e, ts, eave, roof) {
+  const half = 1.7, up = 1.6, deep = 3.2, P = (t, d, y) => V(off(at(e, t), e.n, -d), y), n = [e.n[0], 0, e.n[1]], along = [(e.b[0] - e.a[0]) / e.len, 0, (e.b[1] - e.a[1]) / e.len];
+  for (const t of ts) {
+    f.tri(YARD, P(t - half, -0.02, eave - 0.1), P(t + half, -0.02, eave - 0.1), P(t, -0.02, eave + up), n);
+    for (const s of [-1, 1]) f.quad(roof, P(t + s * (half + 0.2), -0.25, eave - 0.2), P(t, -0.25, eave + up), P(t, deep, eave + up), P(t + s * (half + 0.2), deep, eave - 0.2), [along[0] * s, 1, along[2] * s]);
+  }
 }
 const rows = (S) => [1, 2, 3, 4, 5].map((k) => S.band + (k - 1) * S.storey + 0.75);
 const chimneys = (f, list, y) => { for (const q of list) f.chimney(...place(q), y - 2.4, y + 1.2, 1.1, 0.7, CHIM); };
@@ -115,22 +137,24 @@ const chimneys = (f, list, y) => { for (const q of list) f.chimney(...place(q), 
 function first(p, f, drop) {
   const E = body(p, f, drop, CORNER, H1, [3, 9], [4, 5, 6, 7, 8], 3.3), L = E[2].len;
   face(p, f, drop, E[0], H1, AXES1, LOW1); face(p, f, drop, E[2], H1, [1.2, 2.8, 4.9, 6.4, 8.6, 10.1, [12.4, 1.9], [17, 1.9], 19.3, 20.8, 23, 24.5, 26.6, L - 1.2], [[3, 1.8, 'shop'], [6.4, 1.6, 'shop'], [9.4, 1.1, 'door'], [12.6, 1.6, 'shop'], [16, 1.6, 'shop'], [19.4, 1.6, 'shop'], [23, 1.6, 'shop'], [26.6, 1.6, 'shop']], { stacks: [[21.9, 3.6]] });
-  yard(f, E, [4, 5, 7, 8], rows(H1), WINGS.corner.map(ringOf)); wings(p, f, drop, WINGS.corner, 19.2, H1.roof, [[0, 1, 2, 3, 4]], [CORNER]);
-  chimneys(f, [[-634, 1391], [-639.5, 1398], [-641, 1409.5], [-631, 1414]], 21.3);
+  yard(f, E, [4, 5, 7, 8], rows(H1), WINGS.corner.map(ringOf)); wings(p, f, drop, WINGS.corner, [19.2], H1.roof, [[0, 1, 2, 3]], [CORNER]);
+  for (const b of BAYS) roundBay(p, f, drop, b, 21, H1, [CORNER, ...WINGS.corner.map(ringOf)]);
+  chimneys(f, [[-631.4, 1389.8], [-635.9, 1395.6], [-641.6, 1402.4], [-634.2, 1406.6], [-629.4, 1409.4], [-624.6, 1417.6], [-632.6, 1411.4]], 21.3);
 }
 function middle(p, f, drop) {
   const A = body(p, f, drop, CREAM, H2, [1, 3], [2]), B = body(p, f, drop, TAN, H3, [1, 3], [2]);
   face(p, f, drop, A[0], H2, AXES2, [[1.7, 1.7, 'shop'], [3.9, 1.7, 'shop'], [6, 1.1, 'door'], [8.7, 1.4, 'shop'], [14.6, 1.4, 'shop']]);
   face(p, f, drop, B[0], H3, AXES2, [[2, 1.5, 'shop'], [8.5, 1.4, 'shop'], [10.9, 1.1, 'door'], [13.7, 1.6, 'shop']]);
-  yard(f, [A[2], B[2]], [0, 1], rows(H2), WINGS.middle.map(ringOf)); wings(p, f, drop, WINGS.middle, 18.9, H3.roof, [[0, 1, 2], [0, 1, 2], [1, 2, 3]], [CREAM, TAN]);
-  chimneys(f, [[-623.5, 1383], [-616.5, 1373.6], [-610.5, 1366], [-606, 1384]], 20.6);
+  yard(f, [A[2], B[2]], [0, 1], rows(H2), WINGS.middle.map(ringOf)); wings(p, f, drop, WINGS.middle, [17.9, 15.1, 14.5], H3.roof, [[0, 1, 2, 3], [0, 1, 2], [1, 2, 3]], [CREAM, TAN], [3, 1.5]);
+  gables(f, round(ringOf(WINGS.middle[2]))[2], [2.6, 7.2], 14.5, H3.roof);
+  chimneys(f, [[-625.6, 1382.4], [-622.8, 1378.6], [-620, 1375], [-616.2, 1370], [-613, 1365.8], [-609.6, 1361.6]], 20.6); chimneys(f, [[-608.5, 1381.6], [-601, 1386.4]], 19.2);
 }
 function north(p, f, drop) {
   const C = body(p, f, drop, THIRD, H4, [1, 3], [2]), D = body(p, f, drop, ROUGH, { ...H4, roof: sheet('#b0634c') }, [1, 3], [2]);
   const TS = [1.1, 3.1, 5.3, [7.9, 1.2], 10.4, 12.2, 14, 15.6], L = C[0].len;
   face(p, f, drop, C[0], H4, TS.map((q) => (q.length ? [L - 0.3 - q[0], q[1]] : L - 0.3 - q)), [[1.6, 1.2, 'shop'], [4, 1.1, 'door'], [6.8, 1.6, 'shop'], [9.6, 1.6, 'shop'], [12.4, 1, 'shop'], [15.2, 1.6, 'shop']], { stacks: [[L - 0.3 - H4.stack[0], H4.stack[1]]] });
   face(p, f, drop, D[0], H4, TS, [[4.8, 0.8, 'shop'], [7.4, 1.7, 'shop'], [10, 1.1, 'door'], [12.5, 1.6, 'shop'], [15, 1.2, 'shop']]);
-  yard(f, [C[2], D[2]], [0, 1], rows(H4), WINGS.north.map(ringOf)); wings(p, f, drop, WINGS.north, 19.5, sheet('#a5604a'), [[0, 1, 2]], [THIRD, ROUGH]);
+  yard(f, [C[2], D[2]], [0, 1], rows(H4), WINGS.north.map(ringOf)); wings(p, f, drop, WINGS.north, [19.5], sheet('#a5604a'), [[0, 1, 2]], [THIRD, ROUGH]);
   chimneys(f, [[-603, 1357], [-597.5, 1350.5], [-592, 1343], [-585.5, 1358.5]], 21.6);
 }
 function square(p, f, drop) {
