@@ -9,7 +9,7 @@ import { BLOCK, UP, belt, sheet, skylight, wallTo } from './lilla-torget.js';
 import { archivolt } from './sveahuset.js';
 
 const WALL = paint('#d9d2bf', 'ochre'), LOW = paint('#d3ccba', 'ochre'), TRIM = paint('#e6e0d0', 'ochre'), SIDE = paint('#e4e1d6', 'ochre'), FOOT = paint('#8a8782', 'granite'), STONE = paint('#8f8b86', 'granite');
-const SASH = paint('#8c8a7c', 0), OAK = paint('#6b4a33', 'wood'), BRONZE = paint('#4a3d2c', 0), SHEET = paint('#8fb39c', 'copper'), TOP = paint('#8dac94', 'copper'), LID = paint('#5a4438', 0), GREY = paint('#9a9da4', 'roofing'), GLASS = paint('#6d7d88', 'pane'), BAR = paint('#c9ccce', 0), PIPE = paint('#4b4640', 0), WOOD = paint('#a08a70', 'wood');
+const SASH = paint('#8c8a7c', 0), OAK = paint('#6b4a33', 'wood'), BRONZE = paint('#4a3d2c', 0), SHEET = paint('#8fb39c', 'copper'), TOP = paint('#8dac94', 'copper'), LID = paint('#7fa58e', 'copper'), GREY = paint('#9a9da4', 'roofing'), GLASS = paint('#6d7d88', 'pane'), BAR = paint('#c9ccce', 0), PIPE = paint('#4b4640', 0), WOOD = paint('#a08a70', 'wood');
 
 const X0 = 30.4, NE = 67.97, X1 = 70.2, CUT = 2.98, Z1 = 32.25, STRING = 4.75, EAVES = 17.7, DECK = 21;
 const STREET = [[X0, 0], [45.5, 0], [45.5, -0.22], [NE, -0.22], [X1, CUT], [69.98, Z1]];
@@ -34,7 +34,7 @@ function courses(f, e, mids) {
     if (b - a > 0.15) f.block(...at(e, (a + b) / 2), ...e.n, b - a, y + 0.02, y + H - 0.02, 0.06, LOW);
   }
 }
-/** Small dormer with a bent lid of dark sheet. */
+/** Small dormer with a bent lid of green sheet, like the roof: seen on the air photo of 2025 along Västra Hamngatan, taken over for the square. */
 function dormer(f, x, z, n) {
   const w = 1.25, y = EAVES + 0.75, h = 1.25, P = (u, v, d) => [x + n[1] * u + n[0] * d, y + v, z - n[0] * u + n[1] * d], K = 4, C = (i, d) => { const a = -1 + (2 * i) / K; return P(a * (w / 2 + 0.08), h + 0.22 * (1 - a * a), d); };
   for (const s of [-1, 1]) f.quad(LID, P((s * w) / 2, -0.3, 0), P((s * w) / 2, h, 0), P((s * w) / 2, h, -1.9), P((s * w) / 2, -0.3, -1.9), [n[1] * s, 0, -n[0] * s]);
