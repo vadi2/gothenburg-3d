@@ -9,7 +9,7 @@ How sure the match is: plot number and street corner come from the source's capt
 
 ## What the game shows instead
 Compared on `main` 7e17cee at 14:00. **Since then fixed:** #465 modelled Hertziahuset, the court of appeal and Residenset, #473 gave Haga its colours, Haga
-Nygata 24 its golden brick and striped arches (it still lacks a floor, the corner bay and the gable). Checked on 86168a0; those lines stay for the record.
+Nygata 24 its golden brick and striped arches (it still lacks the corner bay and the gable; all four floors are there on aa21b8201). Checked on 86168a0; those lines stay for the record.
 - **Haga's park edge** (-325,822 facing southwest; -333,1010; -335,968): all houses white-grey boards with white frames, some on a red brick or grey stone ground
   floor. No dark house, no corner tower or dome, no plaster or brick house. Four to six shop fronts in view where the photos show hardly any.
 - **Haga Nygata 24** (-427,992 facing northeast, looking up): a cream house of three floors with smooth walls, white frames, a flat top and a shop front on each side of
@@ -43,7 +43,7 @@ nine houses, eight wall colours, three of them dark.
 
 **Haga Nygata 24, corner of Husargatan** (-408,976), 1892, seen [haga-24]: four floors of **shiny yellow-brown brick** `#98795d` with yellow-painted bands and
 ornament, and **arches of dark red-brown and yellow bricks in turn** over every window. Frames red-brown `#4e2422`. Round corner bay from the first floor up with a small dark spire, a
-curved gable, grey downpipes running straight down the front.
+curved gable, grey downpipes running straight down the front. More, beside the game's picture: [Haga Nygata](haga-nygata.md).
 
 Further along Haga Nygata [haga-2010]: the houses go **olive-brown boards, orange-brown plaster `#574a37` in shade, yellow boards, cream stone, grey-beige boards** within 60 m. Frames
 are red-brown. Each upper window has its own small triangular or flat hood. Shops: single green, blue or red awnings over separate openings, one round black hanging sign.

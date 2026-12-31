@@ -25,6 +25,7 @@ import { addWaterPlay } from './landmarks-city/water-play.js';
 import { addVasaplatsen } from './landmarks-city/vasaplatsen.js';
 import { addDreamers } from './landmarks-city/dreamers.js';
 import { DONOR, addLindberg } from './landmarks-city/lindberg.js';
+import { LIONS } from '../landmarks/lion-steps.js';
 import { addSplitGranite } from './landmarks-city/split-granite.js';
 import { addDragonHut } from './landmarks-city/dragon-hut.js';
 import { ERICSSON_BRONZES, addJohnEricsson } from './landmarks-city/john-ericsson.js';
@@ -211,6 +212,11 @@ export default {
       for (const [name, places] of FISHER_BRONZES) fishers.add(statue(THREE, dark.mat, figures[name], places, FISHER_TONES[0], UNLIT, FISHER_TONES[1]));
       dreamers(figures, statue);
       lindberg.add(statue(THREE, dark.mat, figures[DONOR[0]], DONOR[1], '#5a6e63', UNLIT, '#303b35'));
+      LIONS.forEach(({ x, z, ...at }, i) => {
+        const lion = statue(THREE, dark.mat, figures[['stairLionNorth', 'stairLionSouth'][i]], [{ ...at, k: 1 }], '#5c6f60', UNLIT, '#2b2f28');
+        lion.position.set(x, 0, z); // Lejontrappan: the street there lies at height 0
+        group.add(lion);
+      });
       polhem.add(statue(THREE, polhem.material, figures[POLHEM_FIGURE[0]], POLHEM_FIGURE[1], '#aca79c', KIND.granite, '#59544a'));
       spring.add(statue(THREE, mat, figures[SPRING_BRONZE[0]], SPRING_BRONZE[1], '#56665a', UNLIT));
     } catch (e) { console.warn('[landmarks-city] no statues', e); }
