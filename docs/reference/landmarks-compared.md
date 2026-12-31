@@ -96,7 +96,7 @@ Seen from the tower, the roofs around are bright red tile and green copper with 
 
 ## Masthuggskyrkan close up
 Photo masthugg-winter; game -2010,1355 from 45 m up facing yaw 50 (this page first had the wrong side of the hill). The tower is red-brown brick; its top steps in to a part with small corner turrets and clocks. **The cap is one tall pointed bullet of grey-green copper**, the upright walls below it darker and browner.
-This page said "nearly black" until 31 December; the city's aerial photos of four years show pale grey-green in sun. Shape and height are right in the game, the colour is not: [from above and from the river](landmarks-from-above.md#masthuggskyrkan-rows-350-and-352). The church's roof is very steep and long. Bare rock right up to the wall.
+This page said "nearly black" until 31 December; the city's aerial photos of four years show pale grey-green in sun. Shape and height were right in the game, the colour has been since 31 December: [from above and from the river](landmarks-from-above.md#masthuggskyrkan-rows-350-and-352). The church's roof is very steep and long. Bare rock right up to the wall.
 
 ## Saluhallen, the market hall
 Photo saluhallen, December 2019; game 128,462 facing yaw 318.
@@ -257,7 +257,7 @@ Photo [klippan-ferry], dusk, May to September (a); game -3290,1690 from 15 m up 
 
 ## The post hotel at Drottningtorget, 515,-99
 Photo [posthotel], December 2022 (a), dusk and thin snow; game 395,-62 facing yaw 78 (fdd8836). The house is right from the street: roof, dormers, columns, clock, canopy. Its yard and second tower: [post hotel and fair from above](post-hotel-and-fair-from-above.md). Left:
-- **By day the game is right** (two photos in sun, [posthotel-2009] and [posthotel-day], beside 7997a383a): brick `#b09e79` in sun, the model has `#b59a75`; the tower behind is grey panels in several tones. It is nearly black only at dusk, so an earlier note here that asked for black panels was wrong.
+- **By day the game is right** (two photos in sun, [posthotel-2009] and [posthotel-day], beside 7997a383a): brick `#b09e79` in sun, the model has `#b59a75`; the tower behind is patinated copper in grey-green and grey-brown strips to the south, dark slate to the north ([why](post-hotel-and-fair-from-above.md)). It is nearly black only at dusk, so an earlier note here that asked for black panels was wrong.
 - What differs by day: the real brick is **mottled, single yellow and brown stones show from 50 m away**; in the game it runs together into smooth ochre. The eight great columns are the wall's own yellow-brown; in the game a little pink.
 - On the square: **tall grey lamp posts with four curved arms** and bell-shaped lamps; three thin white poles with a figure glowing white on top; rows of bicycles along a low fence; cars parked at the terrace's foot. In the game single modern lamps and benches in red and green; real all in one light brown wood (2012).
 - Winter: warm lights along the whole cornice and round the columns, fir trees with lights on the terrace. Christmas decorations are up from late November to early January (a).
