@@ -17,6 +17,7 @@ import { driveAt, highwayLanes, isHighway, isRamp, laneCount, roadWidth } from '
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
 import { busways } from '../traffic/busways.js';
 import { createParked } from '../traffic/parked.js';
+import { halfAt, roadTapers, tapered } from '../core/road-taper.js';
 import { clearOfWalls, spread } from '../traffic/walls.js';
 import { LAMP_NORMAL, LAMP_VERTEX } from './cars/lamps.js';
 import { LIVERY_COLOUR, LIVERY_PARS, LIVERY_VERTEX, liveries } from './cars/liveries.js';
@@ -52,6 +53,7 @@ const SIGNAL_CYCLE = 24, SIGNAL_GREEN = 9; // seconds, as the lamps in street-de
 const NEAR = { standard: 42, cinematic: 110 }, MAX_NEAR = 48; // metres within which vehicles get their detailed model, and how many of a type
 const EYES = 420, ALERT = 100;           // metres from the focus within which drivers look out for vehicles from other lanes; further than ALERT every third frame
 const SHORT = 25;                        // m: the last piece of a street before a crossing, so short that drivers on the piece before it look at that crossing already
+const ZIP = 60;                          // m before the joint of two one-way streets to look for where they begin to lie on top of each other
 const ZEBRA_STOP = 2.6;                  // metres from the middle of a zebra crossing to where drivers stop for it
 const PEOPLE = 190, PATIENCE = 3;         // metres from the focus within which there are people (people.js); seconds a driver waits for someone who doesn't cross
 const PLAIN = { standard: 90, cinematic: 220 }; // metres from the camera to where the plainest shape is enough
@@ -81,7 +83,7 @@ export default {
       const p = ctx.nearestRoad(x, z, 4, onGround);
       return !!p && p.dist < p.seg.width / 2 && Math.abs(Math.sin(p.dir) * dx + Math.cos(p.dir) * dz) > 0.9; // one that crosses is no wall
     };
-    const blocked = ctx.blockedAt, building = buildNetwork(segments, points, (x, z) => blocked(x, z)?.kind !== 'building', cyclePathAlong);
+    const blocked = ctx.blockedAt, building = buildNetwork(segments, points, (x, z) => blocked(x, z)?.kind !== 'building', cyclePathAlong, roadTapers(segments, ctx.bridges?.owns));
     const fleet = createFleet(ctx);
     let details = fleet.details(), parking = null, placed = 0;
     const vehicles = [];
@@ -314,6 +316,7 @@ export default {
         back -= n.length;
         for (const m of n.from.out) if (m !== n && m.highway) onBranch(v, m, 0, n, back, out);
       }
+      zipBehind(v, out);
       // Where a ramp or a second carriageway joins a highway, one after the other: whoever is nearer to the joint is in front of the rest.
       let l = v.lane, d = l.length - v.s;
       for (let k = 0; l.highway && v.route[k]?.highway && d < (l.ramp ? Math.max(TAPER, joinsFrom(l.to)) : TAPER); l = v.route[k++], d += l.length) {
@@ -328,6 +331,18 @@ export default {
             const gap = by - (o.type.length + v.type.length) / 2;
             if (gap < out.gap) { out.gap = gap; out.speed = o.speed; out.who = o; }
           }
+        }
+      }
+    }
+    /** Where two one-way streets become one at a small angle (zipOf): whoever is nearer to the joint is in front of the rest. */
+    function zipBehind(v, out) {
+      for (let k = 0, l = v.lane, d = l.length - v.s; v.route[k] && d < ZIP + 25; l = v.route[k++], d += l.length) {
+        if (!l.to.zip || d > l.to.zip + 25) continue;
+        const m = l.to.in[l.to.in[0] === l ? 1 : 0];
+        for (const o of m.vehicles) {
+          const by = d - (m.length - o.s), gap = by - (o.type.length + v.type.length) / 2;
+          if (by < 0 || (by === 0 && l.xz[0] < m.xz[0]) || gap >= out.gap) continue; // the second: of two at the same distance
+          out.gap = gap; out.speed = o.speed; out.who = o;
         }
       }
     }
@@ -1095,7 +1110,7 @@ export default {
 // ====================================================================== lane network
 
 /** Generator: yields often so the caller can spread the work; returns the network. */
-function* buildNetwork(segments, points, free, cyclePathAlong) {
+function* buildNetwork(segments, points, free, cyclePathAlong, tapers) {
   const nodes = new Map(), lanes = [], segs = [];
   const nodeAt = (p, i) => { // p: raw decimetre coordinates, exact at shared end points
     const k = p[i] * 1e6 + p[i + 1], x = p[i] / 10, z = -p[i + 1] / 10;
@@ -1221,11 +1236,35 @@ function* buildNetwork(segments, points, free, cyclePathAlong) {
   }
   for (const l of lanes) l.zebras.sort((p, q) => p - q);
   for (const l of lanes) l.free = l.laneGap && !l.highway ? (x, z, dx, dz) => free(x, z) && !cyclePathAlong(x, z, dx, dz) : free; // the outer lane reaches further out than the only one did
+  for (const l of lanes) { // where the kerbs come closer, see walls.js
+    if (l.highway || l.ramp || l.bridge || !tapers.has(l.seg)) continue;
+    const taper = l.reverse?.halfAt ? null : tapered(l.seg, flatToXZArray(l.seg.p), tapers.get(l.seg));
+    l.halfAt = taper ? (x, z) => halfAt(taper, x, z) : l.reverse.halfAt;
+  }
   yield;
   for (const n of nodes.values()) if (n.degree > 2) findSplits(n);
   yield;
   for (const l of lanes) if ((l.wide || l.cls === BUSWAY) && !l.highway) { keepApart(l, laneGrid); if (++count % 20 === 0) yield; }
+  for (const n of nodes.values()) if ((n.zip = zipOf(n))) n.crossing = null; // nothing to reserve: they fall in behind each other
   return { nodes, lanes, laneGrid };
+}
+
+/**
+ * Two one-way streets become one at so small an angle that they lie on top of each other long before: whoever waited at the end of one was touched by those on
+ * the other. How far before the joint one has to fall in behind the other, m; 0 where they meet like other streets.
+ */
+function zipOf(node) {
+  const [a, b] = node.in, [on] = node.out, x = node.crossing;
+  if (node.in.length !== 2 || node.out.length !== 1 || !x || x.signal || x.nodes.length > 1) return 0;
+  if ([a, b, on].some((l) => l.highway || l.reverse || l.length < SHORT) || Math.abs(wrap(a.endDir - b.endDir)) > 0.45) return 0;
+  const apart = (d) => Math.min(...placesOn(a).flatMap((p) => placesOn(b).map((q) => {
+    pointOnLane(a, a.length - d, p, P0); pointOnLane(b, b.length - d, q, P1);
+    return Math.abs((P1.x - P0.x) * P0.dz - (P1.z - P0.z) * P0.dx);
+  })));
+  const most = Math.min(a.length, b.length, ZIP);
+  let back = 5;
+  while (back < most && apart(back) < 2.6) back++;
+  return back < 12 ? 0 : back;
 }
 
 /** Marks, under `key`, the lanes from which one cannot drive on because every way out of them is closed. */
@@ -1257,6 +1296,7 @@ function makeLane(g, xz, from, to) {
     lanes: highway ? highway.lanes : 0, highway: fast, // including their ramps
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
     room: undefined, free: null,             // between the walls, see walls.js
+    halfAt: null,                            // (x, z): half the width there, only where the street gets narrower or wider towards an end
     stopBack: null,                          // see stopLine
     startDir: dirAt(xz, 0), endDir: dirAt(xz, n - 4), lampDir: dirAt(xz, n - 4),
     weight: length * cls.density, reverse: null, deadEnd: false, closed: false, busClosed: false, // closed: to cars; only buses if not busClosed

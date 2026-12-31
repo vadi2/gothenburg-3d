@@ -1,7 +1,8 @@
 // Keeps cars off the houses: some streets are drawn wider than the room between the walls, and a lane in its usual place would run
-// through a front. Each lane there moves over, and the other way makes room if it can.
+// through a front. Each lane there moves over, and the other way makes room if it can. The same where the kerbs of a street come closer.
 const STEP = 1;        // m between the places looked at
 const SIDE = 1.25;     // m from the middle of a car to a wall: half a wide car and its mirror
+const KERB = 0.75;     // m from the middle of a car to a kerb, as on a narrow street (driveAt)
 const PASS = 2.3;      // m between the middles of two cars that meet
 const EASE = 0.12;     // m to the side for each metre along: how gently a car moves over
 const PARKED = 1;      // m that parked cars may push a lane aside later on
@@ -24,13 +25,15 @@ function findWalls(lane, free) {
     const s = Math.min(length, k * STEP);
     while (i < cum.length - 2 && cum[i + 1] < s) i++;
     const j = 2 * i, l = cum[i + 1] - cum[i] || 1, dx = (xz[j + 2] - xz[j]) / l, dz = (xz[j + 3] - xz[j + 1]) / l, x = xz[j] + dx * (s - cum[i]), z = xz[j + 1] + dz * (s - cum[i]);
+    const kerb = lane.halfAt ? lane.halfAt(x, z) - KERB : Infinity;
+    if (kerb < usual) { walls[0][k] = walls[1][k] = kerb; any = true; }
     for (const side of [1, -1]) {
       const at = (o) => free(x - dz * o * side, z + dx * o * side, dx, dz);
       if (at(usual + PARKED + SIDE) && at(usual + SIDE)) continue; // nothing is so thin that it fits in between
       if (!at(0)) continue; // the street goes through a house
       let o = LOOK;
       while (o < usual + PARKED + SIDE && at(o)) o += LOOK;
-      walls[side > 0 ? 0 : 1][k] = o - LOOK - SIDE; // below 0: past the middle
+      walls[side > 0 ? 0 : 1][k] = Math.min(o - LOOK - SIDE, walls[side > 0 ? 0 : 1][k]); // below 0: past the middle
       any = true;
     }
   }
