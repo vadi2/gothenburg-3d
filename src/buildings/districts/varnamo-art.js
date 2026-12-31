@@ -4,11 +4,18 @@ import { MODERN } from '../styles.js';
 
 const N = 8; // steps in an arch
 
+const AROUND = 0.26; // m kept free of windows round an opening
+
 export const VARNAMO = {
   /** A wall from `foot` metres up, plastered in `wall`, with `rows` of windows: { y middle, w, h, at: [middles], bars, frame, trim: [colour, width], head: 1 for a cornice, or the middle of the one window that has a small gable on it too, tips: 1 for such a gable on every one, sill, arch: 1 for a half-round top above `h` }.
-   * `ledges`: [height, thick, out, colour]; `top`: where the wall ends if not at the eaves, `brick`: laid in brick; `gap`: [from, to, up to] left open for a passage. */
-  rows({ t, at: put, nx, ny, paint, brick, plaster, flat, pane, box, quad }, { wall, foot = 0, top: up, brick: laid, frame, rows, ledges = [], gap }, { L, eaves, cap }) {
-    (laid ? brick : plaster)(wall); if (gap) { flat(0, gap[0], foot, gap[2], 0.02); flat(gap[1], L, foot, gap[2], 0.02); } flat(0, L, gap ? gap[2] : foot, up ?? eaves, 0.02);
+   * `ledges`: [height, thick, out, colour]; `top`: where the wall ends if not at the eaves, `brick`: laid in brick; `down`: 1 on a row of doors that go on down to the pavement; `gap`: [from, to, up to] left open for a door. A passage through the house is left open by itself. */
+  rows({ t, at: put, nx, ny, paint, brick, plaster, flat, pane, box, quad }, { wall, foot = 0, top: up, brick: laid, frame, rows, ledges = [], gap }, { L, eaves, cap, base, gates, foot: ground }) {
+    const top = up ?? eaves, open = [...(gates ?? []).map(([s0, s1, , y]) => [s0 * L, s1 * L, y - base]), ...(gap ? [gap] : [])].filter((o) => o[2] > foot).sort((a, b) => a[0] - b[0]);
+    /** What is left of the wall between the openings that reach over `y`. */
+    const pieces = (y) => { const out = []; let u = 0; for (const [a, b, h] of open) if (h > y) { if (a > u) out.push([u, a]); u = Math.max(u, b); } if (u < L) out.push([u, L]); return out; };
+    (laid ? brick : plaster)(wall);
+    const steps = [...new Set([foot, ...open.map((o) => Math.min(top, o[2])), top])].sort((a, b) => a - b);
+    for (let i = 1; i < steps.length; i++) for (const [a, b] of pieces(steps[i - 1])) flat(a, b, steps[i - 1], steps[i], 0.02);
     // Half a disc on top of a window; `glass` shows the same room as the panes do.
     const half = (m, y, r, out, glass) => {
       if (glass) { t.setColor(cap.set('#3a4144')); t.setFac(MODERN, 200, 1, 0); }
@@ -16,10 +23,11 @@ export const VARNAMO = {
       for (let i = 0; i < N / 2; i++) { for (const [u, v] of [P(N - i), P(i), P(i + 1), P(N - i - 1)]) glass ? put(u, v, out, 1.5 + (u - m), 1.5 + (v - y), 3, 3) : put(u, v, out); t.quad(); }
     };
     for (const r of rows) for (const m of r.at) {
+      if (open.some((o) => m + r.w / 2 > o[0] - AROUND && m - r.w / 2 < o[1] + AROUND && r.y - r.h / 2 < o[2] + AROUND)) continue;
       const a = m - r.w / 2, b = m + r.w / 2, y0 = r.y - r.h / 2, y1 = r.y + r.h / 2, f = 0.09, col = r.frame ?? frame;
       if (r.trim) { const [hex, w] = r.trim; paint(hex); flat(a - w, b + w, y0 - w, y1 + (r.arch ? 0 : w), 0.04); if (r.arch) half(m, y1, r.w / 2 + w, 0.04); }
       paint(col); flat(a - 0.02, b + 0.02, y0 - 0.02, y1 + 0.02, 0.06); if (r.arch) half(m, y1, r.w / 2, 0.06); pane(a + f, b - f, y0 + f, y1 - f, 0.075); if (r.arch) half(m, y1 + 0.03, r.w / 2 - f, 0.075, 1);
-      paint(col); for (let q = 1; q < (r.bars ?? 2); q++) { const u = a + (r.w * q) / (r.bars ?? 2); flat(u - 0.035, u + 0.035, y0, y1, 0.09); }
+      paint(col); if (r.down) flat(a - 0.02, b + 0.02, ground, y0, 0.06); for (let q = 1; q < (r.bars ?? 2); q++) { const u = a + (r.w * q) / (r.bars ?? 2); flat(u - 0.035, u + 0.035, y0, y1, 0.09); }
       for (let q = 1; q < (r.cross ?? 2); q++) { const y = y0 + r.h * (r.cross ? q / r.cross : 0.64); flat(a, b, y - 0.03, y + 0.03, 0.095); }
       if (r.sill) { paint(r.sill); box(a - 0.15, b + 0.15, y0 - 0.16, y0 - 0.04, 0.16); }
       if (r.head) {
@@ -27,7 +35,7 @@ export const VARNAMO = {
         if (r.tips || r.head === m) quad([[a - 0.2, top + 0.15], [b + 0.2, top + 0.15], [m + 0.02, top + 0.6], [m - 0.02, top + 0.6]], 0.2);
       }
     }
-    for (const [y, h, out, hex] of ledges) { paint(hex ?? wall); for (const [a, b] of gap && y < gap[2] ? [[0, gap[0]], [gap[1], L]] : [[0, L]]) box(a, b, y, y + h, out); }
+    for (const [y, h, out, hex] of ledges) { paint(hex ?? wall); for (const [a, b] of pieces(y)) box(a, b, y, y + h, out); }
   },
   /** The ground floor closed with `wall` up to `top` metres but for its shop windows, `at`: [from, to, 1 for a door]; the glass and what stands behind it are the house's own, or plain panes with `glass`, for a house without windows down to the pavement. `frame`: of the windows, from 0.45 to
    * `head` metres; `stone`: colour of the foot; `grooves`: level joints in this colour; `band`: [from, to, colour] over the windows; `piers`: { at, w, hex } in stone; `marble`: band and piers of it, and the wall too with 2. */

@@ -10,7 +10,7 @@ const CREAM = '#cdc9bd', OLIVE = '#6d6249', PLASTER = '#988a70', RED = '#6d342a'
 // The timber floors: windows in olive frames, ledges over those of the first floor. `every`: how far apart.
 const timber = (more, first = {}, second = {}) => ({ kind: 'evenrows', every: 2.6, wall: CREAM, foot: 3.7, top: 3.7, frame: RED, ledges: [[3.7, 0.22, 0.14, OLIVE], [9.35, 0.1, 0.06, OLIVE], [9.95, 0.5, 0.45, '#5a5240']],
   rows: [{ y: 5.2, w: 0.95, h: 1.7, trim: [OLIVE, 0.13], head: 1, sill: OLIVE, ...first }, { y: 8.3, w: 0.95, h: 1.65, trim: [OLIVE, 0.13], sill: OLIVE, ...second }], ...more });
-const ground = (more, rows) => ({ kind: 'evenrows', every: 2.6, wall: PLASTER, top: 3.7, frame: RED, ledges: [[0, 0.85, 0.05, '#dcdad4'], [1.35, 0.12, 0.06, '#a89a80']], rows: rows ?? [{ y: 2.3, w: 1, h: 1.6 }], ...more });
+const ground = (more, rows) => ({ kind: 'evenrows', every: 2.6, wall: PLASTER, top: 3.7, frame: RED, ledges: [[0, 0.85, 0.03, '#dcdad4'], [1.35, 0.12, 0.05, '#a89a80']], rows: rows ?? [{ y: 2.3, w: 1, h: 1.6 }], ...more });
 const FRONT = [1.7, 5.2, 8.35, 9.6, 12.8, 16.8], TOWERS = [1.75, 16.8];
 const front = { to: S1, min: 18 };
 const rail = (m, w, y) => ({ kind: 'balcony', ...front, hex: OLIVE, front: '#dad6c9', m, w, y });
@@ -25,7 +25,7 @@ const hovding = { style: LANDSHOVDING, street: 1, walls: [CREAM], seed: 219 };
 
 export const LOOKS = {
   kpTowers: { ...hovding, blind: 'boards', shut: 1, hall: 3, dormers: 0, eaves: 0.4, skirt: [1.8, 2.2, '#6f787d', 1], sheet: SHEET, art: [
-    timber({ skip: S1 }), ground({ skip: S1 }),
+    timber({ skip: S1 }), ground({ skip: S1 }), timber({ to: S1, max: 17 }), ground({ to: S1, max: 17 }),
     timber(front, { at: FRONT }, { at: FRONT }), ground(front, [{ y: 2, w: 2, h: 1.9, at: [1.7, 5.2, 12.8, 16.8], bars: 1, cross: 1 }, { y: 1.5, w: 1.7, h: 2.9, at: [8.95], arch: 1, cross: 3, trim: ['#83765c', 0.25] }]),
     ...TOWERS.flatMap((m) => [rail(m, 2.1, 4), rail(m, 2.1, 7.15)]), rail(8.95, 3.3, 4),
     ...TOWERS.map((m) => ({ ...tower, ...front, m })), { ...dormers(S1, '#d8d3c4', 18.6, { w: 1.3, h: 1.9, back: 0.3, arch: 0.4, deep: 2.6 }), min: 18 }, dormers(E1, SHEET, 5, { w: 0.9, h: 0.8, back: 0.7, arch: 0.35, min: 19 }), dormers(W1, SHEET, 5, { w: 0.9, h: 0.8, back: 0.7, arch: 0.35, min: 18.4 })] },
@@ -35,7 +35,7 @@ export const LOOKS = {
 
 /** The fronts of no 2; its look is ltYellow in ./landala-town.js. */
 export const NUMBER_TWO = [
-  brick(portico), brick({ to: [-1, 0.01], min: 30 }), brick({ to: [0.8, -0.61], min: 30 }),
+  brick({ ...portico, rows: LEVELS.map((y) => ({ y, w: 1.25, h: 1.6, cross: 3, at: AXES })) }), brick({ to: [-1, 0.01], min: 30 }), brick({ to: [0.8, -0.61], min: 30 }),
   { kind: 'evenrows', ...portico, every: 4.3, wall: '#a08d6b', foot: 4.2, top: 4.2, frame: '#e6e4dc', rows: [{ y: 5.9, w: 1.25, h: 1.6, cross: 3, at: AXES.slice(1, 4), head: 1, trim: ['#c9c4b6', 0.04] }] },
   { kind: 'halfcolumns', ...portico, hex: '#c4c0b4', at: COLUMNS, r: 0.48, from: 4.25, top: 16.6 },
   { kind: 'sheetattic', ...portico, hex: '#56665d', dark: '#3d4a44', at: [4.3, 18.5], h: 2, deep: 2.6, panels: 3, soffit: ['#8a5f4c', 0.65] },

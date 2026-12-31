@@ -71,7 +71,7 @@ export const LOOKS = {
   syCool: house('#dcdfde', COPPER, { roof: 'hipped', art: stack([0.65, -0.76], 9.1, 2.8) }),
   syBrown: house('#94806a', COPPER, { brick: 1, art: stack([0.63, -0.77], 9, 2.8) }),
   syRedRoof: house('#d6d1c8', '#a0584d', { art: [...stack([0.666, -0.746], 4.46, 2.6), ...GARAGE] }),
-  syCream: house('#c6c2ba', '#a9c6b8', { seed: 76, art: [{ kind: 'lucarnes', to: [-0.269, 0.963], hex: '#a9c6b8', every: 3.1, w: 1.35, h: 1.7, back: 0.75, y: 0.9 }, corner([-0.269, 0.963], 39.5, 14, 1), corner([0.95, 0.3], 13.1, 4), ...DOOR77] }),
+  syCream: house('#c6c2ba', '#a9c6b8', { seed: 76, shut: 1, art: [{ kind: 'lucarnes', to: [-0.269, 0.963], hex: '#a9c6b8', every: 3.1, w: 1.35, h: 1.7, back: 0.75, y: 0.9 }, corner([-0.269, 0.963], 39.5, 14, 1), corner([0.95, 0.3], 13.1, 4), ...DOOR77] }),
   syTower: house(OLIVE, '#565c62', { brick: 1, tower: { ring: [...on(0, 0), ...on(7.6, 0), ...on(7.6, 6), ...on(0, 6)], h: 15.9, wall: OLIVE, brick: 1, cap: LIGHT, blind: 1, gable: OLIVE, noPlant: 1 }, art: [
     ...towerSide(E, [0, 0.369], 3.8, 0.95), ...beside(E, [0.369, 1], evenly(13, 5)), ...towerSide(S, [0, 1], 2.7, 0.95), { kind: 'turrets', to: E, hex: LIGHT, sheet: '#4a4f54', at: [0.4, 7.2], w: 0.8, top: 17.9 }] }),
   syTowerSide: house(OLIVE, '#565c62', { brick: 1, dormers: 1, pitch: 0.62, art: beside(S, [0, 1], evenly(19.5, 7)) }),
