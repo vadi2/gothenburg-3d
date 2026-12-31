@@ -36,6 +36,11 @@ export const TRACED = {
     look: { tall: 0.8, luck: 0.2 }, // 2 m high (a guess; the model is 1.3 m at 0.51), galvanised
     steel: [[-8778, 2877, -8894, 2600], [-8915, 2548, -8055, 2181, -8192, 1794, -7963, 1704]],
   },
+  // Wieselgrensplatsen: three bows of low smooth wall inside the tram's loop, where people sit under the trees. How high they are is a guess from their shadows.
+  'Wieselgrensplatsen': {
+    ...none, area: [-18950, 15110, -18590, 15110, -18590, 14750, -18950, 14750],
+    blocks: [[5, -18923, 14926, -18920, 14966, -18904, 15010, -18878, 15046, -18837, 15080], [5, -18762, 15093, -18724, 15088, -18686, 15068, -18652, 15036, -18618, 14998], [5, -18862, 14808, -18828, 14784, -18790, 14772, -18746, 14770, -18704, 14782, -18690, 14800]],
+  },
   // The straight mesh fence behind the halls west of Skälltorp, between their yard and the field with the park (T72). How high it is, is a guess.
   'Behind the halls west of Skälltorp': {
     ...none, area: [-9900, 33400, -9400, 33400, -9400, 32100, -9900, 32100],

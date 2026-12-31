@@ -1,6 +1,7 @@
 // The skate park by Svingeln (T46): its bowls and banks as the city's height model has them (pipeline/skate_park.py), to look at and to ride in.
 // The ledges, which run over its banks, and the grey slab are off the city's aerial photo of 2025 (CC0); how high the ledges are is a guess.
 import { pointInRing } from '../core/geo.js';
+import { rimmed } from '../yards/rim.js';
 import { CONCRETE } from '../yards/skate-park-edge.js';
 import { model } from './street-models.js';
 
@@ -64,17 +65,9 @@ function holes(T) {
 
 /** The concrete, and round it a rim that reaches down into the ground. */
 function shape(T, { p, t }) {
-  const at = [], turned = [], edges = new Map();
+  const at = [];
   for (let i = 0; i < p.length; i += 3) at.push(p[i] / 100, p[i + 2] / 100, p[i + 1] / 100);
-  for (let i = 0; i < t.length; i += 3) for (const [a, b] of [[t[i], t[i + 1]], [t[i + 1], t[i + 2]], [t[i + 2], t[i]]]) if (!edges.delete(`${b},${a}`)) edges.set(`${a},${b}`, [a, b]);
-  for (const [a, b] of edges.values()) {
-    const n = at.length / 3, corner = (i, down) => at.push(at[3 * i], at[3 * i + 1] - down, at[3 * i + 2]);
-    corner(a, 0); corner(b, 0); corner(a, DEEP); corner(b, DEEP);
-    turned.push(n + 1, n, n + 2, n + 1, n + 2, n + 3);
-  }
-  const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(at, 3)).setIndex([...t, ...turned]);
-  g.computeVertexNormals();
-  return g;
+  return rimmed(T, at, t, DEEP);
 }
 
 /** The height at any place in it, off a grid that the triangles fill. */

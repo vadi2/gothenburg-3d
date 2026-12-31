@@ -1,5 +1,6 @@
 // Rubber, toys, benches and shrubs in yards of the inner city (T42), read off the city's aerial photo of 2025 (CC0) to about half a metre: the oval court on Kvarnberget (-443, 331) and
 // the blue playground by Lilla Bommen (40, -575). The ground round them is in pipeline/seen_ground.py, the trees in pipeline/yard_trees.py. What each toy is, is a guess. Metres, x east and z south.
+import { PARKS_KEPT } from './seen-parks.js';
 import { ALLOTMENT_GROUND, ALLOTMENT_KEPT, allotmentPlay } from './allotment-square.js';
 import { COURTYARD_GROUND, COURTYARD_KEPT, courtyardPlay } from './brantings-courts.js';
 import { REDBERG_GROUND, REDBERG_KEPT, redbergPlay } from './redbergslid-courts.js';
@@ -112,3 +113,5 @@ export const SANNAPLAN_EDGES = {
     [-29857, -25915, -29894, -25853], [-29815, -25990, -29839, -25946], [-29772, -26062, -29804, -26008],
   ],
 };
+
+SEEN_KEPT.push(...PARKS_KEPT); // down here, away from the lines that many change
