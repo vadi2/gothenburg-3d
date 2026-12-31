@@ -15,7 +15,11 @@ try {
     const pause = () => new Promise((q) => { setTimeout(q, 0); });
     const tubes = ctx.trenches.runs.filter((run) => run.tube);
     land(0, 0); // far off, and lower than most of the tunnels
-    const houses = tubes.flatMap(({ pts }) => pts.filter(({ x, z }) => ctx.blockedAt(x, z)?.kind === 'building')).length;
+    const below = () => tubes.flatMap(({ pts }) => pts.filter(({ x, z }) => ctx.blockedAt(x, z)?.kind === 'building')).length;
+    const houses = below();
+    ctx.placing = true; // the tunnels open no house then
+    const standing = below();
+    ctx.placing = false;
     land(396, 1893);
 
     // What stands in the way along the middle of each tunnel, apart from its own walls and end? Trams come and go.
@@ -94,11 +98,11 @@ try {
     }
     for (const { t, was } of used) Object.assign(t, was);
     for (let i = 0; i < 600; i++) ctx._update(0.1); // another may stand there by now: time to clear it up, before the next test counts who is stuck
-    return { houses, tubes: tubes.length, blocked, posts, looks, rides, trams };
+    return { houses, standing, tubes: tubes.length, blocked, posts, looks, rides, trams };
   });
   check('nor does a wall of their own stand in the way of a path or street below a road', !r.posts.length, r.posts.slice(0, 12).join(', ') || 'none');
   check('no house above stops the bike in a tunnel', r.tubes > 30 && !r.blocked.length, `${r.blocked.length} of ${r.tubes}${r.blocked.length ? `: ${r.blocked.slice(0, 10).join(', ')}` : ''}`);
-  check('the houses are there for everybody else', r.houses > 120, `${r.houses} points of the tunnels lie below one, at least 120`); // 200, and 48 when a rider far off opened them
+  check('the houses are there for everybody else', r.standing > 80 && r.houses === r.standing, `${r.houses} of the ${r.standing} points of the tunnels that lie below one`); // fewer when a rider far off opens them
   const least = Math.min(...r.rides.map((q) => q.far)), up = Math.max(...r.rides.map((q) => q.up)), high = Math.max(...r.rides.map((q) => q.high));
   check('one can ride into the tunnel of the trams', r.rides.length === 4 && least > 40, `${r.rides.length} openings, ${least.toFixed(0)} m, at least 40`);
   check('its floor is level', high < 0.2, `${high.toFixed(2)} m, at most 0.2`);

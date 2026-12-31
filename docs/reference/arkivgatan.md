@@ -7,7 +7,7 @@ south show (o); the city's base map for eaves and outlines (m). The rest is a gu
 ## Axevall, west of Arkivgatan, 1915 to 1925: five to six floors, steep red tiles, bays (w)
 | House | Real |
 |---|---|
-| Corner of Engelbrektsgatan and Geijersgatan, 496,1076 | Pale beige wall, orange tiles, brick-red dormers (o) |
+| Corner of Engelbrektsgatan and Geijersgatan, 496,1076 | Orange tiles, brick-red dormers, walls pale pink-grey (o), but red-brown brick over grey stone in a street photo of about 2010: [gotabergsgatan.md](gotabergsgatan.md) |
 | Geijersgatan, 523,1082 and 542,1080 | **Cream plaster**, orange tiles; each with a curved gable, the first edged in green copper, the second in the colour of the tiles (o) |
 | Corner of Arkivgatan, 564,1073 | **Red brick** with a bay under copper, brown-pink tiles, green pointed dormers, grey sheet towards the yard (o). The game's dormers have flat tops, its yard side is tiled |
 | Arkivgatan, 570,1048 and 568,1020 | Roofs of red and of pale beige sheet (o). Walls of red brick after the book (w), not seen |
