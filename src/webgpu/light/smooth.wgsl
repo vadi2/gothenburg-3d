@@ -36,7 +36,7 @@ fn read(p: vec2i) -> vec4f {
   }
   // In a soft edge some pixels have drawn only shade, or only sun, by chance: sure of themselves, they stayed as dots. Those round them know better.
   let torn = max(sqrt(max(0.0, young.g - young.r * young.r)), spread.x / max(spread.y, 1.0));
-  // How far a neighbour's sun may be from mine: again as far as chance may put it. Half shade then takes nothing from full sun, and a sharp edge, where all are sure, stays sharp.
+  // How far a neighbour's sun may be from mine: again as far as chance may put it. Half shade then takes little from full sun, and a sharp edge, where all are sure, stays sharp.
   let farSun = 0.02 + round_.noise * select(3.0 * torn / sqrt(young.b), 1.0, young.b < 3.0);
   // A pixel all alone in its light would find nobody like it, and stay a speck. Only its own surface can say so: behind a wire or a leaf is the sky, whose light here is 0.
   if (most >= least) { own = clamp(own, least, most); }
