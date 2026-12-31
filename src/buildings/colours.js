@@ -28,9 +28,8 @@ const WORDS = {
 };
 const MASONRY = new Set([STONE, LAMELLA, CHURCH]);
 /**
- * What a wall of the colour `word` on the map is made of, `{ brick, walls }`, on a house `h` metres high. Undefined where the word is only
- * toned down, in extrude.js: brown, red and orange on boards, halls, glass, landshövdingehus and houses up to 6 m, where few were brick; yellow on all of
- * those but boards.
+ * What a wall of the colour `word` on the map is made of, `{ brick, walls }`, on a house `h` metres high. Undefined where the word is only toned down,
+ * in extrude.js: every word on halls, glass and landshövdingehus; brown, red and orange also on boards and on houses up to 6 m.
  */
 export function wordedWall(word, style, h) {
   const wall = WORDS[word];
