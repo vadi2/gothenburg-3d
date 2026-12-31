@@ -196,27 +196,32 @@ export function ironBalcony(t) {
   }
 }
 
+const RAIL = 0.05; // m, how wide its rail is
+
 /** Balcony of the 2010s in two parts, in the same frame: the slab with a white strip and a steel rail, or (`panes`) the glass between them. */
 export function glassBalcony(t, d, panes, white, steel) {
-  /** Front and two sides from y0 to y1, `e` further in than the edge. */
-  const around = (y0, y1, e = 0) => {
-    const x = 1 - e / 1.45, z = d - e;
+  /** Front and two sides from y0 to y1, `e` further in than the edge, seen from outside or (`inner`) from the balcony. */
+  const around = (y0, y1, e = 0, inner = false) => {
+    const x = 1 - e / 1.45, z = d - e, s = inner ? -1 : 1;
     for (const [n, a, b] of [[[0, 0, 1], [-x, z], [x, z]], [[-1, 0, 0], [-x, 0], [-x, z]], [[1, 0, 0], [x, z], [x, 0]]]) {
-      t.setNormal(...n);
-      for (const [p, y] of [[a, y0], [b, y0], [b, y1], [a, y1]]) t.vert(p[0], y, p[1], 0, 0, 1, 1);
+      const [p, q] = inner ? [b, a] : [a, b];
+      t.setNormal(n[0] * s, 0, n[2] * s);
+      for (const [c, y] of [[p, y0], [q, y0], [q, y1], [p, y1]]) t.vert(c[0], y, c[1], 0, 0, 1, 1);
       t.quad();
     }
   };
-  const level = (y, up) => {
+  const level = (y, up, x0 = -1, x1 = 1, z0 = 0, z1 = d) => {
     t.setNormal(0, up, 0);
-    for (const [x, z] of up > 0 ? [[-1, d], [1, d], [1, 0], [-1, 0]] : [[-1, 0], [1, 0], [1, d], [-1, d]]) t.vert(x, y, z, 0, 0, 1, 1);
+    for (const [x, z] of up > 0 ? [[x0, z1], [x1, z1], [x1, z0], [x0, z0]] : [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) t.vert(x, y, z, 0, 0, 1, 1);
     t.quad();
   };
   t.setColor(white);
   if (panes) { around(0.3, 1.08, 0.03); return; }
-  around(-0.2, 0.3); level(-0.2, -1); level(0, 1);
+  around(-0.2, 0.3); around(0, 0.3, 0, true); level(-0.2, -1); level(0, 1);
   t.setColor(steel);
-  around(1.08, 1.13); level(1.13, 1);
+  around(1.08, 1.13);
+  const x = 1 - RAIL / 1.45, z = d - RAIL; // the top of the rail alone: from above one looks into the balcony
+  level(1.13, 1, -1, 1, z); level(1.13, 1, -1, -x, 0, z); level(1.13, 1, x, 1, 0, z);
 }
 
 /**
