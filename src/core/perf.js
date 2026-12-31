@@ -11,6 +11,7 @@
 //  7. Walls close by are drawn as bare depth first, so that no colour is worked out for what they hide (depth-first.js).
 //  8. Finely modelled houses far away are drawn in a coarse version (far-models.js).
 //  9. What is tall stays in view beyond the fog (tall-fog.js).
+// 10. The fine shapes of our landmark houses are in memory only while the rider is near (near-pieces.js).
 // Feature code keeps its own mesh: tiles are children of it that read its material and shadow flags live.
 // If a feature later rewrites instance matrices/colours/count or swaps the geometry, the mesh is un-tiled.
 //
@@ -25,6 +26,7 @@ import { joinWhenRead, splitTiles } from './tile-split.js';
 import { createSharpness } from './sharpness.js';
 import { depthFirst } from './depth-first.js';
 import { FAR, coarse } from './far-models.js';
+import { AHEAD, BEHIND, nextArrived, someArrived } from './near-pieces.js';
 import { oneCopy } from './one-copy.js';
 import { packed, shared, toAttribute } from './pack-geometry.js';
 import { CODED, LAID } from './ribbons.js';
@@ -59,7 +61,7 @@ export function optimiseScene(ctx, warm) {
   const shadow = installSunShadow(ctx);
 
   const tiled = [];  // {mesh, tiles, mask, same()}
-  const culled = []; // {object, sphere, maxDist, mask, minDist, until: how far the camera has to go before it may change}
+  const culled = []; // {object, sphere, maxDist, mask, minDist, until: how far the camera has to go before it may change, piece: of near-pieces.js, leads: is it the one that has it fetched}
   const fine = [];   // meshes with userData.farVersion whose far version has not been asked for yet
   const unmeasured = []; // of `culled`, those that may be tall
   const compacted = [];
@@ -149,6 +151,8 @@ export function optimiseScene(ctx, warm) {
       if (!mesh.parent || mesh.parent.userData.farVersion) continue; // window frames go together with their house
       const family = [mesh, ...mesh.children.filter((o) => o.userData.farVersion)];
       for (const { geometry: g } of family) if (!g.boundingSphere) g.computeBoundingSphere();
+      const { piece } = mesh.userData;
+      if (piece) { made.push([family, piece.far]); continue; }
       ctx.background('far-models', coarse(family.map((o) => o.geometry)).then((far) => { made.push([family, far]); }));
     }
   }
@@ -171,7 +175,9 @@ export function optimiseScene(ctx, warm) {
         o.add(far);
         far.matrixWorld.copy(o.matrixWorld); // the distance is measured before the next picture sets it
         seen.add(far);
-        culled.push({ object: far, sphere: entry.sphere, maxDist: entry.maxDist, mask: entry.mask, minDist: reach, tall: tall.has(o) });
+        const { piece } = family[0].userData, beyond = { object: far, sphere: entry.sphere, maxDist: entry.maxDist, mask: entry.mask, minDist: reach, tall: tall.has(o), piece };
+        culled.push(beyond);
+        if (piece) { once.keep(versions[i], false); entry.piece = piece; entry.leads = !piece.entries; (piece.entries ??= []).push(entry, beyond); }
         entry.maxDist = Math.min(entry.maxDist, reach);
         entry.early = tall.has(o);
         far.layers.mask = 0;
@@ -219,7 +225,7 @@ export function optimiseScene(ctx, warm) {
   let reach = Infinity, travelled = 0, round = 0; // reach: fogLimit() at the last look; travelled: m the camera has moved between the looks, and how far the fog has
   /** Shows or hides one of `culled` by its distance. */
   function place(c, fog) {
-    const { object, sphere: { center, radius }, maxDist, mask, minDist = -Infinity, tall, early } = c, soon = fog * HANDOVER;
+    const { object, sphere: { center, radius }, maxDist, mask, minDist = -Infinity, tall, early, piece } = c, soon = fog * HANDOVER;
     const m = object.matrixWorld.elements, { x, y, z } = center; // written out, as this runs for thousands of tiles
     const dx = m[0] * x + m[4] * y + m[8] * z + m[12] - last.x, dy = m[1] * x + m[5] * y + m[9] * z + m[13] - last.y, dz = m[2] * x + m[6] * y + m[10] * z + m[14] - last.z;
     const scale = Math.sqrt(Math.max(m[0] * m[0] + m[1] * m[1] + m[2] * m[2], m[4] * m[4] + m[5] * m[5] + m[6] * m[6], m[8] * m[8] + m[9] * m[9] + m[10] * m[10]));
@@ -228,7 +234,11 @@ export function optimiseScene(ctx, warm) {
     // Tall ones change to the far version while the fog is still the same on both (tall-fog.js).
     const from = tall ? Math.min(minDist, soon) : minDist, to = Math.min(early ? Math.min(maxDist, soon) : maxDist, tall ? fog * SIGHT : fog);
     c.until = travelled + Math.min(Math.abs(away - from), Math.abs(away - to)); // before that it cannot change
-    const now = away >= from && away < to ? mask : 0;
+    if (c.leads) {
+      if (away < to + AHEAD) piece.want(); else if (away > to + BEHIND) piece.drop(once.forget);
+      c.until = Math.min(c.until, travelled + Math.min(Math.abs(away - to - AHEAD), Math.abs(away - to - BEHIND)));
+    }
+    const now = away < to && (piece && !piece.here ? minDist > 0 : away >= from) ? mask : 0; // until the fine shape is there, the far version stands at any distance
     if (object.layers.mask === now) return;
     object.layers.mask = now;
     if (now && standing && ctx.mode === 'ride') near.add(object); // from the air, also gliding down, far more comes into reach than is ever drawn
@@ -239,6 +249,14 @@ export function optimiseScene(ctx, warm) {
     near.delete(object);
     if (object?.layers.mask) once.unfold(object.geometry);
     return !near.size;
+  }
+  /** Puts one fine shape that has come into its house. */
+  function arrive() {
+    const piece = nextArrived();
+    piece.arrive();
+    for (const g of piece.geometries) once.keep(g, true, true);
+    for (const c of piece.entries) place(c, reach); // only this one: looking through the whole city for every house that comes made the first seconds after a landing stutter
+    return !ctx.loading.active || !someArrived(); // one a frame, as the graphics card gets all of it in the next picture; behind the loading screen as many as there is time for
   }
   const cull = () => {
     const fog = fogLimit(scene.fog), way = camera.position.distanceTo(last), moved = way >= 5;
@@ -300,6 +318,7 @@ export function optimiseScene(ctx, warm) {
       idle = more ? 0 : idle + 1;
       return !more;
     });
+    if (someArrived()) ctx.spare(arrive);
     nearPlane(ctx);
     cull();
     if (once) {
