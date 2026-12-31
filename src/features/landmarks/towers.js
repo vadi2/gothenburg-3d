@@ -4,12 +4,14 @@
 // carries the tower follows from the photographs, the number of window bays and the published floor area. Draken's own outline, the parts of its
 // block and their heights are OpenStreetMap's building parts. Guesses: what no photograph shows, which is Draken's west side, the windows of
 // the lower houses behind it, the wall beside the cinema, the slabs and most entrances. Signs are left out.
+// What lies on the roofs is placed after the city's aerial photo of 2025; how high it stands there is a guess.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { edges, lid, rect, wall } from './facade.js';
 import { at } from './school-jarntorget.js';
+import { GRAVEL, SEDUM, sedum } from './roof-garden.js';
 
-const FELT = paint('#4f5254', 'roofing'), JOINT = paint('#10171c', 0), LIT = paint('#24333d', 'paneLit'), ROOM = paint('#24333d', 'paneRoom'), UNLIT = paint('#22313b', 'pane'), DARK = paint('#2a2c2d', 0);
+const FELT = paint('#4f5254', 'roofing'), SHEET = paint('#5f6a74', 'roofing'), PLANT = paint('#8d969d', 0), PIT = paint('#1d1f21', 0), MOSS = SEDUM[7], WHITE = paint('#dcdcd6', 0), JOINT = paint('#10171c', 0), LIT = paint('#24333d', 'paneLit'), ROOM = paint('#24333d', 'paneRoom'), UNLIT = paint('#22313b', 'pane'), DARK = paint('#2a2c2d', 0);
 
 // The ground Draken's block covers, without the pavement under the tower's north end.
 const BLOCK = [[-3.6, -4.9], [18.9, -4.9], [18.6, -11.2], [33.5, -11.4], [33.5, -12.4], [50.6, -12.6], [50.6, -11.7], [62.3, -11.8], [62.7, 21.8], [59.2, 33.6], [52.4, 33.9], [52.7, 58.7], [26.2, 59.1], [26, 54.8], [7.5, 54.9], [6.1, 62.2], [1.6, 63.6], [-3.5, 63.2], [-7.2, 61.1], [-7.5, 58.5], [-7.4, 54.9], [-30.1, 54.9], [-30.2, 59.7], [-41.8, 59.4], [-42.3, 65.5], [-44.2, 65.2], [-47.1, 63.8], [-48.4, 59.2], [-49.6, 52.4], [-49.1, 22.2], [-47.4, 22.2], [-47, 11], [-43, 11.2], [-42.8, 8.4], [-40.5, 7.5], [-40.1, 5.6], [-33.8, 5.5], [-27.4, 4.1], [-3.6, 4.3]];
@@ -42,13 +44,30 @@ function net(f, e, n, y0, top, row, seed, { bar, glass, floors = 2 }) {
   }
 }
 
+/** The inside of a parapet along a flat or sloping roof: y(x, z) is the roof, which lies `h` under the parapet's top. */
+function parapet(f, ring, y, h, hex, t = 0.35) {
+  for (const { a, b, n } of edges(ring)) {
+    const [c, d] = [a, b].map(([x, z]) => [x - n[0] * t, z - n[1] * t]), P = ([x, z], up) => [x, y(x, z) + up, z];
+    f.quad(hex, P(a, h), P(b, h), P(d, h), P(c, h), [0, 1, 0]); f.quad(hex, P(c, 0), P(d, 0), P(d, h), P(c, h), [-n[0], 0, -n[1]]);
+  }
+}
+/** A box on a roof between x0..x1 and z0..z1. */
+const unit = (p, x0, x1, z0, z1, y, h, hex) => p.box(x1 - x0, h, z1 - z0, hex, (x0 + x1) / 2, y + h / 2, (z0 + z1) / 2);
+
 /** Kineum: six upright faces; the outline's south side, mirrored through the middle, gives the tower, the rest is the low wing. */
 function kineum(p, f, drop) {
   const bar = paint('#94603f', 'enamel'), ROW = 110 / 14, o = { bar };
   const lens = [[26.5, 13.1], [-12.6, 13.1], [-26.4, 3.6], [-26.5, -13.1], [12.1, -11.2], [27.7, -0.5]], top = (x) => 110 - 0.15 * (x + 26.5);
   edges(lens).forEach((e, i) => { wall(f, e, -drop, 0, DARK); net(f, e, Math.max(2, Math.round(e.len / 5.57)), 0, top, ROW, i, o); wall(f, { ...e, a: at(e, 0), b: at(e, e.len) }, (x) => top(x) - 0.25, (x) => top(x) + 0.35, bar); });
-  lid(f, lens, [0, 0], (x) => top(x) - 0.3, FELT);
-  p.box(9, 2, 6, DARK, -4, top(-4) - 1.4, 0);
+  // The roof: a field of solar cells, a paler slope in the east, a sunken yard for the plant and the crane of the window cleaners.
+  const roof = (x) => top(x) - 0.3, on = (x, z, up = 0.05) => [x, roof(x) + up, z], UP = [0, 1, 0], SLOPE = paint('#66717b', 'roofing'), CELLS = paint('#2f5078', 0);
+  lid(f, lens, [0, 0], roof, SHEET); parapet(f, lens, roof, 0.65, PLANT); f.tri(SLOPE, on(12, -10.8), on(27.3, -0.5), on(26.2, 12.8), UP);
+  const cell = (u, v) => { const along = (a, b) => a.map((q, i) => q + (b[i] - q) * v), [a, b] = [along([-24.5, -9.8], [-11.9, 8]), along([-15.9, -10.2], [-4.7, 5.4])]; return on(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 0.16); };
+  for (let i = 0; i < 3; i++) for (let k = 0; k < 10; k++) f.quad(CELLS, cell(i / 3 + 0.01, k / 10 + 0.005), cell((i + 1) / 3 - 0.01, k / 10 + 0.005), cell((i + 1) / 3 - 0.01, (k + 1) / 10 - 0.005), cell(i / 3 + 0.01, (k + 1) / 10 - 0.005), UP);
+  const yard = [[-5, -4.6], [7.6, -4], [7, 4.6], [-4.8, 3.8]], brim = p.grow(yard, 0.35);
+  f.quad(PIT, ...yard.map((v) => on(...v)), UP); parapet(f, brim, roof, 0.5, PLANT); for (const e of edges(brim)) wall(f, e, (x) => roof(x), (x) => roof(x) + 0.5, PLANT);
+  for (const [x0, x1, z0, z1] of [[-4, -1.6, -3.4, -1.6], [-1, 1.4, -3.4, -2], [5, 6.6, -2.6, 1.4]]) unit(p, x0, x1, z0, z1, roof(x0), 0.3, PLANT);
+  p.cyl(0.55, 0.7, 2.4, 12, PLANT, 4, roof(4) + 1.2, -1); p.limb(on(4.8, -9, 2.6), on(2, 6.6, 2.6), 0.22, 0.22, PLANT, 4); p.box(3, 0.5, 1.3, PLANT, 2.8, roof(2.8) + 2.6, 2.4);
   const wing = [[-26.5, -13.1], [-30.3, -18.2], [-10.6, -32.2], [2.3, -23.4], [2.2, -17.9], [12.1, -11.2]], low = (x) => 29 - 0.3 * (x + 10.6 > 0 ? x + 10.6 : (-x - 10.6) * 0.5);
   edges(wing).forEach((e, i) => { if (i === 5) return; wall(f, e, -drop, 0, DARK); net(f, e, Math.max(1, Math.round(e.len / 5.57)), 0, low, ROW, i + 9, o); });
   lid(f, wing, [-10.6, -20], (x) => low(x), FELT);
@@ -72,18 +91,24 @@ function steel(f, e, levels, hex, bay, seed) {
 /** Gårda Vesta. +z looks south-east. Six storeys fill the outline, 8 more stand on the north-west half and 19 on the south-east one. */
 function vesta(p, f, drop) {
   const RUST = paint('#58433b', 'copper'), BASE = 22.7, H = (97 - 4.6 - BASE - 5) / 18;
-  const box = (ring, levels, top, seed, skip) => {
-    edges(ring).forEach((e, i) => { if (skip?.includes(i)) return; steel(f, e, levels, RUST, 2.95, seed + i); f.block(...at(e, e.len / 2), ...e.n, e.len + 0.3, levels.at(-1)[1] - 0.35, top, 0.16, RUST); });
-    p.prism(p.grow(ring, 0.15), top - 0.02, top + 0.06, DARK, FELT);
+  const box = (ring, levels, top, seed, hex) => {
+    edges(ring).forEach((e, i) => { steel(f, e, levels, RUST, 2.95, seed + i); f.block(...at(e, e.len / 2), ...e.n, e.len + 0.3, levels.at(-1)[1] - 0.35, top, 0.16, RUST); });
+    if (top > BASE) f.walls(ring, BASE - 0.8, BASE, RUST);
+    lid(f, ring, ring.reduce((s, v) => [s[0] + v[0] / ring.length, s[1] + v[1] / ring.length], [0, 0]), top - 0.7, hex); parapet(f, ring, () => top - 0.7, 0.7, RUST);
   };
   const base = [[41.9, -60], [41.8, -22.4], [36.3, 0], [0, 0], [7.2, -27.3], [2.7, -60]];
   for (const e of edges(base)) wall(f, e, -drop, 0.4, RUST);
-  box(base, [[0.4, 5.2, 1], ...[0, 1, 2, 3, 4].map((i) => [5.2 + i * 3.4, 8.6 + i * 3.4, 2])], BASE, 1);
+  box(base, [[0.4, 5.2, 1], ...[0, 1, 2, 3, 4].map((i) => [5.2 + i * 3.4, 8.6 + i * 3.4, 2])], BASE, 1, FELT);
   const tall = Array.from({ length: 18 }, (_, i) => [BASE + i * H, BASE + (i + 1) * H, i >= 3 && i < 11 ? 1 : 2]);
-  box([[41.8, -22.4], [36.3, 0], [0, 0], [6, -22.4]], [...tall, [97 - 9.6, 97 - 4.6, 1]], 97, 11);
+  box([[41.8, -22.4], [36.3, 0], [0, 0], [6, -22.4]], [...tall, [97 - 9.6, 97 - 4.6, 1]], 97, 11, SHEET);
   const less = Array.from({ length: 7 }, (_, i) => [BASE + i * 3.7, BASE + (i + 1) * 3.7, 2]), y = BASE + 25.9;
-  box([[41.9, -60], [41.85, -36.5], [5.9, -36.5], [2.7, -60]], [...less, [y, y + 4.6, 1]], y + 7.6, 21);
-  p.box(8, 2.4, 6, DARK, 22, y + 8.6, -48); p.box(10, 1.6, 8, DARK, 20, 97.4, -11); p.box(6, 1.8, 10, DARK, 22, BASE + 0.8, -30);
+  box([[41.9, -60], [41.85, -36.5], [5.9, -36.5], [2.7, -60]], [...less, [y, y + 4.6, 1]], y + 7.6, 21, MOSS);
+  // On the lower tower sedum round two paths and a raised middle, on the high one two housings for the plant and two flues; more sedum on the base between them.
+  const green = y + 6.9, grey = 97 - 0.7, low = BASE - 0.7, HOUSE = [23.7, 30.5, -53, -46.2], corners = ([x0, x1, z0, z1]) => rect(x0, x1, z0, z1);
+  sedum(f, [5.6, 41.4, -59.5, -37], green + 0.02, { cell: 1.7, seed: 5, free: [corners(HOUSE)] }); for (const z of [-55, -41.6]) unit(p, 5.8, 41.4, z - 0.45, z + 0.45, green, 0.26, GRAVEL);
+  unit(p, ...HOUSE, green, 1.9, PLANT); sedum(f, HOUSE, green + 1.9, { cell: 1.7, seed: 9 }); unit(p, 26.6, 29.6, -48.4, -46.4, green + 1.9, 1.1, WHITE); unit(p, 21.4, 23.2, -49, -47.4, green, 1.3, WHITE); unit(p, 17.4, 18.6, -46.6, -45, green, 1, PLANT);
+  unit(p, 22, 27.5, -15.7, -6.7, grey, 2.6, SHEET); unit(p, 17, 21.5, -15.8, -9, grey, 1.7, SHEET); unit(p, 24.8, 27, -10.8, -9.2, grey + 2.6, 0.8, WHITE); unit(p, 18.8, 20.4, -12.9, -11.3, grey + 1.7, 0.7, WHITE); for (const z of [-14.2, -12]) p.cyl(0.7, 0.7, 2.2, 14, PLANT, 29, grey + 1.1, z);
+  sedum(f, [28, 41, -36.1, -23], low + 0.02, { cell: 1.7, seed: 13 }); unit(p, 15, 27, -34, -25, low, 0.12, PIT);
   const [, , front] = edges(base), n = front.n; for (const t of [15.2, 18.1, 21]) f.window(...at(front, t).map((v, i) => v + n[i] * 0.18), ...n, 0.05, 2.3, 3, { frame: DARK, bar: DARK, fw: 0.1, bars: [1, 0], depth: 0.02, lit: 1 });
   f.block(...at(front, 18.1), ...n, 10, 3.5, 3.8, 2.2, RUST);
 }
@@ -93,7 +118,7 @@ function topped(f, ring, y0, h, c, side, top) { for (const e of edges(ring)) wal
 
 /** Draken and Folkets Hus. +z looks south; the old house stands east (+x) of the tower, with a glazed passage between them. */
 function draken(p, f, drop, ground) {
-  const BRONZE = paint('#77604c', 'copper'), LIGHT = paint('#836a54', 'copper'), FIN = paint('#1f1b19', 0), STONE = paint('#b9babb', 'step'), BRICK = paint('#a9a597', 'brick'), TRIM = paint('#9c9584', 'step'), GREEN = paint('#6f877b', 'copper'), WHITE = paint('#dcdcd6', 0), PLUM = paint('#4a3a37', 'copper'), SPOT = paint('#fff0d1', 42);
+  const BRONZE = paint('#77604c', 'copper'), LIGHT = paint('#836a54', 'copper'), FIN = paint('#1f1b19', 0), STONE = paint('#b9babb', 'step'), BRICK = paint('#a9a597', 'brick'), TRIM = paint('#9c9584', 'step'), GREEN = paint('#6f877b', 'copper'), PLUM = paint('#4a3a37', 'copper'), SPOT = paint('#fff0d1', 42);
   const X0 = -8.9, X1 = 12.1, Z0 = -11.1, Z1 = 32, IN = -3.6, BACK = -4.9, YARD = 23.65, FOOT = 9, HANG = 18.8, CROWN = 91.6, TOP = 104, FLOORS = 23, h = (CROWN - HANG) / FLOORS, h0 = (HANG - FOOT) / 3;
   // The tower's walls: a window and a steel panel in each bay of a metre and a half, a dark fin beside some of them for a few storeys.
   // It is a slab with its long side to the east. The west side stands back behind its south end; the north end hangs out over the pavement.
@@ -126,7 +151,13 @@ function draken(p, f, drop, ground) {
     for (let i = 0; i <= n; i++) { put(Math.min(e.len - 0.06, Math.max(0.06, i * w)), 0.1, CROWN + 0.8, CROWN + 9, 0.1, BRONZE); if (i && i < n) put(i * w, 0.12, CROWN + 9, TOP, 0.24, FIN); }
   });
   soffit(LIGHT, CROWN, X0 - 0.14, IN, Z0 - 0.14, YARD);
-  p.prism(p.grow(crown, 0.14), TOP - 0.02, TOP + 0.05, DARK, FELT); p.box(9, 1.2, 20, DARK, 2, TOP + 0.4, 12);
+  // The roof is white: joints across it, the rail of the window cleaners' crane, plant in the north-east and a sunken yard behind the east side.
+  const PALE_ROOF = paint('#c9cdce', 'roofing'), GREY = paint('#8a9298', 0), deck = TOP - 0.7, block = (x0, x1, z0, z1, h, hex = WHITE) => unit(p, x0, x1, z0, z1, deck, h, hex);
+  lid(f, crown, [1.6, 10], deck, PALE_ROOF); parapet(f, crown, () => deck, 0.7, BRONZE);
+  for (const z of [-5, 6.7, 17.3]) block(X0 + 0.35, 2.2, z - 0.06, z + 0.06, 0.08, GREY); for (const x of [-0.4, 2.2]) block(x - 0.06, x + 0.06, -10.4, 31.4, 0.1, GREY);
+  block(0.2, 1.6, -9, -5.6, 2, GREY); block(0.4, 1.4, -3.6, -1.4, 1.2, GREY); block(4.4, 11.4, -9.6, -6.4, 0.9); block(5.2, 6.8, -8.8, -7.2, 1.7, GREY); block(8.4, 9.8, -8.6, -7.4, 1.6, GREY); block(4.4, 11.4, -2.6, 4.8, 0.7);
+  const yard = rect(4.6, 11.6, 6.4, 16.2); f.quad(PIT, ...yard.map(([x, z]) => [x, deck + 0.04, z]), [0, 1, 0]); block(5.4, 10.6, 6.9, 7.9, 0.3, GREY); block(6, 7.6, 9, 11.4, 0.3, GREY);
+  block(4, 11.5, 19.4, 28.4, 1.2); block(-8.3, -1.6, 26.4, 31.4, 1); block(-7.6, -6.6, 24.6, 25.4, 0.7, GREY); block(-4.4, -3.4, 24.8, 25.6, 0.7, GREY);
   // Under the overhang to the north: three storeys of the same steel set back, flush with the stone below; small lamps in the ceiling.
   soffit(LIGHT, HANG, IN, X1, Z0, BACK);
   for (let i = 0; i < 5; i++) for (const z of [-9.6, -6.6]) p.box(0.22, 0.04, 0.22, SPOT, -2 + i * 3.1, HANG - 0.02, z);

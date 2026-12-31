@@ -7,7 +7,7 @@ import { edges, rect, threshold } from './facade.js';
 import { steppedBase } from './masonry.js';
 
 const WHITE = paint('#d5d6d3', 'wood'), WTRIM = paint('#dededb', 0), GREY = paint('#8b9399', 'wood'), GBAT = paint('#929a9f', 0), RED = paint('#6f342c', 'wood'), RBAT = paint('#74382f', 0);
-const TILE = paint('#785046', 'tile'), DUSK = paint('#6b4a40', 'tile'), HIP = paint('#86ab98', 'copper'), BRICK = paint('#82594b', 'brick'), HEAD = paint('#9a7461', 'brick'), OCHRE = paint('#a48d6c', 'brick'), STACK = paint('#7d463b', 'brick');
+const TILE = paint('#9c6a52', 'tile'), DUSK = paint('#8c5a45', 'tile'), HIP = paint('#86ab98', 'copper'), BRICK = paint('#82594b', 'brick'), HEAD = paint('#9a7461', 'brick'), OCHRE = paint('#a48d6c', 'brick'), STACK = paint('#7d463b', 'brick');
 const FOOT = paint('#85827b', 'rubble'), STONE = paint('#a19c91', 'step'), SASH = paint('#4b3530', 0), DARK = paint('#33302e', 0), TARRED = paint('#3e3733', 'wood'), OAK = paint('#4f3a30', 'wood'), GUTTER = paint('#3b3d3e', 0);
 
 export const on = (e, t, d = 0) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * d, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * d];
