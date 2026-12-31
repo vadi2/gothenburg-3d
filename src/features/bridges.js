@@ -529,7 +529,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
         }
         else if (kind == ${PATH}) diffuseColor.rgb *= (SETTS(vColor.r) ? 0.45 + 0.75 * detail.b : 0.7 + 0.6 * detail.r) * (0.8 + 0.4 * tone);
         else if (kind == ${GRANITE}) {
-          // Courses of blocks, each row shifted; on top, one row of long slabs. The palest is cut smooth, in long stones without courses (iron.js, vasa.js). The red is built stone by stone (stone.js).
+          // Courses of blocks, each row shifted; on top, one row of long slabs. The palest is cut smooth, in long stones without courses (vasa.js, kampe.js). The red is built stone by stone (stone.js).
           bool red = vColor.r > 1.7 * vColor.b, dressed = !red && vColor.r > 0.5, fitted = !red && vColor.r < 0.2, plain = level || dressed || red;
           if (dressed) diffuseColor.rgb *= 0.62;
           float row = plain ? 0.0 : floor(v / 0.44), size = plain ? 1.7 : 1.25;

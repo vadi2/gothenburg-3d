@@ -8,13 +8,13 @@ import { lowWater } from '../core/low-water.js';
 import { hash01 } from '../core/geo.js';
 
 const KUNGSPORT = { x: 212, z: 404, r: 14 }; // m
-const PIER = 0.85, TRUNK = 1.1, SPRING = 0.5, CROWN = 0.62; // m: half its width; that of an abutment; from the water to where the arches begin; from their top to the deck
+const PIER = 0.85, TRUNK = 1.1, SPRING = 0.5, CROWN = 0.72; // m: half its width; that of an abutment; from the water to where the arches begin; from their top to the deck
 const RING = 0.5, COURSE = 0.42, LONG = 0.95, CORNICE = 0.32, JOINT = 0.02, GAP = 0.014; // m: how deep the wedge stones are, how high and long those of the wall; a joint's depth and width
 const PLINTH = 0.26, RAIL = 0.92, TOP = 1.12, HALF = 0.2; // m above the deck, half the balustrade's thickness
-const PITCH = 0.3, PEDESTAL = 0.36, FLANK = 0.42, CLOSED = 0.9; // m between balusters, half a pedestal, the block beside one, the blocks between two fields
+const PITCH = 0.3, PEDESTAL = 0.4, FLANK = 0.42, CLOSED = 0.9; // m between balusters, half a pedestal, the block beside one, the blocks between two fields
 const STEPS = 14, WEDGES = 21; // pieces of a vault, stones in a ring
 const STONES = ['redstone', 'redstone', 'red-pale', 'red-dark']; // colours of features/bridges.js
-const POST = 2.75;  // m from a pedestal to the middle of its lanterns
+const POST = 3.05;  // m from a pedestal to the middle of its upper lantern
 
 /** Is this deck part of the stone bridge? */
 export function isStone(d) {
@@ -84,11 +84,12 @@ export function drawStone(sides, structure) {
     }
     // The rings: rough wedge stones.
     for (const a of arches) for (let i = 0; i < WEDGES; i++) {
-      const [from, to] = [i, i + 1].map((k) => a.lean * ((2 * k) / WEDGES - 1)), g = GAP / 2 / a.R, on = (t, r) => [a.m + Math.sin(t) * r, a.y + Math.cos(t) * r];
+      const [from, to] = [i, i + 1].map((k) => a.lean * ((2 * k) / WEDGES - 1)), g = GAP / 2 / a.R, on = (t, r) => { const s = a.m + Math.sin(t) * r; return [s, Math.min(a.y + Math.cos(t) * r, under(s))]; }; // cut off below the cornice
       block([on(from + g, a.R), on(to - g, a.R), on(to - g, a.R + RING), on(from + g, a.R + RING)], 0.06, 0.07);
     }
     // Pier and abutments: a smooth trunk in the water, over it rough blocks up to the cornice.
     for (const [from, to] of [[0, TRUNK], [L / 2 - PIER, L / 2 + PIER], [L - TRUNK, L]]) {
+      quad(at(from, foot, -JOINT), at(to, foot, -JOINT), at(to, spring, -JOINT), at(from, spring, -JOINT), 'red-joint');
       const mid = (foot + spring) / 2 + 0.25, m = (from + to) / 2, rows = Math.max(1, Math.round((under(m) - spring) / COURSE)), h = (Math.min(under(from), under(to), under(m)) - spring) / rows;
       for (const [lo, hi, o] of [[foot, mid, 0.24], [mid + GAP, spring - 0.1, 0.2], [spring - 0.09, spring, 0.27]]) {
         block([[from, lo], [to, lo], [to, hi], [from, hi]], o);
@@ -99,12 +100,14 @@ export function drawStone(sides, structure) {
         block([[a(low), spring + i * h + GAP], [b(low), spring + i * h + GAP], [b(high), spring + (i + 1) * h], [a(high), spring + (i + 1) * h]], 0.08, 0.09);
       }
     }
-    // Cornice, plinth and rail: [height over the deck, how far out], in stones as long as the deck's pieces.
-    const N = 14, IN = -2 * HALF;
+    // Cornice, plinth and rail: [height over the deck, how far out], in stones of 0.9 m, each in two pieces to follow the deck. The rail ends inside the pedestals.
+    const N = 28, IN = -2 * HALF;
+    let colour;
     for (let i = 0; i < N; i++) {
-      const a = (i / N) * L, b = ((i + 1) / N) * L, ya = deck(a), yb = deck(b), colour = tint();
+      if (i % 2 === 0) colour = tint();
       for (const row of [[[-CORNICE, 0], [-CORNICE, 0.08], [-0.22, 0.1], [-0.15, 0.2], [0.02, 0.24], [0.07, 0.19], [0.07, 0], [PLINTH, 0], [PLINTH, IN], [-0.05, IN]],
         [[RAIL, IN - 0.03], [RAIL, 0.03], [RAIL + 0.03, 0.08], [TOP - 0.06, 0.09], [TOP, 0.04], [TOP, IN - 0.04], [TOP - 0.06, IN - 0.09], [RAIL + 0.03, IN - 0.08], [RAIL, IN - 0.03]]]) {
+        const [a, b] = [i, i + 1].map((k) => (row[0][0] === RAIL ? Math.max(0.2, Math.min(L - 0.2, (k / N) * L)) : (k / N) * L)), ya = deck(a), yb = deck(b);
         for (let k = 1; k < row.length; k++) { const [y, o] = row[k - 1], [z, r] = row[k]; quad(at(a, ya + y, o), at(b, yb + y, o), at(b, yb + z, r), at(a, ya + z, r), colour); }
       }
     }
@@ -128,8 +131,8 @@ export function drawStone(sides, structure) {
       }
     }
     for (const s of [PEDESTAL, L / 2, L - PEDESTAL]) {
-      const c = line.at(s / L), [x, , z] = at(s, 0, -HALF + 0.05), colour = tint(), big = s === L / 2 ? 1 : 0.92;
-      for (const [lo, hi, r, to] of [[0.05, 0.3, 0.4, 0.38], [0.3, 1.2, 0.34, 0.29], [1.2, 1.27, 0.33, 0.39], [1.27, 1.36, 0.39, 0.36]]) shaft(structure, x, c.y + lo, z, n, hi - lo, r * big, to * big, colour);
+      const c = line.at(s / L), [x, , z] = at(s, 0, -HALF), colour = tint();
+      for (const [lo, hi, r, to] of [[-0.1, 0.3, 0.4, 0.38], [0.3, 1.2, 0.35, 0.31], [1.2, 1.27, 0.33, 0.39], [1.27, 1.36, 0.39, 0.36]]) shaft(structure, x, c.y + lo, z, n, hi - lo, r, to, colour);
       lamps.push({ x, y: c.y + 1.36, z, rot: Math.atan2(n.x, n.z), up: POST });
     }
     return arches.map((a) => Array.from({ length: STEPS + 1 }, (_, i) => { const t = a.lean * ((2 * i) / STEPS - 1), s = a.m + Math.sin(t) * a.R; return at(s, a.y + Math.cos(t) * a.R, 0); }));
