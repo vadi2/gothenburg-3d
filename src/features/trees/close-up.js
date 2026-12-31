@@ -146,7 +146,7 @@ export function closeGeometry(THREE, shape) {
   return Object.assign(build(THREE, { pos, nor, col, uv, facing }), { limbs });
 }
 
-/** Lays bark round limbs that came without: gives aUv for a triangle of points on one of them, see closeGeometry(). */
+/** Lays bark round limbs that came without: gives aUv for a triangle of points on one of them and their normals, see closeGeometry(). */
 function barkOn(THREE, limbs) {
   const way = new THREE.Vector3(), side = new THREE.Vector3(), down = new THREE.Vector3(), off = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   const frames = limbs.map(({ from, to, r, along }) => {
@@ -154,7 +154,7 @@ function barkOn(THREE, limbs) {
     way.normalize(); side.crossVectors(way, up).normalize(); down.crossVectors(way, side);
     return { from, way: way.clone(), side: side.clone(), down: down.clone(), long, r, along };
   });
-  return (corners) => {
+  return (corners, normals) => {
     const x = (corners[0].x + corners[1].x + corners[2].x) / 3, y = (corners[0].y + corners[1].y + corners[2].y) / 3, z = (corners[0].z + corners[1].z + corners[2].z) / 3;
     let best = Infinity, on;
     for (const f of frames) {
@@ -163,9 +163,10 @@ function barkOn(THREE, limbs) {
       if (d < best) { best = d; on = f; }
     }
     let first;
-    return corners.map((p) => {
+    return corners.map((p, i) => {
       off.subVectors(p, on.from);
-      let a = Math.atan2(off.dot(on.down), off.dot(on.side)) - SEAM;
+      // Sculpted limbs swing beside their straight line, by more than they are thick: which side of the wood this is, the wood itself says
+      let a = Math.atan2(normals[i].dot(on.down), normals[i].dot(on.side)) - SEAM;
       if (a < 0) a += 2 * Math.PI;
       first ??= a;
       a -= Math.round((a - first) / (2 * Math.PI)) * 2 * Math.PI; // no triangle spans the seam
@@ -195,8 +196,8 @@ export function growWood(THREE, geometry, shape, gltf) {
       wood.normal.push(v.x, v.y, v.z);
     }
     for (let k = wood.aUv.length / 2; k < wood.position.length / 3; k += 3) {
-      const corners = [0, 1, 2].map((i) => new THREE.Vector3().fromArray(wood.position, (k + i) * 3));
-      wood.aUv.push(...(corners.every((p) => p.y < ROOTS || Math.hypot(p.x, p.z) < STEM) ? [-1, 0, -1, 0, -1, 0] : barkAt(corners).flat()));
+      const [corners, normals] = [wood.position, wood.normal].map((a) => [0, 1, 2].map((i) => new THREE.Vector3().fromArray(a, (k + i) * 3)));
+      wood.aUv.push(...(corners.every((p) => p.y < ROOTS || Math.hypot(p.x, p.z) < STEM) ? [-1, 0, -1, 0, -1, 0] : barkAt(corners, normals).flat()));
     }
   });
   geometry.dispose(); // frees the old buffers; three.js sends the new ones with the next frame

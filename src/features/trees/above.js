@@ -2,7 +2,7 @@
 // height. The pictures are made like those of cards.js (docs/blender.md), so a tree keeps its shape, its colours and its shade when one takes over
 // from the other. trees.js places and fades them.
 import { IS_STEMLESS, IN_LEAVES, SHAPE_OF, SPECIES } from './close-up.js';
-import { VIEWS } from './cards.js';
+import { ABOVE_LEAVES, VIEWS } from './cards.js';
 import { CLEAR } from '../../core/tall-fog.js';
 
 export const UPS = [5, 22, 42, 66]; // degrees above the horizon that the pictures are taken from
@@ -58,6 +58,8 @@ export const ABOVE_VERTEX = `
   float turn = fract(atan(side.y, side.x) / 6.2831853) * ${VIEWS}.0;
   vViews = vec3(floor(turn), mod(floor(turn) + 1.0, ${VIEWS}.0), smoothstep(0.35, 0.65, fract(turn)));
   vTurn = vec3(normalize(instanceMatrix[0].xz), shape);`;
+export const ABOVE_METRES = `
+  vMetres = vec3(on.x * 0.5 * (size.x + size.z), on.y * length(vec2(size.y * along.y, size.x * toEye.y)), iKind.y * 90.0);`; // for ABOVE_LEAVES
 
 /**
  * Is the tree in the shade of a house or a hill? One answer for all of it, asked just above its top: there neither its own shadow nor that of
@@ -103,8 +105,11 @@ export const ABOVE_MORE = {
     tc = texture2D(uCards, pc); td = texture2D(uCards, pd);
     wa *= 1.0 - vLevels.y; wb *= 1.0 - vLevels.y; wc = tc.a * (1.0 - vViews.z) * vLevels.y; wd = td.a * vViews.z * vLevels.y;
     cover = wa + wb + wc + wd;
-  }`,
+  }
+  ${ABOVE_LEAVES.cover}`,
+  least: ABOVE_LEAVES.least,
   sun: `if (vLevels.y > 0.0) { tone += tc.rgb * wc + td.rgb * wd; cardSun += texture2D(uCardSun, pc) * wc + texture2D(uCardSun, pd) * wd; }`,
+  after: ABOVE_LEAVES.after,
 };
 /** The same from the nearer of the two sides only: for trees so far away that nobody sees one side change into the next. */
 export const ABOVE_ONE = {
