@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { gzipSync } from 'node:zlib';
 import { preview } from 'vite';
-import { keepBaked } from './keep-baked.mjs';
+import { keepBaked, keepPieces } from './keep-baked.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch { pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright'); }
@@ -25,14 +25,25 @@ async function city() {
   page.on('console', (m) => { if (m.type() === 'warning' && /^\[(data|loading|later|baked)/.test(m.text())) faults.push(m.text()); });
   page.on('requestfailed', (r) => { if (r.url().startsWith(url)) faults.push(`${r.url()}: ${r.failure()?.errorText}`); });
   await page.addInitScript(() => { const kept = window.__kept = {}; window.__bake = (file, text) => { kept[file] = text; }; });
+  if (quality === 'standard') await page.addInitScript(() => { const houses = window.__houses = []; window.__keepHouse = (house) => houses.push(house); }); // Cinematic models them itself: there memory does not matter
   await page.goto(`${url}?t=14&quality=${quality}`, { waitUntil: 'commit' });
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 570_000, polling: 500 }).catch((err) => { throw new Error([err.message, ...faults].join('; ')); });
   const found = await page.evaluate(() => {
-    const { ctx, errors } = window.__game, { yards, gardens, yardRocks, graves } = ctx.stats;
+    const { ctx, errors } = window.__game, { yards, gardens, yardRocks, graves, landmarkBuildings, landmarkBuildingsTriangles, landmarkBuildingsFetched } = ctx.stats;
     // Also what the work might do besides returning something, which a file would not do: things to bump into, and new properties of ctx.
     const solid = ctx.yardRocks.filter(({ x, z }) => ctx.blockedAt(x, z)).length, posts = ctx.posts.map(({ kind, items }) => `${kind} ${items.length}`).sort();
-    return { kept: window.__kept, errors, counts: JSON.stringify({ yards, gardens, yardRocks, graves, solid, posts, ctx: Object.keys(ctx).sort() }) };
+    return { kept: window.__kept, errors, fetched: landmarkBuildingsFetched, houses: window.__houses?.length ?? 0, counts: JSON.stringify({ yards, gardens, yardRocks, graves, landmarkBuildings, landmarkBuildingsTriangles: Math.round(landmarkBuildingsTriangles), solid, posts, ctx: Object.keys(ctx).sort() }) };
   });
+  // Some at a time: all of them are 50 MB.
+  const count = found.houses;
+  found.houses = [];
+  while (found.houses.length < count) {
+    const some = await page.evaluate(async (from) => {
+      const text = (bytes) => bytes && new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(r.result.slice(r.result.indexOf(',') + 1)); r.readAsDataURL(new Blob([bytes])); });
+      return Promise.all(window.__houses.slice(from, from + 50).map(async ({ file, about }) => ({ file: await text(file), about: await text(about) })));
+    }, found.houses.length);
+    found.houses.push(...some.map(({ file, about }) => ({ file: file && Buffer.from(file, 'base64'), about: Buffer.from(about, 'base64') })));
+  }
   await page.close();
   if (faults.push(...found.errors)) throw new Error(`the game reports: ${faults.join('; ')}`);
   console.log(`${quality}: ready after ${((Date.now() - t) / 1000).toFixed(0)} s, ${Object.keys(found.kept).length} worked out in the browser`);
@@ -44,8 +55,13 @@ try {
   if (!Object.keys(before.kept).length) throw new Error('nothing was worked out');
   keepBaked(dir, before.kept);
   for (const [file, text] of Object.entries(before.kept)) console.log(`${file}: ${(text.length / 1e6).toFixed(1)} MB, ${(gzipSync(text).length / 1e6).toFixed(2)} MB to download`);
+  if (before.houses.length) {
+    const { near, always } = keepPieces(dir, quality, before.houses);
+    console.log(`${before.houses.length} houses: ${(near / 1e6).toFixed(1)} MB to download in all, each when somebody is near, and ${(always / 1e6).toFixed(1)} MB for everybody`);
+  }
   const after = await city();
   if (Object.keys(after.kept).length) throw new Error(`worked out only the second time, or not read from the file: ${Object.keys(after.kept)}`);
+  if (after.fetched !== before.houses.length) throw new Error(`${before.houses.length} houses are finished, and the game used ${after.fetched}`);
   if (after.counts !== before.counts) throw new Error(`another city came out:\n${before.counts}\n${after.counts}`);
 } catch (err) {
   console.error(`${process.env.GITHUB_ACTIONS ? '::warning title=Not baked, the city takes longer to load::' : 'Not baked: '}${err.message.replaceAll('\n', ' ')}`);
