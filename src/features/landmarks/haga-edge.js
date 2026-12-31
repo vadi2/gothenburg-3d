@@ -3,10 +3,10 @@
 // music hall of 1880. Plans follow the map outlines; heights, windows and colours are measured off photographs, scaled from the width
 // of each house on the map. Yards and backs are guesses, and so are the shops' insides. Signs are left out.
 import { C, paint } from '../../core/landmark-kit.js';
-import { at, edges, outside, rect } from './facade.js';
+import { LIT, at, edges, outside, rect } from './facade.js';
 import { rustic, strip } from './old-town.js';
 
-const metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre'), granite = (hex) => paint(hex, 'granite'), wood = (hex) => paint(hex, 'wood'), brick = (hex) => paint(hex, 'brick');
+const metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre'), granite = (hex) => paint(hex, 'granite'), wood = (hex) => paint(hex, 'wood'), brick = (hex) => paint(hex, 'brick'), tile = (hex) => paint(hex, 'tile');
 const UP = [0, 1, 0], FOOT = granite('#a89d92'), GLASS = paint('#5d7079', 'pane');
 
 export default [
@@ -14,7 +14,7 @@ export default [
   { name: 'Sprängkullsgatan 1', at: [-372, 861], origin: [-372.5, 863], heading: 175.8, door: [-13, 7.5], build: domed },
   { name: 'Sprängkullsgatan 3-5', at: [-367, 883], origin: [-367, 883.3], heading: 85.6, door: [8.5, 6.5], build: low },
   { name: 'Sprängkullsgatan 7-13', at: [-375, 929], also: [[-370, 948], [-372, 964], [-380, 980]], origin: [-372, 956], heading: 85.6, door: [-28, 8], build: row },
-  { name: 'Södra Allégatan 9', at: [-461.2, 853.1], also: [[-457.9, 868.6]], origin: [-461.2, 853.1], heading: 175.8, door: [0, 4.5], build: musicHall },
+  { name: 'Södra Allégatan 9', at: [-461.2, 853.1], also: [[-457.9, 868.6], [-458.7, 883.4]], origin: [-461.2, 853.1], heading: 175.8, door: [0, 4.5], build: musicHall },
 ];
 
 const span = (e, t0, t1) => ({ a: at(e, t0), b: at(e, t1), n: e.n, len: t1 - t0 });
@@ -241,7 +241,28 @@ function musicHall(p, f, drop) {
   for (const [x, y] of [[-1.4, 12.95], [1.4, 12.95], [-0.8, 13.9], [0.8, 13.9]]) p.lathe([[0.14, 0], [0.16, 0.15], [0.05, 0.45], [0.02, 0.8]], 6, LEAD, x, y, z - 0.25);
   p.limb([0, 14.7, z - 0.25], [0, 16.2, z - 0.25], 0.04, 0.02, LEAD, 5); p.limb([-0.28, 15.7, z - 0.25], [0.28, 15.7, z - 0.25], 0.02, 0.02, LEAD, 4);
   for (const s of [-1, 1]) { const b = rect(s * 4.75 - 1.05, s * 4.75 + 1.05, z - 2.1, z); f.walls(b, EAVE, EAVE + 0.25, BRICK); hood(p, p.grow(b, 0.12), EAVE + 0.25, [[1, 0], [0.9, 0.2], [0.03, 2.75]], RED); p.ball(0.12, RED, s * 4.75, EAVE + 3.1, z - 1.05); }
-  // The hall behind, hardly seen from the street: plain, and lower than the front.
-  f.walls(hall, -drop, 8.6, brick('#bdb09c')); f.band(hall, 8.35, 8.6, 0.2, BAND); f.hip(-11.2, 2.5, -26.2, -4.15, 8.6, 10.6, RED, { over: 0.25, end: 0.1 });
-  const [hb, hr, , hl] = edges(hall); for (const e of [hr, hl]) f.row(e, 6, 3.2, 1.4, 3.2, { ...o, arch: true, margin: 1 }); f.row(hb, 3, 3.2, 1.4, 3, { ...o, arch: true });
+  musicHallYard(p, f, drop, { BRICK: brick('#bdb09c'), TILE: tile('#b8713f'), RED, SASH, DARK });
+}
+
+/** The hall itself: low walls under a steep tiled roof with six pointed dormers a side, and a lower back building under red sheet. */
+function musicHallYard(p, f, drop, { BRICK, TILE, RED, SASH, DARK }) {
+  // Eaves are the city's survey; the ridge just cuts into the front's roof, as from the air. Windows and the height of the low roof are guesses.
+  const [x0, x1, z0, z1] = [-11.2, 2.5, -26.2, -4.15], EAVE = 3.3, RIDGE = 10.9, OVER = 0.25, m = (x0 + x1) / 2, slope = (RIDGE - EAVE) / ((x1 - x0) / 2 + OVER);
+  const hall = rect(x0, x1, z0, z1), [, east, , west] = edges(hall), o = { frame: DARK, fw: 0.14, out: 0.06, sill: 0.1, bar: SASH, bars: [1, 2], lit: 0.4 };
+  f.walls(hall, -drop, EAVE, BRICK); f.hip(x0, x1, z0, z1, EAVE, RIDGE, TILE, { over: OVER, end: 0, wall: BRICK });
+  for (const s of [-1, 1]) f.tri(TILE, [m + s / slope, RIDGE - 1, z1], [m, RIDGE, z1], [m, RIDGE, z1 + 0.9], [s, 1, 0]);
+  for (const e of [east, west]) f.row(e, 6, 0.9, 1.2, 1.75, { ...o, arch: 0.2, margin: 1 });
+  const out = (y) => (RIDGE - y) / slope, FOOT_Y = 6, TOP = 7.5, W = 0.95; // a dormer's face, W to each side
+  for (const s of [-1, 1]) for (let i = 0; i < 6; i++) {
+    const z = -5.9 - i * 3.65, d = out(FOOT_Y), P = (w, y, u) => [m + s * u, y, z + w], N = [s, 0, 0], u = d + 0.03;
+    f.tri(DARK, P(-W, FOOT_Y, d), P(W, FOOT_Y, d), P(0, TOP, d), N);
+    f.tri((i * 5 + s) % 4 ? GLASS : LIT, P(-W * 0.66, FOOT_Y + 0.17, u), P(W * 0.66, FOOT_Y + 0.17, u), P(0, TOP - 0.32, u), N);
+    for (const q of [-1, 1]) f.quad(TILE, P(q * (W + 0.14), FOOT_Y - 0.1, d + 0.14), P(0, TOP + 0.1, d + 0.14), P(0, TOP + 0.1, out(TOP + 0.1)), P(q * (W + 0.14), FOOT_Y - 0.1, out(FOOT_Y - 0.1)), [0, 1, q]);
+  }
+  const back = [[-10.5, z0], [-10.6, -32.6], [-9, -34.3], [0.5, -34.4], [2.4, -32.5], [2.4, z0]], low = 2.9, peak = [m, 5.3, -28.2];
+  const lip = [[-10.75, z0], [-10.85, -32.7], [-9.1, -34.55], [0.6, -34.65], [2.65, -32.6], [2.65, z0]].map(([x, z]) => [x, low, z]);
+  f.walls(back, -drop, low, BRICK);
+  for (let i = 0; i < 5; i++) f.tri(RED, lip[i], lip[i + 1], peak, [0, 1, 0]);
+  for (const c of [lip[0], lip[5]]) f.tri(RED, c, peak, [m, peak[1], z0], [0, 1, 0]);
+  for (const e of edges(back)) if (e.len > 5 && e.n[1] < 0.5) f.row(e, e.len > 8 ? 3 : 2, 0.9, 1.1, 1.5, { ...o, margin: 1 });
 }
