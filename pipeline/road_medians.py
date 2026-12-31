@@ -1,6 +1,6 @@
 """Asphalt between the carriageways of the main roads, where the game had a lawn, and in the chinks of junctions: public/data/road-asphalt.json, which car-park-ground.js lays like the ground of car parks (T16).
 
-Usage: python3 -I pipeline/road_medians.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, rasterio, shapely)
+Usage: python3 -I pipeline/road_medians.py [RAW_DIR] [DATA_DIR] [--chinks]    (defaults: data-raw public/data; needs numpy, scipy, pillow, rasterio, shapely; --chinks: only those, without the photos)
 The map has a line for every carriageway and slip road, and between them the game grows grass. Often there is none: the lanes lie side by side on one field of asphalt with a barrier or hatching between them.
 So this looks at the gaps between such roads on the city's aerial photo, and keeps the parts that are grey. Grass is green or, in early spring, brown. Gravel is as grey as asphalt from above, and counts as such.
 Where streets meet, their ribbons leave small holes in which the ground below shows, as pale scraps in the middle of the junction. Those need no photo: they are "chinks", laid as high as a street and without kerbs.
@@ -47,6 +47,10 @@ JUNCTIONS = {  # the same for junctions: holes too large for a chink are filled 
     "Engelbrektsgatan and Södra Vägen": [(744, 823), (756, 818), (772, 826), (768, 836), (757, 845), (743, 834)],
 }
 MOUTHS = [(743, 838), (2287, -1242), (1986, 2587), (-2494, 1205), (1591, -247)]  # x, z of holes at the mouth of a side street, between it and a cycle crossing: carriageway on the photo
+AMONG_TRACKS = [  # x, z, m: open to a tram track that lies in the asphalt of a junction on the photo, so no hole between streets: Avenyn and Vasagatan
+    [(451, 719), (456, 723), (458.5, 727), (456.5, 730), (453, 726), (450, 721.5)],
+    [(446, 710.5), (450, 716), (449, 718.5), (445, 712)],
+]
 CAR = 2.5                      # m: what is not grey but smaller than this is a car or a painted line
 
 
@@ -133,14 +137,14 @@ def chinks(segments):
         edge, (at_street, at_path, at_both) = hole.exterior.length, (hole.exterior.intersection(shapely.union_all(g).buffer(SLIT)).length for g in (streets, ways, streets + ways))
         if at_street > ASPHALT * edge or at_path < PATHS * edge and at_both > ASPHALT * edge or any(hole.contains(shapely.Point(x, -z)) for x, z in MOUTHS):
             found.append(hole.buffer(SLIT / 2, join_style="mitre"))  # a little under the streets, so that no line of ground stays along them
-    found += [g.intersection(p) for p in seen for g in drives if g.intersects(p)]
+    found += [g.intersection(p) for p in seen for g in drives if g.intersects(p)] + [plot(ring) for ring in AMONG_TRACKS]
     # The thin ends of a hole count as closed; they belong to it. Not between a street and a cycle path: there stands the kerb.
     tree = shapely.STRtree(found)
     found += [slit.buffer(0.1) for slit in polygons(close(carriageways).difference(ground)) if slit.area > 0.3 and len(tree.query(slit, predicate="intersects"))]
     return polygons(shapely.union_all(found))
 
 
-def main(raw, data):
+def main(raw, data, only_chinks=False):
     read = lambda name, key: json.loads((data / f"{name}.json").read_text(encoding="utf-8"))[key]
     segments = [(s, line(s)) for s in read("roads", "segments") if len(s["p"]) >= 4]
     roads = [(s, g) for s, g in segments if s["t"] == "road" and s["c"] in MAIN]
@@ -154,6 +158,10 @@ def main(raw, data):
     rails = [g for s, g in tracks if s["c"] != "tram"]  # fields may reach under trams, not under trains
     solid = [shape(b["r"]).buffer(0.5) for b in read("buildings", "buildings")] + [shape(w["r"]) for w in read("water", "water") if w.get("r")]
     away += solid
+    solids = shapely.STRtree(solid + rails)
+    clear = lambda p: p.difference(shapely.union_all([solids.geometries[k] for k in solids.query(p)]))
+    if only_chinks:
+        return write(data, read("road-asphalt", "areas"), chinks(segments), clear)
     tree = shapely.STRtree(away)
     found = []
     x0, y0, x1, y1 = (math.floor(v / SIDE) for v in gaps.bounds)
@@ -179,20 +187,24 @@ def main(raw, data):
     rest = [p for p in polygons(gaps.difference(laid)) if p.area < SCRAP[0] and p.buffer(-SCRAP[1] / 2).is_empty and not p.disjoint(laid)]
     laid = laid.union(shapely.union_all(rest + [plot(ring) for ring in FIELDS.values()]))
     laid = laid.union(laid.buffer(UNDER, join_style="mitre").intersection(wide))
-    solids = shapely.STRtree(solid + rails)
-    clear = lambda p: p.difference(shapely.union_all([solids.geometries[k] for k in solids.query(p)]))
     out = []
     for p in polygons(laid):
         p = shapely.Polygon(p.exterior, [h for h in p.interiors if shapely.Polygon(h).area > HOLE])
         if p.area < LEAST:
             continue
         out += [flat(q) for q in polygons(clear(p.simplify(0.25).buffer(0)))]
-    small = [flat(q.simplify(0.1)) for p in chinks(segments) for q in polygons(clear(p))]
+    write(data, out, chinks(segments), clear)
+
+
+def write(data, areas, holes, clear):
+    small = [flat(q.simplify(0.1)) for p in holes for q in polygons(clear(p))]
+    small = [rings for rings in small if rings[0]]
     rows = lambda list_: ",\n".join(json.dumps(a, separators=(",", ":")) for a in sorted(list_))
-    text = f'{{"areas":[\n{rows(out)}\n],"chinks":[\n{rows(small)}\n]}}\n'
+    text = f'{{"areas":[\n{rows(areas)}\n],"chinks":[\n{rows(small)}\n]}}\n'
     (data / "road-asphalt.json").write_text(text, encoding="utf-8")
-    print(f"{gaps.area / 1e4:.1f} ha between the roads, of it asphalt: {sum(shape(a).area for a in out) / 1e4:.1f} ha in {len(out)} fields; {len(small)} chinks; {len(text) / 1e3:.0f} kB")
+    print(f"{sum(shape(a).area for a in areas) / 1e4:.1f} ha of asphalt between the roads in {len(areas)} fields; {len(small)} chinks; {len(text) / 1e3:.0f} kB")
 
 
 if __name__ == "__main__":
-    main(pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "data-raw"), pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "public/data"))
+    dirs = [a for a in sys.argv[1:] if a != "--chinks"]
+    main(pathlib.Path(dirs[0] if dirs else "data-raw"), pathlib.Path(dirs[1] if len(dirs) > 1 else "public/data"), "--chinks" in sys.argv)

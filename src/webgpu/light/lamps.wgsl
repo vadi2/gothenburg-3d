@@ -6,7 +6,7 @@ struct Lamps { on: f32, size: f32, x: f32, z: f32, wide: u32, high: u32, moving:
 /** How much of its greatest light a dipped headlamp sends along `way`: most just below the horizon, little above it so as not to blind, and less towards the sides. */
 fn dipped(coded: f32, way: vec3f) -> f32 {
   let bike = coded > 11.0; let angle = coded - select(4.0, 12.0, bike);
-  if (bike) { return smoothstep(0.78, 1.0, dot(way, vec3f(sin(angle), -0.17, cos(angle)) * 0.986)); } // a plain round spot, ten degrees down
+  if (bike) { let steep = 0.17 / max(0.17, -way.y); return steep * steep * smoothstep(0.78, 1.0, dot(way, vec3f(sin(angle), -0.17, cos(angle)) * 0.986)); } // a round spot, ten degrees down; less towards the wheel, or the metre before it would dazzle: a good lamp lays an even carpet
   let flat_ = max(length(way.xz), 1e-4); let ahead = dot(way.xz, vec2f(sin(angle), cos(angle))) / flat_;
   let side = acos(clamp(ahead, -1.0, 1.0)); let up = way.y / flat_;
   let height = select(exp(-max(0.0, -up - 0.035) * 13.0), max(0.02, exp(-(up + 0.01) * 90.0)), up > -0.01);

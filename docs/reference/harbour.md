@@ -71,7 +71,7 @@ Camera -603,215 facing yaw 183 to 190. The view has changed since: the car park 
 | Next house south | about -594,396 | Dark red brick, black set-back attic | Dark red brick: right |
 | Beige tower | behind it, direction 174° | About 45 to 50 m (estimated), beige slabs with narrow window bands, five-sided | Missing; no tall house there in the data |
 | **Heat plant's chimney** | about **-695,478**, in the plant -729,481 | **Pale blue** `#97b4c5` steel, about **110 m** high (estimated: Otterhall's known height checks the method), 5 to 6 m thick, dark rings every 10 m and a spiral strake, a ladder; a shorter one beside it | There since #607 (67debd1) |
-| House with the red gable | -670,347 | **Blind gable painted deep red** `#7a2b2e`, the long side brown brick and stone `#61544d`, seven floors with stepped gables, about 33 m (estimated) | Cream plaster, six floors, 16.8 m |
+| House with the red gable | -670,347 | **Blind gable painted deep red** `#7a2b2e` with one peak at about 28 m, the long side brown stone `#61544d` over an arcade, two oriels, a second steep gable to the river at its far end; a yellow end under a grey mansard behind it | In the game as `districts/bryggaregatan.js` since the last days of 2026; before that stepped, by a misreading |
 
 On the ground: parked cars in rows, slim **columnar trees** (hornbeam or oak) along the houses, grey double-armed lamps with hanging bells, red-brown gravel `#846653` with white wooden sun
 chairs and yellow and white parasols, a white gate. The game has round trees and a slab square with one bin.

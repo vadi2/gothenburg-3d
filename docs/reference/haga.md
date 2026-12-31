@@ -1,10 +1,10 @@
 # Haga, block by block
 
 From the city museum's conservation programme (Göteborgs stadsmuseum, *Kulturhistoriskt värdefull bebyggelse*, volume 1, Haga 15:A) and its map,
-matched to our outlines with the city's aerial photo of 2025. Used as reference only.
+matched to our outlines with the city's aerial photo of 2025. Used as reference only. Four houses on Haga Nygata beside their photos: [haga-nygata.md](haga-nygata.md).
 
 About 90 houses are from before 1920: 27 of wood (1800 to 1875), 29 landshövdingehus (1876 to 1890), the rest of stone. The others are of 1980 to
-1997, built as high as the old ones. Boarded houses are in vertical boards with battens and are not red.
+1997, built as high as the old ones. Boarded houses are mostly in vertical boards with battens (Haga Nygata 9 has level ones) and are not red.
 
 | Block | Houses |
 |---|---|
@@ -14,7 +14,7 @@ About 90 houses are from before 1920: 27 of wood (1800 to 1875), 29 landshövdin
 | Majoren, south (-579,888) | Dickson foundation, 1898 (w): red brick with patterns in yellow, 3 floors. Haga Nygata's corner is round from the first floor up, on stepped brick over a niche; base of rough granite, pairs of thin yellow courses, arches with every other brick yellow, grey-green windows (photo). Tiled saddles with gables to the north, a sunken terrace at the end of the west wing (aerial). A model: `landmarks/haga-dickson.js` |
 | Löjtnanten (-646,928) | Dickson foundation, 1892 (w): four wings round a closed yard, 3 floors. Granite foot, red brick, a pale zigzag band, ochre plaster from the middle of the first floor, a frieze of plaster fields between brick strips; four raised corners with a cut gable and steep red sheet, tall yellow chimneys; hedge and iron fence on Haga Nygata and Västra Skansgatan (photos of both corners). Tiled saddles since 1927; from the air tiles and sheet have one muted red-brown tone ([from above](linne-haga-majorna-from-above.md)). The same model |
 | Kaptenen | 1898: nine houses in brick of slightly different colours, 4 to 5 floors (w); fire walls, four floors, seven windows on each north front, red sheet, on the two houses in the east more orange but seamed too, not tiles ([aerial, 2021 and 2025](linne-haga-majorna-from-above.md)). North-west corner: dark red brick under mottled yellow, green awnings; Haga Nygata from the west: pink-red, pale yellow with red arches, orange-red with dark bands, all over a grey plaster ground floor (photos [haga-corner] and [haga-cafe]). A model: `landmarks/haga-kaptenen.js` |
-| Fänriken | Dickson foundation, 1859 and 1860: four free-standing houses, red brick with details in yellow, 2 floors, saddle roofs, dark in the aerial photo; an old wash-house in the yard |
+| Fänriken | Dickson foundation, 1859 and 1860: four free-standing houses, red brick with details in yellow, 2 floors, saddle roofs, dark in the aerial photo; an old wash-house in the yard. Walls and windows, seen: [Haga Nygata](haga-nygata.md) |
 | Fanjunkaren | Landsvägsgatan 4, 1849: wood, 3 floors, round attic windows; a landshövdingehus of 1881 |
 | Sergeanten | Landsvägsgatan, 1910: plain yellow-brown brick, a little lower than the 5 floors on Linnégatan |
 | Kadetten | Mellangatan 9, 1864: plaster, 3 floors; Mellangatan 11, 1876, the oldest landshövdingehus left; Landsvägsgatan 6, 1858: low, plaster |

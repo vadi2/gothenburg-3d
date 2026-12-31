@@ -860,7 +860,7 @@ export const extruder = {
                 t.setNormal((dy / L) * rise / way, real / way, (dx / L) * rise / way);
               } else t.setNormal((dy / L) * rise / sl, run / sl, (dx / L) * rise / sl);
               if (yardSide) paintSlope((r[i] + r[k]) / 2, (r[i + 1] + r[k + 1]) / 2, dy, -dx);
-              const gable = look?.upright && roof.joined?.[i];
+              const gable = look?.upright && roof.joined && [i, (i + n - 2) % n, k].some((j) => roof.joined[j] && inLine(rings[q], i, j)); // also what stands out beside the neighbour, in one line with the joined wall
               if (gable) { t.setNormal(dy / L, 0, dx / L); t.setColor(col.set(look.upright)); t.setFac(LAMELLA | (15 << 4), seed, 1, F_RAISED); } // a wall of smooth render
               const up = gable ? rise : sl;
               const along = (x, y) => ((x - x0) * dx + (y - y0n) * dy) / L; // from the same point as in slopeFace, so that tiles run on over the joint
@@ -1374,6 +1374,11 @@ export const extruder = {
       return THREE.ShapeUtils.triangulateShape(v2[0], v2.slice(1));
     }
 
+    /** Do the walls from corners i and j of the ring lie in one line? */
+    function inLine(r, i, j) {
+      const [ax, ay, bx, by] = [i, j].flatMap((p) => { const q = (p + 2) % r.length; return [r[q] - r[p], r[q + 1] - r[p + 1]]; });
+      return ax * bx + ay * by > 0.995 * Math.hypot(ax, ay) * Math.hypot(bx, by);
+    }
     /** How far the wall from corner i to k of `r` is from the ridge `top` over it. */
     function fromRidge(r, top, i, k) {
       const dx = r[k] - r[i], dy = r[k + 1] - r[i + 1];

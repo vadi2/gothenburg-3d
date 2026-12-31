@@ -6,7 +6,7 @@ workers, and two trees over the instances: the still ones (worker, only when the
 |---|---|
 | `index.js` | `createRays`: buffers, uploads, room, instances |
 | `bvh.js` | builder, refit, tree over instances; says what every word in the buffers means |
-| `rays.wgsl` | `traceNearest`, `traceAny`, `struct Hit` |
+| `rays.wgsl` | `traceNearest`, `traceAny`, `struct Hit`; `rays_stillOnly = true` before them: only what stands still (flag bit 1 not set) |
 | `pick.js` | the same walk in JavaScript, for tests. Change both together |
 | `alloc.js`, `worker.js` | free stretches of a buffer; the worker |
 

@@ -333,6 +333,10 @@ def main(data):
     bare = unary_union([box(480, 10, 1345, 60), box(1335, -940, 1660, 640)])
     keep = [i for i, g in enumerate(placed) if not any(p.intersects(g) for p in (dock, dam, bare))]
     placed, moored = [placed[i] for i in keep], [v for i in keep for v in moored[4 * i:4 * i + 4]]
+    # The low quay of Lejontrappan reaches 0.8 m out over the canal of the map (src/landmarks/lion-steps.js): the rowing boat there lies as much further out
+    for i in range(0, len(moored), 4):
+        if moored[i + 1:i + 3] == [524, -777]:
+            moored[i + 1:i + 3] = [516, -779]
     print("at piers, about:", len(placed) - quays)
     print("moored:", len(placed), [sum(t % 4 == k for t in moored[::4]) for k in range(len(MOORED))])
 
