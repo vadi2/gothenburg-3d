@@ -33,3 +33,17 @@ export function keepPieces(dir, quality, houses) {
   writeFileSync(page, html.replace('<meta name="viewport"', `<meta name="pieces" content="${name}" />\n  <meta name="viewport"`));
   return { near, always: all.length };
 }
+
+/** Before the game opens in `page` (Playwright): it shall keep its finished houses. Once it is ready keptHouses() gives them, for keepPieces(). */
+export const keepHouses = (page) => page.addInitScript(() => { const houses = window.__houses = []; window.__keepHouse = (house) => houses.push(house); });
+export async function keptHouses(page) {
+  const count = await page.evaluate(() => window.__houses?.length ?? 0), houses = [];
+  while (houses.length < count) { // some at a time: all of them are 50 MB
+    const some = await page.evaluate(async (from) => {
+      const text = (bytes) => bytes && new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(r.result.slice(r.result.indexOf(',') + 1)); r.readAsDataURL(new Blob([bytes])); });
+      return Promise.all(window.__houses.slice(from, from + 50).map(async ({ file, about }) => ({ file: await text(file), about: await text(about) })));
+    }, houses.length);
+    houses.push(...some.map(({ file, about }) => ({ file: file && Buffer.from(file, 'base64'), about: Buffer.from(about, 'base64') })));
+  }
+  return houses;
+}

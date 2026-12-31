@@ -177,7 +177,7 @@ export function optimiseScene(ctx, warm) {
         seen.add(far);
         const { piece } = family[0].userData, beyond = { object: far, sphere: entry.sphere, maxDist: entry.maxDist, mask: entry.mask, minDist: reach, tall: tall.has(o), piece };
         culled.push(beyond);
-        if (piece) { once.keep(versions[i], false); entry.piece = piece; entry.leads = !i; (piece.entries ??= []).push(entry, beyond); }
+        if (piece) { once.keep(versions[i], false); entry.piece = piece; entry.leads = !piece.entries; (piece.entries ??= []).push(entry, beyond); }
         entry.maxDist = Math.min(entry.maxDist, reach);
         entry.early = tall.has(o);
         far.layers.mask = 0;
@@ -225,7 +225,7 @@ export function optimiseScene(ctx, warm) {
   let reach = Infinity, travelled = 0, round = 0; // reach: fogLimit() at the last look; travelled: m the camera has moved between the looks, and how far the fog has
   /** Shows or hides one of `culled` by its distance. */
   function place(c, fog) {
-    const { object, sphere: { center, radius }, maxDist, mask, minDist = -Infinity, tall, early, piece } = c, coarse = minDist > 0, soon = fog * HANDOVER;
+    const { object, sphere: { center, radius }, maxDist, mask, minDist = -Infinity, tall, early, piece } = c, soon = fog * HANDOVER;
     const m = object.matrixWorld.elements, { x, y, z } = center; // written out, as this runs for thousands of tiles
     const dx = m[0] * x + m[4] * y + m[8] * z + m[12] - last.x, dy = m[1] * x + m[5] * y + m[9] * z + m[13] - last.y, dz = m[2] * x + m[6] * y + m[10] * z + m[14] - last.z;
     const scale = Math.sqrt(Math.max(m[0] * m[0] + m[1] * m[1] + m[2] * m[2], m[4] * m[4] + m[5] * m[5] + m[6] * m[6], m[8] * m[8] + m[9] * m[9] + m[10] * m[10]));
@@ -238,7 +238,7 @@ export function optimiseScene(ctx, warm) {
       if (away < to + AHEAD) piece.want(); else if (away > to + BEHIND) piece.drop();
       c.until = Math.min(c.until, travelled + Math.min(Math.abs(away - to - AHEAD), Math.abs(away - to - BEHIND)));
     }
-    const now = (piece && !piece.here ? coarse && away < to : away >= from && away < to) ? mask : 0;
+    const now = away < to && (piece && !piece.here ? minDist > 0 : away >= from) ? mask : 0; // until the fine shape is there, the far version stands at any distance
     if (object.layers.mask === now) return;
     object.layers.mask = now;
     if (now && standing && ctx.mode === 'ride') near.add(object); // from the air, also gliding down, far more comes into reach than is ever drawn

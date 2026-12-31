@@ -112,13 +112,12 @@ export default {
       triangles += (geometry.index ?? geometry.attributes.position).count / 3;
       return { ...rest, geometry };
     };
-    const near = (a, b) => Math.abs(a - b) < 0.01;
     /** The finished house of a job, if it stands where the job wants it: { house, details, bays, panes, piece }. */
     const ready = (job, h) => {
-      if (!h || !['x', 'z', 'rot', 'level'].every((k) => near(h[k], job[k]))) return null;
+      if (!h || !['x', 'z', 'rot', 'level'].every((k) => Math.abs(h[k] - job[k]) < 0.01)) return null;
       const piece = createPiece(h.file, h.parts, () => modeller.again(job, grid, ctx.quality));
-      const [house, details = null] = h.parts.map((part, k) => { triangles += part.triangles; return { ...part, geometry: piece.geometries[k] }; });
-      return { i: job.i, house, details, bays: h.bays, panes: h.panes, piece: h.file && piece };
+      const [house, details] = h.parts.map((part, k) => { triangles += part.triangles; return { ...part, geometry: piece.geometries[k] }; });
+      return { house, details, bays: h.bays, panes: h.panes, piece: h.file && piece };
     };
     ctx.landmarksReady = piecesOf().then((finished) => {
       const missing = jobs.filter((job) => { const h = ready(job, finished.get(job.i)); if (h) made.set(job.i, h); return !h; });
@@ -132,9 +131,9 @@ export default {
         if (error) { broken.push(name); console.error(`[landmarks-buildings] ${name}: ${error}`); continue; }
         if (bays.length) (ctx.modelBays ??= []).push(...bays); // shops.js opens shops in them
         if (panes.length) (ctx.modelPanes ??= []).push(...panes.map((q) => ({ ...q, of: name }))); // and puts rooms behind these
-        const put = (part, k, ...rest) => {
-          const m = place(k ? `${name}, details` : name, x, z, rot, part.geometry ? part : mesh(part), ...rest);
-          if (piece) Object.assign(m.userData, { piece, shape: piece.far[k] ?? undefined });
+        const put = (part, k, parent) => {
+          const m = place(k ? `${name}, details` : name, x, z, rot, part.geometry ? part : mesh(part), parent);
+          if (piece) Object.assign(m.userData, { piece, shape: piece.far[k] });
           return m;
         };
         const m = put(house, 0);
