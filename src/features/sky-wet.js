@@ -88,15 +88,20 @@ function patch(shader, sky, mirror) {
         }
         // Wet stone is darker, and its colour stronger.
         outgoingLight *= mix(0.82, mix(mix(0.56, 0.38, film), 0.27, puddle), paved);
-        outgoingLight = max(vec3(0.0), mix(vec3(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722))), outgoingLight, 1.0 + 0.35 * paved));
+        // Its own colour, not the light's: strengthening that turned grey asphalt blue under grey clouds.
+        float grey = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+        outgoingLight *= max(vec3(0.0), 1.0 + 0.35 * paved * (1.0 - grey / max(diffuseColor.rgb, vec3(0.004))));
         float fresnel = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 5.0);
         vec3 up = reflect(-V, N) * mat3(viewMatrix);
         // The sky colours are display values; bring them back to linear light.
         vec3 mirrored = pow(mix(wetHorizon, wetZenith, 1.0 - exp(-max(up.y, 0.0) * 3.6)), vec3(2.2));
         // Seen at a low angle, a street mirrors mostly houses and trees, which are darker than the sky.
-        mirrored *= mix(0.45, 1.0, smoothstep(0.05, 0.4, up.y));
+        mirrored *= mix(0.45, 1.0, smoothstep(0.02, 0.3, up.y));
+        // The camera's curve pales the bright sky, not its dim image in a puddle, which came out twice as blue as the sky above it.
+        mirrored = mix(vec3(dot(mirrored, vec3(0.2126, 0.7152, 0.0722))), mirrored, 0.4);
         mirrored *= max(0.0, 1.0 + glint);
-        wetShine = paved * mix((0.03 + 0.75 * fresnel) * film, 0.06 + 0.94 * fresnel, puddle);
+        // The grain stands out of a thin film and scatters it: only puddles are a whole mirror, and so they show.
+        wetShine = paved * mix((0.03 + 0.45 * fresnel) * film, 0.06 + 0.94 * fresnel, puddle);
         outgoingLight += mirrored * wetShine;
         #if NUM_POINT_LIGHTS > 0
           for (int i = 0; i < NUM_POINT_LIGHTS; i++) {

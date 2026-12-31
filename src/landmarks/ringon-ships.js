@@ -172,7 +172,7 @@ function cover({ s, L, side, rail }, t0, t1, k) {
   for (const [i, d] of [[0, -1], [n, 1]]) s.poly([at(T[i], -d * 1.02, -0.15), at(T[i], d * 1.02, -0.15), at(T[i], 0, up(i))], k);
 }
 /** A motor yacht: a long low house with raked ends and dark glass all round, a steering place on its roof. */
-function yacht(m, awning = null) {
+export function yacht(m, awning = null) {
   const { s, L, B, deck } = m, y = deck(0) - 0.05, ring = (u0, u1, w) => [[u0, -w], [u1 - 0.9, -w], [u1, -w * 0.5], [u1, w * 0.5], [u1 - 0.9, w], [u0, w]], glass = { ...PANE, hex: '#26323a' };
   s.loft([[ring(-L * 0.62, L * 0.4, B * 0.74), y], [ring(-L * 0.62, L * 0.32, B * 0.72), y + 0.65]], WHITE, WHITE);
   s.loft([[ring(-L * 0.6, L * 0.31, B * 0.71), y + 0.65], [ring(-L * 0.56, L * 0.12, B * 0.62), y + 1.45]], glass, WHITE);
