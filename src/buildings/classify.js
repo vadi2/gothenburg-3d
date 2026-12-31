@@ -9,7 +9,7 @@ import { LOOKS, landshovdingTown, settleSuburbs } from './suburbs.js';
 const HOUSES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'allotment_house', 'cabin', 'bungalow', 'farm']);
 export const ROWS = new Set(['terrace', 'semidetached_house', 'house']);
 const SHEDS = new Set(['garage', 'garages', 'shed', 'shelter', 'carport', 'hut', 'roof', 'kiosk', 'service', 'toilets', 'boathouse', 'greenhouse']);
-const TECHNICAL = new Set(['service', 'garage', 'garages']); // tall and wide ones are workshops, substations and halls, no sheds of planks
+export const TECHNICAL = new Set(['service', 'garage', 'garages']); // from 6 m up these are workshops, substations and halls; lower ones are outbuildings, see isLow()
 // Outbuildings. Where nobody measured their height the data guesses 4 to 5 m; real ones are little taller than a door.
 const LOW = new Set(['garage', 'garages', 'shed', 'hut', 'allotment_house', undefined, null]);
 // Cottages: under 60 m2 the data's guess of two full storeys makes a tower. Row houses are narrow and really that tall.
@@ -37,7 +37,7 @@ export function classify(b, h, area, dist) {
   if (b.wa) { h = b.wh / 10; area = b.wa; } // a part of one building (pipeline/cut_levels.py): all parts are of the same kind
   if (b.look) return LOOKS[b.look].style;
   if (CHURCHES.has(c)) return CHURCH;
-  if (TECHNICAL.has(c) && h > 4.4 && h < 30 && area > (c === 'service' ? 28 : TOWN_HOUSE)) return area > TOWN_HOUSE || dist > 1400 ? INDUSTRY : LAMELLA; // a small one in the middle of town is a yard house
+  if (TECHNICAL.has(c) && h >= 6 && h < 30 && area > (c === 'service' ? 28 : TOWN_HOUSE)) return area > TOWN_HOUSE || dist > 1400 ? INDUSTRY : LAMELLA; // a small one in the middle of town is a yard house
   if (SHEDS.has(c) || b.hut || area < 28) return PLAIN;
   if (HOUSES.has(c)) return WOOD;
   if (INDUSTRIAL.has(c)) return INDUSTRY;

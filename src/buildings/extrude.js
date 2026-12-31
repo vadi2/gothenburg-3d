@@ -495,6 +495,7 @@ export const extruder = {
           const gateAt = (s0, s1) => gates.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9);
           t.setCorners(outsideCorner(r, i), outsideCorner(r, k));
           if (low && !ri && doors?.includes(i)) { const half = garage ? 0.4 : Math.min(0.4, 0.5 / L); t.setSink(Math.max(0, Math.min(5, ...[-half, 0, half].map((s) => -soilIn(r)(i, 1)(s))))); } // in at the ground, not at the floor of the house uphill
+          const footTop = (foot) => (look && !foot[5] && gates.length && Math.abs(gates[0][3] - base - foot[0]) < 1.2 ? gates[0][3] - base : foot[0]); // m over the floor: level with the top of a gateway
           const carved = look?.row && !ri && pairedWall(L); // dressRow() draws this wall, with balconies let into it
           for (let q = 0; q < cuts.length - 1 && !carved; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
@@ -572,8 +573,8 @@ export const extruder = {
               ?? (ri || fire ? null : footed);
             if (foot && !blind) {
               const shut = kind | (blanks.length ? (blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4 : 0);
-              // The lowest floors in another material, [metres, colour, 1 for brick]: the same wall, cut in two, level with the top of a gateway.
-              const mark = base + foot[0], low = look && !foot[5] && gates.length && Math.abs(gates[0][3] - mark) < 1.2 ? gates[0][3] : mark, f = low - base;
+              // The lowest floors in another material, [metres, colour, 1 for brick]: the same wall, cut in two.
+              const f = footTop(foot), low = base + f;
               if (y0 < low && foot[3] && well < 0) {
                 // A cellar floor: only a thin row of windows under its ceiling, drawn as the upper one of two very low floors.
                 const row = Math.max(y0, low - LOW_ROW);
@@ -633,7 +634,9 @@ export const extruder = {
             t.tri(l, m, at + 2); t.tri(l, at + 2, at + 3);
           }
           t.setCorners(false, false); t.setSink(0);
-          const foot = !lowDoors.length ? null : plainYard ? [0, look.clad.col, look.clad.brick] : look.streetFoot && inward ? null : look.foot; // what this wall is made of at the ground
+          let foot = null; // what this wall is made of at the ground
+          if (lowDoors.length && plainYard) foot = [0, look.clad.col, look.clad.brick];
+          else if (lowDoors.length && look.foot && !(look.streetFoot && inward)) foot = [footTop(look.foot), ...look.foot.slice(1)];
           for (const b of lowDoors) {
             const m = (b + 0.5) / bays, y = Math.max(...[-0.8, 0, 0.8].map((d) => -under(m + d / L))) + 0.1;
             t.setColor(foot ? cap.set(foot[1]) : wells ? cap.set(look.wells.col) : col); lowDoor(t, { ax, ay, ux: dx / L, uy: dy / L, base, cover: coverTop(kind, floors, eaves / floors, foot), seed, brick: foot ? foot[2] : wells ? look.wells.brick : bits & F_BRICK, fresh: look.fresh }, m * L, y);

@@ -4,6 +4,7 @@
 import { DOOR_SHIFT, ENTRANCES, F_BRICK, F_RAISED, LAMELLA, MODERN, STONE } from '../styles.js';
 
 const STEPS = [-0.13, 0.66]; // m the ground may lie below the ground floor at a door of the shader's, see `stairs` there
+const STOREY = 2; // m: a foot lower than this is a plinth, and the window over it belongs to the wall
 const REACH = [-1.2, 2.7];   // and at one of these; at any height with `steep`
 const TALL = 2.5, WIDE = 1.9, FRESH = 2.5, BAY = 3.3; // m: the piece of wall with a door in it, a wider one over the wide windows of `fresh` houses, and one bay to the shader
 const LAST = 62; // bays: the shader's door number has six bits
@@ -35,9 +36,16 @@ export function levelBay(door, bays, rise, clear) {
   return free.length ? free.reduce((p, q) => (cost(q) < cost(p) ? q : p)) + 1 : door;
 }
 
-/** Up to where such a door covers the window over it: just under the moulding that facade-shader.js draws along the top of the ground floor. `fh`: a floor; `foot`: the look's, where the wall has one. */
-export const coverTop = (style, floors, fh, foot) =>
-  style === STONE ? (foot?.[4] ? foot[0] : floors > 2 ? Math.min(4, fh * 1.25) : fh) - 0.76 : foot?.[4] ? foot[0] - 0.3 : fh - 0.2;
+/**
+ * Up to where the piece of wall round such a door covers the window over it: just under what facade-shader.js draws at the top of the ground floor.
+ * `fh`: a floor; `foot`: the look's, where the wall has one, with the height it really gets.
+ */
+export function coverTop(style, floors, fh, foot) {
+  const cornice = style === STONE ? 0.76 : 0.32; // of a wall of one storey, with its shadow
+  if (foot?.[4] && foot[0] > STOREY) return foot[0] - cornice; // drawn as a wall of one storey
+  if (floors === 1) return fh - cornice;
+  return (style === STONE && floors > 2 ? Math.min(4, fh * 1.25) : fh) - 0.2; // half the band between two floors, with its shadow
+}
 
 /** How high a door down at the ground reaches when it stands at `y`: no strip of a window is left over it. `cover`: see coverTop(). */
 export const lowDoorTop = (y, cover) => (y + TALL > 0.7 ? Math.max(y + TALL, cover) : y + TALL);
