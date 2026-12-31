@@ -59,7 +59,7 @@ for (const [x, y, c] of [[9654, -5625, 'flowerbed'], [9660, -5760, 'grass'], [10
 const inShade = (x, z) => landuse.findLast((l) => l.c !== 'residential' && on(x * 10, -z * 10, l));
 for (const [x, z] of [[895, 781], [-590, 1420], [890, 905], [-908, 1582], [-2189, 1005]]) check(`The dark yard at ${x}, ${z} is asphalt`, inShade(x, z)?.c === 'court' && inShade(x, z).yard === 10, 'landuse.json');
 // Grass that no map knows, where the game would pave (pipeline/seen_lawns.py): one place in each part of the city.
-for (const [x, z] of [[-2189, 1386], [-3695, 1318], [1335, -1390], [1557, -1572], [-177, -1496], [-2615, -846], [-1135, -724], [-2717, 1074]])
+for (const [x, z] of [[-2189, 1386], [-3695, 1318], [1335, -1390], [1557, -1572], [-177, -1496], [-2615, -846], [-1135, -724]])
   check(`The lawn round ${x}, ${z} is grass`, [0, 3, -3, 6, -6].some((dx) => [0, 3, -3, 6, -6].some((dz) => { const l = inShade(x + dx, z + dz); return l?.c === 'grass' && l.yard === 13; })), 'landuse.json');
 // The building site behind the concert hall: two knolls and crushed stone, across which the map once led a lane.
 check('The hill behind the concert hall has its western knoll', bare(8700, -11250) > 7 && readLayer('rocks').rocks.some((r) => on(8700, -11250, r)), 'bare-rock.bin, rocks.json');

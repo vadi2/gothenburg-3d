@@ -28,15 +28,22 @@ PLACES = {                 # x, z in m
     "Backaplan and Kvillebäcken": [(-843, -2450), (-1065, -2228), (-791, -2344), (-143, -1476), (-177, -1496), (85, -1570)],
     "Rambergsstaden": [(-2615, -846), (-2603, -800), (-2435, -818), (-2459, -834), (-2533, -740), (-2497, -762), (-2541, -690), (-2527, -856), (-2563, -436), (-1905, -594), (-1175, -938)],
     "Lindholmen": [(-1135, -724), (-2089, -234), (-1975, 422), (-901, -294), (-849, -818)],
-    "Majorna, by the works": [(-2717, 1074)],
 }
-NOT = [(-829, -2500, -760, -2400)]  # x0, z0, x1, z1: green steel beams in the depot at Backaplan
+NOT = [(-829, -2500, -760, -2400), (105, -1556, 135, -1534), (-2615, -412, -2580, -390), (-2472, -795, -2453, -766), (-2113, -260, -2096, -240)]
+# x0, z0, x1, z1: green steel beams in the depot at Backaplan, a green roof, coloured containers, the edge of a roof, a court of green plastic
 PAVED = 0.3                # of the terrain's map of paved ground, 0 to 1: below that it shows grass anyway
 GREEN, STRAW, RED = 0.035, 0.2, 0.1  # (green - the mean of red and blue), (red - blue) and (red - green), each as a share of the brightness: grass, dry grass, and less red than bare earth or setts
-LIGHT = 0.13, 0.62         # brightness: darker the photo tells nothing, lighter is a roof or a wall
-LEAST = 25                 # m2
+LIGHT = 0.24, 0.62         # brightness: darker the photo tells nothing, lighter is a roof or a wall
+LEAST = 60                 # m2
 SEAM = 1.2                 # m: half the width of a strip of paving between two lawns that is no path, only the gap between two outlines
 USES = {"residential", "commercial", "retail", "industrial", "construction", "brownfield", "greenfield", "railway", "school", "university", "education", "religious", "kindergarten"}  # say what a place is for, not what lies there
+
+
+def bay(row):
+    """The bays of a row of bays.json as one polygon in m, north up."""
+    ends, (length, width, turn) = np.reshape(row[:4], (2, 2)) / 10, (row[5] / 10, row[6] / 10, np.radians(row[7]))
+    along, across = np.array([np.cos(turn), np.sin(turn)]) * length / 2, np.array([-np.sin(turn), np.cos(turn)]) * width / 2
+    return shapely.MultiPoint([e + a * along + b * across for e in ends for a in (-1, 1) for b in (-1, 1)]).convex_hull
 
 
 def lawns(raw, data, x, z, kept, layers):
@@ -62,7 +69,7 @@ def main(raw, data):
     land = load("landuse")
     before = land["landuse"]
     rest = [o for o in before if o.get("yard") != MARK]
-    kept = [shape(o) for o in rest if o["c"] not in USES] + [shape({"r": a}) for a in load("car-parks")["areas"]]
+    kept = [shape(o) for o in rest if o["c"] not in USES] + [shape({"r": a}) for a in load("car-parks")["areas"]] + [bay(r) for r in load("bays")["rows"]]
     segments = [(s, shapely.LineString(ring(s["p"]))) for s in load("roads")["segments"] if len(s["p"]) >= 4 and s["t"] != "water" and not s.get("tu")]
     side = lambda s: (s["w"] / 20 + 0.3 if s.get("w") else 0.9 if s["c"] in ON_FOOT else 2.2) if s["c"] in WALKS and not (s["c"] == "service" and s.get("n")) else (s["w"] / 10 if s.get("w") else WIDE.get(s["c"], 7)) / 2 + PAVEMENT
     layers = {"streets": [g.buffer(side(s)) for s, g in segments], "houses": [shape(b) for b in load("buildings")["buildings"]],
