@@ -217,8 +217,8 @@ export function stenpiren(s, ring, ground, extra, clear) {
   }
   { // what this green pillar with its domed head is for is not known
     const [e, n] = [PILLAR[0], -PILLAR[1]], y = ground(e, n), GREEN = '#33594a', ring = (r, h) => [Array.from({ length: 16 }, (_, j) => [e + r * Math.cos((j * Math.PI) / 8), n + r * Math.sin((j * Math.PI) / 8)]), y + h];
-    s.loft([ring(0.78, -0.2), ring(0.78, 0.35)], GREEN); s.loft([ring(0.66, 0.35), ring(0.66, 3.75)], GREEN);
-    s.loft([ring(0.66, 3.75), ring(0.9, 3.95), ring(0.9, 4.15), ring(0.74, 4.5), ring(0.42, 4.8), ring(0.12, 4.95)], GREEN, GREEN); s.loft([ring(0.78, 0.35), ring(0.66, 0.36)], GREEN); spot(PILLAR, 0.7);
+    s.loft([ring(0.78, -0.2), ring(0.78, 0.35)], GREEN, GREEN); s.loft([ring(0.66, 0.35), ring(0.66, 3.75)], GREEN, GREEN);
+    s.loft([ring(0.66, 3.75), ring(0.9, 3.95), ring(0.9, 4.15), ring(0.74, 4.5), ring(0.42, 4.8), ring(0.12, 4.95)], GREEN, GREEN); s.loft([ring(0.78, 0.35), ring(0.66, 0.36)], GREEN, GREEN); spot(PILLAR, 0.7);
   }
   {
     const [e, n] = [MAST[0], -MAST[1]], y = ground(e, n);
