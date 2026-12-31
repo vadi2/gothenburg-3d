@@ -59,7 +59,7 @@ Game: 775,-30 from 16 m up facing yaw 0. The house: x 755 to 813, z -82 to -62.
 - **Before the house** three long lawns inside low railings with a row of small trees, a slab path along the house, paths to the doors beside the bays, small gardens under the windows. In the game lawn with loose patches of slabs.
 
 ## Ramberget's north-eastern top (row 256)
-**Bare rock since #2734**; some yellow grass is left.
+**Bare rock since #2734**; a good deal of yellow grass is left.
 
 Game: -2080,-760 from 130 m up, straight down; -2040,-820 from 45 m up facing yaw 235.
 

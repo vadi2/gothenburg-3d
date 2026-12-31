@@ -10,19 +10,19 @@ Done before and not repeated: [roofs-inner-city.md](roofs-inner-city.md), [vasa-
 Game: 945,-12 from 1.7 m up facing south; 985,115 from 75 m up facing north, pitch -35; 1060,200 from 75 m up facing yaw 340.
 **This is the house with the most to gain in the centre**: it stands at the city's eastern entrance, across the canal from Stampgatan.
 - *Game*: the map's outline (900 to 988, 31 to 78) at 9.4 m, two floors with small sash windows in cream plaster, one flat grey lid.
-- **Real: eight floors, about 30 m high.** Eight floors: the court's own page ([court-history]). 30 m: its shadow is as long as that of the 29.8 m house beside it in both years, 27 and 28 m measured northwards (o); a building register also estimates 30 m (w, [court-register]). By White, opened on 15 February 2010, 16,500 m2 (w).
+- **Real: eight floors, about 30 m high.** Eight floors: the court's own page ([court-history]). 30 m: its shadow is as long as that of the 29.8 m house beside it in both years, 27 and 28 m measured northwards (o); a building register also estimates 30 m (w, [court-register]). By White, 16,500 m2 (w, [court-snow]), opened on 15 February 2010 (w, [court-history]).
 
 Photo [court-snow], February 2010, from across the canal, about 870,-55 facing yaw 145 (a), and [court-door], the entrance in the south:
-- **Shape: a tall U on a low foot.** Two wings point north to the canal, joined by a bar along the south (o): west wing x 915 to 933, east wing x 956 to 974, both about 18 m wide; the bar about 14 m deep. The west wing reaches some 6 m further north than the east one: both ends are **cut off along one slanting line**, which keeps the view of Ullevi open from the inner city (w, [court-snow]).
-- **Foot**, three floors, over the whole outline: below **two floors of greenish glass** in dark upright frames, above them a closed band in **dark grey stone** with a strip of windows. Its roofs west and east of the U (x 902 to 915 and 974 to 988, z about 48 to 78) are **brown-green sedum** (o).
-- **Wings above it: smooth white**, `#f2f2f2` under a grey winter sky. The end wall of each is a **big glazed field**, five panes wide and four floors high, `#556a6c`, set off towards the west with a white strip about a quarter of the wall wide on its eastern side. Along the sides **four unbroken ribbons of dark windows**, the white bands between them about as high.
-- **Top floor set back**, all glass, under a **thin flat slab that juts out a few metres on all sides**, dark underneath, standing free at the northern end. From above it is blue-grey (`#748282` in 2021) with a thin white frame round the edge and a hole with four corners, about 10 x 5 m, near each northern end (o).
+- **Shape: a tall U on a low foot.** Two wings point north to the canal, joined by a bar along the south (o): west wing x 915 to 933, east wing x 956 to 974, both about 18 m wide; the bar only 7 to 7.5 m deep. The west wing reaches some 6 m further north than the east one: both ends are **cut off along one slanting line**, which keeps the view of Ullevi open from the inner city (w, [court-snow]).
+- **Foot**, three floors, over the whole outline: below **two floors of greenish glass** in dark upright frames, above them a closed band in **dark grey granite** (w, the same) with a strip of windows. Its roofs west and east of the U (x 902 to 915 and 974 to 988, z about 48 to 78) are **brown-green sedum** (o).
+- **Wings above it: white tiles** as in a bathroom, not plaster (w, [court-snow]), `#f2f2f2` under a grey winter sky. The end wall of each is a **big glazed field**, six panes wide and four floors high, `#556a6c`, set off towards the west with a white strip about a quarter of the wall wide on its eastern side. Along the sides **four unbroken ribbons of dark windows**, the white bands between them about as high.
+- **Top floor**: along the sides a fifth ribbon of windows, nearly flush with the wall. At the northern end it is **set back**, and the **thin flat roof slab**, dark underneath, stands out free over an open terrace there. Along the sides the slab juts out 1 m at most (o). From above it is blue-grey (`#748282` in 2021) with a thin white frame round the edge and a hole with four corners, about 10 x 5 m, near each northern end (o).
 - **South side**: white with rows of windows, a glazed part in the middle (o); at the door walls of **dark grey stone blocks**, `#847c8e` in shade, pale metal door frames, a tall panel of **bright yellow patterned glass** `#fdea2a`, pale paving, square granite tubs with flowers.
 - A coat of arms hangs on the northern end: leave it out.
 
 ### The office tower beside it, Ullevigatan 17 and 19 (1006,70 and 1031,91)
 Heights are right (29.8 and 57.8 m, d). Sixteen floors, the first eight large, the upper eight on the tower only, ready in 2012 (w, [ullevi-park]). *Game*: beige plaster with even bands of windows and a plain flat top.
-- Real walls: **square metal panels in two greys**, pale `#c9c6c2` and middle `#7b7d80` to `#969593`, laid as broken uprights so that the wall looks **chequered**; between them ribbons of dark blue-grey windows of three to eight panes, `#3d434f`, that shift from floor to floor.
+- Real walls: **square metal panels in two greys**, pale `#c9c6c2` and middle `#7b7d80` to `#969593`, laid as broken uprights so that the wall looks **chequered**; between them ribbons of dark blue-grey windows, mostly of three to eight panes, some single, `#3d434f`, that shift from floor to floor.
 - **A yellow roof like a hat**: a flat rim that juts out about 3 m on all sides (o), bright yellow underneath and on its frame. At night its edge is a red line of light and the panels are lit green ([ullevi-park-night]).
 - The lower house has a dark roof with a pale grid of posts along its edges and a long sunk part for machines (o); on top a terrace with a floor of grey-brown boards and a railing of upright metal bars.
 - The firms' names on its walls are real: leave them out.
@@ -37,7 +37,7 @@ Game: 650,60 from 110 m up facing yaw 105, pitch -25; 793,104 from 224 m up, str
 Game: 215,215 from 45 m up facing yaw 130, pitch -35; 285,256 from 149 m up, straight down.
 - *Game*: a plain hipped roof in the right red, its corner cut off flat; no yard.
 - **Real**: at the corner to the square, about (258,258), a **round turret about 8 m across with a pointed cap of the same red sheet**, the first thing one sees from Kungsportsplatsen. Five long box dormers on the slope to the square, six on the slope to Fredsgatan, a row of roof windows above each, and a **yard with five corners**, about 8 x 9 m, at (269,257).
-- The house south-east of it (285,267): *game* pink sheet beside a pale flat piece. Real: in the middle an open terrace (292,265) and a deep yard, round them pale grey sheet with a second small yard at (298,288).
+- The two houses south-east of it: *game* pink sheet beside a pale flat piece. Real: the first (285,267) has an open terrace (293,258) and a deep yard (288,265) behind its red front; the second, pale grey sheet, has a small yard of its own at (298,277).
 - The orange house (300,235) has **flat** roofs, brown-orange, with two round stair tops by the yard, about 7 and 4 m across; the game gives it pitched ones. Its neighbour's yard (280,225) is right.
 
 ## Blocks under one lid (row 313)
@@ -61,7 +61,7 @@ Game: -212,409 from 149 m up, straight down.
 ## A C-shaped house by Tyska kyrkan (-153,54; row 315)
 Game: -152,61 from 149 m up, straight down.
 - *Game*: one solid hipped roof of pale green, with a wedge of grey floor.
-- **Real**: green copper only about 15 m deep, **round a yard that is open to the church**, with sheds and machines in it. The front to the canal has mauve-grey sheet and a flat top.
+- **Real**: green copper only about 15 m deep, **round a yard that is open to the church**, with sheds and machines in it. (The point above lies in that yard, on a shed the map has as a house of its own; the big house is at (-165,60).) The front to the canal has mauve-grey sheet and a flat top.
 
 ## Ullevi's tennis hall has three long roofs (830,221; row 316)
 Game: 760,300 from 40 m up facing yaw 45, pitch -22; 830,221 from 149 m up, straight down.
@@ -72,7 +72,7 @@ Game: 760,300 from 40 m up facing yaw 45, pitch -22; 830,221 from 149 m up, stra
 ## The cinema by Burgården has a lawn on its roof (1188,540; row 317)
 Game: 1185,630 from 55 m up facing north, pitch -30; 1200,540 from 149 m up, straight down.
 - *Game*: one flat lid of ribbed olive sheet with a dozen boxes, on brick walls with rows of windows.
-- **Real**: the large middle part is a **roof of living grass that people walk and sit on** (2021), like a slope of the park; where one gets up was not made out. On the wing at the street a **round dark cap about 21 m across** with six skylights, in a field of brown sedum, along its curve an edge of glass or metal; in the east strips of brown sedum in steps; two pale hatches in the south.
+- **Real**: the large middle part is a **roof of living grass that people walk and sit on** (seen in 2025), like a slope of the park; where one gets up was not made out. On the wing at the street a **round dark cap about 21 m across** with six skylights, in a field of brown sedum, along its curve an edge of glass or metal; in the east strips of brown sedum in steps; two pale hatches in the south.
 - Walls were not looked at.
 
 ## The design school's hall has a pyramid ringed with glass (426,857; row 318)
@@ -90,8 +90,8 @@ Game: -5,760 from 149 m up, straight down; -13,790 from 6 m up facing north.
 ## Play places and yards (row 320)
 - **Trädgårdsföreningen (452,300)**, in T77's list too. Game: 450,295 from 60 m up, straight down. *Game*: earth with patches of weed, paths right, a hut and a few things. Real: a floor of **dark green rubber** between the paths, a **bright red** field with a wavy edge, about 12 x 12 m, at (450,297), since 2021 two smaller red ones at (460,302) and (452,316); climbing things all over; round it a belt of dense shrubs, evergreens in the north.
 - **Kungshöjd (-566,568)**. Game: -560,562 from 60 m up; -535,585 from 8 m up facing yaw 310. *Game*: one floor of earth with two sand boxes, swings, a net and two huts. Real in 2025, all new since 2021: a **green field**, turf or rubber, about 16 x 14 m in the north-west (-582,562) with a hut, a strip of pale sand along the north-eastern edge with climbing things in it, the rest a pinkish brown floor with a long wooden play thing, benches and three round nets or nest swings.
-- **The nursery by Burgården (1205,325)**. Game: 1205,325 from 60 m up. *Game*: asphalt that ends ragged in the lawn, three trees. Real: a **fenced yard of about 30 x 35 m on pale sand** with round planted beds and wooden things to climb on, in 2025 a green rubber corner. The house beside it has curved roofs, smooth, in the game broken into flats.
-- **South of the long school (1208,636)**. Game: 1208,633 from 60 m up. *Game*: slabs, bits of lawn and a car park right along the wall. Real: a fenced strip about 14 m deep along the school, in 2025 paved in red with blue and green rubber rounds at about (1200,640) and (1214,636), hedges and beds; then a paved lane with few cars. The school's roof is **two gables side by side with a strip of glass between them**, not one wide one.
+- **The nursery by Burgården (1205,325)**. Game: 1205,325 from 60 m up. *Game*: asphalt that ends ragged in the lawn, some trees. Real: a **fenced yard of about 30 x 35 m on pale sand** with round planted beds and wooden things to climb on, in 2025 a green rubber corner. The house beside it has curved roofs, smooth, in the game broken into flats.
+- **South of the long school (1208,636)**. Game: 1208,633 from 60 m up. *Game*: slabs, bits of lawn and a car park right along the wall. Real: a fenced strip about 14 m deep along the school, with blue and green rubber rounds at about (1200,640) and (1214,636), hedges and beds, since 2021 paved in red; then a paved lane with few cars. The school's roof is **two gables side by side with a strip of glass between them**, not one wide one.
 
 ## Front gardens on Geijersgatan (520,1094; row 321)
 Game: 540,1092 from 60 m up, straight down. The walls are on [Arkivgatan's page](arkivgatan.md).
@@ -102,7 +102,7 @@ Game: 540,1092 from 60 m up, straight down. The walls are on [Arkivgatan's page]
 
 | Place | Real | Game |
 |---|---|---|
-| The old stable on Magasinsgatan (-250,505) | Between the hall and the orange roof lie **a sunk dark strip with a long narrow skylight and a hall under a curved roof**, dusky pink, with two pale skylights end to end; the hall's sheet is brick red to pink; the western part is flat and red with machines | One dark wine-red sheet over all of it |
+| The old stable on Magasinsgatan (-250,505) | Between the hall and the orange roof lie **a sunk dark strip with a long narrow skylight and a hall under a curved roof**, dusky pink, with two pale skylights end to end; the hall's sheet is brick red to pink; the western part is flat and red with machines | The long skylights are there, but in one dark wine-red sheet over all of it |
 | The school yard south of it (-247,552) | A yard of pale sand with trees and a fence | Asphalt and slabs |
 | Parkgatan's church house (-190,879) | Red sheet with a dozen vents, a lower red-brown hall beside it ([more](viktoriagatan.md)) | Pale mint with a cream rim |
 | Burgårdens gymnasium, wing by Skånegatan (1121,412) | One even dark blue-grey gable, `#4d626f`, vents and hatches in a row along the ridge | Pale blue, hatches at the eaves |
