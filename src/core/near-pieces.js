@@ -16,8 +16,11 @@ const names = !query || flat || query.get('perf') === 'off' ? [] : (document.que
 let worker = null, ids = 0, all = null;
 const asked = new Map(), arrived = [];
 
-/** Promise of what is in baked/<file>.bin. */
-function read(file) {
+/** Promise of what is in baked/<file>.bin. The page fetches it, not the worker: then loading.js gives up a download that has gone silent, and sees that one goes on. */
+async function read(file) {
+  const answer = await fetch(`${import.meta.env.BASE_URL}baked/${file}.bin`);
+  if (!answer.ok) throw new Error(`${file}: ${answer.status}`);
+  const bytes = await answer.arrayBuffer();
   if (!worker) {
     worker = new Worker(new URL('./worker-pieces.js', import.meta.url), { type: 'module' });
     worker.onmessage = ({ data: { id, data, error } }) => {
@@ -25,12 +28,9 @@ function read(file) {
       asked.delete(id);
       if (error) reject(new Error(`${file}: ${error}`)); else resolve(data);
     };
-    worker.onerror = (err) => { for (const { reject } of asked.values()) reject(new Error(err.message || 'the worker did not start')); asked.clear(); };
+    worker.onerror = (err) => { worker = null; for (const { reject } of asked.values()) reject(new Error(err.message || 'the worker did not start')); asked.clear(); }; // the next one tries again
   }
-  return new Promise((resolve, reject) => {
-    asked.set(++ids, { file, resolve, reject });
-    worker.postMessage({ id: ids, url: new URL(`${import.meta.env.BASE_URL}baked/${file}.bin`, document.baseURI).href });
-  });
+  return new Promise((resolve, reject) => { asked.set(++ids, { file, resolve, reject }); worker.postMessage({ id: ids, bytes }, [bytes]); });
 }
 
 /** Starts to fetch the file about all houses, if there is one for this quality. */
@@ -64,7 +64,7 @@ const stub = ({ attributes }) => ({ attributes: Object.fromEntries(Object.entrie
 /**
  * A house. file: its fine shapes; parts: of the file for all: { far, whole, sphere, ... }, `whole` if it is too simple for a far version and always there as it is.
  * remake(): promise of the same as in the file, made here, should it not come.
- * geometries: one for each part. far: its far versions, or null. here: are the fine shapes in the geometries? want(), drop(): fetch them, let go of them.
+ * geometries: one for each part. far: its far versions, or null. here: are the fine shapes in the geometries? want(), drop(forget): fetch them, let go of them; forget: of one-copy.js.
  */
 export function createPiece(file, parts, remake) {
   const far = parts.map((p) => (p.far ? geometryOf({ ...p.far, sphere: p.sphere }) : null));
@@ -83,9 +83,10 @@ export function createPiece(file, parts, remake) {
           (err) => console.warn(`[baked] a house stays coarse: ${err.message}`)); // and `coming`: nobody asks again
       loading.wait('landmarks-buildings', got);
     },
-    drop() {
+    drop(forget) {
       if (!piece.here) return;
       piece.here = false;
+      stubs.forEach((s, k) => { if (s) forget(piece.geometries[k]); });
       put(stubs);
     },
     /** Puts what has arrived into the geometries. */

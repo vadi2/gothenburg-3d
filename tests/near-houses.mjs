@@ -42,7 +42,7 @@ const held = new Map(), lost = new Set(), asked = [];
 let holding = false;
 const { page, errors, said } = await open(QUERY, async (p) => {
   await p.route((url) => url.pathname === '/', (route) => route.fulfill({ contentType: 'text/html', body: readFileSync(join(site, 'index.html')) }));
-  await p.route('**/baked/houses*/**', async (route) => { // the worker's requests too
+  await p.route('**/baked/houses*/**', async (route) => {
     const name = new URL(route.request().url()).pathname.slice(1);
     asked.push(name);
     if (holding) await new Promise((r) => { held.set(name, r); });

@@ -93,4 +93,15 @@ for (const Type of [Uint16Array, Uint32Array]) {
   once.keep(late);
   say(!once.foldNext() && [early, late].every((g) => g.index.array.length === 30000 && !Object.getOwnPropertyDescriptor(g.index, 'array').get), 'once the start is over nothing waits to be folded');
 }
+{
+  // A house left behind (near-pieces.js): the card is emptied at once, but not of what somebody may still ask for
+  let gone = 0;
+  const gl = { deleteBuffer() { gone++; }, getParameter: () => ({}), isContextLost: () => false, STATIC_DRAW: 35044 }, once = oneCopy(gl);
+  const drawn = () => { const index = { array: new Uint32Array(30000), itemSize: 1, version: 0, usage: 35044, onUpload(fn) { this.onUploadCallback = fn; } }, g = { attributes: {}, index }, buffer = {}; gl.getParameter = () => buffer; once.keep(g); index.onUploadCallback(); return [g, buffer]; };
+  const [, still] = drawn(), [left, buffer] = drawn();
+  gl.deleteBuffer(still);
+  say(gone === 0, 'the only copy of a shape outlives its dispose()');
+  once.forget(left); gl.deleteBuffer(buffer);
+  say(gone === 1, 'but not once it is forgotten');
+}
 process.exit(failed ? 1 : 0);
