@@ -40,6 +40,7 @@ YARDS = {
     "the drive of the school in Kyrkbyn, south": ([(-3550, 329), (-3547, 329), (-3547, 332), (-3550, 332)], {}),
     "the trodden ground of the school in Kyrkbyn": ([(-3575.5, 305.5), (-3570.5, 305.5), (-3570.5, 312.5), (-3575.5, 312.5)], {}),
     "the dogs' ground in Olskroken": ([(1968.5, -1132), (1971.5, -1132), (1971.5, -1129), (1968.5, -1129)], {}),
+    "Ramberget, the west end of the car park at the viewpoint": ([(-2057, -818.5), (-2050, -819.5), (-2035, -814), (-2034, -802), (-2041, -805)], {}),
 }
 
 
@@ -61,17 +62,19 @@ def main(data="public/data"):
             new = sorted(mine - set(kept))
             gone, come = gone + len(points) - len(kept), come + len(new)
             layer["trees"][kind] = [v for p in kept + new for v in p]
-    cut, woods = 0, []
+    cut = 0
     yards = unary_union([Polygon([(x * 10, -z * 10) for x, z in outline]) for outline, _ in YARDS.values()])
-    for w in layer["woods"]:
-        g = ring(w["r"][0]).difference(unary_union([ring(r) for r in w["r"][1:]]))
-        if g.intersection(yards).buffer(-2).is_empty:  # a corner rounded to the decimetre is no overlap
-            woods.append(w)
-            continue
-        cut += 1
-        left = [p for p in shapely.get_parts(g.difference(yards)) if p.area > 2000]  # dm2: no scraps
-        woods += [{**w, "r": [[round(v) for xy in r.coords[:-1] for v in xy] for r in (p.exterior, *p.interiors)]} for p in left]
-    layer["woods"] = woods
+    for sort in ("woods", "groves"):
+        kept = []
+        for w in layer[sort]:
+            g = ring(w["r"][0]).difference(unary_union([ring(r) for r in w["r"][1:]]))
+            if g.intersection(yards).buffer(-2).is_empty:  # a corner rounded to the decimetre is no overlap
+                kept.append(w)
+                continue
+            cut += 1
+            left = [p for p in shapely.get_parts(g.difference(yards)) if p.area > 2000]  # dm2: no scraps
+            kept += [{**w, "r": [[round(v) for xy in r.coords[:-1] for v in xy] for r in (p.exterior, *p.interiors)]} for p in left]
+        layer[sort] = kept
     if gone or come or cut:
         pack.write_layer(file, layer)
     print(f"{gone} trees gone, {come} planted, {cut} woods cut")
