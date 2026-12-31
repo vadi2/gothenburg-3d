@@ -26,7 +26,7 @@ export default [{ name: 'Linnégatan 48', at: [-835, 1443], origin: [-842.4, 143
 
 function build(p, f, drop) {
   const E = shell(p, f, PLAN, -drop, EAVE, [[1.6, 3.9], [6.4, 5.2]], { wall: LIME, side: YARD, foot: YARD, footTop: 1, roof: ROOF, party: [1, 3], yard: [2], open: [0], over: 0.3 }), g = f.fine ?? f;
-  const W = shell(p, f, WING, -drop, EAVE - 0.2, [[3.35, 2]], { wall: YARD, roof: ROOF }), yard = { frame: YARD, bar: SASH }; back(f, W, [2, 3], [1.2, ...SILLS], yard); back(f, [edge(E[2].a, at(E[2], 9))], [0], [1.2, ...SILLS], yard); // the rest of the yard wall is behind the wing
+  const W = shell(p, f, WING, -drop, EAVE - 0.2, [[3.35, 2]], { wall: YARD, roof: ROOF }), yard = { frame: YARD, bar: SASH }; back(f, W, [2, 3], SILLS, yard); back(f, [edge(W[2].a, at(W[2], 11.1))], [0], [1.2], yard); back(f, [edge(E[2].a, at(E[2], 9))], [0], [1.2, ...SILLS], yard); // the rest of the yard wall is behind the wing
   for (const [hex, y0, y1] of [[FOOT, -drop, 0.95], [BROWN, 0.95, STRING], [LIME, STRING, EAVE]]) field(f, M, hex, 0, M.len, y0, y1);
   for (const [hex, y0, y1] of [[FOOT, -drop, 0.95], [BROWN, 0.95, STRING], [LIME, STRING, CROWN]]) f.walls(RING, y0, y1, hex);
   ledge(f, M, STRING, STRING + 0.2, 0.12, SILL); f.band(RING, STRING, STRING + 0.2, 0.12, SILL); ledge(f, M, EAVE - 0.3, EAVE, 0.25, SILL); f.band(RING, CROWN - 0.25, CROWN, 0.12, SILL); p.prism(RING, CROWN - 0.05, CROWN, SILL);
