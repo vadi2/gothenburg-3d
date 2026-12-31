@@ -152,6 +152,7 @@ function build(p, f, drop) {
   for (const [i, z0, z1] of [[11, 1532, 1541.5], [12, 1556, 1565.5], [12, 1579, 1588.5]].map(([i, a, b]) => [i, along(E[i], a), along(E[i], b)])) {
     const e = E[i], [a, b] = [Math.min(z0, z1), Math.max(z0, z1)], A = off(at(e, a), e.n, -0.25), B = off(at(e, b), e.n, -0.25), ring = [A, B, off(B, e.n, -2.9), off(A, e.n, -2.9)];
     p.prism(ring, EAVE, DECK, WHITE, PAVED); for (const h of [0.5, 1]) for (const [q, r] of [[A, B], [B, ring[2]], [ring[3], A]]) rod(g, [q[0], DECK + h, q[1]], [r[0], DECK + h, r[1]], 0.025, IRON);
+    for (const [x, z] of ring.slice(2)) rod(g, [x, DECK + 0.4, z], [x, DECK + 1, z], 0.025, IRON);
     for (let k = 0; k <= 4; k++) { const [x, z] = at(edge(A, B), ((b - a) * k) / 4); rod(g, [x, DECK, z], [x, DECK + 1, z], 0.025, IRON); }
   }
 }
