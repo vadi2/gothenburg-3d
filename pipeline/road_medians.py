@@ -148,13 +148,13 @@ def chinks(segments, raw):
             continue
         if s["t"] == "rail":
             if s["c"] == "tram":
-                trams.append(g)
+                trams.append((g, s.get("lv", 0) < 0))
         elif s["c"] in USUAL:
             stone = s.get("s") in (2, 4, 5, 6) or s.get("no") == 1 or s["c"] == "pedestrian" or s.get("n") in named
             (bikes if s["c"] == "cycleway" else other if stone else asphalt).append(g.buffer(width(s) / 2, cap_style="flat"))
             if s["c"] == "service" and not stone:
                 drives.append(asphalt[-1])
-    carriageways = shapely.union_all(asphalt + other + [g.buffer(TRAM, cap_style="flat") for g in trams])
+    carriageways = shapely.union_all(asphalt + other + [g.buffer(TRAM, cap_style="flat") for g, _ in trams])
     ground = carriageways.union(shapely.union_all(bikes))
     close = lambda g: g.buffer(SLIT / 2, quad_segs=2).buffer(-SLIT / 2, quad_segs=2)
     closed = close(ground)
@@ -172,7 +172,7 @@ def chinks(segments, raw):
     found += [slit.buffer(0.1) for slit in polygons(close(carriageways).difference(ground)) if slit.area > 0.3 and len(holes.query(slit, predicate="intersects"))]
     # A track along the edge of a street: the ground would show between its rails. Only where the photo has asphalt there, not ballast or grass.
     aside = tram_lawns().union(shapely.union_all(other))
-    for g in trams:
+    for g in (g for g, deep in trams if not deep):  # the others run under the streets
         for at in np.arange(0, g.length, PIECE):
             part = substring(g, at, at + PIECE)
             near = shapely.union_all([asphalt[k] for k in tree.query(part.buffer(IN_STREET))])
