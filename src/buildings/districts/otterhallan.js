@@ -3,6 +3,8 @@
 import { LAMELLA, PLAIN, STONE } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 import { houseAt } from './settle.js';
+import { even } from './drottninggatan.js';
+import { wide } from './viktoriagatan.js';
 
 const TIN = '#a35750', COPPER = '#a9cdbf', FRAME = '#e2ddd0', DARK = '#4d5557';
 const MAG = [0.96, 0.28], SQUARE = [-0.96, -0.29], UP = [-1, -0.05]; // Magasinsgatan from its west side, Kaserntorget from its east side and Kungshöjdsgatan from its east side
@@ -16,6 +18,19 @@ const brown = (cap, deck, more) => smooth(RUST, 7, { brick: 1, roof: 'flat', cap
 // The Salvation Army's hall of 1954: three wide windows two floors high in frames of concrete, each behind a white grid.
 const hall = [1.4, 10.6, 19.8].flatMap((a) => [[a, a + 7.6, 3.7, 7.9, '#c4bfb2', 0.12], [a + 0.35, a + 7.25, 4, 7.6, '#46525a', 0.05 + 0.09, 1],
   ...Array.from({ length: 12 }, (_, i) => [a + 0.35 + i * 0.6, a + 0.42 + i * 0.6, 4, 7.6, '#e6e6e2', 0.22]), ...Array.from({ length: 11 }, (_, i) => [a + 0.42 + i * 0.6, a + 0.95 + i * 0.6, i % 2 ? 5.1 : 6.3, i % 2 ? 5.17 : 6.37, '#e6e6e2', 0.2])]);
+
+// Kungsgatan 10: its three fronts (to the west end, by the corner, to the east), the last two off a photo from the corner: flat brick, green windows, white strips under the eaves, a round room of sheet on the corner and a small one at either end.
+const CASTLE = '#8a6252', GREEN = '#5b6b5c', LONG = [-0.22, -0.98], BEND = [0.22, -0.98], EAST = [1, 0.1];
+const COURSES = [[3.3, 0.35, 0.16, '#77736d'], [7.05, 0.22, 0.12, '#6f4a3d'], [18.05, 0.25, 0.14, '#6f4a3d'], [21.9, 0.5, 0.35, '#7c5446']];
+const five = (at, w, more) => [5.1, 8.75, 12.4, 16].map((y, i) => ({ y, w, h: 1.95, at, arch: i ? undefined : 0.35, sill: '#55655a', ...more })).concat({ y: 19.9, w, h: 1.75, at, sill: '#55655a', ...more });
+const castleFront = (to, L, rows) => [{ kind: 'eavestrips', to, min: L - 1, max: L + 1, hex: '#d9d5cc', y: 20.55, h: 0.95, w: 0.17, every: 0.42 }, { kind: 'rows', to, min: L - 1, max: L + 1, wall: CASTLE, brick: 1, foot: 3.3, frame: GREEN, ledges: COURSES, rows }];
+const ROOM = { kind: 'roofroom', hex: '#8f4b45', sheet: TIN, frame: '#c9c4b8' }, NINE = even(26.7, 9);
+const castle = [...castleFront(LONG, 26.7, five(NINE, 1.05)), ...castleFront(BEND, 9.2, five([1.7, 4.1, 6.5], 1.05)), ...castleFront(EAST, 13.5, [...five([1.3, 10.9], 0.95), ...five([8.5], 1.9, { bars: 3, arch: undefined })]),
+  ...[NINE[2], NINE[5]].flatMap((m) => wide(LONG, 25, 2.2, [7.75, 11.4, 15], { m })),
+  { kind: 'roundbay', to: EAST, min: 13, laid: 1, hex: CASTLE, frame: GREEN, stone: '#77736d', sheet: TIN, m: 4.7, w: 3.6, out: 1.1, from: 0, upto: 4, level: (k) => 3.65 + 3.6 * k },
+  { kind: 'openings', to: EAST, min: 13, hex: '#b9b5ac', at: [[12.3, 13.5]], h: 13.5 },
+  { ...ROOM, to: EAST, min: 13, m: 2.6, back: 3.2, r: 3, up: 2.3, n: 16 }, { ...ROOM, to: EAST, min: 13, m: 12.1, back: 1.5, r: 1.5, up: 1.7 }, { ...ROOM, to: BEND, min: 8, max: 10, m: 0.6, back: 1.5, r: 1.5, up: 1.7 },
+  lucarnes(LONG, TIN, 6.6, { min: 25, max: 28, arch: 0.5 }), lucarnes(EAST, TIN, 6.8, { min: 13, max: 14, arch: 0.5 })];
 
 export const LOOKS = {
   // Magasinsgatan and Drottninggatan. The Crown's old storehouse, three floors round a yard under glass; the insurance company's house of 1927; the storehouse of 1838 with the arches of 1882.
@@ -41,8 +56,7 @@ export const LOOKS = {
   brownKungsWest: brown('#8c5a55', '#a4605c', { solar: { at: [[-435.6, 427.4, -435.6, 437.4, 4], [-431.5, 429.5, -420, 424, 5.5], [-429.5, 435.7, -417, 429.7, 3.6]] } }),
   brownKungs: brown('#8c5a55', '#a4605c', { solar: { at: [[-416.3, 422.2, -413, 420.6, 5.5], [-414, 428.2, -411, 426.8, 3.6], [-406.5, 417.6, -386, 407.8, 5.5], [-404, 422.8, -384, 413.2, 4]] } }),
   brownKungsEast: brown('#8f9a94', '#b3beb8'),
-  kungsCastle: stone('#8d5140', 7, TIN, { brick: 1, seed: 48, joined: [7, 0.62, 3], foot: [4, '#8d8478', 0, 0, 1], towers: [[-450.2, -444.2, 3.1, 'dome', 2.1, 0, '#94504a']], art: [
-    { kind: 'course', min: 9, hex: '#c9b48f', at: [[6.9, 0.3], [18.6, 0.22], [19.2, 0.22], [19.8, 0.22]], out: 0.04 }, { kind: 'roundbay', to: [-0.22, -0.97], min: 14, laid: 1, hex: '#8d5140', frame: FRAME, stone: '#8d8478', sheet: '#94504a', m: 8.5, w: 3, out: 0.9, from: 2, upto: 5 }] }),
+  kungsCastle: stone(CASTLE, 7, TIN, { brick: 1, seed: 48, joined: undefined, roof: 'flat', skirt: [1.8, 2.4, '#8f5553', 1], shut: 1, foot: [3.3, '#77736d', 0, 0, 1], art: castle }),
   // Hvitfeldtsgatan 13, a Jugend corner of 1903 in smooth plaster, and up Kungshöjdsgatan two houses of the same years in yellow brick with bands of red, the ground floor of rough concrete.
   jugendCorner: stone('#b9a272', 6, TIN, { brick: 1, foot: [4, '#a79c8a', 0, 0, 1], clad: { col: '#d5cbb8', brick: 0, faces: [{ to: [0.36, 0.93] }, { to: [-0.23, 0.97] }] }, art: [{ kind: 'course', to: UP, min: 14, hex: '#8f5140', at: [[7.2, 0.3], [10.6, 0.3], [14, 0.3], [17.4, 0.3]], out: 0.04 },
     lucarnes([-0.23, 0.97], TIN, 3.4), lucarnes([0.36, 0.93], TIN, 3.4)] }),

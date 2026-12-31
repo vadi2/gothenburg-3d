@@ -26,6 +26,23 @@ export const MOATSIDE = {
     for (let i = 0; i < 20; i++) { const low = Math.abs((U[i] + U[i + 1]) / 2 - m) < pass / 2 ? free : spring, c = Y(U[i]), d = Y(U[i + 1]); if (Math.max(c, d) > low) quad([[U[i], low], [U[i + 1], low], [U[i + 1], Math.max(low, d)], [U[i], Math.max(low, c)]], 0.06); }
     pane(m - pass * 0.32, m + pass * 0.32, free + 0.08, spring + r * 0.85, 0.07);
   },
+  /** Upright strips under the eaves, `h` high from `y` up, `w` wide and one every `every` metres. */
+  eavestrips({ paint, flat }, { hex, y, h, w, every }, { L }) { paint(hex); const n = Math.floor(L / every); for (let i = 0; i < n; i++) { const m = ((i + 0.5) * L) / n; flat(m - w / 2, m + w / 2, y, y + h, 0.03); } },
+  /** A round room of sheet on the roof, `r` its radius, its middle at `m` and `back` metres behind the wall, `up` high, with a ring of windows and a low cap; `n` sides. */
+  roofroom({ t, at: put, ux, uy, nx, ny, paint }, { hex, sheet, frame, m, back, r, up, n = 12 }, { L, eaves }) {
+    const y0 = eaves - 0.3, y1 = eaves + up, P = (i, k) => [m + Math.cos((i / n) * 2 * Math.PI) * k, -back + Math.sin((i / n) * 2 * Math.PI) * k];
+    // One side between two heights and radii; `a` to `b`: part of its width, `v`: how far it looks up.
+    const side = (i, ya, yb, ka, kb, v = 0, a = 0, b = 1) => {
+      const g = ((i + 0.5) / n) * 2 * Math.PI, gu = Math.cos(g), go = Math.sin(g), h = Math.sqrt(1 - v * v);
+      const at = (q, k, y) => { const c = P(i, k), d = P(i + 1, k); put(c[0] + (d[0] - c[0]) * q, y, c[1] + (d[1] - c[1]) * q, q, y, L, eaves); };
+      t.setNormal((ux * gu + nx * go) * h, v, -(uy * gu + ny * go) * h); at(b, ka, ya); at(a, ka, ya); at(a, kb, yb); at(b, kb, yb); t.quad();
+    };
+    const all = (...a) => { for (let i = 0; i < n; i++) side(i, ...a); }, low = eaves + up * 0.3, high = y1 - 0.25;
+    paint(hex); all(y0, y1, r, r);
+    paint(frame); all(low, high, r + 0.03, r + 0.03, 0, 0.12, 0.88);
+    paint('#3a4a52'); for (const [a, b] of [[0.18, 0.48], [0.52, 0.82]]) all(low + 0.07, high - 0.07, r + 0.05, r + 0.05, 0, a, b);
+    paint(sheet); all(y1, y1, r, r + 0.3, -1); all(y1, y1 + 0.2, r + 0.3, r + 0.3); all(y1 + 0.2, y1 + 0.2 + r * 0.22, r + 0.3, r * 0.62, 0.9); all(y1 + 0.2 + r * 0.22, y1 + 0.2 + r * 0.4, r * 0.62, 0.02, 0.96);
+  },
   /** A thin iron railing at the edge of the roof, seen from both sides. */
   toprail({ paint, box, flat, back }, { hex, h = 1 }, { L, eaves }) {
     paint(hex); box(0, L, eaves + h - 0.05, eaves + h, 0.05); back([[L, eaves + h - 0.05], [0, eaves + h - 0.05], [0, eaves + h], [L, eaves + h]], 0);
