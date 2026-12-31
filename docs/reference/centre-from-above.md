@@ -50,7 +50,7 @@ Game: each from 149 m up, straight down.
 | ... to Östra Hamngatan (86,233; 96,241) | A yard of about 7 x 10 m at (81,231), a long low glass roof (90,241), a dark slate slope to the street. The grey house with a pyramid at (97,256) is right | White and grey lids |
 | **Kungsgatan to Vallgatan (38,323)** | Pale green in five levels, a glass or solar roof about 5 x 18 m at (37,317), two dark grey houses beside it with terraces | One pale lid, two boxes |
 | **Vallgatan (80,323)** | A **red** house round a small yard at (79,317), three round-topped dormers on the slope to Vallgatan, a pale roof in the west | A flat brown roof |
-| **Lilla Torget to Magasinsgatan (-268,220)** | Green, with **three yards**, at (-296,219), (-285,220) and (-263,228), a **curved glass roof** about 25 x 7 m at (-260,215) and a sunk one of about 24 x 6 m at (-257,231) | Right since the models of T23, 31 December: [lilla-torget.md](lilla-torget.md) |
+| **Lilla Torget to Magasinsgatan (-268,220)** | Green, with **three yards**, at (-296,219), (-285,220) and (-263,228), a **curved glass roof** about 25 x 7 m at (-260,215) and a sunk one of about 24 x 6 m at (-257,231) | Right since the models of T23, 31 December: [lilla-torget.md](lilla-torget.md). Left: the dormers in the north and east are brown-red; in the photo the eastern ones are green sheet like the roof |
 
 ## A black slate house at Vallgatan (-212,409; row 314)
 Game: -212,409 from 149 m up, straight down.

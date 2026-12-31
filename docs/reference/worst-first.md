@@ -188,8 +188,8 @@ Compared from the same positions in Standard. In Cinematic only the former row 9
 - Poseidon is too pale by day (T09; the lights at dusk are right since #875 and #1200): in [Götaplatsen, Pier, Scandinavium](gotaplatsen-pier-scandinavium.md).
 
 Struck off on 31 December, looked at in Standard on 799b759cc, straight down, beside the aerial photo of 2025:
-- **The solar roofs at Sannegården** (#2781: the curved house, its small wing, the point blocks; row 304), **the roof of the white block at Eriksberg** and **the roofs on Douglasgatan** (#2781: panels, tiles house by house, fire walls; the yards are left, rows 303 and 305), **the nursery behind Linnégatan** (#2784: eight slopes, four hatches; from row 273),
-  **Lilla Torget's block** (#2787: yards, two long glass roofs, dormers; from row 313) and **the playground in Trädgårdsföreningen** (#2761: green and red rubber; from row 320).
+- **The solar roofs at Sannegården** (#2781: the curved house, its small wing, the five point blocks, the row houses; row 304), **the roof of the white block at Eriksberg** and **the roofs on Douglasgatan** (#2781: panels, tiles house by house, fire walls; the yards are left, rows 303 and 305), **the nursery behind Linnégatan** (#2784: eight slopes, four hatches; from row 273),
+  **Lilla Torget's block** (#2787: yards, two long glass roofs, dormers; from row 313; left for T23: the dormers on the corner of Västra Hamngatan are brown-red, real green sheet like the roof, seen on the eastern side) and **the playground in Trädgårdsföreningen** (#2761: green and red rubber; from row 320).
 
 Struck off on 31 December, looked at in Standard on 39cc13fd9, those of #2766 on 642cecac1:
 - **Lejontrappan** (#2769; row 212): a broad stair of pale granite, the low quay, two lions on high blocks. **The park corner between Avenyn and Södra Vägen** (#2772; 194): closed trees north of the slanting path too. What is left of both: under "Waiting for a row".
