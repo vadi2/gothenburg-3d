@@ -4,6 +4,7 @@
 import { SLOPE_HOLE } from '../bridges/eriksberg-slipway.js';
 import { HOLE } from '../bridges/moat-steps.js';
 import { brookHoles } from '../bridges/park-brook-plan.js';
+import { isRapids } from '../bridges/rapids-plan.js';
 import { moorings } from '../landmarks/afloat.js';
 import { pointInRing } from './geo.js';
 
@@ -25,7 +26,7 @@ export const pileFoot = (h) => Math.min(h, lowWater(h)) - 0.4;
 /** Outlines [x, z, ...] of the low water and of what is sunk beside it, one list of rings per area. Islands that are really moored ships are left out. */
 export function lowRings(water, buildings) {
   const at = moorings(buildings);
-  return [...water.filter((w) => isLow(w) || isSunk(w)).map((w) => w.r.filter((r, k) => !k || !at.some(([x, y]) => pointInRing(x, y, r)))
+  return [...water.filter((w) => isLow(w) || isSunk(w) || (w.r && isRapids(w))).map((w) => w.r.filter((r, k) => !k || !at.some(([x, y]) => pointInRing(x, y, r)))
     .map((r) => Float64Array.from(r, (v, i) => (i % 2 ? -v : v) / 10))), [Float64Array.from(HOLE)], [Float64Array.from(SLOPE_HOLE)], ...brookHoles(water)];
 }
 

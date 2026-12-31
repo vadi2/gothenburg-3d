@@ -5,6 +5,7 @@ import { flatToXZArray, triangulateRings, buildRibbons } from '../core/geo.js';
 import { isLow, isSunk } from '../core/low-water.js';
 import { SPANS_GLSL, mirrorSpans } from '../bridges/mirrored.js';
 import { isBrook } from '../bridges/park-brook-plan.js';
+import { isRapids } from '../bridges/rapids-plan.js';
 import { CHANNEL, isPliktaBrook } from '../yards/slottsskogen-ground.js';
 import { poolWater } from '../bridges/harbour-pool.js';
 import { PLASKIS } from './paddling-pool.js';
@@ -16,6 +17,7 @@ import { MIRROR_GLSL, mirrorScene } from '../core/water-mirror.js';
 // Sheltered water, and painted pools. The rest is river, canal or stream.
 const SHALLOW = 0.8; // between that and 1 the shader mixes from pale to deep turquoise
 const STILL = new Set(['pond', 'lake', 'reservoir', 'water', 'reflecting_pool', 'swimming_pool']);
+export const GREEN = 0.6, OLIVE = 0.4; // turquoise paint under brown water, and water that runs shallow over concrete: rapids.js
 const DARK = new Set(['Spegeldammen', 'Hagabassängen', 'basin', 'Axlemossen']), BLACK = 0.2; // pools with a black floor, or deep and dark (pipeline/basins.py; Axlemossen goes on beyond the map in far-parks.js), and their g
 const LAMPS = 16, LAMP_REACH = 420; // street lamps mirrored at once, and how far away (m)
 
@@ -27,12 +29,13 @@ export default {
     const { water } = await ctx.load('water');
     const pos = [], kinds = [], lines = [];
     const deep = new THREE.Color('#38443a'); // the river carries clay: bottle green where you look down into it from the air
-    // The vertex colour is not a colour: r = still water (between 0 and 1: a canal or small river, half sheltered), g = a pool with painted walls (SHALLOW: a pale one, a hand deep; BLACK: a black floor),
+    // The vertex colour is not a colour: r = still water (between 0 and 1: a canal or small river, half sheltered), g = a pool with painted walls (SHALLOW: a pale one, a hand deep; GREEN and OLIVE: the rapids; BLACK: a black floor),
     // b = lies lower than the streets (low-water.js), 0.8: a brook, 0.3: a pond below its rim. Draping to the hills keeps it.
     const flowing = new THREE.Color(0, 0, 0), clear = new THREE.Color(1, SHALLOW, 0);
     for (const w of water) {
       const pool = poolWater(w); // the harbour pool
       if (pool === 'river' || gardenPool(w)) continue; // garden-pools.js
+      if (isRapids(w)) { if (w.r) ctx.addCollider(flatToXZArray(w.r[0]), 'water', w); continue; } // rapids.js
       if (w.r) {
         const from = pos.length, parts = parted(w);
         for (const rings of parts) triangulateRings(rings, 0.05, pos);
@@ -204,8 +207,9 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
           }
           still *= smoothstep(0.0, 60.0, off);
         }
-        diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(0.062, 0.072, 0.048), still), mix(vec3(0.18, 0.37, 0.36), vec3(0.07, 0.36, 0.42), smoothstep(0.85, 0.95, vColor.g)), step(0.5, vColor.g));
+        diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(0.062, 0.072, 0.048), still), mix(vec3(0.052, 0.128, 0.103), mix(vec3(0.18, 0.37, 0.36), vec3(0.07, 0.36, 0.42), smoothstep(0.85, 0.95, vColor.g)), step(0.65, vColor.g)), step(0.5, vColor.g));
         if (still > 0.9 && vColor.g > 0.1 && vColor.g < 0.3) diffuseColor.rgb *= 0.3; // BLACK
+        if (vColor.g > 0.35 && vColor.g < 0.45) diffuseColor.rgb = vec3(0.058, 0.057, 0.031); // OLIVE
         diffuseColor.rgb *= 1.0 - 1.7 * still * (1.0 - still); // olive-black in the canals`)
       .replace('#include <normal_fragment_maps>', `
         vec2 wp = vWater.xz;
