@@ -39,15 +39,15 @@ Game: -2830,1540 from 150 m up, straight down.
 - **The square** is, from above, one even grey-beige floor from house to house, `#aaa39d`; from the street it is grey setts, with benches and globe lamps ([Post-war buildings](post-war-buildings.md)). It has one large tree group in a round bed of about 10 m at (-2806,1512). In the game a road runs round a field of slabs.
 - **Along the south-western slab's back** small gardens: lawns inside clipped hedges, beds, winding slab paths.
 
-## The playground by Näckrosdammen (row 254)
-**Built since #2737**; what is left is the nursery school.
+## The playground by Näckrosdammen
+**Built since #2737**, the nursery school since #2817.
 
 Game: 955,1318 from 14 m up facing yaw 30; 990,1285 from 130 m up, straight down.
 
 - **A round playground**, middle (966,1300): a floor of green rubber `#8f9579`, 14 by 15 m, with a big swing frame along its west side, and by their shadows a climbing frame and a slide (a); round it a pale gravel path with rough boulders as an edge; on the east side a green mound, and something turquoise under the trees, a play house perhaps (a).
 - **South of it a beach of pale sand** `#beaf9c` with stepping stones, down to the pond's north end. Tall trees close round it.
 - In the game: a rectangle of patchy brown earth, 26 by 30 m, with a red swing and a play house on it.
-- **The nursery school (1026,1317)** has a flat dark grey-blue roof, `#63757f`, in strips 2 to 3 m wide with thin pale joints between them (felt or sheet on module buildings, a), a fenced yard with sand and a deck. The roof is built so (T40, `inner-roofs.js`); the yard is still open lawn.
+- **The nursery school (1026,1317)** has a flat dark grey-blue roof, `#63757f`, in strips 2 to 3 m wide with thin pale joints between them (felt or sheet on module buildings, a), a fenced yard with sand and a deck. The roof is built so (T40, `inner-roofs.js`), and the yard (T28, #2817) with a floor of pinkish slabs; real mid-grey.
 - North of it, middle (1003,1276), stood in 2025 a site yard: a cabin of the same kind, green containers, parked cars. In 2021 lawn: leave it out.
 
 ## The house with two gables on Stampgatan (row 255, fixed since)
