@@ -22,7 +22,7 @@ import { groundSink } from '../core/terrain-mesh.js';
 import { lighten } from '../core/light-rows.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
-import { BIRCH, BIRCHES, LIMB, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, IS_STEMLESS, LEAF, NAMES, OVAL, PINE, PINE_STEM, shapeOf, SPECIES, STEMLESS, WOODLAND, WOODLAND_STEM } from './trees/close-up.js';
+import { BIRCH, BIRCHES, LIMB, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, IS_STEMLESS, LEAF, NAMES, OVAL, PINE, shapeOf, SHAPE_OF, SPECIES, STEM_LINE, STEMLESS, WOODLAND } from './trees/close-up.js';
 import { singleTrees } from './trees/singles.js';
 import { plantVerges } from './trees/verges.js';
 import { onPaddock } from '../yards/karralund-paddocks.js';
@@ -771,8 +771,8 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         if (aUv.x >= 0.0 && dot(aOut, toEye) < -0.3 - 1.2 * max(0.0, -toEye.y)) transformed = vec3(0.0);` : ''}
         ${close ? `if (vClose <= 0.0) transformed = vec3(0.0);
         vLeaf = vec4(position, step(0.0, aUv.x)); vCard = aUv; vKind = iKind.x;${shadow ? '' : `
-        if (abs(iKind.x - 0.4) < 0.05) vLeaf.xz -= (1.0 - vLeaf.w) * ${PINE_STEM};
-        if (iKind.x < -0.42) vLeaf.xz -= (1.0 - vLeaf.w) * ${WOODLAND_STEM}; // the bark goes round the stem, not round the tree's axis`}` : ''}
+        float stemOf = ${SHAPE_OF}; ${STEM_LINE}
+        vLeaf.xz -= (1.0 - vLeaf.w) * stemLine; // the bark goes round the stem, not round the tree's axis`}` : ''}
         ${close && shadow ? `// Where in the crown's shadow this lands: the same for all leaves along a ray of sun, and no matter where the camera is.
         vec3 sun = normalize(vec3(viewMatrix[0].z, viewMatrix[1].z, viewMatrix[2].z)), across = normalize(vec3(sun.z, 0.0, -sun.x) + 1e-4);
         vec3 spot = mat3(instanceMatrix) * transformed;
