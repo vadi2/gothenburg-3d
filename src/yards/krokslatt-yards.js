@@ -23,10 +23,10 @@ export const GOODS = [
   ['pipes', 0.2, null, 1, null, [1813.6, 1684], [1814.4, 1687.5]],
   ['pallets', 0.1, null, 1, null, ...grid(1810.6, 1708.4, 1.7, 1.7, 5, 2)],
   ['skip', 0.1, ['yellow', 'rust'], 1, null, [1814.6, 1679.6], [1814, 1701.4]],
-  // before the small workshop, about three metres from where they stand: the map's lane is there
+  // before the small workshop
   ['container', EAST, ['slate'], 1, null, [1778.6, 1640.3]],
   ['timber', 0.05, ['wood'], 1, null, [1780.4, 1636]],
-  ['pallets', 0.1, ['teal'], 1, null, ...grid(1786.8, 1636, 1.1, 1.5, 2, 2), ...grid(1787.4, 1640.8, 1.1, 1.5, 2, 2)],
+  ['pallets', 0.1, ['teal'], 1, null, ...grid(1783.2, 1636, 1.1, 1.5, 2, 2), ...grid(1783.4, 1640.8, 1.1, 1.5, 2, 2)],
   ['drum', 0.3, null, 1, [2, 2, 2], [1779.8, 1652.6]],
   ['pallets', 0.1, null, 1, null, ...grid(1777.6, 1645, 1.6, 1.8, 3, 2)],
   // along the long hall, from the north: pallets, a tarpaulin, sheet metal, white crates in long rows, two containers

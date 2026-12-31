@@ -143,6 +143,7 @@ node pipeline/drive_garages.mjs public/data                 # small buildings th
 python3 -I pipeline/door_ends.py public/data                # drives that the map ends inside a house stop at its wall; after every script that lays streets or puts up houses
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
 python3 -I pipeline/far_streets.py data-raw public/data      # only the lines of the small streets there, without making the rest again
+python3 -I pipeline/far_lane_moves.py public/data          # those of them that lie elsewhere on the photo, moved there
 python3 -I pipeline/far_lanes.py public/data                # its small streets, for the garages there
 python3 -I pipeline/outer_woods.py data-raw public/data      # adds the woods no map has (where heights from space and the photo together are sure enough), and says which are pine and spruce and which oak and birch; after build_outskirts.py
 python3 -I pipeline/far_yard_ground.py data-raw public/data  # asphalt or lawn between the works out there, and gardens instead of rock on slopes, by pictures from space; after build_outskirts.py, outer_woods.py and build_terrain.py
