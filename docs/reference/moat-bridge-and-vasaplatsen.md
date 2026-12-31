@@ -36,9 +36,9 @@ The points are the middles of the three outlines' bounding boxes in the game's d
 ## The gate of Trädgårdsföreningen at Södra Vägen (row 334)
 Photo [tradgard-gate], May; game 344,440 and 351,441 facing yaw 60 (`src/yards/garden-gate.js`). Piers, globe lamp, gatehouse and arch are in place; the model follows two photos in a care plan of 2007, this one is later (May 2023, a).
 - **The letters are boxes**, about 0.6 m high (a) and a hand deep, pale grey in front with dark green-grey sides, with glass tubes on their faces (neon, a), **so close together that they form the arch themselves**: the two thin dark bars that carry them, along their feet and behind them, hardly show. They stand on **two thick dark posts that lean and curve outwards** from behind the piers.
-  *Game*: thin flat letters with gaps, standing on a thin black arch on two straight rods.
-- **Between the piers, over the open gates**: a wrought-iron crown, about 1.5 m high (a), of scrolls with **gilded leaves**, a spike in the middle, and under it the garden's name a second time in **gold letters**. *Game*: two plain bars.
-- **Piers**: orange-red brick, one broad band of rough grey stone, brick again below, under a thick stepped grey cap. *Game*: dark red with four or five pale stripes.
+  *Game* since 31 December: boxes of the same kind on a bar that two curved posts carry.
+- **Between the piers, over the open gates**: a wrought-iron crown, about 1.5 m high (a), of scrolls with **gilded leaves**, a spike in the middle, and under it the garden's name a second time in **gold letters**. *Game* since 31 December: the same, scrolls simplified.
+- **Piers**: orange-red brick, one broad band of rough grey stone, brick again below, under a thick stepped grey cap. *Game*: like that since 31 December.
 - The gatehouse's boards are ochre-brown, darker than ours. Right behind the gate a tall **weeping tree**, pale green to the ground (*game*: an upright one), and two clipped balls on stems.
 
 ## Vasaplatsen 1 from Parkgatan (row 330)

@@ -4,8 +4,10 @@ import * as THREE from 'three';
 import { surface } from '../src/bike/ground.js';
 import { distSqToSegment, flatToXZArray } from '../src/core/geo.js';
 import { linesOf, roadWidth } from '../src/core/road-width.js';
-import islands, { plan } from '../src/features/ramp-islands.js';
+import { gameModule } from './lib/game-module.mjs';
 import { readLayer } from './lib/sense.mjs';
+
+const { default: islands, plan } = await gameModule('/src/features/ramp-islands.js');
 
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };

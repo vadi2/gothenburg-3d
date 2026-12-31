@@ -11,8 +11,8 @@ import { Drops, hash, shot, thrown, waterMesh } from '../landmarks/falling-water
 import { BRONZES, JOHANNA, johannaWater, buildJohanna } from './landmarks-city/johanna.js';
 import { KARL, MASKS, RIDER, buildKarl } from './landmarks-city/karl.js';
 import { fountainBowl } from '../landmarks/fountain-bowl.js';
-import { LIFT, PARK, bowlAt, buildPark, buildReliefs, parkRows, parkSolids, parkWater, world as parkWorld, wrestlersAt } from './landmarks-city/baltespannarna.js';
-import { PARK_FOUNTAINS, buildParkFountain, hedgeCore, hedgeRows, parkFountainWater } from './landmarks-city/park-fountains.js';
+import { LIFT, PARK, bowlAt, buildPark, buildReliefs, isParkSeat, parkRows, parkSolids, parkWater, world as parkWorld, wrestlersAt } from './landmarks-city/baltespannarna.js';
+import { PARK_FOUNTAINS, buildParkFountain, parkFountainWater, plantCore, plantRing } from './landmarks-city/park-fountains.js';
 import { NAIAD, buildNaiad } from './landmarks-city/mirror-pool.js';
 import { buildMasthuggChurch, GATE } from './landmarks-city/masthugg-church.js';
 import { GOTA, buildGotaplatsen, gotaLocal, gotaWorld } from './landmarks-city/gotaplatsen.js';
@@ -132,12 +132,18 @@ export default {
     const tomb = dark.site('Röhss family tomb', TOMB.x, TOMB.z, TOMB.rot, grave, (p, drop) => buildTomb(THREE, p, drop), () => tombLevel(ctx.heightAt));
     (ctx.gardenHedges ??= []).push(...tombShrubs(tomb.position.y));
     for (const f of PARK_FOUNTAINS) {
-      const basin = site(f.name, f.x, f.z, 0, solid(f.x, f.z, f.hedge ? f.hedge.r + f.hedge.wide / 2 - 0.1 : f.r, 24), (p, drop) => buildParkFountain(THREE, p, drop, f));
+      const basin = site(f.name, f.x, f.z, 0, solid(f.x, f.z, f.plants?.rope ?? f.r, 24), (p, drop) => buildParkFountain(THREE, p, drop, f));
       water(basin, parkFountainWater(f));
-      if (!f.hedge) continue;
-      const core = hedgeCore(THREE, f);
+      if (!f.plants) continue;
+      const core = plantCore(THREE, f);
       core.position.copy(basin.position);
       group.add(core);
+      let plants = null; // made when somebody comes near
+      ctx.onUpdate(() => {
+        const near = ctx.camera.position.distanceTo(basin.position) < 150;
+        if (near && !plants) { plants = plantRing(THREE, f); plants.position.copy(basin.position); group.add(plants); }
+        if (plants) plants.visible = near;
+      });
     }
     site('Mirror pool, bronze', NAIAD.x, NAIAD.z, NAIAD.rot, circle(NAIAD.x, NAIAD.z, 0.5, 8), buildNaiad);
     const jets = solid(PARK.x, PARK.z, PARK.solid, 20), middle = () => ctx.heightAt(PARK.x, PARK.z);
@@ -152,8 +158,9 @@ export default {
       raise.done = true;
       ctx.raiseGround((x, z, h) => h + bowlAt(x, z), { minx: PARK.x - PARK.bowl, maxx: PARK.x + PARK.bowl, minz: PARK.z - PARK.bowl, maxz: PARK.z + PARK.bowl });
     });
-    (ctx.hedges ??= []).push(...PARK_FOUNTAINS.flatMap((f) => (f.hedge ? hedgeRows(f) : [])), ...parkRows(ctx.heightAt, (await ctx.load('furniture')).points.bench)); // yards.js plants them
-    const furniture = await ctx.load('furniture'); // the map's two walls at the foot of Götaplatsen's terraces are part of the model
+    (ctx.hedges ??= []).push(...parkRows(ctx.heightAt)); // yards.js plants them
+    const furniture = await ctx.load('furniture'), { bench } = furniture.points; // the map's benches along Avenyn, and its two walls at the foot of Götaplatsen's terraces, are part of the models
+    furniture.points.bench = bench.filter((_, i) => !isParkSeat(bench[i - (i % 2)] / 10, -bench[i - (i % 2) + 1] / 10));
     furniture.lines = furniture.lines.filter(({ c, p }) => !(c === 'wall' && [0, p.length - 2].some((k) => { const [x, z] = gotaLocal(p[k] / 10, -p[k + 1] / 10); return Math.abs(x) < 45 && z > 30 && z < 41; })));
     const level = ctx.heightAt(780.2, 1140.6) - GOTA.street - 0.15; // the paving starts from the street behind Poseidon
     const lines = []; // walls washed with light from a line under their coping: sky-facades.js
