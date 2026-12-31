@@ -133,13 +133,16 @@ const HOUSES = [
   [-3129, -512, 'crownTower'], [-3098, -537, 'boxedOffice'], [-3088, -443, 'hallsHigh'], [-3110, -472, 'hallsLow'], [-3115, -486, 'hallsTerrace'], [-3060, -523, 'millLong'], [-3041, -545, 'millShort'],
 ];
 
+/** The ground floor of the white tower's three parts, one for all on their slope: with it their eaves are at 52.7 and 48.1 m over the sea, as in the city's base map. */
+export const FLOORS = [[-3020.3, 511.5, 8.2], [-3014.6, 513.6, 8.2], [-3026, 509.3, 8.2]];
+
 /** Sets look and height of the houses above. Returns how many were found. */
 export const settle = (buildings) => {
   const n = settlePostwar(buildings, HOUSES);
   keepDecks(buildings, LOOKS, /^(mill(Long|Short)|ridge(West|Middle|East)|shipOffice|yardSchool(Arm|Curve)|greenLong(Terrace)?|hallsTowerSide|pointWing|quayBay|arms(House|Terrace|Low)|grey(Tower|Step|Low)|hallsHigh|point(North|South|East)(West)?)$/); // the photo of 2025 shows them better than the colours in `roofs`
   for (const b of buildings) if (b.look === 'greenRow') b.tops = ROW_TOPS;
     else if (b.look === 'greenTower') b.tops = PARK_TOWER_TOPS;
-    else if (/^hallsTower/.test(b.look)) Object.assign(b, { floor: 8.2, exact: 1 }); // one ground floor for all three parts, on a slope: 52.7 and 48.1 m over the sea in the city's base map
+    else if (/^hallsTower/.test(b.look)) Object.assign(b, { floor: houseAt(FLOORS, b.r[0])[2], exact: 1 });
     else if (b.look === 'quayRust' || b.look === 'boxedOffice') b.tops = houseAt(QUAY_TOPS, b.r[0])?.[2];
   return n;
 };
