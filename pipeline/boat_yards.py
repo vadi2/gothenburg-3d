@@ -246,6 +246,15 @@ HISINGSBRON = [[-16.8, -1031.2, 0.46, 7.8, COVERED, "#cfd3d2"], [-14.2, -1032.8,
                [96.4, -1089.3, -0.88, 7.3, COVERED, "#2c6389"], [100.4, -1086.2, -0.76, 9.1, SAIL, "#f4f2ec"], [110.6, -1078.8, 0.68, 6.4, OPEN, "#e6e2d4"], [102.9, -1063.5, -0.9, 8.0, COVERED, "#d2d3d1"],
                [87.5, -1053.5, -0.86, 8.6, COVERED, "#cfd0ce"], [88.2, -1050.1, -0.79, 7.1, OPEN, "#f4f2ec"], [80.8, -1047.4, -0.86, 9.1, COVERED, "#cfd0ce"]]
 
+# On Ringön, by the halls at the harbour basin and along the lane north of it (T36), read off the photo of 2025 in the same way.
+RINGON = [[310.9, -1450.6, 0.53, 8.7, SAIL, "#e6e2d4"], [313.9, -1452.6, 0.54, 6.6, OPEN, "#f4f2ec"], [317.7, -1453.9, 0.72, 7.0, COVERED, "#c9cbc6"], [320.9, -1455.9, 0.54, 10.9, COVERED, "#c9a52a"],
+          [323.9, -1458.3, 0.64, 8.9, SAIL, "#f4f2ec"], [327.1, -1459.4, 0.55, 8.8, COVERED, "#8a6f50"], [329.6, -1461.7, 0.6, 8.0, COVERED, "#2f74ad"], [332.3, -1463.9, 0.44, 8.0, SAIL, "#f4f2ec"],
+          [337.8, -1465.5, 0.54, 7.6, SAIL, "#e6dcc8"], [340.0, -1468.3, 0.54, 6.3, OPEN, "#f4f2ec"], [342.4, -1469.2, 0.42, 6.4, OPEN, "#f4f2ec"], [328.9, -1453.2, 2.02, 8.1, SAIL, "#f4f2ec"],
+          [320.8, -1448.7, 2.11, 6.1, OPEN, "#ece6cf"], [314.1, -1444.4, 2.09, 8.5, SAIL, "#f4f2ec"], [317.5, -1442.5, 2.21, 6.2, COVERED, "#7f9a94"], [336.4, -1420.8, 0.57, 6.2, OPEN, "#f4f2ec"],
+          [338.6, -1422.4, 0.42, 5.8, OPEN, "#e6e2d4"], [341.5, -1416.6, 0.64, 6.2, COVERED, "#2f7fd0"], [336.2, -1415.8, 0.6, 8.0, SAIL, "#f4f2ec"], [334.2, -1413.9, 0.64, 5.9, OPEN, "#d8d9cf"],
+          [341.3, -1409.6, 0.55, 8.4, SAIL, "#d8d9cf"], [338.8, -1406.9, 0.54, 7.3, COVERED, "#2468ad"], [335.7, -1404.9, 0.54, 6.1, OPEN, "#d8d9cf"], [343.0, -1398.6, 0.55, 10.0, SAIL, "#f4f2ec"],
+          [346.1, -1401.3, 0.58, 9.7, COVERED, "#b9b8ae"], [349.5, -1402.5, 0.48, 11.3, COVERED, "#c3c8c8"], [339.8, -1397.3, 0.57, 10.0, COVERED, "#4f8fb8"]]
+
 
 def main():
     photo = Photo(pathlib.Path(sys.argv[1]), 2025)
@@ -256,7 +265,7 @@ def main():
     for b in found:
         if not len(houses.query(hull(*b[:4]), "intersects")) and b[0] > DRAWN[0] + 4 and all(np.hypot(b[0] - o[0], b[1] - o[1]) > 1.7 for o in kept):
             kept.append(b)
-    kept = apart(kept) + BROOK + SAVEAN + HISINGSBRON
+    kept = apart(kept) + BROOK + SAVEAN + HISINGSBRON + RINGON
     OUT.write_text("[\n" + ",\n".join(json.dumps(b) for b in kept) + "\n]\n")
     print(len(kept), "boats:", [sum(b[4] == k for b in kept) for k in range(3)], "open, covered, sailing")
     if len(sys.argv) > 2:
