@@ -15,7 +15,7 @@ const DRY = ['#a08a5c', '#8b7650', '#6f5b40', '#7e7a4c'].map((h) => paint(h, 0))
 const MAIN = rect(-26, 34.4, -13.7, 16.5), LINK = rect(-32, -25.8, -1.1, 5.3), WEST = rect(-39.8, -31.6, -6.9, 10.7), HALL = [-8.9, -0.1, 16.5, 20.1]; // HALL: the entrance
 const T = -0.35, FRONT = -20, WEST_END = -34.8; // the terrace as the city's survey has it (Baskarta): the cycle path runs right below
 const TERRACE = [[WEST_END, FRONT], [38.9, FRONT], [38.9, -21.9], [51, -21.9], [51, -7], [46, -3], [34, 7], [34, -13], [-25.9, -13], [-25.9, -1.1], [-31.6, -1.1], [-31.6, -6.9], [WEST_END, -6.9]];
-const TOWER = [45.5, -17.5], FOOT = 3.5, TOP = 13;
+const TOWER = [45.5, -17.5], FOOT = 3.5, TOP = 13, RIM = TOP + 2.2;
 const BEDS = [[-18, -10.6, 17.3, 19.1], [1.4, 5.8, 17.4, 19.3], [6.7, 13.2, 17.4, 19.3]];
 const BOLLARDS = [[-9.8, 21.9], [0.8, 21.9], [13.9, 18.4], [-18.7, 18.4]];
 const small = ([x, z]) => rect(x - 0.2, x + 0.2, z - 0.2, z + 0.2);
@@ -46,14 +46,30 @@ const thin = (d, list, hex) => {
   }
 };
 
+/** Low slopes all round up to a raised block in the middle, with a hipped roof of its own inside a dark strip for the gutter. All of it copper.
+ * Not to be seen from the street: the plan is off the city's aerial photo of 2025, the heights above the eaves are a guess, as high as they can be without showing from the street. */
+function roof(p, f) {
+  const [x0, x1, z0, z1] = [-26.95, 35.35, -14.65, 17.45], EAVES = TOP + 0.84;
+  const block = [-17.2, 28.4, -7, 10.5], middle = [-15.6, 25.7, -4.7, 7], FOOT_Y = TOP + 1.3;
+  const ring = ([a, b, c, d]) => [[a, c], [b, c], [b, d], [a, d]], outer = ring([x0, x1, z0, z1]), inner = ring(block);
+  outer.forEach((a, i) => {
+    const k = (i + 1) % 4;
+    f.quad(ROOF, [a[0], EAVES, a[1]], [outer[k][0], EAVES, outer[k][1]], [inner[k][0], FOOT_Y, inner[k][1]], [inner[i][0], FOOT_Y, inner[i][1]], [0, 1, 0]);
+  });
+  const [a, b, c, d] = middle;
+  p.block(block[0], block[1], EAVES, RIM, block[2], block[3], ROOF);
+  p.block(a - 0.4, b + 0.4, RIM - 0.3, RIM + 0.03, c - 0.4, d + 0.4, GUTTER);
+  p.block(a, b, RIM, RIM + 0.2, c, d, ROOF); f.hip(a, b, c, d, RIM + 0.2, RIM + 1.5, ROOF, { over: 0, end: 7.8 });
+}
+
 /** The main block: fourteen bays to the park and to the river, seven at the ends. */
 function body(p, f, drop) {
   const foot = p.grow(MAIN, 0.3), tall = { frame: EDGE, fw: 0.22, out: 0.04, bars: [3, 5], bar: SASH, thick: 0.016, sill: 0.16 };
   f.walls(foot, -drop, FOOT - 0.3, STONE); f.band(MAIN, FOOT - 0.3, FOOT - 0.12, 0.42, EDGE); f.band(MAIN, FOOT - 0.12, FOOT + 0.12, 0.34, STONE); f.band(MAIN, FOOT + 0.12, FOOT + 0.3, 0.2, EDGE);
   f.walls(MAIN, FOOT + 0.3, TOP, BRICK);
   for (const [y0, y1, out, hex] of [[TOP, TOP + 0.2, 0.22, CORNICE], [TOP + 0.2, TOP + 0.42, 0.45, CORNICE], [TOP + 0.42, TOP + 0.72, 0.85, CORNICE], [TOP + 0.72, TOP + 0.86, 0.98, GUTTER]]) f.band(MAIN, y0, y1, out, hex);
-  f.hip(-26.95, 35.35, -14.65, 17.45, TOP + 0.84, TOP + 2.2, ROOF, { over: 0, end: 15 });
-  p.block(3.4, 6.6, TOP + 1.6, TOP + 2.9, -0.6, 2.4, ROOF); p.limb([-13, TOP + 1, 9], [-13, TOP + 6.5, 9], 0.05, 0.03, POST, 5);
+  roof(p, f);
+  p.block(9.4, 14, TOP + 0.6, RIM - 0.1, -9.6, -7, ROOF); p.limb([-13, RIM, 9], [-13, RIM + 3, 9], 0.05, 0.03, POST, 5);
   edges(MAIN).forEach((e, side) => {
     const n = side % 2 ? 7 : 14, bay = e.len / n;
     f.row(e, n, 4.8, 1.6, 3.15, { ...tall, lit: 0.35 }); f.row(e, n, 10.35, 1.5, 1.6, { ...tall, bars: [3, 2], lit: 0.25 });
