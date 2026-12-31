@@ -77,7 +77,7 @@ function dragonen(p, f, drop) {
   for (const [a, b, seed] of [[NW, NE, 1], [SW, NW, 2], [SE, SW, 3]]) {
     const e = side(a, b, inner), w = onWall(f, e, 0, seed, seed > 1);
     w.quad(STONE, 0, e.len, low, 0.8);
-    w.grid(BRICK, 0.8, EAVE, w.cols(Math.round(e.len / 3.2), 1.6), [0, 1, 2, 3, 4].map((k) => [1.6 + LIFT * k, 3.05 + LIFT * k]), window2(w));
+    w.grid(BRICK, 0.8, EAVE, seed === 1 ? w.cols(2, 1.6, 0, 5.1) : w.cols(Math.round(e.len / 3.2), 1.6), /* no. 17 stands before the rest of the northern wall */ [0, 1, 2, 3, 4].map((k) => [1.6 + LIFT * k, 3.05 + LIFT * k]), window2(w));
   }
   // Roof: a skirt of sheet, the wall of the attic behind it along the hollow front, and tiles down to the yard
   const plain = [[-0.45, EAVE], [4, 17], [8, 17.9], [null, EAVE]], high = [[-0.45, EAVE], [3.6, 16.9], [3.7, 18.6], [11, 19], [11.1, 17.6], [null, EAVE]];

@@ -2,7 +2,7 @@
 // Known from the city museum's programme: the two houses of 1880, plain, with saddle roofs. Read off its photo of the corner of Sprängkullsgatan: level boards over
 // brick with pale joints, shop windows with a flat arch, slabs over the windows, wide eaves, a sheet roof with a cut corner. The colours, the
 // balcony on the corner, the plant round its door and the wide chimney follow the notes on a colour photo in docs/reference/klippan-karl-johansgatan-hotel.md.
-// Read off the city's aerial photo: where one house ends and the next begins, the windows towards Haga Nygata, roofs and chimneys. Guesses: heights to about half a metre, the fronts on Husargatan and most of the one on Sprängkullsgatan, ground floors and doors of the
+// Read off the city's aerial photo: where one house ends and the next begins, the windows towards Haga Nygata, roofs and chimneys. The corner house's front on Sprängkullsgatan is measured in a photo from the street (KartaView, 28 April 2025): eight axes, the door, floors and eaves; the house beside it has its eaves from the city's base map. Guesses: the western house's height to about half a metre, the fronts on Husargatan, ground floors and doors of the
 // two western houses, all yards. Signs are left out.
 import { paint } from '../../core/landmark-kit.js';
 import { front } from './haga-corners.js';
@@ -115,7 +115,7 @@ function corner(p, f, drop) {
   under(f, L.trim, y, yS, yardS.a, yardS.b, I); under(f, L.trim, y, I, yardW.a, yardW.b, yW);
   gable(f, L.boards, nW, yS, y, R0, H, E[0].n, [north.b, nW]); gable(f, L.boards, yW, eS, y, R2, H, south.n, [east.a, eS]);
   chimneys(f, [[-375, 1000.4, H - 0.6, H + 1.35, 2, 0.8], [-375.2, 1007.4, H - 0.6, H + 1.1, 0.8, 0.8]]);
-  back(f, E, [1, 2], [1.1, 4.3, 7.5], { frame: L.trim, bar: SASH });
+  back(f, E, [1, 2], [3.7, 6.65], { frame: L.trim, bar: SASH }); for (const [e, n] of [[yardS, 1], [{ ...yardW, b: at(yardW, 6.6), len: 6.6 }, 2]]) f.row(e, n, 1, 1.05, 1.4, { frame: L.trim, bar: SASH, fw: 0.06, out: 0.02, bars: [1, 1], lit: 0.4, depth: 0 });
   // Low back part against the yard, one floor under a flat lead roof.
   f.walls(ANNEX, -drop, 2.3, L.boards); p.prism(p.grow(ANNEX, 0.1), 2.2, 2.35, RIM, sheet('#a2a5a5'));
 }

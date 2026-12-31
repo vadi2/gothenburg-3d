@@ -10,13 +10,13 @@ import { dormer, edge, off } from './linne-row.js';
 import { UNLIT, ROOM } from './facade.js';
 
 const flat = (h) => paint(h, 0), UP = [0, 1, 0], DOWN = [0, -1, 0];
-const PLASTER = flat('#c6ab88'), STONE = paint('#aaa4a0', 'granite'), JOINT = flat('#77736f'), BRICK = paint('#8a6a5e', 'brick'), GREEN = flat('#3f5a53'), DARK = flat('#2a2422'), PANEL = flat('#4a2f2a');
+const PLASTER = flat('#c6ad95'), STONE = paint('#a8a6a3', 'granite'), JOINT = flat('#77736f'), BRICK = paint('#8a6a5e', 'brick'), GREEN = flat('#3f5a53'), DARK = flat('#2a2422'), PANEL = flat('#4a2f2a');
 const SHEET = paint('#a4594c', 'copper'), RIM = paint('#7d463d', 'copper'), PIPE = flat('#7a4a40'), SOFFIT = flat('#cdbfa8'), STEEL = flat('#b9bcbc'), VENT = flat('#6d5a52');
 const O = [-371.5, 1029.2], L = (x, z) => [x - O[0], z - O[1]];
 
 // Along the street from north to south; `t` runs that way, heights are above the pavement at the entrance.
 const A = L(-370.1, 1014.7), B = L(-371.65, 1038.1), YARD = [L(-383.3, 1013.8), L(-384.5, 1032.7)], LOW = [L(-386.2, 1013.6), L(-387.4, 1032)];
-const BAND = 4.13, EAVE = 14.4, BREAK = 18.1, RIDGE = 18.7, IN = 2.85, HIGH = 16.05;
+const BAND = 4.13, EAVE = 14.4, BREAK = 18.1, RIDGE = 18.7, IN = 2.85, HIGH = 16.05, TOP = 16.33; // HIGH = the front edge of the roof over the stairs, TOP = where their wall meets it
 const PLAIN = 18.7; // where the plaster ends and the brick begins
 const SILLS = [[2.33, BAND], [5.53, 7.05], [8.83, 10.33], [11.98, 13.58]];
 const STAIR = [7.55, 12];
@@ -92,7 +92,7 @@ function house(p, f, drop) {
   bay(w, low, 1.33, 4.95, 1.35, 3.85, [[0.13, 1.23], ...SILLS], three);
   bay(w, low, 4.95, STAIR[0], 5.05, 7.45, [[0.13, 1.23], SILLS[0]], three, BAND, PLASTER, BAND); bow(f, w, 4.95, STAIR[0], 5.05, 7.45, SILLS.slice(1), [6.05, 6.9]);
   const flights = [[-0.05, 2.25], [3.13, 5.43], [6.4, 8.73], [9.58, 11.93], [12.73, 15.03]];
-  bay(w, low, ...STAIR, 8.85, 10.75, flights, (k) => ({ ...stairs(k), rails: k ? [flights[k][0] + 0.85] : [] }), BAND, PLASTER, HIGH);
+  bay(w, low, ...STAIR, 8.85, 10.75, flights, (k) => ({ ...stairs(k), rails: k ? [flights[k][0] + 0.85] : [] }), BAND, PLASTER, TOP);
   w.quad(STONE, STAIR[1], 14.8, 3.39, BAND); w.quad(STONE, STAIR[1], 12.5, low, 3.39); entrance(f, w, 12.5, 14.8); bow(f, w, STAIR[1], 14.8, 12.2, 14.62, SILLS.slice(1), [13.05, 14.05]);
   bay(w, low, 14.8, PLAIN, 16.2, 18.25, [[0.41, 1.13], ...SILLS], () => ({ n: 2 }));
   bay(w, low, PLAIN, len, 20.1, 22.6, [[2.03, 3.85], [5.1, 7.07], [8.5, 10.1], [11.58, 13.25]], () => ({ n: 2 }), 3.97, BRICK);
@@ -102,7 +102,7 @@ function house(p, f, drop) {
 
   // Eaves: a thin edge of sheet, broken by the stairs
   const over = 0.45, y = EAVE + 0.12;
-  for (const [a, b] of [[-0.3, STAIR[0]], [STAIR[1], len + 0.3]]) w.box(SOFFIT, a, b, EAVE - 0.02, EAVE + 0.04, 0, over - 0.03);
+  for (const [a, b] of [[-0.3, STAIR[0]], [STAIR[1], len + 0.3]]) w.box(SOFFIT, a, b, EAVE - 0.02, EAVE + 0.04, 0, over - 0.03, false);
   for (const [a, b] of [[-0.3, STAIR[0]], [STAIR[1], len + 0.3]]) w.quad(RIM, a, b, EAVE - 0.06, y, over);
 
   // The other walls. The one to the north stands over the neighbour's roof, the brick one stands free before Dragonen.
@@ -111,8 +111,9 @@ function house(p, f, drop) {
   const back = L(-373.9, 1038.35); wall(STONE, B, back, low, 3.97, [0, 0, 1]); wall(BRICK, B, back, 3.97, EAVE, [0, 0, 1]);
   const yard = edge(nw, sw), strip = edge(lnw, lsw), glass = { frame: GREEN, bar: GREEN, bars: [1, 0], fw: 0.06, out: 0.02, lit: 0.35, depth: 0 };
   wall(PLASTER, nw, sw, 5.9, EAVE, [-1, 0, 0]); wall(PLASTER, lnw, lsw, low, 5, [-1, 0, 0]);
-  for (const s of [7, 9.1, 11.98]) f.row(yard, 6, s, 1.5, 1.45, glass);
-  for (const s of [0.3, 3.1]) f.row(strip, 6, s, 1.5, 1.4, glass);
+  for (const s of [8.83, 11.98]) f.row(yard, 6, s, 1.5, 1.45, glass);
+  for (const s of [0.3, 3.1]) f.row(strip, 6, s, 1.5, 1.4, { ...glass, skip: (i) => i > 2 }); // the southern half stands behind a house in the yard
+  f.quad(SOFFIT, V(lnw, 4.85), V(lsw, 4.85), V(off(lsw, strip.n, 0.3), 4.85), V(off(lnw, strip.n, 0.3), 4.85), DOWN);
   f.quad(SHEET, V(off(lnw, strip.n, 0.3), 4.95), V(off(lsw, strip.n, 0.3), 4.95), V(sw, 6.2), V(nw, 6.2), [-0.3, 1, 0]);
   wall(RIM, off(lnw, strip.n, 0.3), off(lsw, strip.n, 0.3), 4.85, 4.95, [-1, 0, 0]);
 
@@ -129,10 +130,11 @@ function house(p, f, drop) {
   for (const q of [[s0, eS, r1], [s0, r1, s1], [s1, r1, wS]]) f.tri(SHEET, ...q, [0, 0, 1]);
   f.quad(SHEET, [s0[0], EAVE - 1, s0[2]], [s1[0], EAVE - 1, s1[2]], s1, s0, [0, 0, 1]);
   face(sun, E(end, over, y), E(len + 0.3, over, y), E(len + 0.3, -2.4, rise(-2.4)), E(end, -2.4, rise(-2.4)));
-  f.tri(BRICK, P(len, EAVE, 0), P(len, rise(0), 0), P(len, rise(-2.2), -2.2), w.A); f.quad(RIM, E(len + 0.3, over, y - 0.1), E(len + 0.3, over, y), E(len + 0.3, -2.4, rise(-2.4)), E(len + 0.3, -2.4, rise(-2.4) - 0.1), w.A);
-  f.quad(SOFFIT, E(len, over, y - 0.1), E(len + 0.3, over, y - 0.1), E(len + 0.3, -2.4, rise(-2.4) - 0.1), E(len, -2.4, rise(-2.4) - 0.1), DOWN);
+  f.tri(BRICK, V(B, EAVE), V(B, rise(0)), V(back, rise(-2.2)), [0, 0, 1]); f.tri(BRICK, V(B, EAVE), V(back, rise(-2.2)), V(back, EAVE), [0, 0, 1]); f.quad(RIM, E(len + 0.3, over, y - 0.1), E(len + 0.3, over, y), E(len + 0.3, -2.4, rise(-2.4)), E(len + 0.3, -2.4, rise(-2.4) - 0.1), w.A);
+  f.quad(RIM, E(len + 0.3, over, EAVE - 0.06), E(len + 0.3, over, y - 0.1), E(len + 0.3, 0, y - 0.1), E(len + 0.3, 0, EAVE - 0.06), w.A); f.quad(RIM, E(len + 0.3, 0, EAVE - 0.06), E(len + 0.3, 0, rise(0) - 0.1), E(len, 0, rise(0) - 0.1), E(len, 0, EAVE - 0.06), w.N.map((v) => -v));
+  f.quad(SOFFIT, E(len - 0.05, over, y - 0.1), E(len + 0.3, over, y - 0.1), E(len + 0.3, -2.4, rise(-2.4) - 0.1), E(len - 0.05, -2.4, rise(-2.4) - 0.1), DOWN);
   // Undersides of the eaves to the north and the yard
-  const n0 = [e0[0], e0[2]], n1 = [w0[0], w0[2]], w1 = W(yard.len, over, y); wall(RIM, n0, n1, y - 0.1, y, [0, 0, -1]); wall(RIM, n1, [w1[0], w1[2]], y - 0.1, y, [-1, 0, 0]);
+  const n0 = [e0[0], e0[2]], n1 = [w0[0], w0[2]], w1 = W(yard.len, over, y); wall(RIM, n0, n1, EAVE - 0.03, y, [0, 0, -1]); wall(RIM, n1, [w1[0], w1[2]], EAVE - 0.03, y, [-1, 0, 0]);
   f.quad(SOFFIT, V(A, EAVE), V(nw, EAVE), V(n1, EAVE), V(n0, EAVE), DOWN); f.quad(SOFFIT, V(nw, EAVE), V(sw, EAVE), [w1[0], EAVE, w1[2]], V(n1, EAVE), DOWN);
 
   // The stairs rise through the eaves under a roof of their own
@@ -143,7 +145,7 @@ function house(p, f, drop) {
   for (const [t, s] of [[a, 1], [b, -1]]) f.quad(RIM, E(t, over, EAVE - 0.06), E(t, over, y), E(t, 0, rise(0)), E(t, 0, EAVE), w.A.map((v) => v * s)); // the cut ends of the eaves beside them
   const lid = (d) => H + ((over + 0.05 - d) * (BREAK + 0.05 - H)) / (over + IN + 0.15);
   for (const [t, s] of [[a, -1], [b, 1]]) {
-    const dir = w.A.map((v) => v * s); f.tri(SHEET, E(t, -0.35, EAVE), E(t, -0.35, lid(-0.35) - 0.1), E(t, -IN, BREAK), dir); f.quad(PLASTER, E(t, 0, EAVE), E(t, 0, HIGH), E(t, -0.35, lid(-0.35) - 0.1), E(t, -0.35, EAVE), dir);
+    const dir = w.A.map((v) => v * s); f.tri(SHEET, E(t, -0.35, EAVE), E(t, -0.35, lid(-0.35) - 0.1), E(t, -IN, BREAK), dir); f.quad(PLASTER, E(t, 0, EAVE), E(t, 0, TOP), E(t, -0.35, lid(-0.35) - 0.1), E(t, -0.35, EAVE), dir);
     f.quad(RIM, E(t + s * 0.3, over + 0.05, H - 0.1), E(t + s * 0.3, over + 0.05, H), E(t + s * 0.3, -IN - 0.1, BREAK + 0.05), E(t + s * 0.3, -IN - 0.1, BREAK - 0.05), dir);
   }
   // Round-headed dormers
