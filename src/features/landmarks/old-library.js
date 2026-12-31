@@ -52,14 +52,14 @@ function group(p, f, e, t, n, pitch = 1.86, w = 1.22) {
   for (let i = 0; i < n - 1; i++) { const q = on(e, t - half + (i + 0.5) * pitch, 0.02); lathe(f, ...q, [[0.27, UP], [0.27, 9.1], [0.2, 9.2], [0.2, 10.3], [0.27, 10.36], [0.27, 10.55], [0.2, 10.65], [0.18, 12.5], [0.28, 12.7], [0.28, 12.95], [0.2, 13.05], [0.18, 14.3], [0.3, 14.55], [0.3, 14.75]], STONE, 8); }
 }
 const groupHalf = (n) => (n * 1.86) / 2 + 0.12;
-/** Thin courses of rock-faced stone: along each a broken ridge that leans in and out; `busy` = openings [from, to] along the wall. */
-function rocks(f, e, y0, y1, busy) {
-  const N = [e.n[0], 0, e.n[1]], n = Math.round((y1 - y0) / 0.24), h = (y1 - y0) / n; let from = 0;
+/** Thin courses of rock-faced stone in three shades: along each a broken ridge that leans in and out; `busy` = openings [from, to] along the wall. */
+export function rocks(f, e, y0, y1, busy, shades = [ROCK, ROCK2, ROCK3], course = 0.24) {
+  const N = [e.n[0], 0, e.n[1]], n = Math.round((y1 - y0) / course), h = (y1 - y0) / n; let from = 0;
   for (const [u, v] of [...busy, [e.len, e.len]]) {
     const len = u - from; if (len > 0.1) for (let k = 0; k < n; k++) {
       const y = y0 + k * h, m = Math.max(1, Math.round(len / 0.3)), r = (i, q) => hash01(k * 41.3 + i * 7.9 + q * 23.1 + from * 5.7 + e.len * 3.1), P = (i, v2, d) => { const c = on(e, from + (len * Math.min(m, Math.max(0, i + (i > 0 && i < m ? (r(i, 1) - 0.5) * 0.7 : 0)))) / m, d); return [c[0], v2, c[1]]; };
-      const row = Array.from({ length: m + 1 }, (_, i) => { const joint = i === 0 || i === m || r(i, 2) < 0.3; return [P(i, y + 0.012, 0.012), P(i, y + h * (0.3 + r(i, 3) * 0.4), joint ? 0.02 : 0.03 + r(i, 4) * 0.045), P(i, y + h - 0.012, 0.018)]; }); let hex = ROCK;
-      for (let i = 0; i < m; i++) { if (r(i, 2) < 0.3) hex = [ROCK, ROCK2, ROCK3][Math.floor(r(i, 5) * 3)]; const [a, b, c] = row[i], [d, g, q] = row[i + 1]; f.fine.quad(hex, a, d, g, b, N); f.fine.quad(hex, b, g, q, c, N); }
+      const row = Array.from({ length: m + 1 }, (_, i) => { const joint = i === 0 || i === m || r(i, 2) < 0.3; return [P(i, y + 0.012, 0.012), P(i, y + h * (0.3 + r(i, 3) * 0.4), joint ? 0.02 : 0.03 + r(i, 4) * 0.045), P(i, y + h - 0.012, 0.018)]; }); let hex = shades[0];
+      for (let i = 0; i < m; i++) { if (r(i, 2) < 0.3) hex = shades[Math.floor(r(i, 5) * 3)]; const [a, b, c] = row[i], [d, g, q] = row[i + 1]; f.fine.quad(hex, a, d, g, b, N); f.fine.quad(hex, b, g, q, c, N); }
     }
     from = Math.max(from, v);
   }
