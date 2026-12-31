@@ -15,7 +15,7 @@ Built by T40 in `src/buildings/districts/gotabergsgatan.js`. Before, all of thes
 | Engelbrektsgatan, south side: (81,1174) | Red-brown brick, straight pale surrounds, a high ground floor of pale stone with round windows (s) | |
 | (99,1173) and (109,1175) | Grey-brown brick over pale stone, balconies (s) | The balconies' places; pale fronts on them |
 | (129,1161) | Yellow-brown brick over two floors of grey stone, pointed gables, a round corner under a pointed roof (s, small) | Number and places of the gables |
-| (172,1160) | Smooth salmon plaster, plain small windows over an arcade of tall round arches (s) | Its fronts on the side streets |
+| (172,1160) | Smooth salmon plaster, plain small windows over an arcade of tall round arches (s). In the game the windows have small gables over them | Its fronts on the side streets |
 | Corner of Aschebergsgatan (198,1141) | Dark red-brown brick, five floors over an arcade of rough grey stone; a gable, dark balconies near the corner (s). The relief over the corner door is missing in the game | What stands on Aschebergsgatan beyond the balconies |
 | North side: (157,1108) | White with rich hoods over a grey-green ground floor (s) | |
 | (188,1098) | Pale yellow, ornate, balconies far down the front (s) | Aschebergsgatan |
