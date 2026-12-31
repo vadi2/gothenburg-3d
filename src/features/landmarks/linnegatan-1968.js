@@ -17,9 +17,9 @@ import { row } from '../../yards/linnegatan-west-gardens.js';
 
 const sheet = (h) => paint(h, 'copper'), flat = (h) => paint(h, 0), V = ([x, z], y) => [x, y, z];
 const BRICK = paint('#a99666', 'brick'), COPPER = sheet('#9cc6b2'), FELT = flat('#62727e'), BEIGE = sheet('#c9bf98'), SCREEN = flat('#dad6ca'), SASH = flat('#4a3d36'), PALE = flat('#dcd7ca'), SHOP = flat('#3b3833'), FOOT = paint('#8d8781', 'granite'), VENT = flat('#b7bab8');
-const TIN = flat('#4d4c47'), PATINA = flat('#5f7d70'), BLACK = flat('#232423'), WALNUT = flat('#5f554b'), OFFICE = paint('#a08c6c', 'brick'), CONCRETE = flat('#a7a296'), PLASTER = flat('#c4beb0');
+const TIN = flat('#4d4c47'), PATINA = flat('#566b62'), BLACK = flat('#232423'), WALNUT = flat('#5f554b'), OFFICE = paint('#a08c6c', 'brick'), CONCRETE = flat('#a7a296'), PLASTER = flat('#c4beb0');
 /** The two fronts with balconies: sheet under and between the windows, their frames, the strips beside them, the balconies' fronts. */
-const GREEN = { sheet: TIN, sash: flat('#4b3430'), strip: PATINA, front: flat('#9aab92'), fin: flat('#3c5246') }, YELLOW = { sheet: flat('#c4a94e'), sash: flat('#a8925a'), strip: flat('#6d5444'), front: flat('#aaa79c'), fin: flat('#bdb7a9') };
+const GREEN = { sheet: TIN, sash: flat('#4b3430'), strip: PATINA, front: flat('#929c89'), fin: flat('#3c5246') }, YELLOW = { sheet: flat('#c4a94e'), sash: flat('#a8925a'), strip: flat('#6d5444'), front: flat('#aaa79c'), fin: flat('#bdb7a9') };
 const O = [-840, 1300], L = (x, z) => [x - O[0], z - O[1]], M = (a, b) => edge(L(...a), L(...b));
 const LOW = 30.8, HIGH = 35.3, FLOOR = 2.7, CANOPY = 11.9, UPPER = 14.25;
 /** Pairs of balconies: where each begins, counted from the southern end of the front, and how wide it is, how far in the wall behind it stands and how far out its front. */
@@ -121,9 +121,9 @@ function build(p, f, drop) {
     f.block(...at(STREET, to / 2), ...STREET.n, to, CANOPY - 0.2, CANOPY, 0.9, SHOP); }
   // The restaurant round the corner.
   for (const [e, t0, t1] of [[STREET, BLACK_FROM, STREET.len], [LOWS[4], 0, LOWS[4].len], [SOUTH, 0, 8.6]]) {
-    const G = front(f, e), n = Math.max(1, Math.round((t1 - t0) / 2.9)), w = (t1 - t0) / n; patch(e, BLACK, t0 - (e === STREET ? 0 : 0.012), t1 + (e === SOUTH ? 0 : 0.012), -drop, UPPER - 0.2, 0.012);
-    for (let i = 0; i < n; i++) { const t = t0 + w * (i + 0.5), y = Math.max(ground(e, t - w / 2), ground(e, t + w / 2)) + 0.45; G.window(t, 12.35, w - 0.3, 1.5, { ...o, frame: BLACK, bar: BLACK, bars: [1, 0], lit: 0.9 }); if (e !== STREET && 11.4 - y > 1.5) G.window(t, y, w - 0.3, 11.4 - y, { ...o, frame: BLACK, bar: BLACK, bars: [1, 0], lit: 0.9 }); }
-    G.block((t0 + t1) / 2, t1 - t0, 11.55, 12.15, 0.1, BLACK);
+    const G = front(f, e), n = Math.max(1, Math.round((t1 - t0) / 2.9)), w = (t1 - t0) / n; patch(e, BLACK, t0 - (e === STREET ? 0 : 0.012), t1 + (e === SOUTH ? SOUTH.len - t1 : 0.012), -drop, UPPER - 0.2, 0.012);
+    for (let i = 0; i < n; i++) { const t = t0 + w * (i + 0.5), y = Math.max(ground(e, t - w / 2), ground(e, t + w / 2)) + 0.3; G.window(t, 12.35, w - 0.3, 1.5, { ...o, frame: BLACK, bar: BLACK, bars: [1, 0], lit: 0.9 }); if (e !== STREET && 11.4 - y > 0.9) G.window(t, y, w - 0.3, 11.4 - y, { ...o, frame: BLACK, bar: BLACK, bars: [1, 0], lit: 0.9 }); }
+    { const to = e === SOUTH ? e.len : t1; G.block((t0 + to) / 2, to - t0, 11.55, 12.15, 0.1, BLACK); }
   }
   for (const t of SHOPS) { for (const s of [-GLASS, GLASS]) { const y = ground(STREET, t + s) + 0.4; F.window(t + s, y, 2.4, HEAD - y, { frame: SHOP, bar: SHOP, bars: [1, 0], fw: 0.09, out: 0.02, depth: 0.12, lit: 0.9 }); } door(p, F, t, 1.1, HEAD, { frame: SHOP, glass: SHOP, bar: SHOP, fw: 0.08 }); }
   for (const t of STAIRS) door(p, F, t, 1.5, Math.min(top, ground(STREET, t) + 3), { frame: SHOP, glass: SHOP, bar: SHOP, fw: 0.12 });
