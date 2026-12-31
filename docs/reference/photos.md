@@ -264,7 +264,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | victoriapassagen | goteborg.com guides (`Victoriapassagen_Emma-Backman_2510_2`) | Emma Backman, © | Oct 2025 (a) | The passage and the black house beside it | -76,382 / 164 (a) |
 | auction-house | goteborg.com guides (`Goteborgs-Auktionsverk_Klara-Hammerth_2507`) | Klara Hammerth, © | Jul 2025 (a) | Gable, green gateway and the higher part | by -3720,1989, the north front |
 | moat-steps | goteborg.com guides (`Storan_Sommarkampanj_Happy-Visuals_2109-1`) | Happy Visuals, © | Sep 2021 (a) | The moat's stone wall and landing | not placed |
-| moat-paddan | goteborg.com guides (`Paddan_Klara-Hammerth_2507-4`) | Klara Hammerth, © | Jul 2025 (a) | Grass bank, tour boat, stone bridge | 262,362 / 222 to 268,372 / 232 (placed on 31 December by the houses in it; Kungsportsbron from the east) |
+| moat-paddan | goteborg.com guides (`Paddan_Klara-Hammerth_2507-4`) | Klara Hammerth, © | Jul 2025 (a) | Grass bank, tour boat, stone bridge | 262,362 / 222 to 268,378 / 232 (placed on 31 December by the houses in it; Kungsportsbron from the east) |
 | storan-tram | goteborg.com guides (`Stora-Teatern_Klara-Hammerth_2505`) | Klara Hammerth, © | May 2025 (a) | Stora Teatern across the tram tracks | near 290,462 / 226 (a) |
 | mariagatan-corner | goteborg.com guides (`Hasselssons-Majorna_Emma-Backman_2409-11`) | Emma Backman, © | Sep 2024 (a) | Corner of a landshövdingehus with a café | by -2984,2522 (a) |
 | haga-cafe | goteborg.com guides (`Cafeva_Ellinore-Wagnervik_260709-5`) | Ellinore Wagnervik, © | Jul 2026 (a) | A grey boarded shop front | not placed |
