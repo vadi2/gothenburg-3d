@@ -6,7 +6,7 @@
 // the open top floor are in post-hotel-yard.js.
 // Drawn with the sculptor of landmarks-river.js, in world metres (east, north) with heights above the ground.
 
-import { SHEET, hotelYard, poolDeck } from './post-hotel-yard.js';
+import { SHEET, hotelYard, poolDeck, yardMaterials } from './post-hotel-yard.js';
 
 const glass = (hex, g = 1, lit = 0.35) => ({ hex, g, lit });
 const TAU = Math.PI * 2, chance = (k) => Math.abs(Math.sin(k * 127.1) * 43758.5453) % 1;
@@ -38,6 +38,7 @@ export function posthuset(s, ring, ground) {
   if (!ring) return;
   s.photo([BRICK], 'brick-yellow'); s.photo([GRANITE, STONE], 'granite-blocks'); s.photo([COLUMN], 'concrete', 0.8); s.photo([...PLANK, ...TILE, SLATE], 'concrete', 0.6);
   s.finish([COPPER, OAK, DOOR], 0.6); s.finish([IRON], 0.4);
+  yardMaterials(s);
   let rooms = 0;
   const [A, B] = WINGS, Z = ground(446, 92), all = WINGS.map(([e, n]) => [e, n]), kind = WINGS.map((w) => w[2]), next = (i) => all[(i + 1) % all.length];
 
@@ -325,19 +326,19 @@ export function posthuset(s, ring, ground) {
     clad(a, cut(a, b, 0.45), y0, TOP, first, ROWS, first === TILE ? 7 : 3.6, seed, [-half, half]); clad(cut(a, b, 0.55), b, y0, TOP, second, ROWS, second === TILE ? 7 : 3.6, seed + 5, [-half, half]);
     s.along(a, b); const w = length(a, b) * 0.05;
     if (half) inside(-w, w, [], TOP);
-    face(-w, w, y0, TOP - 0.7, -0.5, IRON);
+    face(-w, w, y0, half ? TOP : TOP - 0.7, -0.5, IRON);
     for (const d of [-1, 1]) s.quad(...(d < 0 ? [[-w, 0, Z + y0], [-w, 0.5, Z + y0], [-w, 0.5, Z + TOP], [-w, 0, Z + TOP]] : [[w, 0.5, Z + y0], [w, 0, Z + y0], [w, 0, Z + TOP], [w, 0.5, Z + TOP]]), IRON);
     for (let y = Math.max(y0, 0); y < TOP - 3; y += 3.1) face(-w + 0.08, w - 0.08, y + 0.15, y + 2.95, -0.46, glass('#7f95a3', 0.9, 0.7));
   }
   s.along(tower[1], tower[2]);
-  poolDeck(s, Z + DECK, -S2, OPEN - S2, 16.4, Z + TOP);
+  poolDeck(s, Z + DECK, -S2, OPEN - S2, 16.3, Z + TOP);
   for (const v of [1.9, 3.8, 5.6]) s.box(9.3, 10.8, v - 0.75, v + 0.75, Z + TOP - 0.6, Z + TOP + 0.5, '#dfe0dc');
-  s.at(0, 0, 0); s.cap([cut(tower[1], tower[2], OPEN / S2 / 2), tower[2], tower[3], cut(tower[0], tower[3], OPEN / N2 / 2)], Z + TOP - 0.6, '#3a3a38'); s.skin([...tower].reverse(), () => Z + TOP - 0.6, [...tower].reverse(), () => Z + TOP, IRON);
+  s.at(0, 0, 0); s.cap([cut(tower[1], tower[2], OPEN / S2 / 2), tower[2], tower[3], cut(tower[0], tower[3], (OPEN + 0.75) / N2 / 2)], Z + TOP - 0.6, '#3a3a38'); s.skin([...tower].reverse(), () => Z + TOP - 0.6, [...tower].reverse(), () => Z + TOP, IRON);
   const north = [[503.6, 125.6], [505.5, 119], [522.9, 122.9], [521, 129.5]], south = [[512.5, 104.5], [518, 86.6], [532.6, 90.8], [527.5, 107.6]];
   clad(north[2], north[3], -3, LINK, TILE, LOW, 2.6, 11); clad(north[0], north[1], COURT, LINK, TILE, LOW, 3, 12); clad(south[2], south[3], -3, LINK, PLANK, LOW, 2.5, 13); clad(south[0], south[1], COURT, LINK, PLANK, LOW, 3, 14);
   s.at(0, 0, 0); for (const r of [north, south]) s.cap(r, Z + LINK, '#3a3a38');
   hotelYard(s, Z + COURT, [[461.8, 123.6], [480.9, 63], [521.7, 63.5], [520.9, 74.7], [518, 86.6], [527, 107], [521.3, 129.6], [503.6, 125.6], [500.7, 135.4], [479.9, 129.2]],
-    { front: () => s.along(all[0], all[1]), clad, low: ROWS, brick: BRICK, planks: PLANK, tiles: TILE });
+    { front: () => s.along(all[0], all[1]), clad, rows: ROWS, brick: BRICK, planks: PLANK, tiles: TILE });
   // Way in at the back, between dark slots, and the gates of the yard under the tower.
   const back = (e) => ground(...e) - Z;
   s.along(south[2], south[3]); { const y = back([535, 100]); face(-3.6, 1.6, y, 3.9, 0.06, IRON); for (let i = 0; i < 4; i++) face(-3.4 + i * 1.22, -2.28 + i * 1.22, y + 0.1, 2.9, 0.1, HALL); for (const u of [-6.6, 4.4]) face(u, u + 1, y, 3.9, 0.06, IRON); s.lamp(-1, -0.6, Z + 3.6, 0, -1); }
