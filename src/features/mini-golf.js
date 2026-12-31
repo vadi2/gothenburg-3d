@@ -16,7 +16,7 @@ export default {
     const others = ctx.terraceAt;
     ctx.terraceAt = (x, z) => !!others?.(x, z) || onCourse(x, z); // no tall grass and no bushes
 
-    const turf = new T.Mesh(turfShape(T, ctx, edge), ctx.materials.cover(new T.MeshLambertMaterial({ color: '#78905f' }), 'lawn'));
+    const turf = new T.Mesh(turfShape(T, ctx, edge), ctx.materials.cover(new T.MeshLambertMaterial({ color: '#667a50' }), 'lawn'));
     const parts = [], solid = [], ground = ctx.heightAt; // the ground of the map: the turf is not on it yet
     /** A box on the ground at x, z: size, height of its lower side in the world, colour. */
     const block = ({ x, z, rot }, [w, h, d], y, colour, dx = 0, dz = 0) => parts.push([box(T, w, h, d, dx, y + h / 2, dz).rotateY(rot).translate(x, 0, z), colour]);
