@@ -9,6 +9,7 @@ const MAX_MISS = 0.12;  // m the mesh may miss the true ground by before a cell 
 const STEEP = [0.17, 0.3]; // m of rise per m, see pavedAt
 const TOWN = 0.9, STEEPER = 0.12; // from how paved on it is town, and how much steeper a short slope may be there: see bankAt
 const AROUND = 12, LEVEL = [0.12, 0.17]; // m each way, and the slope across them up to which it is level ground: all of STEEPER, none of it
+const LAID = [[-345, 266, -325, 286]]; // x0, z0, x1, z1: steep, and stone all the same. Between the houses beside the steps from Drottninggatan up to Ekelundsgatan
 const APRON = 1600;     // m of extra ground beyond the grid, hidden in the fog
 export const HILL = 35;  // m, height from which the grass has its hill colour
 /**
@@ -53,7 +54,7 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf, fi
    * steeper: beside a street that was made level there is one that is not there in reality, and it left scraps of grass between the slabs.
    */
   const bankAt = (x, z, slope) => {
-    if (slope <= STEEP[0]) return 0;
+    if (slope <= STEEP[0] || LAID.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) return 0;
     const town = (mapped(x, z) - TOWN) / (1 - TOWN);
     if (town > 0) {
       const across = Math.hypot(field.heightAt(x + AROUND, z) - field.heightAt(x - AROUND, z), field.heightAt(x, z + AROUND) - field.heightAt(x, z - AROUND)) / (2 * AROUND);

@@ -67,8 +67,8 @@ export default {
         dummy.rotation.y = Math.PI - m[i + 3] / 100;
         dummy.updateMatrix();
         const boat = { matrix: dummy.matrix.clone(), x: dummy.position.x, z: dummy.position.z, tint: new THREE.Color(tints[(i * 7 + k * 3 + (i >> 4)) % tints.length]) };
-        // Lines ashore: modelled towards +x (port, as the bow is +z), turned round when the quay is to starboard. They leave the
-        // gunwale, from inside the hull as the bow is narrow (x 0, y 0 in the model), and end (x 1, y 0) at a bollard 0.35 m in from the edge, which lies 0.6 m from the hull.
+        // Lines ashore: towards +x (port, as the bow is +z), turned round when the quay is to starboard. They leave the
+        // gunwale, from inside the hull as the bow is narrow, and end at a bollard 0.35 m in from the edge, which lies 0.6 m from the hull.
         if (m[i] & 4) dummy.rotation.y += Math.PI;
         dummy.updateMatrix();
         const a = dummy.matrix.elements, from = beam * 0.2, to = beam / 2 + 0.95;
@@ -78,9 +78,16 @@ export default {
           const ox = end * len * 0.51 * a[8], oz = end * len * 0.51 * a[10];
           posts.push({ matrix: new THREE.Matrix4().makeTranslation(px + ox, shore, pz + oz), x: px, z: pz, tint: WHITE });
         }
-        const rope = new THREE.Matrix4().makeBasis(
-          new THREE.Vector3((to - from) * a[0], shore + 0.26 - level - top, (to - from) * a[2]), new THREE.Vector3(0, 1, 0), new THREE.Vector3(a[8] * len / 2, 0, a[10] * len / 2));
-        ropes.push({ matrix: rope.setPosition(boat.x + from * a[0], level + top, boat.z + from * a[2]), x: boat.x, z: boat.z, tint: WHITE });
+        // Each bends over the edge of the quay, whatever its height: a straight one would run through the stone.
+        const rise = shore + 0.26 - level - top, bend = level + top + Math.max(0.66 * rise + 0.1, rise - 0.23);
+        for (const end of [-1, 1]) {
+          const place = (t, y, along) => new THREE.Vector3(boat.x + (from + (to - from) * t) * a[0] + (a[8] * end * along * len) / 2, y, boat.z + (from + (to - from) * t) * a[2] + (a[10] * end * along * len) / 2);
+          const line = [place(0, level + top, 0.72), place(0.66, bend, 0.92), place(1, shore + 0.26, 1.02)];
+          for (const p of [0, 1]) {
+            const way = line[p + 1].clone().sub(line[p]), side = new THREE.Vector3(-way.z, 0, way.x).normalize();
+            ropes.push({ matrix: new THREE.Matrix4().makeBasis(way, side.clone().cross(way).normalize(), side).setPosition(line[p]), x: boat.x, z: boat.z, tint: WHITE });
+          }
+        }
         return boat;
       });
       return { mesh, boats, see };
@@ -100,7 +107,7 @@ export default {
       });
       moored.push({ mesh: instances(build(THREE), boatMaterial(THREE, time, night, 0.8, { lit: 0.08 }), boats.length), boats, see: 700 });
     });
-    moored.push({ mesh: instances(mooringLines(THREE), boatMaterial(THREE, time, night, 0), ropes.length), boats: ropes, see: 120 });
+    moored.push({ mesh: instances(mooringLine(THREE), boatMaterial(THREE, time, night, 0), ropes.length), boats: ropes, see: 120 });
     moored.push({ mesh: instances(bollard(THREE), boatMaterial(THREE, time, night, 0), posts.length), boats: posts, see: 120 });
     /** Submit only the moored boats in view. */
     function pickMoored() {
@@ -439,13 +446,10 @@ function tourBoat(THREE) {
   return k.done();
 }
 
-/** Bow and stern line from the gunwale (x 0) to the bollards (x 1), bent over the edge of the quay, for a boat of unit half-length. */
-function mooringLines(THREE) {
+/** A stretch of mooring line, 1 m along x. */
+function mooringLine(THREE) {
   const k = kit(THREE);
-  for (const e of [-1, 1]) {
-    const mid = [0.66, 0.1, e * 0.92]; // over the edge of the quay
-    k.pole(0.018, [0, 0, e * 0.72], mid, '#d8cba6'); k.pole(0.018, mid, [1, 0, e * 1.02], '#d8cba6');
-  }
+  k.pole(0.018, [0, 0, 0], [1, 0, 0], '#d8cba6');
   return k.done();
 }
 
