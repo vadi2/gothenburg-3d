@@ -2,7 +2,7 @@
 import { DEPTH, FRAME, OBJECT, OBJECT_TEXTURES, SURFACE, offsets } from '../layout.js';
 import { packer, refresh } from './materials.js';
 import { createMorphs } from './morphs.js';
-import { roleOf, shines } from './roles.js';
+import { hasNoHeight, roleOf, shines } from './roles.js';
 
 const STEP = 512, F = offsets(FRAME), O = offsets(OBJECT), SAME = O.bindMatrix / 4; // bytes; STEP: objects lie at multiples of 256; SAME: the first numbers of an object, alike for all that stand at the origin
 if (O.size > STEP) throw new Error('scene/raster.js: an object needs more than STEP');
@@ -26,6 +26,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
   const S = GPUShaderStage, programs = new Map(), records = new WeakMap(), states = new WeakMap(), ways = new WeakMap(), failed = new Map();
   const morphs = createMorphs(THREE);
   let waiting = 0, frame = 0;
+  const nothing = device.createShaderModule({ label: 'nothing', code: '@fragment fn fs() {}' }); // for a depth without colours
 
   // ---------- What all draws share
   const frameLayout = device.createBindGroupLayout({ label: 'frame', entries: [{ binding: 0, visibility: S.VERTEX | S.FRAGMENT | S.COMPUTE, buffer: {} }] });
@@ -78,14 +79,14 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
   function pipelineOf(p, plan, o, m, role, to, turned, strip) {
     const { key: target, formats } = to, cull = ['back', 'front', 'none'][m.side];
     const variant = to.variant?.(o, m) ?? '', squares = o.isPoints && p.w.pointSize; // squares: see glsl/to-wgsl.js
-    const offset = m.polygonOffset ? [Math.round(-m.polygonOffsetUnits * UNIT), -m.polygonOffsetFactor] : [0, 0];
+    const high = role === 'height', offset = m.polygonOffset && !high ? [Math.round(-m.polygonOffsetUnits * UNIT), -m.polygonOffsetFactor] : [0, 0];
     const key = [target, variant, role, plan.key, topology(o), squares, strip, cull, turned, m.blending, m.transparent, m.premultipliedAlpha, m.blending === 5 ? [m.blendSrc, m.blendDst, m.blendSrcAlpha, m.blendDstAlpha] : '', m.depthTest, m.depthWrite, m.depthFunc, m.colorWrite, offset].join();
     let made = p.pipelines.get(key);
     if (made) return made;
     p.pipelines.set(key, made = { ready: null, done: null });
     const blend = blendOf(m), all = GPUColorWrite.ALL, laid = role === 'laid';
     const targets = formats.map((format, k) => {
-      if (role === 'depth') return { format, writeMask: 0 };
+      if (role === 'depth' || high) return { format, writeMask: 0 };
       if (target !== 'surface') return { format, blend };
       const { name } = SURFACE[k];
       if (laid && name !== 'colour' && name !== 'glow') return { format, writeMask: 0 };
@@ -95,9 +96,9 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     const wanted = {
       label: p.name, layout: p.pipelineLayout,
       vertex: { module: p.module, entryPoint: 'vs', buffers: squares ? plan.layout.map((b) => ({ ...b, stepMode: 'instance' })) : plan.layout },
-      fragment: { module: p.module, entryPoint: 'fs', targets },
+      fragment: { module: high ? nothing : p.module, entryPoint: 'fs', targets },
       primitive: { topology: kind, cullMode: lines || squares ? 'none' : cull, frontFace: turned ? 'cw' : 'ccw', ...(kind === 'line-strip' ? { stripIndexFormat: strip } : {}) },
-      depthStencil: { format: DEPTH, depthCompare: m.depthTest ? COMPARE[m.depthFunc] : 'always', depthWriteEnabled: m.depthWrite && m.depthTest, ...(lines ? {} : { depthBias: offset[0], depthBiasSlopeScale: offset[1] }) },
+      depthStencil: { format: DEPTH, depthCompare: m.depthTest ? COMPARE[m.depthFunc] : 'always', depthWriteEnabled: (m.depthWrite || high) && m.depthTest, ...(lines ? {} : { depthBias: offset[0], depthBiasSlopeScale: offset[1] }) },
     };
     const whole = to.describe?.(wanted, p, o, m) ?? wanted;
     if (to.now) { made.ready = device.createRenderPipeline(whole); return made; }
@@ -108,11 +109,11 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
 
   /** The same, without putting the long key together for each object of each picture: only when something in it has changed. */
   function pipelineFor(r, o, m, role, to, turned, strip) {
-    const c = r.made;
-    if (c && c.to === to.key && c.role === role && c.turned === turned && c.strip === strip && c.side === m.side && c.blending === m.blending && c.transparent === m.transparent && c.depthTest === m.depthTest && c.depthWrite === m.depthWrite
+    const c = r.made[role];
+    if (c && c.to === to.key && c.turned === turned && c.strip === strip && c.side === m.side && c.blending === m.blending && c.transparent === m.transparent && c.depthTest === m.depthTest && c.depthWrite === m.depthWrite
       && c.depthFunc === m.depthFunc && c.colorWrite === m.colorWrite && c.lifted === m.polygonOffset && c.units === m.polygonOffsetUnits && c.factor === m.polygonOffsetFactor) return c.pipeline;
     const pipeline = pipelineOf(r.program, r.plan, o, m, role, to, turned, strip);
-    r.made = { pipeline, to: to.key, role, turned, strip, side: m.side, blending: m.blending, transparent: m.transparent, depthTest: m.depthTest, depthWrite: m.depthWrite, depthFunc: m.depthFunc, colorWrite: m.colorWrite, lifted: m.polygonOffset, units: m.polygonOffsetUnits, factor: m.polygonOffsetFactor };
+    r.made[role] = { pipeline, to: to.key, turned, strip, side: m.side, blending: m.blending, transparent: m.transparent, depthTest: m.depthTest, depthWrite: m.depthWrite, depthFunc: m.depthFunc, colorWrite: m.colorWrite, lifted: m.polygonOffset, units: m.polygonOffsetUnits, factor: m.polygonOffsetFactor };
     return pipeline;
   }
 
@@ -198,7 +199,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     let r = own.get(m);
     if (r && r.version === m.version && r.geometry === geometry && r.colours === !!o.instanceColor && r.toneMapped === m.toneMapped && r.plan.same()) return r;
     const program = programOf(o, m);
-    r = { version: m.version, geometry, colours: !!o.instanceColor, program, plan: program.ok ? buffers.corners(o, geometry, program.w.attributes) : { same: () => true }, way: null, state: null, toneMapped: m.toneMapped, unlit: shines(m, o) };
+    r = { version: m.version, geometry, colours: !!o.instanceColor, program, plan: program.ok ? buffers.corners(o, geometry, program.w.attributes) : { same: () => true }, way: null, state: null, made: {}, toneMapped: m.toneMapped, unlit: shines(m, o) };
     own.set(m, r);
     return r;
   }
@@ -313,7 +314,9 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
       const role = roleOf(m, o), target = SURFACED.has(role) ? to : role && through;
       if (!target) { assembler.program(o, m); return; }
       const { program: p, plan } = recordOf(o, o.geometry, m);
-      if (p.ok) return pipelineOf(p, plan, o, m, role, target, o.matrixWorld?.determinant() < 0, stripOf(o.geometry)).done;
+      if (!p.ok) return;
+      const make = (as) => pipelineOf(p, plan, o, m, as, target, o.matrixWorld?.determinant() < 0, stripOf(o.geometry)).done;
+      return hasNoHeight(role, m) ? Promise.all([make(role), make('height')]) : make(role);
     },
     busy: () => waiting,
     /** name -> what is wrong, of the shaders that could not be made. */

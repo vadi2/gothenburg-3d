@@ -44,7 +44,7 @@ export const seenPlay = (ctx) => [
 ];
 
 /** Benches on the strip with birches on the edge of Heden, as doors.js takes them. That they look out over Heden is a guess. */
-export const HEDEN_BENCHES = [[544.8, 588], [551.3, 596.5], [557.8, 605], [565.4, 615]].map(([x, z]) => [x, z, 2.25]);
+export const HEDEN_BENCHES = [[545.9, 587.4], [552.2, 595.5], [558.6, 603.7], [567, 614.6], [571.2, 619.7]].map(([x, z]) => [x, z, 2.25]);
 /** Two long red-brown seats in the yard of Burgårdens gymnasium, each made of two benches. */
 export const BURGARDEN_BENCHES = [[1212, 704.05], [1213.9, 705.1], [1217.9, 707.3], [1219.8, 708.35]].map(([x, z]) => [x, z, -0.507]);
 
