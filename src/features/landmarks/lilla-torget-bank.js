@@ -1,6 +1,6 @@
 // The former Göteborgs Enskilda Bank, Lilla Torget 5 and Västra Hamngatan 1: a palace of brick with towers by Georg Krüger, 1888, lengthened along the square in 1904, and stripped to smooth
 // plaster by Nils Einar Eriksson in 1938, who kept the ground floor of cut blocks and round arches. After docs/reference/lilla-torget.md: the square's front from photographs in the national
-// register, the edge of the roof 17.7 m up from the city's base map, the roof with its long vault of glass from the air photo of 2025.
+// register, the edge of the roof (17.7 m over y = 0, 18.6 m over the street) from the city's base map, the roof with its long vault of glass from the air photo of 2025.
 // Guesses: Västra Hamngatan (here as the square), the granite doorway on the cut corner beyond "granite, with doors of bronze", the walls away from the streets.
 // Local frame: that of lilla-torget.js.
 import { paint } from '../../core/landmark-kit.js';
@@ -9,7 +9,7 @@ import { BLOCK, DOWN, UP, belt, sheet, skylight } from './lilla-torget.js';
 import { archivolt } from './sveahuset.js';
 
 const WALL = paint('#d9d2bf', 'ochre'), LOW = paint('#d3ccba', 'ochre'), TRIM = paint('#e6e0d0', 'ochre'), SIDE = paint('#e4e1d6', 'ochre'), FOOT = paint('#8a8782', 'granite'), STONE = paint('#8f8b86', 'granite');
-const SASH = paint('#8c8a7c', 0), OAK = paint('#6b4a33', 'wood'), BRONZE = paint('#4a3d2c', 0), SHEET = paint('#8fb39c', 'copper'), TOP = paint('#a7c3ac', 'copper'), LID = paint('#5a4438', 0), GREY = paint('#9a9da4', 'roofing'), GLASS = paint('#6d7d88', 'pane'), BAR = paint('#c9ccce', 0), PIPE = paint('#4b4640', 0), WOOD = paint('#a08a70', 'wood');
+const SASH = paint('#8c8a7c', 0), OAK = paint('#6b4a33', 'wood'), BRONZE = paint('#4a3d2c', 0), SHEET = paint('#8fb39c', 'copper'), TOP = paint('#8dac94', 'copper'), LID = paint('#5a4438', 0), GREY = paint('#9a9da4', 'roofing'), GLASS = paint('#6d7d88', 'pane'), BAR = paint('#c9ccce', 0), PIPE = paint('#4b4640', 0), WOOD = paint('#a08a70', 'wood');
 
 const X0 = 30.4, NE = 67.97, X1 = 70.2, CUT = 2.98, Z1 = 32.25, STRING = 4.75, EAVES = 17.7, DECK = 21;
 const STREET = [[X0, 0], [45.5, 0], [45.5, -0.22], [NE, -0.22], [X1, CUT], [69.98, Z1]];
@@ -58,7 +58,7 @@ function bank(p, f, drop) {
   { const e = fronts[2], [x, z] = at(e, e.len / 2); for (const s of [-1, 1]) f.block(x + e.n[1] * s * 1.36, z - e.n[0] * s * 1.36, ...e.n, 0.62, -drop, 3.9, 0.24, STONE); f.block(x, z, ...e.n, 3.5, 3.9, 4.5, 0.34, STONE); } // the corner's doorway of granite
   belt(f, STREET, STRING, STRING + 0.16, 0.12, TRIM); belt(f, STREET, STRING + 0.16, STRING + 0.32, 0.28, TRIM);
   belt(f, STREET, 16.55, 16.7, 0.08, TRIM); belt(f, STREET, 17.15, 17.35, 0.2, TRIM); belt(f, STREET, 17.35, 17.55, 0.42, TRIM); belt(f, STREET, 17.55, EAVES, 0.52, SHEET);
-  for (const [i, t] of [[0, 0.2], [0, 5.35], [1, 0.3], [1, 11], [3, 0.4], [3, 14.8]]) f.drain(fronts[i], t, -1.2, 17.2, { hex: PIPE, out: 0.14 });
+  for (const [i, t] of [[0, 5.35], [1, 0.3], [3, 14.8]]) f.drain(fronts[i], t, -1.2, 17.2, { hex: PIPE, out: 0.14 });
   // Walls over the neighbours: white towards Lilla Torget 4, with the whole line of the roof.
   const k = 2.9, S = [[X0, EAVES, -0.5], [NE + 0.2, EAVES, -0.7], [X1 + 0.5, EAVES, CUT - 0.2], [70.45, EAVES, Z1]], T = [[X0, DECK, k], [66.6, DECK, k], [67.3, DECK, 3.9], [67.1, DECK, Z1]];
   sheet(f, SIDE, [[X0, -drop, 0], [X0, EAVES, 0], [X0, DECK, k], [X0, DECK, Z1], [X0, -drop, Z1]], [-1, 0, 0]); f.tri(SIDE, [X0, EAVES, -0.5], [X0, EAVES, 0], [X0, DECK, k], [-1, 0, 0]);

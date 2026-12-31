@@ -72,7 +72,7 @@ function bay(f, e, t, k = 1) {
   if (k === 1) { const [a, b] = S(BAY / 2); if (t + BAY / 2 < e.len - 1) { f.block(a, b, ...n, 0.12, y + 1.3, y + 2, 0.06, CROSS); f.block(a, b, ...n, 0.5, y + 1.6, y + 1.72, 0.07, CROSS); } }
 }
 
-/** The hotel's doorway, two bays wide: a flat frame of smooth stone round a deep arch with a ring of studs, under a ledge. */
+/** The hotel's doorway, in the place of the two middle bays: a flat frame of smooth stone round a deep arch with a ring of studs, under a ledge. */
 function portal(p, f, x, z, n) {
   const on = onto(x, z, n), W = 2.65, r = 1.5, y = 2.95, top = 5.85, out = 0.3, K = 14, F = [n[0], 0, n[1]], P = (i, d) => { const a = (i / K) * Math.PI; return on(-Math.cos(a) * r, y + Math.sin(a) * r, d); };
   f.door(x, z, ...n, y + 1.25, 2.5, { frame: DARK, fw: 0.14, out: 0.05, glass: OAK, bars: [1, 1], panes: true, fan: true, arch: true, depth: 0.7 });

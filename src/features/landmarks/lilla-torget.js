@@ -120,7 +120,7 @@ function number3(p, f, drop) {
   sheet(f, YARD, [[PARTY, ye, 18.8], [PARTY, ry, ru], [PARTY, ye, 26]], [1, 0, 0]);
   const yard = rect(6.8, 12.5, 11.5, 18.9), low = 4.3; f.walls(yard, low, 12.2, YELLOW, true);
   for (const y of [5.6, 9.1]) { for (const z of [13.4, 17]) f.window(6.8, z, 1, 0, y, 1, 1.7, { frame: GREEN, fw: 0.05, out: 0.03, bars: [1, 2], depth: 0.12 }); for (const x of [8.2, 11]) { f.window(x, 11.5, 0, 1, y, 1, 1.7, { frame: GREEN, fw: 0.05, out: 0.03, bars: [1, 2], depth: 0.12 }); f.window(x, 18.9, 0, -1, y, 1, 1.7, { frame: GREEN, fw: 0.05, out: 0.03, bars: [1, 2], depth: 0.12 }); } }
-  for (const [x, k] of [[6.8, -1], [12.5, 1]]) f.quad(GLASS, [x, low + 0.1, 11.5], [x, low + 0.1, 18.9], [9.65, low + 1.1, 18.9], [9.65, low + 1.1, 11.5], [k * 0.3, 1, 0]); // glass over the yard since 1986
+  for (const [x, k] of [[6.8, -1], [12.5, 1]]) f.quad(GLASS, [x, low + 0.1, 11.5], [x, low + 0.1, 18.9], [9.65, low + 1.1, 18.9], [9.65, low + 1.1, 11.5], [k * 0.3, 1, 0]); // glass over the yard
   for (let z = 11.7; z < 18.9; z += 0.9) for (const x of [6.8, 12.5]) p.limb([x, low + 0.12, z], [9.65, low + 1.14, z], 0.03, 0.03, PIPE, 4);
   round3(p, f, 4.35, 0.35, 12.6); round3(p, f, 9.4, 0.35, 12.6);
   f.chimney(6.4, 1.9, 13, 15, 0.7, 0.6, DEEP); f.chimney(7.8, 1.9, 13, 15, 0.7, 0.6, DEEP); f.chimney(5, 14, 12.6, 15.1, 0.8, 1.2, YELLOW); f.chimney(10, 22.4, 13.4, 15.4, 1.1, 0.7, YELLOW);
@@ -142,17 +142,19 @@ function high4(f, x) {
     if (sill < 8) g.block(x, 0, ...N, 1.05, 4.62, sill - 0.2, 0.05, TRIM);
   }
 }
-/** The porch: columns with leaves on granite feet, a beam, and a balcony of pierced stone. */
+/** The porch: columns with leaves on granite feet, a beam, and a balcony behind a rail of pierced cast iron, painted white. */
 function porch4(p, f) {
   const x = MIDDLE, [S, P] = local(x, 0, N), out = 0.62;
-  f.door(x, 0, ...N, 3.5, 1.5, { frame: TRIM, fw: 0.16, out: 0.08, glass: DOOR, fan: false, panes: false, bars: [1, 1], depth: 0.5 });
+  f.door(x, 0, ...N, 3.5, 1.5, { frame: TRIM, fw: 0.16, out: 0.08, glass: DOOR, fan: true, panes: false, bars: [1, 1], depth: 0.5 });
   const y = f.threshold(x, -1, ...N, 2);
   f.block(x, 0, ...N, 1.7, -2, y + 0.12, 0.5, FOOT); f.block(x, 0, ...N, 1.7, -2, y - 0.03, 0.85, FOOT);
   for (const s of [-1, 1]) {
     const q = S(s * 1.14, 0, out - 0.2);
     f.block(...P(s * 1.14), ...N, 0.66, -2, 0.55, out + 0.14, FOOT); f.block(...P(s * 1.14), ...N, 0.56, 0.55, 0.72, out + 0.08, TRIM);
     p.cyl(0.24, 0.27, 0.14, 12, TRIM, q[0], 0.79, q[2]); p.cyl(0.175, 0.215, 2.2, 12, TRIM, q[0], 1.96, q[2]); p.cyl(0.3, 0.18, 0.4, 8, SHADE, q[0], 3.26, q[2]); p.cyl(0.34, 0.3, 0.08, 4, TRIM, q[0], 3.5, q[2]);
-    for (let k = 0; k < 8; k++) p.ball(0.07, TRIM, q[0] + Math.cos((k * Math.PI) / 4) * 0.27, 3.32 + (k % 2) * 0.1, q[2] + Math.sin((k * Math.PI) / 4) * 0.27);
+    // Two rows of leaves that bend outwards, and the curls under the corners.
+    for (let k = 0; k < 16; k++) { const c = Math.cos((k * Math.PI) / 8 + Math.PI / 8), d = Math.sin((k * Math.PI) / 8 + Math.PI / 8), y = k % 2 ? 3.06 : 3.18, r = k % 2 ? 0.17 : 0.2; p.limb([q[0] + c * r, y, q[2] + d * r], [q[0] + c * (r + 0.09), y + 0.17, q[2] + d * (r + 0.09)], 0.05, 0.045, k % 2 ? TRIM : WHITE, 5); }
+    for (const u of [-1, 1]) for (const v of [-1, 1]) p.limb([q[0] + u * 0.2, 3.42, q[2] + v * 0.27], [q[0] + u * 0.3, 3.42, q[2] + v * 0.2], 0.065, 0.065, TRIM, 8);
     f.block(...P(s * 1.14), ...N, 0.42, 0.72, 3.46, 0.1, TRIM); f.block(...P(s * 1.34), ...N, 0.4, 4.55, 5.35, out + 0.1, TRIM); f.block(...P(s * 1.34), ...N, 0.5, 5.35, 5.46, out + 0.15, TRIM); p.ball(0.12, TRIM, ...S(s * 1.34, 5.52, out - 0.1));
   }
   f.block(x, 0, ...N, 2.9, 3.54, 3.95, out + 0.02, TRIM); f.block(x, 0, ...N, 2.9, 3.95, 4.36, out - 0.04, WHITE); f.block(x, 0, ...N, 3.2, 4.36, 4.55, out + 0.24, TRIM);

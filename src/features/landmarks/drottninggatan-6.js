@@ -1,7 +1,7 @@
 // Drottninggatan 6, which the insurance company next door had rebuilt in 1897 by Yngve Rasmussen to go with Sveahuset: orange brick on a ground floor of brick and stone in turns, pairs of arched
 // windows under arches of both; four bays with a floor of round-headed windows and a low attic over them, then three lower ones with square windows from about 1927. After
-// docs/reference/lilla-torget.md: photographs in the national register, the edge of the roof (16.5 and 13.8 m) from the city's base map, the roofs from the air photo of 2025.
-// Guesses: how wide each part is (from the bays and the roofs), the walls and windows away from the street, the depth of the sunk yard of glass.
+// docs/reference/lilla-torget.md: photographs in the national register, the edge of the roof (16.5 and 13.8 m over y = 0) from the city's base map, the roofs from the air photo of 2025.
+// Guesses: the year of the lower three bays, how wide each part is (from the bays and the roofs), the walls and windows away from the street, the depth of the sunk yard of glass.
 // Local frame: that of lilla-torget.js; the front on Drottninggatan looks towards +z.
 import { paint } from '../../core/landmark-kit.js';
 import { arch } from './facade.js';
@@ -11,7 +11,7 @@ import { BLOCK, UP, belt, sheet, skylight } from './lilla-torget.js';
 import { archivolt } from './sveahuset.js';
 
 const BRICK = paint('#c48b58', 'brick'), PALE = paint('#cda06d', 'brick'), STONE = paint('#988579', 'ochre'), DARK = paint('#7f6f65', 0), TRIM = paint('#a59387', 'ochre'), PLAIN = paint('#cbbfa8', 'ochre');
-const SASH = paint('#4b2b23', 0), LEAF = paint('#6e4532', 'wood'), COPPER = paint('#8fb39c', 'copper'), TOP = paint('#b3ccb8', 'copper'), GLASS = paint('#4f5f69', 'pane'), CREAM = paint('#d9dccb', 'copper'), PIPE = paint('#51474a', 0);
+const SASH = paint('#4b2b23', 0), LEAF = paint('#6e4532', 'wood'), COPPER = paint('#8fb39c', 'copper'), TOP = paint('#a0bda7', 'copper'), GLASS = paint('#4f5f69', 'pane'), CREAM = paint('#d9dccb', 'copper'), PIPE = paint('#51474a', 0);
 const N = [0, 1], Z = 57.1, X0 = 19.2, X1 = 28.9, X2 = 41.75, STRING = 4.3, FIRST = 5.6, SPRING = 8.65, HIGH = 16.5, LOW = 13.8;
 
 const wall = (f, hex, a, b, y0, y1, n) => f.quad(hex, [a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], [n[0], 0, n[1]]);
