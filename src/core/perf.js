@@ -37,6 +37,7 @@ const MIN_SPREAD = 400;      // m; smaller meshes are culled well enough as a wh
 const ROUNDS = 8;            // looks after which every tile was looked at, also those that the distance cannot have changed: some move, some are taken out
 const LOOSE = new Set(['roads', 'pitches', 'cemetery-wall', 'cemetery-gate']); // meshes with every corner once per triangle, if they have no index
 const MANY = 16;             // children that make a group worth watching, also if none of them is ever culled here
+const IDLE = 5;              // frames in which nothing was left to fold: what stands round the player can be unfolded
 const SHADOW_ONLY = [1 << SHADOW_LAYER, 1 << MOVING_LAYER];
 const MIN_PIXELS = { standard: 3, cinematic: 1 };        // skip instances smaller than this (measured at 720 px height, 60° fov)
 const PX = 720 / (2 * Math.tan(Math.PI / 6));
@@ -94,7 +95,7 @@ export function optimiseScene(ctx, warm) {
     }
   }
   const near = new Set(); // objects that have come into reach, and may be drawn any moment: unfolded in spare time, before that
-  let standing = false, preparing = false; // the start is over; a landing is being prepared
+  let standing = false, preparing = false, idle = 0; // the start is over; a landing is being prepared; frames of the start without anything to fold
   const once = renderer.isWebGLRenderer ? oneCopy(renderer.getContext()) : null; // our WebGPU renderer reads the arrays, for its rays
   if (once) ctx.whenBuilt(() => { for (const { mesh } of tiled) delete mesh.geometry.userData.tiles; once.again(); }); // the squares have the lists themselves
   function adopt(mesh) {
@@ -294,12 +295,16 @@ export function optimiseScene(ctx, warm) {
     even = !even && stats.farModels > 3; // the largest, then turn and turn about
     if (measuring && (even || !making)) { if (ctx.spare(() => measuring.next().done)) measuring = null; }
     else if (making && ctx.spare(() => making.next().done)) making = null;
-    else if (once && !standing && !making) ctx.spare(() => !once.foldNext());
+    else if (once && !standing && !making) ctx.spare(() => {
+      const more = once.foldNext();
+      idle = more ? 0 : idle + 1;
+      return !more;
+    });
     nearPlane(ctx);
     cull();
     if (once) {
-      const { active } = ctx.loading, landed = !standing && !active && ctx.mode === 'ride';
-      if (landed || (standing && active && !preparing)) for (const { object } of culled) if (object.layers.mask) near.add(object); // also what was in reach before, but behind you
+      const { active } = ctx.loading, arriving = standing ? active && !preparing : idle === IDLE && ctx.mode === 'ride'; // main.js begins every start where one will land
+      if (arriving) for (const { object } of culled) if (object.layers.mask) near.add(object); // also what was in reach before, but behind you
       if (!standing && !active) { standing = true; once.enough(); } // also if a download was given up: then whenBuilt() never comes
       preparing = standing && active;
       if (near.size) ctx.spare(unfoldNext);

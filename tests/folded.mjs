@@ -69,6 +69,11 @@ for (const Type of [Uint16Array, Uint32Array]) {
   say(get && Object.getOwnPropertyDescriptor(whole.index, 'array').get === get, 'a list that takes no memory is not asked for');
   // What comes into reach is unfolded before it is drawn; a list that is only put together when somebody asks is left alone here too
   const near = { attributes: { position: attribute(kept.slice(), 3) }, index: attribute(list.slice(), 1) };
+  const first = { attributes: {}, index: attribute(list.slice(), 1) };
+  once.keep(first);
+  while (once.foldNext());
+  once.unfold(first);
+  say(!folded(first.index) && !once.foldNext() && !folded(first.index), 'what stands round the start stays unfolded, also while the rest is still being folded');
   once.keep(near);
   while (once.foldNext());
   const waited = folded(near.attributes.position) && folded(near.index);

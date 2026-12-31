@@ -93,7 +93,12 @@ export function oneCopy(gl) {
     },
     enough,
     unfold({ attributes, index }) {
-      for (const a of [index, ...Object.values(attributes)]) if (folded.has(a?.data ?? a)) void (a.data ?? a).array;
+      for (const a of [index, ...Object.values(attributes)]) {
+        const own = a?.data ?? a;
+        if (!folded.has(own)) continue;
+        void own.array;
+        waiting.delete(own); // and it stays so, also while the rest is still being folded
+      }
     },
     foldNext,
   };
