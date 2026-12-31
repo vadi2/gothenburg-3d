@@ -1,4 +1,4 @@
-// Roofs of the two blocks along Kungsgatan between the cathedral and Östra Hamngatan, which the map drew as one flat lid each: glass over yards, solar panels, terraces, slopes to the streets.
+// Roofs of the two blocks along Kungsgatan between the cathedral and Östra Hamngatan, which the map drew as one flat lid each: glass over yards, solar panels, terraces, slopes to the streets; and of the black slate block at Vallgatan.
 // Read off the city's aerial photo of 2025; how high each level stands over the eaves is a guess from the shadows. The walls stay as they are. docs/reference/centre-from-above.md
 import { frame, within } from './inner-roofs.js';
 import { houseAt } from './settle.js';
@@ -70,11 +70,26 @@ const LONGER = [
 ];
 const HIPPED = [red.along(RED, 0, [-7.4, 2.8], [45, 49.5], { rise: 2.6, ...DOWN }), red.along(PINK, 2.6, [-7.4, 2.7], [33, 45]), red.along(RED, 1.2, [-7.5, 6.8], [25, 33]), ...each([42.6, 39.4], (v) => red.along('light', 4, [-3.2, -1.8], [v - 1, v + 1]))];
 
+// The black slate block at Vallgatan and Västra Hamngatan, `u` along Vallgatan from the corner: a long roof with round-topped dormers, a steep corner house round a small square yard, wings round
+// the long yard; pale green sheet and a pyramid of glass north of them.
+const slt = frame(-240.9, 431, 44.6, -12.7), INK = 'quaySheet';
+const SLATE = [
+  slt.along(INK, 0, [16, 64.7], [0, 9], { rise: 3.6, ridge: 0.62 }), slt.across(INK, 0, [16.5, 27.2], [0, 6], { rise: 3.4 }), ...each([29.2, 33.4, 37.5, 41.7, 45.9, 50.1, 54.4], (u) => slt.across(INK, 0.9, [u - 0.75, u + 0.75], [0.7, 4], { rise: 0.75, arch: 'soot' })),
+  slt.along(INK, 0, [-2.5, 16], [0, 4], { rise: 3, ...UP }), slt.across(INK, 0, [-2.6, 1.6], [4, 15], { rise: 3, ...UP }), slt.along(INK, 3, [1.6, 8.6], [4, 15]), slt.along(INK, 3, [8.6, 16], [4, 6.5]), slt.along(INK, 3, [8.6, 16], [12.2, 15]),
+  slt.across(INK, 0, [15.5, 22.7], [6, 22.8], { rise: 3.8, ridge: 0.35 }), slt.along(INK, 0, [22.7, 43.2], [15.7, 21.4], { rise: 2.8, ...UP }),
+  slt.along(MINT, 1.5, [-2.6, 15.5], [15, 29]), slt.along(MINT, 1.5, [15.5, 32], [22.8, 29.6]), pyramid(slt, 2.9, [15.4, 21.9], [24, 32.6], 1.9),
+];
+const SLATE_EAST = [
+  slt.along(INK, 0, [44.4, 58], [12.4, 21.2], { rise: 2.4 }), slt.across(INK, 0, [58, 64.7], [12.3, 21.2], { rise: 3 }), slt.along('link', 0.8, [44.4, 64.6], [21.2, 28.4]), slt.along('link', 0.8, [54.2, 64.6], [28.4, 31.8]), slt.along(PINK, 0.5, [34.6, 39], [22.4, 30.6]),
+];
+const SLOPE = [slt.across('glass', 0.8, [29.3, 33.8], [31.2, 38.3], { rise: 1.2, ...DOWN })];
+
 /** [x east, z south of the middle of the box round the house, what is set]; `open`: a yard that goes down through the house. */
 const ROOFS = [
   [-0.55, 272.3, roof(DOM, '#7d8b7d')], [50.35, 262.5, roof(SHAFT, '#a9c5b3')], [68.3, 250.2, roof(PYRAMIDS, '#a9c5b3')],
   [88.1, 229.8, { works: CORNER, open: [hole(grn, [46.6, 51.8], [39.6, 46])] }], [95.75, 240.9, { works: CINEMA }],
   [40.9, 323.25, roof(PALE, '#c6e0d3')], [79.85, 323.1, roof(YARD, '#b3827b', hole(red, [5.4, 15], [12.5, 20.5]))], [95.9, 319, roof(GLAZED, '#bc877f')],
+  [-215.45, 411.5, roof(SLATE, '#4b5359', hole(slt, [8.7, 15.4], [6.6, 12.1]))], [-199.7, 394.6, roof(SLATE_EAST, '#4b5359')], [-237.2, 387.3, { works: SLOPE }],
   [74, 298.45, roof(LONG, '#bc877f')], [93.1, 293.35, roof(LONGER, '#bc877f')], [61.65, 303.2, roof(HIPPED, '#bc877f')],
 ];
 
