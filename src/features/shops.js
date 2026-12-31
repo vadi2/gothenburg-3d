@@ -8,7 +8,7 @@ import { LOOKS } from '../buildings/suburbs.js';
 import { canopyOver, shopWall } from '../buildings/districts/shopfront.js';
 import { WALL, baysOf } from '../buildings/styles.js';
 import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
-import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, officeLike, HUNG, KNOWN } from './shops/catalog.js';
+import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, officeLike, HUNG, KNOWN, SAME_CLOTH } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, COOL, looksOf, ROWS, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.js';
 import { PHOTO, STAIRS, loadPhotos, roomNumber } from './shops/rooms.js';
@@ -1125,7 +1125,7 @@ function lampsOf(s) {
 
 /** `stand` takes what stands on the pavement, `inside` what only shows close to a terrace, `letters` what is stuck on the glass. */
 function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
-  const T = signOf(s), h = (k) => hash01(k + s.seed), hw = s.w / 2;
+  const T = signOf(s), lots = SAME_CLOTH.find(({ at: [x, z], r }) => Math.hypot(s.x - x, s.z - z) < r)?.lots, h = (k) => lots?.[k] ?? hash01(k + s.seed), hw = s.w / 2;
   t.frame(s); panes.frame(s); clear.frame(s); inside?.frame(s); stand.frame(s); letters.frame(s);
   const group = hoursOf(s.type), { late, night, light } = lampsOf(s);
   const shuts = shutsOf(s); // when in the closing hour this one clears up
