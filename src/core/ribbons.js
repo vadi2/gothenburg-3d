@@ -18,6 +18,9 @@ export function footpathColor(ax, az, bx, bz, width, kind) {
   return { r: 0.36 + 0.04 * (off - Math.floor(off)), g: 0.33 + 0.03 * t, b: 0.2 + 0.03 * kind + PER_METRE * Math.min(width, WIDEST) };
 }
 
+/** Is that the colour of a flight of steps, kind 2 of footpathColor()? */
+export const isStair = (r, g, b) => r >= 0.359 && r <= 0.401 && g >= 0.329 && g <= 0.361 && b >= 0.26 && b < 0.2895;
+
 /** Offsets of a street's edge from its centreline at point i, as buildRibbons mitres them (for a half width of 1). */
 export function miter(p, i) {
   const n = p.length / 2;
@@ -124,10 +127,10 @@ function joined(a, b) {
  */
 export function ribbonMesh(ribbons, heightAt = () => 0) {
   const { xz: p, ends, shape, round, colors, halves = {}, lifts = {}, slants = {}, triangles, over, under } = ribbons;
-  const pos = new Float32Array(triangles * 9), col = new Float32Array(triangles * 9);
+  const pos = new Float32Array(triangles * 9), col = new Float32Array(triangles * 9), side = new Int8Array(triangles * 3); // side: 1 at the left edge, -1 at the right, 0 in a rounded end
   const heights = over ? layApart(joined(over, ribbons)).subarray(over.ends.length) : layApart(under ? joined(ribbons, under) : ribbons);
   let o = 0, r = 0, g = 0, b = 0;
-  const put = (x, y, z) => { pos[o] = x; col[o++] = r; pos[o] = y; col[o++] = g; pos[o] = z; col[o++] = b; };
+  const put = (x, y, z, s = 0) => { side[o / 3] = s; pos[o] = x; col[o++] = r; pos[o] = y; col[o++] = g; pos[o] = z; col[o++] = b; };
   for (let k = 0, first = 0, c = 0; k < ends.length; first = ends[k++]) {
     const last = ends[k] - 1, along = halves[k], up = lifts[k], turn = slants[k], yo = heights[k], c0 = c;
     let hw = shape[2 * k];
@@ -148,7 +151,7 @@ export function ribbonMesh(ribbons, heightAt = () => 0) {
       if (i > first) {
         r = colors[c++]; g = colors[c++]; b = colors[c++];
         // Two triangles, CCW from above.
-        put(ax, ay, az); put(lx, ly, lz); put(bx, by, bz); put(bx, by, bz); put(lx, ly, lz); put(rx, ry, rz);
+        put(ax, ay, az, 1); put(lx, ly, lz, 1); put(bx, by, bz, -1); put(bx, by, bz, -1); put(lx, ly, lz, 1); put(rx, ry, rz, -1);
       }
       ax = lx; ay = ly; az = lz; bx = rx; by = ry; bz = rz;
     }
@@ -171,5 +174,5 @@ export function ribbonMesh(ribbons, heightAt = () => 0) {
       }
     }
   }
-  return { position: pos, color: col };
+  return { position: pos, color: col, side };
 }

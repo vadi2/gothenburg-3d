@@ -1,6 +1,8 @@
-// Streets and cycle paths lie level from side to side: measures the ground 4 m to the left and right of the middle of every street, and at both edges of every cycle path, as the game sees it.
+// Streets and cycle paths lie level from side to side: measures the ground 4 m to the left and right of the middle of every street, and at both edges of every cycle path and pavement, as the game sees it.
 // Needs no browser. What to do if it fails: the heights (terrain.bin) or the streets have changed, so run `python3 pipeline/level_streets.py` again.
 import { readFileSync } from 'node:fs';
+import { USUAL } from '../src/core/near-kerb.js';
+import { KERBED, noPavement, roadWidth } from '../src/core/road-width.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
@@ -16,6 +18,7 @@ const LIMIT = 0.0025; // share of all streets, near bridges, tunnels and water m
 const PATHS = 0.009; // of all cycle paths, likewise; 0.0069 on 25 December, 0.081 before the ground was levelled for them
 
 let all = 0, tilted = 0;
+const PAVEMENTS = 0.0046; // of all pavements, likewise; 0.0038 on 31 December
 const steep = {}, high = (e, n) => land.heightAt(e, -n);
 /** Every place along a street, STEP m apart: calls fn(east, north, tilt, height). side: m from the middle to where the tilt is measured. */
 function along({ p }, fn, side = SIDE) {
@@ -52,6 +55,37 @@ for (const s of readLayer('roads').segments) {
   }, (s.w ?? 30) / 20);
 }
 check('cycle paths tilt no more than 12 % sideways', leaning / paths < PATHS, `${leaning} m of ${Math.round(paths / 1000)} km do, at most ${Math.round(PATHS * paths)} m; most ${(steepest * 100).toFixed(0)} % at ${where}`);
+
+// A pavement from the kerb to its back, at its measured or usual width: a hill or a drop that begins behind it must not pull it up or down. Lay-bys are left out, junctions and paved ground up to a house not told apart.
+let walked = 0, sloping = 0;
+const stretches = [], NEAR = 30; // m: slopes of one street this near each other are told as one
+for (const s of streets) {
+  if (!KERBED.has(s.c)) continue;
+  const half = roadWidth(s) / 2;
+  let m = 0; // along the street, for noPavement()
+  for (let i = 0; i + 3 < s.p.length; i += 2) {
+    const [ax, ay, bx, by] = s.p.slice(i, i + 4).map((v) => v / 10), len = Math.hypot(bx - ax, by - ay);
+    for (let t = 1; t < len; t += 2) {
+      const ux = (bx - ax) / len, uy = (by - ay) / len, e = ax + ux * t, n = ay + uy * t, none = noPavement(s.np, m + t);
+      if (e < west || e > east || n < south || n > north) continue;
+      for (const [bit, left] of [[1, 1], [2, -1]]) {
+        if (none & bit) continue;
+        const wide = s.pv?.[bit - 1] / 10 || USUAL, spot = (d) => [e - uy * left * (half + d), n + ux * left * (half + d)], back = spot(wide - 0.1);
+        const tilt = Math.abs(high(...back) - high(...spot(0.2))) / (wide - 0.3);
+        walked += 2;
+        if (tilt <= 0.2) continue;
+        sloping += 2;
+        let one = stretches.find((o) => o.n === s.n && Math.hypot(o.e - back[0], o.y - back[1]) < NEAR);
+        if (!one) stretches.push(one = { n: s.n, m: 0, tilt: 0 });
+        one.m += 2;
+        if (tilt > one.tilt) Object.assign(one, { tilt, e: back[0], y: back[1] });
+      }
+    }
+    m += len;
+  }
+}
+const told = stretches.sort((a, b) => b.m * b.tilt - a.m * a.tilt).slice(0, 8).map((o) => `${o.n ?? 'no name'} ${o.m} m, ${(o.tilt * 100).toFixed(0)} % at ${Math.round(o.e)},${Math.round(-o.y)}`).join('; ');
+check('pavements tilt no more than 20 % sideways', walked > 5e5 && sloping / walked < PAVEMENTS, `${sloping} m of ${Math.round(walked / 1000)} km do, at most ${Math.round(PAVEMENTS * walked)} m; ${told}`);
 
 // Herkulesgatan below Ramberget, and the roundabout it ends in: the hill begins beside the pavement.
 let most = 0, bump = 0, places = 0;
