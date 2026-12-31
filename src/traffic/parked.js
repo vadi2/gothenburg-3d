@@ -331,7 +331,8 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
           const d = Math.sqrt(distSqToSegment(px, pz, p.ax, p.az, p.bx, p.bz));
           if (Math.abs(p.ux * ux + p.uz * uz) > 0.95 && p.cls === seg.c && Math.abs(d - out) < 0.5) continue; // this very street
           if (bay && p.cls === 'layby') continue;
-          if (d < p.hw + 1.4) { clear = false; break; }
+          const beside = bay >= CLEAR && p.cls === 'cycleway' && Math.abs(p.ux * ux + p.uz * uz) > 0.95; // a path along the bay begins at its kerb, or as a painted lane at its other edge
+          if (d < p.hw + (beside ? wide + 0.05 : 1.4)) { clear = false; break; }
         }
       }
       if (!clear) continue;

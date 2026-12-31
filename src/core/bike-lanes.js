@@ -87,6 +87,7 @@ export function paintLaneBikes(ctx, streets, crossings, p, wear, flat, y) {
   }
 }
 
+const HALF = 0.6; // m from the middle of a painted bike to its sides
 const IN = 5, LONG = 90; // m from where a path begins to its first symbols, and between those further on
 /**
  * What is painted on piece p of a cycle path: bikes, and people walking beside them where a line divides it. The city's handbook wants them where
@@ -96,7 +97,8 @@ export function paintPathSymbols(ctx, streets, crossings, p, wear, flat, up) {
   const { parts, oneWay, laid, run } = p.path, ride = parts?.ride ?? { off: 0, w: 2 * p.hw };
   const paint = (strokes, t, off, way) => {
     const mx = p.ax + p.ux * t, mz = p.az + p.uz * t, x = mx - p.uz * off, z = mz + p.ux * off;
-    if (!crossings.near(mx, mz, 3, true) && !streets.unpainted(p, x, z)) paintStrokes(ctx, wear, flat, strokes, x, z, p.ux * way, p.uz * way, up);
+    const covered = [-HALF, 0, HALF].some((e) => streets.unpainted(p, x - p.uz * e, z + p.ux * e)); // by a street beside it, or half of it by the kerb
+    if (!crossings.near(mx, mz, 3, true) && !covered) paintStrokes(ctx, wear, flat, strokes, x, z, p.ux * way, p.uz * way, up);
   };
   const begins = (k) => { // or does it merely go on in the next part of the map?
     const i = k ? p.xz.length - 2 : 0, arms = streets.armsAt(p.xz[i], p.xz[i + 1]);

@@ -13,6 +13,8 @@ LON, LAT = 11.9668, 57.7072
 M_LAT = 111320.0
 M_LON = M_LAT * math.cos(math.radians(LAT))
 KIND = {"lane": 1, "shared_lane": 2}
+# Lanes that OpenStreetMap draws as paths of their own: the lines of the streets, as in seen_streets.py
+MORE = [{"p": [6608, -11601, 6690, -11544, 6817, -11446, 6975, -11324, 7103, -11227], "r": [1, 1]}, {"p": [7103, -11227, 7171, -11202, 7258, -11146], "r": [1, 1]}]  # Viktor Rydbergsgatan west of Götaplatsen
 
 
 def side(tags, which):
@@ -43,7 +45,7 @@ def lanes(ways):
 
 
 if __name__ == "__main__":
-    found = lanes(json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))["elements"])
+    found = lanes(json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))["elements"]) + MORE
     file = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "src/core/bike-lanes.json")
     file.write_text("[\n" + ",\n".join(json.dumps(l, separators=(",", ":")) for l in found) + "\n]\n", encoding="utf-8")
     print(len(found), "streets")

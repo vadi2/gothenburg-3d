@@ -20,6 +20,15 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 SEEN = [
     # The line of a divided cycle path stays on one side: by Dag Hammarskjöldsleden in the photo of 2025; by Kvillestråket no line shows, but it is one path in OpenStreetMap, with walkers on the other side before and after this piece (T49)
     {"ends": [(-1796.0, 4480.0), (-1750.4, 4141.1)], "f": 2}, {"ends": [(-1425.6, -2712.0), (-1351.9, -2538.3)], "f": 3},
+    # Viktor Rydbergsgatan west of Götaplatsen: cars stand at both kerbs, and the way for bikes up the hill is a lane painted between them and the lane of the cars, not a path behind the kerb.
+    # The street parts in two only at the island of the crossing (photo of 2025, T49). The painted line: MORE in bike_lanes.py
+    {"ends": [(641.2, 1174.5), (694.8, 1133.6)], "w": 93, "line": [(641.2, 1174.5), (646.2, 1171.1), (653.2, 1165.8), (659.2, 1161.2), (669.0, 1154.4), (681.7, 1144.6), (697.5, 1132.4), (710.3, 1122.7)]},
+    {"ends": [(710.3, 1122.7), (739.1, 1103.5)], "w": 48, "np": [0, 1, 200, 0], "line": [(710.3, 1122.7), (717.1, 1120.2), (725.8, 1114.6), (733.9, 1108.0), (739.1, 1103.5)]},
+    {"ends": [(737.9, 1095.0), (710.3, 1122.7)], "w": 42, "line": [(737.9, 1095.0), (729.0, 1102.0), (721.3, 1108.6), (714.7, 1115.3), (710.3, 1122.7)]},
+    {"ends": [(658.2, 1171.3), (725.8, 1114.6)], "w": 16, "line": [(658.2, 1171.3), (659.8, 1168.7), (662.6, 1164.1), (671.3, 1157.4), (684.0, 1147.7), (699.8, 1135.5), (712.6, 1125.8), (718.8, 1120.8), (725.8, 1114.6)]},
+    {"ends": [(660.5, 1163.9), (713.6, 1123.9)], "new": True, "c": "layby", "n": "Viktor Rydbergsgatan", "w": 31, "line": [(660.5, 1163.9), (664.7, 1163.7), (672.1, 1158.5), (684.8, 1148.8), (700.6, 1136.5), (712.2, 1127.8), (713.6, 1123.9)]},
+    {"ends": [(661.5, 1156.0), (710.5, 1119.0)], "new": True, "c": "layby", "n": "Viktor Rydbergsgatan", "w": 31, "line": [(661.5, 1156.0), (663.0, 1152.2), (665.9, 1150.2), (678.6, 1140.4), (694.4, 1128.2), (706.4, 1119.2), (710.5, 1119.0)]},
+    {"ends": [(898.7, 990.3), (658.2, 1171.3)], "at": {(708.8, 1132.9): (709.8, 1134.2), (693.5, 1144.8): (694.3, 1146.0), (676.6, 1157.0): (677.8, 1158.6), (663.4, 1167.1): (666.0, 1167.1)}},  # and the footway beside them ran through the parked cars
     # Skansen Kronan: the paths behind the cannons end before them; the map has them run through the cannons, where the photo has grass (T01)
     {"ends": [(-694.6, 1203.2), (-705.9, 1199.1)], "line": [(-694.6, 1203.2), (-693.8, 1200.6), (-693.6, 1198.6), (-693.7, 1197.0), (-694.0, 1195.5), (-695.1, 1192.7), (-698.0, 1189.4)]},
     {"ends": [(-699.9, 1240.3), (-711.3, 1204.8)], "line": [(-699.9, 1240.3), (-703.1, 1237.5), (-706.6, 1232.1), (-708.5, 1229.7), (-713.8, 1226.9), (-718.1, 1224.5), (-718.7, 1224.2), (-722.9, 1219.9), (-724.2, 1217.5)]},
@@ -521,7 +530,7 @@ def fix(segs):
         if line and any(points(s) == line for s in roads):
             continue
         if seen.get("new"):
-            s = {"t": "road", **{k: seen[k] for k in ("c", "w", "s", "ow") if k in seen}, "p": [v for p in line for v in p]}
+            s = {"t": "road", **{k: seen[k] for k in ("c", "n", "w", "s", "ow") if k in seen}, "p": [v for p in line for v in p]}
             roads.append(s)
             segs.append(s)
             changed += 1
