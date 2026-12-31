@@ -6,7 +6,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { LIT, UNLIT, at, edges, rect, wall } from './facade.js';
 
 const STONE = paint('#978f88', 'rubble'), DRESSED = paint('#8b847e', 'ochre'), SHADE = paint('#665f5a', 'ochre');
-const GREEN = paint('#7b9a8e', 'copper'), NEWER = paint('#68777a', 'copper'), PIPE = paint('#628879', 0);
+const GREEN = paint('#7b9a8e', 'copper'), NEWER = paint('#68777a', 'copper'), NEWEST = paint('#79696c', 'copper'), PIPE = paint('#628879', 0);
 const DOOR = paint('#4a3423', 'wood'), LOUVRE = paint('#2d3130', 'wood'), DEEP = paint('#191a1a', 0);
 
 export default [
@@ -116,9 +116,9 @@ function nave(p, f, drop, block) {
   for (let i = 0; i < 8; i++) for (const t of [0.22, 0.72]) p.box(0.3, 0.22, 0.3, SHADE, -11 + i * 3 + (t > 0.5 ? 1.5 : 0), RIDGE - rake * t + 0.05, MID - (MID - NORTH) * t); // small vents
   // Choir: a little lower, crossed by a roof with a tall gable to the north, above the vestry.
   const cx = (CHOIR + X1) / 2, half = (X1 - CHOIR) / 2, zn = NORTH - 0.6;
-  f.quad(NEWER, [CHOIR, EAVE - 0.4, SOUTH + 0.35], [X1 - 0.4, EAVE - 0.4, SOUTH + 0.35], [X1 - 0.4, RIDGE - 0.6, MID], [CHOIR, RIDGE - 0.6, MID], UP);
+  f.quad(NEWEST, [CHOIR, EAVE - 0.4, SOUTH + 0.35], [X1 - 0.4, EAVE - 0.4, SOUTH + 0.35], [X1 - 0.4, RIDGE - 0.6, MID], [CHOIR, RIDGE - 0.6, MID], UP);
   f.quad(DRESSED, [CHOIR, EAVE - 0.4, SOUTH], [X1 - 0.4, EAVE - 0.4, SOUTH], [X1 - 0.4, EAVE - 0.4, SOUTH + 0.35], [CHOIR, EAVE - 0.4, SOUTH + 0.35], [0, -1, 0]);
-  f.quad(NEWER, [CHOIR, EAVE, NORTH], [X1 - 0.4, EAVE, NORTH], [X1 - 0.4, RIDGE - 0.6, MID], [CHOIR, RIDGE - 0.6, MID], UP);
+  f.quad(NEWEST, [CHOIR, EAVE, NORTH], [X1 - 0.4, EAVE, NORTH], [X1 - 0.4, RIDGE - 0.6, MID], [CHOIR, RIDGE - 0.6, MID], UP);
   for (const s of [-1, 1]) {
     f.quad(GREEN, [cx + s * (half + 0.1), 17.5, zn + 0.4], [cx, 23, zn + 0.4], [cx, 23, MID], [cx + s * (half + 0.1), 17.5, MID], [s, 1, 0]);
     f.quad(STONE, [cx + s * half, EAVE - 8, zn], [cx + s * half, EAVE - 8, NORTH + 3], [cx + s * half, 17.6, NORTH + 3], [cx + s * half, 17.6, zn], [s, 0, 0]);
@@ -147,7 +147,7 @@ function southSide(p, f, drop, foot) {
   for (let i = 0; i < 3; i++) {
     const a = bays[i], b = bays[i + 1], m = (a + b) / 2, top = [m, 19.6, 11.6], e0 = eave - 0.3, z = z1 + 0.3;
     f.tri(GREEN, [a, e0, z], [b, e0, z], top, [0, 1, 1]);
-    f.tri(GREEN, [a, e0, z], [a, e0, 5], top, [-1, 1, 0]); f.tri(GREEN, [b, e0, z], [b, e0, 5], top, [1, 1, 0]);
+    f.tri(i === 1 ? NEWER : GREEN, [a, e0, z], [a, e0, 5], top, [-1, 1, 0]); f.tri(i ? GREEN : NEWER, [b, e0, z], [b, e0, 5], top, [1, 1, 0]); // new sheet between the first two
     f.tri(GREEN, [a, e0, 5], [b, e0, 5], top, [0, 1, -1]);
     p.cyl(0.03, 0.09, 1, 6, PIPE, m, 20, 11.6);
     pair(f, south(z1, a, b), 7.3, 1, 2.8, 1.3, { ...WINDOW, bars: [1, 2] });
