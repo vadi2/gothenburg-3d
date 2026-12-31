@@ -32,6 +32,7 @@ Game: 610,-38 facing yaw 285; 600,20 from 35 m up facing yaw 0.
 - East of the red-roofed house a grey shed (596,-56) and a fenced yard with containers; in the game lawn.
 
 ## Jubileumsparken in Frihamnen (row 179)
+**Built, looked at on bc27509d8**: thickets, beds, asphalt, playgrounds, the large lawn. Left: the pool's colour, and west of the park the open ground as one even grey, without the cars and the low decks. "In the game" below is how it was.
 Photo [jubileumsbadet] (June: the thickets are dense and green); game -557,-945 from 23 m up facing yaw 342 (this camera fits the photo); -640,-1100 from 45 m up facing yaw 330. The shore itself is right: [The shore of the basin](frihamnen-shore.md).
 
 **Real: long thickets of shrubs and thin young trees, asphalt, gravel and one large lawn. In the game: lawn from edge to edge with about fifty separate round trees.**

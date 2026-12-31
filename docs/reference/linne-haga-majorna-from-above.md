@@ -1,4 +1,4 @@
-# From above: Linnégatan's roofs, two blocks in Haga, Linnéplatsen's roundabout, the English church, Kungsladugårdsskolan, a block at Sannaplan, Henriksberg, a yard and a playground
+# From above: Linnégatan's roofs, two blocks in Haga, Linnéplatsen's roundabout, the English church, Kungsladugårdsskolan, a block at Sannaplan, Henriksberg, a yard and a playground, dormers and hedges in southern Haga
 
 Read off the city's aerial photos of April 2025 and of 2021 (Ortofoto, CC0, most trees without leaves), compared in Standard on f50f6ac12 and ffd378c37, 14:00, unless a section says otherwise.
 **Seen** unless marked (a) = assumed. Places in metres, x east, z south, good to about half a metre on the ground and to about 3 m on roofs, as tall houses lean in the photos. Colours are those of
@@ -110,9 +110,31 @@ Trees stand all over it, the largest in the north at about (-1192,1064); their c
 | **Built** (#2752): Sjömanskyrkan, eastern wing (-1900,839) | Green sheet like the hall, `#90c0af`, a low ridge and a small raised piece in the north-east corner | Grey felt in strips |
 | **Built (T47)**: yard house in Olivedal (-986,1321), eastern part | A strip of **grey sheet** about 6 m deep, x -988 to -970, joined to the grey roof on the street; in 2025 it runs on, narrower, along the southern foot of the red roof to about x -998 | Red as far as the street house |
 | **Built (T42, #2705)**: yard behind Jungmansgatan (-1226,1750) | An **even grey** strip 10 to 12 m wide along the house, `#a29d96`: asphalt or fine grey gravel (a). T42 read it as gravel (`pipeline/seen_ground.py`); it is the colour that is off | Pale blotchy sand |
-| Slope west of Hjorthagsgatan (-1732,1490) | Trees and bare rock up to about 3 m from the house | A lawn about 15 m wide with low plants between house and trees |
+| Slope west of Hjorthagsgatan (-1732,1490) | Trees and bare rock up to about 3 m from the house | Built: wood up to a narrow strip of lawn (bc27509d8) |
 
 Not judged, building work in one of the two years: Masthuggskajen (-1080,766), the lawn at Stigbergsliden's foot (-1600,863), the house at (-776,1608).
+
+## Dormers and terraces in southern Haga (-590,1100; row 361)
+Read off the aerial photos of 2025 and 2021, which agree; game on a6446ce70: -608,1070 from 14 m up facing yaw 60; -600,1040, -600,1120 and -480,1120 from 149 m up, straight down. The walls are on [Haga's page](haga.md).
+**Game**: smooth tiled slopes with a chimney or two, here and there a small flat roof window. **Real**: these houses of the 1980s have homes under the roof, and nearly each has its row of dormers. All are boxes with a flat lid, tiled or in sheet of the roof's colour, unless it says otherwise. Places from the 2025 photo; roofs lean there by up to 3 m to the south, so move them by eye with the house's outline.
+
+| House | To the street | To the yard |
+|---|---|---|
+| **Östra Skansgatan, east side** (-595 to -572, 1036 to 1073) | **Four sunken terraces** just above the eaves, each about 4.5 m long and 1 to 1.5 m deep behind a pale edge, at (-585,1044), (-588,1052), (-591,1059), (-594,1067) | Two houses alike, each with a low **cross gable** in its middle third, hipped down to the ridge, and **three box dormers** about 2.5 m wide, two north of the gable and one south; white balconies below |
+| **Corner of Pilgatan and Östra Skansgatan** (-612 to -588, 1096 to 1115) | On Pilgatan **four** dormers, 2 m wide: three close together at (-601.6,1103), (-599.3,1103), (-596.8,1104) and one apart at (-592.5,1105); one over the cut corner; on Östra Skansgatan two, about (-610,1109) and (-611,1113) | Two wide low roof windows or terraces (a) |
+| **Pilgatan, the next but one** (-571 to -551, 1106 to 1121) | **Four** wide ones edged in white, dark red, at x -568 to -555, terraces or dormers (a) | Two or three low ones |
+| **Pilgatan, to the corner of Skolgatan** (-553 to -533, 1110 to 1132) | At least **four**: one apart at (-551,1115), then a row from (-546.5,1116) eastwards | Like its neighbour |
+| **The house in the yard** (-574 to -559, 1123 to 1145) | - | In the west **four** in pinkish sheet, 2.5 m wide, at (-570,1131), (-570.7,1134), (-571.4,1137), (-572.2,1140.5); in the east two, 5 m wide, at (-564,1133) and (-566,1140) |
+| **Corner of Pilgatan and Skolgatan** (-529 to -504, 1117 to 1136) | On Pilgatan **four**, the third wider: (-518,1123), (-515,1124), (-511,1125), (-508,1125); one over the cut corner; on Skolgatan three: (-526.4,1128), (-527.3,1132.5), (-528,1135) | One wide, two small; white balconies |
+| **Corner of Pilgatan and Husargatan, south-east** (-465 to -433, 1133 to 1165) | On Pilgatan one steep dark red strip, 15 m long, set back in the slope, with four windows in it, x -449 to -434 | Terraces |
+
+Without dormers, right as they are: the house between the first two on Pilgatan (-589 to -574), and the ones on Skolgatan's western side.
+
+## The hedges on Haga's playground (-620,1057; row 362)
+Below the hill, between the school's yard and the ball court; aerial photos of 2021, 2023 and 2025, game -620,1055 from 75 m up, straight down (a6446ce70). Red house, swings and the pale gravel are right (`src/yards/haga-play.js`); its middle is empty.
+- **A small maze of clipped hedges**, dark green, about 0.8 m wide and 3 to 4 m long, in corners and U-shapes that leave ways between them, x -630 to -611, z 1052 to 1062: one group in the west (-630 to -624), a gap of 4 m, a larger group in the east (-619 to -611). Height about 1 m (a).
+- **South of it three low walls, fences or long benches in one line** (a), each about 5 m: (-630,1058.6) to (-625.6,1059.7), (-622.8,1060.5) to (-617.6,1061.7), (-614.7,1062.5) to (-609.6,1063.7). The ball court begins there, with a net or line across it at x -618.
+- North of the hedges a **long turquoise thing** of about 4 x 1 m (-625,1051), a bench or table (a), and a climbing frame with a **yellow slide** (-613,1042).
 
 ## Sheds in the yards look like holes (row 230)
 In the shade the roofs of the small sheds in the inner yards come out as pure black (`#000000` to `#080808`), so from the air they read as pits: (-646,935), (-960,1049), (-895,1100), (-943,1529), in Haga and Linnéstaden. The ground beside them, in the same shade, is still brown-grey.

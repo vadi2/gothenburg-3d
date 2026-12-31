@@ -33,6 +33,7 @@ Game: -410,1375 from 149 m up, straight down.
   - shrubs and small terraces with fences along the foot of the western house, as far as the sun shows it (north of z 1365).
 
 ## The ball court by Annedalsskolan (-387,1528; row 302)
+**Built, looked at on ee17d7976**: court, sandpit, shed, the school's yard. *Game* below is how it was.
 Game: -385,1525 from 149 m up, straight down.
 - *Game*: a lawn with slabs strewn over it. **Real, 2025**: a grey gravel or asphalt court, about 27 x 17 m, corner to corner with the lane; at its western end a square sandpit in a timber frame, about 8 m; a small shed with a pale roof by the lane; round it trodden bare earth under tall old trees. In 2021 a temporary school house stood on the court.
 - The school's yard east of the wing (-330,1504) is one floor of **pale sand-coloured gravel or asphalt**, with a low curved wall; south of it, at (-335,1531), rows of small clipped trees between play equipment. The game has asphalt with winding paths of slabs, and lawn in the south.
@@ -62,7 +63,7 @@ Game: -3290,565 from 93 m up, straight down, and -3290,605 from 3 m up facing ya
 - *Game*: a flat lawn of about 22 x 24 m with a kerb; lawn on every strip beside the roads.
 - **Real, in both years: a mass of clipped evergreen shrubs**, dark green (`#32402c`), about 17 x 20 m, with a thin line of something paler on its western side; round it **a paved ring about 3 m wide** in the grey of the road with a pale edge, 24 to 25 m across in all.
 - **The strips round it are the same dark shrubs**, not lawn: the long one in the east (-3265,575), three in the west (-3308,570; -3317,570; -3314,584), two in the north and the round one in the north-west with a small tree or bed in its middle (-3313,553). Height about 1 m (a).
-- **A paved ring is missing at three more roundabouts.** Real: (-2872,-287) pinkish paving about 4.5 m wide round 15 m of grass with two small trees or tall bushes; (-2627,-287) pale grey-beige, about 5 m, round 14 m of grass with bushes or small trees and a lamp post; (-2664,70) grey like the road with a pale edge, 2.5 to 3 m, round 17.5 m of plain grass with a lamp post. All to about 0.5 m. In the game grass, at the first two with ragged sand, reaches the road. Game, straight down from 298 m up: -2820,-280; -2580,-280; -2580,40.
+- **A paved ring is missing at three more roundabouts.** Real: (-2872,-287) pinkish paving about 4.5 m wide round 15 m of grass with two small trees or tall bushes; (-2627,-287) pale grey-beige, about 5 m, round 14 m of grass with bushes or small trees and a lamp post; (-2664,70) grey like the road with a pale edge, 2.5 to 3 m, round 17.5 m of plain grass with a lamp post. All to about 0.5 m. **Built, looked at on a6446ce70**, all four rings, in the right colours; slivers of lawn stick out between ring and kerb, most at (-2872,-287) and (-2664,70). In the west the middle and the strips are still lawn. Before that grass, at the first two with ragged sand, reached the road. Game, straight down from 298 m up: -2820,-280; -2580,-280; -2580,40.
 
 ## Yards, strips and jetties at Eriksberg (row 308)
 - **The red-brown strip (-3550,870)**, about 17 m wide: closed planting that is red-brown in spring, with small trees in it, cut by **two long straight pale walks** that draw together towards the south. The game has the two walks, a little darker, but between them a lawn with loose rock and scattered trees. Game: -3595,870 from 149 m up.
@@ -71,6 +72,6 @@ Game: -3290,565 from 93 m up, straight down, and -3290,605 from 3 m up facing ya
 
 ## Smaller ones (row 309)
 - **The hill east of Annedal (-285,1720)**, on Guldheden's side (its wood is Team A's, houses and yards there Team B's): thin low trees with grey rock and heather between them everywhere. The game has a closed wood of large crowns down to z 1735 and rock only south of that. Game: -285,1720 from 149 m up.
-- **The U-shaped house at (-550,1738)**, darker now (T47), has a slate-grey roof (`#485964` to `#58666b`), clearly darker than the house north of it; in the game both long wings are light blue-grey like that one. Game: -520,1720 from 149 m up.
+- **The U-shaped house at (-550,1738)**, darker now (T47), has a slate-grey roof (`#485964` to `#58666b`), clearly darker than the house north of it; in the game both long wings are dark now too, a little bluer (a6446ce70). Game: -520,1720 from 149 m up.
 - **The building site north of Eriksberg's new slabs (-3060,360)**: bare earth and gravel all the way to the houses (2025). In the game the gravel ends in a slanting line from (-3106,359) to (-3001,224) and the rest is lawn with patches of slabs.
-- **Lundby nya kyrkogård (-3090,-100)**: as Västra kyrkogården had until #2758, ragged fields of sand under the graves; real rows close together on grass.
+- **Lundby nya kyrkogård (-3090,-100)**, **built, looked at on bc27509d8**: rows on grass. Before that as Västra kyrkogården had until #2758, ragged fields of sand under the graves; real rows close together on grass.
