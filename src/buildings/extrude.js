@@ -13,7 +13,7 @@ import {
 import { insetBeside } from './shapes.js';
 import { PATH_NEAR, doorsOnWall, pathEndsAt, bayWarp, EVEN, sunkBays, drawDoorway, yields } from './mapped-doors.js';
 import {
-  SEAT, footAt, SOFFIT, SEEN, AVENYN, AVENYN_WIDTH, BRICK, HUT_WALLS, SHED_WALLS, AVENYN_WALLS, QUARTERS, HAGA_NYGATA, HAGA_WALLS, PALETTE, READ_WALLS, FELT,
+  SEAT, footAt, SOFFIT, SEEN, AVENYN, AVENYN_WIDTH, BRICK, HUT_WALLS, SHED_WALLS, AVENYN_WALLS, QUARTERS, wordedWall, HAGA_NYGATA, HAGA_WALLS, PALETTE, READ_WALLS, FELT,
   TILE_ROOF, METAL_ROOF, clay, depthOf, verdigris, STEP, BALCONY, GLASS, PLANT,
 } from './colours.js';
 import { LOOKS } from './suburbs.js';
@@ -144,6 +144,7 @@ export const extruder = {
       else if (seen) { col.set(seen.wall); brick = !!seen.brick; }
       else if (look) { col.set(look.walls[Math.floor(j * look.walls.length)]); brick = !!look.brick; }
       else if (b.fc === '#FF9E6B') { col.set('#a8967a').offsetHSL((j3 - 0.5) * 0.015, 0, (j - 0.5) * 0.08); brick = style !== WOOD; } // pink on the map, yellow-brown brick in photos
+      else if (wordedWall(b.fc, style)) { const { walls, brick: laid } = wordedWall(b.fc, style); col.set(walls[Math.floor(j * walls.length)]); brick = !!laid; }
       else if (b.fc) {
         // OSM colours are often pure primaries; pull them towards something a painter would mix.
         col.set(b.fc).getHSL(hsl, SRGB);

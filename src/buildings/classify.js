@@ -42,6 +42,7 @@ export function classify(b, h, area, dist) {
   if (HOUSES.has(c)) return WOOD;
   if (INDUSTRIAL.has(c)) return INDUSTRY;
   if (h > 27 && h < 60 && c && FLATS.has(c)) return LAMELLA; // homes have walls and windows, however high they are
+  if (b.fc === '#000000' && !DWELLINGS.has(c)) return MODERN; // black all over: nothing here was, before this century
   if (h > 27 || (OFFICES.has(c) && (area > 4000 || dist > 1500))) return MODERN;
   if (FLATS.has(c)) {
     if (h > 4.5 && area > TOWN_HOUSE && inside(STONE_TOWN, b.r[0][0] / 10, b.r[0][1] / 10)) return STONE;

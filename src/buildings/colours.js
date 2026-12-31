@@ -17,6 +17,20 @@ export const READ_WALLS = {
   white: ['#ece9e1', '#e8e4da', '#e9e8e4', '#e2e0da'], cream: ['#e8dcbd', '#e6dcc4'], yellow: ['#dcc68f', '#dac591'], peach: ['#dfc3a6', '#d9bb9f'], red: ['#8a4437', '#7f3f34'],
   brown: ['#7d5a45', '#6f5140'], grey: ['#b9bcba', '#a9aeae'], dark: ['#55585a', '#4a4d50'], blue: ['#b2babb', '#a9b7bf'], green: ['#bfc5b3', '#a9b39c'],
 };
+// OpenStreetMap's plain words for a wall, and what is there: read back from the houses over 6 m with such a word that a district draws after photos (31 December).
+// Brown, 67 houses: brick on 52, and on nearly all that are not landshövdingehus. Red: brick on 3 of 3. Orange: brick on 6 of 10. Yellow: brick on none of 12, straw or paler.
+const BROWN = { brick: 1, walls: ['#7d4d3e', '#85523f', '#8f5d4c', '#745949'] };
+const WORDS = {
+  '#85552E': BROWN, '#8B4513': BROWN,
+  '#FF0000': { brick: 1, walls: ['#8b5d50', '#8f5d4c', '#85503f'] },
+  '#FFA500': { brick: 1, walls: ['#ab745b', '#a98b66', '#8f5c49'] },
+  '#FFFF00': { walls: ['#d3bd78', '#d9c491', '#dfc67d', '#dccb93'] },
+};
+/** What a wall of the colour `word` on the map is made of, `{ brick, walls }`, or undefined where the word is taken as it stands: on boards, sheds, halls and glass. */
+export function wordedWall(word, style) {
+  const wall = WORDS[word];
+  return wall && (style === STONE || style === LAMELLA || style === CHURCH || (style === WOOD && !wall.brick)) ? wall : undefined;
+}
 export const BRICK = ['#9c6a57', '#8c5b4b', '#ab7a60', '#b59c74', '#bea986', '#a98f6c']; // red and Gothenburg-yellow brick
 // What the photos in docs/reference show: next-door houses in Haga hardly ever share a colour, and a third of them are dark.
 export const HAGA_WALLS = ['#e9e7df', '#cfd0cb', '#d8cdb8', '#b9bfae', '#68685a', '#80604f', '#d9c48c', '#bfb3a4', '#e3dccd', '#70584f', '#c9b48f'];
