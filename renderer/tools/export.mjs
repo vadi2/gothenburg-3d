@@ -88,13 +88,13 @@ const info = await page.evaluate(async ({ x, z, radius, sinkPort, rooms }) => {
     }
     return { type: types[array.constructor.name], size: a.itemSize, count: a.count, normalized: !!a.normalized, each: a.meshPerAttribute ?? 0, at: await send(array.subarray(0, a.count * a.itemSize)) };
   };
-  // The renderer knows 7 rows of drawn rooms, and one picture of them and the photos below may be 8192 pixels high at most, so it gets no more than that. The trades of later rows (furniture) borrow the room called 'home'.
+  // The renderer knows 7 rows of drawn rooms, and one picture of them and the photos below may be 8192 pixels high at most, so it gets no more than that. The trades of later rows (furniture, shoes) borrow a room before them.
   const DRAWN = 7;
   const sevenRows = (uv) => {
     const out = new Float32Array(uv.count * 2);
     for (let i = 0; i < uv.count; i++) {
       let u = uv.getX(i) * 4, row = (1 - uv.getY(i)) * rooms.rows; // from the top
-      if (row >= DRAWN) { u = u % 1 + rooms.home % 4; row = row % 1 + Math.floor(rooms.home / 4); }
+      if (row >= DRAWN) { const room = rooms.borrowed[Math.floor(u)]; u = u % 1 + room % 4; row = row % 1 + Math.floor(room / 4); }
       out[i * 2] = u / 4; out[i * 2 + 1] = 1 - row / DRAWN;
     }
     return new THREE.BufferAttribute(out, 2);
@@ -193,7 +193,7 @@ const info = await page.evaluate(async ({ x, z, radius, sinkPort, rooms }) => {
   const groundAt = await send(ground);
   await flush();
   return { x, z, radius, bytes: at, geometries: [...geometries.values()], meshes, skipped, trees, ground: { n, step: 4, at: groundAt }, lamps, tables, atlases };
-}, { x, z, radius, sinkPort, rooms: { across: COLUMNS, rows: ROWS, home: FRONTS.indexOf('home') } });
+}, { x, z, radius, sinkPort, rooms: { across: COLUMNS, rows: ROWS, borrowed: ['home', 'shoes'].map((name) => FRONTS.indexOf(name)) } });
 await browser.close(); sink.close(); site.kill();
 await new Promise((ok) => bin.end(ok));
 writeFileSync(`${out}/scene.json`, JSON.stringify(info));

@@ -1,11 +1,12 @@
 // The board fences along Toltorpsgatan and the streets beside it, south of the city's border: over a kilometre of them, and what one sees of the street
 // there. The lines are read off the city's aerial photos, but the southern one stands up to 2.5 m further out, clear of the cycle path as the game has it,
 // and three northern ones up to half a metre back, clear of its street lamps; the look and the heights are off street photos: docs/reference/toltorp.md. Red
-// and grey: upright boards, every second one in front of its neighbours, between posts of rough concrete on a foot of concrete. Green, white and pale:
+// and grey: upright boards, every second one in front of its neighbours, between posts of rough concrete on a foot of concrete. Green, white, pale and brown:
 // wooden posts. All follow the slope bay by bay.
 import { BLACK_ROW_BOARDS } from '../yards/black-rows.js';
 import { ROW_BOARDS } from '../yards/harlanda-rows.js';
 import { BARE, COVERED, PAINTED, boardLook } from '../core/board-look.js';
+import { SCREEN_BOARDS } from '../yards/nursery-slope.js';
 import { slim } from '../yards/slim.js';
 
 // Kind, height in metres, and the line: x, z, x, z, ...
@@ -41,6 +42,7 @@ const FENCES = [
   ['pale', 1.9, [1802.3, 862.5, 1798.8, 868.2]],
   ...BLACK_ROW_BOARDS, // the same west of Grimmered
   ...ROW_BOARDS, // between the gardens of Härlanda's long rows
+  ...SCREEN_BOARDS, // the curved screens behind the nurseries below Lindholmen's rock
 ];
 
 const KINDS = { // boards: their colours; cap: the lath on top; post: its colour; wood: posts of wood, not concrete; half: m, half a post's width; foot: m, height of the concrete foot; proud: m the posts rise above the boards; bay: m between posts
@@ -49,6 +51,7 @@ const KINDS = { // boards: their colours; cap: the lath on top; post: its colour
   green: { boards: ['#9db08f', '#96a988', '#a4b697'], cap: '#5f7357', post: '#566a4f', wood: 1, half: 0.06, foot: 0.06, proud: 0.05, bay: 2.4, grain: PAINTED },
   white: { boards: ['#e6e5df', '#dfded8', '#ebeae5'], cap: null, post: '#e2e1db', wood: 1, half: 0.05, foot: 0, proud: 0.04, bay: 2, grain: COVERED, gap: 0.05 },
   pale: { boards: ['#dcdad2', '#d6d4cb', '#e1dfd8'], cap: '#e6e4dc', post: '#d9d7ce', wood: 1, half: 0.06, foot: 0.08, proud: 0, bay: 2.2, grain: COVERED },
+  brown: { boards: ['#86684c', '#7b5e44', '#917256'], cap: '#6b523c', post: '#6b523c', wood: 1, half: 0.06, foot: 0.06, proud: 0, bay: 1.9, grain: BARE },
 };
 const BOARD = 0.17, THICK = 0.022, FOOT = '#97938a', DEEP = 0.5; // m; DEEP: how far foot and posts go into the ground
 const PAVED = 2.1, SLABS = 0.1; // m from the edge of a street the pavement reaches, m it lies above the ground there: street-details.js

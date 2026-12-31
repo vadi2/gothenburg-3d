@@ -1,13 +1,13 @@
 // The old seamen's church at Stigbergstorget, today a music house: a brick gable with a copper edge and a copper ship, a porch on four columns,
 // and a lower wing on the slope to the east. Outline from the map; colours, parts and heights from the notes read off a photo of the front
 // (docs/reference/landmarks-compared.md), whose heights are themselves estimates. A visitor's picture of the hall shows tall windows in its long side.
-// Guesses: the roofs, the sides and the back, the small windows by the porch, how the ship is rigged. The letters on the front are left out.
+// The roofs are read off the city's photo from the air. Guesses: how steep they are, the sides and the back, the small windows by the porch, how the ship is rigged. The letters on the front are left out.
 // Local frame: x along the gable to the east, z out of it towards the square, y = 0 at the foot of the steps.
 import { paint } from '../../core/landmark-kit.js';
 import { rect } from './facade.js';
 
-const BRICK = paint('#b39e85', 'brick'), WING = paint('#a3968a', 'brick'), COPPER = paint('#80948a', 'copper'), EDGE = paint('#6d8378', 0), STONE = paint('#a39686', 'step');
-const DOOR = paint('#5b4638', 'wood'), SASH = paint('#ddd9cf', 0), IRON = paint('#3d4442', 0), FELT = paint('#5d5f5d', 'roofing');
+const BRICK = paint('#b39e85', 'brick'), WING = paint('#a3968a', 'brick'), COPPER = paint('#7d9f91', 'copper'), EDGE = paint('#6b8a7d', 0), STONE = paint('#a39686', 'step');
+const DOOR = paint('#5b4638', 'wood'), SASH = paint('#ddd9cf', 0), IRON = paint('#3d4442', 0);
 
 const X0 = -6.8, X1 = 6.65, BACK = -22.75, EAVE = 9.2, RIDGE = 12.2, FLOOR = 0.75; // the hall
 const W = { x0: X1, x1: 33.1, z0: -20.45, z1: -5.75, top: 5.6 }; // the wing
@@ -43,10 +43,12 @@ function church(p, f, drop, ground) {
   const pipe = (x, z, nx, nz, y1, y0) => f.drain({ a: [x, z], b: [x + 1, z], n: [nx, nz], len: 1 }, 0, y0, y1, { hex: EDGE, out: 0.02 });
   pipe(X1 - 0.35, 0, 0, 1, EAVE - 0.1, ground(X1, 0.3)); pipe(X0 + 0.35, 0, 0, 1, EAVE - 0.1, ground(X0, 0.3));
 
-  // Wing: two floors over a basement that comes out of the slope, nearly flat roof with a copper edge.
+  // Wing: two floors over a basement that comes out of the slope, a low hipped roof in the same green sheet, two chimneys on it and a small pointed roof in the north-east corner.
   f.walls(wing, -drop, W.top, WING); f.band(wing, W.top - 0.35, W.top + 0.1, 0.14, EDGE);
   const y1 = W.top + 0.1, r1 = y1 + 0.55, zm = (W.z0 + W.z1) / 2;
-  f.quad(FELT, [W.x0, y1, W.z1], [W.x1, y1, W.z1], [W.x1 - 5, r1, zm], [W.x0, r1, zm], [0, 1, 0.1]); f.quad(FELT, [W.x0, y1, W.z0], [W.x1, y1, W.z0], [W.x1 - 5, r1, zm], [W.x0, r1, zm], [0, 1, -0.1]); f.tri(FELT, [W.x1, y1, W.z0], [W.x1, y1, W.z1], [W.x1 - 5, r1, zm], [0.1, 1, 0]);
+  f.quad(COPPER, [W.x0, y1, W.z1], [W.x1, y1, W.z1], [W.x1 - 5, r1, zm], [W.x0, r1, zm], [0, 1, 0.1]); f.quad(COPPER, [W.x0, y1, W.z0], [W.x1, y1, W.z0], [W.x1 - 5, r1, zm], [W.x0, r1, zm], [0, 1, -0.1]); f.tri(COPPER, [W.x1, y1, W.z0], [W.x1, y1, W.z1], [W.x1 - 5, r1, zm], [0.1, 1, 0]);
+  f.chimney(W.x0 + 7.9, zm + 0.5, r1 - 0.3, r1 + 1.1, 1.1, 0.8, WING); f.chimney(W.x0 + 20.6, zm - 1.2, r1 - 0.4, r1 + 1.9, 1.1, 0.9, WING);
+  { const [a, b, c, d, h] = [W.x1 - 4.6, W.x1 + 0.14, W.z0 - 0.14, W.z0 + 5.2, y1 + 1.5], top = [(a + b) / 2, h, (c + d) / 2], q = [[a, c], [b, c], [b, d], [a, d]].map(([x, z]) => [x, y1 + 0.03, z]); q.forEach((v, i) => { const w = q[(i + 1) % 4]; f.tri(COPPER, v, w, top, [(v[0] + w[0]) / 2 - top[0], 3, (v[2] + w[2]) / 2 - top[2]]); }); }
   const rows = [-3.9, -0.55, 2.9];
   for (const [z, s, n] of [[W.z1, 1, 9], [W.z0, -1, 9]]) for (let i = 0; i < n; i++) for (const y of rows) {
     const x = W.x0 + 2 + (i * (W.x1 - W.x0 - 3.6)) / (n - 1); if (ground(x, z + s) + 0.45 > y || (s > 0 && i === 1 && y < 1)) continue;

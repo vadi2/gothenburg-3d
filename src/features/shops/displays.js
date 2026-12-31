@@ -7,7 +7,7 @@ import { TYPES } from './catalog.js';
 import { roomNumber } from './rooms.js';
 
 const HAGA = ['kafe', 'second', 'inredning', 'kafe', 'galleri', 'mode', 'bok', 'leksaker', 'blommor', 'restaurang'];
-const TOWN = ['mode', 'kafe', 'inredning', 'mode', 'bok', 'optiker', 'restaurang', 'galleri'];
+const TOWN = ['mode', 'kafe', 'inredning', 'skor', 'bok', 'optiker', 'restaurang', 'galleri'];
 const AVENYN = ['restaurang', 'mode', 'bar', 'kafe', 'mode', 'restaurang', 'optiker', 'snabbmat'];
 const LOCAL = ['restaurang', 'frisor', 'kafe', 'livs', 'bar', 'second', 'galleri', 'blommor', 'restaurang', 'bok'];
 const EAT = ['restaurang', 'kafe', 'bar'], STAY = ['hotell', 'restaurang'], WORK = ['kontor', 'restaurang', 'galleri'];
