@@ -146,6 +146,7 @@ import * as majornaRoofs from './majorna-roofs.js';
 import * as sandarnaWorks from './sandarna-works.js';
 import * as majornaSolar from './majorna-solar.js';
 import * as fixfabriken from './fixfabriken.js';
+import * as linnefabriken from './linnefabriken.js';
 import * as spanjoletten from './spanjoletten.js';
 import * as majnabbe from './majnabbe.js';
 import * as hangmattanWest from './hangmattan-west.js';
@@ -207,6 +208,7 @@ import * as kungshojd from './kungshojd.js';
 import * as otterhallan from './otterhallan.js';
 import * as vasagatanSouth from './vasagatan-south.js';
 import * as foreningsgatan from './foreningsgatan.js';
+import * as bryggaregatan from './bryggaregatan.js';
 import * as fairHall from './fair-hall.js';
 import * as nackrosen from './nackrosen.js';
 import * as langgatorna from './langgatorna.js';
@@ -736,7 +738,7 @@ const DISTRICTS = [
   kiosks, cityHuts,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, violetOffice, kristusNeighbours, artisten, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, kanold, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, otterhallan, vasagatanSouth, foreningsgatan, fairHall,
+  kvarteretVarnamo, storaNygatan, opalen, violetOffice, kristusNeighbours, artisten, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, kanold, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, otterhallan, vasagatanSouth, foreningsgatan, bryggaregatan, fairHall,
   humanisten,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, lundbyWorks, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
@@ -756,7 +758,7 @@ const DISTRICTS = [
   majberget,
   majorna,
   majornaParts,
-  masthuggetBend, masthuggetRoofs, majornaRoofs, sandarnaWorks, majornaSolar, spanjoletten, fixfabriken, majornaMeasured,
+  masthuggetBend, masthuggetRoofs, majornaRoofs, sandarnaWorks, majornaSolar, spanjoletten, fixfabriken, linnefabriken, majornaMeasured,
   linnegatan,
   lunden,
   lundenHill,
