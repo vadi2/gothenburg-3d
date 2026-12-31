@@ -5,10 +5,12 @@ Photos that were filed here as "not placed" or in the wrong place, now placed by
 
 ## Kungsportsbron from the east (row 331)
 Photo [moat-paddan], July; game 262,362 from 2 m up facing yaw 222, fov 38, and 268,378 facing yaw 232.
-- **Right in the game**: two flat arches, the pier with its cutwater, balusters, lamps on tall posts.
-- **Stone**: reddish-brown granite, `#947c6e` in the sun [moat-boat], nearly black-brown in shade (`#302726`, here). *Game*: grey without any red, `#6e665c` lit.
+- **Right in the game**: two flat arches on a pier; since 31 December also the stone, the wedge stones, the blocks over the pier, the short fields of balusters and the lamps (`src/bridges/stone.js`).
+- **Stone**: reddish-brown granite, `#947c6e` in the sun [moat-boat], nearly black-brown in shade (`#302726`, here).
 - **Heavier than ours**: each arch is ringed by rough wedge stones, every one visible, about half to two thirds as deep as the parapet is high; the wall over them is in clear courses. Over the pier rough projecting blocks go up through the wall
-  to the foot of the large lamp. The balustrade is a row of short fields between closed blocks, with a thick rail. *Game*: a smooth ring half as deep, over the pier only the lamp's block, one closed block to an arch.
+  to the foot of the large lamp. The balustrade is a row of short fields between closed blocks, with a thick rail.
+- **The pier** is a smooth, upright trunk without a pointed nose, about 1.8 m wide and 1.5 m high over the water, with a cap. **The lamps**: a heavy cast-iron foot, two arms, three tapered lanterns under green caps, grey-green iron, about 3.6 m high (a).
+- **Left**: the real deck is level with the streets, about 3.4 m over the water (laser scan); in the game both banks dip to the height of the quays, so the bridge is a hump and its pier 1 m lower than it should be (`docs/found/t01.md`). The west side is drawn like the east; no photo of it was found.
 - **The bank to the left** (south-east of the bridge) is steeper, about 2 m up from the water to the walk (a), with a sloping edge of flat stones. On it stands **one very large weeping tree**, crown to the ground on the water side, 12 to 15 m
   high (a), at about (253,400) (o), a broad bush of 5 to 6 m between it and the bridge (235,404) (o), and behind them a closed row of round trees along the walk. *Game*: a nearly flat lawn; an ordinary round tree where the weeping one belongs, no bush, few trees behind.
 
