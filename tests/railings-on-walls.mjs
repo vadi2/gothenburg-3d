@@ -1,0 +1,40 @@
+// A railing that stands on a wall follows it: src/yards/on-wall.js, on lines of our own and on the city's survey. Without a browser.
+import { readFileSync } from 'node:fs';
+import { Grid } from '../src/core/spatial.js';
+import { ontoWall } from '../src/yards/on-wall.js';
+
+let failed = 0;
+const check = (ok, text) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}`); if (!ok) failed++; };
+/** Places along a line [x, z, ...] of a wall, as surveyed-edges.js lists them. */
+function place(grid, p) {
+  for (let i = 0; i + 3 < p.length; i += 2) {
+    const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], L = Math.hypot(dx, dz), many = Math.max(1, Math.round(L / 0.2));
+    if (L) for (let a = 0; a <= many; a++) { const x = p[i] + (dx * a) / many, z = p[i + 1] + (dz * a) / many; grid.insert([x, z, 1, dx / L, dz / L], x, z, x, z); }
+  }
+  return grid;
+}
+const wall = (...p) => place(new Grid(4), p), off = (p, q) => Math.max(...q.filter((_, i) => i % 2 === 0).map((x, i) => { // m from the points of q to the line p, at most
+  let d = Infinity;
+  for (let k = 0; k + 3 < p.length; k += 2) {
+    const dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], t = Math.max(0, Math.min(1, ((x - p[k]) * dx + (q[2 * i + 1] - p[k + 1]) * dz) / (dx * dx + dz * dz || 1)));
+    d = Math.min(d, Math.hypot(x - p[k] - dx * t, q[2 * i + 1] - p[k + 1] - dz * t));
+  }
+  return d;
+}));
+
+const bent = [0, 0, 5, 0.6, 10, 0], straight = [0, 0.1, 10, 0.1], on = ontoWall(straight, wall(...bent));
+check(off(bent, on) < 0.11 && on.length >= 6, 'a straight railing goes along with the bend of its wall');
+const beside = [0, 0.6, 10, 0.6];
+check(ontoWall(beside, wall(0, 0, 10, 0)) === beside, 'a railing beside a wall stays there');
+check(ontoWall(straight, wall(0, 0, 10, 0)) === straight, 'one that stands on its wall all the way stays as it is');
+check(ontoWall(straight, wall(5, -5, 5, 5)) === straight, 'one that crosses a wall, too');
+
+const survey = JSON.parse(readFileSync('public/data/plot-edges.json')), metres = (r) => r.map((v, i) => (i % 2 ? -v : v) / 10), stone = new Grid(4);
+for (const d of Object.values(survey)) for (const [kind, from] of [['wall', 1], ['blocks', 0]]) for (const row of d[kind] ?? []) place(stone, metres(row.slice(from)));
+let moved = 0, most = 0;
+for (const d of Object.values(survey)) for (const row of d.railing ?? []) {
+  const p = metres(row), q = ontoWall(p, stone);
+  if (q !== p) { moved++; most = Math.max(most, off(p, q)); }
+}
+check(moved > 0 && most < 0.85, `in the city ${moved} railings move, none by more than ${most.toFixed(2)} m`);
+process.exit(failed ? 1 : 0);

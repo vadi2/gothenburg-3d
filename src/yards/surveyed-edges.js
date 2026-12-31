@@ -5,6 +5,7 @@ import { RIM } from './keillers-pond-ground.js';
 import { SILL_WALLS } from '../bridges/park-brook-plan.js';
 import { BRICKWORK } from './ramberg-yard-ground.js';
 import { byRails } from './karralund-paddocks.js';
+import { ontoWall } from './on-wall.js';
 import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 import { byPlanks } from '../bridges/plank-shore.js';
 import { plankPaint } from './linked-fences.js';
@@ -133,7 +134,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
     for (const [look, row, given, inner, made] of edges.flatMap((d) => looks.flatMap((name) => d[name].map((line) => [name, line, d.look, d.inner, d.made])))) {
       const h = kind === 'wall' ? row[0] / 10 : 0, at = flatToXZArray(h ? row.slice(1) : row), onRock = h > 1 && inBox(RIBBED, at[0], at[1]);
       if (onRock) for (let i = 0; i < at.length; i += 2) at[i] -= ONTO_ROCK;
-      const p = beside(ctx, at, kind, inner && kind !== 'hedge'), mine = []; // m, how high a wall stands
+      const free = beside(ctx, at, kind, inner && kind !== 'hedge'), p = look === 'railing' ? ontoWall(free, stone) : free, mine = []; // m, how high a wall stands
       if (kind === 'wall' && at.every((v, i) => i % 2 || inBox(RIM, v, at[i + 1]))) continue; // features/keillers-pond.js builds it
       if (kind === 'wall' && at.every((v, i) => i % 2 || inBox(SILL_WALLS, v, at[i + 1]))) continue; // features/park-brook.js builds them
       if (kind === 'wall' && at.every((v, i) => i % 2 || wideStop(v, at[i + 1], 1, 0))) continue; // the kerb of a broad platform: features/tram-platforms.js builds it
