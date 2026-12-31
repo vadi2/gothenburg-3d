@@ -8,7 +8,7 @@ import { at } from './facade.js';
 import { front } from './haga-corners.js';
 import { gateway } from './haga-dragonen.js';
 import { back, door, garden, low, plot, shell, solids } from './linne-east.js';
-import { bay, edge, gable, ledge, off } from './linne-row.js';
+import { bay, edge, gable, off } from './linne-row.js';
 import { corbels } from './masonry.js';
 import { arch, field, on } from './two-bricks.js';
 
@@ -20,7 +20,7 @@ const O = [-853.1, 1389.3], L = ([x, z]) => [x - O[0], z - O[1]], PLAN = [O, [-8
 const WINGS = [[[-820.7, 1392], [-838.7, 1395.5], [-836.1, 1409.2], [-818, 1405.7]], [[-831.7, 1433.8], [-813, 1429.8], [-814.2, 1423.8], [-833.1, 1427.4]]].map((r) => r.map(L));
 /** Sill of each floor over the ground floor, height of the windows, eaves; joints of the three houses along the front; the footways through them on the map; middle of the gable. */
 const SILLS = [0, 1, 2, 3].map((k) => 4.71 + k * 3.43), TALL = 1.85, EAVE = 17.7, JOINTS = [16.1, 32.2], GATES = [4, 32.1], TIP = 24.1, HEAD = 2.88;
-const G = plot(PLAN, 3, [[17.1, 29.4], [34.5, 36.5]]), mirror = (t) => M.len - t;
+const G = plot(PLAN, 3, [[17.1, 21.3], [23.6, 29.4], [34.5, 36.5]]), mirror = (t) => M.len - t;
 
 export default [{ name: 'Linnégatan 42 to 46', at: [-845, 1395], also: [[-841, 1418]], origin: O, heading: 0, door: at(M, 22.5), sea: 12, build, fine: true, solids: solids(G) }];
 
@@ -28,12 +28,12 @@ function build(p, f, drop) {
   const F = front(f, M), small = { frame: SASH, bar: SASH, fw: 0.08, out: 0.02, depth: 0.2, lit: 0.42 }, three = { ...small, bars: [2, 1] }, two = { ...small, bars: [1, 1] }, one = { ...small, bars: [0, 1] };
   const o = { wall: BRICK, side: YARD, roof: RED, foot: FOOT, footTop: 1.15, party: [1, 3], yard: [2], over: 0.12 }, E = shell(p, f, PLAN, -drop, EAVE, [[1.3, 5.6], [5.4, 8], [6.1, 8.2]], o), g = f.fine ?? f;
   for (const t of GATES) gateway(F, t);
-  back(f, E, [2], [1.4, ...SILLS], two); WINGS.forEach((q, i) => { const W = shell(p, f, q, -drop, EAVE, [[3, 3.2]], { ...o, wall: YARD, foot: YARD, party: [], yard: [], over: 0.3 }); back(f, W, i ? [1, 2] : [0, 2, 3], [1.4, ...SILLS], two); });
+  back(f, [[6.8, 24.4], [39.9, E[2].len]].map(([a, b]) => edge(at(E[2], a), at(E[2], b))), [0, 1], [1.4, ...SILLS], two); WINGS.forEach((q, i) => { const W = shell(p, f, q, -drop, EAVE, [[3, 3.2]], { ...o, wall: YARD, foot: YARD, party: [], yard: [], over: 0.3 }); back(f, i ? [W[1], edge(W[2].a, at(W[2], 17))] : [W[0], W[2]], [0, 1], [1.4, ...SILLS], two); if (!i) back(f, W, [3], SILLS, two); });
 
   // tiles on the steep part of the two outer roofs, and on the flatter one above it in the south
   const slope = (t0, t1, [d0, y0], [d1, y1]) => { const P = on(M); f.quad(TILES, P(t0, y0, d0), P(t1, y0, d0), P(t1, y1, d1), P(t0, y1, d1), [M.n[0], 0.4, M.n[1]]); };
   for (const [a, b] of [[0, JOINTS[0]], [JOINTS[1], M.len]]) slope(a, b, [0.17, EAVE + 0.05], [-1.24, EAVE + 5.62]);
-  slope(JOINTS[1], M.len, [-1.24, EAVE + 5.62], [-5.38, EAVE + 8.06]);
+  slope(JOINTS[1], M.len, [-1.24, EAVE + 5.67], [-5.38, EAVE + 8.11]);
 
   // eaves on both sides of the gable, and the gable, which stands a little proud of the wall
   const HALF = 4.1, W = edge(off(at(M, TIP - HALF), M.n, 0.15), off(at(M, TIP + HALF), M.n, 0.15));
