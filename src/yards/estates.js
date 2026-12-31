@@ -1,6 +1,6 @@
 // Is a place among the post-war blocks of the suburbs? Their lamps, bins and benches are not those of the old town.
 import { Grid } from '../core/spatial.js';
-import { classify } from '../buildings/classify.js';
+import { classify, TECHNICAL } from '../buildings/classify.js';
 import { LAMELLA, MODERN, PLAIN } from '../buildings/styles.js';
 import { orient, signedArea } from '../buildings/shapes.js';
 
@@ -19,7 +19,7 @@ export function* estates(ctx) {
     if (b.open || b.mh || Math.hypot(b.r[0][0], b.r[0][1]) < (TOWN - REACH) * 10) continue;
     const rings = b.r.map((r, i) => orient(r, i === 0)), area = rings.reduce((a, r) => a + signedArea(r), 0);
     const style = classify(b, b.h / 10, area, Math.hypot(rings[0][0], rings[0][1]));
-    if (style === PLAIN) continue; // a garage or a shed says nothing about its street
+    if (style === PLAIN || TECHNICAL.has(b.c)) continue; // a garage, a shed or a workshop says nothing about its street
     const flats = HOMES.has(b.c) && (style === LAMELLA || style === MODERN) && !NO_ESTATE.some(([x0, z0, x1, z1]) => b.r[0][0] > x0 * 10 && b.r[0][0] < x1 * 10 && -b.r[0][1] > z0 * 10 && -b.r[0][1] < z1 * 10), r = rings[0];
     for (let i = 0, k = r.length - 2; i < r.length; k = i, i += 2) { // the walls, a point every 15 m at most
       const dx = r[i] - r[k], dy = r[i + 1] - r[k + 1], parts = Math.ceil(Math.hypot(dx, dy) / 15);

@@ -32,7 +32,7 @@ Photos [vasaplatsen] and [vasastaden]; game 165,860 facing yaw 60 and yaw 295. *
 - In the middle a flat bay from the second floor to the fifth with a stone balcony on top and a small gable above; on both sides **stacks of black iron balconies**, four high. Windows on the fifth floor in pairs under round arches.
 - Roof: steep **red sheet** with a close row of **round-topped dormers**, a red chimney, and mobile antennas painted red like the roof. A square corner tower with a flat pyramid of glass or pale sheet.
 - **The next house**, across the side street: paler, pinkish-grey brick `#685854` in shade with the same dark bands, red roof, and an **eight-sided corner tower with a pale green copper cap and a small lantern**.
-- **In Vasastaden** [vasastaden]: pale yellow brick, red sheet roof, a curved stone gable with an arched twin window; the wall **covered in Virginia creeper, dark red in October** `#67211e`, over four floors. Beside it brown brick with a chequered pattern in the arch over **green windows**, and a balcony of black cast iron on brackets.
+- **In Vasastaden** [vasastaden], since placed: Vasaplatsen 1 and the house at Erik Dahlbergsgatan, [compared](moat-bridge-and-vasaplatsen.md#vasaplatsen-1-from-parkgatan-row-330): pale yellow brick, red sheet roof, a curved stone gable with an arched twin window; the wall **covered in Virginia creeper, dark red in October** `#67211e`, over four floors. Beside it brown brick with a chequered pattern in the arch over **green windows**, and a balcony of black cast iron on brackets.
 - Lamps here: grey curved pole with one white globe hanging from it.
 - A low black fence between lawn and street, lilac bushes on the lawn's edge.
 

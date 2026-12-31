@@ -74,11 +74,12 @@ Game: 1660,1420 from 224 m up, straight down.
 - **Real:** one narrow concrete lane, `#818382`, about 2 m wide with a kerb on both sides, that snakes from the station in the north-east round two gardens: a loop in the north (1622 to 1655, 1360 to 1377) and a double bend in the south (1628 to 1658, 1384 to 1412). Shrubs and low plants inside. A grey gabled station (1646,1374), and at the river three small sheds with orange slopes (1656,1378).
 - **Game:** a grey disc, a lawn cut in two by broad curved strips of asphalt, and a bare slab of paving; no lane one could drive on. **The station and the sheds stand already**, in their places; the sheds' slopes are rust-brown.
 
-## The rapids are broad and murky (1705,1455; row 241)
+## The rapids (1705,1455; row 241)
 Game: 1660,1420 from 224 m up, straight down.
 
 - **Real:** a **turquoise channel**, about 4 m wide round a planted island in the west, widening to about 10 m in the north-east, `#789382` in sun to `#2d4a4e` in shade, (1682 to 1740, 1446 to 1473). The rest of the course is a walled channel 4 to 5 m wide (dry in the photo, as the park was closed) through a **dense grove of pines**; a small brown pond with stepping stones lies north of the turquoise part (1704,1442).
-- **Game:** dark water 8 to 20 m wide with reeds, on open grass with single trees.
+- **The ride itself** (visitors' photos of 2004 to 2024, only looked at): opened in 1997, 560 m long with its station, falls 3.3 m, 28 round boats of nine seats. Pale grey-brown walls of concrete, 0.6 to 1 m above the water; **olive-brown water**, white for a dozen metres after every sill; black tyres with a yellow rim and high black seats, backs outwards; dense plain green shrubs, ferns and conifers to the wall. It leaves and ends under the pink houses.
+- **Game** (31 December): all of that, with 14 boats and a fall of 2.2 m from the station's mouth to the bay, off the laser scan of the empty channel (`src/bridges/rapids-plan.js`, `pipeline/rapids.py`). Where it is white is a guess. Still missing: the dense grove, the mist, fences of posts and planks, the stepping stones.
 - **Both banks of the river** south of about z 1410 are lined with trees and bushes that hang over the edge (north of it the western bank is a bare boarded quay beside the cars' track); in the game the western bank is a mown strip with single small ones.
 
 ## The station of the coaster that falls into the ground (1700,1550; row 242)
