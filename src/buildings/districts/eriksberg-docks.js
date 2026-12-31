@@ -128,12 +128,21 @@ const HOUSES = [
   [-3188, -761, 'riverRedLink'], [-3208, -781, 'yardHouse', 3.7, 1], [-3203, -809, 'riverRedLink', 6.3, 1], [-3194, -842, 'riverRedLink', 7.1, 1], // lower than the red houses, by the city's roof edges
 ];
 
+/** A point inside each terrace a floor below the roof of the slabs above (pipeline/blocks/eriksberg_terraces.py), under the point of its house. */
+const TERRACES = {
+  '-3356,-732': [[-3361.7, -724.2], [-3360.2, -738.2], [-3358.7, -752.2]], '-3350,-788': [[-3356.2, -777.5], [-3354.6, -792.5], [-3353.8, -800.3]],
+  '-3346,-825': [[-3352.2, -814.9], [-3351.3, -824.3], [-3350.1, -837.2]], '-3341,-867': [[-3347.8, -856.7], [-3347.4, -866], [-3345.2, -881.4]],
+  '-3299,-787': [[-3307.1, -776.5], [-3293.8, -776.4], [-3300, -799.1], [-3291.4, -799]], '-3295,-821': [[-3300.1, -809.6], [-3290.6, -808.3], [-3300.4, -834], [-3288, -832.9]],
+  '-3292,-860': [[-3299, -848.9], [-3290.8, -870.3]], '-3288,-896': [[-3295.1, -885.1], [-3282.1, -907.9]], '-3304,-725': [[-3308.7, -757.8], [-3307.6, -739.2]],
+};
+
 // The strips lie where the photo has them, so each roof with panels gets its house's look under a name of its own.
-const seats = HOUSES.map(([x, y, look, ...height]) => {
-  const at = PANELS[`${x},${y}`], name = `${look} ${x},${y}`;
-  if (!at) return [x, y, look, ...height];
-  LOOKS[name] = { ...LOOKS[look], noPlant: 1, solar: { at } };
-  return [x, y, name, ...height];
+const seats = HOUSES.flatMap(([x, y, look, ...height]) => {
+  const key = `${x},${y}`, at = PANELS[key], terraces = TERRACES[key] ?? [], name = `${look} ${key}`;
+  if (!at) return [[x, y, look, ...height]];
+  LOOKS[name] = { ...LOOKS[look], noPlant: 1, overlook: 1, solar: { at } }; // windows onto its terraces
+  if (terraces.length) LOOKS[`${name} terrace`] = { ...LOOKS[look], noPlant: 1, shut: 1, deck: ['#a39c90', '#948b7d'] };
+  return [[x, y, name, ...height], ...terraces.map((place) => [...place, `${name} terrace`])];
 });
 
 /** Sets look and height of the houses above. Returns how many were found. */
