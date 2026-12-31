@@ -1,6 +1,6 @@
 // The exposure, as a camera's meter finds it: a histogram of how bright the picture is (on a log scale), its middle and upper part averaged,
 // held back by day where much would be white, and the eye's slow way to it. Night stays night: the darker the scene, the darker it may stay.
-struct Film { inSize: vec2f, outSize: vec2f, shake: vec2f, dt: f32, count: f32, night: f32, frame: f32, bias: f32, sky: f32, skyWas: mat4x4f, skyInverse: mat4x4f, white: vec3f, low: f32, adapt: f32, shady: f32 }
+struct Film { inSize: vec2f, outSize: vec2f, shake: vec2f, dt: f32, count: f32, night: f32, frame: f32, bias: f32, sky: f32, skyWas: mat4x4f, skyInverse: mat4x4f, white: vec3f, low: f32, adapt: f32, shady: f32, guard: f32 }
 struct Meter { now: f32, was: f32, average: f32, shade: f32, white: vec3f }
 @group(0) @binding(0) var<uniform> F: Film;
 @group(0) @binding(1) var light: texture_2d<f32>;
@@ -53,7 +53,7 @@ const GRID = vec2u(160u, 96u);
     over += max(0.0, min(seen + n, hi) - max(seen, total * 0.80)) * max(0.0, goal + LOW + (f32(i) + 0.5) / 127.0 * SPAN + 0.5);
     seen += n;
   }
-  goal -= over / max(hi - total * 0.80, 1.0) * F.shady;
+  goal -= over / max(hi - total * 0.80, 1.0) * F.guard;
   var e = goal;
   if (F.count > 0.5 && meter.now > 0.0) {
     let had = log2(meter.now);

@@ -222,13 +222,18 @@ function grassMaterial(THREE, uniforms, flowers) {
           vec2 size = vec2(textureSize(gHeights, 0)), u = clamp((p - gGrid.xy) / gGrid.z, vec2(0.0), size - 1.0);
           ivec2 c = ivec2(min(floor(u), size - 2.0)); vec2 f = u - vec2(c);
           vec2 here = texelFetch(gHeights, c, 0).rg;
-          float y = mix(mix(here.r, texelFetch(gHeights, c + ivec2(1, 0), 0).r, f.x),
-            mix(texelFetch(gHeights, c + ivec2(0, 1), 0).r, texelFetch(gHeights, c + ivec2(1, 1), 0).r, f.x), f.y);
+          float right = texelFetch(gHeights, c + ivec2(1, 0), 0).r, down = texelFetch(gHeights, c + ivec2(0, 1), 0).r, far = texelFetch(gHeights, c + ivec2(1, 1), 0).r;
+          float y = mix(mix(here.r, right, f.x), mix(down, far, f.x), f.y);
           if (here.g < 0.5) return y;
-          int patch_ = int(here.g + 0.5) - 1, sharp = max(patch_ - int(gSteps.z), 0), n = int(patch_ < int(gSteps.z) ? gSteps.x : gSteps.y), w = n + 1; // as between() in height-field.js
+          int patch_ = int(here.g + 0.5) - 1, sharp = max(patch_ - int(gSteps.z), 0), n = int(patch_ < int(gSteps.z) ? gSteps.x : gSteps.y), w = n + 1; // as correction() in height-field.js
           f *= float(n); ivec2 s = ivec2(min(floor(f), float(n - 1))); f -= vec2(s);
           int k = (patch_ - sharp) * int((gSteps.x + 1.0) * (gSteps.x + 1.0)) + (sharp * w + s.y) * w + s.x;
-          return y + mix(mix(gBed(k), gBed(k + 1), f.x), mix(gBed(k + w), gBed(k + w + 1), f.x), f.y);
+          float a = gBed(k), b = gBed(k + 1), e = gBed(k + w), g = gBed(k + w + 1);
+          if (patch_ < int(gSteps.z)) return y + mix(mix(a, b, f.x), mix(e, g, f.x), f.y);
+          vec3 slope = vec3(right - here.r, down - here.r, (far - right - down + here.r) / float(n)) / float(n); // steps of 1 m: two flat triangles, folded as foldsDown() says
+          bool folds = abs(g - a + slope.x + slope.y + slope.z * float(s.x + s.y + 1)) < abs(e - b - slope.x + slope.y + slope.z * float(s.x - s.y));
+          if (folds) return y + (f.x > f.y ? a + (b - a) * f.x + (g - b) * f.y : a + (g - e) * f.x + (e - a) * f.y);
+          return y + (f.x + f.y < 1.0 ? a + (b - a) * f.x + (e - a) * f.y : g + (e - g) * (1.0 - f.x) + (b - g) * (1.0 - f.y));
         }
         float gStand(vec2 p) { // the same, less what the ground is drawn lower: it was looked at from gEyeY, 1 to 600 m deep
           ivec2 size = textureSize(gDepth, 0), c = clamp(ivec2((vec2(p.x - gCentre.x, gCentre.y - p.y) / gView + 0.5) * vec2(size)), ivec2(0), size - 1);
