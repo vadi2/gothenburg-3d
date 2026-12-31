@@ -1,12 +1,13 @@
 // What stands in the yards of Brunnsbo (T72): long seats on the square, two tables for table tennis at the school, and the frames of the
-// raised beds between the pale towers. Where: src/yards/brunnsbo-square.js and brunnsbo-towers.js; the ground is drawn by pitches.js.
+// raised beds between the pale towers, with those round Kyrkbyn (T28). Where: src/yards/brunnsbo-square.js, brunnsbo-towers.js and kyrkbyn-yards.js; the ground is drawn by pitches.js.
 import { BoxGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SEATS, TABLES } from '../yards/brunnsbo-square.js';
 import { between, FRAMES } from '../yards/brunnsbo-towers.js';
+import { KYRKBYN_FRAMES, SOIL_UP } from '../yards/kyrkbyn-yards.js';
 
 const SEAT = 0.45; // m, its height
-const STONE = new Color('#a8a39a').toArray(), PLANK = new Color('#7a6650').toArray(), GREEN = new Color('#2f7d5b').toArray(), WHITE = new Color('#d8dad8').toArray();
+const SOIL = new Color('#4b4337').toArray(), STONE = new Color('#a8a39a').toArray(), PLANK = new Color('#7a6650').toArray(), GREEN = new Color('#2f7d5b').toArray(), WHITE = new Color('#d8dad8').toArray();
 
 export default {
   name: 'brunnsbo-yards',
@@ -46,7 +47,12 @@ export default {
       bar([x - u, z - v], [x + u, z + v], 0.02, 0.15, 0.76, WHITE);
       solid(a, b, 1.52);
     }
-    for (const f of FRAMES) f.forEach((a, i) => bar(a, f[(i + 1) % 4], 0.06, 0.55, -0.2, PLANK));
+    for (const f of [...FRAMES, ...KYRKBYN_FRAMES]) f.forEach((a, i) => bar(a, f[(i + 1) % 4], 0.06, 0.55, -0.2, PLANK));
+    for (const [a, b, c, d] of KYRKBYN_FRAMES) { // full of earth
+      const from = between(a, d, 0.5), to = between(b, c, 0.5), wide = Math.hypot(d[0] - a[0], d[1] - a[1]);
+      bar(from, to, wide - 0.06, SOIL_UP + 0.2, -0.2, SOIL);
+      solid(from, to, wide);
+    }
     const mesh = new Mesh(mergeGeometries(parts), new MeshLambertMaterial({ vertexColors: true }));
     mesh.name = 'brunnsbo-yards';
     mesh.castShadow = mesh.receiveShadow = true;

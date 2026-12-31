@@ -372,6 +372,8 @@ SEEN = [
     # Molinsgatan: cars stand where the map has the path. Behind the kerb there is one strip of 2.3 m, for all, and the lawn begins
     {"ends": [(334.1, 1192.9), (290.2, 1111.5)], "at": {(326.5, 1184.1): (327.2, 1183.7)}, "line": [(334.1, 1192.9), (332.3, 1192.1), (330.7, 1190.9), (329.3, 1189.6), (328.3, 1187.8), (327.2, 1183.7), (317.1, 1160.2), (315.4, 1156.5), (310.1, 1145.9), (308.5, 1142.3), (303.1, 1131.7), (298.9, 1122.8), (296.3, 1119.5), (293.5, 1116.5), (290.2, 1111.5)], "w": 24, "f": 1},
     {"ends": [(334.1, 1192.9), (295.1, 1111.3)], "drop": True},
+    # Round the raised beds near Sotérusgatan: one path, not two (T28)
+    {"ends": [(-3599.2, -342.6), (-3600.4, -358.5)], "drop": True},
     # Vasaplatsen in front of the terraces: from the island to the kerb of the cycle path
     {"ends": [(145.2, 798.0), (117.3, 757.6)], "at": {(128.4, 774.2): (127.3, 774.9), (126.8, 771.3): (125.8, 772.0)}, "line": [(145.2, 798.0), (138.4, 790.2), (136.5, 787.7), (131.8, 781.3), (127.3, 774.9), (125.8, 772.0), (120.7, 765.4), (117.3, 757.6)], "w": 84},
     # Per Dubbsgatan, down from the hospital: its right edge is the kerb of the path, the left one the wall

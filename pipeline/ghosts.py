@@ -68,6 +68,7 @@ GONE |= {  # T43: no roof in the base map, and none in the photo of 2025
         (13420, 16222),  # by the silo on Ringön: gravel, containers and pipes
         (-9745, 18824),  # Kvillebäcken's dance floor has no walls and no roof: DANCE_FLOOR in src/yards/kvillebacken-dance.js
 }
+GONE |= {(-32916, -1312)}  # T28, between two slabs at Eriksberg: the residents' raised beds, src/yards/kyrkbyn-yards.js
 # Outlines of something open that people walk through: a white frame of timber in front of Chalmers.
 OPEN = {(4929, -19969)}
 
