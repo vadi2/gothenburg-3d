@@ -54,7 +54,7 @@ jobs:
           if-no-files-found: warn
 
   # Everything else, and main: all tests, on five machines side by side: tests/run-all.mjs says which one does what. On three, one took 18, 25 and 30 minutes on 30 December,
-  # and what is merged waits for the longest. Not more than needed: each repeats the setup, and building the site takes 18 minutes anyway.
+  # and what is merged waits for the longest. Not more than needed: each repeats the setup, and building the site takes 10 to 16 minutes anyway.
   test:
     name: Tests, machine ${{ matrix.machine }} of 5
     if: >-
@@ -147,7 +147,10 @@ jobs:
     name: Build the site
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 45 # usually 18
+    timeout-minutes: 55 # usually 10 to 16. More than the limits of its steps together, or nothing goes out
+    outputs:
+      standard: ${{ steps.standard.outcome }}
+      cinematic: ${{ steps.cinematic.outcome }}
     permissions:
       contents: read
       actions: read
@@ -193,8 +196,9 @@ jobs:
           mv "$RUNNER_TEMP/web/film" site/film
       # A minute less to load for every visitor. Last, because it opens the site as it goes out. If it fails, the site goes out as it is and every browser works these things out itself.
       - name: Work out once what every browser would work out while loading
+        id: standard
         continue-on-error: true
-        timeout-minutes: 20 # usually 5
+        timeout-minutes: 20 # usually 6 to 10
         run: |
           npm install -g "playwright@$PLAYWRIGHT_VERSION"
           playwright install --only-shell chromium
@@ -204,29 +208,72 @@ jobs:
           mv baked site
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-      - name: The same for Cinematic # by itself: a slow machine then loses only this one
+      # From the job below, which usually ends a few minutes after this one gets here. Without them the site goes out, and who plays in Cinematic waits a minute longer.
+      - name: Add the same for Cinematic
+        id: cinematic
         continue-on-error: true
-        timeout-minutes: 14 # usually 6
+        timeout-minutes: 15
         run: |
-          rm -rf baked
+          state=
+          until gh run download "$GITHUB_RUN_ID" -n baked-cinematic -D "$RUNNER_TEMP/cinematic"; do
+            [ "$state" != completed ] || exit 1 # the job had ended before this last try
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq '.jobs[] | select(.name == "Work out Cinematic") | .status') || true
+            [ "$state" = completed ] || sleep 15
+          done
+          rm -rf baked # what is left if the step before failed must not go out
           cp -r site baked
-          node scripts/bake.mjs baked cinematic
+          node scripts/add-baked.mjs baked "$RUNNER_TEMP/cinematic"
           rm -r site
           mv baked site
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
+          GH_TOKEN: ${{ github.token }}
       # Uploaded here rather than in the deploy job: deploying right after the upload often fails with
       # "No artifacts named github-pages were found".
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
 
+  # Each of the two qualities opens the city twice. One after the other they took 24 of the 26 minutes of "Build the site" on 31 December, longer than any test machine, and Cinematic was stopped by
+  # its limit one second before its end. Both at once on one machine: one browser ran out of memory, the other out of time. So Cinematic has a machine of its own, and "Build the site" fetches the files.
+  cinematic:
+    name: Work out Cinematic # "Build the site" looks for this name
+    if: github.ref == 'refs/heads/main'
+    continue-on-error: true # the site goes out without it
+    runs-on: ubuntu-latest
+    timeout-minutes: 30 # usually 9 to 16
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - name: Work out once what every browser would work out while loading
+        timeout-minutes: 25 # of the step: when a job reaches its own limit, the run may count as failed
+        run: |
+          npm install -g "playwright@$PLAYWRIGHT_VERSION"
+          playwright install --only-shell chromium
+          node scripts/bake.mjs dist cinematic
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - uses: actions/upload-artifact@v6
+        with:
+          name: baked-cinematic
+          path: |
+            dist/index.html
+            dist/baked/
+          if-no-files-found: error
+          retention-days: 1
+
   # Tests that failed on main and passed when they ran again: the site goes out, and they are written down, or nobody would ever repair them. And counts that are one below
   # their limit, or at it: the next house may turn main red, as with the doors on 30 December, where 5 of 6 stood only in the log.
   unstable:
     name: Note unstable tests
     continue-on-error: true # the site is out: no reason for a red main
-    needs: test
+    needs: [test, site]
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -240,6 +287,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: bash scripts/note-unstable.sh "Failed on main, and passed when run again alone" "$UNSTABLE"
+      - if: ${{ !cancelled() && needs.site.result == 'success' && (needs.site.outputs.standard != 'success' || needs.site.outputs.cinematic != 'success') }}
+        run: bash scripts/note-unstable.sh "The live site takes longer to load than it should" "scripts/bake.mjs or the handover failed in this run (Standard $STANDARD, Cinematic $CINEMATIC). See its jobs 'Build the site' and 'Work out Cinematic'. T99 repairs it."
+        env:
+          STANDARD: ${{ needs.site.outputs.standard }}
+          CINEMATIC: ${{ needs.site.outputs.cinematic }}
       - if: ${{ !cancelled() }}
         run: ONCE=1 bash scripts/note-unstable.sh "A count has come to its limit, or to one below it, and the next house may turn main red" "$NEAR"
 
