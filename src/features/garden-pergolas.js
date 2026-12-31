@@ -1,4 +1,4 @@
-// Wooden and iron frames in the east of Trädgårdsföreningen (T46): the open hall of beams on the surveyed foot wall by the rose beds, the arbour on the gravel by the east path, and two pergolas over
+// Wooden and iron frames in Trädgårdsföreningen (T46): the dome on its playground, and in the east the open hall of beams on the surveyed foot wall by the rose beds, the arbour on the gravel by the east path, and two pergolas over
 // paths by the pond. Where they stand and how their beams lie is off the city's aerial photos of 2021 and 2025 (CC0); how high they are, and what of, is a guess (docs/reference/parks-and-yards-from-above.md).
 import { model, box } from './street-models.js';
 
@@ -15,6 +15,8 @@ export const pergolaFeet = ({ wide, frames }) => frames.map(([x, z], i) => {
   const [ax, az] = frames[Math.max(0, i - 1)], [bx, bz] = frames[Math.min(frames.length - 1, i + 1)], l = Math.hypot(bx - ax, bz - az), ox = (-(bz - az) / l) * (wide / 2), oz = ((bx - ax) / l) * (wide / 2);
   return [[x - ox, z - oz], [x + ox, z + oz]];
 });
+// The dome of iron in the middle of the playground, with roses climbing on it: after a photo and its shadow of 2021. Half as wide as r; high to the ring, top to where its ribs meet.
+const DOME = { at: [460.5, 305.2], r: 2.5, high: 2.45, top: 3.7, posts: 8 }, DARK = '#2b3136', ROSE = '#4b6238', FLAGS = '#8d8c86';
 const HEAD = 2.45; // m under a pergola's beams
 const SEEN = 260;  // m
 
@@ -52,6 +54,23 @@ export default {
       corners.forEach((a, i) => arch(a, corners[(i + 1) % 4], 0.9, 0.06));
       arch(corners[0], corners[2], 1.5, 0.06); arch(corners[1], corners[3], 1.5, 0.06);
       for (const d of [-0.6, -0.2, 0.2, 0.6]) { const up = 1.45 - Math.abs(d) * 0.55; arch([d * r, -r], [d * r, r], up, 0.03); arch([-r, d * r], [r, d * r], up, 0.03); }
+    }
+    { // The dome: two rings on its posts, a rib from each to the crown, and there it curls outwards.
+      const { at: [x0, z0], r, high, top, posts } = DOME, y0 = ctx.heightAt(x0, z0);
+      const spot = (i, far, y) => { const a = (i / posts) * 2 * Math.PI; return [x0 + far * Math.cos(a), y0 + y, z0 + far * Math.sin(a)]; };
+      for (let i = 0; i < posts; i++) {
+        const [x, , z] = spot(i, r, 0);
+        post(x, z, y0 + high, 0.045, DARK);
+        for (const y of [high, high - 0.35]) beam(spot(i, r, y), spot(i + 1, r, y), 0.05, 0.05, DARK);
+        const rib = Array.from({ length: 7 }, (_, k) => { const t = (k / 6) * 1.42; return spot(i, r * Math.cos(t), high + (top - high) * Math.sin(t)); });
+        rib.push(spot(i, 0.42, top + 0.3), spot(i, 0.62, top + 0.26));
+        rib.slice(1).forEach((p, k) => beam(rib[k], p, 0.05, 0.05, DARK));
+        if (i % 2) for (let k = 0; k < 9; k++) { // roses, up the post and over the ring
+          const [px, py, pz] = k < 6 ? spot(i, r, 0.25 + k * 0.42) : spot(i + (k - 7) * 0.35, r * 0.97, high + 0.08), size = 0.24 + 0.1 * ((i * 3 + k * 5) % 4) / 3;
+          parts.push([new T.IcosahedronGeometry(size, 1).scale(1, 1.25, 1).translate(px - X, py - Y, pz - Z), k % 4 === 3 ? '#5c7443' : ROSE]);
+        }
+      }
+      parts.push([box(T, 2.2, 0.1, 2.2, x0 - X, y0 + 0.02 - Y, z0 - Z), FLAGS]);
     }
     for (const pergola of PERGOLAS) {
       const foot = pergolaFeet(pergola), top = foot.map((two) => HEAD + Math.max(...two.map((p) => ctx.heightAt(...p))));

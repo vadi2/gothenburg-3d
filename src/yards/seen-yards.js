@@ -4,6 +4,9 @@ import { ALLOTMENT_GROUND, ALLOTMENT_KEPT, allotmentPlay } from './allotment-squ
 import { COURTYARD_GROUND, COURTYARD_KEPT, courtyardPlay } from './brantings-courts.js';
 import { REDBERG_GROUND, REDBERG_KEPT, redbergPlay } from './redbergslid-courts.js';
 import { KLIPPAN_KEPT } from './klippan-garden.js';
+import { GARDEN_PLAY_KEPT } from './garden-play.js';
+import { KUNGSHOJD_KEPT } from './kungshojd-play.js';
+import { GOLF_KEPT } from './nya-allen-golf.js';
 import { SILVERKALLA_KEPT } from './silverkalla-beds.js';
 import { TERRACE_GARDEN_KEPT } from './gotaplatsen-garden.js';
 import { TERRACE_YARD_GROUND, TERRACE_YARD_KEPT, terraceBenches } from './masthugg-terrace-yard.js';
@@ -39,6 +42,7 @@ const TRAM_LOOP = [[1547.7, -411.8], [1552, -428], [1556, -442.6], [1562, -439],
 /** Rings in which nothing is planted or set out by chance. */
 export const SEEN_KEPT = [TRAM_LOOP, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERRACE_YARD_KEPT, ...COURTYARD_KEPT, ...REDBERG_KEPT, ...SLOPE_KEPT, ...PARK_KEPT, ...SILVERKALLA_KEPT, ...TERRACE_GARDEN_KEPT];
 
+SEEN_KEPT.push(...GARDEN_PLAY_KEPT, ...KUNGSHOJD_KEPT, ...GOLF_KEPT);
 SEEN_KEPT.push(OLSKROKEN_GARDEN, HAGA_RUBBER); // a line of its own: many change the one above
 
 /** For placePlay(). */

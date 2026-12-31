@@ -29,6 +29,10 @@ import { PRISON_GROUND } from '../yards/harlanda-prison-yard.js';
 import { HEDEN_GROUND } from '../yards/heden-play.js';
 import { NACKROS_GROUND } from '../yards/nackros-play.js';
 import { JUBILEE_GROUND } from '../yards/jubileumsparken.js';
+import { GARDEN_PLAY_GROUND } from '../yards/garden-play.js';
+import { KUNGSHOJD_GROUND } from '../yards/kungshojd-play.js';
+import { GOLF_GROUND } from '../yards/nya-allen-golf.js';
+import { ROUNDABOUT_GROUND } from '../yards/roundabouts.js';
 import { SILVERKALLA_GROUND } from '../yards/silverkalla-beds.js';
 import { STAGE_GROUND } from '../yards/teatern-stage.js';
 import { ENTRANCE_GROUND } from '../yards/entrance-ground.js';
@@ -100,6 +104,7 @@ const SURFACES = {
   dustyturf: ['#485e49', LAWN, '#ffffff', 0], // on Heden: pipeline/pitch_looks.py
   scrub: ['#77705a', LAWN, '#ffffff', 0], scrubgreen: ['#6a6b46', LAWN, '#ffffff', 0], // beside the railway in Mölndal: river-scrub.js
   yardgrey: ['#84888c', ASPHALT, '#ffffff', 0], yardstone: ['#8c877e', ASPHALT, '#ffffff', 0], // yards/allotment-square.js, masthugg-terrace-yard.js: every path ends at them, see yards/laid-ground.js
+  playturf: ['#5f8f6c', LAWN, '#ffffff', 0], // plastic, in Trädgårdsföreningen: yards/garden-play.js
   dogwood: ['#4f342f', LAWN, '#ffffff', 0], // yards/lundby-wild.js
   roughgrass: ['#8b8650', LAWN, '#ffffff', 0], // as the meadows beyond the edge of the map: riding-ground.js
   oldgrass: ['#5f7a3c', LAWN, '#ffffff', 0.06], // football fields whose lines have all but grown out
@@ -166,7 +171,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ['blue', [[2636.3, 2559.1], [2641.8, 2564.4], [2646.2, 2566.2], [2644.0, 2573.3], [2642.5, 2581.8], [2633.3, 2577.3]]],
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
-  ...LUNDEN_GROUND,
+  ...LUNDEN_GROUND, ...GARDEN_PLAY_GROUND, ...KUNGSHOJD_GROUND, ...GOLF_GROUND, ...ROUNDABOUT_GROUND,
   ...JOHANNEBERG_GROUND, ...RINGON_GROUND, ...RINGON_YARD_GROUND, ...GULLBERG_YARD_GROUND,
   ...RAMBERG_GROUND, ...KEILLERS_GROUND, ...DANCE_FLOOR, ...QUAY_PAINT, ...LUNDBY_GROUND, ...WILD_GROUND,
   ...OVERAS_GROUND, ...DELSJO_GROUND, ...WEST_GROUND,
