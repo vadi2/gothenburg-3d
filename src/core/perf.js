@@ -285,7 +285,7 @@ export function optimiseScene(ctx, warm) {
     even = !even && stats.farModels > 3; // the largest, then turn and turn about
     if (measuring && (even || !making)) { if (ctx.spare(() => measuring.next().done)) measuring = null; }
     else if (making && ctx.spare(() => making.next().done)) making = null;
-    else if (once && ctx.loading.active && !measuring && !making) ctx.spare(() => !once.foldNext());
+    else if (once && ctx.loading.active && !making) ctx.spare(() => !once.foldNext());
     nearPlane(ctx);
     cull();
     hidden.step();

@@ -16,10 +16,11 @@ for (const [what, at, size, most] of [
   ['a large one', [-1700, 0, 1200], [1000, 80, 900], 2.5e-4], ['a flat one', [400, 7, 400], [90, 0, 90], 6.2e-5],
 ]) {
   const from = corners(9000, at, size), folded = fold('position', from, 3), back = folded();
-  let off = 0;
-  for (let i = 0; i < from.length; i++) if (i % 3 !== 1 || !most) off = Math.max(off, i % 3 === 1 ? 0 : Math.abs(back[i] - from[i]));
-  let up = 0;
-  for (let i = 1; i < from.length; i += 3) up = Math.max(up, Math.abs(back[i] - from[i]));
+  let off = 0, up = 0;
+  for (let i = 0; i < from.length; i++) {
+    const d = Math.abs(back[i] - from[i]);
+    if (i % 3 === 1) up = Math.max(up, d); else off = Math.max(off, d);
+  }
   say(back.length === from.length && off <= most && up <= 3.1e-5, `${what}: at most ${(off * 1000).toFixed(3)} mm aside and ${(up * 1000).toFixed(3)} mm up or down`);
   say(same(fold('position', back, 3)(), back), '     and not a bit more when folded again');
 }

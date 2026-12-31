@@ -13,7 +13,7 @@ const TIMES = 2;     // that an array is folded at most: who asks again and agai
  *  foldNext(): folds one array of those that still wait, or says false: none is left. Behind the loading screen of the start, when most of them have been read for the last time. */
 export function oneCopy(gl) {
   const known = new WeakSet(), held = new WeakSet(), left = new WeakSet(); // attributes; buffers with the only copy; those that three.js no longer wants
-  const waiting = new Map(), times = new WeakMap(); // attribute that is not on the card yet -> [its name, numbers a corner]; how often it was folded
+  const waiting = new Map(); // attribute that is not on the card yet -> [its name, numbers a corner, how often it may still be folded]
   let back = new Map(); // attribute whose array somebody has asked for -> its buffer
   const { deleteBuffer } = gl;
   // Told to forget a geometry, three.js deletes its buffers, also those that others share: it uploads these again. The only copy must outlive that.
@@ -48,17 +48,15 @@ export function oneCopy(gl) {
   function foldNext() {
     const [next] = waiting;
     if (!next) return false;
-    const [attribute, [name, stride]] = next;
+    const [attribute, [name, stride, times]] = next;
     waiting.delete(attribute);
     if (attribute.version || Object.getOwnPropertyDescriptor(attribute, 'array')?.get) return true; // it changes, or takes no memory until somebody asks (joinWhenRead in tile-split.js)
     const unfold = fold(name, attribute.array, stride), own = new WeakRef(attribute.array); // as in release()
     if (!unfold) return true;
-    const often = (times.get(attribute) ?? 0) + 1;
-    times.set(attribute, often);
     onDemand(attribute, () => {
       const array = own.deref() ?? unfold();
       become(attribute, array);
-      if (back && often < TIMES) waiting.set(attribute, [name, stride]); // read once more while loading
+      if (back && times > 1) waiting.set(attribute, [name, stride, times - 1]); // read once more while loading
       return array;
     });
     return true;
@@ -69,7 +67,7 @@ export function oneCopy(gl) {
     if (a.isInstancedBufferAttribute || own.version || own.usage !== gl.STATIC_DRAW || Object.hasOwn(own, 'onUploadCallback')) return; // it changes, or somebody else waits for its upload
     if (own.array.byteLength < LEAST) return;
     known.add(own);
-    if (back) waiting.set(own, [name, own.stride ?? own.itemSize]);
+    if (back) waiting.set(own, [name, own.stride ?? own.itemSize, TIMES]);
     own.onUpload(() => { delete own.onUploadCallback; release(own, gl.getParameter(binding)); });
   }
   return {
