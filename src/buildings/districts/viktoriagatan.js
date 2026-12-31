@@ -2,6 +2,7 @@
 // of the national register of buildings, house by house, roofs those of the city's aerial photo of 2025; what is a guess stands in docs/reference/viktoriagatan.md.
 import { LAMELLA, MODERN, STONE } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
+import { keepDecks } from './settle.js';
 
 const N = [-0.28, 0.96], S = [0.28, -0.96], E = [0.96, 0.28], W = [-1, 0.07], WEST = [-0.96, -0.28];
 const RED = '#86504a', BROWN = '#7d5a4c', ORANGE = '#8f5a44', GREY = '#7f868c', DARK = '#54595d', GREEN = '#93a896', IRON = '#2b2d2e';
@@ -33,7 +34,7 @@ export const LOOKS = {
   // Between Parkgatan and Storgatan: two houses of 1870 as one, and the church house of 1941 with its hall and its glass front of 1981.
   vikPark: plaster('#d9c795', 4, RED, { ...foot('#a3a199'), art: [
     dormers([-0.29, 0.96], RED, 2.6, STEEP), gable([-0.3, 0.95], 8, 4.15, 7.4, '#d9c795', { max: 8.6 }), gable([-0.32, 0.95], 9.5, 4.95, 7.4, '#d9c795', { max: 10.5 }), gable([0.96, 0.29], 6.5, 3.4, 6.2, '#d9c795', { max: 7.2 })] }),
-  vikTower: { style: LAMELLA, walls: ['#cfc0a8'], hall: 6, plain: 1, dormers: 0, roof: 'flat', set: [2.7, 1.5, '#7f9c8c'], cap: '#7f9c8c', noPlant: 1 },
+  vikTower: { style: LAMELLA, walls: ['#cfc0a8'], hall: 6, plain: 1, dormers: 0, roof: 'flat', set: [2.7, 1.5, '#7f9c8c'], cap: '#b0675c', deck: ['#9a7a6c'], noPlant: 1 },
   vikHall: { style: LAMELLA, walls: ['#cfc0a8'], hall: 3, plain: 1, dormers: 0, roof: 'hipped', sheet: '#8a6a60', noPlant: 1 },
   vikGlass: { style: MODERN, walls: ['#5d5148'], hall: 3, plain: 1, dormers: 0, seed: 255, roof: 'flat', deck: ['#7d6a66'], cap: '#5d5148', noPlant: 1 },
   // Between Storgatan and Bellmansgatan, 1869 to 1876.
@@ -101,4 +102,8 @@ const HOUSES = [
   [5, -807, 'vikCastlePark', 24, 2], [-1, -828, 'vikCastleWing', 20.3, 2], [-11, -811, 'vikCastleSide', 19.5, 2], [24, -815, 'vikCastleEast', 20.3, 2],
 ];
 
-export const settle = (buildings) => settlePostwar(buildings, HOUSES);
+export function settle(buildings) {
+  const n = settlePostwar(buildings, HOUSES);
+  keepDecks(buildings, LOOKS, /^vikTower$/);
+  return n;
+}

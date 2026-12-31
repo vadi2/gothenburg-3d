@@ -1,7 +1,9 @@
 // The restaurant garden on the northern side of Heden: two yards of long tables, for features/shops/yard-cafes.js. Where the tables with parasols stand, and the parasols' colours, is read off the city's
 // aerial photo of 2025 (CC0), x east and z south, to about half a metre. That every table is a long one, and which way it stands, is a guess: on the photo they are dark specks (docs/reference/heden.md).
+import { yardSpots } from './yard-spots.js';
+
 const AT = [682.4, 359], ALONG = 0.665, PINK = '#d77fa6', SEA = '#4fb3ad', WHITE = '#e8e4da';
-const uv = ([x, z, parasol]) => { const dx = x - AT[0], dz = z - AT[1]; return [dz * Math.sin(ALONG) - dx * Math.cos(ALONG), dx * Math.sin(ALONG) + dz * Math.cos(ALONG), parasol]; }; // along the white house's wall, and away from it
+const uv = yardSpots(AT, ALONG); // along the white house's wall, and away from it
 export const HEDEN_GARDEN = {
   at: AT, along: ALONG, size: [32, 15], small: [], planters: [],
   long: [
