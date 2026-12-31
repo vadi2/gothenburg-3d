@@ -147,7 +147,7 @@ jobs:
     name: Build the site
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 45 # usually 10 to 16
+    timeout-minutes: 55 # usually 10 to 16. More than the limits of its steps together, or nothing goes out
     outputs:
       standard: ${{ steps.standard.outcome }}
       cinematic: ${{ steps.cinematic.outcome }}
@@ -214,11 +214,11 @@ jobs:
         continue-on-error: true
         timeout-minutes: 15
         run: |
+          state=
           until gh run download "$GITHUB_RUN_ID" -n baked-cinematic -D "$RUNNER_TEMP/cinematic"; do
+            [ "$state" != completed ] || exit 1 # the job had ended before this last try
             state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq '.jobs[] | select(.name == "Work out Cinematic") | .status') || true
-            # it ended: the files are there now, or never
-            if [ "$state" = completed ]; then gh run download "$GITHUB_RUN_ID" -n baked-cinematic -D "$RUNNER_TEMP/cinematic" && break; exit 1; fi
-            sleep 15
+            [ "$state" = completed ] || sleep 15
           done
           rm -rf baked # what is left if the step before failed must not go out
           cp -r site baked
@@ -252,6 +252,7 @@ jobs:
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
       - name: Work out once what every browser would work out while loading
+        timeout-minutes: 25 # of the step: when a job reaches its own limit, the run may count as failed
         run: |
           npm install -g "playwright@$PLAYWRIGHT_VERSION"
           playwright install --only-shell chromium
