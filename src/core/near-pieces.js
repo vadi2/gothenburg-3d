@@ -10,10 +10,6 @@ export const BEHIND = 600;  // m after it was last to be seen: it is let go of. 
 const AGAIN = 3000;         // ms until a file that did not come is asked for once more
 const AT_ONCE = 12;         // houses that are fetched at a time: a landing wants over a hundred in the same frame
 
-const query = typeof location === 'undefined' ? null : new URLSearchParams(location.search);
-const flat = query?.has('only') && !query.get('only').split(',').includes('terrain'); // then the houses stand elsewhere
-const names = !query || flat || query.get('perf') === 'off' ? [] : (document.querySelector('meta[name="pieces"]')?.content ?? '').split(' ');
-
 let worker = null, ids = 0, all = null;
 const asked = new Map(), arrived = [];
 
@@ -44,7 +40,8 @@ async function readInTurn(file) {
 
 /** Starts to fetch the file about all houses, if there is one for this quality. */
 export function fetchPieces(quality, renderer) {
-  const file = names.find((name) => name.split('.')[1] === quality);
+  const query = new URLSearchParams(location.search), flat = query.has('only') && !query.get('only').split(',').includes('terrain'); // then the houses stand elsewhere
+  const names = flat || query.get('perf') === 'off' ? '' : document.querySelector('meta[name="pieces"]')?.content ?? '', file = names.split(' ').find((name) => name.split('.')[1] === quality);
   if (file && renderer.isWebGLRenderer) all = read(file).catch((err) => { console.warn('[baked] modelling the houses here:', err.message); return null; });
 }
 /** What is in it: { i, x, z, rot, level, file, parts, bays, panes } for each house, by the number `i`; or none. */
