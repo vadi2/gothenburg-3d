@@ -88,7 +88,8 @@ COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlandersk
 SLOPES = [(528, -1445, 635, -1398), (702, -1328, 748, -1315), (-1214, -1221, -1124, -1143),  # Teknologgatan with Läraregatan, Viktor Rydbergsgatan, round Oscar Fredriks kyrka
           (-446, -554, -330, -503), (-269, 120, -177, 197), (-166, 203, -105, 269),  # Hvitfeldtsgatan, Kvarnbergsgatan, Nedre Kvarnbergsgatan
           (-9, -1547, 31, -1477), (-21, -1912, 63, -1854), (851, -1436, 907, -1381),  # Malmstensgatan, Reutersgatan, Olof Wijksgatan
-          (786, -1472, 843, -1436), (-543, -384, -524, -333), (-861, -1228, -829, -1183)]  # Lennart Torstenssonsgatan, Norra Liden, Lilla Risåsgatan
+          (786, -1472, 843, -1436), (-543, -384, -524, -333), (-861, -1228, -829, -1183),  # Lennart Torstenssonsgatan, Norra Liden, Lilla Risåsgatan
+          (-337, -292, -255, -246)]  # the crossing of Drottninggatan and Magasinsgatan
 FLAT = [(-1156, -1728, -1149, -1677, 27.6),  # yards level up to a wall, where the grid of the scan makes a bank: nothing in them lies higher [west, south, east, north, m]. This one ends at the edge of a deck
         (-1216.5, -1690, -1208, -1672, 37.6), (-1220, -1702, -1210, -1688, 37.6), (-1222.9, -1714, -1210, -1702, 37.6),  # behind the long house there: gravel up to the foot of a cliff on the aerial photo
         (-3279, -2353, -3246, -2322, 10.9)]  # a heap of building soil in the scan, 4 m high, in the yard of the new houses at Guldkällegatan

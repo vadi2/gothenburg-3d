@@ -10,7 +10,7 @@ Photo [moat-paddan], July; game 262,362 from 2 m up facing yaw 222, fov 38, and 
 - **Heavier than ours**: each arch is ringed by rough wedge stones, every one visible, about half to two thirds as deep as the parapet is high; the wall over them is in clear courses. Over the pier rough projecting blocks go up through the wall
   to the foot of the large lamp. The balustrade is a row of short fields between closed blocks, with a thick rail.
 - **The pier** is a smooth, upright trunk without a pointed nose, about 1.8 m wide and 1.5 m high over the water, with a cap. **The lamps**: a heavy cast-iron foot, two arms, three tapered lanterns under green caps, grey-green iron, about 3.6 m high (a).
-- **Left**: the real deck is level with the streets, about 3.4 m over the water (laser scan); in the game both banks dip to the height of the quays, so the bridge is a hump and its pier 1 m lower than it should be (`docs/found/t01.md`). The west side is drawn like the east; no photo of it was found.
+- **Level since 31 December** (T01): the real deck is as high as the streets, about 3.4 m over the water (laser scan), and so are both banks in the game now. **Left**: the west side is drawn like the east; no photo of it was found.
 - **The bank to the left** (south-east of the bridge) is steeper, about 2 m up from the water to the walk (a), with a sloping edge of flat stones. On it stands **one very large weeping tree**, crown to the ground on the water side, 12 to 15 m
   high (a), at about (253,400) (o), a broad bush of 5 to 6 m between it and the bridge (235,404) (o), and behind them a closed row of round trees along the walk. *Game*: a nearly flat lawn; an ordinary round tree where the weeping one belongs, no bush, few trees behind.
 
