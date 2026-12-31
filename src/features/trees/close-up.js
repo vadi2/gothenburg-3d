@@ -36,14 +36,25 @@ export const SHAPE_OF = '(iKind.x < -0.42 ? 7.0 : iKind.x < -0.3 ? 5.0 : iKind.x
 /** GLSL: is it such a crown? It is the first linden without its bark. FOOT_OF, IN_LEAVES: where on a picture its leaves begin, and where they hide the stem, m */
 export const IS_STEMLESS = `abs(iKind.x - ${STEMLESS}) < 0.05`, FOOT_OF = 2.9, IN_LEAVES = 5;
 
-/** GLSL: how far the stem of this shape is from the tree's axis at height position.y, as stem() below. A thin stem that bends or leans lies partly beside the axis. */
-const stemOf = ({ bend, lean = 0, seed }) => `(vec2(${lean.toFixed(3)} * position.y, 0.0) + ${bend} * (sin(position.y * vec2(0.55, 0.43) + vec2(${seed}.0, ${2 * seed}.0)) - sin(vec2(${seed}.0, ${2 * seed}.0))))`;
-export const PINE_STEM = stemOf(SHAPE[6]), WOODLAND_STEM = stemOf(SHAPE[7]);
+/** GLSL: how far the stem is from the tree's axis at height position.y, as stem() below: a stem that bends or leans lies partly beside the axis. Needs a float stemOf, set to SHAPE_OF. */
+export const STEM_LINE = (() => {
+  const of = SHAPE.map((s) => (s ? `vec3(${s.bend.toFixed(3)}, ${(s.lean ?? 0).toFixed(3)}, ${s.seed}.0)` : 'vec3(0.0)'));
+  return `vec3 grown = ${of.slice(0, -1).map((v, i) => `stemOf < ${i}.5 ? ${v} : `).join('')}${of.at(-1)};
+        vec2 stemLine = vec2(grown.y * position.y, 0.0) + grown.x * (sin(position.y * vec2(0.55, 0.43) + grown.z * vec2(1.0, 2.0)) - sin(grown.z * vec2(1.0, 2.0)));`;
+})();
+
+/** GLSL: the twig that a leaf card hangs on, from aOut, which has it as if the crown were as wide as high and LIFT higher. Needs a float stemOf, as STEM_LINE; not for a spruce. */
+const LIFT = 0.25;
+export const CARD_MIDDLE = (() => {
+  const of = SHAPE.map((s) => (s ? `vec2(${s.crown[0].toFixed(2)}, ${(s.crown[2] / s.crown[1]).toFixed(4)})` : 'vec2(0.0)'));
+  return `vec2 crownOf = ${of.slice(0, -1).map((v, i) => `stemOf < ${i}.5 ? ${v} : `).join('')}${of.at(-1)};
+        vec3 twig = vec3(aOut.x, crownOf.x + (aOut.y - ${LIFT.toFixed(2)}) * crownOf.y, aOut.z);`;
+})();
 
 /**
  * Non-indexed geometry of shape no. shape, see SHAPE and SPECIES. aUv points into public/cinematic/leaves.webp, is (-1, 0) on the bark of a stem,
  * and on a limb (LIMB - metres around it, metres along it): there trees.js lays the bark out by it.
- * aOut is the direction a leaf card lies in from the crown's middle, zero on bark.
+ * aOut is the way from the crown's middle to the middle of a leaf card, see CARD_MIDDLE (of a bough of a spruce only the direction), zero on bark.
  * color holds the baked shade (dark inside and below the crown); trees.js multiplies in the leaf or bark colour.
  */
 export function closeGeometry(THREE, shape) {
@@ -127,7 +138,8 @@ export function closeGeometry(THREE, shape) {
       p.lerp(ends.reduce((m, e) => (e.distanceToSquared(p) < m.distanceToSquared(p) ? e : m)), 0.5);
     }
     const out = V(p.x / rx, (p.y - cy) / ry, p.z / rx), far = Math.min(1, out.length());
-    out.set(p.x, (p.y - cy) * (rx / ry) + 0.25, p.z).normalize();
+    const whole = V(p.x, (p.y - cy) * (rx / ry) + LIFT, p.z);
+    out.copy(whole).normalize();
     // Two sprays from one twig, spread apart and turned about their stems.
     const size = card[0] + (card[1] - card[0]) * rand(), roll = rand() * Math.PI, bright = 0.88 + rand() * 0.24;
     for (const turn of [0, 1.3]) {
@@ -139,7 +151,7 @@ export function closeGeometry(THREE, shape) {
         // Round, crown-wide normals, a little different for each spray: the light falls on the crown as a whole.
         const n = q.clone().sub(centre).multiply(V(1, rx / ry, 1)).normalize().lerp(lean, 0.4).normalize();
         const height = Math.max(0, Math.min(1, (q.y - (cy - ry)) / (2 * ry)));
-        push(q, n, bright * (0.2 + 0.84 * far ** 1.8) * (0.8 + 0.3 * height), (sp + 0.5 + a * flip * 0.49) / 3, 0.01 + 0.98 * b, out);
+        push(q, n, bright * (0.2 + 0.84 * far ** 1.8) * (0.8 + 0.3 * height), (sp + 0.5 + a * flip * 0.49) / 3, 0.01 + 0.98 * b, whole);
       }
     }
   }
@@ -180,8 +192,9 @@ function barkOn(THREE, limbs) {
  * limbs, so the leaves still sit on its twigs. Change SHAPE or the order of the dice above, and it no longer fits.
  */
 export function growWood(THREE, geometry, shape, gltf) {
-  const { crown: [cy, rx, ry] } = SHAPE[shape], old = geometry.attributes, leaves = old.aUv.array.findIndex((u, i) => i % 2 === 0 && u < 0) / 2;
-  const barkAt = barkOn(THREE, geometry.limbs), STEM = 0.4, ROOTS = 2; // m from the axis, and up: nearer in and lower down it is the stem
+  const { crown: [cy, rx, ry], bend, seed, lean = 0 } = SHAPE[shape], old = geometry.attributes, leaves = old.aUv.array.findIndex((u, i) => i % 2 === 0 && u < 0) / 2;
+  const barkAt = barkOn(THREE, geometry.limbs), STEM = 0.26, ROOTS = 2; // m from the stem's middle, and up: nearer in and lower down it is the stem
+  const beside = ({ x, y, z }) => Math.hypot(x - lean * y - bend * (Math.sin(y * 0.55 + seed) - Math.sin(seed)), z - bend * (Math.sin(y * 0.43 + 2 * seed) - Math.sin(2 * seed)));
   const wood = { position: [], normal: [], color: [], aUv: [], aOut: [] }, v = new THREE.Vector3(), turn = new THREE.Matrix3();
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.getObjectByName('lod0').traverse((o) => {
@@ -197,7 +210,7 @@ export function growWood(THREE, geometry, shape, gltf) {
     }
     for (let k = wood.aUv.length / 2; k < wood.position.length / 3; k += 3) {
       const [corners, normals] = [wood.position, wood.normal].map((a) => [0, 1, 2].map((i) => new THREE.Vector3().fromArray(a, (k + i) * 3)));
-      wood.aUv.push(...(corners.every((p) => p.y < ROOTS || Math.hypot(p.x, p.z) < STEM) ? [-1, 0, -1, 0, -1, 0] : barkAt(corners, normals).flat()));
+      wood.aUv.push(...(corners.every((p) => p.y < ROOTS || beside(p) < STEM) ? [-1, 0, -1, 0, -1, 0] : barkAt(corners, normals).flat()));
     }
   });
   geometry.dispose(); // frees the old buffers; three.js sends the new ones with the next frame

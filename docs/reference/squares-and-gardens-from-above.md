@@ -6,10 +6,9 @@ Read off the city's aerial photo of April 2025 (Ortofoto, CC0, no leaves on the 
 ## The maritime museum's garden (row 176)
 Photo [sjofart-front]; game -2049,953 facing yaw 340. House and tower are right ([Landmarks](landmarks-compared.md)). Built on 31 December (T39, `src/yards/museum-forecourt.js`) after the aerial photo of 2025: gravel funnel, pale walk,
 arms, beds, hedge, benches, curved edges, slabs and the car park east of the house. Still open:
-- The tree of the game close to the front (-2075,927) is not there; the big one west of it (-2088,926) is.
 - **The sculpture** (-2044,921) is "ONE (rising tide falling star)" by Ohlsson/Dit-Cilinn, 2022. Its surface has traces of shells, seaweed and litter, and a lamp in the ground lights it after dark. The game's upright star is
   read from the title and the shadow; a photo would settle its shape, height and colour.
-- Two dark uprights, flags or signs by their shadows, on the western lawn about (-2063,930) and (-2058,934); young trees between stakes in the bed behind the benches.
+- **Two tall flagpoles** with blue flags in the green strip by the street, feet at about (-2056,955) and (-2060,951), the second less certain; by the shadows, 20 to 25 m long across the lawn, well over 10 m high (a). Young trees between stakes in the bed behind the benches.
 
 ## Kungsportsplatsen's paving (row 177)
 Game: 141,321 from 30 m up facing yaw 45. Row and photo of the long grey house: [Kungsportsplatsen](curiosa-artilleriet-old-library.md).
@@ -32,6 +31,7 @@ Game: 610,-38 facing yaw 285; 600,20 from 35 m up facing yaw 0.
 - East of the red-roofed house a grey shed (596,-56) and a fenced yard with containers; in the game lawn.
 
 ## Jubileumsparken in Frihamnen (row 179)
+**Built, looked at on bc27509d8**: thickets, beds, asphalt, playgrounds, the large lawn. Left: the pool's colour, and west of the park the open ground as one even grey with parked cars (real none, see below), and the low decks along the old quay road. "In the game" below is how it was.
 Photo [jubileumsbadet] (June: the thickets are dense and green); game -557,-945 from 23 m up facing yaw 342 (this camera fits the photo); -640,-1100 from 45 m up facing yaw 330. The shore itself is right: [The shore of the basin](frihamnen-shore.md).
 
 **Real: long thickets of shrubs and thin young trees, asphalt, gravel and one large lawn. In the game: lawn from edge to edge with about fifty separate round trees.**

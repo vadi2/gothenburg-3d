@@ -132,7 +132,7 @@ fRound += (viewMatrix[1].xyz * tilt + right * (fract(id * 17.0) - 0.5)) * 0.025 
   ]],
   // Shop fronts: gloss paint and brushed metal
   ['vec3 shopSurface(', [
-    ['totalEmissiveRadiance += shopSky * (vKind > 3.5 ? diffuseColor.rgb * (0.4 + 1.2 * slant * slant) : vec3(0.22 * slant * slant * slant * slant));', 'gRough = vKind > 3.5 ? 0.34 : 0.45; if (vKind > 3.5) gMetal = 0.8;'],
+    ['totalEmissiveRadiance += shopSky * (vKind > 3.85 ? diffuseColor.rgb * (0.4 + 1.2 * slant * slant) : vec3(0.22 * slant * slant * slant * slant));', 'gRough = vKind > 3.85 ? 0.34 : 0.45; if (vKind > 3.85) gMetal = 0.8;'],
   ]],
   // features/landmarks-river.js
   ['mirror * mix(vec3(1.0), diffuseColor.rgb, metal), f)', [

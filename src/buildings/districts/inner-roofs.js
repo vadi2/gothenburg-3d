@@ -6,7 +6,7 @@ import { houseAt } from './settle.js';
 const LOW = 0.7; // pieces of ../roof-works.js begin that far under the top of the walls
 
 /** A frame with its corner at x, z, `u` towards dx, dz and `v` to the left of that: outlines for ../roof-works.js, whose ridge runs along their first side. */
-function frame(x, z, dx, dz) {
+export function frame(x, z, dx, dz) {
   const l = Math.hypot(dx, dz), p = dx / l, q = dz / l, at = (u, v) => [x + u * p + v * q, z + u * q - v * p].map((n) => Math.round(n * 100) / 100);
   const quad = (...uv) => [0, 2, 4, 6].flatMap((i) => at(uv[i], uv[i + 1]));
   return {
@@ -130,7 +130,7 @@ const ROOFS = [
 export const LOOKS = {};
 
 /** Corners on the outline `ring` of the house, or up to 0.8 m past it, a hand's breadth inside: else the sides of a piece lie in the same plane as the wall under them, and both flicker. */
-function within(works, ring) {
+export function within(works, ring) {
   const plan = ring.map((v) => v / 10), p = plan.map((v, i) => (i % 2 ? -v : v)), n = p.length, IN = 0.06, walls = [];
   let area = 0;
   for (let i = 0; i < n; i += 2) area += p[i] * p[(i + 3) % n] - p[(i + 2) % n] * p[i + 1];
@@ -153,15 +153,21 @@ function within(works, ring) {
   });
 }
 
-export function settle(buildings) {
+/** Gives the houses of `list`, [x, z, what is set], their roofs. `open`: yards that go down through the house. Returns how many were found. */
+export function settleRoofs(buildings, list) {
+  const near = 150, xs = list.map((p) => p[0]), zs = list.map((p) => p[1]), [west, east, north, south] = [Math.min(...xs) - near, Math.max(...xs) + near, Math.min(...zs) - near, Math.max(...zs) + near];
   let n = 0;
   for (const b of buildings) {
-    const place = houseAt(ROOFS, b.r[0]);
+    const r = b.r[0], x = r[0] / 10, z = -r[1] / 10;
+    if (x < west || x > east || z < north || z > south) continue;
+    const place = houseAt(list, r);
     if (!place) continue;
     const { open = [], ...set } = place[2];
-    Object.assign(b, set, set.works && { works: within(set.works, b.r[0]) });
+    Object.assign(b, set, set.works && { works: within(set.works, r) });
     if (b.r.length === 1) for (const ring of open) b.r.push(ring.map((n, i) => Math.round(i % 2 ? -n * 10 : n * 10)));
     n++;
   }
   return n;
 }
+
+export const settle = (buildings) => settleRoofs(buildings, ROOFS);

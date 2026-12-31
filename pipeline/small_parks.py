@@ -8,7 +8,7 @@ and the survey of the ground (Baskarta SHP) for the entrance park's walls (lines
 The entrance park was built in 2021, after the map's outlines: a triangle of rolled pink gravel round the old basin, a labyrinth of hedges, a yard of asphalt with
 a stage and a court of concrete steps. src/features/entrance-park.js sets the stage, the steps and the mirrors, src/yards/entrance-ground.js the pads and lines on the ground.
 """
-import json, pathlib, sys
+import json, math, pathlib, sys
 
 import numpy as np
 import shapely
@@ -104,18 +104,20 @@ CROSSED = [[(1371.5, -572.5), (1366, -577), (1352, -588), (1344, -594.4), (1335,
            [(542.4, 108.5), (547.4, 113.3), (559.3, 105.3), (561.2, 103.9), (564.3, 103.5), (565.8, 102.7), (572, 99.6)]]
 BIRCHES = [(-1655, 3090), (-1640, 3070), (-1613, 3066), (-1600, 3086), (-1613, 3114), (-1636, 3118)]  # weeping birches round the basin, older than the park
 MORE = [(-1649.8, 3090.2)]
-FELLED = [(-1579.2, 3100.4), (-1589.6, 3120.4), (-1620, 2363.6), (-1640, 2204.8), (-651.6, 2740.4), (-650, 2745.2),
+FELLED = [(-9.2, 758), (-2074.4, 922.4), (-2029.6, 921.6), (-2024.4, 921.2), (-2025.2, 913.6), (-2033.6, 898.4), (-2027.6, 899.2), (-2025.2, 905.2), (-3305.6, 1751.6), (-3282.4, 1756.4), (-621.6, -1063.6), (-624.4, -1142.4), (-620, -1129.6), (-570.4, -1151.2), (-617.2, -1156.4), (-607.6, -1186), (-602, -1181.2), (-565.6, -1160), (-563.6, -1160),  # on the open lawns before the maritime museum and at Klippan, on sand and asphalt in Jubileumsparken
+          (-1579.2, 3100.4), (-1589.6, 3120.4), (-1620, 2363.6), (-1640, 2204.8), (-651.6, 2740.4), (-650, 2745.2),
           (2314.4, 2783.6), (2324.4, 2802.4), (2328.4, 2816.4), (2339.6, 2834.4), (2351.6, 2863.6), (2358.4, 2878.4), (3794.4, -510.4), (3799.2, -500.8), (564, 80), (568.4, 86.8),
           (114, 39.6), (123.2, 53.6), (133.6, 33.6), (136, 39.2), (145.2, 47.2), (147.2, 46.4), (148.4, 36.8), (150.4, 39.6), (152.4, 28.4), (153.6, 35.6), (170.8, 40),
           (126, 45.6), (161.6, 42), (170, 32.8), (182.8, 19.2), (184, 24.4), (134.8, 30.8), (-304.8, 993.2), (578.8, -38.4), (204.8, 470), (208, 472),
           (586.8, -38.8), (592.8, -38.8), (598.4, -38.8), (603.6, -38.8), (608.4, -38.8), (615.2, -38.8), (565.2, -38.4)]
-# On the lane and beside it, in the pens, on the lawn by Botaniska's glasshouses, on bare ground between railway and motorway, in a car park, by the channel in Trädgårdsföreningen, in the beds and on the paving of Brunnsparken, by Stora Teatern: nothing stands there. (134.8, 30.8), (-304.8, 993.2) and the ones on the canal bank by the station, all with z -38.4 or -38.8, stand beside that, in KINDS
+# On the lane and beside it, in the pens, on the lawn by Botaniska's glasshouses, on bare ground between railway and motorway, in a car park, by the channel in Trädgårdsföreningen, in the beds and on the paving of Brunnsparken, by Stora Teatern, on the mini-golf by Nya Allén: nothing stands there. (134.8, 30.8), (-304.8, 993.2) and the ones on the canal bank by the station, all with z -38.4 or -38.8, stand beside that, in KINDS
 
 # Woods up to the street and the plots, where the map's wood ends too early, and gaps in it. The western side of Sanna is the edge of the map.
 WOODS = {
     "Eklandagatan": [(1143, 1524), (1147, 1528), (1157.6, 1536), (1165.6, 1549), (1172, 1563.6), (1176, 1577), (1174, 1584), (1162, 1594), (1157.6, 1608), (1145, 1623), (1132, 1629), (1100, 1640), (1100, 1500), (1114, 1506), (1130, 1529)],
     "Jungmansgatan": [(-1300, 1580), (-1229, 1580), (-1225, 1619), (-1211, 1640), (-1229, 1649), (-1228, 1661), (-1214, 1670), (-1213, 1678), (-1217, 1692), (-1219, 1713), (-1225.5, 1722), (-1228, 1735), (-1230.5, 1750), (-1235, 1762), (-1239, 1771), (-1274, 1775), (-1300, 1775)],
     "Toltorp, a ravine": [(405, 4060), (440, 4060), (455, 4100), (458, 4141), (425, 4141), (412, 4100)],  # and on, beyond the edge: SEEN in outer_woods.py
+    "Masthugget, the slope": [(-1741.5, 1460), (-1732.5, 1462), (-1725, 1486), (-1717, 1514), (-1724, 1520), (-1734, 1512), (-1742, 1500.5), (-1739, 1474)],  # up to the lawn behind the houses
     "Toltorp, a thicket": [(1722, 4133), (1815, 4136), (1820, 4141), (1722, 4141)],
     "A slip road in the east": [(3202, -1933), (3375, -1936), (3381, -1930), (3361, -1916), (3346, -1910), (3302, -1911), (3232, -1919), (3204, -1924)],  # between the railway yard and the slip road
     "Lundby": [(-2455, -468), (-2440, -470), (-2420, -476), (-2408, -474), (-2407, -468), (-2409, -453), (-2416, -436), (-2391, -433), (-2386, -430), (-2386, -416), (-2396, -403), (-2427, -403), (-2453, -416), (-2468, -434), (-2467, -438), (-2452, -439), (-2451, -460)],
@@ -179,6 +181,22 @@ THICKETS = [
     [(-1783, 985), (-1789, 1004), (-1800, 1020), (-1794, 1027), (-1783, 1016)],
     [(-1826, 1030), (-1800, 1037), (-1796, 1046), (-1814, 1052), (-1828, 1048)],
     [(-1800, 1052), (-1778, 1056), (-1788, 1070), (-1798, 1086), (-1810, 1074)],
+    # Jubileumsparken: along its north-western path, the curved belt inside that, the wedge at the northern corner, round the large playground, west and north of the large lawn, and above the slabs by the water
+    [(-676, -1117.6), (-647.6, -1149), (-643, -1141.8), (-649.5, -1138.4), (-655.3, -1130.4), (-659, -1121.6), (-666.8, -1117.4)],
+    [(-643.8, -1151.8), (-632, -1164), (-625.5, -1160.7), (-630.2, -1154.1), (-635.5, -1148.2), (-642, -1144.1)],
+    [(-667.4, -1113.7), (-664, -1116.6), (-650, -1120.6), (-636, -1128), (-633.5, -1126), (-648, -1117.8), (-662.5, -1113.3)],
+    [(-633.7, -1130.5), (-622, -1141.7), (-613.6, -1152.4), (-613, -1160), (-608.9, -1160.7), (-610, -1154), (-619.5, -1139.3), (-630.8, -1128)],
+    [(-629.6, -1167.2), (-609.5, -1186.1), (-607.3, -1182), (-607.3, -1163), (-611, -1163), (-615.4, -1167.8), (-621.3, -1164), (-629, -1164)],
+    [(-601.8, -1180.8), (-599.4, -1181.4), (-586, -1175), (-594, -1166.6), (-595.6, -1161.8), (-601.8, -1162.4)],
+    [(-602.6, -1159), (-596.4, -1158.6), (-595.9, -1147.6), (-598, -1144.6), (-602.4, -1147)],
+    [(-598.2, -1141.1), (-592.9, -1139.3), (-583.4, -1135.8), (-577.5, -1134.6), (-570.2, -1136), (-570.2, -1127.5), (-578.7, -1128.4), (-591.7, -1131.4), (-597.8, -1137)],
+    [(-569, -1135.8), (-557.5, -1137.5), (-555.6, -1135.2), (-555.6, -1129.9), (-569, -1127.6)],
+    [(-654, -1098.4), (-652, -1096.6), (-649.5, -1087), (-653, -1073), (-656.6, -1071), (-660.5, -1073), (-658, -1089.5)],
+    [(-662, -1061.6), (-656.6, -1062.2), (-654.8, -1054), (-656.6, -1049.2), (-664.5, -1049.2)],
+    [(-649.5, -1110), (-640, -1116.5), (-636, -1116), (-637, -1110), (-645, -1106.5), (-649, -1107)],
+    [(-627.5, -1123.6), (-621, -1122), (-620.8, -1116), (-624.5, -1116.5), (-627, -1120)],
+    [(-596.8, -1128), (-586.8, -1125.5), (-588.4, -1121.3), (-593.2, -1121.3), (-597.4, -1125)],
+    [(-585.3, -1125), (-572.6, -1122.4), (-574.7, -1119.7), (-584, -1121.3)],
 ]
 STEMS = 3.6  # m between two bushes in them
 TIP = [(-3208, 458), (-3185, 450), (-3156, 455), (-3150, 475), (-3155, 500), (-3166, 514), (-3190, 527), (-3208, 527), (-3216, 510), (-3216, 480)]  # the southern tip of Bratteråsberget
@@ -200,9 +218,11 @@ FEN = [(3666, 1757), (3667, 1770), (3673, 1778), (3677, 1791), (3672, 1800), (36
 WEEDS = [[(-1899, 2729), (-1885, 2728), (-1872, 2722), (-1855, 2720), (-1851, 2722), (-1852, 2733), (-1859, 2738), (-1860, 2743), (-1869, 2748), (-1875, 2749.5), (-1893, 2749), (-1901, 2748), (-1902, 2740)],
          [(-1901, 2751), (-1893, 2751), (-1887, 2764), (-1875, 2786), (-1870, 2804), (-1874, 2809), (-1884, 2791), (-1898, 2762)]]  # tall and yellow, north and west of Slottsskogen's orchard
 OPENED = [[(-1990, -560), (-1822, -560), (-1822, -480), (-1990, -480)], LEVELLED]  # no wood any more. The first: rough grass between the motorway and the railway, and a few saplings
+COS = [round(math.cos(i * math.pi / 8), 4) for i in range(16)]  # sixteen corners of a round
 # Gravel, an open place and allotments inside the map; beyond its eastern edge a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
 GROUND = [
     ("gravel", LEVELLED),
+    ("gravel", [(-94, 308), (-93.7, 314.1), (-93, 318.8), (-87, 318.9), (-79.5, 317.5), (-74.5, 312.8), (-63.8, 308), (-60, 305), (-61, 300), (-80, 300)]),  # along the cathedral's south wall
     ("gravel", [(-3713.9, 420.3), (-3693.9, 429.4), (-3701, 440.6), (-3710, 440.6), (-3721, 433.4)]),  # the open place at (-3703, 433)
     ("allotments", [(-2818.8, 3968.6), (-2802.5, 3967.7), (-2800.6, 3996.8), (-2813.4, 3999.5)]),
     ("gravel", [(4273.5, -309), (4302, -323), (4307, -320), (4316, -308), (4323, -287), (4329, -273), (4333.5, -261), (4327, -257), (4315, -257), (4301, -244), (4296, -251), (4293, -268), (4287, -288), (4280, -303)]),
@@ -227,6 +247,12 @@ GROUND = [
     # by Stora Teatern the gravel goes on to the wall, where the map has the outline of a house that is gone
     ("gravel", [(201, 500.5), (218, 487.5), (227, 488), (236, 492.5), (232, 498), (210, 516.5)]),
     ("gravel", [(-1209, 1070), (-1183, 1065.5), (-1180.5, 1070), (-1183, 1079), (-1194.5, 1079.5), (-1194.5, 1087), (-1200, 1087.5), (-1202, 1093), (-1206.6, 1088), (-1209.6, 1081), (-1210, 1075)]),  # under the trees north of the playground at Värmlandsgatan
+    # the boat-shaped beds in Jubileumsparken's asphalt
+    ("flowerbed", [(-664.2, -1108.4), (-662.6, -1108.9), (-659, -1105.8), (-657.4, -1101.6), (-660, -1101.6), (-663.2, -1104.7)]),
+    ("flowerbed", [(-660.5, -1112.1), (-655.8, -1114.2), (-650, -1114.2), (-650, -1111.6), (-655.8, -1110.5)]),
+    ("flowerbed", [(-624.3, -1129.9), (-621.3, -1132.2), (-618, -1131.6), (-618.7, -1128.7), (-623.7, -1128)]),
+    ("flowerbed", [(-611.2, -1143.5), (-608.3, -1151.8), (-605.9, -1151.8), (-606.5, -1145.3), (-608.9, -1142.5)]),
+    ("plaza", [(-3296.2 + 4.6 * COS[i], 1751.2 + 4.6 * COS[i - 4]) for i in range(16)]),  # the round stone floor on Klippan's lawn
 ]
 BENCH = (12.5, 579.2)  # the second one at Floras kulle; the map has the first
 HAGA_BASIN, HAGA_PAVED = (-290.1, 996.8), 3.3  # the first corner of the basin on Haga Kyrkoplan; it has a rim of stone, and paving so many m wide round it
@@ -260,7 +286,7 @@ BOTANISKA = [
     ("flowerbed", [(-724.4, 2953.2), (-719, 2951.4), (-714, 2947.6), (-711.6, 2945), (-706, 2943), (-697, 2940.2), (-695, 2941), (-702, 2944), (-710, 2946.8), (-714, 2950.4), (-718, 2953.4), (-723.6, 2956)]),
 ]
 ROUNDS = [((-1855.8, 2741.8), 4.2), ((-1883.2, 2756.8), 3.1)]
-# The big gravel field in the south-west of Slottsskogen and the two round places beside it. Every lawn round them is in the map, but not they themselves: they are what these outlines, drawn through the lawns, leave.
+# Gravel with lawns in it: the big field in the south-west of Slottsskogen and the two round places beside it. Every lawn round them is in the map, but not they themselves: they are what these outlines, drawn through the lawns, leave.
 FIELD = [
     [(-1866, 2844.5), (-1859, 2839.6), (-1852, 2836.4), (-1844, 2833.2), (-1838, 2843), (-1836, 2850.2), (-1833, 2851.4), (-1825, 2850), (-1800, 2912), (-1799, 2924.4), (-1797.6, 2929.4), (-1785, 2935),
      (-1755, 3015), (-1749.4, 3024.4), (-1748, 3028), (-1745, 3034), (-1750, 3040), (-1757, 3042), (-1761, 3042.6), (-1765, 3050), (-1795, 3053), (-1798, 3048), (-1801, 3046), (-1803.4, 3043), (-1808, 3042),
@@ -268,6 +294,9 @@ FIELD = [
      (-1880, 2880), (-1878, 2860), (-1870, 2848)],
     [(-1898, 2843), (-1889, 2841), (-1886, 2843.4), (-1884, 2849), (-1880.4, 2855), (-1880, 2864), (-1883, 2872), (-1889, 2877), (-1896.4, 2877.6), (-1899.4, 2878.4), (-1906, 2876), (-1912, 2868), (-1912.4, 2856), (-1908, 2850), (-1903, 2845)],
     [(-1857, 2834), (-1846, 2834), (-1845.6, 2824), (-1850, 2823.4), (-1857, 2825)],
+    # Bältespännarparken: outside the curved edge of its square, and along the inner side of the pale walk
+    [(262, 403.6), (269, 402.4), (288, 401.4), (303.7, 405.8), (319.5, 414.8), (333.7, 429), (341.6, 438.6), (354, 450), (368, 460.6), (368, 474.6), (359.4, 484), (352, 484), (340, 484), (331, 499), (324.6, 498),
+     (330, 483), (332.8, 470), (332.8, 461.6), (330.5, 453), (327.5, 444), (324, 437), (319, 430), (313.5, 425.2), (300, 420), (284.8, 412.8), (269, 413.4), (262, 412)],
 ]
 KNOLL = [(-2077, 1580), (-2068, 1572), (-2050, 1564), (-2045, 1568), (-2039, 1583), (-2034, 1593), (-2044, 1596), (-2052, 1592), (-2060, 1598), (-2068, 1596)]  # bare rock and brown grass in the court of Borgen
 GRAVEL_PATHS = {(12686, -2719), (-19304, -9658), (-19333, -9454)}  # asphalt in the map, by where they begin: the eastern avenue to Stora Katrinelund, the forecourt of Gathenhielmska huset
@@ -295,7 +324,8 @@ KINDS = {  # trees that are something else than the photo made of them, or that 
               (594, 113.6), (599.2, 108.8), (604, 106), (606.4, 122.4), (613.6, 110), (611.6, 126), (600, 126.8), (617.2, 113.2), (620, 97.6),
               (-3360, 2732), (-3355.6, 2735.2), (-3355.6, 2747.2), (-3358, 2750), (-3354.4, 2752.4), (-3357.6, 2757.2), (-3355.2, 2763.2), (-3357, 2765.2), (-3354, 2769.6), (-3351.6, 2777.2), (-3350, 2783.2),
                    (3165.2, 797.2), (3169.2, 794.8), (3173.6, 796.4), (3178, 795.2), (3167.6, 801.6), (3172, 801.2), (3176, 799.6), (3164.4, 805.6), (3169.2, 807.2), (3173.6, 805.2)],
-    "old": [(-143.6, 36.8), (-129.2, 29.2), (-113.2, 15.6), (-103.6, 12.4), (-101.6, 17.6), (-99.6, 25.2), (-136.4, 35.2), (-108.8, 24.4), (-135.2, 24),  # round the German church
+    "old": [(316, 443.2), (320.4, 447.2), (-3306.8, 1726),  # on the square of Bältespännarparken; the large one on Klippan's lawn
+            (-143.6, 36.8), (-129.2, 29.2), (-113.2, 15.6), (-103.6, 12.4), (-101.6, 17.6), (-99.6, 25.2), (-136.4, 35.2), (-108.8, 24.4), (-135.2, 24),  # round the German church
             (113.6, 56), (174.4, 36),  # two of the three large ones of Brunnsparken; the third in "quay"
             (-316, 971.6), (-317.6, 985.6), (-308.8, 992), (-316.8, 996.8), (-315.6, 1008),  # the grove west of the basin on Haga Kyrkoplan
             (202.8, 488.8), (198, 500.8), (202.8, 474.4), (204.4, 482), (206.4, 465.6)],  # between Stora Teatern and the moat
@@ -305,11 +335,19 @@ KINDS = {  # trees that are something else than the photo made of them, or that 
     "quay": [(137.6, 31.2)],  # by the footbridge; 2.5 m nearer to the canal in reality, where the map's path runs
     "scrub": [(-1896.4, 2860.8), (-1786.4, 2342.4), (-1781.6, 2331.6), (-1781.2, 2338.8), (-1778.8, 2339.2), (-1772.8, 2341.6)],
 }
+# Outlines of lawns and squares that the photos show otherwise, by a corner (dm) that the old and the new one have. The new one takes the old one's place, also as a hole in what lies round it: along an old outline would run a kerb.
+OUTLINES = {
+    # Lilla Torget: the lawn reaches farther south, and a paved place for the statue is let into it from the north; the photo of 2021 shows it without shade
+    (-3147, -1682): [(-309, 187), (-314.7, 168.2), (-295.4, 173.2), (-297.2, 179.3), (-287.8, 182.5), (-285.7, 175.8), (-268.6, 180.2), (-270.4, 182.6), (-285, 186.6), (-300, 190.7), (-306.4, 191.6)],
+    # the square of Bältespännarparken goes on in the north-east to a curved edge; its middle is in GREY_ARCS of src/core/street-stone.js
+    (2719, -4589): [(271.9, 458.9), (313.5, 425.2), (319, 430), (324, 437), (327.5, 444), (330.5, 453), (332.8, 461.6), (294.4, 488.4)],
+}
 # Playgrounds that src/yards/west-play.js lays by hand: the map's outline (its first corner, dm) takes in the lawns round them. The outline of what the photo shows, or None for nothing but lawn.
 REDRAWN = {
     (-38962, -10213): [(-3893.5, 1022.7), (-3890.6, 1030.3), (-3888.4, 1031.7), (-3885.5, 1037.4), (-3883.3, 1039.3), (-3883.1, 1041.4), (-3880.9, 1042.9), (-3865.0, 1028.7), (-3863.6, 1028.0), (-3860.6, 1018.4), (-3860.2, 1015.2), (-3864.6, 1014.3), (-3865.8, 1015.7), (-3867.6, 1016.1), (-3869.9, 1014.7), (-3874.1, 1014.3), (-3877.2, 1015.9), (-3884.2, 1016.3), (-3885.7, 1017.1), (-3889.4, 1017.3), (-3891.7, 1018.5)],
     (-35959, -10280): [(-3608.7, 1048.1), (-3608.7, 1049.8), (-3599.5, 1048.9), (-3597.1, 1047.3), (-3592.1, 1048.6), (-3590.6, 1050.1), (-3589.0, 1056.1), (-3587.4, 1057.8), (-3584.4, 1055.2), (-3575.8, 1053.0), (-3572.8, 1049.3), (-3574.0, 1033.8), (-3578.7, 1032.7), (-3592.5, 1034.2), (-3594.5, 1032.7), (-3594.9, 1028.4), (-3604.7, 1029.4), (-3604.4, 1045.7), (-3605.8, 1047.6)],
     (-34635, -10787): None,
+    (-5869, 11713): None, (-6369, 11414): None, (-6453, 11414): None,  # Jubileumsparken: src/yards/jubileumsparken.js
     (-25896, -13792): None,
     (-25876, -18524): None,
     (-38108, 4221): None,
@@ -376,6 +414,12 @@ def main(raw="data-raw", data="public/data"):
         if not o:
             raise SystemExit(f"no playground begins at {corner}, nor at its new outline")
         o |= {"r": [flat(shape)]} if shape else {"c": "grass"}
+    for corner, shape in OUTLINES.items():
+        found = [(o, i) for o in layer["landuse"] if o["c"] in ("grass", "plaza") for i, r in enumerate(o["r"]) if corner in zip(r[::2], r[1::2])]
+        if not found:
+            raise SystemExit(f"no lawn or square has a corner at {corner}")
+        for o, i in found:
+            o["r"][i] = flat(shape)
     new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND, ("plaza", paving, haga["r"][0]), *FJARDING, *CRUSHED, *YARDS, *BOTANISKA, *(("flowerbed", p) for p in SOWN)]
     ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
     in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]

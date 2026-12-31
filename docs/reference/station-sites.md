@@ -1,6 +1,6 @@
 # The railway tunnel's open building sites, December 2026
 
-Seven large sites in the middle of the city, at places everybody passes: Korsvägen (two pits), Hagakyrkan, Rosenlund, the canal by Residenset, Liseberg's entrance, the bank north of it, and the music school. The game has gravel, lawn or open water there.
+Seven large sites in the middle of the city, at places everybody passes: Korsvägen (two pits), Hagakyrkan, Rosenlund, the canal by Residenset, Liseberg's entrance, the bank north of it, and the music school. The game had gravel, lawn or open water there; what is built since is said under each.
 **(m)** = measured in the city's aerial photo of April 2025, so tall things may be a few metres off; **seen** = in a photo by the Swedish Transport Administration, 2025 or 2026; **(w)** = written by it; (a) = assumed.
 Its photos are reference only (no licence given, photographer named only for some). Compared in Standard only, on e959c73e9, 30 December 2026, 14:00. Hex values are photo pixels.
 
@@ -39,12 +39,12 @@ Photos: [haga-sites-2026]; [rosenlund-cranes-2026], 5 March 2026, at sunrise, fa
 - **Machines rule the skyline**: in October 2026 one very tall **yellow lattice crane** on crawlers, at least three yellow drilling rigs and two or three smaller cranes, a blue and yellow mobile crane by the street. In March seven or eight booms at once, and in the tallest crane hung a tower-high cage of steel bars, for walls about 30 m deep (w).
 - **Blue cabins `#32407d` two high stand on a scaffold above the street's edge** at about -445,792 (seen and m), 25 to 30 m long (a).
 - **The canal is narrowed** to about 9 m between steel sheet piles from about -390,763 to -325,745 (m); along them railings with yellow mesh (seen).
-- **The road bridge at about -350,750 is gone**: taken down in 2019, to be put up again at the end of the works (w). A temporary foot bridge stands east of it, -315,725 to -307,752, as in the game.
+- **The road bridge at about -350,750 is gone**: taken down in 2019, to be put up again at the end of the works (w). A temporary foot bridge stands east of it, -315,725 to -307,752, as in the game, where the road bridge is gone too since 31 December.
 - A **street on a low bridge** along the front of the office house, from -430,697 to -330,705 (m).
 - A **white tent** 12 × 10 m at -411,705, a yellow and a white tank, blue, white and orange cabins at the western edge (m, 2025).
 - **Outside Haga konserthall** a site of its own behind a hoarding of planks, with drilling rigs, yellow containers and a concrete lorry (seen, 3 June 2026); its shaft is dug since the end of October (w). Place not worked out.
 - (w): walls in the ground are cast in December 2026 and January 2027.
-- *Game*: grey ground without one machine, a scrap of lawn at about -385,775, two brown discs of earth, and a road from the northern street over the canal at -351,750 that ends in the gravel.
+- *Game*: grey ground without one machine, a scrap of lawn at about -385,775, and two brown discs of earth.
 
 ## The canal by Residenset
 Photos: [canal-dam-2026], 21 September 2026, from the air, and [canal-aqueduct-2026], 10 August 2026, from the water. Positions from four fixed points in the first, good to some metres.

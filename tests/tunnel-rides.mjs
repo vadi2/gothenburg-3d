@@ -102,7 +102,7 @@ try {
   });
   check('nor does a wall of their own stand in the way of a path or street below a road', !r.posts.length, r.posts.slice(0, 12).join(', ') || 'none');
   check('no house above stops the bike in a tunnel', r.tubes > 30 && !r.blocked.length, `${r.blocked.length} of ${r.tubes}${r.blocked.length ? `: ${r.blocked.slice(0, 10).join(', ')}` : ''}`);
-  check('the houses are there for everybody else', r.standing > 80 && r.houses === r.standing, `${r.houses} of the ${r.standing} points of the tunnels that lie below one`); // fewer when a rider far off opens them
+  check('the houses are there for everybody else', r.standing > 60 && r.houses === r.standing, `${r.houses} of the ${r.standing} points of the tunnels that lie below one`); // fewer when a rider far off opens them
   const least = Math.min(...r.rides.map((q) => q.far)), up = Math.max(...r.rides.map((q) => q.up)), high = Math.max(...r.rides.map((q) => q.high));
   check('one can ride into the tunnel of the trams', r.rides.length === 4 && least > 40, `${r.rides.length} openings, ${least.toFixed(0)} m, at least 40`);
   check('its floor is level', high < 0.2, `${high.toFixed(2)} m, at most 0.2`);

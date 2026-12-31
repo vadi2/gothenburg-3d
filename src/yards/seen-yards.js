@@ -1,5 +1,6 @@
 // Rubber, toys, benches and shrubs in yards of the inner city (T42), read off the city's aerial photo of 2025 (CC0) to about half a metre: the oval court on Kvarnberget (-443, 331) and
 // the blue playground by Lilla Bommen (40, -575). The ground round them is in pipeline/seen_ground.py, the trees in pipeline/yard_trees.py. What each toy is, is a guess. Metres, x east and z south.
+import { PARKS_KEPT } from './seen-parks.js';
 import { ALLOTMENT_GROUND, ALLOTMENT_KEPT, allotmentPlay } from './allotment-square.js';
 import { COURTYARD_GROUND, COURTYARD_KEPT, courtyardPlay } from './brantings-courts.js';
 import { REDBERG_GROUND, REDBERG_KEPT, redbergPlay } from './redbergslid-courts.js';
@@ -7,10 +8,12 @@ import { KLIPPAN_KEPT } from './klippan-garden.js';
 import { TERRACE_YARD_GROUND, TERRACE_YARD_KEPT, terraceBenches } from './masthugg-terrace-yard.js';
 import { STORE_GROUND, STORE_KEPT } from './rail-store.js';
 import { SLOPE_GROUND, SLOPE_KEPT, slopePlay } from './nursery-slope.js';
+import { near } from './near.js';
 import { onGround } from './skar-play.js';
 import { PARK_GROUND, PARK_KEPT, parkPlay } from './small-parks.js';
+import { SQUARE_KEPT } from './vasagatan-square.js';
 
-// Places read off the same photo that have files of their own come in through here: that way pitches.js and play.js, which many change, stay as they are.
+// A new place gets a file of its own in near/, which is found by itself: see near.js.
 
 const disc = (x, z, r) => Array.from({ length: 16 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 8), z + r * Math.sin((i * Math.PI) / 8)]);
 
@@ -35,11 +38,14 @@ export const SEEN_GROUND = [
   ['blue', [[50.6, -576.8], [51.9, -576], [43.2, -560.6], [41.9, -561.3]]],
   ['blue', [[56.4, -593.4], [58.6, -593.8], [58.7, -589.5], [57.4, -585.8], [56.2, -586.2], [57.2, -589.8]]],
   ...ALLOTMENT_GROUND, ...TERRACE_YARD_GROUND, ...COURTYARD_GROUND, ...REDBERG_GROUND, ...SLOPE_GROUND, ...PARK_GROUND, ...STORE_GROUND,
+  ...near('GROUND'),
 ];
 const TRAM_LOOP = [[1547.7, -411.8], [1552, -428], [1556, -442.6], [1562, -439], [1574.5, -431.8], [1589, -424], [1584, -408], [1581, -392]]; // the open yard before Gårdahallen's northern gates, where the trams turn
 /** Rings in which nothing is planted or set out by chance. */
 export const SEEN_KEPT = [TRAM_LOOP, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERRACE_YARD_KEPT, ...COURTYARD_KEPT, ...REDBERG_KEPT, ...SLOPE_KEPT, ...PARK_KEPT, ...STORE_KEPT];
 
+SEEN_KEPT.push(...near('KEPT'));
+SEEN_KEPT.push(...SQUARE_KEPT);
 SEEN_KEPT.push(OLSKROKEN_GARDEN, HAGA_RUBBER); // a line of its own: many change the one above
 SEEN_KEPT.push([[-411, 1514], [-398, 1511], [-380.4, 1520.2], [-375, 1531.6], [-376, 1541], [-392, 1541], [-408, 1530]], [[-335, 1494], [-327.2, 1500.2], [-314, 1512], [-315.4, 1520.6], [-319, 1530], [-332, 1534.6], [-340, 1524], [-350.2, 1511.6]], [[-266, 542], [-231, 534.2], [-223, 563], [-260, 562]]); // by Annedalsskolan, its yard, the yard on Magasinsgatan
 
@@ -58,6 +64,7 @@ export const seenPlay = (ctx) => [
   { x: -334, z: 1522, r: 14, edge: [], things: onGround(ctx, [['tower', -338.9, 1521.8, 0.3, 0.4, 3], ['nest', -332.5, 1522.2, 0.2, 0.4, 2], ['rocker', -327.6, 1521.8, 0.6, 0.5, 2]]) },
   { x: -242, z: 550, r: 16, edge: [], things: onGround(ctx, [['rocker', -247.6, 541.4, 0.4, 0.4, 2], ['tower', -243, 556.2, 0.1, 0.4, 3], ['logs', -232.4, 551.6, 1.2, 0.5, 3], ['rocker', -250.2, 555.6, 1.4, 0.6, 1]]) },
   ...allotmentPlay(ctx), ...terraceBenches(ctx), ...courtyardPlay(ctx), ...redbergPlay(ctx), ...slopePlay(ctx), ...parkPlay(ctx),
+  ...near('play').flatMap((play) => play(ctx)),
 ];
 
 /** Benches on the strip with birches on the edge of Heden, as doors.js takes them. That they look out over Heden is a guess. */
@@ -106,3 +113,5 @@ export const SANNAPLAN_EDGES = {
     [-29857, -25915, -29894, -25853], [-29815, -25990, -29839, -25946], [-29772, -26062, -29804, -26008],
   ],
 };
+
+SEEN_KEPT.push(...PARKS_KEPT); // down here, away from the lines that many change
