@@ -85,7 +85,6 @@ export const LOOKS = {
   // The cinema Scala of the 1920s: smooth red-brown plaster on the street, white behind.
   scala: { style: MODERN, walls: ['#d2d0c8'], blind: 1, shut: 1, gable: '#d2d0c8', roof: 'flat', cap: '#dddbd4', board: 0.5, deck: ['#b3b8ae'], art: [{ kind: 'cinema', to: EAST, wall: '#b5897a', trim: '#d8d2c4', attic: 1.6, canopy: '#5d6a62' }] },
   creamCorner: shops({ hall: 3, sheet: SLATE, skirt: [1.4, 2.8, '#4d5057'], dormers: 1, dormerBay: 3, pyramid: { at: [98, 255], half: 4.5, rise: 2.4, way: EAST }, noPlant: 1, art: [{ kind: 'grid', wall: '#d9cfb0', every: 3, w: 1.1, h: 1.85, frame: '#6b5a4c', bars: 2, band: [0.35, '#e0d9c4'] }] }),
-  whiteAttic: shops({ hall: 3, sheet: SLATE, skirt: [2.2, 2.2, '#4d5057'], art: [{ kind: 'grid', wall: '#dddad4', every: 2.6, w: 1.1, h: 2.1, frame: '#77726c', bars: 2, band: [2.7, '#c0afa9'] }] }),
 };
 
 // A point inside each house (metres east and north) and its look. Heights are the map's.
@@ -101,7 +100,7 @@ const HOUSES = [
   [215, -205, 'kompassen', 13.1, 2], [250, -190, 'kompassenWest', 13.1, 2], [255, -135, 'carPark', 12.5, 2],
   [80, -163, 'ochreCorner', 11.8, 2], [88, -174, 'pinkWhite', 13.2, 2], [90, -198, 'greenMansard', 11.5, 2],
   [-225, 130, 'kvarnGlass', 9.2, 2], [322, -95, 'larmHotel', 15, 2], [313, -112, 'larmLong', 11.8, 2],
-  [100, -223, 'slateCorner', 8.2, 2], [100, -237, 'scala', 12.4, 2], [105, -255, 'creamCorner', 10.4, 2], [112, -280, 'whiteAttic', 14.2, 2],
+  [100, -223, 'slateCorner', 8.2, 2], [100, -237, 'scala', 12.4, 2], [105, -255, 'creamCorner', 10.4, 2],
 ];
 
 /** Sets the looks above. Returns how many houses were found. */

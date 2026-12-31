@@ -181,6 +181,7 @@ import * as storaNygatan from './stora-nygatan.js';
 import * as kapellplatsen from './kapellplatsen.js';
 import * as drottninggatan from './drottninggatan.js';
 import * as drottninggatanEast from './drottninggatan-east.js';
+import * as innerFronts from './inner-fronts.js';
 import * as tradgardsgatan from './tradgardsgatan.js';
 import * as kungsgatanRoofs from './kungsgatan-roofs.js';
 import * as hedenRoofs from './heden-roofs.js';
@@ -747,7 +748,7 @@ const DISTRICTS = [
   kiosks, cityHuts,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, tradgardsgatan, drottninggatan, drottninggatanEast, kapellplatsen, kungsgatanRoofs, hedenRoofs, opalen, violetOffice, kristusNeighbours, artisten, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, kanold, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, otterhallan, vasagatanSouth, foreningsgatan, gotabergsgatan, bryggaregatan, fairHall,
+  kvarteretVarnamo, storaNygatan, tradgardsgatan, drottninggatan, drottninggatanEast, innerFronts, kapellplatsen, kungsgatanRoofs, hedenRoofs, opalen, violetOffice, kristusNeighbours, artisten, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, kanold, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, otterhallan, vasagatanSouth, foreningsgatan, gotabergsgatan, bryggaregatan, fairHall,
   humanisten,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, lundbyWorks, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
