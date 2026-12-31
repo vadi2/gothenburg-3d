@@ -19,7 +19,7 @@ const NINE = [[-1000.5, 856.1], [-997.3, 873.2], [-971, 868.3], [-979.8, 852.4],
 /* ---------- no. 7 ---------- */
 const STONE = paint('#cfc2a8', 'ochre'), JOINT = paint('#a89c86', 0), TRIM = paint('#d3c5aa', 0), BRICK = paint('#bfae8e', 'brick'), ORNATE = paint('#d0b07c', 0), WOOD = paint('#4c2f2a', 0), OXBLOOD = paint('#5a2a28', 'wood');
 const SHEET = paint('#717e82', 'copper'), LOW = paint('#8a9599', 'copper'), RIM = paint('#5f6b70', 'copper'), OCHRE = paint('#b8812f', 0), BARE = paint('#b9b3ac', 'ochre'), YARD = paint('#b9a071', 'ochre'), WHITE = paint('#d8d5cc', 0);
-const TOP = 13.3, KNEE = 15, RIDGE = 16.7, INNER = 14.6, AXES = [2.15, 4.95, 7.7, 10.6, 13.8, 16.65, 19.65], PIERS = [[0, 1.2], [9.2, 9.75], [11.5, 12.05], [21.2, 22.2]], GATE = 10.61, SHOPS = [[1.55, 8.2], [12.75, 20.6]];
+const TOP = 13.3, KNEE = 15, RIDGE = 16.7, INNER = 14.6, AXES = [2.15, 4.95, 7.7, 10.6, 13.8, 16.65, 19.65], PIERS = [[0, 1.2], [9.2, 9.75], [11.5, 12.05], [21.2, 22.2]], FEET = [[0, 1.2], [8.8, 9.44], [12.2, 12.64], [21.2, 22.2]], GATE = 10.7, SHOPS = [[1.55, 8.2], [12.75, 20.6]];
 
 function seven(p, f, drop) {
   const street = edge(SW, SE), west = edge(NW, SW), east = edge(SE, NE), north = edge(NE, NW), L = street.len, F = front(f, street), P = (t, y, d) => V(at(street, t, d), y);
@@ -33,14 +33,15 @@ function seven(p, f, drop) {
     for (const i of [0, 1]) { F.window(a + w * (i + 0.5), y, w - 0.14, 2.6, { ...o, shop: true }); F.window(a + w * (i + 0.5), 3.12, w - 0.14, 0.66, { ...o, bars: [2, 0] }); }
     F.door(b - 0.6, 3.78, 1.1, { ...o, glass: OXBLOOD, door: true, panes: true }); ledge(3.8, 3.9, 0.08, TRIM, a - 0.1, b + 0.1);
   }
-  gateway(F, GATE); arch(f, street, GATE, 3.02, 2.42, 0.8, 0.24, TRIM, 0.12); for (let i = 0; i < 10; i++) { const q = (j) => { const a = Math.PI * (1 - j / 10); return P(GATE + Math.cos(a) * 1.21, 3.02 + Math.sin(a) * 0.8, 0.05); }; f.tri(OXBLOOD, P(GATE, 3.02, 0.05), q(i), q(i + 1), N(street)); } F.block(GATE, 0.26, 3.78, 4.2, 0.16, TRIM); // the map's footway into the yard
-  for (const [a, b] of PIERS) { F.block((a + b) / 2, b - a, 0.7, 4.2, 0.12, STONE); F.block((a + b) / 2, b - a + 0.1, -drop, 0.7, 0.18, STONE); F.block((a + b) / 2, b - a + 0.12, 2.2, 2.4, 0.2, TRIM); F.block((a + b) / 2, b - a + 0.08, 4.2, 4.36, 0.2, TRIM); }
+  gateway(F, GATE); arch(f, street, GATE, 3.02, 2.6, 0.8, 0.24, TRIM, 0.14); for (let i = 0; i < 10; i++) { const q = (j) => { const a = Math.PI * (1 - j / 10); return P(GATE + Math.cos(a) * 1.3, 3.02 + Math.sin(a) * 0.8, 0.05); }; f.tri(OXBLOOD, P(GATE, 3.02, 0.05), q(i), q(i + 1), N(street)); } F.block(GATE, 0.26, 3.78, 4.2, 0.16, TRIM); // the map's footway into the yard
+  // The piers stand clear of the opening, and far enough out to hide the ends of the passage's walls.
+  for (const [a, b] of FEET) for (const [more, y0, y1, d, hex] of [[0, 0.7, 4.2, 0.2, STONE], [0.08, -drop, 0.7, 0.26, STONE], [0.1, 2.2, 2.4, 0.28, TRIM], [0.08, 4.2, 4.36, 0.28, TRIM]]) F.block((a + b) / 2, b - a + more, y0, y1, d, hex);
   ledge(4.86, 5, 0.12, TRIM); ledge(5, 5.1, 0.24, TRIM);
 
   // Two floors of tall windows between strips of jointed stone.
   for (const [a, b] of PIERS) { F.block((a + b) / 2, b - a, 5.1, 12.2, 0.07, STONE); for (let y = 5.55; y < 12.1; y += 0.46) field(f, street, JOINT, a, b, y, y + 0.05, 0.075); }
   for (const t of AXES) {
-    const o = { frame: WOOD, bar: WOOD, fw: 0.06, out: 0, bars: [1, 1], depth: 0.22 };
+    const o = { frame: WOOD, bar: WOOD, fw: 0.06, out: 0.02, bars: [1, 1], depth: 0.22 };
     for (const [y, h] of [[5.75, 1.95], [9.2, 1.75]]) {
       F.window(t, y, 1, h, o); F.block(t, 1.7, y - 0.17, y - 0.04, 0.2, TRIM); F.block(t, 1.5, y - 0.55, y - 0.17, 0.05, TRIM);
       for (const s of [-1, 1]) { const u = t + s * 0.67; F.block(u, 0.26, y - 0.04, y + h + 0.1, 0.1, TRIM); for (const v of [0.1, h * 0.55, h - 0.1]) F.block(u, 0.3, y + v, y + v + 0.13, 0.15, ORNATE); }
@@ -87,15 +88,16 @@ function seven(p, f, drop) {
     const y = mid ? tip + 0.5 : tip + 0.12, ball = (r, v) => Array.from({ length: 6 }, (_, j) => [pole[0] + Math.cos((j * Math.PI) / 3) * r, v, pole[1] + Math.sin((j * Math.PI) / 3) * r]);
     const rings = [ball(0.04, y - 0.16), ball(0.12, y), ball(0.04, y + 0.12)]; for (let j = 0; j < 2; j++) for (let m = 0; m < 6; m++) { const a = ((m + 0.5) * Math.PI) / 3; f.quad(RIM, rings[j][m], rings[j][(m + 1) % 6], rings[j + 1][(m + 1) % 6], rings[j + 1][m], [Math.cos(a), j ? 0.8 : -0.8, Math.sin(a)]); }
   });
-  for (const [x, z, y] of [[-979.5, 845.5, RIDGE - 0.6], [-976, 858.3, RIDGE - 0.5], [-969, 862.5, RIDGE], [-961.5, 861, RIDGE], [-956.5, 860, RIDGE], [-960.7, 838.5, RIDGE - 0.5], [-954.6, 847, RIDGE - 0.3]]) f.chimney(...place([x, z]), y - 1, y + 0.9, 0.7, 0.9, SHEET);
+  for (const [x, z, y] of [[-979.5, 845.5, RIDGE - 0.6], [-975.4, 858.3, RIDGE - 0.5], [-969, 862.5, RIDGE], [-961.5, 861, RIDGE], [-956.5, 860, RIDGE], [-960.7, 838.5, RIDGE - 0.5], [-954.6, 847, RIDGE - 0.3]]) f.chimney(...place([x, z]), y - 1, y + 0.9, 0.7, 0.9, SHEET);
 
   // The yard, with a stack of balconies on its northern side.
-  const B = edge(COURT[0], COURT[3]); for (const y of [3.9, 7.4, 10.9]) {
+  const SLABS = [4.75, 8.2, 11.15], B = edge(COURT[0], COURT[3]); for (const y of SLABS) {
     f.block(...at(B, 5.7), ...B.n, 6.6, y, y + 0.14, 1.3, RIM); f.block(...at(B, 5.7, 1.24), ...B.n, 6.6, y + 1.04, y + 1.1, 0.05, RIM);
     for (let i = 0; i <= 33; i++) f.block(...at(B, 2.42 + i * 0.199, 1.26), ...B.n, 0.03, y + 0.14, y + 1.04, 0.02, RIM);
+    for (const t of [2.42, 8.98]) { f.block(...at(B, t), ...B.n, 0.05, y + 1.04, y + 1.1, 1.26, RIM); for (let d = 0.2; d < 1.2; d += 0.2) f.block(...at(B, t, d), ...B.n, 0.03, y + 0.14, y + 1.04, 0.02, RIM); }
   }
   COURT.forEach((q, i) => { const e = edge(COURT[(i + 1) % 4], q), Y = front(f, e); field(f, e, YARD, 0, e.len, -drop, INNER); f.quad(RIM, V(at(e, 0, 0.15), INNER), V(at(e, e.len, 0.15), INNER), V(at(e, e.len, 0.15), INNER - 0.14), V(at(e, 0, 0.15), INNER - 0.14), N(e)); f.quad(RIM, V(at(e, 0, 0.15), INNER), V(at(e, e.len, 0.15), INNER), V(e.b, INNER), V(e.a, INNER), UP); f.quad(RIM, V(at(e, 0, 0.15), INNER - 0.14), V(at(e, e.len, 0.15), INNER - 0.14), V(e.b, INNER - 0.14), V(e.a, INNER - 0.14), DOWN);
-    const m = Math.round(e.len / 2.9); for (let j = 0; j < m; j++) for (const y of [1.3, 5.75, 9.2, 12.1]) Y.window((e.len * (j + 0.5)) / m, y, 1.05, y > 12 ? 1.4 : 1.75, { frame: WHITE, bar: WHITE, fw: 0.07, out: 0.02, bars: [1, 1], depth: 0 }); });
+    const m = Math.round(e.len / 2.9); for (let j = 0; j < m; j++) [1.3, 5.75, 9.2, 12.1].forEach((y, k) => { const from = i === 3 && j === 1 && k ? SLABS[k - 1] + 0.14 : y; Y.window((e.len * (j + 0.5)) / m, from, 1.05, y + (k > 2 ? 1.4 : 1.75) - from, { frame: WHITE, bar: WHITE, fw: 0.07, out: 0.02, bars: [1, 1], depth: 0 }); }); }); // one door on each balcony
 }
 
 /* ---------- no. 9 ---------- */
@@ -106,7 +108,7 @@ const EAVE = 11.4, T = [4.1, 6.95, 9.75, 12.65, 15.35, 18.15, 21.05], ENDS = [1.
 function nine(p, f, drop) {
   const E = NINE.map((a, i) => edge(a, NINE[(i + 1) % NINE.length])), [west, street, east, yard] = E, L = street.len, F = front(f, street), [a0, a1] = PIPES;
   const ledge = (y0, y1, d, hex, a = 0, b = L) => F.block((a + b) / 2, b - a, y0, y1, d, hex);
-  E.forEach((e, i) => { if (i !== 1) field(f, e, YELLOW, 0, e.len, -drop, EAVE); }); field(f, street, YELLOW, 0, L, 2.85, EAVE); field(f, street, PALE, a0, a1, -drop, 2.85); for (const [a, b] of [[0, a0], [a1, L]]) field(f, street, BLOCKS, a, b, -drop, 2.85);
+  E.forEach((e, i) => { if (i !== 1) field(f, e, YELLOW, 0, e.len, -drop, i > 2 ? EAVE - 0.18 : EAVE); }); field(f, street, YELLOW, 0, L, 2.85, EAVE); field(f, street, PALE, a0, a1, -drop, 2.85); for (const [a, b] of [[0, a0], [a1, L]]) field(f, street, BLOCKS, a, b, -drop, 2.85);
 
   // Ground floor: the pub's glass in red frames, then smooth pale plaster with a red door; at the end a tall gateway.
   const o = { frame: RED, bar: RED, fw: 0.09, out: 0.03, lit: 1 }, w = (PUB[1] - PUB[0]) / 5;
@@ -120,11 +122,11 @@ function nine(p, f, drop) {
   for (const i of [0, 1]) { f.quad(CLOTH, A(b0, fold[i]), A(b1, fold[i]), A(b1, fold[i + 1]), A(b0, fold[i + 1]), i ? N(street) : UP); f.quad(CLOTH, A(b0, fold[i]), A(b1, fold[i]), A(b1, fold[i + 1]), A(b0, fold[i + 1]), i ? back(street) : DOWN); }
 
   // Windows: flat arches of brick, those below with a keystone and a white board under them.
-  const sash = { frame: SASH, bar: SASH, fw: 0.09, out: 0, depth: 0.2, bars: [1, 1], arch: 0.14 };
+  const sash = { frame: SASH, bar: SASH, fw: 0.09, out: 0.02, depth: 0.2, bars: [1, 1], arch: 0.14 };
   for (const t of [...ENDS, ...T]) {
     const end = ENDS.includes(t); if (!end) { F.window(t, 3.42, 1.1, 1.45, { ...sash, bars: [1, 0] }); arch(f, street, t, 4.75, 1.14, 0.14, 0.3, HEAD, 0.03); F.block(t, 0.24, 4.84, 5.2, 0.08, HEAD); field(f, street, SASH, t - 0.55, t + 0.55, 2.95, 3.36, 0.02); F.block(t, 1.14, 3.34, 3.42, 0.08, LIP); }
     F.window(t, 6.75, 1.05, 2.05, sash); arch(f, street, t, 8.67, 1.1, 0.14, 0.3, HEAD, 0.03); F.block(t, 1.3, 6.54, 6.66, 0.14, SILL); F.block(t, 1.05, 6.66, 6.75, 0.05, LIP);
-    F.window(t, 9.68, 0.85, 0.42, { frame: DARK, bar: DARK, fw: 0.04, out: 0, bars: [1, 0], depth: 0.16 });
+    F.window(t, 9.68, 0.85, 0.42, { frame: DARK, bar: DARK, fw: 0.04, out: 0.02, bars: [1, 0], depth: 0.16 });
   }
   F.lines([3.85, 4.35], 0.14, paint('#a9a184', 'brick'), 0, L, 0.008);
   // Courses: a toothed one between the floors under a strip of red sheet, two dark lines under the small windows, a tall toothed cornice.
@@ -148,5 +150,5 @@ function nine(p, f, drop) {
 const S7 = edge(SW, SE), S9 = edge(NINE[1], NINE[2]);
 export default [
   { name: 'Andra Långgatan 7, mansard with seven pointed dormers', at: [-969, 861], gone: [[-969.6, 843.4]], origin: O, heading: 0, door: at(S7, SHOPS[0][1] - 0.6, 0.6), build: seven, shops: SHOPS.map(([a, b]) => counter(S7, [a + (b - a - 1.2) / 4, a + ((b - a - 1.2) * 3) / 4], b - 0.6, 3.78, TOP, true, { y: 4.4, out: 0.08 })) },
-  { name: 'Andra Långgatan 9, yellow brick with toothed courses', at: [-986, 863], origin: O, heading: 0, door: at(S9, 18.2, 0.6), build: nine, shops: [counter(S9, [PUB[0] + 0.955, PUB[0] + 2.865, PUB[0] + 6.685, PUB[0] + 8.595], PUB[0] + 4.775, 2.62, EAVE, false, { y: 2.95, out: 0.2 })] },
+  { name: 'Andra Långgatan 9, yellow brick with toothed courses', at: [-986, 863], origin: O, heading: 0, door: at(S9, 18.2, 0.6), build: nine, shops: [counter(S9, [PUB[0] + 0.955, PUB[0] + 2.865, PUB[0] + 6.685, PUB[0] + 8.595], PUB[0] + 4.775, 2.62, EAVE, true, { y: 2.95, out: 0.2 })] },
 ];
