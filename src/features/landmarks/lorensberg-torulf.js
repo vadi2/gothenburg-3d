@@ -131,11 +131,11 @@ function lembke(p, f, drop, ground) {
 
   // The terrace to the garden, with a bowed flight of granite.
   const T = 1.35; terrace(f, ground, [[-0.6, 0], [-0.6, 2.3], [18.6, 2.3], [18.6, 0]], T, { floor: STEP });
-  for (const i of range(STEPS)) { const y1 = T - 0.02 - i * 0.27, r = 3.3 + i * 0.36, ring = range(13).map((j) => { const a = Math.PI * (1 - j / 12); return [9 + Math.cos(a) * r, 2.3 + Math.sin(a) * (r - 2)]; }); for (const j of range(12)) { const [a, b] = [ring[j], ring[j + 1]]; f.quad(GRANITE, [a[0], y1 - 1.6, a[1]], [b[0], y1 - 1.6, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], [(a[0] + b[0]) / 2 - 9, 0, (a[1] + b[1]) / 2 - 2.3]); f.tri(STEP, [9, y1, 2.3], [a[0], y1, a[1]], [b[0], y1, b[1]], UP); } }
+  for (const i of range(STEPS)) { const y1 = T - 0.02 - i * 0.27, r = 3.3 + i * 0.3, ring = range(13).map((j) => { const a = Math.PI * (1 - j / 12); return [9 + Math.cos(a) * r, 2.3 + Math.sin(a) * (r - 2)]; }); for (const j of range(12)) { const [a, b] = [ring[j], ring[j + 1]]; f.quad(GRANITE, [a[0], y1 - 1.6, a[1]], [b[0], y1 - 1.6, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], [(a[0] + b[0]) / 2 - 9, 0, (a[1] + b[1]) / 2 - 2.3]); f.tri(STEP, [9, y1, 2.3], [a[0], y1, a[1]], [b[0], y1, b[1]], UP); } }
   gardenWall(f, ground, [-1.5, -17.2], [19.5, -17.2], { high: 1.15, thick: 0.5, hex: GRANITE, cap: STEP, gates: [[10.4, 1.7, 'iron']], step: 5 });
 }
 
-const STEPS = 10, FLIGHT = range(9).map((i) => { const a = Math.PI * (1 - i / 8), r = 3.3 + (STEPS - 1) * 0.36; return [9 + Math.cos(a) * r, 2.3 + Math.sin(a) * (r - 2)]; }); // the steps of Högåsplatsen 4
+const STEPS = 13, FLIGHT = range(9).map((i) => { const a = Math.PI * (1 - i / 8), r = 3.3 + (STEPS - 1) * 0.3; return [9 + Math.cos(a) * r, 2.3 + Math.sin(a) * (r - 2)]; }); // the steps of Högåsplatsen 4
 const strip = ([ax, az], [bx, bz]) => { const l = Math.hypot(bx - ax, bz - az), u = ((bz - az) / l) * 0.25, v = (-(bx - ax) / l) * 0.25; return [[ax + u, az + v], [bx + u, bz + v], [bx - u, bz - v], [ax - u, az - v]]; };
 export default [
   { name: 'Ågrenska villan', at: [864.6, 1303.3], covers: [[874.6, 1292.7]], origin: [858.4, 1316.1], heading: 37.8, sea: 39, fine: true, open: true,

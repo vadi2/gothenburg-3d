@@ -3,7 +3,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { board, DOWN, field, ledge, range, UP } from './boards.js';
 
-export const BRICK = paint('#8b4c3d', 'brick'), DARKER = paint('#7c4f44', 'brick'), HEAD = paint('#7d3f32', 0), TILE = paint('#b5654a', 'tile'), GRANITE = paint('#a08a82', 'rubble'), STEP = paint('#a89c96', 'step');
+export const BRICK = paint('#86645a', 'brick'), DARKER = paint('#665753', 'brick'), HEAD = paint('#6e453a', 0), TILE = paint('#ad7460', 'tile'), GRANITE = paint('#8b8580', 'rubble'), STEP = paint('#a29d97', 'step');
 export const WHITE = paint('#d8d3c6', 0), CREAM = paint('#d2c9b4', 0), GREEN = paint('#7fa593', 'copper'), PIPE = paint('#5a4a42', 0), OAK = paint('#5b3d2a', 'wood'), IRON = paint('#26282a', 0);
 export const SASH = { frame: WHITE, fw: 0.08, out: 0.02, bars: [2, 3], thick: 0.022, lit: 0.4 };
 
