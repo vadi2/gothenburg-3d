@@ -44,7 +44,7 @@ export function gardenGate(T) {
     // What holds the letters: a broad flat bar behind the pier, that bends inwards on its way up.
     const [hx, hy] = on(0.5 + s * 0.3);
     rod(T, iron, Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [(1 - t ** 2) * s * (WIDE / 2 + TALL.w + 0.02) + t ** 2 * hx, 1.7 + (hy - 1.72) * t]; }), 0.13, IRON, -0.62, 0.07);
-    for (const y of [1.85, 2.4]) iron.push([box(T, 0.12, 0.1, 0.3, inner + s * 0.3, y, -0.5), IRON]);
+    for (const y of [1.85, 2.4]) iron.push([box(T, 0.12, 0.1, 0.3, inner + s * 0.36, y, -0.5), IRON]);
     rod(T, iron, [[hx, hy - 0.03], [hx, hy + 0.12]], 0.13, IRON, -0.38, 0.55);
     // All wings stand open, turned inwards: the wide ones against the tall posts, the narrow ones against the low.
     for (const [w, high, x] of [[WIDE / 2 - 0.03, LEAF, s * (WIDE / 2 - 0.05)], [SIDE - 0.35, 2, s * (WIDE / 2 + TALL.w + SIDE - 0.05)]]) for (const [g, c] of leaf(T, w, high)) iron.push([g.rotateY(Math.PI / 2).translate(x, 0, -0.1), c]);
