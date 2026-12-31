@@ -47,7 +47,7 @@ for (const { position: P, aWall: W, aFac: F, color: C } of tiles) {
     const style = F[i * 4] & 15, floors = F[i * 4 + 2], flags = F[i * 4 + 3], door = (flags >> DOOR_SHIFT) - 1;
     if (door < 0 || flags & F_RAISED || !HOUSES.has(style)) continue;
     // The shader's own sums: a wall is cut into bays, and the door fills one of them.
-    const L = Math.abs(W[i * 4 + 2]) / 50, bays = Math.floor(L / bayIn(style, 0, floors) + BAY_BIAS);
+    const L = Math.abs(W[i * 4 + 2]) / 50, bays = Math.floor(L / bayIn(style, F[i * 4 + 1], floors) + BAY_BIAS);
     const middle = (door + 0.5) * L / bays, at = (middle - u(0)) / (u(1) - u(0));
     if (door >= bays || !(u(1) - u(0) > 0.3 && at > 0 && at < 1)) continue;
     const [x, y, z] = [0, 1, 2].map((k) => P[i * 3 + k] + (P[i * 3 + 3 + k] - P[i * 3 + k]) * at);

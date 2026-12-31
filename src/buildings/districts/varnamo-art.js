@@ -5,7 +5,7 @@ import { MODERN } from '../styles.js';
 const N = 8; // steps in an arch
 
 export const VARNAMO = {
-  /** A wall from `foot` metres up, plastered in `wall`, with `rows` of windows: { y middle, w, h, at: [middles], bars, frame, trim: [colour, width], head: 1 for a cornice, or the middle of the one window that has a small gable on it too, sill, arch: 1 for a half-round top above `h` }.
+  /** A wall from `foot` metres up, plastered in `wall`, with `rows` of windows: { y middle, w, h, at: [middles], bars, frame, trim: [colour, width], head: 1 for a cornice, or the middle of the one window that has a small gable on it too, tips: 1 for such a gable on every one, sill, arch: 1 for a half-round top above `h` }.
    * `ledges`: [height, thick, out, colour]; `top`: where the wall ends if not at the eaves, `brick`: laid in brick. */
   rows({ t, at: put, nx, ny, paint, brick, plaster, flat, pane, box, quad }, { wall, foot = 0, top: up, brick: laid, frame, rows, ledges = [] }, { L, eaves, cap }) {
     (laid ? brick : plaster)(wall); flat(0, L, foot, up ?? eaves, 0.02);
@@ -24,7 +24,7 @@ export const VARNAMO = {
       if (r.sill) { paint(r.sill); box(a - 0.15, b + 0.15, y0 - 0.16, y0 - 0.04, 0.16); }
       if (r.head) {
         const c = r.trim?.[0] ?? wall, top = y1 + 0.3; paint(c); box(a - 0.22, b + 0.22, top, top + 0.15, 0.28);
-        if (r.head === m) quad([[a - 0.2, top + 0.15], [b + 0.2, top + 0.15], [m + 0.02, top + 0.6], [m - 0.02, top + 0.6]], 0.2);
+        if (r.tips || r.head === m) quad([[a - 0.2, top + 0.15], [b + 0.2, top + 0.15], [m + 0.02, top + 0.6], [m - 0.02, top + 0.6]], 0.2);
       }
     }
     for (const [y, h, out, hex] of ledges) { paint(hex ?? wall); box(0, L, y, y + h, out); }

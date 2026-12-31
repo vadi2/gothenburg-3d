@@ -11,10 +11,10 @@ import { Drops, hash, shot, thrown, waterMesh } from '../landmarks/falling-water
 import { BRONZES, JOHANNA, johannaWater, buildJohanna } from './landmarks-city/johanna.js';
 import { KARL, MASKS, RIDER, buildKarl } from './landmarks-city/karl.js';
 import { fountainBowl } from '../landmarks/fountain-bowl.js';
-import { LIFT, PARK, bowlAt, buildPark, buildReliefs, parkRows, parkSolids, parkWater, world as parkWorld, wrestlersAt } from './landmarks-city/baltespannarna.js';
-import { PARK_FOUNTAINS, buildParkFountain, hedgeCore, hedgeRows, parkFountainWater } from './landmarks-city/park-fountains.js';
+import { LIFT, PARK, bowlAt, buildPark, buildReliefs, isParkSeat, parkRows, parkSolids, parkWater, world as parkWorld, wrestlersAt } from './landmarks-city/baltespannarna.js';
+import { PARK_FOUNTAINS, buildParkFountain, parkFountainWater, plantCore, plantRing } from './landmarks-city/park-fountains.js';
 import { NAIAD, buildNaiad } from './landmarks-city/mirror-pool.js';
-import { buildMasthuggTower } from './landmarks-city/masthugg-tower.js';
+import { buildMasthuggChurch, GATE } from './landmarks-city/masthugg-church.js';
 import { GOTA, buildGotaplatsen, gotaLocal, gotaWorld } from './landmarks-city/gotaplatsen.js';
 import { bronzes as terraceBronzes } from './landmarks-city/square-details.js';
 import { POSTS, buildTheatre } from './landmarks-city/theatre.js';
@@ -44,7 +44,7 @@ import { addParkWheel } from './landmarks-city/park-wheel.js';
 import { addLisebergBridge } from '../landmarks/liseberg-bridge.js';
 
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane'); // windows that mirror the sky
-const ROOF = paint('#7d4a3a', 'tile'), LEAD = '#4d5352', RIM = paint('#a29c8f', 'step'), STEP = paint('#99938a', 'step');
+const LEAD = '#4d5352', RIM = paint('#a29c8f', 'step'), STEP = paint('#99938a', 'step');
 const oblong = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 const PAVING = paint('#9b9588', 'paving');
 const MARBLE = paint('#b9b3a6', KIND.granite + 64), GREY = paint('#a9a598', KIND.granite + 64), CONCRETE = '#b5afa1', BRASS = '#7a6236', FRAME = '#4f5254', OAK = paint('#8a6a48', 'wood');
@@ -107,6 +107,12 @@ export default {
     const gotaRing = (flat) => Array.from({ length: flat.length / 2 }, (_, i) => gotaLocal(flat[2 * i], flat[2 * i + 1]));
 
     site('Masthuggskyrkan', -1736, 1130, -0.0745, replace(-1736, 1130) ?? circle(-1736, 1130, 15), buildMasthugg, (mean) => mean - 0.5);
+    { // its gatehouse has an open passage: only the stone on either side stops the bike. The short wing to the north and the small porch to the yard are not on the map
+      replace(-1762, 1101.5, { solid: false });
+      const cos = Math.cos(-0.0745), sin = Math.sin(-0.0745), box = (x0, x1, z0, z1) => ctx.addCollider(Float64Array.from([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].flatMap(([a, b]) => [-1736 + a * cos + b * sin, 1130 - a * sin + b * cos])), 'landmark');
+      for (const s of [-1, 1]) box(...[GATE.x + (s * GATE.pass) / 2, GATE.x + (s * GATE.w) / 2].sort((a, b) => a - b), GATE.z - GATE.d / 2, GATE.z + GATE.d / 2);
+      box(-0.2, 4.4, -36.3, -35); box(-30.7, -26.7, -9.9, -8.2);
+    }
     const poseidon = site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, FOUNTAIN.r + 0.1, 24), buildPoseidon); // looks down Avenyn
     const water = (site, drops) => group.add(waterMesh(ctx, drops, site));
     water(poseidon, poseidonWater());
@@ -126,12 +132,18 @@ export default {
     const tomb = dark.site('Röhss family tomb', TOMB.x, TOMB.z, TOMB.rot, grave, (p, drop) => buildTomb(THREE, p, drop), () => tombLevel(ctx.heightAt));
     (ctx.gardenHedges ??= []).push(...tombShrubs(tomb.position.y));
     for (const f of PARK_FOUNTAINS) {
-      const basin = site(f.name, f.x, f.z, 0, solid(f.x, f.z, f.hedge ? f.hedge.r + f.hedge.wide / 2 - 0.1 : f.r, 24), (p, drop) => buildParkFountain(THREE, p, drop, f));
+      const basin = site(f.name, f.x, f.z, 0, solid(f.x, f.z, f.plants?.rope ?? f.r, 24), (p, drop) => buildParkFountain(THREE, p, drop, f));
       water(basin, parkFountainWater(f));
-      if (!f.hedge) continue;
-      const core = hedgeCore(THREE, f);
+      if (!f.plants) continue;
+      const core = plantCore(THREE, f);
       core.position.copy(basin.position);
       group.add(core);
+      let plants = null; // made when somebody comes near
+      ctx.onUpdate(() => {
+        const near = ctx.camera.position.distanceTo(basin.position) < 150;
+        if (near && !plants) { plants = plantRing(THREE, f); plants.position.copy(basin.position); group.add(plants); }
+        if (plants) plants.visible = near;
+      });
     }
     site('Mirror pool, bronze', NAIAD.x, NAIAD.z, NAIAD.rot, circle(NAIAD.x, NAIAD.z, 0.5, 8), buildNaiad);
     const jets = solid(PARK.x, PARK.z, PARK.solid, 20), middle = () => ctx.heightAt(PARK.x, PARK.z);
@@ -146,8 +158,9 @@ export default {
       raise.done = true;
       ctx.raiseGround((x, z, h) => h + bowlAt(x, z), { minx: PARK.x - PARK.bowl, maxx: PARK.x + PARK.bowl, minz: PARK.z - PARK.bowl, maxz: PARK.z + PARK.bowl });
     });
-    (ctx.hedges ??= []).push(...PARK_FOUNTAINS.flatMap((f) => (f.hedge ? hedgeRows(f) : [])), ...parkRows(ctx.heightAt, (await ctx.load('furniture')).points.bench)); // yards.js plants them
-    const furniture = await ctx.load('furniture'); // the map's two walls at the foot of Götaplatsen's terraces are part of the model
+    (ctx.hedges ??= []).push(...parkRows(ctx.heightAt)); // yards.js plants them
+    const furniture = await ctx.load('furniture'), { bench } = furniture.points; // the map's benches along Avenyn, and its two walls at the foot of Götaplatsen's terraces, are part of the models
+    furniture.points.bench = bench.filter((_, i) => !isParkSeat(bench[i - (i % 2)] / 10, -bench[i - (i % 2) + 1] / 10));
     furniture.lines = furniture.lines.filter(({ c, p }) => !(c === 'wall' && [0, p.length - 2].some((k) => { const [x, z] = gotaLocal(p[k] / 10, -p[k + 1] / 10); return Math.abs(x) < 45 && z > 30 && z < 41; })));
     const level = ctx.heightAt(780.2, 1140.6) - GOTA.street - 0.15; // the paving starts from the street behind Poseidon
     const lines = []; // walls washed with light from a line under their coping: sky-facades.js
@@ -235,69 +248,7 @@ export default {
       f.box(u, y, out, 0.26, 0.42, 0.26, C.glass); f.box(u, y + 0.25, out, 0.38, 0.08, 0.38, C.dark); f.box(u, y - 0.23, out, 0.32, 0.06, 0.32, C.dark);
       for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) f.box(u + a * 0.13, y, out + b * 0.13, 0.035, 0.46, 0.035, C.dark);
     }
-    function buildMasthugg(p, drop) {
-      const b = -drop;
-      // Brick gable: strips running up to a toothed band under the verge, so the wall reads as tall shallow niches.
-      const gableFront = (x, z, nx, nz, half, y0, eave, ridge, strips) => {
-        const f = face(p, x, z, nx, nz), under = (u) => ridge - ((ridge - eave) * Math.abs(u)) / half;
-        for (const u of strips) for (const s of u ? [-1, 1] : [1]) f.box(s * u, (y0 + under(u + 0.3) - 0.7) / 2, 0.1, 0.62, under(u + 0.3) - 0.7 - y0, 0.24, C.brick);
-        for (const s of [-1, 1]) {
-          f.box(s * (half - 0.45), (y0 + eave - 0.6) / 2, 0.1, 0.9, eave - 0.6 - y0, 0.24, C.brick);
-          f.rake(s, half, eave - 0.32, ridge - 0.32, 0.62, 0.32, C.brick);
-          f.rake(s, half, eave + 0.05, ridge + 0.05, 0.16, 0.46, C.granite);
-          for (let u = 0.35; u < half - 0.2; u += 0.62) f.box(s * u, under(u) - 0.98, 0.12, 0.3, 0.44, 0.24, C.brickDark);
-        }
-      };
-      const nave = (x0, x1, z0, z1, eave, ridge, along, foot = 0.8) => { // `foot`: the hill rises to the north-east, and the stone base with it
-        p.block(x0 - (foot > 1 ? 0.15 : 0), x1 + (foot > 1 ? 0.15 : 0), b, foot, z0 - 0.15, z1 + 0.15, C.rubbleDark);
-        p.gable(x0, x1, z0, z1, foot, eave, ridge, along, C.brick, ROOF);
-      };
-      nave(-32.9, 11.6, -8.2, 10.9, 9.5, 20, 'x');            // nave
-      nave(-7, 6.6, 10.9, 19.2, 8.5, 15.5, 'z', 1.8);             // south transept
-      nave(-8.1, 13.6, -35.4, -23, 6, 11.5, 'x', 1.9);            // low parish wing to the north
-      p.apse(11.6, 1.2, 7.6, 4.6, b, 9, 14, C.brick, ROOF, C.brickDark, PANE); // choir
-      p.walls(Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (i / 7 - 0.5); return i > 7 ? [11, 1.2] : [11.6 + Math.cos(a) * 4.8, 1.2 + Math.sin(a) * 7.8]; }), b, 2.3, C.rubbleDark);
-      p.block(11, 11.75, b, 2.3, -8.35, 11.05, C.rubbleDark);
-      for (let x = -28; x <= -10; x += 4.5) for (const s of [-1, 1]) {
-        p.window(x, s < 0 ? -8.2 : 10.9, 0, s, 3, 1.3, 4.8, true, PANE, 0.06, C.brickDark, 3);
-        // Buttress in two stages with sloping granite weatherings.
-        const f = face(p, x + 2.25, s < 0 ? -8.2 : 10.9, 0, s);
-        f.box(0, (b + 4.2) / 2, 0.55, 0.9, 4.2 - b, 1.1, C.brick); f.slope(0, 4.2, 1, 1.16, 0.6, 0.5, C.granite);
-        f.box(0, 5.8, 0.3, 0.8, 3.2, 0.6, C.brick); f.slope(0, 7.4, 0.9, 0.68, 0, 0.75, C.granite);
-        face(p, x, s < 0 ? -8.2 : 10.9, 0, s).box(0, 2.74, 0.16, 1.9, 0.16, 0.5, C.granite); // sill
-      }
-      // Eaves: corbel course, brick band, gutter and downpipes.
-      for (const s of [-1, 1]) for (const [x0, x1] of s < 0 ? [[-32.9, -8.2]] : [[-32.9, -7], [6.6, 11.6]]) {
-        const w = x1 - x0, f = face(p, (x0 + x1) / 2, s < 0 ? -8.2 : 10.9, 0, s);
-        f.teeth(w, 8.72, 0.3, 0.3, 0.24, C.brickDark); f.box(0, 9.05, 0.09, w, 0.36, 0.3, C.brick);
-        f.gutter(w + 0.8, 9.2, 0.5); f.pipe((w / 2 - 0.35) * s, 9.1, b, 0.44);
-      }
-      gableFront(-32.9, 1.35, -1, 0, 9.55, 0.8, 9.5, 20, [2.45, 5.6, 8.6]);
-      gableFront(-0.2, 19.2, 0, 1, 6.8, 1.8, 8.5, 15.5, [0, 5.4]);
-      gableFront(11.6, 1.35, 1, 0, 9.55, 2.3, 9.5, 20, []);
-      for (const s of [-1, 1]) { // parish wing: gables with a pair of windows, and its eaves
-        const x = s < 0 ? -8.1 : 13.6, f = face(p, x, -29.2, s, 0);
-        gableFront(x, -29.2, s, 0, 6.2, 1.9, 6, 11.5, [0]);
-        for (const u of [-2.5, 2.5]) { p.window(x, -29.2 + u, s, 0, 2.9, 1.2, 2.5, true, PANE, 0.06, C.brickDark, 3); f.box(u, 2.7, 0.16, 1.8, 0.16, 0.5, C.granite); }
-      }
-      const eaves = face(p, 2.75, -35.4, 0, -1);
-      eaves.teeth(21.7, 5.25, 0.3, 0.3, 0.24, C.brickDark); eaves.box(0, 5.57, 0.09, 21.7, 0.34, 0.3, C.brick); eaves.gutter(22.5, 5.72, 0.5);
-      for (const u of [-10.4, 10.4]) eaves.pipe(u, 5.65, b, 0.44);
-      for (let x = -4; x <= 10; x += 3.5) eaves.box(2.75 - x, 2.05, 0.16, 1.9, 0.16, 0.5, C.granite);
-      // West portal: stepped brick orders round a double door with a granite tympanum.
-      const door = face(p, -32.9, 1.35, -1, 0);
-      for (let i = 0; i < 4; i++) door.arch(2.6 + i * 0.5, 4 + i * 0.25, 0.8, 0.25, 0.14 + i * 0.17, i % 2 ? C.brick : C.brickDark);
-      door.panel(2.6, 4, 0.8, 0.03, C.granite); door.doors(2.6, 2.7, 0.8, 0.05);
-      door.box(0, 3.6, 0.1, 2.6, 0.2, 0.2, C.graniteDark);
-      door.box(0, 4.15, 0.06, 0.12, 0.7, 0.06, C.graniteDark); door.box(0, 4.27, 0.06, 0.42, 0.12, 0.06, C.graniteDark);
-      for (const u of [-3.4, 3.4]) bracket(p, 'Masthuggskyrkan', -32.9, 1.35, -1, 0, u, 3.7);
-      p.terrace(-32.9, 1.35, -1, 0, 2.1, 2.6, 0.8, [-1]); // a footway passes on the south side
-      p.window(-32.9, 1.35, -1, 0, 8, 2.2, 5.5, true, PANE, 0.06, C.brickDark, 3);
-      door.arch(2.68, 5.74, 8, 0.3, 0.4, C.brick); door.box(0, 7.7, 0.24, 3.4, 0.2, 0.5, C.granite);
-      for (const x of [-3.2, 2.8]) p.window(x, 19.2, 0, 1, 2.5, 1.3, 5, true, PANE, 0.06, C.brickDark, 3);
-      for (let x = -4; x <= 10; x += 3.5) p.window(x, -35.4, 0, -1, 2.2, 1.4, 2, false, PANE, 0.06, C.brickDark, 3);
-      buildMasthuggTower(THREE, p, b, 0, -16.6, PANE);
-    }
+    function buildMasthugg(p, drop) { buildMasthuggChurch(THREE, p, -drop, { face, bracket, PANE }); }
 
     // ---------------------------------------------------------------- Poseidon at Götaplatsen
     function buildPoseidon(p, drop) {

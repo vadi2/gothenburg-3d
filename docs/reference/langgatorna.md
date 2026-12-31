@@ -41,14 +41,19 @@ Newer than the photos: Första Långgatan has been rebuilt (open again since 4 D
 
 ## Tredje Långgatan on a summer evening ([lang-tredje], June 2023)
 Looking west with the north side on the right. **Placed on 31 December**: the ochre house with grooved plaster at the right edge is Linnégatan 3, so the banded brick beside it is the **east part** of the house at (-946,931), from x -920 to about -945 (a); its west part (a) is the plain pinkish brick house over a black shop floor, with fewer rows of windows than the game's four; the camera stood near -905,938 facing yaw 279 (a). Before, this page had it 40 m further west.
-**Again on 39cc13fd9 from there** (row 338): that house is dark red brick now, right in tone. Left: the bands and the difference between the two parts. Its ground floor is smooth grey and pink stone with shop windows in the game; real **brick down to a low stone foot**, narrow round-topped windows about twice as high as wide or more, deep in the wall, under arches with a pale keystone, one arched doorway at the east end, a brick cornice over the ground floor, and above it tall windows in slightly recessed fields.
+**Built since #2821 (T47), looked at on 4860d0f87: right**; the green box is gone, and the line between the two parts lies at x -952, not -945 (T47). What follows is the state before.
+**Again on 39cc13fd9 from there** (row 338, struck): that house is dark red brick now, right in tone. Left: the bands and the difference between the two parts. Its ground floor is smooth grey and pink stone with shop windows in the game; real **brick down to a low stone foot**, narrow round-topped windows about twice as high as wide or more, deep in the wall, under arches with a pale keystone, one arched doorway at the east end, a brick cornice over the ground floor, and above it tall windows in slightly recessed fields.
 **In front of Linnégatan 3 the game has a windowless dark green box with a black door** (-911,933), 7 by 2 m and 2.4 m high, in front of the stone foot, under three windows and against the edge of the arched door. It comes from the map's outlines (`g`, height 24 in `buildings.json`). The aerial photo of 2021 shows parking bays there; that of 2025 is in shade. Probably a summer terrace (a).
 - **Red brick laid with thin dark bands**: every fifth course or so black-brown, arches over doors and windows in the same two colours with a pale keystone. Next to it a plain pinkish brick house over a black shop floor, then brown-grey brick, then ochre brick with a red roof. Hardly any plaster on this side; in the game the north side beyond Nordhemsgatan is white.
 - **Serving outside fills half the street**: a strip about 3 m deep along the whole house, fenced with **glass screens and black railings**, planters of rusty steel or dark boards with bushes and clipped bay trees, a long green-black awning with a string of small lamps. About 25 people sit there. **Built since** (47991cdb): tables behind glass screens and awnings on both sides.
 - **Asphalt from wall to wall**, dull grey, patched, white bay marks. The game has pale slabs with setts on this stretch; the photo is older than the map, so not certain.
 - Bikes stand in a loose bunch against a planter, not in a rack.
 
+**Built (T47, 31 December):** both parts are a model, `src/features/landmarks/tredje-langgatan-brick.js`, and the green box is gone. The house's two drainpipes in the photo stand where the edge of its roof changes in the aerial photo (x -929 and -944). That moves the camera to about x -900
+and the line between the two parts to about x -952 (not -945); the plain one reaches to -971. Both have three storeys, about 5.8, 4.5 and 4.5 m high.
+
 ## Andra Långgatan 7 and 9, looking east ([lang-andra], October 2023, row 340)
+**Built (T47, #2837), looked at on 3a70d950e.** *Game* below is how it was; the four dormers on no. 9 are small roof lights now.
 Photo from the south pavement by the pub at no. 8 ([goteborg.com](https://www.goteborg.com/en/places/dansken) has the address), after rain. Placed by the slate mansard, the office at Järntorget and the length of the fronts: about -1012,886 facing yaw 80 (a).
 *Game*: Standard on 4255c2b0d, -1014,887 facing yaw 81, and -985,925 from 45 m up facing yaw 8. The office at the end of the street, the narrow line of houses and the three-part pavement (setts, slabs, setts) are right.
 - **No. 9, (-986,863), is yellow brick, not cream plaster**: `#dec7a5` in soft light, smooth joints, **three floors** (ground floor and two above). Tall narrow windows with flat arched tops, white frames, thick brown sills on small brick pieces, **no white surrounds**. A moulded brick band under the upper windows, and
@@ -60,7 +65,9 @@ Photo from the south pavement by the pub at no. 8 ([goteborg.com](https://www.go
 - East of them pale plaster houses with red roofs and dormers, as in the game.
 - **The street**: asphalt, grey-brown, short rows of yellow dashes on both sides.
 
-**Order by effect:** the banded ground floor and the green box (row 338); the brick house and the mansard with seven dormers (row 340); the board fence. The rest of the old list (offices, fire station, red roofs, fire walls) is done. The corners on [Linnégatan](linnegatan.md) have their own page.
+**Built (T47, 31 December):** both houses are models, `src/features/landmarks/andra-langgatan-7.js`; the box that filled part of no. 7's yard is gone. Guesses: the sides towards the yards, the doors in no. 7's shop windows, and the western end of no. 9 as the mirror of the eastern one.
+
+**Order by effect:** the board fence. The rest of the old list (offices, fire station, red roofs, fire walls) is done. The corners on [Linnégatan](linnegatan.md) have their own page.
 
 Compared in Standard from -858,857; -1085,894; -905,937; -1008,955; -1185,988; -1000,1027; -1240,843; -1085,808; -1150,1050; -1065,806; -1024,975 and from -1040,1230 at 170 m up. In Cinematic only from -858,857 (Andra Långgatan from Järntorget): the same cream corner houses over red brick, with better light and asphalt.
 

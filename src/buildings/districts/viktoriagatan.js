@@ -2,6 +2,7 @@
 // of the national register of buildings, house by house, roofs those of the city's aerial photo of 2025; what is a guess stands in docs/reference/viktoriagatan.md.
 import { LAMELLA, MODERN, STONE } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
+import { keepDecks } from './settle.js';
 
 const N = [-0.28, 0.96], S = [0.28, -0.96], E = [0.96, 0.28], W = [-1, 0.07], WEST = [-0.96, -0.28];
 const RED = '#86504a', BROWN = '#7d5a4c', ORANGE = '#8f5a44', GREY = '#7f868c', DARK = '#54595d', GREEN = '#93a896', IRON = '#2b2d2e';
@@ -26,11 +27,14 @@ export const balconies = (to, min, win, w, floors, more) => floors.map((k) => ({
 export const wide = (to, min, w, heights, more) => heights.map((y) => ({ kind: 'balcony', to, min, hex: IRON, y, w, ...more }));
 const stepped = (to, min, m, w, hex, wall, up = 4) => ({ kind: 'stepped', to, min, hex, wall, m, w, up });
 
+// The windows of the house on Erik Dahlbergsgatan, off a photo of its northern corner; that they go on along both streets is a guess.
+const PAIRED = { hex: '#967d6b', rings: ['#7d5647', '#a58a70', '#6e4d41'], frame: '#426054', light: '#cdbf9f', dark: '#5f4a40', iron: '#232526', floor: 3 };
+
 export const LOOKS = {
   // Between Parkgatan and Storgatan: two houses of 1870 as one, and the church house of 1941 with its hall and its glass front of 1981.
   vikPark: plaster('#d9c795', 4, RED, { ...foot('#a3a199'), art: [
     dormers([-0.29, 0.96], RED, 2.6, STEEP), gable([-0.3, 0.95], 8, 4.15, 7.4, '#d9c795', { max: 8.6 }), gable([-0.32, 0.95], 9.5, 4.95, 7.4, '#d9c795', { max: 10.5 }), gable([0.96, 0.29], 6.5, 3.4, 6.2, '#d9c795', { max: 7.2 })] }),
-  vikTower: { style: LAMELLA, walls: ['#cfc0a8'], hall: 6, plain: 1, dormers: 0, roof: 'flat', set: [2.7, 1.5, '#7f9c8c'], cap: '#7f9c8c', noPlant: 1 },
+  vikTower: { style: LAMELLA, walls: ['#cfc0a8'], hall: 6, plain: 1, dormers: 0, roof: 'flat', set: [2.7, 1.5, '#7f9c8c'], cap: '#b0675c', deck: ['#9a7a6c'], noPlant: 1 },
   vikHall: { style: LAMELLA, walls: ['#cfc0a8'], hall: 3, plain: 1, dormers: 0, roof: 'hipped', sheet: '#8a6a60', noPlant: 1 },
   vikGlass: { style: MODERN, walls: ['#5d5148'], hall: 3, plain: 1, dormers: 0, seed: 255, roof: 'flat', deck: ['#7d6a66'], cap: '#5d5148', noPlant: 1 },
   // Between Storgatan and Bellmansgatan, 1869 to 1876.
@@ -77,7 +81,8 @@ export const LOOKS = {
   vikCastlePark: brick('#8b5f50', 6, '#6d6f73', { seed: PLAIN, ...foot('#7c5446', 1), towers: [[-6.6, -805.6, 1.3, 'dome', 1.4, 3, '#a9b5b8'], [12.4, -799.8, 1.3, 'dome', 1.4, 3, '#a9b5b8']], art: [gable(N, 18, 10.1, 9, '#8b5f50', { laid: 1, up: 0.6, trim: '#9c5a4c', sheet: '#6d6f73' }), { kind: 'stonearches', to: N, min: 18, wall: '#7c5446', dark: '#64443a', frame: '#4a3a34', every: 3.3 }] }),
   vikCastleSide: brick('#8b5f50', 5, '#8f5348', { seed: PLAIN, ...foot('#7c5446', 1), art: [{ kind: 'stonearches', to: N, min: 10, wall: '#7c5446', dark: '#64443a', frame: '#4a3a34', every: 3.3 }] }),
   vikCastleWing: brick('#a56f5e', 5, '#8f5348', { seed: PLAIN, ...foot('#7c5446', 1), art: [stepped(S, 16, 9.2, 9, '#b07a68', '#a56f5e', 7.5)] }),
-  vikCastleEast: brick('#8b5f50', 5, '#8f5348', { seed: PLAIN, ...foot('#7c5446', 1), towers: [[34, -825.4, 2, 'dome', 1, 1, GREEN]], art: [{ kind: 'stonearches', to: N, min: 10, wall: '#7c5446', dark: '#64443a', frame: '#4a3a34', every: 3.3 }] }),
+  vikCastleEast: brick('#967d6b', 5, '#8f5348', { seed: PLAIN, ...foot('#7c5446', 1), towers: [[34, -825.4, 2, 'dome', 1, 1, GREEN]], art: [{ kind: 'stonearches', to: N, min: 10, wall: '#7c5446', dark: '#64443a', frame: '#4a3a34', every: 3.3 },
+    { kind: 'paired', to: N, min: 10, ...PAIRED, pairs: [0, 3] }, { kind: 'paired', to: E, min: 14, max: 16, ...PAIRED, pairs: [2, 4] }, { kind: 'paired', to: E, min: 16, ...PAIRED, pairs: [0, 2, 4] }] }),
 };
 
 // A point inside each house (metres east and north), its look, its height to the eaves in metres; 2: sure.
@@ -97,4 +102,8 @@ const HOUSES = [
   [5, -807, 'vikCastlePark', 24, 2], [-1, -828, 'vikCastleWing', 20.3, 2], [-11, -811, 'vikCastleSide', 19.5, 2], [24, -815, 'vikCastleEast', 20.3, 2],
 ];
 
-export const settle = (buildings) => settlePostwar(buildings, HOUSES);
+export function settle(buildings) {
+  const n = settlePostwar(buildings, HOUSES);
+  keepDecks(buildings, LOOKS, /^vikTower$/);
+  return n;
+}

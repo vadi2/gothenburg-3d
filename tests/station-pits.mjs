@@ -1,6 +1,6 @@
 // The railway tunnel's building sites: their pits open no street, and what stands round them stands in no street, no house, no water, over no pit and not in each other.
 // No browser or build needed: node tests/station-pits.mjs
-import { CABINS, GOODS, HOARDINGS, MACHINES, PITS, TENTS, TOWER_CRANES } from '../src/yards/station-pits.js';
+import { CABINS, GOODS, HOARDINGS, MACHINES, PITS, STACKS, TENTS, TOWER_CRANES } from '../src/yards/station-pits.js';
 import { pointInRing } from '../src/core/geo.js';
 import { openCity, readLayer } from './lib/sense.mjs';
 
@@ -16,8 +16,9 @@ const spots = (x, z, turn, u0, v0, u1, v1, n = 12) => Array.from({ length: (n + 
 const things = [ // name, points, whether it stands down in a pit
   ...GOODS.flatMap(([kind, turn, , , , ...places]) => places.map(([x, z]) => [`${kind} at ${x}, ${z}`, spots(x, z, turn, -HALF[kind][0], -HALF[kind][1], ...HALF[kind])])),
   ...MACHINES.map(([kind, x, z, turn, , y]) => { const [w, back, front] = REACH[kind]; return [`${kind} at ${x}, ${z}`, spots(x, z, turn, -w, back, w, front), y !== undefined]; }),
-  ...TOWER_CRANES.map(([x, z, tx, tz]) => [`tower crane at ${x}, ${z}`, spots(x, z, Math.atan2(tx - x, tz - z), -5.2, -5.2, 5.2, 5.2)]),
+  ...TOWER_CRANES.map(([x, z, tx, tz, , , , foot = 4.4]) => { const r = foot + 0.8; return [`tower crane at ${x}, ${z}`, spots(x, z, Math.atan2(tx - x, tz - z), -r, -r, r, r)]; }),
   ...TENTS.map(([x, z, turn, wide, long, y]) => [`tent at ${x}, ${z}`, spots(x, z, turn, -wide / 2, -long / 2, wide / 2, long / 2), y !== undefined]),
+  ...STACKS.map(([x, z, turn, wide, , long]) => [`stack at ${x.toFixed(1)}, ${z.toFixed(1)}`, spots(x, z, turn, -wide / 2, -long / 2, wide / 2, long / 2)]),
   ...CABINS.map(([x, z, turn, n, , lift]) => [`cabins at ${x}, ${z}`, [...spots(x, z, turn, -n * 1.25, -3.1, n * 1.25, 4.3, 24), ...spots(x, z, turn, n * 1.25, 3.1, n * 1.25 + (lift + 2.8) * 0.95, 4.3)]]), // the second: their stairs
 ];
 const lines = HOARDINGS.flatMap(([kind, ...p]) => Array.from({ length: p.length / 2 - 1 }, (_, i) => [`${kind} from ${p[2 * i]}, ${p[2 * i + 1]}`, Array.from({ length: 41 }, (_, k) => [0, 1].map((j) => p[2 * i + j] + ((p[2 * i + 2 + j] - p[2 * i + j]) * k) / 40))]));

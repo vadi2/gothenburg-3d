@@ -4,6 +4,7 @@ import { placesOf } from './skar-play.js';
 
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. What comes later lies on top. */
 export const LINDHOLMSTORGET_GROUND = [
+  ['asphalt', [[-2133.4, 165.4], [-2130, 166.4], [-2104.2, 184.4], [-2110.4, 197.6], [-2123.6, 193.6], [-2130.4, 192.6], [-2131.6, 175]]], // the open place in the corner of the two streets
   // An oval of sand in reddish gravel: that is all the sand there is.
   ['redgravel', [[-2125.2, 200.2], [-2111.9, 201.6], [-2111.9, 206], [-2110.4, 207], [-2107, 206.2], [-2105, 205.4], [-2104.8, 207.8], [-2112, 208.8], [-2114.6, 212.4], [-2115.2, 224], [-2115.4, 236.6], [-2125, 237], [-2126, 222], [-2128, 212], [-2127.6, 203.2]]],
   ['sand', Array.from({ length: 20 }, (_, i) => [-2122 + 2.9 * Math.cos((i * Math.PI) / 10), 219.4 + 3.6 * Math.sin((i * Math.PI) / 10)])],

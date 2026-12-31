@@ -57,10 +57,18 @@ map has only a line, a pile every 4 m. Some are floating pontoons in reality, or
 ## The old bridges in town
 Read on Swedish Wikipedia, one article per bridge; no pictures. Colours are not described there.
 - **Kungsportsbron**, 1901: two flat arches (segments of a circle), Bohuslän granite, balustrades with balusters, cast-iron candelabra; 45 by 23 m. The granite is [reddish brown](moat-bridge-and-vasaplatsen.md). In the game since T17's
-  round 23. Number and form of the lamps' arms are assumed; one stands where the map has each of the six.
+  round 23. The lamps are off a photo of 2025; one stands where the map has each of the six.
 - **Vasabron**, 1907: girders in two spans on one pier, 18 m wide, wrought-iron railings; rebuilt 2019 with the old look. Grey-green riveted girders that deepen towards the pier, a coved edge
   with small brackets, six thin rails with pale green plaques and round medallions, a tall mast over the pier with the name on it, round-topped granite stones.
 - **Tyska bron**, 1863: iron girders in three spans, 40 by 9 m, eight lamp posts and railings of cast iron. In the game since T17's
   round 24; the pattern of the railing and the colours are assumed.
 - **Kämpebron**, 1925: an arch bridge, heads of warriors and lions in relief on railings and abutments. **Built** in `src/bridges/kampe.js`: one arch with a keystone, green railings, warriors, stars and lions; its pavements lie a kerb above the road.
+- **Stora Bommens bro**, "Osthyveln", the outermost bridge, at -475,83 in the game, where the canal meets the river: the city's first swing bridge, of about 1860, for the harbour railway, with
+  two tracks from 1894. Its floor was replaced about 2015 and no longer turns; the old outer girders and railings stay on it as scenery. For people on foot and bikes. Read off photos of 2019 and 2025
+  ([photos](photos.md): `bommen-2019`, `canal-walls-2025`): sage green plate girders, shallow at the ends and about 1 m deep in the middle; a railing of panels, each with a cross below a strip of mesh; on its
+  inside a railing of galvanised steel; below the middle a drum nearly as wide as the bridge with a ring of wheels, on a ring of stone and a low apron; old piles with two heavy timbers on the
+  side towards the town; the deck nearly level. The map in the city's document gives about 36 by 13 m. **Built** in `src/bridges/bommen.js`. Assumed: heights, the row of piles north of the drum.
+- **Residensbron**, the next one, at -434,90: a road bridge taken into use in 1963, two roadways of 8 m with 3 m between them, 1.8 m clear in the middle and 1.2 m by the quays (Swedish Wikipedia, "Stora Bommen").
+  In the photos of 2025: a plain band of concrete, nearly flat, a dark green railing of close upright bars, ends of dressed granite. **Built** in `src/bridges/residens.js`. The two are easily taken for each other:
+  the outer one was called Residensbron too after 1894.
 - **Rosenlundsbron**, 1999: the riveted lattice girders of the swing bridge from 1921 are its railings; a pier of natural stone in the middle. **Taken down in May 2019 until the railway works end** (written, [station sites](station-sites.md)): don't build it now.

@@ -34,7 +34,7 @@ Several builders put brick houses here in 1904 to 1913 after a sketch by E. Thor
 | Arsenalsgatan 6 (G. Elliot, 1909), 8 (E. Thorburn, 1909), 10 (L. P. Andersson, 1911), 12 (H. Hedlund, 1911) | -495,601; -475,602; -443,603 | the same brick, 6 floors; one bay over four floors above each gateway, with a balcony on either side | the bays sit where the aerial photo shows them, no 6's in the middle as the register says; nos 8 and 10 are one outline |
 | Kungshöjdsgatan 11, 1906-07, E. Thorburn | -405,606 | the same, with two towers with battlements | as at Arsenalsgatan 4 |
 | Kungshöjdsgatan 9 (1904) and 7 (1909), O. M. Holmén | -409,580; -409,563 | brick in red and yellow, only red on the raised ground floor, 4 floors and a mansard with dormers | arched windows on the first floor are not built |
-| Hvitfeldtsgatan 11, 1904 | -410,538 | light smooth plaster with bands of a coarser one, 5 floors | its round corner bay under a dome is read off the aerial photo |
+| Hvitfeldtsgatan 11, 1904 | -410,538 | light smooth plaster with bands of a coarser one, 5 floors; an orange tiled roof with dormers, not built: [from above](kungshojd-skeppsbron-from-above.md) | its round corner bay under a dome is read off the aerial photo |
 | Hvitfeldtsgatan 1, 1905-06, G. Elliot | -524,566 | brick in yellow and red, 6 floors, corner tower with battlements | |
 | Hvitfeldtsgatan 3 (1905), 5 (1909), 7-9 (1913, Thorburn) | -500,556; -484,552; -462,547 | red, yellow and yellow brick, 5 floors; a bay over the door of 7-9 | the steps of stone at the doors of 7-9 are not built |
 

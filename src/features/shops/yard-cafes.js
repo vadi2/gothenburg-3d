@@ -12,12 +12,14 @@ import { ZOO_CAFE } from '../../yards/zoo-cafe.js';
 import { ROSE_CAFE } from '../../yards/rose-cafe.js';
 import { HEDEN_GARDEN } from '../../yards/heden-garden.js';
 import { LINNEGATAN_CAFES } from '../../yards/linnegatan-cafes.js';
+import { GATE_CAFE } from '../../yards/garden-cafe.js';
+import { MARIAGATAN_CAFE } from '../../yards/mariagatan-cafe.js';
 import { CAFE_SQUARE } from '../../landmarks/gronsakstorget.js';
 import { ALONG_DECK, DECK as MUSEUM_DECK, TABLES as MUSEUM_TABLES } from '../../bridges/museum-decks.js';
 
 /**
  * at: a corner of the yard; along: direction of the wall behind it, in radians as `rot` of the things in it. u runs along that wall, v away from it.
- * size: how far the yard reaches along both; no parking in it. long: [u, v, parasol?] (1, or the colour of its cloth), small: [u, v], planters: [u, v].
+ * size: how far the yard reaches along both; no parking in it. long: [u, v, parasol?] (1, or the colour of its cloth), small: [u, v], planters: [u, v]. paint: of all its long tables.
  * four: [u, v], tables for four, each in one of the yard's `tones` (TERRACE).
  * deck: the tables stand on a wooden deck [along, away] behind a black rail, open at gate. bikes: [u, v, turn from the wall], leaning there.
  */
@@ -50,7 +52,7 @@ const YARDS = [
   CAFE_SQUARE, ZOO_CAFE,
   ...LINNEGATAN_CAFES,
   ...ROSE_CAFE,
-  SLATTA_DAMM_CAFE, HEDEN_GARDEN,
+  SLATTA_DAMM_CAFE, HEDEN_GARDEN, MARIAGATAN_CAFE, GATE_CAFE,
 ];
 /** Is this in one of the yards? */
 export const inYard = (x, z) => YARDS.some(({ at, along, size }) => {
@@ -103,7 +105,7 @@ export function* furnishYards(ctx, mat) {
       if (!raised) solid.push(it); // the deck is solid as a whole
       shape.at(it, ground);
       if (sort === 'planter') { planter(shape, r); continue; }
-      if (sort === 'long') longTable(shape, r, parasol); else if (sort === 'four') tableForFour(shape, ...TERRACE[yard.tones[Math.floor(r('w') * yard.tones.length)]]); else smallTable(shape, r);
+      if (sort === 'long') longTable(shape, r, parasol, yard.paint); else if (sort === 'four') tableForFour(shape, ...TERRACE[yard.tones[Math.floor(r('w') * yard.tones.length)]]); else smallTable(shape, r);
       if (!raised || i % 5 !== 3) serve(ctx, it, sort === 'long', raised ? FOUR : SIX);
     }
     for (const [i, [u, v, turn]] of (yard.bikes ?? []).entries()) { // street-details.js draws them with all others
@@ -185,8 +187,8 @@ function show(ctx, shape, mat, name) {
   ctx.onUpdate(() => { mesh.visible = ctx.camera.position.distanceTo(center) < FAR + radius; });
 }
 
-function longTable(t, r, parasol) {
-  const wood = WOODS[Math.floor(r('w') * WOODS.length)], plank = (y0, y1, x, z0, z1, k) => t.box(-x, x, y0, y1, z0, z1, wood, 0.86 + 0.26 * r('p' + k));
+function longTable(t, r, parasol, paint) {
+  const wood = paint ?? WOODS[Math.floor(r('w') * WOODS.length)], plank = (y0, y1, x, z0, z1, k) => t.box(-x, x, y0, y1, z0, z1, wood, 0.86 + 0.26 * r('p' + k));
   for (let i = 0; i < 5; i++) plank(TOP - 0.035, TOP, 1.05, -0.36 + i * 0.145, -0.36 + i * 0.145 + 0.137, i);
   for (const e of [-1, 1]) {
     for (let i = 0; i < 2; i++) plank(SEAT - 0.035, SEAT, 1, e * 0.62 - 0.15 + i * 0.153, e * 0.62 - 0.15 + i * 0.153 + 0.146, 'b' + e + i);
