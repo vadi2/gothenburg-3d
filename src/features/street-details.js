@@ -32,6 +32,7 @@ import { MERGE_LINE } from '../core/road-width.js';
 import { offPath, onFoot } from './furniture.js';
 import { onBikeWay } from '../core/bike-ways.js';
 import { elbowRoom } from './elbow-room.js';
+import { frontGarden } from '../yards/front-gardens.js';
 import { cadParts } from './cad-parts.js';
 import { parkBikes, placeHoops } from './street-bikes.js';
 import { pathSign, pathSignFine, placePathSigns } from './street-path-signs.js';
@@ -405,6 +406,7 @@ const SIDE_STREETS = new Set(['residential', 'unclassified']), FLATS = new Set([
  * flats in a side street if they stand further back than one strip of slabs (k) and the map has no shop there, by the wall at x,z.
  */
 function hasGarden(streets, { ring, data }, p, k, x, z) {
+  if (frontGarden(x, z)) return true;
   if (Math.hypot(ring[0], ring[1]) <= SUBURBS) return false;
   return GARDENS.has(data?.c) || (SIDE_STREETS.has((p.street ?? p).cls) && k > 1 && FLATS.has(data?.c) && !streets.shops.near(x, z, SHOP).some((s) => Math.hypot(s[0] - x, s[1] - z) < SHOP));
 }

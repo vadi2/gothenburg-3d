@@ -377,7 +377,8 @@ REDDISH = [[(-4456, 4687), (-4448, 4687), (-4438, 4728), (-4400, 4693), (-4330, 
 BLACK = [[(158, 1326), (166, 1326), (193, 1400), (206, 1444), (199, 1446), (186, 1405)],  # Kapellgången
          [(286, 1505), (311, 1505), (321, 1501), (334, 1496), (349, 1500), (349, 1516), (322, 1522), (286, 1522)],  # Landala torg
          [(-1157, 1514), (-1136, 1514), (-1136, 1582), (-1157, 1582)],  # by Nordostpassagen
-         [(1988, -1071), (2002, -1086), (2013, -1086), (2024, -1052), (2021, -1029), (2008, -1024), (1996, -1052)]]  # the garden behind the long house in Olskroken: gravel and paving, not asphalt
+         [(1988, -1071), (2002, -1086), (2013, -1086), (2024, -1052), (2021, -1029), (2008, -1024), (1996, -1052)],  # the garden behind the long house in Olskroken: gravel and paving, not asphalt
+         [(-341, 1494), (-329, 1493), (-327, 1497.6), (-309, 1508.4), (-309, 1513.6), (-314.6, 1521), (-329, 1518), (-347, 1519), (-352, 1521), (-352, 1511)]]  # the yard of Annedalsskolan, of pale asphalt or gravel
 
 # Ringön: every street but Ringögatan is asphalt from wall to wall, without pavements or kerbs (T43)
 RINGON = [
@@ -398,6 +399,10 @@ SEEN += [{"ends": [(2021.8, -1120.5), (2030.6, -985.8)], "split": (2019.8, -1105
          {"ends": [(2019.8, -1105.8), (2030.6, -985.8)], "split": (1996.2, -1052.5), "line": [(2019.8, -1105.8), (2001.2, -1084.0), (1992.5, -1071.6), (1991.8, -1067.2), (1991.0, -1062.7), (1996.2, -1052.5), (2009.5, -1026.6), (2030.6, -985.8)]},
          {"ends": [(2019.8, -1105.8), (1996.2, -1052.5)], "s": 8},
          {"ends": [(1991.8, -1067.2), (2021.5, -1053.7)], "at": {(2007.6, -1066.9): (2007.6, -1067.4), (2009.5, -1066.8): (2011.0, -1067.4), (2013.6, -1066.1): (2015.6, -1067.5), (2016.3, -1063.2): (2018.3, -1063.2)}}]  # round the pavilion's posts
+# The yard of Annedalsskolan: the paths end at its edge (T42)
+SEEN += [{"ends": [(-357.2, 1532.6), (-331.2, 1513.8)], "split": (-345.3, 1517.7)}, {"ends": [(-301.3, 1517.7), (-330.2, 1505.5)], "split": (-328.1, 1498.4)}, {"ends": [(-323.5, 1532.9), (-318.3, 1514.2)], "split": (-320.0, 1521.6)}]
+# Geijersgatan's northern pavement ends at the front gardens, 3.8 m from the kerb (T42); they are in FRONT_GARDENS in src/yards/front-gardens.js
+SEEN.append({"ends": [(587.3, 1096.1), (487.3, 1107.1)], "pv": [0, 38]})
 # The way over the quay south of the containers: the map's corner lies in them
 SEEN.append({"ends": [(745.6, -1519.7), (823.8, -1572.6)], "at": {(745.6, -1519.7): (748.5, -1519.7), (733.6, -1505.8): (741.5, -1506.5)}})
 
@@ -473,7 +478,7 @@ def fix(segs):
                 print("no point to move any more:", was, "of", seen["ends"])
         for t in roads if move else []:
             t["p"] = [v for p in points(t) for v in move.get(p, p)]
-        s.update({k: seen[k] for k in ("c", "sc", "w", "wk", "s", "f", "ln", "np", "ow") if k in seen})
+        s.update({k: seen[k] for k in ("c", "sc", "w", "wk", "s", "f", "ln", "np", "pv", "ow") if k in seen})
         for k in ("sc", "s", "f", "ow"):
             if s.get(k, "") is None:
                 del s[k]

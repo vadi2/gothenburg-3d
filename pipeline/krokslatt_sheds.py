@@ -51,6 +51,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... enerbacken.json   (the bent slabs south of Bosgården, docs/reference/enerbacken.md)
        ... kristinedal.json   (beyond the map's corner in Mölndal, docs/reference/kristinedal.md)
        ... svarte-mosse-sheds.json   (the sheds by the wooden rows of Solvädersbyn, and houses there that stood beside their place; after beyond_edge.py ... farwest, docs/reference/svarte-mosse.md)
+       ... annedal-shed.json   (the shed by the ball court at Annedalsskolan, off the photo of 2025; its height is a guess)
        ... garden-cafe.json   (Trädgårdsföreningen: on the café's terrace stands no house, on the photos of 2021 and 2025)
        ... landala-places.json   (villas and long blocks of Landala that stood beside their place, docs/reference/landala.md)
 
