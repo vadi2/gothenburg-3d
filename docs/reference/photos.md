@@ -493,7 +493,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | sankt-eriksgatan | [higab.se, Sankt Eriksgatan 4](https://www.higab.se/vara-hus/sankt-eriksgatan-4/) | not stated, © Higab (a) | not dated, 1990s by the cars (a) | Corner and long front | not worked out |
 | langgatan-10 | [higab.se, Första Långgatan 10](https://www.higab.se/vara-hus/forsta-langgatan-10/) | not stated, © Higab (a) | not dated | The front to the tram street | about -985,770 / 185 (a) |
 | kapten-hansson | [higab.se, Kapten Hanssons hus](https://www.higab.se/vara-hus/kapten-hanssons-hus/) | not stated, © Higab (a) | not dated | The long front over its hedge, summer | not worked out |
-| hantverkshuset | [higab.se, Hantverkshuset Stampen](https://www.higab.se/vara-hus/hantverkshuset-stampen/) | not stated, © Higab (a) | not dated | Long side, blind end and the wing behind | not worked out |
+| hantverkshuset | [higab.se, Hantverkshuset Stampen](https://www.higab.se/vara-hus/hantverkshuset-stampen/) | not stated, © Higab (a) | not dated | Long side, brick corner, narrow end and the wing behind | not worked out |
 | hagapojkarna | [higab.se, Hagapojkarnas hus](https://www.higab.se/vara-hus/hagapojkarnas-hus/) | not stated, © Higab (a) | not dated | House, hedge and street of setts, autumn | not worked out |
 | idrottsgarden | [higab.se, Idrottsgården](https://www.higab.se/vara-hus/idrottsgarden/) | not stated, © Higab (a) | not dated | Barn and house from the crossing, summer | not worked out |
 | kinesiska-muren | [higab.se, Skeppsbron 4](https://www.higab.se/vara-hus/skeppsbron-4/) | not stated, © Higab (a) | not dated | Two upper floors and copper dormers of one side | not worked out |

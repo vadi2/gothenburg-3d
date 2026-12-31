@@ -505,7 +505,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | West of Viktoriagatan, Parkgatan 9-11 | -190,928; -183,1097; 5,820 | Right in material, floors and roofs since T40 rebuilt it; shades and some plaster colours are guessed | viktoriagatan |
 | Vasaplatsen and west of it | 145,762; 182,826; 130,873; 47,850 | Nos 2, 4 and 6 are models after photographs; nos 8 and 10 right in kind only; opposite right in brick, bays and roofs; behind it roofs and yards right, street fronts mostly guessed | vasaplatsen |
 | Esperantoplatsen | -655,545; -645,505; -655,500; -640,540 | The mill's shape, the lawn and the round pavilion right; the mill plastered instead of brick, no domes, no monument, setts for slabs (rows 366 to 369) |
-| Twelve old houses owned by the city, from Majorna to Stampen | on the page | Places, outlines and heights right; walls, windows and roofs are other houses' (rows 370 to 381); eleven more are roughly right | higab-houses |
+| Twelve old houses owned by the city, from Majorna to Stampen | on the page | Places, outlines and heights right; walls, windows and roofs are other houses' (rows 370 to 381); three more looked at are roughly right | higab-houses |
 | Kungshöjd, three blocks | -540,540; -503,528; -573,514; -535,491 | Heights, floors, brick and roofs right, but Hvitfeldtsgatan 11 has no roof (row 362); the glass front of the studio, the copper bays, how high the corner towers rise and the colours of Kungsgatan 7 are guesses | kungshojd |
 | Stureplatsen, Smålandsgatan, Västgötagatan | 742,258; 826,268; 808,270; 892,420 | Right since #1435 | smalandsgatan |
 | Bangatan, the ferry quay | -1890,1010, 230 m up; -1700,560, 60 m up | Right since #1400 and #1384; no lorries on the quay | stigbergstorget |
