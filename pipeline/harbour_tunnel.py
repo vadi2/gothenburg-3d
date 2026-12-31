@@ -4,13 +4,15 @@ Usage: python3 -I pipeline/harbour_tunnel.py public/data    (needs numpy, scipy,
 Source: Göteborgs Stad, Höjdmodell 2022, CC0: one height every 0.5 m, measured while the tunnel was being built. docs/reference/harbour-tunnel.md
 1. roads.json: a track is cut where another one branches off it, the western mouth lies where the aerial photo of 2025 has it, and the open tracks get "fl", their height at the first and the last point in dm:
    src/core/trenches.js digs the trough by it. From x -3973 on (the old edge of the map) the ground itself has the trough.
-2. terrain-fine.bin: patches with steps of 1 m along the western trough and above the first stretch of the tunnel. The pit that was open in 2022 is filled up to the ground on both sides of it.
-Running it again changes nothing. Run it after level_streets.py, which writes the whole of terrain-fine.bin.
+2. terrain-fine.bin: patches with steps of 1 m along the western trough and above the first stretch of the tunnel at both ends. The pit that was open in 2022 is filled up to the ground on both sides of it.
+3. landuse.json, trees.json, soil.json: the sand-coloured bank, the pale concrete between the stairs, and nothing grows on them or on the plates of src/features/harbour-tunnel.js.
+It stops if it has been run before. Run it after level_streets.py and slope_soil.py, which write the whole of terrain-fine.bin and soil.json.
 """
 import json, pathlib, sys
 
 import numpy as np
 from scipy.ndimage import median_filter, uniform_filter1d
+from shapely import LineString, Point, Polygon, unary_union
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack  # noqa: E402
@@ -21,13 +23,53 @@ from skate_park import measured  # noqa: E402
 
 WEST, EDGE = -3771, -3973         # x of the western mouth and of the last point of the tracks, m
 # Height of the track above the quay by x, m: read off the scan, which has the bed of the tracks in the west and the bottom of the pit in the east
-RAIL = {"west": ([-3973, -3940, -3914, -3885, -3840, -3800, WEST], [8.05, 7.8, 7.5, 7.2, 6.8, 6.4, 6.1]), "east": ([-2911, -2831], [1.4, 3.9])}
+RAIL = {"west": ([-3973, -3940, -3914, -3885, -3840, -3800, WEST], [8.05, 7.8, 7.5, 7.2, 6.8, 6.4, 6.1]), "east": ([-2911, -2831, -2820], [1.4, 3.9, 4.2])}
 JOINTS = [(-37998, -7640), (-38850, -7959), (-38877, -7919), (-38018, -7595)]  # dm: about where the crossovers in the west branch off
 EAST_TOP = [(-28314, -428), (-28196, -240)]  # dm: about where the tracks in the east come up to the ground
-HALF, SIDE = 4.9, 13.5            # m from the middle between the tracks: to the walls of the trough, and to where the ground was not dug up
+HALF, SIDE = 7.0, 13.5            # m from the middle between the tracks: to behind the walls of the trough (harbour-tunnel.js), and to where the ground was not dug up
 KEEP, SOFT = 16.0, 9.0            # m from there that get the new height in full, and m in which that ends
 LAST, FILLED = -4062, -3700       # x where it begins and ends
-LAP = 2.0                         # m of the filled ground that the trough of trenches.js reaches over, and the open one begins in
+LAP = 4.0                         # m of the filled ground that the trough of trenches.js reaches over, and the open one begins in
+
+
+# x, z in m, off the city's aerial photo of 2025 (CC0): the bank of sand-coloured gravel north of the eastern trough, up to the fence of the petrol station (its other side follows the tracks), and the pale concrete between the stairs over the western mouth
+BANK = [(-2926.5, 107.2), (-2836, 30), (-2827, 21), (-2822, 28), (-2916, 110)]
+BESIDE = 3.9                      # m from the middle of the northern track to where the bank begins
+SLAB = [(-3736.8, 727.8), (-3727.9, 727.2), (-3727.7, 746.2), (-3732.8, 751.8), (-3746.3, 760), (-3749.2, 756.4), (-3740.8, 747.5), (-3738.1, 731.8)]
+
+
+CLEAR = [(-2927, 108), (-2920, 98), (-2905, 84), (-2890, 72), (-2884, 78), (-2893, 101), (-2909, 126)]  # no tree or bush grows here: the plate and the slope over the eastern mouth, and the bank beside it
+# The ground on top of the first metres of the tunnel in the east, behind the plate and the wall there: x, z of the mouth, the way into the hill, the height, from where to where along it and how far to both sides, and over how many m it ends.
+COVERED = {"mouth": (-2912.3, 109.5), "into": (-0.805, 0.593), "height": 8.3, "from": 8.8, "long": 24.0, "half": 7.5, "soft": 10.0}
+
+
+def bare(data):
+    """Takes away what grows in CLEAR."""
+    area = Polygon(CLEAR)
+    path = data / "trees.json"
+    layer = json.loads(path.read_text(encoding="utf-8"))
+    n = 0
+    for kind, flat in layer["trees"].items():
+        kept = [p for p in zip(flat[::2], flat[1::2]) if not area.contains(Point(p[0] / 10, -p[1] / 10))]
+        n += len(flat) // 2 - len(kept)
+        layer["trees"][kind] = [v for p in kept for v in p]
+    pack.write_layer(path, layer)
+    path = data / "soil.json"
+    layer = json.loads(path.read_text(encoding="utf-8"))
+    kept = [b for b in layer["brush"] if not Polygon([(x / 10, -y / 10) for x, y in zip(b["r"][0][::2], b["r"][0][1::2])]).buffer(0).intersects(area)]
+    print(n, "trees and", len(layer["brush"]) - len(kept), "patches of bushes gone")
+    path.write_text(json.dumps({**layer, "brush": kept}, separators=(",", ":")))  # as slope_soil.py does: no packed layer
+
+
+def surfaces(data, roads):
+    path = data / "landuse.json"
+    layer = json.loads(path.read_text(encoding="utf-8"))
+    track = unary_union([LineString(np.array(s["p"], float).reshape(-1, 2) / 10 * [1, -1]) for s in roads["segments"] if s["t"] == "rail" and s["p"][0] > -30000 and s["p"][0] < -28000 and s["p"][1] < 0])
+    bank = max(getattr(Polygon(BANK).difference(track.buffer(BESIDE)), "geoms", [Polygon(BANK).difference(track.buffer(BESIDE))]), key=lambda g: g.area)
+    for kind, area in (({"c": "sand"}, bank), ({"c": "court", "yard": 1}, Polygon(SLAB))):
+        layer["landuse"].append({"r": [[round(v * 10 * k) for x, z in list(area.simplify(0.1).exterior.coords)[:-1] for v, k in ((x, 1), (z, -1))]], **kind})
+        print(layer["landuse"][-1])
+    pack.write_layer(path, layer)
 
 
 def split(p, i):
@@ -66,7 +108,6 @@ def tracks(roads):
             i = next((i for i in range(1, len(p) // 2 - 1) if abs(p[2 * i] - x) < 8 and abs(p[2 * i + 1] - y) < 8), None)
             if i and not s.get("tu"):
                 cut(s, i)
-    ends = {(tuple(s["p"][i:i + 2] if i == 0 else s["p"][-2:])) for s in rails() if s.get("tu") for i in (0, 1)}
     for place, (xs, ys) in RAIL.items():
         for s in rails():
             p, reach = s["p"], (min(s["p"][::2]) / 10, max(s["p"][::2]) / 10)
@@ -74,7 +115,6 @@ def tracks(roads):
                 continue
             s["fl"] = [round(10 * float(np.interp(x / 10, xs, ys))) for x in (p[0], p[-2])]
             s.pop("lv", None)
-    assert ends
     lines = []
     for s in sorted((s for s in rails() if s.get("fl") and s["p"][0] < -37000 or s.get("tu") and min(s["p"][::2]) == WEST * 10), key=lambda s: min(s["p"][::2])):
         lines.append(np.array(s["p"], float).reshape(-1, 2) / 10 * [1, -1])
@@ -83,21 +123,17 @@ def tracks(roads):
 
 def middle(lines):
     """z of the middle between the two tracks as a function of x."""
-    x = np.arange(LAST - 40, FILLED + 41, 1.0)
-    along = []
-    pts = np.vstack([p for p in lines])
-    for at in x:  # the mean of what lies there
-        near = [np.interp(at, *(p[np.argsort(p[:, 0])].T)) for p in lines if p[:, 0].min() <= at <= p[:, 0].max()]
-        along.append(np.mean([min(near), max(near)]) if near else np.nan)
-    along = np.array(along)
-    known = np.flatnonzero(~np.isnan(along))
-    slope = (along[known[30]] - along[known[0]]) / 30  # straight on beyond the old edge
-    along[:known[0]] = along[known[0]] + slope * (np.arange(known[0]) - known[0])
-    assert len(pts)
-    return x, uniform_filter1d(along, 9, mode="nearest")
+    x, along = np.arange(LAST - 40, FILLED + 41, 1.0), []
+    for at in x:
+        near = [np.interp(at, *p[np.argsort(p[:, 0])].T) for p in lines if p[:, 0].min() <= at <= p[:, 0].max()]
+        along.append((min(near) + max(near)) / 2)
+    return x, uniform_filter1d(np.array(along), 9, mode="nearest")
 
 
 def ground(data, lines):
+    beyond = json.loads((data / "beyond-rails.json").read_text(encoding="utf-8"))["tracks"]
+    ends = [[round(p[i][0] * 10), round(p[i][1] * -10)] for p in lines for i in (0, -1)]
+    lines = lines + [np.array(s["p"], float).reshape(-1, 2) / 10 * [1, -1] for s in beyond if any(s["p"][:2] == end for end in ends)]  # the same two tracks go on there
     xs, zs = middle(lines)
     turn = np.gradient(zs, xs)
     nx, nz = -turn / np.hypot(turn, 1), 1 / np.hypot(turn, 1)  # to the south
@@ -134,6 +170,20 @@ def ground(data, lines):
             patch = sharp[cell] if cell in sharp else finer(fine.get(cell, none), N, m)
             # Along the edge of what changes the patch stays as it is.
             whole[cell] = np.round(patch + ((new - old) * 100 - patch) * much).astype(int)
+    # The hill over the tunnel in the east, where the scan still has the pit.
+    (mx, mz), (ix, iz) = COVERED["mouth"], COVERED["into"]
+    ex, ez = mx + ix * COVERED["long"] / 2, mz + iz * COVERED["long"] / 2
+    for r in range(int((ez - 40 - head["z0"]) // size), int((ez + 40 - head["z0"]) // size) + 1):
+        for c in range(int((ex - 40 - head["x0"]) // size), int((ex + 40 - head["x0"]) // size) + 1):
+            x, z = np.meshgrid(head["x0"] + c * size + np.arange(m + 1) * size / m, head["z0"] + r * size + np.arange(m + 1) * size / m)
+            on, off = (x - mx) * ix + (z - mz) * iz, np.abs((z - mz) * ix - (x - mx) * iz)
+            much = smooth(np.clip((COVERED["long"] + COVERED["soft"] - on) / COVERED["soft"], 0, 1)) * smooth(np.clip((COVERED["half"] + COVERED["soft"] - off) / COVERED["soft"], 0, 1)) * (on > COVERED["from"])
+            cell = r * cols + c
+            patch = whole.get(cell, finer(fine.get(cell, none), N, m))
+            now = base(np.stack([x.ravel(), -z.ravel()], axis=1)).reshape(x.shape) + patch / 100
+            lift = np.maximum(COVERED["height"] - now, 0) * much
+            if lift.max() > 0.01:
+                whole[cell] = np.round(patch + lift * 100).astype(int)
     return fine, whole, m
 
 
@@ -149,6 +199,8 @@ def main(data):
             print(s["p"][:2], s["p"][-2:], s["fl"])
     fine, whole, m = ground(data, lines)
     pack.write_layer(path, roads)
+    surfaces(data, roads)
+    bare(data)
     write(data / "terrain-fine.bin", fine, N, whole, m)
 
 

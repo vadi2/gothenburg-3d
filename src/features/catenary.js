@@ -13,6 +13,7 @@ import { onBikeWay } from '../core/bike-ways.js';
 export const CONTACT_H = 5.5;     // contact wire above the ground (m); a pantograph should reach this
 const SPAN_CLEAR = 0.4;           // lowest point of a span wire above the contact wire
 const MAST_H = 7.6;
+const OVERHEAD = 4.5;             // m from the ground beside a railway in a cutting to what hangs between or on its masts: at the height of the wire it would run into the walls
 const MAX_SPAN = 30;              // longest span wire (m)
 const MAX_ARM = 8;                // longest bracket arm (m)
 const GAP = { tram: 45, standard_gauge: 70 }; // longest stretch without a support before we add one
@@ -154,12 +155,18 @@ function* build(ctx) {
   let spans = 0;
   const between = []; // where a span wire passes between a pair of tram tracks
 
+  /** How high wires and brackets have to be over the feet of their masts, where a railway lies in a cutting below them; elsewhere the wire itself decides. */
+  const beside = (cs, feet) => {
+    const foot = Math.max(...feet.map(([x, z]) => footH(x, z)));
+    return cs.some(({ tr, x, z }) => tr.cls === 'standard_gauge' && foot - railH(tr.cls, x, z) > 2) ? foot + OVERHEAD : -Infinity;
+  };
+
   /** Sagging wire from (x, z) along n for len, with a dropper to each track it crosses. */
   function span(x, z, nx, nz, len, cs) {
     const sag = len * 0.02;
     let y = -Infinity;
     for (const c of cs) y = Math.max(y, railH(c.tr.cls, c.x, c.z));
-    y += CONTACT_H + SPAN_CLEAR + sag;
+    y = Math.max(y + CONTACT_H + SPAN_CLEAR, beside(cs, [[x, z], [x + nx * len, z + nz * len]])) + sag;
     const at = (d) => y - 4 * sag * (d / len) * (1 - d / len);
     const N = 6;
     for (let i = 0; i < N; i++) {
@@ -178,7 +185,7 @@ function* build(ctx) {
     const last = cs[cs.length - 1], len = last.d + 0.3;
     let y = -Infinity;
     for (const c of cs) y = Math.max(y, railH(c.tr.cls, c.x, c.z));
-    y += CONTACT_H + SPAN_CLEAR;
+    y = Math.max(y + CONTACT_H + SPAN_CLEAR, beside(cs, [[x, z]]));
     arms.push({ x, y, z, nx, nz, len });
     line(x, Math.max(footH(x, z) + MAST_H - 0.2, y + 0.4), z, last.x, y, last.z);
     for (const c of cs) {

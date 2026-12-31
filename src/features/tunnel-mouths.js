@@ -182,8 +182,8 @@ export default {
       for (const k of ['x', 'z', 'nx', 'nz', 'hw', 'y', 'base', 'depth', 'd']) q[k] = a[k] + (b[k] - a[k]) * t;
       return q;
     }
-    /** The sunk road just past the edge at p, if any. */
-    function beyond(run, p, side, inside = false, reach = 0.05) { return T.at(p.x + p.nx * (p.hw + reach) * side, p.z + p.nz * (p.hw + reach) * side, inside, run, 0, false); }
+    /** The sunk road just past the edge at p, if any. Two tracks with measured heights (`fl`) go on into open ground, one of them a little earlier: no stub of wall between them there. */
+    function beyond(run, p, side, inside = false, reach = 0.05) { return T.at(p.x + p.nx * (p.hw + reach) * side, p.z + p.nz * (p.hw + reach) * side, inside, run, 0, !!run.s.fl); }
     /** The same for an open stretch. Where a street and the path beside it go under a road at a slant, one of them is in the tunnel already where the other is not yet, and their edges may be a hand apart. */
     function besideOpen(run, p, side) {
       const next = beyond(run, p, side);
