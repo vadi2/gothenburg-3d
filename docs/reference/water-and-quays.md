@@ -63,4 +63,8 @@ Read on Swedish Wikipedia, one article per bridge; no pictures. Colours are not 
 - **Tyska bron**, 1863: iron girders in three spans, 40 by 9 m, eight lamp posts and railings of cast iron. In the game since T17's
   round 24; the pattern of the railing and the colours are assumed.
 - **Kämpebron**, 1925: an arch bridge, heads of warriors and lions in relief on railings and abutments. **Built** in `src/bridges/kampe.js`: one arch with a keystone, green railings, warriors, stars and lions; its pavements lie a kerb above the road.
+- **Residensbron**, once Stora Bommens bro, "Osthyveln": the city's first swing bridge, in use 1862; today a new bridge that wears the old one's parts and no longer turns. Read off a
+  [photo of 2019](photos.md) (`residensbron`), seen from the river: grey-green plate girders, shallow at the ends and about 1 m deep in the middle; a railing of panels, each with a cross below a strip
+  of mesh; under the river side a very wide, low drum with a ring of wheels, on a low ring of stone; old piles beside it; ends of rough granite; the deck level. **Built** in `src/bridges/bommen.js`.
+  Assumed: the side towards the canal looks the same, sizes in metres, the plain pipe railing and the solid stone where Blixtbrickegatan leaves it.
 - **Rosenlundsbron**, 1999: the riveted lattice girders of the swing bridge from 1921 are its railings; a pier of natural stone in the middle. **Taken down in May 2019 until the railway works end** (written, [station sites](station-sites.md)): don't build it now.
