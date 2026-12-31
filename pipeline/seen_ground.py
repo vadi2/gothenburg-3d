@@ -17,7 +17,7 @@ from inner_yards import in_place
 
 ASPHALT, LAWN, SAND = {"c": "asphalt", "yard": 1}, {"c": "grass"}, {"c": "sand"}
 RED, GREY, BALLAST, DRY = {"c": "bare", "yard": 4}, {"c": "bare", "yard": 5}, {"c": "bare", "yard": 24}, {"c": "meadow", "yard": 12}
-GRAVEL, GREY_GRAVEL, SLABS, BED = {"c": "gravel"}, {"c": "gravel", "yard": 9}, {"c": "plaza", "yard": 2}, {"c": "flowerbed"}
+GRAVEL, GREY_GRAVEL, SLABS, BED, SETTS = {"c": "gravel"}, {"c": "gravel", "yard": 9}, {"c": "plaza", "yard": 2}, {"c": "flowerbed"}, {"c": "court", "yard": 2}
 LEAST = 3  # m2
 # "edges": the outline goes to the edges of the streets as they are drawn and is not cut by STREETS, which leaves room for a pavement
 USES = {"residential", "commercial", "retail", "industrial", "construction", "brownfield", "greenfield", "railway", "school", "university", "education", "religious", "park", "kindergarten"}  # say what a place is for: left whole
@@ -130,6 +130,10 @@ GROUND = {
     "below the playground at the north end of Skanstorget": [
         (GRAVEL, [(-630.4, 1058.5), (-609, 1063.5), (-605.5, 1066), (-608.6, 1066), (-616.4, 1086), (-626, 1110.5), (-644.4, 1110), (-647.4, 1108), (-641, 1083), (-635, 1060)])],
     # Where the green rubber is laid: SEEN_GROUND in src/yards/seen-yards.js
+    "Sankt Pauli kyrka, the floor before its front": [(ASPHALT, [(2164.5, -809), (2156, -809), (2151, -805.5), (2147, -800.5), (2145, -796), (2144.5, -791), (2146, -788), (2150, -785), (2156, -782.5), (2163, -780.5), (2172, -779), (2172, -786), (2166, -786)])],
+    "Bastionsplatsen, up to the houses": [(SLABS, [(300, 301.5), (303, 303.5), (306, 306.5), (312, 306.5), (334, 302.5), (336.5, 303), (337, 309), (334.5, 313.2), (317, 336.6), (314.4, 339.5), (306.5, 339.5), (303.5, 316), (298, 305)]),
+        (SETTS, [(322.5, 344.5), (323.2, 341), (329.7, 333), (336, 326.5), (345, 315.5), (348.3, 315.5), (352, 347), (338.4, 347.5), (323.5, 348.5)])],
+    "Rosenlund, where the road to the old bridge was": [(GREY, [(-365, 716.5), (-342, 714), (-339, 752), (-352, 756.5), (-361, 758)])],
     "playground in the court between Haga Östergata and Landsvägsgatan": [({"c": "court", "yard": 1}, [(-499.6, 1075.4), (-487.8, 1075.4), (-487.8, 1090.2), (-499.6, 1090.2)])],
     # Hard and smooth in the photo, most of it in the shade: that it is asphalt round the deck is a guess
     "the court west of Avenyn, south of its lawns": [
