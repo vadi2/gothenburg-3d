@@ -47,10 +47,10 @@ export function yardWagons(ctx, lines, heightAt, lift) {
   return group;
 }
 
-/** Dirt that has run down, and the joints between boards, as long as they are wider than a pixel. */
-function weathered(material) {
+/** Dirt that has run down, and the joints between boards, as long as they are wider than a pixel. An instanced mesh has it in another place on each of its things. */
+export function weathered(material) {
   material.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 grain;\nvarying vec3 vGrain;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGrain = grain;');
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 grain;\nvarying vec3 vGrain;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGrain = grain;\n#ifdef USE_INSTANCING\nvGrain.x += instanceMatrix[3].x;\n#endif');
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vGrain;
       float speck(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
