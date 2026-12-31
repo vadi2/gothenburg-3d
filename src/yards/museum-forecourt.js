@@ -27,7 +27,7 @@ export const MUSEUM_GROUND = [
   ['yardstone', [[-2043, 866], [-2036, 860], [-2027.6, 857], [-2019.4, 870], [-2019.2, 875], [-2025, 877.5], [-2025, 888.6], [-2034, 893]]], // where the staff park, east of the house
 ];
 
-/** Two low curved edges on the eastern lawn, and the seat round the place by the door: lines, how wide and how high. How high is a guess. */
+/** Two low curved steps of granite in the slope of the eastern lawn, and the seat round the place by the door: lines, how wide and how high. How high is a guess. */
 export const CURBS = [
   { line: [[-2033.8, 905], [-2033.6, 908.4], [-2033, 911.7], [-2031.3, 917.5], [-2029.8, 920.2], [-2028, 922.5], [-2026, 924.3], [-2023.8, 925.4], [-2018.7, 926.7]], wide: 0.55, high: 0.22 },
   { line: [[-2029.8, 903], [-2029.7, 906.5], [-2029.2, 910], [-2028, 915], [-2025.5, 918.8], [-2023.2, 920.8], [-2020.5, 922.3]], wide: 0.55, high: 0.22 },

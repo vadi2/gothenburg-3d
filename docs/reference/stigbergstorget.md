@@ -38,7 +38,7 @@ Three parts, side by side from east to west (w), places read off the air photo, 
 *Game*: setts between kerbs since T16's round 37, from -2024,995 on, where OpenStreetMap has them begin; the left house is smooth yellow plaster on a grey foot (T39). The boarded house on the right is white and one floor too low, real two floors, grey-beige; the yellow one behind it is about right.
 
 ## The lawn by the museum, -2046,904 facing yaw 122 (T46)
-Two low **curved steps of granite** in the slope, granite busts on tall dark pillars under the trees (w), a red bench, a gravel path with an edge of setts. *Game* (again on 43847963): lawn with flowers, a little rock and trees 5 to 15 m apart (a); no steps, busts or gravel path in this view. The view to the square is more open in reality.
+Two low **curved steps of granite** in the slope, granite busts on tall dark pillars under the trees (w), a red bench, a gravel path with an edge of setts. *Game* (again on 43847963): lawn with flowers, a little rock and trees 5 to 15 m apart (a); no steps, busts or gravel path in this view; the steps are built since 31 December (T39, `src/yards/museum-forecourt.js`), the busts are still missing. The view to the square is more open in reality.
 
 ## Bangatan and the ferry quay from the air
 Source: [tunnel-report], page 24: one large air photo towards the south, early summer (a), from about -1880,420, 330 m up (a: fitted by eye). *Game* = Standard on 0bc3686a from there, and closer from -1890,1010, 230 m up, facing yaw 188 (again on a254ae0f, unchanged).
