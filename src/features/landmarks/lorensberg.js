@@ -124,8 +124,8 @@ export function door(f, P, t, w = 1.15, h = 2.5) {
   return y + 0.45;
 }
 
-/** The lowest ground round a ring, and a little deeper: where its walls begin. */
-export const footing = (ground, ring) => Math.min(...ring.map((v) => ground(...v))) - 0.6;
+/** The lowest ground along a ring, felt every metre or so, and a little deeper: where its walls begin. */
+export const footing = (ground, ring) => Math.min(...ring.flatMap(([x, z], i) => { const [a, b] = ring[(i + 1) % ring.length], n = Math.ceil(Math.hypot(a - x, b - z)) || 1; return range(n).map((k) => ground(x + ((a - x) * k) / n, z + ((b - z) * k) / n)); })) - 0.6;
 
 /** A terrace of masonry before a house: `line` = its outer edge, [x, z] from left to right seen from the garden, starting and ending at the house. */
 export function terrace(f, ground, line, y, { wall = GRANITE, floor = STEP, rim = STEP, rail = null, post = null } = {}) {

@@ -2,7 +2,7 @@
 // terrace over a winter garden. Högåsplatsen 4 (1915, for J C Lembke): the only one of dark wood, its steep tiled roof comes down to the ground floor on the street.
 // After docs/reference/lorensbergs-villastad.md: photographs of the university and of the city's detailed plan, eaves from the base map, dormers and chimneys from the aerial photo of 2025.
 // Guesses: the garden fronts of both and the east side, how steep the roofs are, the figure over Sternhagen's door (here a plain vase).
-// Local frames: x along the street front, z to the garden in the south-west. y = 0 lies 39 m over the sea at no. 2 and 38 m at no. 4.
+// Local frames: x along the street front, z to the garden in the south-east. y = 0 lies 39 m over the sea at no. 2 and 38 m at no. 4.
 import { paint } from '../../core/landmark-kit.js';
 import { rect } from './facade.js';
 import { board, DOWN, ledge, range, UP } from './boards.js';
@@ -123,6 +123,7 @@ function lembke(p, f, drop, ground) {
   for (const s of [-1, 1]) {
     const e = C + s * (G1 - C + 0.4), v = ya - 0.4 * k; f.quad(TILE, [e, v, Z - 0.45], [C, APEX, Z - 0.45], [C, APEX, behind], [e, v, BACK + 0.2], [s * k, 1, 0]);
     f.quad(TRIM, [e, v - 0.22, Z - 0.45], [C, APEX - 0.24, Z - 0.45], [C, APEX, Z - 0.45], [e, v, Z - 0.45], [0, 0, -1]); f.quad(STRIP, [e, v - 0.2, Z - 0.44], [C, APEX - 0.22, Z - 0.44], [C, APEX - 0.22, Z], [e, v - 0.2, Z], DOWN);
+    f.quad(STRIP, [C + s * (G1 - C), v - 0.02, Z], [e, v - 0.02, Z], [e, v - 0.02, BACK + 0.2], [C + s * (G1 - C), v - 0.02, BACK + 0.2], DOWN);
     f.quad(PIPE, [e, v - 0.14, Z - 0.45], [e, v - 0.14, BACK], [e, v + 0.02, BACK], [e, v + 0.02, Z - 0.45], [s, 0, 0]);
   }
   for (const t of [8, 10, 12]) lucarne(f, R, LENGTH, t, -3.4, [0, 1], 1, 0.9, TRIM, GREEN, { trim: 0.2 });

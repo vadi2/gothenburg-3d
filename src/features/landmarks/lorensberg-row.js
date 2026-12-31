@@ -74,7 +74,7 @@ function crossGable(f, win, t, M) {
   win(R.N, t, 6.9, 0.9, 1.2, { proud: 0.03 }); win(R.N, [t - 0.75, t + 0.75], 4.1, 0.95, 1.5); win(R.N, t, 0.8, 1.5, 1.7);
 }
 
-const CROSSWALLS = [[-2.8, 14.7], [7.6, 14.7], [21.6, 15.1], [34, 13.8], [43.8, 13.8], [53, 14.4], [69.8, 14.4]];
+const CROSSWALLS = [[-2.8, 14.7], [7.6, 14.7], [23.1, 13.7], [34, 13.8], [43.8, 13.8], [53, 14.4], [69.8, 14.4]];
 function gardens(f, ground) {
   gardenWall(f, ground, [69.8, WALL], [-2.8, WALL], { gates: [[72.6 - 57.6, 1.3], [72.6 - 47.5, 1.3], [72.6 - 45, 1.3], [72.6 - 32.6, 1.3], [72.6 - 25, 1.3], [72.6 - 13, 1.3], [72.6 - 6, 1.3]].map(([t, w], i) => [t, w, i % 3 === 1 ? 'iron' : 'boards']) });
   for (const [x, z] of CROSSWALLS) gardenWall(f, ground, [x, z + 0.05], [x, WALL], { high: x < 0 || x > 60 ? 2.1 : 1.85 });
