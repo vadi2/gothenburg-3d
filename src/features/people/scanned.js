@@ -894,7 +894,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         const step = s.wait, t = seconds.value + r.seed * 7; s.wait = 0; s.clip = 'ride';
         sample(clips[`${e.sex}_idle1`], t, A, ha, e.leg);
         if (d < NOTICE + 6) heed(s, step, riderSeen(r.x, r.z, r.h), 0);
-        riding(A, ha, r, e, s.turn + 0.4 * Math.sin((t + r.seed) * 0.4) * Math.sin((t + r.seed) * 0.17)); // round them now and then
+        riding(A, ha, r, e, Math.max(-0.9, Math.min(0.9, s.turn + 0.4 * Math.sin((t + r.seed) * 0.4) * Math.sin((t + r.seed) * 0.17)))); // round them now and then
         s.carry = (s.bag ? 1 << (s.bag - 1) : 0) | (r.helmet ? HELMET : 0) | RIDES;
         write(s.row, A, ha, e); moved = true;
         if (e.lives && d < shapes[0][1] + 1) express(s, ALONE, r, r.x, r.height, r.z, r.h, step, false);
