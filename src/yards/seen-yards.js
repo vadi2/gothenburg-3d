@@ -11,6 +11,7 @@ import { SLOPE_GROUND, SLOPE_KEPT, slopePlay } from './nursery-slope.js';
 import { ERIKSBERG_GROUND, ERIKSBERG_KEPT, eriksbergPlay } from './eriksberg-courts.js';
 import { onGround } from './skar-play.js';
 import { PARK_GROUND, PARK_KEPT, parkPlay } from './small-parks.js';
+import { SQUARE_KEPT } from './vasagatan-square.js';
 
 // Places read off the same photo that have files of their own come in through here: that way pitches.js and play.js, which many change, stay as they are.
 
@@ -43,6 +44,7 @@ const TRAM_LOOP = [[1547.7, -411.8], [1552, -428], [1556, -442.6], [1562, -439],
 /** Rings in which nothing is planted or set out by chance. */
 export const SEEN_KEPT = [TRAM_LOOP, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERRACE_YARD_KEPT, ...COURTYARD_KEPT, ...REDBERG_KEPT, ...SLOPE_KEPT, ...PARK_KEPT, ...STORE_KEPT];
 
+SEEN_KEPT.push(...SQUARE_KEPT);
 SEEN_KEPT.push(...ERIKSBERG_KEPT);
 SEEN_KEPT.push(OLSKROKEN_GARDEN, HAGA_RUBBER); // a line of its own: many change the one above
 SEEN_KEPT.push([[-411, 1514], [-398, 1511], [-380.4, 1520.2], [-375, 1531.6], [-376, 1541], [-392, 1541], [-408, 1530]], [[-335, 1494], [-327.2, 1500.2], [-314, 1512], [-315.4, 1520.6], [-319, 1530], [-332, 1534.6], [-340, 1524], [-350.2, 1511.6]], [[-266, 542], [-231, 534.2], [-223, 563], [-260, 562]]); // by Annedalsskolan, its yard, the yard on Magasinsgatan
