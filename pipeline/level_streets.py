@@ -83,6 +83,10 @@ COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlandersk
           (-428, -300, -362, -204),  # Otterhällegatan in its cutting, 3 to 5 m too high, and the court of the house it runs round
           (-546, -486, -478, -442),  # the crossing on Kungsgatan at (-505, 468), 3 m too high
           (-422, -680, -390, -646),  # the yard at the foot of the rock at (-405, 645)
+          (528, -1445, 635, -1398), (702, -1328, 748, -1315), (-1214, -1221, -1124, -1143),  # streets on hills, 1 to 2 m off: Teknologgatan with Läraregatan, Viktor Rydbergsgatan, round Oscar Fredriks kyrka
+          (-446, -554, -330, -503), (-269, -197, -177, -120), (-166, -269, -105, -203),  # Hvitfeldtsgatan, Kvarnbergsgatan, Nedre Kvarnbergsgatan
+          (-9, -1547, 31, -1477), (-21, -1912, 63, -1854), (851, -1436, 907, -1381),  # Malmstensgatan, Reutersgatan, Olof Wijksgatan
+          (786, -1472, 843, -1436), (-543, -384, -524, -333), (-861, -1228, -829, -1183),  # Lennart Torstenssonsgatan, Norra Liden, Lilla Risåsgatan
           (384, -1920, 430, -1858), (1340, -1650, 1424, -1556)]  # in front of the tram tunnel's mouths, with the streets the tracks cross there: src/core/tram-courts.js digs their floors
 FLAT = [(-1156, -1728, -1149, -1677, 27.6),  # yards level up to a wall, where the grid of the scan makes a bank: nothing in them lies higher [west, south, east, north, m]. This one ends at the edge of a deck
         (-1216.5, -1690, -1208, -1672, 37.6), (-1220, -1702, -1210, -1688, 37.6), (-1222.9, -1714, -1210, -1702, 37.6),  # behind the long house there: gravel up to the foot of a cliff on the aerial photo
