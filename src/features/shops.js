@@ -6,7 +6,7 @@ import { Grid } from '../core/spatial.js';
 import { isMeasured } from '../buildings/classify.js';
 import { LOOKS } from '../buildings/suburbs.js';
 import { canopyOver, shopWall } from '../buildings/districts/shopfront.js';
-import { WALL, baysOf } from '../buildings/styles.js';
+import { INDUSTRY, WALL, baysOf } from '../buildings/styles.js';
 import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, officeLike, HUNG, KNOWN, SAME_CLOTH } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
@@ -617,11 +617,12 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     if (i % 2000 === 1999) yield;
   }
   const villas = yield* unmarkedVillas(buildings), sights = yield* lonelySights(places, buildings, wanted);
-  const bare = new Grid(40);
+  const bare = new Grid(40), arched = new Grid(40); // arched: houses that a street runs through
   let n = 0;
   for (const b of buildings) {
     if (++n % 2000 === 0) yield;
     if (BARE.has(b.look) || WITHIN.has(b.c) || villas.has(b)) bare.insert(flatToXZArray(b.r[0]), ...measure(b).box);
+    if (runsOf(b)?.length) arched.insert(b.r.map(flatToXZArray), ...measure(b).box);
   }
   yield;
   for (let i = wanted.length; i--;) if (bare.at(wanted[i].x, wanted[i].z).some((ring) => pointInRing(wanted[i].x, wanted[i].z, ring))) wanted.splice(i, 1);
@@ -641,6 +642,13 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
   for (const { x, z, nx, nz, w, door, eave, head, axes, name } of ctx.modelShops ?? []) {
     index.insert({ b: null, top: eave, slots: [{ x, z, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null, clad: null, house: { n: 1, bw: 1, door, rise: 0, stone: false, model: { head, axes, name } } }] }, x, z, x, z);
   }
+
+  // Where a gateway runs along the wall of the house next door, that wall is the side of the gateway: no place for a shop.
+  const inGateway = (s) => [-0.35, 0, 0.35].every((k) => {
+    const x = s.x + s.nx + s.nz * s.w * k, z = s.z + s.nz - s.nx * s.w * k;
+    return arched.at(x, z).some(([ring, ...yards]) => pointInRing(x, z, ring) && !yards.some((yard) => pointInRing(x, z, yard)));
+  });
+  const slotsOf = (e) => (e.slots ??= facadeSlots(ctx, e, runsOf(e.b)).filter((s) => !inGateway(s)));
 
   const byType = {}, shops = [];
   const opened = new Grid(20);
@@ -696,7 +704,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     const near = [], seen = new Set();
     for (const e of index.near(p.x, p.z, REACH)) {
       if (seen.has(e)) continue; seen.add(e);
-      for (const s of (e.slots ??= facadeSlots(ctx, e, runsOf(e.b)))) {
+      for (const s of slotsOf(e)) {
         const d = Math.hypot(s.x - p.x, s.z - p.z);
         if (!s.taken && d < REACH) near.push([d, s, e]);
       }
@@ -727,7 +735,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       for (let k = 0; k < steps; k++) {
         yield;
         const x = l[i] + (l[i + 2] - l[i]) * (k + 0.5) / steps, z = l[i + 1] + (l[i + 3] - l[i + 1]) * (k + 0.5) / steps;
-        for (const e of new Set(index.near(x, z, FRONTAGE))) for (const s of (e.slots ??= facadeSlots(ctx, e, runsOf(e.b)))) {
+        for (const e of new Set(index.near(x, z, FRONTAGE))) for (const s of slotsOf(e)) {
           if ((s.taken && !(seg.open && s.street && !s.street.ok)) || s.asked || s.z > south) continue;
           const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz);
           if (d > FRONTAGE || dx * s.nx + dz * s.nz < d * 0.8) continue; // must look straight at the street
@@ -756,8 +764,9 @@ function endFronts(ctx, shops) {
     if (s.house || i === undefined) continue;
     const drawn = walls.subarray(i, i + WALL), most = Math.max(FRONT, s.head - 0.15);
     if (s.hall) { s.top = Math.max(LOWEST, drawn[0] + canopyOver(s.hall, drawn[1]) - s.y - 0.03); continue; } // the name under the canopy
+    s.shed = (drawn[2] & 15) === INDUSTRY;
     if (!drawn[4]) continue;
-    s.top = s.clad ? clearTop(drawn, s.y, crownOf(s), FRONT, most) : clearTop(drawn, s.y, FRONT, s.terrace ? 3.3 : LOWEST, s.dry ? FRONT : Math.min(HIGHEST, most)); // the roof of a terrace begins at 2.72 m; under a canopy a higher board would be out of sight
+    s.top = s.clad ? clearTop(drawn, s.y, crownOf(s), FRONT, most) : clearTop(drawn, s.y, s.shed && !s.terrace ? SHED : FRONT, s.terrace ? 3.3 : LOWEST, s.dry ? FRONT : Math.min(HIGHEST, most)); // the roof of a terrace begins at 2.72 m; under a canopy a higher board would be out of sight
   }
 }
 
@@ -1106,7 +1115,7 @@ function afterHours(s) {
 }
 
 // A front of its own is drawn GLASS metres high to the top of the window, and FRONT with the board over it. It may end a little lower or higher.
-const GLASS = 2.8, FRONT = 3.46, LOWEST = 2.75, HIGHEST = 4.65;
+const GLASS = 2.8, FRONT = 3.46, LOWEST = 2.75, HIGHEST = 4.65, SHED = 4.2; // SHED: on a hall, whose bare wall leaves room for more glass and a larger name
 /** How high the board with the name is on a front that ends at `top`. */
 const boardOf = (top) => (top < FRONT ? 0.44 + 0.22 * (top - LOWEST) / (FRONT - LOWEST) : Math.min(0.9, 0.66 + 0.5 * (top - FRONT)));
 /** Takes a height in the drawing to where it is on a front that ends at `top`: door and window end lower or higher, what hangs over the board moves along. Null: as drawn. */
@@ -1144,7 +1153,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
     return;
   }
   const scheme = s.clad, clad = scheme?.color, metal = scheme?.kind === 'metal', SKIN = metal ? SHEET : scheme?.kind === 'timber' ? BOARD : STONE;
-  const style = metal || s.slim || s.indoor || s.hall || s.flush !== null ? SLIM : clad ? PIERS : frontFor(s.type, h('y')), slim = style === SLIM, pick = picker(h);
+  const style = metal || s.slim || s.indoor || s.hall || s.shed || s.flush !== null ? SLIM : clad ? PIERS : frontFor(s.type, h('y')), slim = style === SLIM, pick = picker(h);
   if (metal) t.sheets(s.w + 0.3);
   t.fit = panes.fit = letters.fit = clad ? null : fitTo(s.top ?? FRONT);
   const crown = clad ? s.top ?? Math.max(FRONT, crownOf(s)) : FRONT, tall = crown > 4.5, lift = tall ? 0 : Math.min(0.5, (crown - 3.46) / 2);
@@ -1244,6 +1253,8 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
       over(0.02, door - 0.18 / s.w);
       if (h('ad') < 0.4) over(door + 0.06 / s.w, 0.98);
     }
+  } else if (s.shed) { // no cloth on a hall: a flat lid of steel over the whole front, or nothing
+    if (h('a') < 0.5 && !s.terrace && !s.dry) { t.k = METAL; t.box(-hw, hw, 3.44, 3.54, 0, 1.1, frame); t.k = 0; }
   } else if (h('a') < T.awning && !s.terrace && !s.dry) {
     const edge = frontAwning(t, atlas, hw, face + 0.01, shuts, h);
     t.t = shuts;
@@ -1259,7 +1270,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
     t.t = 0;
   }
 
-  if (h('b') < (scheme?.canopy || s.hall ? 0 : clad ? 0.4 : 0.5)) hangingSign(t, s, atlas, T, late, night, h, 3.55);
+  if (h('b') < (scheme?.canopy || s.hall || s.shed ? 0 : clad ? 0.4 : 0.5)) hangingSign(t, s, atlas, T, late, night, h, 3.55);
   t.fit = null;
   if (s.terrace) buildTerrace(t, clear, inside, s, { T, late, door: doorOf(s) });
   else pavement(stand, s, atlas, T, shuts, h);
