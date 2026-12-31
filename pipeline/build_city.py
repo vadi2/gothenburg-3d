@@ -20,7 +20,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, bridge_ramps, bridges_over_streets, busways, car_parks, clear_doorsteps, cycle_paths, flex_stops, future_roads, kerbs_by_paths, lay_bys, new_cycle_paths, no_pavements, one_way_paths, pack, path_edges, path_room, path_surfaces, pavement_widths, planned_tracks, ride_side, road_ends, road_widths, round_bends, seen_streets, separate_tracks, smooth_tracks, street_access, street_middles, street_parts, street_room, street_setts, street_widths, streets_off_paths, tram_stop_decks, walk_sides, whole_paths, yard_ways
+import around_houses, bridge_ramps, bridges_over_streets, busways, car_parks, clear_doorsteps, cycle_paths, flex_stops, future_roads, highway_lanes, kerbs_by_paths, lay_bys, new_cycle_paths, no_pavements, one_way_paths, pack, path_edges, path_room, path_surfaces, pavement_widths, planned_tracks, ride_side, road_ends, road_widths, round_bends, seen_streets, separate_tracks, smooth_tracks, street_access, street_middles, street_parts, street_room, street_setts, street_widths, streets_off_paths, tram_stop_decks, walk_sides, whole_paths, yard_ways
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -338,8 +338,9 @@ def main(raw, out):
         rows = json.loads((out / "bays.json").read_text(encoding="utf-8"))["rows"] if (out / "bays.json").exists() else []
         solid = street_widths.rings(blds, water)
         street_widths.lanes(segs, layout[0])
+        highway_lanes.fix(segs, layout[0])
         road_widths.ramp_lanes(segs, layout[0])
-        road_widths.fix(segs)  # again: now it knows the lanes of the ramps
+        road_widths.fix(segs)  # again: now it knows the lanes
         _, along = street_middles.fix(segs, layout[1], solid, rows)
         street_widths.fix(segs, *layout, solid, rows)
         busways.fix(segs, *layout)

@@ -6,8 +6,8 @@ Usage: python3 -I pipeline/road_widths.py public/data/roads.json           set t
 
 Overture has no widths or lane counts. src/core/road-width.js knows a usual width per class; this adds "w" (dm) to
 motorways, trunk roads and all ramps. A carriageway is two lanes of 3.5 m with 1 m of asphalt outside the edge line on
-either side, a ramp one lane, or as many as "ln" says. Where the opposite carriageway is close, both get narrower so that a median is left.
-The E6 has three lanes, narrower ones where it is 11 m wide, in the places listed in E6 below, wherever there is room for them between its carriageways for LASTS or more.
+either side, or has more (see highway_lanes.py), a ramp one lane, or as many as "ln" says. Where the opposite carriageway is close, both get
+narrower so that a median is left, or a barrier beside three lanes and more.
 build_city.py calls fix(), again after ramp_lanes(), and beside_ramps() once the streets have their measured widths.
 """
 import collections, json, math, pathlib, sys
@@ -22,11 +22,13 @@ WANT = {"motorway": 9.0, "trunk": 8.5}
 LEAST = {"motorway": 7.0, "trunk": 6.5}
 RAMP = {"motorway": 5.0, "trunk": 5.0, "primary": 4.5, "secondary": 4.5, "tertiary": 4.5}
 RAMP_LANES = {"motorway": (1.0, 3.5), "trunk": (1.0, 3.5)}, (0.3, 3.4)  # m beside the lanes, and for each, where a ramp has several: by the city's survey two take 8.4 m, off highways 7.2 m
-LASTS = 300             # m; a third lane that ends sooner is no lane
 MEDIAN = 1.6            # m between the asphalt of both directions
-# Where the E6 has three lanes: x0, z0, x1, z1 in m, z to the south, and how wide a carriageway is there. Through Mölndal it is narrower:
-# 11 m between the guard rails on the city's photo of 2021. In between, south of Kallebäck, it has two.
-E6 = [((1500, -1700, 2150, 2100), 12.5), ((2380, 2880, 2800, 4150), 11.0)]
+BARRIER = 1.0           # m between them where they have three lanes or more: one barrier for both
+LANES = {3: 12.0, 4: 16.0, 5: 18.5}  # m of asphalt, from the city's photo of 2025 at Gårda and below Strömmensberg
+SLIMMEST = 3.0          # m: a lane, where there is no room for more
+# Where three lanes have less: x0, z0, x1, z1 in m, z to the south, only the carriageway that leads east (or None: both), and m of asphalt
+SLIM = [((2380, 2880, 2800, 4150), None, 11.0),    # through Mölndal, between the guard rails (photo of 2021)
+        ((2050, -1680, 2330, -1350), True, 10.5)]  # by Svangatan, between the barrier and the fence against the noise (photo of 2025)
 STEP, REACH, CELL = 10.0, 30.0, 30.0
 ON_WAY = 1.5           # m: a ramp of ours and a way of OpenStreetMap so near to each other are the same
 
@@ -72,24 +74,19 @@ def fix(segs):
                 t = (j + 0.5) / n
                 q = opposite(k, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, (b[0] - a[0]) / l, (b[1] - a[1]) / l)
                 if q:
-                    found.append(q[0])
-        found.sort()
+                    found.append((q[0], big[q[1]].get("ln", 2), wide(big[q[1]])))
+        found.sort(key=lambda f: f[0] - f[2] / 2)
         gaps.append(found[len(found) // 10] if found else None)  # the narrowest place, but for a tenth
 
-    def three(k):
-        """The width that three lanes take here, or None where there are two."""
-        x, z = lines[k][len(lines[k]) // 2]
-        w = next((w for (x0, z0, x1, z1), w in E6 if x0 < x < x1 and z0 < z < z1), None)
-        return w if w and big[k]["c"] == "motorway" and gaps[k] and gaps[k] >= w + MEDIAN else None
-
-    wide = lasting([k for k in range(len(big)) if three(k)], lines)
     widths = {}
-    for k, (s, gap) in enumerate(zip(big, gaps)):
-        w = WANT[s["c"]]
-        if k in wide:
-            w = three(k)
-        elif gap:
-            w = max(LEAST[s["c"]], min(w, gap - MEDIAN))
+    for s, gap in zip(big, gaps):
+        w = wide(s)
+        if gap:
+            apart, lanes, other = gap
+            if max(lanes, s.get("ln", 2)) > 2:  # both give way alike
+                w = max(1 + SLIMMEST * s["ln"] if "ln" in s else LEAST[s["c"]], w - max(0, (w + other) / 2 + BARRIER - apart))
+            else:
+                w = max(LEAST[s["c"]], min(w, apart - MEDIAN))
         widths[id(s)] = round(w * 2) * 5
     changes = 0
     for s in segs:
@@ -100,6 +97,15 @@ def fix(segs):
             changes += 1
             s["w"] = w
     return changes
+
+
+def wide(s):
+    """How wide a carriageway is that has room, m."""
+    n, p = min(s.get("ln", 2), max(LANES)), s["p"]
+    if n < 3:
+        return WANT[s["c"]]
+    x, z = p[len(p) // 4 * 2] / 10, -p[len(p) // 4 * 2 + 1] / 10
+    return next((w for (x0, z0, x1, z1), east, w in SLIM if n == 3 and x0 < x < x1 and z0 < z < z1 and east in (None, p[-2] > p[0])), LANES[n])
 
 
 def ramp(s):
@@ -171,28 +177,6 @@ def beside_ramps(segs):
                         o["w"] = room
                         changes += 1
     return changes
-
-
-def lasting(some, lines):
-    """Those of the lines numbered in `some` that together, end to end, go on for LASTS or more."""
-    at = collections.defaultdict(list)
-    for k in some:
-        for p in (lines[k][0], lines[k][-1]):
-            at[p].append(k)
-    out, seen = set(), set()
-    for first in some:
-        if first in seen:
-            continue
-        run, todo = {first}, [first]
-        while todo:
-            k = todo.pop()
-            more = {o for p in (lines[k][0], lines[k][-1]) for o in at[p]} - run
-            run |= more
-            todo += more
-        seen |= run
-        if sum(math.dist(*q) for k in run for q in zip(lines[k], lines[k][1:])) >= LASTS:
-            out |= run
-    return out
 
 
 if __name__ == "__main__":

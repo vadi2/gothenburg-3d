@@ -135,7 +135,7 @@ export default {
       const looks = random(), v = {
         type, lane, s, prev: null, route: [], tour: [], came: 0, entry: null, // tour: the nodes of the crossing at the end of the route, came: the direction into it, entry: the last lane before a roundabout
         speed: Math.min(lane.speed * 0.7, Math.sqrt(2 * 2 * line)), cruise: 0.85 + random() * 0.25,
-        side: lane.lanes === 3 ? Math.floor(random() * 3) - 1 : lane.mid !== null && likesMiddle(type, looks) ? 0 : random() < 0.5 ? -1 : 1, // which lane of a wide one-way road: -1 left, 0 middle of three, 1 right
+        side: lane.lanes > 2 ? Math.floor(random() * 3) - 1 : lane.mid !== null && likesMiddle(type, looks) ? 0 : random() < 0.5 ? -1 : 1, // which lane of a wide one-way road: -1 left, 0 middle of three, 1 right
         sideBefore: 0,                             // its lane on the street it came from
         leaving: 0,                                // the lane it moves over from
         slide: 0,                                  // on a city street: metres to the right of its lane, while it moves over to it
@@ -1245,14 +1245,14 @@ function makeLane(g, xz, from, to) {
     cum[i / 2] = cum[i / 2 - 1] + Math.hypot(xz[i] - xz[i - 2], xz[i + 1] - xz[i - 1]);
   }
   const length = cum[n / 2 - 1], width = roadWidth(g.seg);
-  // Two lanes side by side; a wider highway has a third between them. Roundabouts have no `ow`, but often their number of lanes.
+  // Two lanes side by side; a highway with more has a third between them (of four and five the cars use three). Roundabouts have no `ow`, but often their number of lanes.
   // On a highway's ramp of two lanes everybody keeps to the right one: there is nobody to change lanes with.
   const highway = isHighway(g.seg) && highwayLanes(g.seg), fast = g.c === 'motorway' || g.c === 'trunk', keep = fast && isRamp(g.seg), abreast = keep ? 1 : g.seg.ow || g.seg.ln ? laneCount(g.seg) : width >= 10 ? 2 : 1, wide = !!highway || (g.oneway && abreast > 1);
   return {
     xz, cum, from, to, cls, length, bridge: g.bridge, seg: g.seg, name: g.name, wide,
     offset: highway ? highway.off : keep && laneCount(g.seg) === 2 ? width / 4 - 0.3 : g.oneway ? 0 : driveAt(g.seg), shift: 0, // shift: see offsetAt
     laneGap: highway ? highway.lane * (highway.lanes - 1) / 2 : wide ? width * (abreast - 1) / (2 * abreast) : 0,
-    mid: highway ? (highway.lanes === 3 ? 0 : null) : wide && abreast > 2 ? (abreast % 2 ? 0 : width / (2 * abreast)) : null, // the lane between the outer two, m to the right of the middle (of four, the right one of the inner two); null = there is none
+    mid: highway ? (highway.lanes < 3 ? null : highway.lanes % 2 ? 0 : highway.lane / 2) : wide && abreast > 2 ? (abreast % 2 ? 0 : width / (2 * abreast)) : null, // the lane between the outer two, m to the right of the middle (of four, the right one of the inner two); null = there is none
     ramp: isRamp(g.seg), ring: !!g.roundabout, half: width / 2,
     lanes: highway ? highway.lanes : 0, highway: fast, // including their ramps
     speed: Math.max(3.5, Math.min(cls.speed, g.turn > 0.5 ? Math.sqrt(2.5 * (length / g.turn)) : Infinity)),
