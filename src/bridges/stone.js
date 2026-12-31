@@ -7,7 +7,6 @@ import { box, model } from '../features/street-models.js';
 import { lowWater } from '../core/low-water.js';
 import { hash01 } from '../core/geo.js';
 
-const KUNGSPORT = { x: 212, z: 404, r: 14 }; // m
 const PIER = 0.85, TRUNK = 1.1, SPRING = 0.5, CROWN = 0.72; // m: half its width; that of an abutment; from the water to where the arches begin; from their top to the deck
 const RING = 0.5, COURSE = 0.42, LONG = 0.95, CORNICE = 0.32, JOINT = 0.02, GAP = 0.014; // m: how deep the wedge stones are, how high and long those of the wall; a joint's depth and width
 const PLINTH = 0.26, RAIL = 0.92, TOP = 1.12, HALF = 0.2; // m above the deck, half the balustrade's thickness
@@ -15,13 +14,6 @@ const PITCH = 0.3, PEDESTAL = 0.4, FLANK = 0.42, CLOSED = 0.9; // m between balu
 const STEPS = 14, WEDGES = 21; // pieces of a vault, stones in a ring
 const STONES = ['redstone', 'redstone', 'red-pale', 'red-dark']; // colours of features/bridges.js
 const POST = 3.05;  // m from a pedestal to the middle of its upper lantern
-
-/** Is this deck part of the stone bridge? */
-export function isStone(d) {
-  if (d.land || d.rail || !d.wet) return false;
-  const m = d.pts[d.pts.length >> 1];
-  return Math.hypot(m.x - KUNGSPORT.x, m.z - KUNGSPORT.z) < KUNGSPORT.r;
-}
 
 /** A line of points {x, y, z} that can be asked for the place at a share u of its length. */
 export function lineOf(pts) {

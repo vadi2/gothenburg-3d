@@ -92,9 +92,12 @@ SLOPES = [(528, -1445, 635, -1398), (702, -1328, 748, -1315), (-1214, -1221, -11
 FLAT = [(-1156, -1728, -1149, -1677, 27.6),  # yards level up to a wall, where the grid of the scan makes a bank: nothing in them lies higher [west, south, east, north, m]. This one ends at the edge of a deck
         (-1216.5, -1690, -1208, -1672, 37.6), (-1220, -1702, -1210, -1688, 37.6), (-1222.9, -1714, -1210, -1702, 37.6),  # behind the long house there: gravel up to the foot of a cliff on the aerial photo
         (-3279, -2353, -3246, -2322, 10.9)]  # a heap of building soil in the scan, 4 m high, in the yard of the new houses at Guldkällegatan
-# A street that climbs from a bridge over the moat, which starts at the height of the quays, to its measured height, evenly: held near the water and pulled up behind it, it had a hump 1 m
-# higher than the street. Each: its middle ((x, y), (x, y)), half its width, m along which that ends all round, heights ((m from the first point, m above the quays), ...)
-CLIMBS = [(((213, -407), (250, -456)), 13.0, 9.0, ((0, 0), (8, 0.25), (34, 1.65), (42, 1.8)))]  # Kungsportsavenyen from Kungsportsbron
+# Squares and streets beside a bridge over the moat that is as high as they are: level up to the brink, where KEEP["water"] made a dip to the height of the quays 1.8 m deep.
+# Each: its middle ((x, y), ...), which begins at the bridge; half its width, m along which that ends all round, heights ((m from the first point, m above the quays), ...)
+CLIMBS = [(((217, -409), (250, -456)), 12.0, 8.0, ((0, 1.85), (58, 1.8))),  # Kungsportsavenyen from Kungsportsbron
+          (((208, -397), (176, -353)), 13.0, 8.0, ((0, 1.85), (54, 1.75))),  # Kungsportsplatsen, on the other bank
+          (((184, -386), (160, -410)), 7.0, 5.0, ((0, 1.75), (34, 1.5))),  # Basargatan, along the moat from there
+          (((206, -386), (211, -374), (220, -365), (229, -356), (240, -350), (312, -343)), 8.0, 5.0, ((0, 1.8), (13, 1.75), (26, 1.5), (39, 1.3), (51, 1.05), (124, 1.0)))]  # Stora Nygatan, the other way
 # What stands here was built for the ground as it was until 29 December, up to 7 m off, and keeps that until it is moved itself: docs/found has the ride, the ponds and the decks; the doors, which
 # tests/house-doors.mjs measures, would lie deeper in the ground. New rules (a tram's measured height, ground far off anywhere in the play area or by a house beyond it, MISSED) don't reach
 # these places, but a tram beside one still eases into it. Take one out here to get its measured ground.
@@ -708,7 +711,7 @@ def main(data, raw):
         line = LineString(middle)
         want = np.interp(shapely.line_locate_point(line, points), *zip(*rise)) - old
         much = 1 - smooth((shapely.distance(line, points) - half) / soft)
-        move += much * np.where(want > move, free(Q, want > move), 1) * (want - move)
+        move += much * (want - move)
     steps = np.where((rock > 0.02) & (least > BESIDE[0] + fine) & (flat == 0), steps[row, col], 1)
     cm = (np.round(move * 100 / steps) * steps).astype(int)
     cm[(steps == COARSE) & (np.abs(cm) <= COARSE)] = 0  # the last step at the rim: a tenth of all patches had nothing else
