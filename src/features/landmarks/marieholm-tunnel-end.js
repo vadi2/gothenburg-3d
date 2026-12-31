@@ -1,6 +1,6 @@
 // Where the railway of Västlänken leaves its long bridge at Gullbergsvass and goes underground: a round wall of pale concrete closes the cutting, and from its rim a slope of gravel falls towards the
 // wood in the south-west and to both sides. The map has a roof there, over the whole of it.
-// Plan: the city's aerial photo of 2025. Heights: the map's 4.9 m for the rim, the slope from there down to the ground. Guesses: the mouth of the tunnel, which lies in the dark in the photo, and how thick the wall is.
+// Plan: the city's aerial photo of 2025. Heights: the map's 4.9 m for the top of the gravel, which falls from there to the ground. Guesses: how far the wall stands up above it, the mouth of the tunnel, which lies in the dark in the photo, and how thick the wall is.
 import { paint } from '../../core/landmark-kit.js';
 
 const WALL = paint('#c9c8bf', 'concrete'), GRAVEL = paint('#a08f86', 'ochre'), MOUTH = paint('#17181a', 0);
@@ -16,8 +16,8 @@ const along = (t, off) => [WAY[0] * t + SIDE[0] * off, WAY[1] * t + SIDE[1] * of
 const CREST = [[-1.5, 8, 4.9], [-27, 34, 3.7]], FALL = { west: 0.38, east: 0.27 }; // x, z, m above the ground at the wall; m down for every metre away from it
 const ROCK = 35; // z from where the bare rock of the hill stands up out of the gravel
 
-/** Where it is too high to ride over, about half a metre. */
-const HEAP = [[-9.7, 0], [-32.7, 28.4], [-29, 34], [-22, 35], [9.9, 19.2], [13, 9], [7.9, 0], [5.5, 5.7], [0, 7.9], [-5.5, 5.7], [-7.9, 0]];
+/** Where it is too high to ride over: the line at which the gravel is half a metre deep. */
+const HEAP = [[-9.7, 0], [-12.7, 4], [-15.8, 8], [-19.7, 16], [-21.9, 20], [-26, 28], [-28, 34], [-24, 34.5], [-14.8, 28], [-6.8, 24], [0, 20], [6.5, 18], [11.8, 14], [14, 10], [14.5, 6], [13.5, 2], [11.3, -1.8], [5.7, 5.6], [0, 7.9], [-5.5, 5.7], [-7.9, 0]];
 
 /** How high the gravel lies at a point. */
 function gravel(x, z) {

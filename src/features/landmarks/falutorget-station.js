@@ -1,4 +1,4 @@
-// The gas station at Falutorget in Gullbergsvass: three narrow dispensers under roofs of their own, each on a pale pad, the board with the prices, and the walled yard with the two long containers
+// The gas station at Falutorget in Gullbergsvass: three narrow dispensers under roofs of their own, two pale pads beside them, the board with the prices, and the walled yard with the two long containers
 // and the machines that fill them. Where the map draws one roof over all of it there is none.
 // Places, sizes and colours are read off the city's aerial photo of 2025, heights off the shadows there and off the city's base map (the substation and the shelter beside it).
 // Guesses: everything one sees from the side: walls, doors, dispensers, and what the machines are. There is no name and no brand.
@@ -21,10 +21,11 @@ const YARD = rect(0, 9.4, -15.8, 0), BACK = rect(4.6, 9.4, -21.8, -15.8), HIGH =
 const TANKS = [rect(0.75, 3.65, -14.4, -3.2), rect(5.4, 8.3, -14.4, -2.4)], CONTAINER = 2.9;
 const PLANT = rect(10.2, 13.6, -8.6, 0.6), PLANT_HIGH = 2.8;
 const SHELTER = [[883.8, 1117.4], [885.6, 1123.7], [889.4, 1122.6], [887.6, 1116.3]].map(here), SUBSTATION = [[896.8, 1106.1], [891.9, 1112.7], [894.3, 1114.5], [899.2, 1107.8]].map(here);
+const POSTS = SHELTER.map((o, i) => o.map((v, k) => v + (SHELTER[(i + 2) % 4][k] - v) * 0.06)); // a little in from the corners of its roof
 
 export default [{
   name: 'Gas station at Falutorget', at: [866.8, -1119.7], origin: [ORIGIN[0], -ORIGIN[1]], heading: TURN, door: DISPENSERS[1], fine: true, open: true,
-  solids: [...DISPENSERS.map((o) => box(o, 5, 1.1)), box(BOARD, 0.6, 2.2), YARD, BACK, PLANT, SHELTER, SUBSTATION], build,
+  solids: [...DISPENSERS.map((o) => box(o, 5, 1.1)), box(BOARD, 0.6, 2.2), YARD, BACK, PLANT, ...POSTS.map((o) => box(o, 0.2, 0.2)), SUBSTATION], build,
 }];
 
 function build(p, f, drop) {
@@ -33,12 +34,12 @@ function build(p, f, drop) {
   DISPENSERS.forEach((o) => dispenser(p, f, o));
   sign(p, f, BOARD, 7.5, 3.6, 1.5);
 
-  // The yard: walls all round, a wall between the two containers, and an opening with a gate towards the dispensers.
+  // The yard: walls all round, a wall between the two containers, and a gate to each half in the north.
   for (const ring of [YARD, BACK]) f.quad(FLOOR, ...ring.map(([x, z]) => [x, p.ground(x, z) + 0.06, z]).reverse(), [0, 1, 0]);
   const wall = (x0, x1, z0, z1, high = HIGH) => p.block(x0, x1, foot, high, z0, z1, WALL);
   wall(0, 9.4, -THICK, 0); wall(0, THICK, -15.8, 0); wall(4.45, 4.45 + THICK, -21.8, 0, 3.1); wall(9.4 - THICK, 9.4, -21.8, 0);
   p.block(0.1, 4.5, p.ground(2, -16) + 0.1, 2.4, -15.85, -15.78, GATE); p.block(4.7, 9.2, p.ground(7, -22) + 0.1, 2.4, -21.85, -21.78, GATE);
-  for (const x of [2.3, 6.95]) for (const z of [-15.9, -21.9].slice(x < 4 ? 0 : 1, x < 4 ? 1 : 2)) f.block(x, z, 0, -1, 0.05, 0.2, 2.4, 0.03, DARK);
+  for (const [x, z] of [[2.3, -15.85], [6.95, -21.85]]) f.block(x, z, 0, -1, 0.05, 0.2, 2.4, 0.03, DARK);
   for (const [[x0, z0], , [x1, z1]] of TANKS) {
     const y = p.ground((x0 + x1) / 2, (z0 + z1) / 2);
     p.block(x0, x1, y - 0.2, y + CONTAINER, z0, z1, LID);
@@ -47,11 +48,11 @@ function build(p, f, drop) {
   for (const [x, z, long, wide, high, hex] of [[2.1, -15.1, 2.2, 0.8, 1.9, STEEL], [6, -17.6, 1.6, 2.4, 2.2, STEEL], [8, -18.4, 1.3, 3.8, 2.5, WHITE], [6, -20.3, 1.6, 1.5, 1.7, GREEN]]) {
     const y = p.ground(x, z); p.block(x - long / 2, x + long / 2, y - 0.1, y + high, z - wide / 2, z + wide / 2, hex);
   }
-  for (const x of [5.6, 6, 6.4]) p.limb([x, 1.4, -19], [x, 2.6, -14], 0.05, 0.05, STEEL, 6); // pipes to the container
+  for (const x of [5.6, 6, 6.4]) p.limb([x, 1.4, -18.7], [x, 2.6, -14], 0.05, 0.05, STEEL, 6); // pipes to the container
 
   { // the white house for the pumps, with three fans on its roof
     const [[x0, z0], , [x1, z1]] = PLANT; p.block(x0, x1, foot, PLANT_HIGH, z0, z1, WHITE);
-    for (const z of [-7, -4.6, -2.2]) { p.cyl(0.42, 0.42, 0.22, 12, x0 + 1.7, PLANT_HIGH + 0.11, z, STEEL); p.cyl(0.32, 0.32, 0.04, 12, x0 + 1.7, PLANT_HIGH + 0.23, z, DARK); }
+    for (const z of [-7, -4.6, -2.2]) { p.cyl(0.42, 0.42, 0.22, 12, STEEL, x0 + 1.7, PLANT_HIGH + 0.11, z); p.cyl(0.32, 0.32, 0.04, 12, DARK, x0 + 1.7, PLANT_HIGH + 0.23, z); }
     for (const z of [-6.4, -2]) f.block(x1, z, 1, 0, 1, p.ground(x1, z) + 0.05, 2.15, 0.04, STEEL);
   }
   p.prism(SUBSTATION, foot, 3.1, GREEN, GREEN);
@@ -61,7 +62,7 @@ function build(p, f, drop) {
     const e = edges(SUBSTATION)[0]; for (const t of [2.2, 6]) f.block(...at(e, t), ...e.n, 1.1, 0.1, 2.2, 0.04, HATCH);
   }
   p.prism(SHELTER, 2.35, 2.5, WHITE, WHITE);
-  for (const [x, z] of SHELTER) { const [cx, cz] = [0, 1].map((k) => SHELTER.reduce((s, q) => s + q[k] / 4, 0)), u = x + (cx - x) * 0.12, v = z + (cz - z) * 0.12; p.block(u - 0.05, u + 0.05, p.ground(u, v) - 0.3, 2.4, v - 0.05, v + 0.05, STEEL); }
+  for (const [x, z] of POSTS) p.block(x - 0.05, x + 0.05, p.ground(x, z) - 0.3, 2.4, z - 0.05, z + 0.05, STEEL);
 }
 
 /** A dispenser on its island, with a post at each end that carries its narrow roof. */

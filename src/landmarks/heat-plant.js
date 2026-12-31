@@ -147,7 +147,7 @@ function streetSide(s) {
     if (q.l > 20) { q.face(q.l * 0.42, q.l * 0.42 + 5, 0, 4.7, FRAME, 0.09); for (let i = 0; i < 4; i++) q.face(q.l * 0.42 + 0.1 + i * 1.22, q.l * 0.42 + 1.18 + i * 1.22, 0.1, 4.6, HALL, 0.13); }
   }
   // Between the halls and the sedum on the car park: a pale upper part, the head of a stair, and a low strip of pale sheet along the turbine hall
-  s.box(-54.6, -31.9, -57.9, -53.1, 6.9, 12.9, SHED, SHED); s.box(-59.3, -54.6, -56.6, -53.1, 6.9, 23, BRICK, TAR); s.box(-81.6, -59.3, -54.7, -53.1, 6.9, 7.8, LEDGE, LEDGE);
+  s.box(-54.6, -32.3, -57.9, -53.1, 6.9, 12.9, SHED, SHED); s.box(-59.3, -54.6, -56.6, -53.1, 6.9, 23, BRICK, TAR); s.box(-81.6, -59.3, -54.7, -53.1, 6.9, 7.8, LEDGE, LEDGE);
   // The yard round the big chimney, behind a wall of rusted steel
   for (const i of [0, 1, 3, 4]) {
     const a = COURT[i], b = COURT[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 2.4)), du = (b[0] - a[0]) / l, dv = (b[1] - a[1]) / l, P = (t, o, y) => [a[0] + du * t - dv * o, a[1] + dv * t + du * o, y];
