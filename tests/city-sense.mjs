@@ -810,7 +810,7 @@ try {
       if (met.has(pair)) continue;
       met.add(pair);
       const names = [kind, o[5]].sort();
-      found(names.some((n) => GARDEN.test(n)) ? 'garden thing inside another' : names.includes('rail') && !names.includes('tree') ? 'post in a guard rail' : 'thing inside another', x, z, names.join(' and '));
+      found(names.some((n) => GARDEN.test(n)) && names.join() !== 'door-bench,lamp' ? 'garden thing inside another' : names.includes('rail') && !names.includes('tree') ? 'post in a guard rail' : 'thing inside another', x, z, names.join(' and '));
     }
     standing.insert(b, ...box);
   }
