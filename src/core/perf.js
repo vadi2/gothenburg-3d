@@ -230,7 +230,7 @@ export function optimiseScene(ctx, warm) {
     const now = away >= from && away < to ? mask : 0;
     if (object.layers.mask === now) return;
     object.layers.mask = now;
-    if (now && standing && ctx.mode !== 'fly') near.add(object); // from the air far more comes into reach than is ever drawn
+    if (now && standing && ctx.mode === 'ride') near.add(object); // from the air, also gliding down, far more comes into reach than is ever drawn
     hidden.touch(object);
   }
   function unfoldNext() {
