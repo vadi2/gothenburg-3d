@@ -14,6 +14,7 @@ import pack
 TURN = 6.0    # degrees to one side, and then to the other
 NEAR = 8.0    # m between the two
 OFF = 0.3     # m that a point may lie beside the straight line that takes its place
+KEEP = {(20304, 21092, 20560, 21427)}  # ends, dm: under the railway at Marieholm it does wind, between the piers (src/bridges/marieholm-steel.js, whose test measures the room)
 
 
 def turns(p):
@@ -33,7 +34,7 @@ def fix(segs):
     shared = collections.Counter(pt for s in segs for pt in set(zip(s["p"][::2], s["p"][1::2])))
     gone = []
     for s in segs:
-        if s["t"] != "road" or s["c"] != "cycleway" or s.get("br") or s.get("tu"):
+        if s["t"] != "road" or s["c"] != "cycleway" or s.get("br") or s.get("tu") or tuple(s["p"][:2] + s["p"][-2:]) in KEEP:
             continue
         p = s["p"]
         while True:
