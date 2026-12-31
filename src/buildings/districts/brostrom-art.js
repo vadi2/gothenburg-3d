@@ -70,7 +70,7 @@ function parts(p) {
   return { ring, half, ball, casement, pilaster, edges, cellar };
 }
 
-/** Pillars on both sides of an opening `w` wide; returns where the arch begins. */
+/** Pillars on both sides of an opening `w` wide. */
 function pillars({ plaster, box }, u, w, wide, low, high) {
   for (const s of [-1, 1]) {
     const m = u + s * (w / 2 + wide / 2), h = wide / 2;
