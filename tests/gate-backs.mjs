@@ -19,8 +19,8 @@ function backs(gates, { ax = 10, ay = 20, dx = 0.6, dy = 0.8, L = 12, foot = -0.
   });
 }
 
-assert.deepEqual(backs([[0.25, 0.5, 4, 3]]), [[2.4, 3, -0.5, 3.6], [6, 6.6, -0.5, 3.6], [3, 6, 3, 3.6]], 'both sides and above');
-assert.deepEqual(backs([[0, 1, 4, 3]]), [[0, 12, 3, 3.6]], 'no wall left beside the opening: only above it');
+assert.deepEqual(backs([[0.25, 0.5, 4, 3]]), [[2.4, 3, -0.5, 4.8], [6, 6.6, -0.5, 4.8], [3, 6, 3, 4.8]], 'both sides and above');
+assert.deepEqual(backs([[0, 1, 4, 3]]), [[0, 12, 3, 4.8]], 'no wall left beside the opening: only above it');
 assert.deepEqual(backs([[0.25, 0.5, 4, 3]], { roof: 3.2 }).map((q) => q[3]), [3.2, 3.2, 3.2], 'not above the roof');
 const two = backs([[0.1, 0.4, 4, 3], [0.42, 0.8, 4, 3.5]]);
 assert(!two.some(([a, b, low]) => low < 3 && (b > 1.2 + 1e-6 && a < 4.8 - 1e-6 || b > 5.04 + 1e-6 && a < 9.6 - 1e-6)), 'across no other opening');

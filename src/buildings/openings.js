@@ -79,7 +79,8 @@ export function gateSurround(t, ctx, seed, clean, ax, ay, dx, dy, L, [s0, s1, , 
   box(2, l ? a - w : a, r ? b + w : b, top, top + w);
 }
 
-const BEHIND = 0.6; // m: a passage is up to 0.35 m wider and 0.15 m higher than its opening in the wall, more where it meets the wall at an angle
+const BEHIND = 0.6; // m: a passage is up to 0.35 m wider than its opening in the wall, more where it meets the wall at an angle
+const ABOVE = 1.8; // m: and 0.15 m higher, up to 1.7 m where the ground slopes across it: the opening follows the lower end, the passage the middle
 
 /**
  * The back of the wall round each of its gateways, for who looks out from the passage: walls are drawn from outside only, and one would see
@@ -93,7 +94,7 @@ export function gateBacks(t, seed, gates, ax, ay, dx, dy, L, foot, roof) {
     t.quad();
   };
   gates.forEach(([s0, s1, , top], i) => {
-    const a = s0 * L, b = s1 * L, up = Math.min(roof, top + BEHIND);
+    const a = s0 * L, b = s1 * L, up = Math.min(roof, top + ABOVE);
     const from = Math.max(i ? gates[i - 1][1] * L : 0, a - BEHIND), to = Math.min(i + 1 < gates.length ? gates[i + 1][0] * L : L, b + BEHIND);
     back(from, a, foot, up); back(b, to, foot, up); back(a, b, top, up);
   });
