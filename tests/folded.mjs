@@ -67,7 +67,14 @@ for (const Type of [Uint16Array, Uint32Array]) {
   const { get } = Object.getOwnPropertyDescriptor(whole.index, 'array');
   while (once.foldNext());
   say(get && Object.getOwnPropertyDescriptor(whole.index, 'array').get === get, 'a list that takes no memory is not asked for');
+  // What comes into reach is unfolded before it is drawn; a list that is only put together when somebody asks is left alone here too
+  const near = { attributes: { position: attribute(kept.slice(), 3) }, index: attribute(list.slice(), 1) };
+  once.keep(near);
+  while (once.foldNext());
+  const waited = folded(near.attributes.position) && folded(near.index);
   once.again(); // the whole city stands
+  once.unfold(near); once.unfold(whole);
+  say(waited && !folded(near.attributes.position) && !folded(near.index) && same(near.index.array, list) && folded(whole.index), 'what will be drawn soon is unfolded, and nothing else');
   const late = { attributes: {}, index: attribute(list.slice(), 1) };
   once.keep(late);
   say(!once.foldNext() && !folded(late.index), 'what comes after that is not folded');

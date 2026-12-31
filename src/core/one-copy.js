@@ -10,10 +10,12 @@ const TIMES = 2;     // that an array is folded at most: who asks again and agai
  *  keep(geometry): from their first upload on, only the graphics card has its numbers. Call it before it is drawn. Not for what is read while riding (userData.read): the
  *  page stops until the card has answered. Who writes through a subarray keeps the array itself too, else what they wrote is lost.
  *  again(geometry): somebody has read them and is done; without a geometry, everybody is, and whatever is asked for from now on stays.
+ *  unfold(geometry): it will be drawn soon, so what is folded of it is made now, not in the frame that shows it.
  *  foldNext(): folds one array of those that still wait, or says false: none is left. Behind the loading screen of the start, when most of them have been read for the last time. */
 export function oneCopy(gl) {
   const known = new WeakSet(), held = new WeakSet(), left = new WeakSet(); // attributes; buffers with the only copy; those that three.js no longer wants
   const waiting = new Map(); // attribute that is not on the card yet -> [its name, numbers a corner, how often it may still be folded]
+  const folded = new WeakSet(); // attributes
   let back = new Map(); // attribute whose array somebody has asked for -> its buffer
   const { deleteBuffer } = gl;
   // Told to forget a geometry, three.js deletes its buffers, also those that others share: it uploads these again. The only copy must outlive that.
@@ -53,8 +55,10 @@ export function oneCopy(gl) {
     if (attribute.version || Object.getOwnPropertyDescriptor(attribute, 'array')?.get) return true; // it changes, or takes no memory until somebody asks (joinWhenRead in tile-split.js)
     const unfold = fold(name, attribute.array, stride), own = new WeakRef(attribute.array); // as in release()
     if (!unfold) return true;
+    folded.add(attribute);
     onDemand(attribute, () => {
       const array = own.deref() ?? unfold();
+      folded.delete(attribute);
       become(attribute, array);
       if (back && times > 1) waiting.set(attribute, [name, stride, times - 1]); // read once more while loading
       return array;
@@ -83,6 +87,9 @@ export function oneCopy(gl) {
         if (buffer && back.delete(a)) release(a, buffer);
       }
       if (!geometry) { back = null; waiting.clear(); }
+    },
+    unfold({ attributes, index }) {
+      for (const a of [index, ...Object.values(attributes)]) if (folded.has(a?.data ?? a)) void (a.data ?? a).array;
     },
     foldNext,
   };
