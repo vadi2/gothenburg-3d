@@ -13,7 +13,7 @@ import { corbels } from './masonry.js';
 import { arch, field, on } from './two-bricks.js';
 
 const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), flat = (h) => paint(h, 0);
-const BRICK = brick('#77675b'), YARD = brick('#85766a'), FOOT = plaster('#8a7565'), CHIMNEY = brick('#8d6a5e'), RED = sheet('#a8432f'), DORMER = sheet('#96392a'), HOOD = sheet('#c0302a'), TILES = paint('#b06a3d', 'tile');
+const BRICK = brick('#6a5f57'), YARD = brick('#7d7168'), FOOT = plaster('#82736a'), CHIMNEY = brick('#8d6a5e'), RED = sheet('#a8432f'), DORMER = sheet('#96392a'), HOOD = sheet('#c0302a'), TILES = paint('#b06a3d', 'tile');
 const SASH = flat('#4b3d35'), WHITE = flat('#d9d6cc'), CREAM = plaster('#a88e74'), PINK = plaster('#a57f70'), GREY = plaster('#8d8480'), PIPE = flat('#5d4238'), LEAD = sheet('#5f4a42'), OAK = paint('#4f382a', 'wood'), CAP = paint('#8c8d8a', 'granite');
 
 const O = [-853.1, 1389.3], L = ([x, z]) => [x - O[0], z - O[1]], PLAN = [O, [-842.4, 1436.2], [-830.2, 1433.5], [-840.4, 1386.3]].map(L), M = edge(PLAN[0], PLAN[1]);
