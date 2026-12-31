@@ -53,8 +53,8 @@ function placeNames(c) {
     let below = 0;
     for (const p of pieces) {
       let row = rows.find((o) => o.end + p.w <= width);
-      if (!row) { rows.push(row = { y: below, end: 0 }); below += p.tall; } // as high as its first piece, the highest
-      p.x = row.end; p.y = row.y; row.end += p.w;
+      if (!row) { rows.push(row = { y: below, end: 0, tall: p.tall }); below += p.tall; } // as high as its first piece, the highest
+      p.x = row.end; p.y = row.y; p.room = row.tall; row.end += p.w;
     }
     const high = below + Math.ceil(SQUARES / across) * SQ;
     if (high <= MOST) return { width, high, across, below, pieces, at };
@@ -101,6 +101,7 @@ export function* buildAtlas(THREE, renderer, sharp = false) {
   const height = (px) => 1 - 2 * (px - PAD) / (SIGN_H - 2 * PAD); // on a board, from -1 at its foot to 1
   for (const [i, p] of pieces.entries()) {
     if (i % 24 === 0) yield;
+    g.fillStyle = p.look.bg; g.fillRect(p.x, p.y, p.w, p.room); // down to the next row: seen from afar, what lies below runs into the sign
     p.uv = cell(p.x, p.y, p.w, p.tall, (c, w, h) => drawName(c, w, h, p.name, p.look, SIGN_W, p.from, p.foot - p.top));
     p.part = (p.w - 2 * PAD) / (SIGN_W - 2 * PAD); // how much of the width of the board this is
     p.band = [height(p.top + p.tall - PAD), height(p.top + PAD)];
