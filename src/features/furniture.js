@@ -21,6 +21,7 @@ import { behindKerb, elbowRoom, doorways, MAST } from './elbow-room.js';
 import { quayBench } from '../landmarks/museum-quay.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
 import { inFloodWall, isQuayLamp, passageBench } from '../landmarks/flood-wall.js';
+import { bedBench, onLongBench } from '../yards/brunnsparken.js';
 import { gardenBench } from '../yards/masthuggstorget.js';
 import { isWirePole } from './street-poles.js';
 import { overStreet } from './sky-hung-lamps.js';
@@ -318,14 +319,14 @@ function* placeBenches(ctx, flat, streets, room) {
   for (let i = 0; i < flat.length; i += 2) {
     if (i % 40 === 38) yield;
     let x = flat[i] / 10, z = -flat[i + 1] / 10;
-    if (inFloodWall(x, z)) continue; // flood-wall.js
+    if (inFloodWall(x, z) || onLongBench(x, z)) continue; // flood-wall.js, brunnsparken-beds.js
     const quay = quayBench(x, z, row);
     if (quay) { // the timber ones by the museum ships
       room.add(quay, SEAT);
       items.push({ kind: BEAMS, ...quay, roll: 0, y: ctx.heightAt(quay.x, quay.z) - (ctx.sunkAt?.(quay.x, quay.z) ?? 0) });
       continue;
     }
-    const fixed = passageBench(x, z) ?? gardenBench(x, z);
+    const fixed = passageBench(x, z) ?? gardenBench(x, z) ?? bedBench(x, z);
     let rot = hash01(i) * Math.PI * 2;
     const street = streets.covering(x, z, M_ALL);
     const r = street ? null : ctx.nearestRoad(x, z, 12, (s) => s.cls !== 'steps');

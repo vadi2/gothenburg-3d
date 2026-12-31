@@ -4,7 +4,7 @@ For T23 (church), T09, T39, T40, T42, T45, T46, T16, T01. Photos of the church: 
 **Seen** unless marked (w) = written, (a) = assumed. Places in metres, x east, z south, good to about half a metre. The photos are bright and contrasty: take the hue of a colour, not its lightness.
 The game was looked at in Standard on 479e4324b, 14:00.
 
-## Sankt Pauli kyrka (row 251)
+## Sankt Pauli kyrka (row 251, fixed since)
 Game: 2130,-752 from 26 m up facing yaw 45; 2132,-795 facing yaw 90.
 
 **Before that in the game: smooth cream plaster, tall single windows, a dark grey roof, a plain grey spire. Real: red brick all over, green copper on everything above.** Built 1880 to 1882; 36 m long, 23 m wide, the tower 46 m (w, the parish's page).
@@ -48,7 +48,7 @@ Game: 955,1318 from 14 m up facing yaw 30; 990,1285 from 130 m up, straight down
 - **The nursery school (1026,1317)** has a flat dark grey-blue roof, `#63757f`, in strips 2 to 3 m wide with thin pale joints between them (felt or sheet on module buildings, a), a fenced yard with sand and a deck. In the game a plain blue-grey roof of the right shape, on open lawn.
 - North of it, middle (1003,1276), stood in 2025 a site yard: a cabin of the same kind, green containers, parked cars. In 2021 lawn: leave it out.
 
-## The house with two gables on Stampgatan (row 255)
+## The house with two gables on Stampgatan (row 255, fixed since)
 Game: 775,-30 from 16 m up facing yaw 0. The house: x 755 to 813, z -82 to -62.
 
 - **The front slope is orange tile**, sun `#e3b496` (2025), `#d3c1b3` (2021, paler light), with **two broad gabled bays** in the same tile that stand out to the south, about 12 m wide, their ridges at x 771.5 and 794.5, each with two roof lights on its east slope. Between them small roof lights just above the eaves.

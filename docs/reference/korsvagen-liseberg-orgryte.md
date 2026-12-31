@@ -27,7 +27,7 @@ The photos are from about 2013. Since then the square has been dug up for the ra
   - *Berzeliigatan at Hedåsgatan, 1027,917*: a small round tower under a grey cap on the corner (air photo; the base map draws its curve).
   - **Guesses (a)**: the shade of each house; which houses have bays, balconies and arches, and where on the wall; brick or plaster on Tegnérsgatan, Sten Sturegatan and the two corners of Berzeliigatan's north side, house by house; the colours in the yards; pale brick at 1048,826; the walls of the 1950s offices at 856,889, 906,927 and 928,914, not on any photo.
     **Left out**: the broken roofs (drawn with one slope; on 13 houses with a plan too crooked for one that runs on, a roof of their own, up to 5 m off the neighbour's ridge), the small gable on Hedåsgatan's roof edge, the front hedges, the stone frames round the doors. A white tower with an onion dome in the photo "Södra Vägen 24–26" is not built: which corner it stands on is not settled.
-- **Johannebergs landeri** (1128,1216; more [below](#johannebergs-landeri-side-by-side-row-172)), an old manor on a terrace: **two floors** of pale grey-white boards `#d5d0cb`, a long low front with a glazed veranda on posts under a gable with a half-round window, wide decorated
+- **Johannebergs landeri** (1128,1216; more [below](#johannebergs-landeri-side-by-side-row-172-fixed-since)), an old manor on a terrace: **two floors** of pale grey-white boards `#d5d0cb`, a long low front with a glazed veranda on posts under a gable with a half-round window, wide decorated
   eaves; big old ash trees and a rough stone wall round it. *Game then*: a white stone house on a foot two floors high, alone on a paved field. More photos, and the game as it was on 5e39bdfd: [Inside Liseberg](liseberg-inside.md).
 - **Kiosk and waiting hall** in the middle (about 2003): walls of grey stone slabs, a thin flat roof reaching far out, glass, wooden benches, a square stone block with a large clock.
 - Paving: small pale grey concrete stones `#a2a39e`, low granite walls.
@@ -72,7 +72,7 @@ Heights 75, 82 and 96 m (w), from west to east (a, as in the map data); in the g
   Not seen, so a guess (a): the south front under the brim, and the closed west wall.
 - Beside the road a **white steel footbridge** over Mölndalsån, its sides a lattice of slanting bars. **Built since #1341.**
 
-### Johannebergs landeri, side by side (row 172)
+### Johannebergs landeri, side by side (row 172, fixed since)
 The manor stands on its terrace right above the square, the oldest houses here and the only ones of wood (w). [korsvagen], p. 22, three photos in late winter, about 2013 (a: a tower of Gothia Towers under a crane), and the city's aerial photo of 2025.
 *Game* on 1e02b8447, Standard, from 1172,1218 facing yaw 272 and 1161,1236 facing yaw 303. Sides and lengths from the outlines on the map.
 - **The plan is an L and a wing by itself.** The north wing (1109,1208 to 1134,1198), 26 by 12.6 m, has one gable towards Korsvägen; the east wing runs on from it to the south (to 1146,1227), 31.7 m along the square with the gable, 10.7 m wide. West of them, across a small yard open to the south, the separate wing of 1921 (1119,1229), 19.4 by 9.6 m. The game has both outlines.

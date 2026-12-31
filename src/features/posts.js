@@ -109,16 +109,16 @@ function* index(kind, items, parts, near, which, bit) {
     }
   }
   const start = new Uint32Array(size + 1);
-  for (let i = 0; i < 5 * n; i += 5) { if (i % (5 * SLICE) === 0) yield; eachCell(i, (c, ix, iz) => { start[c + 1]++; which[fieldOf(ix, iz)] |= bit; }); }
-  for (let c = 0; c < size; c++) start[c + 1] += start[c];
-  const next = start.slice(), flat = new Float32Array(start[size] * 5);
-  for (let i = 0; i < 5 * n; i += 5) { if (i % (5 * SLICE) === 0) yield; eachCell(i, (c) => { const o = 5 * next[c]++; for (let k = 0; k < 5; k++) flat[o + k] = bars[i + k]; }); }
+  for (let i = 0; i < 5 * n; i += 5) { if (i % (5 * SLICE) === 0) yield; eachCell(i, (c, ix, iz) => { start[c]++; which[fieldOf(ix, iz)] |= bit; }); }
+  for (let c = 0, sum = 0; c <= size; c++) start[c] = sum += start[c]; // where each cell ends; filled from behind, so that it says in the end where the cell begins
+  const flat = Float32Array.from(bars), list = new Uint32Array(start[size]); // each bar once, and per cell the places of its bars in there
+  for (let i = 5 * (n - 1); i >= 0; i -= 5) { if (i % (5 * SLICE) === 0) yield; eachCell(i, (c) => { list[--start[c]] = i; }); }
   bars.length = 0; // or the function below would keep all of it
 
   return (x, z, r, dx, dz, away) => {
     const c = cellOf(Math.floor(x / CELL), Math.floor(z / CELL));
-    for (let i = start[c] * 5; i < start[c + 1] * 5; i += 5) {
-      const ax = flat[i], az = flat[i + 1], ux = flat[i + 2] - ax, uz = flat[i + 3] - az, reach = r + flat[i + 4];
+    for (let k = start[c]; k < start[c + 1]; k++) {
+      const i = list[k], ax = flat[i], az = flat[i + 1], ux = flat[i + 2] - ax, uz = flat[i + 3] - az, reach = r + flat[i + 4];
       const t = ux || uz ? Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz))) : 0;
       const px = ax + ux * t - x, pz = az + uz * t - z; // from the disc to the nearest point of the bar
       if (px * px + pz * pz < reach * reach && (dx === undefined || px * dx + pz * dz > 0) && !away?.(x + px, z + pz)) return { kind, x: x + px, z: z + pz, r: flat[i + 4] };
