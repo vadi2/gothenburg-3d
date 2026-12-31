@@ -9,6 +9,7 @@ and a garden wall, fence or hedge (plot-edges.json) less than TIGHT behind it no
 leave gaps, but where the far edge of a pavement is measured it stays. A lane of NARROW needs no wall for that. Nor does anybody
 walk between a street and a busway beside it where the map says nothing, or on the island in the middle of a roundabout. Of the length that the
 survey alone would call bare and that has a tag, the tag says so too for 93 in 100, or 85 if pavements that are paths of their own count against it.
+Between the two carriageways of a street there is grass, tracks, trees or a barrier, and no pavement, unless the map says that there is one (between()).
 "np" is a list of pairs: dm along the street, as it is drawn, and which sides have no pavement from there on: 1 the left, 2 the right, 3 both, 0 neither.
 A lane (LANE) without any has no kerb either, nor has a road built like a highway: 7. src/features/street-index.js reads it.
 """
@@ -41,6 +42,7 @@ ALONGSIDE = 0.9  # cosine of the angle between the two
 RING = 0.97      # how round a ring of streets is, 1 a circle and 0.79 a square: from here on a roundabout,
 LOOP = 0.83      # ... and from here on if one may drive round it in one direction only
 AROUND = 250.0   # m: a longer ring is no roundabout
+ACROSS = 25.0    # m from the middle of one carriageway to that of the other direction: they are one street
 SHORT = 10.0     # m: a shorter stretch is a gap in the map, not in the pavement
 
 
@@ -166,6 +168,53 @@ def islands(streets):
     return sides
 
 
+def between(segs, ways):
+    """Marks the side of a carriageway that lies towards the one of the other direction: the left, as one drives on the right. ways: those one drives on. Returns its metres."""
+    streets = [s for s in segs if s["t"] == "road" and s["c"] in PAVED and s.get("ow") == 1 and s.get("n") and not s.get("tu") and not s.get("br")]
+    lines, metres = [line_of(s["p"], 0.1) for s in streets], 0
+    tree = STRtree(lines)
+    shapes = [line_of(w["g"]) for w in ways]
+    mapped = STRtree(shapes)
+
+    def other_way(s, line, at):
+        p, (ux, uy) = line.interpolate(at), heading(line, at)
+        ray = LineString([(p.x, p.y), (p.x - uy * ACROSS, p.y + ux * ACROSS)])
+        for i in tree.query(ray, predicate="intersects"):
+            if streets[i] is s or streets[i]["n"] != s["n"]:
+                continue
+            vx, vy = heading(lines[i], lines[i].project(lines[i].intersection(ray).centroid))
+            if ux * vx + uy * vy < -ALONGSIDE:
+                return True
+        return False
+
+    def walked(line, at):
+        """The map says that there is a pavement on the left."""
+        k = nearest_way(line, at / line.length, shapes, mapped)
+        if k is None:
+            return False
+        (ux, uy), (vx, vy) = heading(line, at), heading(shapes[k], shapes[k].project(line.interpolate(at)))
+        left, tags = "left" if ux * vx + uy * vy > 0 else "right", ways[k]["t"]
+        return (tags.get(f"sidewalk:{left}") or tags.get("sidewalk:both") or tags.get("sidewalk")) in ("yes", "both", left)
+
+    for s, line in zip(streets, lines):
+        n = max(1, round(line.length / STEP))
+        step, old = line.length / n, s.get("np", [])
+        runs = steady([other_way(s, line, at) and not walked(line, at) for at in [(i + 0.5) * step for i in range(n)]], step)
+        if not any(on for on, _, _ in runs):
+            continue
+        marks = [(round(first * step * 10), on) for on, first, _ in runs]
+        np = []
+        for at in sorted({m for m, _ in marks} | set(old[::2])):
+            bits = next((old[i + 1] for i in range(len(old) - 2, -1, -2) if old[i] <= at), 0)
+            bits |= LEFT if [on for m, on in marks if m <= at][-1] else 0
+            if not np or np[-1] != bits:
+                np += [at, bits]
+        if np != old:
+            metres += sum(places * step for on, _, places in runs if on)
+            s["np"] = np
+    return metres
+
+
 def fix(segs, ways, kerbs, walls):
     """kerbs: kerbs.json. walls: plot-edges.json. Marks the streets. Returns the metres of street side without a pavement by class, and those of lanes without a kerb."""
     own = Lines([line_of(w["g"]) for w in ways if w["t"].get("footway") == "sidewalk"])  # pavements that the map has as paths of their own
@@ -220,6 +269,7 @@ def fix(segs, ways, kerbs, walls):
             stretches += [round(line.length * 10 * first / n), bits]
         if any(stretches[1::2]):
             s["np"] = stretches
+    between(segs, ways)
     seen_streets.pavements(segs)
     return none
 
