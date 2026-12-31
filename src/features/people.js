@@ -8,7 +8,8 @@
 //  * The path graph is built in small slices behind the loading screen.
 //  * They wait for trams (ctx.trams, if there), hurry off the track and step aside for the bike.
 //  * Leg phase is driven by distance walked, so feet don't slide.
-// Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm.
+// Density follows the number of shops/cafés/offices nearby (`places`), so Avenyn is busy and Hisingen is calm. Streets where the city has
+// counted who walks past have as many as that, over the whole width of the pavement: people/flow.js.
 import { passagePath } from '../landmarks/flood-wall.js';
 import { createFloor } from './people-floor.js';
 import { isIndoors } from '../bridges/indoors.js';
@@ -17,6 +18,7 @@ import { MARKET_FOLK } from './landmarks/kville-square.js';
 import { bodyGeometry, dress, POSE_GLSL, F_BAG, F_TOTE, F_PACK, F_HAT, F_UMBRELLA, F_RUG, HAIR, TOP, LEGS_IN } from './people-body.js';
 import { createTableware } from './people/tableware.js';
 import { createPavements } from './people/pavement.js';
+import { createFlow, freeLanes } from './people/flow.js';
 import { createPrams, choosePram, POSE_PUSH } from './people/pram.js';
 import { createLuggage, chooseCase, POSE_PULL } from './people/luggage.js';
 import { clearLens } from '../core/lens-fade.js';
@@ -69,7 +71,7 @@ export default {
   order: 1, // init only sets things up (needs no other feature); early, while a frame between features is still cheap
   async init(ctx) {
     const { THREE } = ctx;
-    let segments, places, landuse, stops, walkSegs; // filled in below, once downloaded
+    let segments, places, landuse, stops, walkSegs, flow; // filled in below, once downloaded
     const rand = rng(1621); // the year Gothenburg was founded
     const between = (a, b) => a + (b - a) * rand();
     const pick = (a) => a[(rand() * a.length) | 0];
@@ -139,10 +141,11 @@ export default {
           const m = (n >> 1) * 2, mx = n === 2 ? (xz[0] + xz[2]) / 2 : xz[m], mz = n === 2 ? (xz[1] + xz[3]) / 2 : xz[m + 1];
           const d = density(mx, mz) * mult;
           const e = { kind: 'path', xz, cum, len: cum[n - 1], w: d, pop: d * cum[n - 1], hw, y: s.br && !s.sunk ? 0.35 : 0.1, from: s.tube ? -Infinity : s.br ? Infinity : undefined, // the height its walkers come from: what lies there on two levels
-            off: part?.off ?? 0, cross: s.sc === 'crosswalk', steps: s.c === 'steps', a: nodeAt(vkey(p, from)), b: nodeAt(vkey(p, i)), open: null };
+            off: part?.off ?? 0, cross: s.sc === 'crosswalk', steps: s.c === 'steps', a: nodeAt(vkey(p, from)), b: nodeAt(vkey(p, i)), open: null, wide: false, lanes: null };
+          if (!apart(s) && !passagePath(s)) flow.add(e, mult);
           e.a.push(e); e.b.push(e); paths.push(e);
           const c = cellAt(mx, mz);
-          c.items.push(e); c.pop += e.pop;
+          c.items.push(e); c.pop += e.pop; e.cell = c;
         }
         from = i; run = 0;
       }
@@ -280,7 +283,7 @@ export default {
     }
     /** Index the city a bit at a time; the caller decides when to take a break. */
     function* buildIndex() {
-      walkSegs = segments.filter(isWalk);
+      walkSegs = segments.filter(isWalk); flow = createFlow(segments);
       indexPlaces(); yield;
       for (const l of landuse) if (NO_RUGS.has(l.c)) {
         const rings = l.r.map(flatToXZArray), b = ringBounds(rings[0]);
@@ -304,6 +307,7 @@ export default {
       for (let i = 0; i < walkSegs.length; i++) { if (!apart(walkSegs[i])) pavements.add(walkSegs[i].p); if (i % 100 === 99) yield; }
       for (const s of walkSegs) if (s.br) pavements.keep(s.p);
       for (let i = 0; i < walkSegs.length; i++) { addPath(walkSegs[i]); if (i % 100 === 99) yield; }
+      flow.settle((e, d) => { e.cell.pop += d * e.len - e.pop; e.w = d; e.pop = d * e.len; });
     }
     let indexing = null, indexed = false;
     // Not awaited: the city can open before its people are out of bed.
@@ -322,19 +326,52 @@ export default {
       const road = ctx.nearestRoad(x, z, 7, carRoad);
       return !!road && road.dist < road.seg.width / 2 + 0.3;
     }
+    function onCyclePath(x, z) {
+      const path = ctx.nearestRoad(x, z, 5, cyclePath);
+      return !!path && path.dist < path.seg.width / 2 + 0.4;
+    }
     /** Is this a bad spot to stand still: in a building, on tram tracks, in the carriageway or in the way of bikes? */
     function badSpot(x, z) {
       if (solidAt(x, z)) return true;
       if (highAt(x, z) !== undefined) return false; // the streets pass below
       if (inLane(x, z)) return true;
-      const path = ctx.nearestRoad(x, z, 5, cyclePath);
-      return !!path && path.dist < path.seg.width / 2 + 0.4;
+      return onCyclePath(x, z);
     }
     const byPost = (x, z, r) => ctx.postAt?.(x, z, r, undefined, undefined, highAt(x, z));
     /** For those who walk towards dx,dz: walls and water, but also café tables, lamps and trees. */
     const inWay = (x, z, dx, dz) => solidAt(x, z) || ctx.postAt?.(x, z, 0.25, dx, dz);
     /** Room for a chat circle: nothing solid within arm's length either. */
     const cramped = (x, z) => badSpot(x, z) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => solidAt(x + i, z + j));
+    // ---------- Wide pavements: who walks there keeps to a lane of their own, clear of trees, lamps and tables from end to end.
+    const narrow = []; let measured = 0; // paths near the visitor whose width is not known yet; how many things stood in the street when they were measured
+    function measureWidths() {
+      if (!ctx.postsIndexed) return;
+      if (ctx.posts.length !== measured) { // a list more has been indexed
+        measured = ctx.posts.length; narrow.length = 0;
+        for (const c of active) queueWidths(c);
+      }
+      const until = performance.now() + (ctx.timings.ready ? 0 : 6); // one path in a frame, well ahead of the visitor
+      while (narrow.length) {
+        const e = narrow.pop();
+        e.lanes = isOpen(e) ? freeLanes(e, solidAt, inLane, onCyclePath, byPost) : null;
+        if (performance.now() >= until) break;
+      }
+    }
+    function queueWidths(c) { for (const e of c.items) if (e.wide) narrow.push(e); }
+    /** How far to the right of their place on the path itself those of g walk, on a wide pavement. */
+    function besides(g) {
+      const { lanes, len, a, b } = g.e;
+      if (!lanes) return 0;
+      const part = len / lanes.length, last = lanes.length - 1, here = Math.max(0, Math.min(last, Math.floor(g.s / part)));
+      const next = here + g.dir, to = g.dir > 0 ? (here + 1) * part - g.s : g.s - here * part; // m to where the next stretch begins
+      const free = lanes[to < 3 && lanes[next] ? next : here];
+      if (!free) return 0;
+      const edge = g.members.length > 1 && free.length > 3 ? 1 : 0, k = edge + Math.round((g.dir > 0 ? g.side : 1 - g.side) * (free.length - 1 - 2 * edge));
+      const o = g.dir * free[k] - g.lane * g.e.hw - g.dir * g.e.off;
+      if (next < 0 || next > last ? (g.dir > 0 ? b : a).some((e) => e !== g.e && e.lanes) : lanes[next]) return o;
+      const most = 0.3 + to * 0.6; // back to the path in time, where it gets narrow
+      return Math.max(-most, Math.min(most, o));
+    }
     const inPlaza = (it, x, z) => pointInRing(x, z, it.rings[0]) && !it.rings.slice(1).some((r) => pointInRing(x, z, r));
     function plazaPoint(it, standing, room = 0.25) {
       for (let t = 0; t < 12; t++) {
@@ -391,7 +428,7 @@ export default {
       for (const g of groups) embody(g);
     }, { standard: true });
     // Every field any mode uses, so that all groups have one shape: many shapes made the step below clearly slower.
-    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, hemmed: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, lawn: u, deck: u, pram: u, cases: u,
+    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, hemmed: u, it: u, side: u, wide: u, behind: 0, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, lawn: u, deck: u, pram: u, cases: u,
       place: u, waiting: u, idle: u, asked: u, lead: u, way: u, k: u, arrive: u, faces: u, ended: u, pace: u, car: u, rise: u, deckY: u, next: u, lit: u, kerb: u, looks: u, bold: u, boldTo: u, hurry: u, aim: u, sway: u, stood: u };
     /** Some of those who walk push a pram. Not a matter of rand(), whose order decides where everybody is. */
     function maybePram(g) {
@@ -411,7 +448,7 @@ export default {
       if (count + g.members.length > MAX_PEOPLE) return;
       for (const p of g.members) p.round = p.offx = p.offz = 0; // here, as other features bring people of their own
       maybePram(g);
-      groups.push(Object.assign({ ...BLANK, kerb: 0, looks: 0, bold: null, hurry: 0, id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, balk: 0, hold: 9, over: 0, passing: 0, hemmed: 0, aim: 0, sway: 0, fresh: true, held: 0, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
+      groups.push(Object.assign({ ...BLANK, side: rand() ** 0.8, wide: 0, kerb: 0, looks: 0, bold: null, hurry: 0, id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, balk: 0, hold: 9, over: 0, passing: 0, hemmed: 0, aim: 0, sway: 0, fresh: true, held: 0, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
       count += g.members.length;
       if (scanned) embody(groups[groups.length - 1]);
       return groups[groups.length - 1];
@@ -601,7 +638,7 @@ export default {
         const c = cells.get(bkey(cx + i, cz + j));
         if (!c || c.active || Math.hypot(c.x - fx, c.z - fz) > RADIUS) continue;
         if (performance.now() > until) { since = 1e9; clearOfPosts(); return; } // the rest in the next frame
-        c.active = true; active.push(c); populate(c);
+        c.active = true; active.push(c); populate(c); queueWidths(c);
       }
       clearOfPosts();
       // People wander off over the edge; let as many arrive there, far enough away not to be noticed.
@@ -723,6 +760,12 @@ export default {
       g.s = g.dir > 0 ? Math.min(over, choice.len) : Math.max(0, choice.len - over);
       g.i = g.dir > 0 ? 0 : choice.cum.length - 2;
       g.y = choice.y;
+      if (!g.fresh && (e.lanes || choice.lanes)) { // from where they are on a wide pavement, not from the end of the path
+        const { xz, cum } = choice, j = 2 * g.i, l = (cum[g.i + 1] - cum[g.i] || 1) * g.dir, ux = (xz[j + 2] - xz[j]) / l, uz = (xz[j + 3] - xz[j + 1]) / l;
+        const k = g.dir > 0 ? 0 : xz.length - 2, rx = g.x - g.px - xz[k], rz = g.z - g.pz - xz[k + 1], along = Math.min(Math.max(over, rx * ux + rz * uz), choice.len * 0.8);
+        g.s = g.dir > 0 ? along : choice.len - along;
+        g.wide = rz * ux - rx * uz - g.lane * choice.hw - g.dir * choice.off;
+      }
     }
     const turnTo = (h, want, k) => h + Math.atan2(Math.sin(want - h), Math.cos(want - h)) * k;
 
@@ -734,7 +777,7 @@ export default {
     }
 
     /** Back along the path. What they walk round stays on the same side of the street, so on their other side. */
-    const turnBack = (g) => { g.dir = -g.dir; g.aim = -g.aim; g.sway = -g.sway; };
+    const turnBack = (g) => { g.dir = -g.dir; g.aim = -g.aim; g.sway = -g.sway; g.wide = -g.wide; g.side = 1 - g.side; };
 
     /** p, whose place is x,z, on the way towards ux,uz, gives way to a post they touch: like somebody who slides round it, and drifts back into place behind it. Sets p.offx and p.offz. */
     function roundPost(p, x, z, ux, uz, dt) {
@@ -914,7 +957,8 @@ export default {
       g.mx = null; // the middle of the path beside them, for those on one
       const check = g.fresh || (frame + g.id) % 12 === 0;
       if (g.mode === 'path') {
-        g.s += g.dir * g.v * dt;
+        const strays = Math.abs(g.wide) > 0.4 && g.behind > 0.6; // cuts a corner of a wide pavement: the place on the path waits for them
+        g.s += g.dir * g.v * dt * (strays ? 0.25 : 1);
         if (g.s < 0 || g.s > g.e.len) nextEdge(g);
         const { xz, cum } = g.e;
         while (g.i < cum.length - 2 && g.s > cum[g.i + 1]) g.i++;
@@ -927,12 +971,14 @@ export default {
         g.mx = cx; g.mz = cz;
         if (g.lane < LEFT) g.lane = Math.min(LEFT, g.lane + 0.1 * g.v * dt); // turned back, and little by little over to the right again
         const lat = g.lane * g.e.hw - g.over + g.dir * g.e.off; // keep to the right, like (most) people do
+        const beside = besides(g) - g.wide, most = (g.e.lanes ? 0.5 : 1) * g.v * dt, over = g.fresh || !ctx.timings.ready ? beside : Math.max(-most, Math.min(most, beside));
+        g.wide += over;
         if (check) {
           const more = g.members.length > 1, body = more ? 0.7 : 0.35, look = more ? 1.6 : 1.1;
           // Seen in time: in file until the last one is past it as well. One of several walks half a metre in front of the middle then.
           const ahead = (d, o) => [cx + ux * d - uz * o, cz + uz * d + ux * o], post = (d) => ctx.postAt?.(...ahead(d, lat), more ? 0.8 : 0.5, ux, uz);
           if (post(look) || post(look / 2) || solidAt(...ahead(look, lat + body)) || solidAt(...ahead(look, lat - body))) g.hemmed = look + 1.2; // half way: the path may have a bend
-          g.squeeze = g.hemmed > 0;
+          g.squeeze = g.hemmed > 0 && !g.e.lanes; // a lane is free of them
           // A bollard or a lamp in the middle of the path itself: past it on whichever side is free, seen a little earlier.
           if (!g.squeeze) g.aim = 0;
           else {
@@ -946,9 +992,10 @@ export default {
         }
         g.shrink += ((g.squeeze ? 0 : 1) - g.shrink) * Math.min(1, dt * 3);
         g.sway += (g.aim - g.sway) * Math.min(1, dt * 3.5);
-        const off = lat * g.shrink + g.sway;
+        const off = lat * g.shrink + g.sway + g.wide;
         tx = cx - uz * off; tz = cz + ux * off;
-        const want = Math.atan2(ux, uz);
+        const drift = g.fresh || !dt ? 0 : over / dt, v = Math.max(0.1, g.v);
+        const want = strays ? Math.atan2(tx - g.x, tz - g.z) : Math.atan2(ux * v - uz * drift, uz * v + ux * drift);
         const turn = Math.min(1, dt * 5), swing = (g.members.length > 1 ? 3 : 6) * dt; // rad: two abreast swing round each other
         g.h = g.fresh ? want : g.h + Math.max(-swing, Math.min(swing, turnTo(0, want - g.h, turn)));
       } else if (g.mode === 'roam') {
@@ -971,6 +1018,7 @@ export default {
         }
         if (d < 0.6) { tx = g.x - g.px; tz = g.z - g.pz; }
       } else if (g.mode === 'led') {
+        g.wide = 0;
         [tx, tz] = g.lead(g, dt, turnTo);
       } else { tx = g.x - g.px; tz = g.z - g.pz; }
 
@@ -1027,7 +1075,8 @@ export default {
 
       if (g.mode === 'path' && !g.fresh) {
         // Rounds corners off, no faster than a hurried step: at a bend their side of the path is suddenly metres away.
-        const k = Math.min(1, dt * 6, ((flee || zone ? HOP : 0.4) + 1.6 * g.v) * dt / (Math.hypot(tx + g.px - g.x, tz + g.pz - g.z) || 1));
+        g.behind = Math.hypot(tx + g.px - g.x, tz + g.pz - g.z);
+        const k = Math.min(1, dt * 6, (flee || zone ? HOP + 1.6 * g.v : Math.abs(g.wide) > 0.4 ? 0.1 + 1.15 * g.v : 0.4 + 1.6 * g.v) * dt / (g.behind || 1));
         g.x += (tx + g.px - g.x) * k; g.z += (tz + g.pz - g.z) * k;
       } else { g.x = tx + g.px; g.z = tz + g.pz; }
       if (check && (g.px || g.pz)) {
@@ -1183,6 +1232,7 @@ export default {
       frame++;
       uniforms.uTime.value = (uniforms.uTime.value + dt) % 3600;
       if ((since += dt) > 0.3) { since = 0; refresh(fx, fz); if (!benches) findBenches(fx, fz); if (!tables) findTables(fx, fz); flattenGrass(); } // may ask for another go
+      measureWidths();
       if (!lighting && ctx.lampHeads?.length > lampsKnown) { // sky-hung-lamps.js adds more some time later
         lighting = indexLamps(ctx.lampHeads, lampsKnown);
         lampsKnown = ctx.lampHeads.length;
