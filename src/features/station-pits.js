@@ -1,11 +1,11 @@
-// The railway tunnel's open building sites at Korsvägen, Hagakyrkan and Rosenlund (T42): pits with their walls, decks and struts, tower cranes, drills, cabins, tents and hoardings.
+// The railway tunnel's open building sites at Korsvägen, Hagakyrkan, Rosenlund, the music school and north of Liseberg (T42): pits with their walls, decks and struts, tower cranes, drills, cabins, tents and hoardings.
 // The holes and what lines them are there from the start, as the ground is open; the rest comes when the game is playable. What stands where, and what is guessed: yards/station-pits.js.
 // Containers come from terrain-yards.js, the ground round the pits from landuse.json (pipeline/seen_ground.py).
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh, MeshBasicMaterial, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { clearLamps } from '../bridges/stone.js';
 import { crawlerCrane, excavator, kit, mixer, pileRig } from '../yards/machines.js';
-import { CABINS, HOARDINGS, MACHINES, NO_LAMPS, PITS, TENTS, TOWER_CRANES } from '../yards/station-pits.js';
+import { CABINS, HOARDINGS, MACHINES, NO_LAMPS, PITS, ROOMS, STACKS, TENTS, TOWER_CRANES } from '../yards/station-pits.js';
 
 const NEAR = 900, FAR = 3500; // m: from how far away small and tall things are drawn
 const CONCRETE = '#a6a39b', PALE = '#c3c1b9', DARK = '#2b2d2e', FORM = '#d9b02a', CRANE = '#e0a91c', STEEL = '#8b9195', WHITE = '#e6e7e4', RED = '#b5352b', PLY = '#a98a5f';
@@ -83,7 +83,7 @@ function shell(pit, heightAt) {
   if (pit.rough) { // blasted rock, not levelled yet
     const n = 20, m = 28, high = (i, j) => floor + 0.8 * luck(i, j) ** 2 + 0.7 * luck(i >> 2, j >> 2), corner = (i, j) => { const [x, z] = at((end * i) / n, j / m); return [x, high(i, j), z]; };
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) f.bent(corner(i, j), corner(i, j + 1), corner(i + 1, j + 1), corner(i + 1, j), pick(GROUND, i, j));
-  } else flat(0, end, floor, pit.name.startsWith('korsvagen') ? '#98958c' : '#77736a');
+  } else flat(0, end, floor, pit.paint ?? (pit.name.startsWith('korsvagen') ? '#98958c' : '#77736a'));
   if (lid) {
     const n = 12, cells = lid.kind === 'forms' ? 26 : 8;
     for (let i = 0; i < cells; i++) for (let j = 0; j < n; j++) { // the deck, plate by plate
@@ -113,6 +113,7 @@ function noGrass(heightAt) {
   return sheet;
 }
 
+const WAY = [-0.12, 1.2]; // from where to where a closed way runs, in shares of the pit it crosses
 /** What stands in a pit and round its edge. bulbs: takes the places of the lamps that are lit in the evening. */
 function fittings(pit, heightAt, bulbs) {
   const f = faces(), { at, edges } = plan(pit), { floor, lid, struts } = pit;
@@ -126,9 +127,40 @@ function fittings(pit, heightAt, bulbs) {
     }
   }
   if (struts) {
-    const beam = (v) => f.bar(point(0.01, v, struts.y), point(0.99, v, struts.y), 0.7, RUST[1]);
-    for (const share of struts.at) f.bar(struts.along ? point(0.01, share, struts.y) : point(share, 0.02, struts.y), struts.along ? point(0.99, share, struts.y) : point(share, 0.98, struts.y), struts.thick, struts.paint);
-    if (!struts.along) { beam(0.06); beam(0.94); } else for (const u of [0.02, 0.98]) f.bar(point(u, 0.01, struts.y), point(u, 0.99, struts.y), 0.7, RUST[1]);
+    const [north, south] = [struts.y].flat().length > 1 ? struts.y : [struts.y, struts.y], on = (u, v) => point(u, v, north + (south - north) * v); // where the street climbs, so do they
+    const beam = (v) => f.bar(on(0.01, v), on(0.99, v), 0.7, RUST[1]);
+    for (const share of struts.at) { const [a, b] = [share, share].flat(); f.bar(struts.along ? on(0.01, a) : on(a, 0.02), struts.along ? on(0.99, b ?? a) : on(b ?? a, 0.98), struts.thick, struts.paint); }
+    if (!struts.along) { beam(0.06); beam(0.94); } else for (const u of [0.02, 0.98]) f.bar(on(u, 0.01), on(u, 0.99), 0.7, RUST[1]);
+  }
+  if (pit.raft) { // a raft for the divers, with a hut on it
+    const [x, z] = at(...pit.raft);
+    f.box(9, 0.7, 5.2, x, floor + 0.25, z, '#b9ab8e');
+    f.box(4.4, 2.3, 2.4, x + 1.2, floor + 1.75, z - 0.6, '#3aa39c');
+    f.box(2.2, 0.6, 3.4, x - 3, floor + 0.9, z, PLY);
+    f.box(3.4, 0.5, 3.4, ...((p) => [p[0], floor + 0.2, p[1]])(at(0.56, 0.12)), '#b9ab8e'); // a second one, without
+  }
+  if (pit.roofed) { // the closed way across, on beams
+    const [a, b] = pit.roofed, mid = (a + b) / 2, high = heightAt(...at(mid, 0)) + 1.5, wide = Math.hypot(at(b, 0)[0] - at(a, 0)[0], at(b, 0)[1] - at(a, 0)[1]);
+    f.bar(point(mid, WAY[0], high), point(mid, WAY[1], high), wide, '#7d8388', 2.6);
+    f.bar(point(mid, WAY[0], high - 0.4), point(mid, WAY[1], high - 0.4), wide + 0.1, '#2d5fa8', 1.1);
+  }
+  if (pit.rooms) {
+    const HIGH = 3.5;
+    for (const [u0, v0, u1, v1] of ROOMS.walls) f.bar(point(u0, v0, floor + HIGH / 2), point(u1, v1, floor + HIGH / 2), 0.3, CAST[1], HIGH);
+    for (const [u0, v0, u1, v1, kind] of ROOMS.decks) {
+      const y = floor + HIGH + 0.15, paint = kind === 'forms' ? FORM : PALE, ring = [[u0, v0], [u0, v1], [u1, v1], [u1, v0]];
+      f.quad(...ring.map(([u, v]) => point(u, v, y)), paint);
+      f.quad(...ring.map(([u, v]) => point(u, v, y - 0.3)).reverse(), kind === 'forms' ? PLY : CONCRETE);
+      ring.forEach(([u, v], i) => {
+        const [m, n] = ring[(i + 1) % 4];
+        f.bar(point(u, v, y - 0.15), point(m, n, y - 0.15), 0.1, kind === 'forms' ? PLY : CONCRETE, 0.3);
+        f.bar(point(u, v, y + 1.05), point(m, n, y + 1.05), 0.05, kind === 'forms' ? FORM : STEEL);
+        for (const t of [0, 0.34, 0.67]) f.bar(point(u + (m - u) * t, v + (n - v) * t, y), point(u + (m - u) * t, v + (n - v) * t, y + 1.05), 0.05, STEEL);
+      });
+      if (kind === 'forms') for (let i = 0; i < 20; i++) { const [u, v] = [u0 + (u1 - u0) * ((i % 4) + 0.5) / 4, v0 + ((v1 - v0) * (Math.floor(i / 4) + 0.5)) / 5]; f.bar(point(u, v, floor), point(u, v, y - 0.3), 0.1, '#7f8c98'); }
+    }
+    for (const [u, v, w, h, l, paint] of ROOMS.things) f.box(w, h, l, ...((p) => [p[0], floor + h / 2, p[1]])(at(u, v)), paint);
+    for (let i = 0; i < 9; i++) f.bar(point(0.06 + i * 0.04, 0.262, floor + HIGH), point(0.06 + i * 0.04, 0.33, floor), 0.06, STEEL); // props that hold a new wall
   }
   if (lid?.kind === 'forms') {
     for (let i = 0; i < 6; i++) for (let j = 0; j < 26; j++) f.bar(point(lid.from + 0.005 + i * 0.018, (j + 0.5) / 26, floor), point(lid.from + 0.005 + i * 0.018, (j + 0.5) / 26, lid.y - 0.6), 0.1, '#7f8c98'); // props under the deck
@@ -181,9 +213,9 @@ function lattice(f, a, b, wide, thick, hex, step = wide * 1.15) {
 }
 
 /** A tower crane on four splayed legs, its jib ahead. */
-function towerCrane(ctx, [x, z, tx, tz, high, reach, back]) {
+function towerCrane(ctx, [x, z, tx, tz, high, reach, back, foot = 4.4]) {
   const turn = Math.atan2(tx - x, tz - z), y = ctx.heightAt(x, z), f = faces(x, y, z, turn), k = kit(x, 0, z, turn);
-  const FOOT = 4.4, KNEE = 9;
+  const FOOT = foot, KNEE = 9;
   for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
     f.bar([i * FOOT, 0.6, j * FOOT], [i, KNEE, j], 0.35, CRANE);
     const drop = Math.min(0, ctx.heightAt(...k.world(i * FOOT, j * FOOT)) - y) - 0.1; // on a slope the block reaches down to the ground
@@ -279,8 +311,16 @@ function hoarding(ctx, [kind, ...line]) {
         out.push(f.geometry());
         continue;
       }
-      f.box(wide, 2.5, 0.08, 0, 1.25, 0, pick([PLY, '#b39668', '#9f8258'], seed));
-      f.box(0.1, 2.2, 0.1, -w, 1.1, 0.09, PLY); // the posts stand behind
+      if (kind === 'rail') { // the beam on the piles, with a red rail
+        f.box(wide, 0.35, 0.7, 0, 0.1, 0, CONCRETE);
+        f.box(0.06, 1.1, 0.06, -w, 0.8, 0, STEEL);
+        for (const y of [0.75, 1.3]) f.box(wide, 0.16, 0.05, 0, y, 0, RED);
+        out.push(f.geometry());
+        continue;
+      }
+      if (kind === 'blocks') { f.box(wide - 0.05, 0.75, 0.5, 0, 0.35, 0, pick(CAST, seed)); out.push(f.geometry()); continue; }
+      f.box(wide, 2.5, 0.08, 0, 1.25, 0, kind === 'plain' ? pick(['#5d625f', '#666b67', '#585d5a'], seed) : pick([PLY, '#b39668', '#9f8258'], seed));
+      f.box(0.1, 2.2, 0.1, -w, 1.1, 0.09, kind === 'plain' ? STEEL : PLY); // the posts stand behind
       if (kind === 'painted') { // hills in long waves from plate to plate, and a disc on every third
         const face = (pts, hex, layer) => f.quad(...pts.map(([u, v]) => [u * w, v * 2.46 + 0.02, -0.05 - 0.006 * layer]).reverse(), hex);
         const part = Math.floor(seed / 8), hue = (n) => MURAL[(part + n) % 6];
@@ -299,6 +339,16 @@ function hoarding(ctx, [kind, ...line]) {
   return out;
 }
 
+/** A stack of boards, steel or crates on two battens. */
+function stack(ctx, [x, z, turn, wide, high, long, i]) {
+  const f = faces(x, ctx.heightAt(x, z), z, turn), hex = pick([PLY, PLY, '#6b5344', STEEL, '#3f6fa3', FORM, RUST[1], PALE, '#4d5356'], i, 7);
+  for (const at of [-0.3, 0.3]) f.box(wide, 0.12, 0.12, 0, 0.04, at * long, '#6b5344');
+  f.box(wide, high, long, 0, 0.1 + high / 2, 0, hex);
+  if (luck(i, 8) > 0.6) f.box(wide * 0.8, 0.25, long * 0.9, 0, 0.22 + high, 0, pick(['#2d5fa8', PLY, STEEL], i, 9)); // something on top, or a sheet
+  kit(x, 0, z, turn).block(ctx, -wide / 2, -long / 2, wide / 2, long / 2);
+  return f.geometry();
+}
+
 const MAKE = {
   rig: (ctx, k, hex, i) => pileRig(ctx, k, 22 + (i % 3) * 3, hex),
   crane: (ctx, k, hex, i) => crawlerCrane(ctx, k, { reach: 9 + (i % 3) * 2, up: 24 + (i % 2) * 6, rope: 14, colour: hex }),
@@ -315,6 +365,16 @@ export default {
     const { points } = await ctx.load('furniture');
     clearLamps(points.street_lamp, NO_LAMPS.map(([x, z]) => ({ x, z })));
     for (const [x, z, turn, wide, long] of TENTS) kit(x, 0, z, turn).solid(ctx, wide / 2, -long / 2, long / 2); // before the pits: of two that overlap, blockedAt() gives the first, and the camera looks through a pit but not into a tent on its deck
+    for (const pit of PITS) { // so do the camera and the rider at a house that is being built, and at a closed way, which stands out over the pit's edges
+      const { at } = plan(pit);
+      if (pit.rooms) ctx.addCollider(Float64Array.from(pit.quad), 'landmark');
+      if (pit.roofed) { // as wide as it is drawn
+        const [a, b] = pit.roofed, mid = (a + b) / 2, [from, to] = WAY.map((v) => at(mid, v)), [left, right] = [at(a, 0), at(b, 0)];
+        const half = Math.hypot(right[0] - left[0], right[1] - left[1]) / 2, long = Math.hypot(to[0] - from[0], to[1] - from[1]);
+        const [u, w] = [(-(to[1] - from[1]) / long) * half, ((to[0] - from[0]) / long) * half];
+        ctx.addCollider(Float64Array.of(from[0] + u, from[1] + w, from[0] - u, from[1] - w, to[0] - u, to[1] - w, to[0] + u, to[1] + w), 'landmark');
+      }
+    }
     for (const { quad } of PITS) { (ctx.groundHoles ??= []).push(quad); ctx.addCollider(Float64Array.from(quad), 'pit', { h: 0 }); }
     const material = ctx.materials.cover(new MeshLambertMaterial({ vertexColors: true, name: 'station-pits' }), 'concrete');
     const walls = new Mesh(mergeGeometries(PITS.map((pit) => shell(pit, heightAt))), material);
@@ -333,9 +393,9 @@ export default {
         await add(mesh);
         ctx.onUpdate(() => { mesh.visible = camera.position.distanceTo(center) < seen; }, 'station-pits');
       };
-      const inWest = (x) => x < 400; // Haga and Rosenlund, or Korsvägen
-      for (const west of [false, true]) {
-        const place = west ? 'haga' : 'korsvagen', here = ([x]) => inWest(x) === west;
+      const placeAt = (x) => (x < 400 ? 'haga' : x < 1010 ? 'school' : x < 1500 ? 'korsvagen' : 'liseberg'); // Haga with Rosenlund
+      for (const place of ['korsvagen', 'haga', 'school', 'liseberg']) {
+        const here = ([x]) => placeAt(x) === place;
         await show(place + '-pits', PITS.filter((p) => here(p.quad)).map((p) => fittings(p, heightAt, bulbs)), NEAR);
         await show(place + '-cabins', [...TENTS.filter(here).map((t) => tent(ctx, t)), ...CABINS.filter(here).map((c) => cabins(ctx, c)), ...HOARDINGS.filter((h) => here(h.slice(1))).flatMap((h) => hoarding(ctx, h))], NEAR);
         const tall = TOWER_CRANES.filter(here).map((c) => towerCrane(ctx, c)), low = [];
@@ -346,6 +406,7 @@ export default {
           MAKE[kind](ctx, k, hex, i);
           (kind === 'rig' || kind === 'crane' ? tall : low).push(...k.parts);
         }
+        low.push(...STACKS.filter(here).map((s) => stack(ctx, s)));
         await show(place + '-machines', low, NEAR);
         await show(place + '-cranes', tall, FAR);
       }

@@ -1,14 +1,14 @@
 """Asphalt between the carriageways of the main roads, where the game had a lawn, and in the chinks of junctions: public/data/road-asphalt.json, which car-park-ground.js lays like the ground of car parks (T16).
 
-Usage: python3 -I pipeline/road_medians.py [RAW_DIR] [DATA_DIR] [--chinks]    (defaults: data-raw public/data; needs numpy, scipy, pillow, rasterio, shapely; --chinks: only those, without the photos)
+Usage: python3 -I pipeline/road_medians.py [RAW_DIR] [DATA_DIR] [--chinks]    (defaults: data-raw public/data; needs numpy, scipy, pillow, rasterio, shapely; --chinks: only those, not the fields between main roads)
 The map has a line for every carriageway and slip road, and between them the game grows grass. Often there is none: the lanes lie side by side on one field of asphalt with a barrier or hatching between them.
 So this looks at the gaps between such roads on the city's aerial photo, and keeps the parts that are grey. Grass is green or, in early spring, brown. Gravel is as grey as asphalt from above, and counts as such.
-Where streets meet, their ribbons leave small holes in which the ground below shows, as pale scraps in the middle of the junction. Those need no photo: they are "chinks", laid as high as a street and without kerbs.
+Where streets meet, their ribbons leave small holes in which the ground below shows, as pale scraps in the middle of the junction. They are "chinks", laid as high as a street and without kerbs.
 Run it again after roads.json has changed. Running it twice changes nothing.
 
 Source: Ortofoto 2025 by Göteborgs Stad, CC0; that of 2021 where it is blank, in Mölndal.
 """
-import json, math, pathlib, re, sys, urllib.request
+import functools, json, math, pathlib, re, sys, urllib.request
 
 import numpy as np
 import shapely
@@ -16,6 +16,7 @@ from PIL import Image
 from rasterio.features import rasterize, shapes
 from rasterio.transform import Affine
 from scipy import ndimage
+from shapely.ops import substring
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 from build_city import dm
@@ -36,6 +37,9 @@ SUNK = 130                     # m before a tunnel: there the road lies in a cut
 BUSH = 0.47, 0.15, 1.75        # bare bushes are as grey as asphalt, but darker than this, with branches and shade in turn (deviation / mean of the brightness), and reach at least so far, m, to every side: a barrier and its shade don't
 USUAL = {**MAIN, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_street": 5, "service": 4, "cycleway": 2.6, "layby": 3, "pedestrian": 5}  # m, as there
 TRAM = 1.4                     # m from the middle of a tram track to the edge of its bed
+IN_STREET, UNDER_TRAM = 0.6, 1.6  # m beside a street: a track whose middle lies so near gets no bed (src/features/track-beds.js), so the asphalt has to reach this far, m from its middle
+WITHIN, BETWEEN = 1.15, 1.6    # m inside its edge: a track whose middle lies further in has its bed in the street, and asphalt that reached out of it would take the kerb there away; but not where the next street begins at most so far, m, from it
+PIECE = 10                     # m of such a track that are looked at on the photo in one go
 CHINK, SLIT = 30, 0.8          # m2: larger holes may be islands or squares; m: so far apart two streets still count as touching
 ASPHALT = 0.7                  # of a chink's edge lies at asphalt, not at setts or tracks
 PATHS = 0.35                   # of it at cycle paths: with more, and too little at streets, the hole is the verge or the corner between a street and a path
@@ -47,9 +51,10 @@ JUNCTIONS = {  # the same for junctions: holes too large for a chink are filled 
     "Engelbrektsgatan and Södra Vägen": [(744, 823), (756, 818), (772, 826), (768, 836), (757, 845), (743, 834)],
 }
 MOUTHS = [(743, 838), (2287, -1242), (1986, 2587), (-2494, 1205), (1591, -247)]  # x, z of holes at the mouth of a side street, between it and a cycle crossing: carriageway on the photo
-AMONG_TRACKS = [  # x, z, m: open to a tram track that lies in the asphalt of a junction on the photo, so no hole between streets: Avenyn and Vasagatan
+AMONG_TRACKS = [  # x, z, m: open to a tram track that lies in the asphalt of a junction on the photo, so no hole between streets: Avenyn and Vasagatan, and below
     [(451, 719), (456, 723), (458.5, 727), (456.5, 730), (453, 726), (450, 721.5)],
     [(446, 710.5), (450, 716), (449, 718.5), (445, 712)],
+    [(1103.5, 571.4), (1108, 570.8), (1113.2, 567.9), (1114.5, 569), (1114, 577), (1108, 577)],  # Skånegatan, at the tip of the grass between its tracks
 ]
 CAR = 2.5                      # m: what is not grey but smaller than this is a car or a painted line
 
@@ -66,17 +71,22 @@ def photo(raw, i, j, year):
     return np.asarray(Image.open(path).convert("RGB")).astype(np.float32) / 255
 
 
+@functools.lru_cache(maxsize=8)
 def look(raw, i, j):
     now = photo(raw, i, j, 2025)
     blank = now.min(axis=2) > 0.98
     return np.where(blank[..., None], photo(raw, i, j, 2021), now) if blank.mean() > 0.02 else now
 
 
+def colour(r, g, b):
+    """How bright it is, and whether it is as grey as asphalt."""
+    bright = (r + g + b) / 3 + 1e-4
+    return bright, ((g - (r + b) / 2) / bright < GREEN) & ((r - b) / bright < GREY)
+
+
 def grey(p):
     """Where there is asphalt, by the photo alone."""
-    r, g, b = (ndimage.gaussian_filter(p[..., k], 0.8) for k in range(3))
-    bright = (r + g + b) / 3 + 1e-4
-    hard = ((g - (r + b) / 2) / bright < GREEN) & ((r - b) / bright < GREY)
+    bright, hard = colour(*(ndimage.gaussian_filter(p[..., k], 0.8) for k in range(3)))
     dark = bright < DARK
     if dark.any():
         near = ndimage.distance_transform_edt(dark, return_distances=False, return_indices=True)
@@ -90,10 +100,29 @@ def grey(p):
     return ndimage.median_filter(hard, 2 * (n // 2) + 1) & ~ndimage.binary_dilation(bushes, iterations=2)
 
 
+def paved(raw, p):
+    """Whether most of this small shape is as grey as asphalt on the photo. Shade counts for nothing; all shade counts as asphalt."""
+    x0, y0, x1, y1 = (round(v / CELL) for v in p.bounds)
+    at = [(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1) if p.contains(shapely.Point(x * CELL, y * CELL))]
+    n = round(SIDE / CELL)
+    seen = np.array([look(raw, x // n, y // n)[n - 1 - y % n, x % n] for x, y in at]).reshape(-1, 3)
+    bright, hard = colour(*seen.T)
+    lit = bright >= DARK * 1.5
+    return lit.sum() < 3 or hard[lit].mean() > 0.5
+
+
 def stone_names():
     """Streets that are paved from wall to wall, by name: src/core/street-stone.js."""
     code = (pathlib.Path(__file__).resolve().parents[1] / "src/core/street-stone.js").read_text(encoding="utf-8")
-    return {n for k in ("HAGA", "SQUARES", "DARK", "WALL_TO_WALL") for n in re.findall(r"'([^']+)'", re.search(rf"const {k} = new Set\(\[(.*?)\]\)", code, re.S)[1])}
+    return {n for k in ("HAGA", "SQUARES", "WALL_TO_WALL") for n in re.findall(r"'([^']+)'", re.search(rf"const {k} = new Set\(\[(.*?)\]\)", code, re.S)[1])}
+
+
+def tram_lawns():
+    """Where tram tracks lie in grass in the middle of a street: LAWNS in src/features/trams/street-tracks.js."""
+    code = (pathlib.Path(__file__).resolve().parents[1] / "src/features/trams/street-tracks.js").read_text(encoding="utf-8")
+    rows = re.findall(r"\[([-\d., ]+)\]", re.search(r"const LAWNS = \[(.*?)\n\];", code, re.S)[1])
+    lines = [[float(v) for v in row.split(",")] for row in rows]
+    return shapely.union_all([shapely.LineString([(x, -z) for x, z in zip(r[1::2], r[2::2])]).buffer(r[0]) for r in lines])
 
 
 def plot(ring):
@@ -110,22 +139,22 @@ def width(s):
     return s["w"] / 10 if s.get("w") else USUAL[s["c"]]
 
 
-def chinks(segments):
-    """The small holes that streets of asphalt leave between them where they meet."""
+def chinks(segments, raw):
+    """The small holes that streets of asphalt leave between them where they meet, and the ground between the rails of trams along their edge."""
     named = stone_names()
-    asphalt, other, drives, bikes = [], [], [], []
+    asphalt, other, drives, bikes, trams = [], [], [], [], []
     for s, g in segments:
         if s.get("tu") or s.get("br"):
             continue
         if s["t"] == "rail":
             if s["c"] == "tram":
-                other.append(g.buffer(TRAM, cap_style="flat"))
+                trams.append((g, s.get("lv", 0) < 0))
         elif s["c"] in USUAL:
             stone = s.get("s") in (2, 4, 5, 6) or s.get("no") == 1 or s["c"] == "pedestrian" or s.get("n") in named
             (bikes if s["c"] == "cycleway" else other if stone else asphalt).append(g.buffer(width(s) / 2, cap_style="flat"))
             if s["c"] == "service" and not stone:
                 drives.append(asphalt[-1])
-    carriageways = shapely.union_all(asphalt + other)
+    carriageways = shapely.union_all(asphalt + other + [g.buffer(TRAM, cap_style="flat") for g, _ in trams])
     ground = carriageways.union(shapely.union_all(bikes))
     close = lambda g: g.buffer(SLIT / 2, quad_segs=2).buffer(-SLIT / 2, quad_segs=2)
     closed = close(ground)
@@ -139,8 +168,21 @@ def chinks(segments):
             found.append(hole.buffer(SLIT / 2, join_style="mitre"))  # a little under the streets, so that no line of ground stays along them
     found += [g.intersection(p) for p in seen for g in drives if g.intersects(p)] + [plot(ring) for ring in AMONG_TRACKS]
     # The thin ends of a hole count as closed; they belong to it. Not between a street and a cycle path: there stands the kerb.
-    tree = shapely.STRtree(found)
-    found += [slit.buffer(0.1) for slit in polygons(close(carriageways).difference(ground)) if slit.area > 0.3 and len(tree.query(slit, predicate="intersects"))]
+    holes = shapely.STRtree(found)
+    found += [slit.buffer(0.1) for slit in polygons(close(carriageways).difference(ground)) if slit.area > 0.3 and len(holes.query(slit, predicate="intersects"))]
+    # A track along the edge of a street: the ground would show between its rails. Only where the photo has asphalt there, not ballast or grass.
+    aside = tram_lawns().union(shapely.union_all(other))
+    for g in (g for g, deep in trams if not deep):  # the others run under the streets
+        for at in np.arange(0, g.length, PIECE):
+            part = substring(g, at, at + PIECE)
+            near = shapely.union_all([asphalt[k] for k in tree.query(part.buffer(IN_STREET))])
+            reach = lambda line, far: line.buffer(far, cap_style="flat")
+            gaps = near.buffer(BETWEEN / 2, quad_segs=2).buffer(-BETWEEN / 2, quad_segs=2).difference(near).buffer(-0.05).buffer(0.17)  # between two streets
+            along = part.intersection(near.buffer(IN_STREET))
+            under = reach(along.difference(near.buffer(-WITHIN)), UNDER_TRAM).union(reach(along, 2).intersection(gaps)).difference(near.buffer(-0.12)).difference(aside)
+            under = [p for p in polygons(under.buffer(-0.05).buffer(0.05, join_style="mitre")) if p.area > 0.1]
+            if under and paved(raw, part.buffer(TRAM, cap_style="flat")):
+                found += under
     return polygons(shapely.union_all(found))
 
 
@@ -161,7 +203,7 @@ def main(raw, data, only_chinks=False):
     solids = shapely.STRtree(solid + rails)
     clear = lambda p: p.difference(shapely.union_all([solids.geometries[k] for k in solids.query(p)]))
     if only_chinks:
-        return write(data, read("road-asphalt", "areas"), chinks(segments), clear)
+        return write(data, read("road-asphalt", "areas"), chinks(segments, raw), clear)
     tree = shapely.STRtree(away)
     found = []
     x0, y0, x1, y1 = (math.floor(v / SIDE) for v in gaps.bounds)
@@ -193,7 +235,7 @@ def main(raw, data, only_chinks=False):
         if p.area < LEAST:
             continue
         out += [flat(q) for q in polygons(clear(p.simplify(0.25).buffer(0)))]
-    write(data, out, chinks(segments), clear)
+    write(data, out, chinks(segments, raw), clear)
 
 
 def write(data, areas, holes, clear):
