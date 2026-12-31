@@ -37,6 +37,9 @@ Photo [haga-24], daylight; game: -428,992 facing yaw 52, pitch 32. The most rich
 - Straight grey downpipes in front of it all.
 - *Not seen*: the ground floor, the front on Husargatan, everything east of the third column of windows.
 
+**Built (T47, 31 December):** a model, `src/features/landmarks/haga-nygata-24.js`: the bay with its thin spire, the gable, the striped arches, the half-round fields with vases, the leaves under the top floor. The aerial photo of 2025 shows a second gable at the eastern end, so it has one too.
+Still guesses: how many single windows stand between the gables (six), the front on Husargatan, the ground floor, the yard.
+
 ## The cut corner of Löjtnanten, Haga Nygata and Kaponjärgatan (row 326)
 Photo [haga-banners]; game: -613,968, 4 m up, facing yaw 282. The model (`landmarks/haga-dickson.js`) is a good likeness: zigzag band, plaster fields, red sheet, fence, the grey boarded house opposite with its green awning. **One thing gives it away: the cut corner has a slit 0.4 m wide on each floor.**
 
