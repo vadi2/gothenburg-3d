@@ -9,7 +9,7 @@ const WHITE = '#e9e9e4', PALE = '#d3d6d2', NAVY = '#27476e', BLUE = '#2f7fb8', S
 const PANE = { hex: '#3f5a68', g: 1, lit: 0.3 };
 const SMALL = { deck: 1, bow: 0.45, stern: 0.05, hull: WHITE, boot: NAVY, floor: PALE, transom: 0.6 };
 
-/** Bow and stern [x, z], beam, what stands on deck; spec: the hull where it differs from SMALL; line: m from the bow to where its ropes are made fast; quay: it lies along the quay to starboard, whose rings are that far from its side; the rest is for `build`. */
+/** Bow and stern [x, z], beam, what stands on deck; spec: the hull where it differs from SMALL; line: m from the bow to where its ropes are made fast; quay: it lies along the quay to starboard (below 0: to port), whose rings are that far from its side; the rest is for `build`. */
 const BOATS = [
   // the first pier, from its root outwards
   { bow: [-3036.9, 708.1], stern: [-3025.3, 702.1], beam: 3.6, quay: 2, build: laidUp, cloth: '#a9aeaa' },
@@ -45,7 +45,7 @@ export function fleet(s, boats) {
     s.at(e, n, angle);
     const m = { s, L: half, B: beam / 2, glass: PANE, ...hull(s, half, beam / 2, spec), ...look };
     build(m);
-    if (quay) for (const d of [-1, 1]) s.rope([d * half * 0.9, -m.side(d * half * 0.9) * 0.9, m.rail(d * half * 0.9)], [d * half * 0.8, -beam / 2 - quay, PIER_TOP - 0.1]);
+    if (quay) for (const d of [-1, 1]) s.rope([d * half * 0.9, -Math.sign(quay) * m.side(d * half * 0.9) * 0.9, m.rail(d * half * 0.9)], [d * half * 0.8, -Math.sign(quay) * beam / 2 - quay, PIER_TOP - 0.1]);
     else if (fast) for (const d of [-1, 1]) { // to the pier, and to the ground behind
       s.rope([half * 0.93, d * 0.2, m.rail(half * 0.93)], [half + line, d * 2.2, PIER_TOP]);
       s.rope([-half * 0.97, d * m.side(-half * 0.97) * 0.9, m.rail(-half)], [-half - 4, d * 1.4, -0.1]);

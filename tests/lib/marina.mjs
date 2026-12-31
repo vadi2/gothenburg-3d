@@ -5,8 +5,8 @@ import { planPiers } from '../../src/bridges/piers.js';
 import { distSqToSegment, pointInRing } from '../../src/core/geo.js';
 import { openCity, readLayer } from './sense.mjs';
 
-/** model: as in landmarks-river.js; table: its booms [x, z, x, z]; within(x, z): the area the map's own boats leave; names: what those are called in the features; least: how many ropes at least; others: outlines that must keep 2 m off. Returns how many checks failed. */
-export function checkMarina({ model, table, within, names, least, others = [] }) {
+/** model: as in landmarks-river.js; table: its booms [x, z, x, z]; within(x, z): the area the map's own boats leave; names: what those are called in the features; least: how many ropes at least; others: outlines that must keep 2 m off; quay: some lie along the shore instead of a pier; loose: how many, the last ones, need no rope. Returns how many checks failed. */
+export function checkMarina({ model, table, within, names, least, others = [], quay = false, loose = 0 }) {
   let failed = 0;
   const check = (name, bad, all) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name} (${bad.length ? bad.join('; ') : all})`); if (bad.length) failed++; };
   const along = (ring) => ring.flatMap(([x, y], i) => { const [a, b] = ring[(i + 1) % ring.length], k = Math.max(1, Math.ceil(Math.hypot(a - x, b - y) * 4)); return Array.from({ length: k }, (_, j) => [x + ((a - x) * j) / k, y + ((b - y) * j) / k]); });
@@ -15,8 +15,8 @@ export function checkMarina({ model, table, within, names, least, others = [] })
   const m2 = (d) => `${d.toFixed(2)} m`;
 
   let at = [0, 0, 0];
-  const ropes = [], beams = [];
-  const drawing = { at: (...a) => { at = a; }, rope: (a, b) => { if (!at.some(Boolean)) ropes.push([a, b]); }, beam: (a, b) => { if (!at.some(Boolean)) beams.push([a, b]); } }; // in the world, not in a boat's own frame
+  const ropes = [], beams = [], fast = []; // fast: where any rope ends, in the world
+  const drawing = { at: (...a) => { at = a; }, rope: (a, b) => { fast.push([a, b].map(([u, v]) => [at[0] + u * Math.cos(at[2]) - v * Math.sin(at[2]), at[1] + u * Math.sin(at[2]) + v * Math.cos(at[2])])); if (!at.some(Boolean)) ropes.push([a, b]); }, beam: (a, b) => { if (!at.some(Boolean)) beams.push([a, b]); } }; // in the world, not in a boat's own frame
   const all = model.build(new Proxy(drawing, { get: (d, k) => d[k] ?? (() => []) })), { wetAt } = openCity({ buildings: [], segments: [], water: readLayer('water').water });
   const mid = (r) => r[0].map((_, k) => r.reduce((t, p) => t + p[k], 0) / r.length), name = (i) => `${i + 1} at ${mid(all[i]).map((v) => v.toFixed(0))}`;
   check('Everything lies in the water', all.flatMap((r, i) => { const n = along(r).filter(([e, m]) => !wetAt(e, -m)).length; return n ? [`${name(i)}: ${n} places on land`] : []; }), `${all.length} boats and floating houses`);
@@ -25,9 +25,9 @@ export function checkMarina({ model, table, within, names, least, others = [] })
   const shore = { inWater: (x, z) => !!wetAt(x, z) }, near = planPiers(readLayer('furniture').lines, shore, () => null, () => 0).filter(({ edge }) => within(edge[0], edge[1]));
   const piers = near.map(({ edge }) => Array.from({ length: edge.length / 2 }, (_, i) => [edge[2 * i], -edge[2 * i + 1]]));
   const jetty = all.map((r) => Math.min(...piers.map((p) => gap(r, p)))), toLand = (r) => { let d = 0; while (d < 6 && along(r).every(([e, n]) => [0, 1, 2, 3, 4, 5, 6, 7].every((k) => wetAt(e + d * Math.cos((k * Math.PI) / 4), -(n + d * Math.sin((k * Math.PI) / 4)))))) d += 0.25; return d; };
-  const reach = all.map((r, i) => (jetty[i] > 3 ? Math.min(jetty[i], toLand(r)) : jetty[i]));
+  const reach = all.map((r, i) => (quay && jetty[i] > 3 ? Math.min(jetty[i], toLand(r)) : jetty[i]));
   check('None lies in a pier', jetty.flatMap((d, i) => (d < 0.1 ? [`${name(i)}: ${m2(d)}`] : [])), `${piers.length} piers, the nearest ${m2(Math.min(...jetty))} off`);
-  check('Each is within reach of one, or of the quay', reach.flatMap((d, i) => (d > 3 ? [`${name(i)}: ${m2(d)}`] : [])), `at most ${m2(Math.max(...reach))}`);
+  check(`Each is within reach of one${quay ? ', or of the quay' : ''}`, reach.flatMap((d, i) => (d > 3 ? [`${name(i)}: ${m2(d)}`] : [])), `at most ${m2(Math.max(...reach))}`);
   check('The piers are of concrete', near.filter((p) => p.colour !== 'pier').map((p) => `at ${p.edge.slice(0, 2)}`), `${near.length}`);
   const booms = table.map(([a, b, c, d]) => [[a, -b], [c, -d]]), hit = booms.flatMap((b, i) => all.map((r, j) => [`boom ${i + 1} at ${b[0]} and ${name(j)}`, gap(b, r)]));
   check('No boom runs into a boat', hit.filter(([, d]) => d < 0.15).map(([n, d]) => `${n}: ${m2(d)}`), `${booms.length} booms, at least ${m2(Math.min(...hit.map(([, d]) => d)))}`);
@@ -37,6 +37,8 @@ export function checkMarina({ model, table, within, names, least, others = [] })
   check('Every boom hangs on two legs at its pier', legs.length === 2 * booms.length ? legs.filter(([a]) => !onPier(a)).map(([a]) => `leg at ${a.slice(0, 2).map((v) => v.toFixed(1))}`) : [`${legs.length} legs`], `${legs.length} legs`);
   check('Its parts are where the table has it', booms.flatMap((b, i) => { const own = poles.slice(3 * i, 3 * i + 3), knee = own[2]?.[0]; return own.length === 3 && gap(b, [knee, own[2][1]]) < 0.01 && Math.hypot(knee[0] - b[0][0], knee[1] - b[0][1]) < 2 && own.slice(0, 2).every(([, q]) => q[0] === knee[0] && q[1] === knee[1]) ? [] : [`boom ${i + 1}`]; }), `${poles.length} beams`);
   check('Mooring ropes end on a pier', ropes.length >= least ? ropes.filter(([, b]) => !onPier(b)).map(([, b]) => `${b.map((v) => v.toFixed(1))}`) : [`only ${ropes.length} ropes`], `${ropes.length} ropes`);
+  const ashore = ([e, n]) => onPier([e, n]) || !wetAt(e, -n), held = all.map((r) => fast.filter(([a, b]) => away(a, r) < 0.8 && ashore(b)).length);
+  check('Every boat is made fast', held.slice(0, all.length - loose).flatMap((n, i) => (n ? [] : [name(i)])), `${held.reduce((a, b) => a + b, 0)} ropes ashore`);
   const text = (f) => readFileSync(new URL(`../../src/features/${f}.js`, import.meta.url), 'utf8').replace(/^import .*$/gm, '');
   check('The game draws it and leaves the small boats out', [...(text('landmarks-river').includes(names[0]) ? [] : ['landmarks-river.js']), ...(text('boats').includes(`!${names[1]}(`) ? [] : ['boats.js'])], 'landmarks-river.js and boats.js');
   if (others.length) {

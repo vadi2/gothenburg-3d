@@ -1,4 +1,4 @@
-// The yacht harbour in Lindholmen's basin: sailing yachts and motor cruisers of 7 to 21 m, square to the four jetties between Y-shaped steel booms, and three along the eastern quay.
+// The yacht harbour in Lindholmen's basin: sailing yachts and motor cruisers of 7 to 20 m, square to the four jetties between Y-shaped steel booms, and three along the eastern quay.
 // Places, lengths, headings and the colours seen from above: the city's aerial photo of April 2025 (CC0; docs/reference/lindholmen-from-above.md). Guesses: all heights, the rigs, the hulls'
 // sides, the booms' height over the water. No names on the boats. Boats and booms are drawn as those at Lilla Bommen (bommen-marina.js).
 import { BIG, LOW, MIDDLE, big, boom, ropes } from './bommen-marina.js';
@@ -24,9 +24,9 @@ export const YACHTS = [
   { bow: [-1430.8, 226.1], stern: [-1417.1, 221], beam: 4, build: sailer, high: 17, spec: { deck: 1.2 } },
   { bow: [-1419, 248.2], stern: [-1407.1, 241.5], beam: 4, build: sailer, high: 17, sail: NAVY, spec: { deck: 1.2 } },
   // along the eastern quay
-  { bow: [-1402.8, 73.1], stern: [-1394.7, 91.7], beam: 4.8, build: big, spec: { ...BIG, deck: 2, bow: 1.2 } },
-  { bow: [-1383, 119], stern: [-1375.8, 136], beam: 4.2, build: sailer, high: 18, sail: TARP, spec: { deck: 1.2, floor: SAND } },
-  { bow: [-1358.7, 176.4], stern: [-1362.8, 164.6], beam: 3.8, build: motor, cloth: BLUE, spec: { ...MIDDLE, floor: SAND } },
+  { bow: [-1402.8, 73.1], stern: [-1394.7, 91.7], beam: 4.8, quay: 0.8, build: big, spec: { ...BIG, deck: 2, bow: 1.2 } },
+  { bow: [-1383, 119], stern: [-1375.8, 136], beam: 4.2, quay: 1.3, build: sailer, high: 18, sail: TARP, spec: { deck: 1.2, floor: SAND } },
+  { bow: [-1358.7, 176.4], stern: [-1362.8, 164.6], beam: 3.8, quay: -1.7, build: motor, cloth: BLUE, spec: { ...MIDDLE, floor: SAND } },
   // the northern jetty, both sides
   { bow: [-1419.6, 120.8], stern: [-1425, 107.3], beam: 3.8, build: laidUp, cloth: PALE },
   { bow: [-1417.5, 101.6], stern: [-1412.4, 116.4], beam: 3.7, build: sailer, high: 16, spec: { deck: 1.2 } },
