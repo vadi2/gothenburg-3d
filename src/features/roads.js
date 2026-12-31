@@ -155,8 +155,8 @@ export default {
             });
           }
           else {
-            const lay = (xz, low = 0) => roads.push({ xz, halves: taper?.halves, width: w, y: top - low, color, tips: s.e });
-            if (taper || s.br || deck) lay(taper?.xz ?? line);
+            const lay = (xz, low = 0) => roads.push({ ...(taper && xz === line ? { xz: taper.xz, halves: taper.halves } : { xz }), width: w, y: top - low, color, tips: s.e });
+            if ((taper && (isHighway(s) || isRamp(s))) || s.br || deck) lay(line);
             else later.push(() => layCut(ctx, s, line, w, lay, isStoneStreet));
             if ((isHighway(s) || (isRamp(s) && s.w)) && !s.br) verge(ctx, taper?.xz ?? line, w, taper?.halves, paths);
           }
@@ -235,7 +235,7 @@ function bends(streets) { // each [line, width, stone, whole]. whole: paved from
   }
   for (const arms of nodes.values()) for (let i = 1; i < arms.length; i++) for (let j = 0; j < i; j++) {
     const a = arms[i], b = arms[j], cos = a.ux * b.ux + a.uz * b.uz, turn = Math.PI - Math.acos(Math.max(-1, Math.min(1, cos)));
-    if (a.whole || b.whole || turn < 0.1 || turn > 1.8) continue;
+    if (a.whole || b.whole || turn * Math.min(a.width, b.width) < 2 * CRACK || turn > 1.8) continue;
     const ox = -(a.ux + b.ux), oz = -(a.uz + b.uz); // outwards; another street that leaves that way covers the wedge, but not a paved one that ends at their edge (see goesOn)
     const on = cos < STRAIGHT && !a.stone && !b.stone;
     if (arms.some((c) => c !== a && c !== b && !(on && (c.whole || c.stone)) && c.ux * ox + c.uz * oz > 0.3 * Math.hypot(ox, oz))) continue;
@@ -246,6 +246,7 @@ function bends(streets) { // each [line, width, stone, whole]. whole: paved from
   return out;
 }
 
+const CRACK = 0.06; // m: a narrower wedge at the edge isn't seen
 const isCycleway = (seg) => seg.cls === 'cycleway';
 const isStone = (seg) => !!(settStreet(seg.way) || carriagewayRed(seg.way)), isStoneStreet = (seg) => isStone(seg) && !DRIVEWAYS.has(seg.cls), isAsphalt = (seg) => KERBED.has(seg.cls) && !isStone(seg);
 /** Street s without the ends that lie on a street of another kind, of setts or pavers or of asphalt, where they would show: they begin in its middle. Only as far as

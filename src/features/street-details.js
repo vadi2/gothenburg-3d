@@ -492,7 +492,11 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
 function framesOf(p, side) {
   const e0 = miter(p.xz, p.i / 2), e1 = miter(p.xz, p.i / 2 + 1);
   const lerp = (a, b, t) => a + (b - a) * t;
-  return (t) => [lerp(p.ax, p.bx, t), lerp(p.az, p.bz, t), side * lerp(e0[0], e1[0], t), side * lerp(e0[1], e1[1], t)];
+  const [f0, f1] = p.flare ?? [0, 0]; // where the street gets narrower, the point moves instead of the kerb: all that is laid along it follows
+  return (t) => {
+    const ex = side * lerp(e0[0], e1[0], t), ez = side * lerp(e0[1], e1[1], t), more = lerp(f0, f1, t);
+    return [lerp(p.ax, p.bx, t) + ex * more, lerp(p.az, p.bz, t) + ez * more, ex, ez];
+  };
 }
 
 /**
