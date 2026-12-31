@@ -53,6 +53,7 @@ export function wayOf(p) {
 /**
  * On the map a stair begins in the middle of the street it leads to, and may cross others: the parts of it that lie clear of the
  * asphalt. At their ends the edges do too, unless that costs more than LOST metres: there it runs along a street. half: half its width.
+ * Where a street ends at the stair, the stair begins right there: no asphalt lies past that end.
  */
 export function offTheStreet(ctx, line, half) {
   const way = wayOf(line), n = Math.ceil(way.length / 0.25);
@@ -68,7 +69,12 @@ export function offTheStreet(ctx, line, half) {
     return false;
   });
   if (!street.length && !way.corners.some((c) => c.turn > HAIRPIN)) return [line];
-  const clear = (x, z, gap) => !street.some(([ax, az, bx, bz, r]) => distSqToSegment(x, z, ax, az, bx, bz) < (r + gap) ** 2);
+  for (const [x, z] of [line.slice(0, 2), line.slice(-2)]) {
+    const there = street.filter(([ax, az, bx, bz]) => Math.hypot(ax - x, az - z) < KINK || Math.hypot(bx - x, bz - z) < KINK);
+    if (there.length === 1) there[0].push([x, z]); // no other street goes on from there
+  }
+  const past = ([ax, az, bx, bz, , end], x, z) => end && (x - end[0]) * (2 * end[0] - ax - bx) + (z - end[1]) * (2 * end[1] - az - bz) > -1e-6;
+  const clear = (x, z, gap) => !street.some((s) => distSqToSegment(x, z, ...s.slice(0, 4)) < (s[4] + gap) ** 2 && !past(s, x, z));
   const middle = (i) => clear(...way.at((i / n) * way.length).slice(0, 2), 0.3);
   const edges = (i) => { const [x, z, nx, nz] = way.at((i / n) * way.length); return clear(x + nx * half, z + nz * half, 0) && clear(x - nx * half, z - nz * half, 0); };
   const cuts = way.corners.filter((c) => c.turn > HAIRPIN).map((c) => c.s), parts = [];

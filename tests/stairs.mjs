@@ -80,6 +80,9 @@ check(levelsOf(wayOf([0, 0, 20, 0]), HALF, (x) => (x < 10 ? 0 : 4)).length === 0
   const line = [-10, 0, 10, 0], across = offTheStreet(ctx(street), line, HALF);
   check(short(across) === '-10.0,0.0,-3.5,0.0 3.5,0.0,10.0,0.0', `a street in the middle: a stair on either side (${short(across)})`);
   check(short(offTheStreet(ctx(street), [0, 0, 10, 0], HALF)) === '3.5,0.0,10.0,0.0', 'a street at the end: the stair begins at its kerb');
+  const dead = { ...street, drawn: [[-20, 0, 0, 0]] }, onward = { ...street, drawn: [[0, 0, 0, 20]] };
+  check(short(offTheStreet(ctx(dead), [0, 0, 10, 0], HALF)) === '0.0,0.0,10.0,0.0', 'a street that ends at the stair: no gap between them');
+  check(short(offTheStreet(ctx(dead, onward), [0, 0, 10, 0], HALF)) === '3.5,0.0,10.0,0.0', 'a street that turns there: the stair begins at its kerb');
   const [[x]] = offTheStreet(ctx(street), [0, 0, 10, 10], HALF);
   check(x > 3.7 && x < 4, `a street at an angle: the edges stay clear of it too (from ${x.toFixed(2)} m)`);
   check(short(offTheStreet(ctx(street), [3.5, -8, 3.5, 8], HALF)) === '3.5,-8.0,3.5,8.0', 'close along a street: the stair stays');
@@ -119,7 +122,11 @@ for (const s of readLayer('roads').segments) {
 const ctx = { nearestRoad: (...a) => roads.nearest(...a) }, PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 const onAsphalt = (x, z) => {
   let on = false;
-  roads.nearest(x, z, 15, (s) => { if (!PATHS.has(s.cls) && !s.bridge && !s.level) for (let k = 0; k + 3 < s.xz.length; k += 2) if (distSqToSegment(x, z, s.xz[k], s.xz[k + 1], s.xz[k + 2], s.xz[k + 3]) < (s.width / 2) ** 2) on = true; return false; });
+  roads.nearest(x, z, 15, (s) => { if (!PATHS.has(s.cls) && !s.bridge && !s.level) for (let k = 0, n = s.xz.length; k + 3 < n; k += 2) {
+    const [ax, az, bx, bz] = s.xz.slice(k, k + 4), along = (x - ax) * (bx - ax) + (z - az) * (bz - az);
+    if ((!k && along <= 0) || (k + 4 === n && along >= (bx - ax) ** 2 + (bz - az) ** 2)) continue; // a street is drawn with straight ends: nothing of it lies past them
+    if (distSqToSegment(x, z, ax, az, bx, bz) < (s.width / 2) ** 2) on = true;
+  } return false; });
   return on;
 };
 // The stair up Kvarnberget stands on walls: its steps come from its plan, not from the rock (pipeline/kvarnberget.py makes the ground).
