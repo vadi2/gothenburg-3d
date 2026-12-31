@@ -770,7 +770,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         ${close && !shadow ? `// Leaves on the far side of the crown are hidden by the near side: skip them.
         mat3 turn = mat3(instanceMatrix);
         vec3 scales = vec3(dot(turn[0], turn[0]), dot(turn[1], turn[1]), dot(turn[2], turn[2]));
-        vToEye = (cameraPosition - instanceMatrix[3].xyz) * turn / scales - position; // in the river's mirror: the mirror's camera, not the rider's
+        vToEye = (cameraPosition - instanceMatrix[3].xyz) * turn / scales - transformed; // in the river's mirror: the mirror's camera, not the rider's
         vec3 toEye = normalize((uEye - instanceMatrix[3].xyz) * turn / scales - vec3(0.0, 6.5, 0.0)); // the same for a whole card
         // From below, the top of a crown is still seen between the boughs and along its edge.
         if (aUv.x >= 0.0 && dot(aOut, toEye) < length(aOut) * (-0.3 - 1.2 * max(0.0, -toEye.y))) transformed = vec3(0.0);` : ''}
