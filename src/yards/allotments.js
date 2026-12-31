@@ -15,7 +15,7 @@ const GATE = 0.82;                  // m to each side of its middle
 const SLAB = 0.8;                   // m, a piece of path: garden-models.js
 const COMMON = { size: [9, 6.6], aisle: 0.7 }; // m, where nobody has a cottage: from the air they lie edge to edge
 // Lindholmen (T28), off the city's aerial photo of 2025: rows 5.2 m apart, dug to the edge, hardly a strip of grass, and nothing taller than a person. x, z: where.
-const CLOSE = [{ x: -2187, z: 180, size: [8.4, 5.1], aisle: 0.1, close: true }];
+const CLOSE = [{ x: -2187, z: 180, size: [8.8, 5.1], aisle: 0.1, close: true }];
 export const CROPS = ['greens', 'potatoes', 'beans', 'blooms'];
 const BED = [1.5, 0.65];            // m, half its length and width
 // At the end of a plot without a cottage: sort, share, where along and across it, half its size, m the ground may differ, how it is turned.
@@ -217,7 +217,7 @@ export function* placeAllotments(ctx, { landuse, segments, farHouses }, things, 
       }
       // Up to four beds beside each other, two deep.
       for (let k = 0; k < (close ? 6 : 8); k++) {
-        const [x, z] = dug ? at(1.75 + (k & 1) * 3.3, 1.2 + (k >> 1) * 1.34) : at(1.75 + (k & 1) * 3.6, 0.85 + (k >> 1) * 1.62), luck = hash(x, z, 107);
+        const [x, z] = close ? at(1.5 + (k & 1) * 3.3, dug ? 1 + (k >> 1) * 1.34 : 0.85 + (k >> 1) * 1.62) : dug ? at(1.75 + (k & 1) * 3.3, 1.2 + (k >> 1) * 1.34) : at(1.75 + (k & 1) * 3.6, 0.85 + (k >> 1) * 1.62), luck = hash(x, z, 107);
         if (luck < (dug ? 0.12 : idle ? 0.7 : 0.2)) continue;
         const pick = dug ? sorts[k >> 2] : (luck * 13) % 1, sort = pick < 0.12 ? 'beans' : pick < 0.45 ? 'potatoes' : pick < 0.78 ? 'greens' : 'blooms', up = room(x, z, rot, ...BED, 0.55, inside, dug ? 0.02 : 0.28, 0.5); // dug over whole: row touches row
         if (up === null) continue;
