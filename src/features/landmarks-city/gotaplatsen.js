@@ -13,7 +13,7 @@ export const gotaWorld = (lx, lz) => [GOTA.x + lx * COS + lz * SIN, GOTA.z - lx 
 export const gotaLocal = (wx, wz) => [(wx - GOTA.x) * COS - (wz - GOTA.z) * SIN, (wx - GOTA.x) * SIN + (wz - GOTA.z) * COS];
 
 const PAVING = paint('#86847e', 'paving'), DARK = paint('#6f6c65', KIND.granite + 64), WALL = paint('#77736a', 'granite'), KERB = paint('#8d887d', 'step'), GNEISS = paint('#625f59', KIND.granite + 64);
-const GRAVEL = paint('#a08c7c', 'ochre'); // of the garden beside the stairs
+const GRAVEL = paint('#877f76', 'ochre'); // of the garden beside the stairs
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane');
 const LED = paint('#e9e4d8', KIND.rim + 32); // thin lines of light under the coping of the low walls
 const BRICK = '#bfab7e', ATTIC = paint('#beaa7d', KIND.brick + 192), DIM = paint(BRICK, KIND.brick + 224), LOGGIA = paint('#bfab7f', KIND.brick + 96); // at night: the attic washed with light, the wall dark, the loggia in yellow light

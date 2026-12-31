@@ -222,10 +222,7 @@ COS = [round(math.cos(i * math.pi / 8), 4) for i in range(16)]  # sixteen corner
 # Gravel, an open place and allotments inside the map; beyond its eastern edge a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
 GROUND = [
     ("gravel", LEVELLED),
-    # Lilla Torget: the lawn reaches farther south than the map's, and a paved place for the statue is let into it from the north; the photo of 2021 shows it without shade
-    ("grass", [(-309, 187), (-300, 185.5), (-270.2, 180.2), (-270.4, 182.6), (-285, 186.6), (-300, 190.7), (-306.4, 191.6)]),
-    ("plaza", [(-295.4, 172.6), (-297.2, 179.3), (-287.8, 182.5), (-285.5, 175.4)]),
-    ("gravel", [(-94, 308), (-93.7, 314.1), (-97.5, 316.2), (-93, 318.8), (-87, 318.9), (-79.5, 317.5), (-74.5, 312.8), (-63.8, 308), (-60, 305), (-61, 300), (-80, 300)]),  # along the cathedral's south wall
+    ("gravel", [(-94, 308), (-93.7, 314.1), (-93, 318.8), (-87, 318.9), (-79.5, 317.5), (-74.5, 312.8), (-63.8, 308), (-60, 305), (-61, 300), (-80, 300)]),  # along the cathedral's south wall
     ("gravel", [(-3713.9, 420.3), (-3693.9, 429.4), (-3701, 440.6), (-3710, 440.6), (-3721, 433.4)]),  # the open place at (-3703, 433)
     ("allotments", [(-2818.8, 3968.6), (-2802.5, 3967.7), (-2800.6, 3996.8), (-2813.4, 3999.5)]),
     ("gravel", [(4273.5, -309), (4302, -323), (4307, -320), (4316, -308), (4323, -287), (4329, -273), (4333.5, -261), (4327, -257), (4315, -257), (4301, -244), (4296, -251), (4293, -268), (4287, -288), (4280, -303)]),
@@ -266,7 +263,6 @@ GROUND = [
     ("flowerbed", [(-2074.7, 920.5), (-2071, 919.2), (-2060, 919.7), (-2060, 921), (-2070, 922.4), (-2074.6, 925.5)]),
     ("flowerbed", [(-2073.9, 928.5), (-2072.6, 927.1), (-2062.6, 936.5), (-2064, 938)]),
     ("plaza", [(-3296.2 + 4.6 * COS[i], 1751.2 + 4.6 * COS[i - 4]) for i in range(16)]),  # the round stone floor on Klippan's lawn
-    ("plaza", [(297, 439.2), (313.5, 425.6), (319, 430), (324, 437), (327.5, 444), (330.5, 453), (331.4, 462.6)]),  # the square of Bältespännarparken goes on to a curved edge
 ]
 BENCH = (12.5, 579.2)  # the second one at Floras kulle; the map has the first
 HAGA_BASIN, HAGA_PAVED = (-290.1, 996.8), 3.3  # the first corner of the basin on Haga Kyrkoplan; it has a rim of stone, and paving so many m wide round it
@@ -346,6 +342,13 @@ KINDS = {  # trees that are something else than the photo made of them, or that 
     "quay": [(137.6, 31.2)],  # by the footbridge; 2.5 m nearer to the canal in reality, where the map's path runs
     "scrub": [(-1896.4, 2860.8), (-1786.4, 2342.4), (-1781.6, 2331.6), (-1781.2, 2338.8), (-1778.8, 2339.2), (-1772.8, 2341.6)],
 }
+# Outlines of lawns and squares that the photos show otherwise, by a corner (dm) that the old and the new one have. The new one takes the old one's place, also as a hole in what lies round it: along an old outline would run a kerb.
+OUTLINES = {
+    # Lilla Torget: the lawn reaches farther south, and a paved place for the statue is let into it from the north; the photo of 2021 shows it without shade
+    (-3147, -1682): [(-309, 187), (-314.7, 168.2), (-295.4, 173.2), (-297.2, 179.3), (-287.8, 182.5), (-285.7, 175.8), (-268.6, 180.2), (-270.4, 182.6), (-285, 186.6), (-300, 190.7), (-306.4, 191.6)],
+    # the square of Bältespännarparken goes on in the north-east to a curved edge; its middle is in GREY_ARCS of src/core/street-stone.js
+    (2719, -4589): [(271.9, 458.9), (313.5, 425.2), (319, 430), (324, 437), (327.5, 444), (330.5, 453), (332.8, 461.6), (294.4, 488.4)],
+}
 # Playgrounds that src/yards/west-play.js lays by hand: the map's outline (its first corner, dm) takes in the lawns round them. The outline of what the photo shows, or None for nothing but lawn.
 REDRAWN = {
     (-38962, -10213): [(-3893.5, 1022.7), (-3890.6, 1030.3), (-3888.4, 1031.7), (-3885.5, 1037.4), (-3883.3, 1039.3), (-3883.1, 1041.4), (-3880.9, 1042.9), (-3865.0, 1028.7), (-3863.6, 1028.0), (-3860.6, 1018.4), (-3860.2, 1015.2), (-3864.6, 1014.3), (-3865.8, 1015.7), (-3867.6, 1016.1), (-3869.9, 1014.7), (-3874.1, 1014.3), (-3877.2, 1015.9), (-3884.2, 1016.3), (-3885.7, 1017.1), (-3889.4, 1017.3), (-3891.7, 1018.5)],
@@ -418,6 +421,10 @@ def main(raw="data-raw", data="public/data"):
         if not o:
             raise SystemExit(f"no playground begins at {corner}, nor at its new outline")
         o |= {"r": [flat(shape)]} if shape else {"c": "grass"}
+    for corner, shape in OUTLINES.items():
+        for o in layer["landuse"]:
+            if o["c"] in ("grass", "plaza"):
+                o["r"] = [flat(shape) if corner in zip(r[::2], r[1::2]) else r for r in o["r"]]
     new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND, ("plaza", paving, haga["r"][0]), *FJARDING, *CRUSHED, *YARDS, *BOTANISKA, *(("flowerbed", p) for p in SOWN)]
     ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
     in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]

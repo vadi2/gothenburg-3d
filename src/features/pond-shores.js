@@ -42,7 +42,8 @@ export default {
       if (w.n === PLASKIS || gardenPool(w) || isSunk(w)) continue; // have a rim of their own
       w.r.forEach((ring, hole) => {
         const shore = walk(flatToXZArray(ring), hole > 0);
-        if (BUILT.has(w.c) || w.n === SEALS) rim(ctx, shore, HIGH_RIM[w.n] ?? RIM_UP, stone);
+        if (w.n === SEALS) rim(ctx, shore, RIM_UP, stone, false);
+        else if (BUILT.has(w.c)) rim(ctx, shore, HIGH_RIM[w.n] ?? RIM_UP, stone);
         else overgrow(ctx, shore, wet, stands, rnd, false, troddenOf(w) !== undefined);
         if (troddenOf(w)) boulders.push(stonesAlong(ctx, shore, troddenOf(w) / 10));
         if (hole && isMire(w)) fill(ctx, flatToXZArray(ring), stands[1], rnd);
@@ -50,7 +51,7 @@ export default {
     }
 
     for (const ring of [...REED_BEDS, ...WATER_REEDS]) fill(ctx, ring.flat(), stands[0], rnd);
-    stonesOf(ctx, boulders);
+    stonesOf(ctx, boulders.filter((spots) => spots.length));
 
     const { edge, plants } = growth(ctx);
     add(ctx, edge(wet), 'pond-edge');
@@ -177,24 +178,23 @@ function wetEdge(ctx, shore, { pos, col, idx }, rnd, open, across) {
   }
 }
 
-function rim(ctx, shore, up, out) {
-  const p = shore.filter((q) => q.corner), n = p.length;
+/** `level`: as high all round. Säldammen lies on a slope, where such a rim would be a wall: there it follows the ground. */
+function rim(ctx, shore, up, out, level = true) {
+  const p = level ? shore.filter((q) => q.corner) : shore, n = p.length;
   if (n < 3) return;
-  let top = -Infinity;
-  for (const q of p) top = Math.max(top, ctx.heightAt(q.x, q.z)); // a rim is level
-  top += up;
+  const ground = p.map((q) => ctx.heightAt(q.x, q.z)), highest = Math.max(...ground), tops = ground.map((y) => (level ? highest : y) + up);
   const quad = (a, b, c, d) => out.push(...a, ...b, ...c, ...a, ...c, ...d);
-  const face = (a, b, wide, y0, y1, away) => {
+  const face = (a, b, wide, y0, topA, topB, away) => {
     const at = (q, y) => [q.x + q.nx * wide, y, q.z + q.nz * wide];
-    const [k, l] = away === turns ? [b, a] : [a, b];
-    quad(at(k, y0), at(l, y0), at(l, y1), at(k, y1));
+    const [k, l, topK, topL] = away === turns ? [b, a, topB, topA] : [a, b, topA, topB];
+    quad(at(k, y0), at(l, y0), at(l, topL), at(k, topK));
   };
   const u = p[0], v = p[1], turns = (v.x - u.x) * u.nz - (v.z - u.z) * u.nx < 0;
   for (let i = 0; i < n; i++) {
-    const a = p[i], b = p[(i + 1) % n], y = Math.min(ctx.heightAt(a.x, a.z), ctx.heightAt(b.x, b.z)) - 0.3;
-    face(a, b, 0, y, top, false);
-    face(a, b, RIM, y, top, true);
-    const i0 = [a.x, top, a.z], i1 = [b.x, top, b.z], o0 = [a.x + a.nx * RIM, top, a.z + a.nz * RIM], o1 = [b.x + b.nx * RIM, top, b.z + b.nz * RIM];
+    const j = (i + 1) % n, a = p[i], b = p[j], y = Math.min(ground[i], ground[j]) - 0.3;
+    face(a, b, 0, y, tops[i], tops[j], false);
+    face(a, b, RIM, y, tops[i], tops[j], true);
+    const i0 = [a.x, tops[i], a.z], i1 = [b.x, tops[j], b.z], o0 = [a.x + a.nx * RIM, tops[i], a.z + a.nz * RIM], o1 = [b.x + b.nx * RIM, tops[j], b.z + b.nz * RIM];
     if (turns) quad(i0, i1, o1, o0); else quad(i0, o0, o1, i1);
   }
 }
