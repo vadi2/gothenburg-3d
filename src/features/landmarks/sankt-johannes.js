@@ -9,7 +9,7 @@ import { gablet, spire, wallDormer } from './steeple.js';
 import { gable, wallOf } from './vasakyrkan.js';
 
 const BRICK = paint('#b98c78', 'brick'), ARCH = paint('#a37664', 'brick'), STONE = paint('#b9b2a4', 'step'), CAP = paint('#6b7174', 'slate'), DOOR = paint('#4b2f20', 'wood'), LOUVRE = paint('#2a2d2b', 'wood');
-const NEWER = paint('#7a6b64', 'copper'), GREEN = paint('#8dc4b0', 'copper'), HOLE = paint('#231d1a', 0);
+const NEWER = paint('#66676b', 'copper'), GREEN = paint('#8dc4b0', 'copper'), HOLE = paint('#231d1a', 0);
 
 const X0 = -20.8, X1 = 11.6, N = -7.1, S = 6.8, MID = -0.15, EAVE = 8.7, RIDGE = 16.6, K = (RIDGE - EAVE) / (S - MID);
 const T0 = -5.9, T1 = 3.9, TX = -1, ARM = 11, ARM_RIDGE = 14.6, TOP = 12.4, UP = [0, 1, 0];
