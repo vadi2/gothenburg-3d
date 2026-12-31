@@ -13,6 +13,7 @@ const SIDING = 100;       // m
 const RAMP = 120, STEEP = 62; // m a cutting is long, if nothing crosses it; with less room than STEEP it would be too steep
 const COVER = 45, RAIL_COVER = 55; // m a mouth may move out to pass below streets that cross right in front of it, or run above the track
 export const TUBE = 60;          // m of the tunnel itself that is drawn; its far end is black
+const DOWN = 0.03;       // slope of a track with a measured height behind its mouth, where the measuring ends
 const STEP = 4;           // m between samples
 const SHOULDER = 0.6;     // m between the asphalt and the wall
 const TOUCH = 0.2;        // m that two roads overlap where they count as one: from there no wall stands between them
@@ -62,9 +63,18 @@ export function findTrenches(segments, { ground, owns = () => false, stop = () =
     return { mouth, out, seen };
   });
   const { crossing, beside: bedBeside, under } = crossings(segments, leads.flatMap((l) => [...l.seen]));
-  const ramps = new Map(), tubes = new Map(); // s -> [{ first, from: m from the mouth at that end, room }]
+  const measured = new Map(), ramps = new Map(), tubes = new Map(); // s -> [{ first, from: m from the mouth at that end, room }]
   let skipped = 0, rails = 0; // rails: of those, railways
   for (const { mouth, out, seen } of leads) {
+    if (out.some((e) => e.from === 0 && e.s.fl)) { // measured all the way (`fl`: the height of the track at both ends of a piece, dm): neither what crosses nor how long the way up may be matters
+      for (const { s, first, from } of out) if (s.fl) measured.set(s, [...(measured.get(s) ?? []), { first, from }]);
+      for (const e of mouth) if (e.s.tu) {
+        const { s, first } = mouth.find((o) => o.s.fl), y = s.fl[first ? 0 : 1] / 10;
+        if (!tubes.has(e.s)) tubes.set(e.s, []);
+        tubes.get(e.s).push({ first: e.first, from: 0, room: TUBE, y });
+      }
+      continue;
+    }
     const hits = [], edges = []; // edges: where only the walls would meet a track
     for (const { s, first, from, len } of out) {
       if (stop(s)) hits.push(from);
@@ -119,7 +129,13 @@ export function findTrenches(segments, { ground, owns = () => false, stop = () =
     });
   };
   for (const [s, from] of ramps) lay(s, from, { br: 1, sunk: 1 }, (d, share) => ({ d, depth: depthAt(share, isTrain(s) ? RAIL_DEPTH : DEPTH) }));
-  for (const [s, from] of tubes) lay(s, from, { sunk: 1, tube: 1 }, (d) => ({ d: -d, depth: isTrain(s) ? RAIL_DEPTH : DEPTH })); // still tu: only cars know their way in
+  for (const [s, from] of measured) {
+    const len = length(s);
+    Object.assign(s, { br: 1, sunk: 1 });
+    delete s.lv;
+    runs.push(sample(s, (m) => ({ d: Math.min(...from.map((f) => f.from + (f.first ? m : len - m))), y: (s.fl[0] + (s.fl[1] - s.fl[0]) * m / len) / 10 })));
+  }
+  for (const [s, from] of tubes) lay(s, from, { sunk: 1, tube: 1 }, (d) => (from[0].y === undefined ? { d: -d, depth: isTrain(s) ? RAIL_DEPTH : DEPTH } : { d: -d, y: from[0].y - DOWN * d })); // still tu: only cars know their way in
 
   // The tunnel of the trams, [{ xz, y }] from its mouths inwards. What lies in front of those is tram-courts.js.
   for (const { xz, y } of trams) {
@@ -136,7 +152,7 @@ export function findTrenches(segments, { ground, owns = () => false, stop = () =
     for (let i = 0; i + 1 < p.length; i += 2) {
       const l = i + 3 < p.length ? Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) : 0, n = Math.max(1, Math.ceil(l / STEP));
       for (let k = 0; k < (l ? n : i ? 1 : 0); k++) {
-        const t = k / n, x = p[i] + (l ? (p[i + 2] - p[i]) * t : 0), z = p[i + 1] + (l ? (p[i + 3] - p[i + 1]) * t : 0), base = ground(x, z), { d, depth } = at(m + l * t);
+        const t = k / n, x = p[i] + (l ? (p[i + 2] - p[i]) * t : 0), z = p[i + 1] + (l ? (p[i + 3] - p[i + 1]) * t : 0), base = ground(x, z), { d, y, depth = Math.max(0, base - y) } = at(m + l * t);
         pts.push({ x, z, hw, base, depth, y: base - depth, d, nx: 0, nz: 0 });
       }
       m += l;
