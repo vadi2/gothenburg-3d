@@ -283,6 +283,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [majorna-west-from-above.md](majorna-west-from-above.md) | The empty ferry berth at Majnabbe with the size of the ship, the block on Bruksgatan east of Spanjoletten, the long house by the tram depot, the old sailing boats at Klippan, how close the graves stand on Västra kyrkogården, vegetable beds |
 | [kyrkbyn-from-above.md](kyrkbyn-from-above.md) | Kyrkbyn and Övre Eriksberg: which houses are white and which yellow brick, the four high houses' orange roofs in three parts, new dormers at Åbogårdsgatan, Bautastensgatan's dark roofs, kitchen gardens and a preschool's yard |
 | [goteborgsoperan.md](goteborgsoperan.md) | Göteborgsoperan: the front to the river part by part, solar panels, skylights and vents on the roof, flagpoles, kiosks and an arch on the quay, the bands of the forecourt, the empty pontoon |
+| [landmarks-from-above.md](landmarks-from-above.md) | The shoulders, glass ridges, round skylights and pond of the tower at Lilla Bommen; the grey-green copper of Masthuggskyrkan's hood and Oscar Fredrik's spire, the parish house, walled yard and apron; the courts, terraces and solar panels on Nordstan's copper roofs by the canal |
+| [post-hotel-and-fair-from-above.md](post-hotel-and-fair-from-above.md) | Clarion Hotel Post's second tower, rooftop pool, blue glass roof and copper lanterns; the stepped halls, trenches and machine pit on Svenska Mässan's roof; eight broad pines before Scandinavium; Humanisten's raised roof squares |
 | [annedal-eriksberg-from-above.md](annedal-eriksberg-from-above.md) | Annedal: thirty dormers on Övre Husargatan's long red house, the yard at Kastellgatan, Nilssonsberg's garden, a ball court. Eriksberg and Sannegården: which roofs have solar panels, tiles house by house on Douglasgatan, the harbour railway's orange tunnel mouths, a roundabout of shrubs, planted yards |
 | [centre-from-above.md](centre-from-above.md) | The district court on Ullevigatan, eight floors in white over dark stone, and the chequered tower beside it; Gamla Ullevi's blue-grey roof; the turret at Kungsportsplatsen; blocks inside the moat with their yards, glass pyramids and long glass roofs; the lawn on the cinema's roof; mini-golf by Nya Allén, play places, front gardens on Geijersgatan |
 | [lindholmspiren-skateberget-sannegardskajen.md](lindholmspiren-skateberget-sannegardskajen.md) | Lindholmspiren's twelve coloured steel arches on grey setts, with places and heights, its wooden steps and the brown brick school; Lindholmsskolan's hipped roof with two towers; Lindholmens herrgård with its veranda, and where it stands; the quay and red gravel square on Västra Sannegårdskajen |
@@ -321,6 +323,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [harasgatan.md](harasgatan.md) | Haråsgatan 3 to 27 (1960), the brick houses with blue balconies above Karl Johansskolan |
 | [graberget.md](graberget.md) | What is left of Gråberget after its galleries, boards and wooden houses were built: details of fronts, the cemetery's path |
 | [mariaplan.md](mariaplan.md) | Slottsskogsgatan 20 to 42, Ärlegatan, the new quarter at Kabelgatan, Timmermansgatan 8, Kusttorget and Kommendörsgatan |
+| [three-city-houses.md](three-city-houses.md) | Exercishuset of 1867 on Heden, Wernerska villan of 1889, Arbetarinstitutet of 1881: what is known of each, heights, look, guesses |
+| [poorhouse-and-workhouse.md](poorhouse-and-workhouse.md) | Mariagården (1767, red boards and white pilasters) and Gullbergsbrohemmet (1742, ochre and slate) with its yard house: sizes, look, guesses |
 | [mors-backe.md](mors-backe.md) | Mors Backe 1 to 11 above Slottsskogen: grey-blue concrete, yellow window frames, balconies of milky glass, 2004 |
 | [majnabbe.md](majnabbe.md) | Majnabbe's ferry terminal, the stepped house Paradisgatan 12 to 20, a shed in Klippan |
 | [hangmattan.md](hangmattan.md) | Ankaret, Hoppet and Sågängen: three brick blocks of 1988 to 1992 on Karl Johansgatan |
@@ -329,7 +333,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [kvillepiren.md](kvillepiren.md) | The wooden homes on the pier: six blocks and their colours, which house is which, floors and storey heights |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
 | [langgatorna.md](langgatorna.md) | The four Långgatorna: landmarks built on 23 December; left are the banded brick on Tredje Långgatan and a green box before Linnégatan 3 (row 338), and on Andra Långgatan a brick house and a mansard with seven pointed dormers (row 340) |
-| [landmarks-compared.md](landmarks-compared.md) | Gamla Ullevi is open under a blue-grey roof on white claws; Vasaplatsen is brick; Stora Teatern has seven bays, its gable set back; Sjömanskyrkan; dark church spires; the cathedral's brick tower and dark copper top; Saluhallen, Kronhuset, a granite water tower; the maritime museum in yellow brick, Klippan's chapel, the post hotel, glass offices |
+| [landmarks-compared.md](landmarks-compared.md) | Gamla Ullevi is open under a blue-grey roof on white claws; Vasaplatsen is brick; Stora Teatern has seven bays, its gable set back; Sjömanskyrkan; church spires of grey-green copper; the cathedral's brick tower and dark copper top; Saluhallen, Kronhuset, a granite water tower; the maritime museum in yellow brick, Klippan's chapel, the post hotel, glass offices |
 | [skansen-kronan.md](skansen-kronan.md) | Rubble tower with a pale grey roof and red shutters; dense wood towards Haga, open grass on the other side |
 | [masthuggskajen-offices.md](masthuggskajen-offices.md) | Stuveriet, 16 floors in blue-green sheet with its low white house, and Habitat in dark timber with glass gables; the restaurant terrace at Skansberget |
 | [masthuggstorget.md](masthuggstorget.md) | "Masterna" of 1971, the round garden about them, the green kiosk |
@@ -381,7 +385,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Valhalla: bath, halls, football ground | 1492,905; 1325,775; 1330,1010 | Right since #713 and #737; the west stand's roof covers only its middle (row 277) | valhalla |
 | Trädgårdsföreningen | 520,150; 470,330; 655,335 | Houses right since #719, the restaurant since #815, the Palm House since #1087; belts of trees closed since #1300 except along Nya Allén; the thicket east of the greenhouse since #2608 | tradgardsforeningen, parks-and-yards-from-above |
 | Gamla Ullevi | 690,95; 560,130, 80 m up | Right since #761, but for the roof: cream and brown, real blue-grey (row 311) | landmarks-compared |
-| The district court, Ullevigatan | 945,-12; 985,115, 75 m up | Two cream floors, real eight in white over dark stone (row 310) | centre-from-above |
+| The district court, Ullevigatan | 945,-12; 985,115, 75 m up | Right since 31 December: eight floors in white over dark stone, the chequered tower beside it | centre-from-above |
 | Sveahuset, Västra Hamngatan | -203,221 | Right since #1157 | sveahuset |
 | Dicksonska palatset | 398,506; 413,456 | Right since #1287: porch and glass verandas (towards Södra Vägen), iron fence | sveahuset |
 | Victoriapassagen, Vallgatan | -76,382 | Right since #1157; the plaster a little grey | sveahuset |
@@ -450,7 +454,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Röhsska museet | 366,772 | Right since #1058 | playgrounds-and-small-places |
 | Uni3 with Hotel The Pier, Lindholmen | -1130,-440 | Five houses built by hand (T43), the golden footbridge too; no signs | uni3 |
 | Götaplatsen at dusk | 686,1019 | Lines of light and a green Poseidon since #875 and #1200 | gotaplatsen-pier-scandinavium |
-| Scandinavium's entrance | 1198,772 | Fixed (T16 round 28): open floor of slabs, no spruces at the doors; the low steps and a real pine model are missing | gotaplatsen-pier-scandinavium |
+| Scandinavium's entrance | 1198,772 | Fixed (T16 round 28): open floor of slabs, no spruces at the doors; the low steps are missing, the eight pines narrow cones (row 355) | gotaplatsen-pier-scandinavium, post-hotel-and-fair-from-above |
 | Gustaf Adolfs torg, north side | 8,43 | The houses right since #883, the statue since #1058; the roofs since #2678 | torget-library-kuggen, lejonet-universeum-roofs |
 | Skansen Lejonet | 1268,-790, 14 m up | Right since #2678 | lejonet-universeum-roofs |
 | The cathedral, central station, Ostindiska huset from above | -35,345, 32 m up; 375,-85, 42 m up; -205,135, 48 m up | Fronts right; roofs and the museum's court since #2678; left: the gravel south of the cathedral (row 199) | cathedral-station-museum-from-above, landmarks-compared |
@@ -465,13 +469,13 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Public art: Lilla Torget, Central Station, the opera, Haga, Kungstorget, Bastionsplatsen | see the page | Missing (rows 220 to 222) | public-art |
 | Linnégatan, Haga, Linnéplatsen, the English church, Kungsladugårdsskolan, Sannaplan, Henriksberg from above | see the page | Most is built; left: rows 226, 228, 230, 272, 273 | linne-haga-majorna-from-above |
 | Lindholmspiren; Lindholmsskolan; Lindholmens herrgård; Västra Sannegårdskajen | -1661,267; -1960,125; -2030,-108; -2448,95 | Arches missing, floors, school, roof, veranda and square wrong (rows 231 to 235) | lindholmspiren-skateberget-sannegardskajen |
-| Bastionsplatsen's ground | 335,328 from 130 m up | Setts and asphalt the wrong way round (row 223) | stora-nygatan-ostra-hamngatan |
+| Bastionsplatsen's ground | 335,328 from 130 m up | Setts and slabs since 31 December; asphalt under the parked cars still (row 223) | stora-nygatan-ostra-hamngatan |
 | Kuggen | -1688,15 | Right since #889, but for its roof (row 284); the palace behind it should be plain red-brown brick | torget-library-kuggen |
 | The yard behind Magasinsgatan | -247,479 | Right since #1157; the second flower painting and the worn asphalt are left | curiosa-artilleriet-old-library |
 | Liseberg's pool: stage, restaurant, corner towers | 1562,1206; 1478,1224 | Right since #1522 and #1552 | liseberg-inside |
 | Liseberg's old houses, Rondo, villa, mill | 1500,1247; 1548,1224; 1628,1142; 1402,1164; 1364,1203 | All built since from photos (T23) | liseberg-inside |
 | Liseberg's southern half | 1464,1421; 1556,1592; 1600,1420; 1575,1326 | A coaster missing, roofs all pale grey, garden empty, flume's end a pond (rows 236 to 242) | liseberg-south |
-| The railway's building sites | 1200,1230; -315,868; -370,750; -395,96; 1535,1168 | The pits by Korsvägen, Haga and Rosenlund and the dammed canal are built, since the end of December also the music school's and the one north of Mölndalsån; left: row 245 and, of 247, what lies inside Liseberg | station-sites |
+| The railway's building sites | 1200,1230; -315,868; -370,750; -395,96; 1535,1168 | The pits by Korsvägen, Haga and Rosenlund and the dammed canal are built, since the end of December also the music school's and the one north of Mölndalsån; left: of row 247, what lies inside Liseberg | station-sites |
 | Johannebergs landeri | 1172,1218; 1161,1236 | Pale boards and a tall glass veranda, as in the photo, since #2717 | korsvagen, liseberg-inside |
 | Liseberg's harbour | 1712,1377 | Right since #1072 | parks-and-liseberg |
 | The Palm House from the air | 598,191 | Right since #1087, the yard since #1066; the belt of trees behind is there, thinner than real | tradgardsforeningen |
@@ -548,9 +552,14 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Björngårdsvillan | -1296,2412; -1125,2440, 85 m up | Right since #1349, with terrace, steps and stage | haga-cafe-frihamnen-bjorngardsvillan |
 | Lilla Bommen's east quay, the boats | -38,-598; -110,-535 | Built since, after the aerial photo of 2025; the marina beside it too (#2805) | lilla-bommen-boats, busy-places-from-above |
 | Göteborgsoperan | -284,-500; -210,-440 | Outline and heights right; foot of the river front, struts, roof, flags, kiosks and arch missing, quay floor and boats wrong (rows 184, 346 to 348) | goteborgsoperan, busy-places-from-above |
-| The moat below Kungsportsbron | 185,500; 235,420 | The restaurant boat is right since #1020; the block behind it has other walls and roofs (row 333) | moat-boat-and-the-book, moat-bridge-and-vasaplatsen |
+| The red-and-white tower at Lilla Bommen | -90,-560, 90 m up; 40,-680, 186 m up | Outline, storeys and height right; its red shoulders cut off flat by pale lids, the low wing's roof empty, no pond (row 349) | landmarks-from-above |
+| Masthuggskyrkan | -2010,1355, 45 m up; -2620,550 | Shape and height right since #1031; the hood nearly black instead of grey-green, the parish house plain (row 350), lawns and pale pavements round it (row 352) | landmarks-from-above, landmarks-compared |
+| Nordstan from Brunnsparken's side, from the air | 160,60, 110 m up | Large roofs right since #2481; the copper roofs by the canal smooth, one court cut in two (row 351) | landmarks-from-above |
+| Clarion Hotel Post, from the air | 430,-40, 75 m up; 515,-97, 168 m up | Old wings and tall tower right since #510; the yard one grey lid, no second tower, no pool (row 353) | post-hotel-and-fair-from-above, landmarks-compared |
+| Svenska Mässan's roof | 1300,1180, 150 m up | Colour and solar panels right; one flat sheet with rows of glass that do not exist (row 354) | post-hotel-and-fair-from-above |
+| The moat below Kungsportsbron | 185,500; 235,420 | The restaurant boat is right since #1020; the block behind it right since 31 December | moat-boat-and-the-book, moat-bridge-and-vasaplatsen |
 | Kungsportsbron from the east | 262,362; 268,378 | The bridge is right since T17's round of 31 December; the trees on the bank are missing (row 331), the moving boats are old ones (row 332) | moat-bridge-and-vasaplatsen |
-| Vasaplatsen 1 and its neighbour, from Parkgatan | 0,776; 38,776 | The west front was a guess: yellow brick, one stone gable; the neighbour has mixed brick and green windows (rows 330, 329) | moat-bridge-and-vasaplatsen |
+| Vasaplatsen 1 and its neighbour, from Parkgatan | 0,776; 38,776 | The west front was a guess: yellow brick, one stone gable (row 330); the neighbour's mixed brick and green window pairs right since 31 December | moat-bridge-and-vasaplatsen |
 | The Book, Lisebergsgatan | 1665,1775 | Built since (#964) | moat-boat-and-the-book |
 | Gathenhielmska huset | -1935,985; -1920,943 | Shape right since #994, roof too even an orange; the garden south of it is open lawn, real under old trees (row 188) | moat-boat-and-the-book, stigbergstorget, gotaplatsen-drottningtorget-from-above |
 | Linnégatan from Järntorget | -889,930 | Right since #854 and #880, Viktoriahuset at the end has its red roof; limes on both sides since #1405, their crowns apart and too bright (row 165) | linnegatan |

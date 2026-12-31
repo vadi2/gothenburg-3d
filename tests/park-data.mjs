@@ -58,6 +58,12 @@ for (const [x, y, c] of [[9654, -5625, 'flowerbed'], [9660, -5760, 'grass'], [10
 // Where the shade is too deep for inner_yards.py, shaded_yards.py lays asphalt: has to run after it, and to keep off the lawns.
 const inShade = (x, z) => landuse.findLast((l) => l.c !== 'residential' && on(x * 10, -z * 10, l));
 for (const [x, z] of [[895, 781], [-590, 1420], [890, 905], [-908, 1582], [-2189, 1005]]) check(`The dark yard at ${x}, ${z} is asphalt`, inShade(x, z)?.c === 'court' && inShade(x, z).yard === 10, 'landuse.json');
+// Grass that no map knows, where the game would pave (pipeline/seen_lawns.py): one place in each part of the city.
+for (const [x, z] of [[-2189, 1386], [-3695, 1318], [1335, -1390], [1557, -1572], [-177, -1496], [-2615, -846], [-1135, -724]])
+  check(`The lawn round ${x}, ${z} is grass`, [0, 3, -3, 6, -6].some((dx) => [0, 3, -3, 6, -6].some((dz) => { const l = inShade(x + dx, z + dz); return l?.c === 'grass' && l.yard === 13; })), 'landuse.json');
+// The building site behind the concert hall: two knolls and crushed stone, across which the map once led a lane.
+check('The hill behind the concert hall has its western knoll', bare(8700, -11250) > 7 && readLayer('rocks').rocks.some((r) => on(8700, -11250, r)), 'bare-rock.bin, rocks.json');
+check('No lane loops over it', !readLayer('roads').segments.some(({ p, c }) => c !== 'residential' && p.some((_, i) => i % 2 === 0 && Math.hypot(p[i] - 8700, p[i + 1] + 11250) < 200)), 'roads.json');
 for (const [x, z] of [[-1028, 1737], [-912, 1747], [-2506, 2455]]) check(`The dark lawn at ${x}, ${z} is a lawn`, inShade(x, z)?.c === 'garden', 'landuse.json');
 // Heden's playground lies on gravel and the grove by the hotel in a lawn: whatever else the map has there lies below.
 for (const [x, y, c] of [[7120, -7350, 'gravel'], [7700, -6950, 'gravel'], [7900, -6700, 'gravel'], [9300, -6500, 'grass'], [9150, -6720, 'grass']]) check(`Heden has ${c} at ${x / 10}, ${-y / 10}`, landuse.findLast((l) => on(x, y, l))?.c === c, 'landuse.json');
