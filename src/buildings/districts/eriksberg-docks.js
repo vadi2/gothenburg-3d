@@ -33,7 +33,7 @@ const steppedSlab = (wall, h, long, deep, top) => ({ ...redSlab(northEast, chequ
 
 /** The white slabs east of the dock, each pair of end walls in a colour of its own. */
 const eastPlain = home(WHITE, { deck: PALE_ROOF, cap: '#c9cbca', balcony: stacks('#d9dcdb', 3) });
-const gabled = (col) => ({ ...eastPlain, clad: { col, faces: [{ to: N }, { to: S }] } });
+const gabled = (col) => ({ ...eastPlain, clad: { col, faces: [{ to: N, min: 3 }, { to: S, min: 3 }] } }); // not the narrow walls where the long sides step back
 const slate = home(SLATE, { set: [2.9, 1.6, SLATE], balcony: stacks('#a9b0b3', 3) });
 /** Brick up to `foot` metres towards the streets, pale above it and round the yard. */
 const plateau = (foot, more) => home('#bfbdb4', { foot: [foot, '#796c66', 1], streetFoot: 1, balcony: stacks(STEEL, 4), ...more });
@@ -128,12 +128,19 @@ const HOUSES = [
   [-3188, -761, 'riverRedLink'], [-3208, -781, 'yardHouse', 3.7, 1], [-3203, -809, 'riverRedLink', 6.3, 1], [-3194, -842, 'riverRedLink', 7.1, 1], // lower than the red houses, by the city's roof edges
 ];
 
+/** A point inside each terrace a floor below the roof of the slabs above (pipeline/blocks/eriksberg_terraces.py), under the point of its house. */
+const TERRACES = {
+  '-3356,-732': [[-3361.7, -724.2], [-3360.2, -738.2]], '-3350,-788': [[-3356.2, -777.5], [-3354.6, -792.5]], '-3346,-825': [[-3351.3, -824.3]],
+  '-3292,-860': [[-3299, -848.9], [-3290.8, -870.3]], '-3288,-896': [[-3282.1, -907.9]], '-3304,-725': [[-3308.7, -757.8], [-3307.6, -739.2]],
+};
+
 // The strips lie where the photo has them, so each roof with panels gets its house's look under a name of its own.
-const seats = HOUSES.map(([x, y, look, ...height]) => {
-  const at = PANELS[`${x},${y}`], name = `${look} ${x},${y}`;
-  if (!at) return [x, y, look, ...height];
-  LOOKS[name] = { ...LOOKS[look], noPlant: 1, solar: { at } };
-  return [x, y, name, ...height];
+const seats = HOUSES.flatMap(([x, y, look, ...height]) => {
+  const key = `${x},${y}`, at = PANELS[key], terraces = TERRACES[key] ?? [], name = `${look} ${key}`;
+  if (!at) return [[x, y, look, ...height]];
+  LOOKS[name] = { ...LOOKS[look], noPlant: 1, overlook: 1, solar: { at } }; // windows onto its terraces
+  if (terraces.length) LOOKS[`${name} terrace`] = { ...LOOKS[look], clad: LOOKS[look].clad && { ...LOOKS[look].clad, faces: [{ to: N }, { to: S }] }, balcony: stacks(LOOKS[look].balcony.cols[0], 2, 5.5), noPlant: 1, shut: 1, deck: ['#a39c90', '#948b7d'] };
+  return [[x, y, name, ...height], ...terraces.map((place) => [...place, `${name} terrace`])];
 });
 
 /** Sets look and height of the houses above. Returns how many were found. */

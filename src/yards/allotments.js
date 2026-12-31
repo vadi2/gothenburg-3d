@@ -13,7 +13,9 @@ const SPUR = 18;                    // m; a shorter dead end is the path to one 
 const STEP = 0.4, SHORTEST = 1.2, LONGEST = 9; // m, of a hedge
 const GATE = 0.82;                  // m to each side of its middle
 const SLAB = 0.8;                   // m, a piece of path: garden-models.js
-const PLOT = [9, 6.6], AISLE = 0.7; // m, where nobody has a cottage: from the air they lie edge to edge
+const COMMON = { size: [9, 6.6], aisle: 0.7 }; // m, where nobody has a cottage: from the air they lie edge to edge
+// Lindholmen (T28), off the city's aerial photo of 2025: rows 5.2 m apart, dug to the edge, hardly a strip of grass, and nothing taller than a person. x, z: where.
+const CLOSE = [{ x: -2187, z: 180, size: [8.8, 5.1], aisle: 0.1, close: true }];
 export const CROPS = ['greens', 'potatoes', 'beans', 'blooms'];
 const BED = [1.5, 0.65];            // m, half its length and width
 // At the end of a plot without a cottage: sort, share, where along and across it, half its size, m the ground may differ, how it is turned.
@@ -195,34 +197,37 @@ export function* placeAllotments(ctx, { landuse, segments, farHouses }, things, 
   for (const yard of yards) {
     const { ring, box, has, cottages: list } = yard;
     if (list.length > 2) continue;
+    const { size: PLOT, aisle: AISLE, close } = CLOSE.find(({ x, z }) => has(x, z)) ?? COMMON;
     let long = 0, dx = 1, dz = 0;
     for (let i = 0; i < ring.length; i += 2) { const k = (i + 2) % ring.length, x = ring[k] - ring[i], z = ring[k + 1] - ring[i + 1], L = Math.hypot(x, z); if (L > long) { long = L; dx = x / L; dz = z / L; } }
     const cx = (box[0] + box[2]) / 2, cz = (box[1] + box[3]) / 2, R = Math.hypot(box[2] - box[0], box[3] - box[1]) / 2, rot = Math.atan2(-dz, dx),
       inside = (x, z) => has(x, z) && !hedged(x, z, 0.8, true) && !beds.near(x, z, 0.6).some((q) => q[2] !== yard && Math.hypot(q[0] - x, q[1] - z) < 0.6);
     for (let i = Math.floor(-R / (PLOT[0] + AISLE)); i * (PLOT[0] + AISLE) < R; i++) for (let j = Math.floor(-R / (PLOT[1] + AISLE)); j * (PLOT[1] + AISLE) < R; j++) {
       const u0 = i * (PLOT[0] + AISLE), w0 = j * (PLOT[1] + AISLE), at = (u, w) => [cx + dx * (u0 + u) - dz * (w0 + w), cz + dz * (u0 + u) + dx * (w0 + w)], [mx, mz] = at(PLOT[0] / 2, PLOT[1] / 2), taste = hash(mx, mz, 106);
-      if (Math.hypot(mx - cx, mz - cz) > R + 6 || taste < 0.08) continue; // nobody has taken it this year
+      if (Math.hypot(mx - cx, mz - cz) > R + 6 || (taste < 0.08 && !close)) continue; // nobody has taken it this year
       // A third is dug from edge to edge, the others have beds with trodden ground between them, some hardly any.
-      const kind = hash(mx, mz, 109), dug = kind < 0.33, idle = kind > 0.84, sorts = [hash(mx, mz, 111), hash(mx, mz, 112)];
+      const kind = hash(mx, mz, 109), dug = kind < (close ? 0.45 : 0.33), idle = kind > 0.84, sorts = [hash(mx, mz, 111), hash(mx, mz, 112)];
       let some = false;
       // What stands at the end of the plot comes first, so that no bed takes its place. u, w: its middle; a, b: half its size along the plot and across
       for (const [k, [sort, share, u, w, a, b, uneven, turn]] of EXTRAS.entries()) {
+        if (close && (sort === 'shed' || sort === 'greenhouse')) continue;
         if (hash(mx, mz, 113 + k) > share * (idle && k < 4 ? 1.6 : 1)) continue;
-        const [x, z] = at(u, w), up = room(x, z, rot, a, b, uneven, inside, 0.4);
+        const [x, z] = at(u - COMMON.size[0] + PLOT[0], w), up = room(x, z, rot, a, b, uneven, inside, 0.4);
         if (up !== null) { put(sort, x, z, rot, a, b, up, turn, yard); some = true; }
       }
       // Up to four beds beside each other, two deep.
-      for (let k = 0; k < 8; k++) {
-        const [x, z] = dug ? at(1.75 + (k & 1) * 3.3, 1.2 + (k >> 1) * 1.34) : at(1.75 + (k & 1) * 3.6, 0.85 + (k >> 1) * 1.62), luck = hash(x, z, 107);
+      for (let k = 0; k < (close ? 6 : 8); k++) {
+        const [x, z] = close ? at(1.5 + (k & 1) * 3.3, dug ? 1 + (k >> 1) * 1.34 : 0.85 + (k >> 1) * 1.62) : dug ? at(1.75 + (k & 1) * 3.3, 1.2 + (k >> 1) * 1.34) : at(1.75 + (k & 1) * 3.6, 0.85 + (k >> 1) * 1.62), luck = hash(x, z, 107);
         if (luck < (dug ? 0.12 : idle ? 0.7 : 0.2)) continue;
         const pick = dug ? sorts[k >> 2] : (luck * 13) % 1, sort = pick < 0.12 ? 'beans' : pick < 0.45 ? 'potatoes' : pick < 0.78 ? 'greens' : 'blooms', up = room(x, z, rot, ...BED, 0.55, inside, dug ? 0.02 : 0.28, 0.5); // dug over whole: row touches row
         if (up === null) continue;
         put(sort, x, z, rot, ...BED, up, 0, yard);
         some = true;
       }
-      if (some) {
-        const plot = { x: mx, z: mz, rot, a: PLOT[0] / 2, b: PLOT[1] / 2, luck: hash(mx, mz, 110), dug };
+      if (some || close) { // there also without a bed: bare ground
+        const plot = { x: mx, z: mz, rot, a: PLOT[0] / 2, b: PLOT[1] / 2, luck: hash(mx, mz, 110), dug, close };
         plot.open = openPoints(plot, (x, z) => inside(x, z) && free(x, z, 0.35));
+        if (!some && !plot.open.some(Boolean)) continue;
         things.dug.push(plot);
         count.plots++;
       }

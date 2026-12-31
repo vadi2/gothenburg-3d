@@ -2,6 +2,8 @@
 import { LOOKOUT, lookoutPlants } from '../landmarks/lookout-court.js';
 import { TUB, TUBS } from '../yards/biskop-tubs.js';
 import { COURT_HEDGES } from '../yards/eriksberg-hedges.js';
+import { FJARDINGS_BUSHES } from '../yards/fjardings-play.js';
+import { CREEK_PLAY_HEDGES } from '../yards/kvillebacken-play.js';
 import { WALK_HEDGES } from '../yards/liseberg-beds.js';
 import { RED_SHRUBS } from '../yards/lundby-wild.js';
 import { FOOT_HEDGE } from '../yards/skansberget-foot.js';
@@ -15,6 +17,6 @@ export default {
   init(ctx) {
     const clipped = roseGardenHedges();
     ctx.posts.push({ kind: 'planting', items: clipped, shade: [], parts: ({ len, wide }) => { const r = wide / 2 - 0.1, a = Math.max(0, len / 2 - r); return [[0, -a, 0, a, r]]; } });
-    (ctx.gardenHedges ??= []).push(...clipped, ...SCRUB_BUSHES, ...FOOT_HEDGE, ...WALK_HEDGES, ...COURT_HEDGES, ...RED_SHRUBS, ...thicketBushes(ctx), ...lookoutPlants(ctx.heightAt(LOOKOUT.e, -LOOKOUT.n)), ...TUBS.map(([x, z], i) => ({ x, z, rot: 0.17, len: 1.3, kind: 'shrubs', luck: (i * 0.382) % 1, h: 0.6 + 0.3 * ((i * 0.618) % 1), wide: 1.2, top: ctx.heightAt(x, z) + TUB - 0.1 })));
+    (ctx.gardenHedges ??= []).push(...clipped, ...SCRUB_BUSHES, ...FOOT_HEDGE, ...WALK_HEDGES, ...COURT_HEDGES, ...CREEK_PLAY_HEDGES, ...FJARDINGS_BUSHES, ...RED_SHRUBS, ...thicketBushes(ctx), ...lookoutPlants(ctx.heightAt(LOOKOUT.e, -LOOKOUT.n)), ...TUBS.map(([x, z], i) => ({ x, z, rot: 0.17, len: 1.3, kind: 'shrubs', luck: (i * 0.382) % 1, h: 0.6 + 0.3 * ((i * 0.618) % 1), wide: 1.2, top: ctx.heightAt(x, z) + TUB - 0.1 })));
   },
 };
