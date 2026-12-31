@@ -7,6 +7,8 @@ import { KLIPPAN_KEPT } from './klippan-garden.js';
 import { GARDEN_PLAY_KEPT } from './garden-play.js';
 import { KUNGSHOJD_KEPT } from './kungshojd-play.js';
 import { GOLF_KEPT } from './nya-allen-golf.js';
+import { AVENYN_WALK } from './avenyn-walk.js';
+import { CAFE_KEPT } from './garden-cafe.js';
 import { RODA_STEN_KEPT } from './roda-sten-park.js';
 import { SILVERKALLA_KEPT } from './silverkalla-beds.js';
 import { TERRACE_GARDEN_KEPT } from './gotaplatsen-garden.js';
@@ -49,6 +51,7 @@ export const SEEN_KEPT = [TRAM_LOOP, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERR
 SEEN_KEPT.push(...SILVERKALLA_KEPT, ...TERRACE_GARDEN_KEPT, ...GARDEN_PLAY_KEPT, ...KUNGSHOJD_KEPT, ...GOLF_KEPT);
 SEEN_KEPT.push(OLSKROKEN_GARDEN, HAGA_RUBBER); // a line of its own: many change the one above
 SEEN_KEPT.push(...RODA_STEN_KEPT);
+SEEN_KEPT.push(...CAFE_KEPT, ...AVENYN_WALK.map(([, ring]) => ring));
 
 /** For placePlay(). */
 export const seenPlay = (ctx) => [
