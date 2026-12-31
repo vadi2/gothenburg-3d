@@ -78,6 +78,7 @@ import { OVERAS_GROUND } from '../yards/overas-grounds.js';
 import { WEST_GROUND } from '../yards/west-play.js';
 import { DELSJO_GROUND } from '../yards/delsjo-grounds.js';
 import { HAGA_PLAY_GROUND } from '../yards/haga-play.js';
+import { KUNGSPARKEN_PLAY_GROUND } from '../yards/kungsparken-play.js';
 import { SLAB_FLOORS } from '../yards/slab-floors.js';
 import { MASTHUGG_GARDEN, MASTHUGG_GROUND } from '../yards/masthuggstorget.js';
 import { MASTHUGGET_PLAY_GROUND, MASTHUGGET_PLAY_KEPT } from '../yards/masthugget-play.js';
@@ -125,6 +126,7 @@ const SURFACES = {
   paddock: ['#a99e8e', SOIL, '#ffffff', 0], // a riding ground: yards/karralund-grounds.js
   painted: ['#cfcec6', ASPHALT, '#ffffff', 0], // the lines of a game, there too
   playstone: ['#9e9690', ASPHALT, '#ffffff', 0], // smooth floor of play places in Vasaparken: yards/park-ground.js
+  playcoral: ['#bd5a5b', ASPHALT, '#ffffff', 0], playsage: ['#73886f', ASPHALT, '#ffffff', 0], // rubber: yards/kungsparken-play.js
   playrim: ['#a6857c', ASPHALT, '#ffffff', 0], avenyn: ['#968b86', ASPHALT, '#ffffff', 0], // there too: round those floors, and the paving by Avenyn
   parkgravel: ['#5d4e4a', GRAVEL, '#ffffff', 0], // porphyry: yards/keillers-pond-ground.js
   schoolslab: ['#968a86', ASPHALT, '#ffffff', 0], schoolline: ['#b0b1ab', ASPHALT, '#ffffff', 0], // yards/slab-floors.js
@@ -175,6 +177,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ...GRIMMERED_PRESCHOOL_GROUND,
   ...MOSSE_SCHOOL_GROUND, ...KARL_GUSTAV_GROUND, ...KARL_GUSTAV_COURT, ...NORDOST_GROUND, ...SEEN_GROUND, ...HAGA_PLAY_GROUND,
   ...TOLTORP_WEST_GROUND, ...OLOFSHOJD_GROUND,
+  ...KUNGSPARKEN_PLAY_GROUND,
   ...GARDEN_GROUND,
   ...GRIMMERED_GROUND,
   ...BLACK_ROW_GROUND,

@@ -80,9 +80,16 @@ COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlandersk
           (-1246, -1768, -1198, -1652),  # the level yard behind the long house there, and the rock face above it
           (-1978, -238, -1912, -166),  # the bank beside Plejadgatan, down to the dock
           (446, -1915, 474, -1850), (440, -1878, 456, -1846),  # level ground on the hill behind the wall of the tram tunnel at Chalmers, with Origovägen
+          (-428, -300, -362, -204),  # Otterhällegatan in its cutting, 3 to 5 m too high, and the court of the house it runs round
+          (-546, -486, -478, -442),  # the crossing on Kungsgatan at (-505, 468), 3 m too high
+          (-422, -680, -390, -646),  # the yard at the foot of the rock at (-405, 645)
           (384, -1920, 430, -1858), (1340, -1650, 1424, -1556)]  # in front of the tram tunnel's mouths, with the streets the tracks cross there: src/core/tram-courts.js digs their floors
 FLAT = [(-1156, -1728, -1149, -1677, 27.6),  # yards level up to a wall, where the grid of the scan makes a bank: nothing in them lies higher [west, south, east, north, m]. This one ends at the edge of a deck
-        (-1216.5, -1690, -1208, -1672, 37.6), (-1220, -1702, -1210, -1688, 37.6), (-1222.9, -1714, -1210, -1702, 37.6)]  # behind the long house there: gravel up to the foot of a cliff on the aerial photo
+        (-1216.5, -1690, -1208, -1672, 37.6), (-1220, -1702, -1210, -1688, 37.6), (-1222.9, -1714, -1210, -1702, 37.6),  # behind the long house there: gravel up to the foot of a cliff on the aerial photo
+        (-3279, -2353, -3246, -2322, 10.9)]  # a heap of building soil in the scan, 4 m high, in the yard of the new houses at Guldkällegatan
+# A street that climbs from a bridge over the moat, which starts at the height of the quays, to its measured height, evenly: held near the water and pulled up behind it, it had a hump 1 m
+# higher than the street. Each: its middle ((x, y), (x, y)), half its width, m along which that ends all round, heights ((m from the first point, m above the quays), ...)
+CLIMBS = [(((213, -407), (250, -456)), 13.0, 9.0, ((0, 0), (8, 0.25), (34, 1.65), (42, 1.8)))]  # Kungsportsavenyen from Kungsportsbron
 # What stands here was built for the ground as it was until 29 December, up to 7 m off, and keeps that until it is moved itself: docs/found has the ride, the ponds and the decks; the doors, which
 # tests/house-doors.mjs measures, would lie deeper in the ground. New rules (a tram's measured height, ground far off anywhere in the play area or by a house beyond it, MISSED) don't reach
 # these places, but a tram beside one still eases into it. Take one out here to get its measured ground.
@@ -692,6 +699,11 @@ def main(data, raw):
     for w, south, e, n, top in FLAT:
         inside = (Q[:, 0] >= w) & (Q[:, 0] <= e) & (Q[:, 1] >= south) & (Q[:, 1] <= n)
         move = np.where(inside, np.minimum(move, top - old), move)
+    for middle, half, soft, rise in CLIMBS:
+        line = LineString(middle)
+        want = np.interp(shapely.line_locate_point(line, points), *zip(*rise)) - old
+        much = 1 - smooth((shapely.distance(line, points) - half) / soft)
+        move += much * np.where(want > move, free(Q, want > move), 1) * (want - move)
     steps = np.where((rock > 0.02) & (least > BESIDE[0] + fine) & (flat == 0), steps[row, col], 1)
     cm = (np.round(move * 100 / steps) * steps).astype(int)
     cm[(steps == COARSE) & (np.abs(cm) <= COARSE)] = 0  # the last step at the rim: a tenth of all patches had nothing else
