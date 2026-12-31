@@ -1,9 +1,8 @@
 // The playground at the north end of Näckrosdammen (T46), off the city's aerial photos of 2021 and 2025 (CC0), to about half a metre: a round floor of green rubber, pale gravel round it between
 // boulders, and a beach of sand down to the pond. A frame with swings, something to climb, a tower, boulders and stones on the sand are seen; which sort each is was guessed from its shadow.
 // Its beds are in the landuse layer (GROUND in pipeline/small_parks.py), which has lawn under all this.
-import { pointInRing } from '../core/geo.js';
 import { playPlaces } from './kalltorp-play.js';
-import { OVER_PATH } from './over-path.js';
+import { OVER_PATH, standOn } from './over-path.js';
 
 const oval = (x, z, a, b, n = 24) => Array.from({ length: n }, (_, i) => [x + a * Math.cos((i / n) * 2 * Math.PI), z + b * Math.sin((i / n) * 2 * Math.PI)]);
 /** The sand, down to the water. No reeds grow along it. */
@@ -28,6 +27,4 @@ const PLACES = [{
   edge: [],
 }];
 /** What stands on the ground laid above stands as high as that, the boulders beside it on the lawn. */
-export const nackrosPlay = (ctx) => playPlaces(ctx, PLACES).map((place) => ({
-  ...place, things: place.things.map((t) => (NACKROS_GROUND.some(([, ring]) => pointInRing(t.x, t.z, ring.flat())) ? { ...t, y: t.y + OVER_PATH / 10 } : t)),
-}));
+export const nackrosPlay = (ctx) => standOn(NACKROS_GROUND, playPlaces(ctx, PLACES));

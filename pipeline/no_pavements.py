@@ -9,6 +9,7 @@ and a garden wall, fence or hedge (plot-edges.json) less than TIGHT behind it no
 leave gaps, but where the far edge of a pavement is measured it stays. A lane of NARROW needs no wall for that. Nor does anybody
 walk between a street and a busway beside it where the map says nothing, or on the island in the middle of a roundabout. Of the length that the
 survey alone would call bare and that has a tag, the tag says so too for 93 in 100, or 85 if pavements that are paths of their own count against it.
+Between the two carriageways of a street there is grass, tracks, trees or a barrier, and no pavement, unless the map says that there is one (between()).
 "np" is a list of pairs: dm along the street, as it is drawn, and which sides have no pavement from there on: 1 the left, 2 the right, 3 both, 0 neither.
 A lane (LANE) without any has no kerb either, nor has a road built like a highway: 7. src/features/street-index.js reads it.
 """
@@ -41,6 +42,24 @@ ALONGSIDE = 0.9  # cosine of the angle between the two
 RING = 0.97      # how round a ring of streets is, 1 a circle and 0.79 a square: from here on a roundabout,
 LOOP = 0.83      # ... and from here on if one may drive round it in one direction only
 AROUND = 250.0   # m: a longer ring is no roundabout
+ACROSS = 25.0    # m from the middle of one carriageway to that of the other direction: they are one street
+SEEN_PAVED = 35.0  # m round each of these places [x, z] the ground between the carriageways is paved in the aerial photo of 2025, mostly at junctions (or there is no photo: in Mölndal):
+PAVED_BETWEEN = [  # the slabs stay as they are
+    (-3685, 759), (-3752, 783), (-3820, 809), (-3629, 2770), (-3007, 3450), (-3296, 585), (-2926, 1302), (-3104, 1777), (-3155, 1724), (-2901, 1376), (-2769, 345), (-2672, 80),
+    (-2739, 105), (-2674, 60), (-2636, -261), (-2590, 1272), (-2322, 2245), (-2424, 2243), (-2388, 2626), (-2491, 2688), (-2244, 3315), (-2230, 3082), (-2175, 3017),
+    (-2199, 2531), (-1926, 862), (-1907, 10), (-1814, -182), (-1863, -129), (-1669, 875), (-1893, 3071), (-1280, 2941), (-1396, -117), (-1117, 1492), (-918, 721), (-1106, 1808),
+    (520, 2567), (359, 2499), (-25, 1998), (-671, 1633), (-359, 944), (-230, 1072), (-670, 473), (-539, 274), (-741, 405), (-11, -273), (761, 834), (766, 844), (787, 1067),
+    (747, 1092), (629, 942), (628, 946), (131, 789), (161, 946), (91, 967), (20, 988), (1487, 1094), (1417, 1109), (1580, 1089), (1130, 771), (1065, 316), (990, 325),
+    (820, 451), (876, 406), (2272, 1879), (2272, 1965), (2290, 1887), (2355, 1856), (2415, 1811), (2240, 2039), (1984, 2577), (1803, 2251), (1711, 1948), (1519, 1733),
+    (997, 2346), (995, 2367), (1030, 2415), (1121, 2317), (1133, 2226), (1165, 2255), (1230, 2944), (1923, 2602), (1998, 2593), (2089, 2582), (2267, 2497), (2180, 3006),
+    (2640, 2486), (2935, 721), (2969, 728), (1773, 2180), (1791, 2203), (5, -222), (-2916, -289), (-2611, -322), (-2598, -280), (-2676, -1059), (-310, -2203), (-1234, -1849), (-1063, -2498), (-1925, -1516),
+    (-1295, -857), (-1336, -765), (-1386, -670), (-1337, -733), (-1410, -453), (-1429, -511), (-1236, -574), (-1125, -1049), (-1291, -1462), (-412, -1004), (-256, -294),
+    (-34, -409), (320, -484), (277, -544), (521, -645), (504, -713), (131, -2210), (220, -2274), (450, -2413), (1259, -2187), (1285, -2254), (1322, -2315), (1410, -1132),
+    (839, -1115), (881, -1056), (919, -995), (1257, -449), (1322, -508), (2163, -885), (2244, -883), (2400, -399), (2485, -1870), (1944, -2214), (2003, -2169), (2145, -2308),
+    (2383, -2523), (2322, -2446), (2416, -2457), (2228, -2459), (2173, -2292), (2523, -1898), (3572, -1203), (3409, -626), (-4176, -602), (-2901, -2552), (-4350, -1724),
+    (-4315, -2829), (-4330, -2842), (777, -2689), (877, -2666), (949, -2624), (1175, -2708), (1363, -2586), (1997, 5049), (1901, 5031), (3003, 4680), (3000, 4520), (3010, 4592),
+    (2779, 5044), (2960, 4736), (2996, 4803), (3015, 4767), (3035, 4731), (401, -3026), (377, -3092), (-1481, -3003), (-1466, -2925), (-4206, 5057), (-4083, 5027),
+]
 SHORT = 10.0     # m: a shorter stretch is a gap in the map, not in the pavement
 
 
@@ -166,6 +185,56 @@ def islands(streets):
     return sides
 
 
+def between(segs, ways):
+    """Marks the side of a carriageway that lies towards the one of the other direction: the left, as one drives on the right. Its kerb stays, also where the other side has no pavement either. ways: those one drives on."""
+    streets = [s for s in segs if s["t"] == "road" and s["c"] in PAVED and s.get("ow") == 1 and s.get("n") and not s.get("tu") and not s.get("br")]
+    lines = [line_of(s["p"], 0.1) for s in streets]
+    tree = STRtree(lines)
+    shapes = [line_of(w["g"]) for w in ways]
+    mapped = STRtree(shapes)
+
+    def other_way(s, line, at):
+        p, (ux, uy) = line.interpolate(at), heading(line, at)
+        if any(math.hypot(p.x - x, p.y + z) < SEEN_PAVED for x, z in PAVED_BETWEEN):
+            return False
+        ray = LineString([(p.x, p.y), (p.x - uy * ACROSS, p.y + ux * ACROSS)])
+        for i in tree.query(ray, predicate="intersects"):
+            if streets[i] is s or streets[i]["n"] != s["n"]:
+                continue
+            vx, vy = heading(lines[i], lines[i].project(lines[i].intersection(ray).centroid))
+            if ux * vx + uy * vy < -ALONGSIDE:
+                return True
+        return False
+
+    def walked(line, at):
+        """The map says that there is a pavement on the left."""
+        k = nearest_way(line, at / line.length, shapes, mapped)
+        if k is None:
+            return False
+        (ux, uy), (vx, vy) = heading(line, at), heading(shapes[k], shapes[k].project(line.interpolate(at)))
+        left, tags = "left" if ux * vx + uy * vy > 0 else "right", ways[k]["t"]
+        return (tags.get(f"sidewalk:{left}") or tags.get("sidewalk:both") or tags.get("sidewalk")) in ("yes", "both", left)
+
+    for s, line in zip(streets, lines):
+        n = max(1, round(line.length / STEP))
+        step, old = line.length / n, s.get("np", [])
+        runs = steady([other_way(s, line, at) and not walked(line, at) for at in [(i + 0.5) * step for i in range(n)]], step)
+        if not any(on for on, _, _ in runs):
+            continue
+        marks = []
+        for on, first, _ in runs:
+            at = round(first * step * 10)
+            near = min(old[::2], key=lambda m: abs(m - at), default=at)
+            marks.append((near if abs(near - at) < SHORT * 10 else at, on))  # no stub of a pavement between two stretches without one
+        np = []
+        for at in sorted({m for m, _ in marks} | set(old[::2])):
+            bits = next((old[i + 1] for i in range(len(old) - 2, -1, -2) if old[i] <= at), 0)
+            bits |= LEFT if [on for m, on in marks if m <= at][-1] else 0
+            if not np or np[-1] != bits:
+                np += [at, bits]
+        s["np"] = np
+
+
 def fix(segs, ways, kerbs, walls):
     """kerbs: kerbs.json. walls: plot-edges.json. Marks the streets. Returns the metres of street side without a pavement by class, and those of lanes without a kerb."""
     own = Lines([line_of(w["g"]) for w in ways if w["t"].get("footway") == "sidewalk"])  # pavements that the map has as paths of their own
@@ -220,6 +289,7 @@ def fix(segs, ways, kerbs, walls):
             stretches += [round(line.length * 10 * first / n), bits]
         if any(stretches[1::2]):
             s["np"] = stretches
+    between(segs, ways)
     seen_streets.pavements(segs)
     return none
 

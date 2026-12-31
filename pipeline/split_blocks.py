@@ -366,9 +366,9 @@ def main(data):
     layer = json.loads(path.read_text())
     blds = layer["buildings"]
     for corner, corners, houses in blocks():
-        if any(tuple(ring[:2]) == corner and len(ring) == corners * 2 for _, ring, *_ in houses):
+        if any(tuple(ring[:len(corner)]) == corner and len(ring) == corners * 2 for _, ring, *_ in houses):
             sys.exit(f"a piece of the block at {corner} looks like the block and would be cut again: begin its ring at another corner")
-        at = next((i for i, b in enumerate(blds) if tuple(b["r"][0][:2]) == corner and len(b["r"][0]) == corners * 2), None)
+        at = next((i for i, b in enumerate(blds) if tuple(b["r"][0][:len(corner)]) == corner and len(b["r"][0]) == corners * 2), None)
         if at is None:
             print(f"no outline of {corners} corners at {corner}: cut already, or mapped anew")
             continue
