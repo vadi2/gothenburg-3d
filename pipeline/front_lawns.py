@@ -30,8 +30,6 @@ AREAS = [
     ("garden", [(-1124, -1237), (-1066, -1236), (-1065, -1225), (-1124, -1226)]),
     ("garden", [(-1065, -1258), (-1047, -1257), (-1045.5, -1246), (-1047, -1236), (-1043.5, -1224), (-1064, -1222)]),
     ("garden", [(-1044, -1257), (-1024, -1257), (-1022, -1250), (-1037, -1224), (-1041, -1226), (-1044.5, -1237), (-1042.8, -1246)]),
-    # Stora Nygatan's little square
-    ("plaza", [(303, 308), (311, 312.5), (322, 312.5), (331, 309), (337, 312), (336, 318), (329, 326), (318, 337), (308.5, 337), (307.5, 322)]),
     # between the houses and the pavement on Stampgatan, where the grid has the grass of the river bank
     ("plaza", [(837.5, -60), (884, -60), (884, -51.5), (837.5, -51)]),
     # before the café at the park, where the terrain's grid has half the grass of the park

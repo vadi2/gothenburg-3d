@@ -8,7 +8,7 @@ import { Grid } from './spatial.js';
 
 const HAGA = new Set(['Haga Nygata', 'Haga Östergata', 'Kaponjärgatan', 'Frigångsgatan', 'Bergsgatan', 'Mellangatan', 'Västra Skansgatan', 'Östra Skansgatan', 'Skolgatan']);
 const SQUARES = new Set(['Kungstorget']); // seen in the photo that the setts in arcs are made from
-const DARK = new Set(['Magasinsgatan', 'Vallgatan']);
+const DARK = new Set(['Magasinsgatan', 'Vallgatan']); // where the map says setts: south of Södra Larmgatan, Magasinsgatan is an ordinary street of asphalt on the city's aerial photo of 2025
 const SLABS = new Set(['Kungsgatan', 'Postgatan', 'Köpmansgatan']); // large slabs in rows, where they are for walking only
 export const WIDE = new Set(['Kungsportsavenyen']); // footways of some 15 m, paved in strips from the kerb to the houses
 // Red of the vertex colour: tells street-surfaces.js which setts these are. Other paving has up to 0.49, bunkers over 0.65.
@@ -49,7 +49,7 @@ export function settStreet(s) {
   const pavers = paverYard(s);
   if (pavers || !s.n) return pavers;
   if (sharedSetts(s)) return 'dark';
-  const kind = HAGA.has(s.n) || SQUARES.has(s.n) ? 'haga' : DARK.has(s.n) ? 'dark' : !walkingOnly(s) ? null : SLABS.has(s.n) ? 'slabs' : 'mixed';
+  const kind = HAGA.has(s.n) || SQUARES.has(s.n) ? 'haga' : DARK.has(s.n) && s.s === 2 ? 'dark' : !walkingOnly(s) ? null : SLABS.has(s.n) ? 'slabs' : 'mixed';
   const n = s.p.length;
   return kind && (inInnerCity(s.p[0] / 10, -s.p[1] / 10) || inInnerCity(s.p[n - 2] / 10, -s.p[n - 1] / 10)) ? kind : null;
 }
