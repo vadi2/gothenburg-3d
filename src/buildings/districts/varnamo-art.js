@@ -8,7 +8,7 @@ const AROUND = 0.26; // m kept free of windows round an opening
 
 export const VARNAMO = {
   /** A wall from `foot` metres up, plastered in `wall`, with `rows` of windows: { y middle, w, h, at: [middles], bars, frame, trim: [colour, width], head: 1 for a cornice, or the middle of the one window that has a small gable on it too, tips: 1 for such a gable on every one, sill, arch: 1 for a half-round top above `h` }.
-   * `ledges`: [height, thick, out, colour]; `top`: where the wall ends if not at the eaves, `brick`: laid in brick; `down`: 1 on a row of doors that go on down to the pavement; `gap`: [from, to, up to] left open for a door. A passage through the house is left open by itself. */
+   * `ledges`: [height, thick, out, colour]; `top`: where the wall ends if not at the eaves, `brick`: laid in brick; `down`: 1 on a row of doors that go on down to the pavement; `gap`: [from, to, up to] left open for a door. A passage through the house is left open by itself (not with `part`). */
   rows({ t, at: put, nx, ny, paint, brick, plaster, flat, pane, box, quad }, { wall, foot = 0, top: up, brick: laid, frame, rows, ledges = [], gap }, { L, eaves, cap, base, gates, foot: ground }) {
     const top = up ?? eaves, open = [...(gates ?? []).map(([s0, s1, , y]) => [s0 * L, s1 * L, y - base]), ...(gap ? [gap] : [])].filter((o) => o[2] > foot).sort((a, b) => a[0] - b[0]);
     /** What is left of the wall between the openings that reach over `y`. */
@@ -35,7 +35,7 @@ export const VARNAMO = {
         if (r.tips || r.head === m) quad([[a - 0.2, top + 0.15], [b + 0.2, top + 0.15], [m + 0.02, top + 0.6], [m - 0.02, top + 0.6]], 0.2);
       }
     }
-    for (const [y, h, out, hex] of ledges) { paint(hex ?? wall); for (const [a, b] of pieces(y)) box(a, b, y, y + h, out); }
+    for (const [y, h, out, hex] of ledges) { paint(hex ?? wall); const cut = [y, ...open.map((o) => o[2]).filter((v) => v > y && v < y + h).sort((a, b) => a - b), y + h]; for (let i = 1; i < cut.length; i++) for (const [a, b] of pieces(cut[i - 1])) box(a, b, cut[i - 1], cut[i], out); }
   },
   /** The ground floor closed with `wall` up to `top` metres but for its shop windows, `at`: [from, to, 1 for a door]; the glass and what stands behind it are the house's own, or plain panes with `glass`, for a house without windows down to the pavement. `frame`: of the windows, from 0.45 to
    * `head` metres; `stone`: colour of the foot; `grooves`: level joints in this colour; `band`: [from, to, colour] over the windows; `piers`: { at, w, hex } in stone; `marble`: band and piers of it, and the wall too with 2. */
