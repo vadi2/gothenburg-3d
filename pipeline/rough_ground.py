@@ -5,7 +5,7 @@ Usage: python3 -I pipeline/rough_ground.py [public/data]    after seen_ground.py
 Outlines by eye off the city's aerial photo of 2025 (Ortofoto, CC0), to about a metre: x east and z south in m, as GROUND of seen_ground.py, which lays them.
 The photo is of April: the grass is straw-coloured, and stays so here, as on the other waste ground. A lawn that building_sites.py or rail_yards.py found there and that reaches into it dries up as a whole.
 """
-import json, pathlib, sys
+import json, math, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 from shapely.geometry import Polygon
@@ -16,7 +16,7 @@ import seen_ground
 from car_park_ground import shape
 
 GREY, BALLAST, DRY = {"c": "bare", "yard": 5}, {"c": "bare", "yard": 24}, {"c": "meadow", "yard": 12}
-RED, LAWN, GRAVEL = {"c": "bare", "yard": 4}, {"c": "grass"}, {"c": "gravel"}
+RED, LAWN, GRAVEL = {"c": "bare", "yard": 4}, {"c": "grass"}, {"c": "gravel", "yard": 9}
 
 ROUGH = {
     "between the railway and the ramp east of Backaplan": [
@@ -68,6 +68,19 @@ def fence(path):
     path.write_text(json.dumps({"fences": sorted(rows, key=lambda f: f["p"])}, separators=(",", ":")), encoding="utf-8")
 
 
+STEP, SWAY = 2.5, 1.1  # m between the corners of a ragged edge, and how far they stray
+
+
+def ragged(points):
+    """An outline as grass has it: a corner every STEP, moved by waves of 7 to 19 m that depend on the place alone, so pieces that share an edge still share it."""
+    out = []
+    for (ax, az), (bx, bz) in zip(points, points[1:] + points[:1]):
+        n = max(1, round(math.hypot(bx - ax, bz - az) / STEP))
+        out += [(ax + (bx - ax) * i / n, az + (bz - az) * i / n) for i in range(n)]
+    wave = lambda a, b: SWAY * (0.5 * math.sin(a * 0.89 + 1.3 * math.sin(b * 0.61)) + 0.5 * math.sin(b * 0.47 + 1.9 * math.sin(a * 0.33)))
+    return [(x + wave(x, z), z + wave(z + 40, x - 70)) for x, z in out]
+
+
 def dry_up(path):
     """The lawns on building sites (4) and beside railways (24) of which at least a tenth lies in what is dry here."""
     layer = json.loads(path.read_text(encoding="utf-8"))
@@ -86,4 +99,4 @@ if __name__ == "__main__":
     data = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "public/data")
     fence(data / "park-fences.json")
     dry_up(data / "landuse.json")
-    seen_ground.main(data, ROUGH, [])
+    seen_ground.main(data, {place: [(mark, points if mark is GREY else ragged(points)) for mark, points in pieces] for place, pieces in ROUGH.items()}, [])  # grey is rolled gravel with an edge

@@ -106,7 +106,7 @@ const SURFACES = {
   museumgravel: ['#a09084', GRAVEL, '#ffffff', 0], museumwalk: ['#b2ad9f', GRAVEL, '#ffffff', 0], museumslab: ['#a08d84', ASPHALT, '#ffffff', 0], museumlawn: ['#6c7a3f', LAWN, '#ffffff', 0], // yards/museum-forecourt.js: every path ends at them too
   yardgrey: ['#84888c', ASPHALT, '#ffffff', 0], yardstone: ['#8c877e', ASPHALT, '#ffffff', 0], // yards/allotment-square.js, masthugg-terrace-yard.js: every path ends at them, see yards/laid-ground.js
   yardgravel: ['#7e7e79', GRAVEL, '#ffffff', 0], yardgrit: ['#686a6a', GRAVEL, '#ffffff', 0], ironyard: ['#686560', GRAVEL, '#ffffff', 0], // yards/steel-yards.js
-  craneyard: ['#8b8887', ASPHALT, '#ffffff', 0], containeryard: ['#a09a94', GRAVEL, '#ffffff', 0], containersand: ['#ad9780', GRAVEL, '#ffffff', 0], // yards/crane-yard.js
+  craneyard: ['#777574', ASPHALT, '#ffffff', 0], containeryard: ['#8b847d', GRAVEL, '#ffffff', 0], containersand: ['#9a836c', GRAVEL, '#ffffff', 0], // yards/crane-yard.js
   storegravel: ['#757574', GRAVEL, '#ffffff', 0], // yards/rail-store.js
   dogwood: ['#4f342f', LAWN, '#ffffff', 0], // yards/lundby-wild.js
   roughgrass: ['#8b8650', LAWN, '#ffffff', 0], // as the meadows beyond the edge of the map: riding-ground.js

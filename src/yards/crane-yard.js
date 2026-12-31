@@ -82,11 +82,13 @@ export const LORRIES = [[[-774.8, -2451.6], [-781.8, -2447.2], 3.6, '#d9dad5', '
 const [CX, CZ] = [Math.cos(4.4 * Math.PI / 180), Math.sin(4.4 * Math.PI / 180)];
 /** Rows of containers side by side: `n` of them from the first one's middle to the east, 2.44 m each. */
 const row = (n, x, z) => Array.from({ length: n }, (_, i) => [+(x + i * 2.46 * CX).toFixed(2), +(z + i * 2.46 * CZ).toFixed(2)]);
+const of = (n, paint) => Array(n).fill(paint);
 /** As GOODS in brunnsbo-works.js. */
 export const GOODS = [
-  ['container', -0.077, ['blue', 'blue', 'works', 'blue', 'sky'], 1, [1, 1.1, 1], ...row(13, -957.3, -2335.2)],
-  ['container', -0.077, ['sky', 'teal', 'sky', 'blue', 'sky', 'works'], 1, [1, 1.1, 1], ...row(13, -968.8, -2322.7), ...row(13, -971.6, -2316.5)],
-  ['container', -0.077, ['sky', 'blue', 'teal', 'sky', 'sky'], 1, [1, 1.1, 1], ...row(19, -974, -2304.2)],
+  ['container', -0.077, [...of(7, 'faded'), 'azure', 'sky', ...of(4, 'dusk')], 1, [1, 1.1, 1], ...row(13, -957.3, -2335.2)],
+  ['container', -0.077, ['faded', ...of(11, 'sky'), 'azure'], 1, [1, 1.1, 1], ...row(13, -968.8, -2322.7)],
+  ['container', -0.077, ['dusk', ...of(7, 'sky'), ...of(5, 'dusk')], 1, [1, 1.1, 1], ...row(13, -971.6, -2316.5)],
+  ['container', -0.077, [...of(8, 'faded'), ...of(5, 'sky'), ...of(6, 'dusk')], 1, [1, 1.1, 1], ...row(19, -974, -2304.2)],
   ['skip', -0.05, ['works'], 1, [1.25, 1.3, 1.5], [-972, -2323.2]],
   ['skip', 0.31, ['rust', 'slate', 'red'], 1, [1.15, 1.3, 1.25], [-789.7, -2399.7], [-787.1, -2401.4], [-784.4, -2401.2]],
 ];

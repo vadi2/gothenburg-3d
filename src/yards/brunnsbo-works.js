@@ -21,6 +21,7 @@ export const WORKS = [
 /** Linear colours: old paint and planks, some packs wrapped in foil */
 export const PAINTS = {
   works: [0.011, 0.136, 0.429],
+  faded: [0.112, 0.235, 0.367], azure: [0.05, 0.31, 0.48], dusk: [0.227, 0.301, 0.413], // old blue: crane-yard.js
   blue: [0.035, 0.125, 0.25], teal: [0.05, 0.2, 0.26], sky: [0.2, 0.33, 0.42], rust: [0.14, 0.066, 0.04], red: [0.26, 0.05, 0.04], green: [0.06, 0.135, 0.05], lime: [0.14, 0.32, 0.13],
   yellow: [0.5, 0.31, 0.02], orange: [0.36, 0.17, 0.08], pale: [0.42, 0.42, 0.4], white: [0.55, 0.56, 0.56], grey: [0.2, 0.2, 0.2], slate: [0.12, 0.13, 0.135], wood: [0.43, 0.31, 0.18], fresh: [0.6, 0.48, 0.29],
 };

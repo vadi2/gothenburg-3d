@@ -7,10 +7,10 @@ The first two are drawn by `src/yards/crane-yard.js` and `src/features/crane-yar
 counterweights. North: three jibs of 11 to 16 m on wheels, side by side. Middle: one yellow crane on its legs with the boom up, about 31 m high; trailers and two lorries with white boxes and green cabs. South: one row of dark containers, two high, 31 m long.
 East: boxes, a blue tank and a second crane, light green, folded.
 
-**The containers, (-955, -2321).** Four rows, side to side, long sides north and south: three of 13 and one of 19, all of 20 feet, one high; dark blue in the north, paler to the south, one or two teal. Pale stone underfoot, a strip of sand before the last row.
+**The containers, (-955, -2321).** Four rows, side to side, long sides north and south: three of 13 and one of 19, all of 20 feet, one high, all in old, faded blue: `#5e85a3` in the north, `#7c9bb2` and greyer in the others. Pale stone underfoot, a strip of sand before the last row.
 The house the map had at (-968, -2331) is gone: containers and a small lorry stand there.
 
-**The tram depot on Ringön, (-250, -1705).** Asphalt from wall to wall, the rails sunk in it; the strip along the north side, 5 to 8 m wide and 250 m long, is brown gravel.
+**The tram depot on Ringön, (-250, -1705).** Asphalt from wall to wall, the rails sunk in it; the strip along the north side, 5 to 8 m wide and 250 m long, is red-brown grit.
 
 **Waste ground.** Rough, straw-coloured grass in April, with grey or reddish gravel where lorries drive: between the railway and the ramp east of Backaplan (-50, -2130); the driving school's four places south of it (-185, -2075); along the railway (-369, -2354);
 by the heaps of gravel at Backavägen (-610, -2115); the plot by the bridge over Kvillebäcken (-720, -1200), grey all over but for one tongue of grass.
