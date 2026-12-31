@@ -9,7 +9,7 @@ import { onto } from './corner-turrets.js';
 import { archivolt } from './sveahuset.js';
 
 const WALL = paint('#cfad79', 'ochre'), YARD = paint('#cbb48c', 'ochre'), FOOT = paint('#a39787', 'ochre'), LEDGE = paint('#b9ae9c', 0), BRICK = paint('#ab6544', 0), DARKER = paint('#97563a', 0), STONE = paint('#c2b7a2', 0), COVE = paint('#cdb184', 0);
-const SASH = paint('#3b2a23', 0), OAK = paint('#a8743a', 'wood'), GATE = paint('#5d4230', 'wood'), TILE = paint('#a5553c', 'tile'), SHEET = paint('#8e3630', 'copper'), FLUE = paint('#6b2c2a', 0), SLOT = paint('#2c1b1a', 0), WHITE = paint('#e8e6df', 0), FLAG = paint('#b3272c', 0), IRON = paint('#2b2d2e', 0);
+const SASH = paint('#3b2a23', 0), OAK = paint('#a8743a', 'wood'), GATE = paint('#5d4230', 'wood'), TILE = paint('#99604a', 'tile'), SHEET = paint('#8e3630', 'copper'), FLUE = paint('#6b2c2a', 0), SLOT = paint('#2c1b1a', 0), WHITE = paint('#e8e6df', 0), FLAG = paint('#b3272c', 0), IRON = paint('#2b2d2e', 0);
 const UP = [0, 1, 0], DOWN = [0, -1, 0];
 
 const L = 48.46, D = 19.95, EAVES = 9.2, RIDGE = 12.4, PLINTH = 1.45, OVER = 0.42;

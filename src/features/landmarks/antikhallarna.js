@@ -9,8 +9,8 @@ import { onto } from './corner-turrets.js';
 import { corbels } from './masonry.js';
 import { archivolt } from './sveahuset.js';
 
-const WALL = paint('#e6d9b8', 'ochre'), BAND = paint('#e9ddc0', 'ochre'), TRIM = paint('#eee4cb', 0), DEEP = paint('#cbbd9b', 0), PLAIN = paint('#d8ccb0', 'ochre'), FOOT = paint('#8a8782', 'granite');
-const SASH = paint('#4a3730', 0), OAK = paint('#3f2d27', 'wood'), PIPE = paint('#49352d', 0), SHEET = paint('#b4bab4', 'copper'), DECK = paint('#a5aaa8', 'roofing'), GREEN = paint('#a3b8a2', 'copper'), GLASS = paint('#5c6f78', 'pane'), IRON = paint('#24272a', 0), LAMP = paint('#f3e2b4', 'paneLit');
+const WALL = paint('#e6d9b8', 'ochre'), BAND = paint('#e9ddc0', 'ochre'), TRIM = paint('#eee4cb', 'ochre'), DEEP = paint('#cbbd9b', 'ochre'), PLAIN = paint('#d8ccb0', 'ochre'), FOOT = paint('#8a8782', 'granite');
+const SASH = paint('#4a3730', 0), OAK = paint('#3f2d27', 'wood'), PIPE = paint('#49352d', 0), SHEET = paint('#b4bab4', 'copper'), DECK = paint('#a5aaa8', 'roofing'), GREEN = paint('#8db095', 'copper'), GLASS = paint('#5c6f78', 'pane'), IRON = paint('#24272a', 0), LAMP = paint('#98a19c', 'paneLit');
 const UP = [0, 1, 0], DOWN = [0, -1, 0];
 
 const W = -4.1, N = -22.4, E = 43.7, CUT = 2.2;
