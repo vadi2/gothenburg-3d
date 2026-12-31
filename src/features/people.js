@@ -1065,7 +1065,7 @@ export default {
       return found.sort((a, b) => a.d - b.d);
     }
     ctx.crowd = {
-      get groups() { return groups; }, stops: quays, add: addGroup, platformSpot, wayFree, pathsNear, badSpot, isOut,
+      get scanned() { return scanned; }, get groups() { return groups; }, stops: quays, add: addGroup, platformSpot, wayFree, pathsNear, badSpot, isOut,
       remove(g) { const i = groups.indexOf(g); if (i >= 0) { groups.splice(i, 1); count -= g.members.length; } },
       /** Where each of a group stands: [x, z]. */
       placesOf(g) {
