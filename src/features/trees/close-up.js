@@ -165,7 +165,7 @@ function barkOn(THREE, limbs) {
     let first;
     return corners.map((p, i) => {
       off.subVectors(p, on.from);
-      // Sculpted limbs swing beside their straight line, by more than they are thick: which side of the wood this is, the wood itself says
+      // Sculpted limbs swing beside their straight line, in places by more than they are thick: which side of the wood this is, the wood itself says
       let a = Math.atan2(normals[i].dot(on.down), normals[i].dot(on.side)) - SEAM;
       if (a < 0) a += 2 * Math.PI;
       first ??= a;
