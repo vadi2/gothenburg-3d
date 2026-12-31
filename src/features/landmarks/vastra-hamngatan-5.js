@@ -1,4 +1,4 @@
-// Västra Hamngatan 5 on the corner of Drottninggatan: built 1838 in two storeys for the merchant Levgren, raised by a third and given its dress of the new Renaissance in 1881. Pale rose, two
+// Västra Hamngatan 5 on the corner of Drottninggatan: built 1838 in two storeys for the merchant Levgren, raised by a third and given its dress of the new Renaissance in 1881; its shop windows and dormers came with an insurance company soon after 1900. Pale rose, two
 // crossed-armed herms beside the middle window, pairs of fluted flat pillars, a pale mansard with round-topped dormers, and an ochre yard with a round stair in its corner.
 // After docs/reference/skandiahuset.md: photographs in the national register, the edge of the roof (14.2 m over the street) and the yard from the city's base map, the roofs from the air photo of 2025.
 // Guesses: the front on Drottninggatan (only its western end is in a photograph: here plainer than the main front, eleven windows long), the place of its gate, the height of the ridge.
@@ -135,10 +135,14 @@ function yard(p, f, drop) {
   // The round stair in the corner, standing free above the eaves, with a tall window of coloured lights at its top.
   const c = [YX1 - 0.2, YZ0 + 0.2], r = 2.3, K = 8, P = (i, q = r) => { const a = Math.PI - (i / K) * (Math.PI / 2); return [c[0] + Math.cos(a) * q, c[1] + Math.sin(a) * q]; };
   for (let i = 0; i < 4 * K; i++) { const a = P(i), b = P(i + 1), m = ((i + 0.5) / K) * (Math.PI / 2), n = [-Math.cos(m), Math.sin(m)], a2 = P(i, r + 0.25), b2 = P(i + 1, r + 0.25); wallTo(f, OCHRE, a, b, i < K ? -drop : 13.9, 16.2, n); wallTo(f, WHITE, a2, b2, 16.2, 17.6, n); f.quad(PALE, [a[0], 16.2, a[1]], [b[0], 16.2, b[1]], [b2[0], 16.2, b2[1]], [a2[0], 16.2, a2[1]], DOWN); f.tri(WHITE, [c[0], 18, c[1]], [a2[0], 17.6, a2[1]], [b2[0], 17.6, b2[1]], UP); }
-  { const n = [-Math.SQRT1_2, Math.SQRT1_2], q = [c[0] + n[0] * r * 0.995, c[1] + n[1] * r * 0.995]; f.window(q[0], q[1], ...n, 12.9, 1.5, 2.9, { ...o, bars: [2, 2], fw: 0.08, out: 0.06, lit: 0.8, depth: 0.05 }); for (const y of [3.9, 7.9]) f.window(q[0], q[1], ...n, y, 0.9, 1.9, { ...o, out: 0.06, depth: 0.05 }); }
+  { const n = [-Math.SQRT1_2, Math.SQRT1_2], q = [c[0] + n[0] * r * 0.995, c[1] + n[1] * r * 0.995]; f.window(q[0], q[1], ...n, 12.9, 1.5, 2.9, { ...o, bars: [2, 2], fw: 0.08, out: 0.06, lit: 0.8, depth: 0.05 }); const l = [-Math.cos(0.3), Math.sin(0.3)]; for (const y of [3.9, 7.9]) f.window(c[0] + l[0] * r * 0.995, c[1] + l[1] * r * 0.995, ...l, y, 0.9, 1.9, { ...o, out: 0.06, depth: 0.05 }); }
+  // Black pipes on both sides of it, a balcony on the wing to the right.
+  f.drain({ a: [YX0, YZ0], b: [YX1, YZ0], n: [0, 1], len: YX1 - YX0 }, YX1 - YX0 - 2.75, 1.4, EAVES - 0.3, { hex: BLACK, out: 0.2 }); f.drain({ a: [YX1, YZ0], b: [YX1, YZ1], n: [-1, 0], len: YZ1 - YZ0 }, 2.75, 1.4, EAVES - 0.3, { hex: BLACK, out: 0.2 });
+  f.block(YX1, 17.55, -1, 0, 2.7, 5.5, 5.64, 1, BLACK); for (const y of [6.1, 6.6]) { p.limb([YX1 - 0.97, y, 16.22], [YX1 - 0.97, y, 18.88], 0.02, 0.02, BLACK, 4); for (const z of [16.22, 18.88]) p.limb([YX1, y, z], [YX1 - 0.97, y, z], 0.02, 0.02, BLACK, 4); } for (const z of [16.22, 17.55, 18.88]) p.limb([YX1 - 0.97, 5.6, z], [YX1 - 0.97, 6.6, z], 0.025, 0.025, BLACK, 4);
   f.quad(SETTS, [YX0, 1.4, YZ0], [YX1, 1.4, YZ0], [YX1, 1.4, YZ1], [YX0, 1.4, YZ1], UP);
 }
 
+const YARD_LIGHT = { rise: 0, trim: 0.15, frame: PALE, bar: PALE, bars: [2, 0], fw: 0.05 };
 function roofs(p, f) {
   const o = 0.55, a = 1.05, mx = -6.45, mz = 7.25, end = S;
   // The pale mansard to both streets, hipped at the corner.
@@ -157,7 +161,7 @@ function roofs(p, f) {
   // Dormers: two on each side of a broad one on the main front, one over each window on the other, wide ones to the yard.
   for (const c of [-7.6, -4.2, 4.2, 7.6]) roundDormer(f, E + 0.4, M + c, EAST, 14.3, 1.4, 1.78, 1.6, [0], SHEET); roundDormer(f, E + 0.45, M, EAST, 14.3, 3.05, 1.8, 1.7, [-0.72, 0.72], SHEET);
   for (let i = 0; i < 11; i++) if (i) roundDormer(f, E - ((E - X9) * (i + 0.5)) / 11, N - 0.4, NORTH, 14.3, 1.4, 1.78, 1.6, [0], SHEET);
-  for (const x of [-26.2, -21.4]) f.dormer(x, YZ0 + 0.25, 0, 1, 14.4, 2.2, 1.7, 1.7, WHITE, WHITE, { rise: 0, trim: 0.3, frame: PALE, bar: PALE, bars: [2, 0], fw: 0.05 });
+  for (const x of [-26.2, -21.4]) f.dormer(x, YZ0 + 0.25, 0, 1, 14.4, 2.2, 1.7, 1.7, WHITE, WHITE, YARD_LIGHT); f.dormer(YX1 - 0.25, 18.4, -1, 0, 14.4, 2.2, 1.7, 1.7, WHITE, WHITE, YARD_LIGHT);
   for (const [x, z] of [[-3.4, 14.5], [-3.4, 18.6]]) skylight(f, x, KNEE + 0.1 + ((E - a - x) * (RIDGE - KNEE - 0.1)) / (E - a - mx), z, [-1, 0], (RIDGE - KNEE - 0.1) / (E - a - mx), 0.6, 0.8, BLACK);
   for (const [x, z] of [[-7.6, 19.4], [-9.5, 6.6], [-20.5, 7.6], [-31.6, 9.5]]) f.chimney(x, z, KNEE, 19.2, 0.75, 1.1, WHITE);
 }

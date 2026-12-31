@@ -1,4 +1,4 @@
-// Skandiahuset, Västra Hamngatan 2 on the corner of Södra Hamngatan, built 1909 to 1911 for an insurance company after drawings by Gustaf Wickman: six floors of granite, smooth and rock-faced
+// Skandiahuset, Västra Hamngatan 2 on the corner of Södra Hamngatan, built 1909 to 1911 for an insurance company after drawings by Gustaf Wickman: six floors of stone, smooth and rock-faced
 // in turns, a round corner over the door, columns on hanging consoles along the top floor, a balustrade with urns, and behind it a floor clad in copper under a copper roof.
 // After docs/reference/skandiahuset.md: one photograph in the national register, the edge of the roof (22.9 m over the street) from the city's base map, the roof from the air photo of 2025.
 // Guesses: the height of the copper floor and its ridge, the light court to the east below the roof, the plain walls over the neighbours, the inside of the ground floor.
@@ -10,8 +10,8 @@ import { archivolt, dome } from './sveahuset.js';
 
 export const CORNER = { origin: [-212, 176], heading: 16.2, sea: 3, fine: true };
 
-const STONE = paint('#b9af9e', 'ochre'), ROUGH = paint('#a99f8e', 'granite'), DEEP = paint('#9d9383', 'ochre'), FIELD = paint('#aca290', 'ochre'), FOOT = paint('#98907f', 'granite'), PLAIN = paint('#b5ab98', 'ochre');
-const SASH = paint('#3b302b', 0), OAK = paint('#3e2c22', 'wood'), COPPER = paint('#6f9c87', 'copper'), ROOF = paint('#7dab95', 'copper'), DARK = paint('#4c6a5d', 'copper'), DECK = paint('#8c918c', 'roofing');
+const STONE = paint('#b3aea4', 'ochre'), ROUGH = paint('#a29c92', 'granite'), DEEP = paint('#979186', 'ochre'), FIELD = paint('#a19b8f', 'ochre'), FOOT = paint('#918c82', 'granite'), PLAIN = paint('#afa99d', 'ochre');
+const SASH = paint('#3b302b', 0), OAK = paint('#3e2c22', 'wood'), COPPER = paint('#5f7264', 'copper'), ROOF = paint('#7dab95', 'copper'), DARK = paint('#4c6a5d', 'copper'), DECK = paint('#8c918c', 'roofing');
 const CLOTH = paint('#ddd8cc', 0), IRON = paint('#25282a', 0), POT = paint('#34373a', 0), BUSH = paint('#33482f', 0), LAMP = paint('#e9dfc6', 'paneLit');
 
 const W = -1.6, N = 1.5, E = 13.15, S = 22.2, R = 2.4, NORTH = [0, -1], WEST = [-1, 0], H = Math.SQRT1_2, DIAG = [-H, -H];
@@ -46,6 +46,8 @@ function bay(p, f, x, z, n, step, w, gable) {
   const a = w * 0.76, r = a / 2, y = 19.72, h = 1.95, s = y + h - r;
   f.window(x, z, ...n, y, a, h, { ...pane, arch: true, lit: 0.4 }); archivolt(f, x, z, n, s, r + 0.1, 0.17, 0.12, 9, STONE); g.block(x, z, ...n, 0.2, y + h + 0.05, y + h + 0.36, 0.2, DEEP);
   { const b = onto(x, z, n)(0, 0, -0.27); g.block(b[0], b[2], ...n, a, s - 0.06, s + 0.04, 0.05, SASH); }
+  // Bars like a fan in its round head: half a ring and two spokes.
+  { const q = (c, l) => at(Math.cos(c) * l, s + Math.sin(c) * l, -0.24), o = [n[0], 0, n[1]], half = r * 0.5; for (let i = 0; i < 6; i++) g.quad(SASH, q((i * Math.PI) / 6, half), q(((i + 1) * Math.PI) / 6, half), q(((i + 1) * Math.PI) / 6, half + 0.04), q((i * Math.PI) / 6, half + 0.04), o); for (const c of [0.25, 0.75].map((v) => v * Math.PI)) { const t = 0.025; g.quad(SASH, q(c - t / half, half), q(c + t / half, half), q(c + t / r, r), q(c - t / r, r), o); } }
   for (const k of [-1, 1]) { const q = at(k * (r + 0.19), 0); f.block(q[0], q[2], ...n, 0.18, 19.55, s, 0.11, STONE); }
   if (gable) { const b = 8.55, t = 9.12, k = w / 2 + 0.3; f.block(x, z, ...n, k * 2, b - 0.14, b, 0.3, STONE); f.tri(STONE, at(-k, b, 0.24), at(k, b, 0.24), at(0, t, 0.24), [n[0], 0, n[1]]); for (const q of [-1, 1]) f.quad(DEEP, at(q * k, b, 0), at(q * k, b, 0.3), at(0, t, 0.3), at(0, t, 0), [n[1] * q, 1, -n[0] * q]); }
 }
@@ -66,8 +68,8 @@ function shop(p, f, x, z, n, w) {
   f.block(x, z, ...n, w + 0.3, 0.83, 0.95, 0.2, STONE);
   for (let i = 0; i < 15; i++) { const a = (Math.PI * (i + 0.5)) / 15, q = at(-Math.cos(a) * (w / 2 + 0.32), 3.3 + Math.sin(a) * 2.02, 0.03); p.ball(0.1, STONE, ...q); }
   for (const u of [-w / 3, 0, w / 3]) { const q = at(u, 0); f.window(q[0], q[2], ...n, 0.3, w * 0.24, 0.34, { frame: DEEP, bar: IRON, fw: 0.05, out: 0.14, bars: [3, 0], thick: 0.02, lit: 0, proud: 0.12, depth: 0 }); }
-  dome(f, x, z, n, w + 0.35, 3.2, 2.02, 1.35, CLOTH);
-  for (let i = 1; i < 10; i++) { const c = (i / 10) * Math.PI, c1 = ((i - 1) / 10) * Math.PI, P = (a, y) => at(-Math.cos(a) * (w / 2 + 0.175), y, Math.sin(a) * 1.35 + 0.16); for (const s of [1, -1]) f.quad(CLOTH, P(c1, 2.98), P(c, 2.98), P(c, 3.2), P(c1, 3.2), at(-Math.cos(c) * s, 0, Math.sin(c) * s).map((v, k) => v - at(0, 0, 0)[k])); }
+  dome(f, x, z, n, w + 0.75, 3.2, 2.02, 1.35, CLOTH, 18);
+  for (let i = 1; i <= 18; i++) { const c = (i / 18) * Math.PI, c1 = ((i - 1) / 18) * Math.PI, P = (a, y) => at(-Math.cos(a) * (w / 2 + 0.375), y, Math.sin(a) * 1.35 + 0.16); for (const s of [1, -1]) f.quad(CLOTH, P(c1, 2.98), P(c, 2.98), P(c, 3.2), P(c1, 3.2), at(-Math.cos(c) * s, 0, Math.sin(c) * s).map((v, k) => v - at(0, 0, 0)[k])); }
 }
 /** The rounded corner: courses right round, curved windows on four floors, the café's door below and a carved shield on top. */
 function corner(p, f, drop) {
@@ -132,7 +134,7 @@ function crown(p, f) {
   f.quad(DARK, [W + 1.25, EAVES, S], [E, EAVES, S], [E, EAVES - 0.1, S], [W + 1.25, EAVES - 0.1, S], [0, 0, 1]);
   p.limb(n, s, 0.07, 0.07, DARK, 5); for (const q of [a, d, b, c]) p.limb(q, q === a || q === b ? n : s, 0.05, 0.05, DARK, 4);
   for (const [z, x] of [[7.4, 2.6], [12, 3.4]]) skylight(f, x, EAVES + ((x - x0 + o) * (RIDGE - EAVES)) / (m - x0 + o), z, [1, 0], (RIDGE - EAVES) / (m - x0 + o), 0.7, 0.8, DARK);
-  f.chimney(9.6, 17.6, 25, 28.1, 0.9, 1.3, PLAIN);
+  p.box(5.6, 1.6, 4.6, ROOF, 10, EAVES + 0.6, S - 3.6); // a raised flat piece in the south-east
 }
 
 export default [{ name: 'Skandiahuset', at: [-204, 187], ...CORNER, solids: [[...LINE, [E, S]]], door: [MID[0] - 0.4, MID[1] - 0.4], build: skandia }];

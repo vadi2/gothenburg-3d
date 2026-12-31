@@ -1,8 +1,8 @@
-// Drottninggatan 5 and 3, built with Västra Hamngatan 5 in 1838 for the merchant Levgren, number 5 as shop and store after drawings by J. L. Dymling, number 3 on the corner of Magasinsgatan as a
+// Drottninggatan 5 and 3, built with Västra Hamngatan 5 in 1838 for the merchant Levgren, number 5 to live in over a shop and a store, after drawings by J. L. Dymling, number 3 on the corner of Magasinsgatan as a
 // warehouse. A third storey in 1881 to 1882 with the fronts of today: pale grey with a gable over the middle on number 5; ochre over a grey ground floor of cut blocks and round arches on
 // number 3, its corner cut off. After docs/reference/skandiahuset.md: one photograph of each in the national register, the edge of the roof and the yard from the city's base map, the roofs from
 // the air photo of 2025. Guesses: how wide each house is (from its bays), the last bays on Magasinsgatan, the yard's walls and windows, the height of the ridge.
-// Local frame: that of vastra-hamngatan-5.js. Drottninggatan climbs from about 1.2 m at the east end of number 5 to 2.3 m at the corner.
+// Local frame: that of vastra-hamngatan-5.js. Drottninggatan climbs from 1.4 m at the east end of number 5 to 3.4 m at the corner in the game (about 2.5 in the city).
 import { paint } from '../../core/landmark-kit.js';
 import { arch } from './facade.js';
 import { onto } from './corner-turrets.js';
