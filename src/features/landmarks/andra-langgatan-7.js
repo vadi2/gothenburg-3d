@@ -35,7 +35,10 @@ function seven(p, f, drop) {
   }
   gateway(F, GATE); arch(f, street, GATE, 3.02, 2.6, 0.8, 0.24, TRIM, 0.14); for (let i = 0; i < 10; i++) { const q = (j) => { const a = Math.PI * (1 - j / 10); return P(GATE + Math.cos(a) * 1.3, 3.02 + Math.sin(a) * 0.8, 0.05); }; f.tri(OXBLOOD, P(GATE, 3.02, 0.05), q(i), q(i + 1), N(street)); } F.block(GATE, 0.26, 3.78, 4.2, 0.16, TRIM); // the map's footway into the yard
   // The piers stand clear of the opening, and far enough out to hide the ends of the passage's walls.
-  for (const [a, b] of FEET) for (const [more, y0, y1, d, hex] of [[0, 0.7, 4.2, 0.2, STONE], [0.08, -drop, 0.7, 0.26, STONE], [0.1, 2.2, 2.4, 0.28, TRIM], [0.08, 4.2, 4.36, 0.28, TRIM]]) F.block((a + b) / 2, b - a + more, y0, y1, d, hex);
+  for (const [a, b] of FEET) for (const [more, y0, y1, d, hex] of [[0, 0.7, 4.2, 0.2, STONE], [0.08, -drop, 0.7, 0.26, STONE], [0.1, 2.2, 2.4, 0.28, TRIM], [0.08, 4.2, 4.36, 0.28, TRIM]]) {
+    F.block((a + b) / 2, b - a + more, y0, y1, d, hex);
+    if (a === FEET[1][0]) { const q = b + more / 2, r = d - 0.04; f.quad(hex, P(9.2, y0, r), P(q, y0, r), P(q, y1, r), P(9.2, y1, r), back(street)); } // the wall behind this edge is cut away: its back shows from the passage
+  }
   ledge(4.86, 5, 0.12, TRIM); ledge(5, 5.1, 0.24, TRIM);
 
   // Two floors of tall windows between strips of jointed stone.
