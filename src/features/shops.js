@@ -690,7 +690,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       let dmin = Infinity;
       for (const o of mine) if (signs[o.nameIdx] === signs[idx]) dmin = Math.min(dmin, Math.hypot(o.x - best.x, o.z - best.z) * (o.nameIdx === idx ? 1 : 12)); // the same colours not side by side, the same name far away
       if (dmin > far) { far = dmin; pickIdx = idx; }
-      if (dmin > 400) break;
+      if (dmin > 900) break;
     }
     const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, flush: best.flush ?? null, glazed: best.glazed, slim: best.slim, hall: best.hall ?? null, b: best.b, room: best.street.room, calm: best.street.calm, indoor: best.indoor, dry: !!best.hall || !!best.dry || !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
       type, nameIdx: pickIdx, name: names[pickIdx], seed, look: lookFor(best, TYPES[type].front, seed), paint };

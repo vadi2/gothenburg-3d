@@ -2,14 +2,18 @@
 // tower and low links at the back (Semrén & Månsson). Plan of the parts: OpenStreetMap. Heights, bays, columns, terrace and
 // roof are measured from the architects' published plans and sections and from photographs. Interpreted: the middle of the
 // south side, the walls towards the court, and which rooms are lit. Hotel signs are left out.
+// The tower's southern half is clad in strips of patinated copper, the northern one in slate (Aurubis, who made the copper). The yard and
+// the open top floor are in post-hotel-yard.js.
 // Drawn with the sculptor of landmarks-river.js, in world metres (east, north) with heights above the ground.
+
+import { SHEET, hotelYard, poolDeck, yardMaterials } from './post-hotel-yard.js';
 
 const glass = (hex, g = 1, lit = 0.35) => ({ hex, g, lit });
 const TAU = Math.PI * 2, chance = (k) => Math.abs(Math.sin(k * 127.1) * 43758.5453) % 1;
 const length = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const ROOM = glass('#46586a', 1, 0), LIT = glass('#47596b', 1, 1.05), HALL = glass('#4f6572', 1, 1.05), CURTAIN = glass('#8497a3', 0.85, 0.4), GLOBE = glass('#f6f1e4', 0.05, 1.2);
 const BRICK = '#b59a75', JOINT = '#806a4e', STONE = '#a79c8e', GRANITE = '#a19b93', COLUMN = '#b99d88', SLATE = '#474643', COPPER = '#7fa895', OAK = '#4a3226', IRON = '#23231f', DOOR = '#40594c';
-const PLANK = ['#a4a39b', '#b6b4ab', '#93928b'], TILE = ['#7f7b74', '#8f8b84', '#6d6963'], HEDGE = '#46552f';
+const PLANK = ['#9fada5', '#84928b', '#7b7571', '#919e97'], TILE = ['#5d5f60', '#696b6b', '#525457'], HEDGE = '#46552f';
 const EAVES = 18, KNEE = 22.1, COURT = 10.3;
 
 /** Outline of the brick wings, counter-clockwise from the north end of the front; `kind` of the wall that starts at each corner. */
@@ -34,6 +38,7 @@ export function posthuset(s, ring, ground) {
   if (!ring) return;
   s.photo([BRICK], 'brick-yellow'); s.photo([GRANITE, STONE], 'granite-blocks'); s.photo([COLUMN], 'concrete', 0.8); s.photo([...PLANK, ...TILE, SLATE], 'concrete', 0.6);
   s.finish([COPPER, OAK, DOOR], 0.6); s.finish([IRON], 0.4);
+  yardMaterials(s);
   let rooms = 0;
   const [A, B] = WINGS, Z = ground(446, 92), all = WINGS.map(([e, n]) => [e, n]), kind = WINGS.map((w) => w[2]), next = (i) => all[(i + 1) % all.length];
 
@@ -269,49 +274,71 @@ export function posthuset(s, ring, ground) {
   }
   for (const u of [-19.6, -4.6, 8, 23]) { s.box(u - 0.6, u + 0.6, 6.4, 7.8, Z + 23.8, Z + 25.4, COPPER); s.box(u - 0.72, u + 0.72, 6.28, 7.92, Z + 25.4, Z + 25.55, COPPER); }
 
-  // ---- low roofs in the court, with ridges of glass over the lobby, and the lift tower ------------------------------------
-  const GREY = '#6a6b69';
-  for (let j = 0; j < 9; j++) {
-    const u = -22.5 + j * 4.5, [v0, v1, y] = [16, 27, Z + COURT + 0.35], w = 1.7;
-    if (u > -9.5 && u < 2) continue;
-    s.box(u - w, u + w, v0, v1, y - 0.5, y, GREY);
-    for (let k = 0; k < 5; k++) { const [a, b] = [v0 + ((v1 - v0) * k) / 5 + 0.05, v0 + ((v1 - v0) * (k + 1)) / 5 - 0.05]; s.quad([u - w, b, y], [u - w, a, y], [u, a, y + 0.95], [u, b, y + 0.95], CURTAIN); s.quad([u + w, a, y], [u + w, b, y], [u, b, y + 0.95], [u, a, y + 0.95], CURTAIN); }
-    s.tri([u - w, v0, y], [u + w, v0, y], [u, v0, y + 0.95], GREY); s.tri([u + w, v1, y], [u - w, v1, y], [u, v1, y + 0.95], GREY);
-  }
-  s.box(-7.6, 0.1, 16.6, 22.6, Z + COURT - 0.5, Z + 22.5, PLANK[2], GREY);
-  s.at(0, 0, 0);
-  s.cap([[461.8, 123.6], [480.9, 63], [521.7, 63.5], [520.9, 74.7], [518, 86.6], [527, 107], [521.3, 129.6], [503.6, 125.6], [500.7, 135.4], [479.9, 129.2]], Z + COURT, GREY);
-
   // ---- slate-clad tower and links -----------------------------------------------------------------------------------------
-  /** Cladding from a to b in courses of long thin stones; `rows` of windows that never stand quite above each other. */
-  const clad = (a, b, y0, y1, tones, rows, step, seed) => {
+  /**
+   * Cladding from a to b in courses of long thin strips; `rows` of windows that never stand quite above each other. Between u = open[0] and
+   * open[1] the top floor has no roof: its windows are holes in a wall with an inside, down to the floor DECK.
+   */
+  const clad = (a, b, y0, y1, tones, rows, step, seed, open = [0, 0]) => {
     s.along(a, b);
-    const l = length(a, b), h = l / 2, n = Math.round((y1 - y0) / 0.78), dy = (y1 - y0) / n;
-    for (let r = 0; r < n; r++) for (let u = -h, k = 0; u < h - 0.01; k++) { const w = 2 + 4.5 * chance(r * 7.3 + k * 3.1 + seed), e = h - u - w < 1 ? h : u + w; face(u, e, y0 + r * dy, y0 + (r + 1) * dy, 0, tones[Math.floor(chance(r * 3.3 + k * 5.7 + seed) * tones.length)]); u = e; }
-    const m = Math.max(1, Math.round(l / step)), w = l / m;
+    const l = length(a, b), h = l / 2, copper = tones === PLANK, n = Math.round((y1 - y0) / (copper ? 0.39 : 0.78)), dy = (y1 - y0) / n, m = Math.max(1, Math.round(l / step)), w = l / m;
+    const course = (z) => y0 + Math.round((z - y0) / dy) * dy, holes = [], panes = [];
     rows.forEach(([z0, z1], r) => {
       if (z0 < y0 || z1 > y1) return;
       for (let j = 0; j < m; j++) {
         const q = chance(j * 2.9 + r * 4.7 + seed), half = q > 0.45 ? 0.82 : 0.52, u = -h + (j + 0.5) * w + (chance(j * 5.1 + r * 8.3 + seed) - 0.5) * (w - 2 * half - 0.3);
-        face(u - half - 0.05, u + half + 0.05, z0 - 0.05, z1 + 0.05, 0.02, IRON); face(u - half, u + half, z0, z1, 0.05, CURTAIN);
+        if (z1 > DECK && u > open[0] && u < open[1]) { const v = Math.max(open[0] + 1.6, (holes.at(-1)?.[1] ?? -h) + 1.5, Math.min(open[1] - 1.6, u)); if (v < open[1] - 1.5) holes.push([v - 0.95, v + 0.95, course(z0 + 0.3), course(z1 - 0.2)]); }
+        else panes.push([u - half, u + half, z0, z1]);
       }
     });
+    for (let r = 0; r < n; r++) {
+      const y = y0 + r * dy, cut = holes.filter(([, , z0, z1]) => y + dy / 2 > z0 && y + dy / 2 < z1);
+      let k = 0;
+      [-h, ...cut.map((o) => o[1])].forEach((from, i) => {
+        const to = cut[i]?.[0] ?? h;
+        for (let u = from; u < to - 0.01; k++) { const v = 2 + 4.5 * chance(r * 7.3 + k * 3.1 + seed), e = to - u - v < 0.7 ? to : u + v; face(u, e, y, y + dy, 0, tones[Math.floor(chance(r * 3.3 + k * 5.7 + seed) * tones.length)]); u = e; }
+      });
+    }
+    for (const [u0, u1, z0, z1] of panes) { face(u0 - 0.05, u1 + 0.05, z0 - 0.05, z1 + 0.05, 0.02, IRON); face(u0, u1, z0, z1, 0.05, CURTAIN); }
+    if (open[1] > open[0]) inside(open[0], open[1], holes, y1);
   };
-  const LOW = [[4.9, 7.2], [8, 10.4], [11.1, 14.4], [15.1, 17.7]], ROWS = [...LOW, ...Array.from({ length: 7 }, (_, r) => [18.7 + r * 3.1, 21.3 + r * 3.1]), [40.5, 43.4]], TOP = 44.7, LINK = 18.4;
+  /** The back of a wall without a room behind it, THICK metres in, with what the holes [u0, u1, y0, y1] show of the wall's thickness. */
+  const THICK = 0.45, inside = (from, to, holes, top) => {
+    const back = (u0, u1, y0, y1) => s.quad([u1, THICK, Z + y0], [u0, THICK, Z + y0], [u0, THICK, Z + y1], [u1, THICK, Z + y1], SHEET);
+    let u = from;
+    for (const [u0, u1, z0, z1] of holes) {
+      back(u, u0, DECK, top); back(u0, u1, DECK, z0); back(u0, u1, z1, top); u = u1;
+      const P = (x, v, z) => [x, v, Z + z];
+      s.quad(P(u0, 0, z0), P(u1, 0, z0), P(u1, THICK, z0), P(u0, THICK, z0), IRON); s.quad(P(u0, THICK, z1), P(u1, THICK, z1), P(u1, 0, z1), P(u0, 0, z1), IRON);
+      s.quad(P(u0, 0, z0), P(u0, THICK, z0), P(u0, THICK, z1), P(u0, 0, z1), IRON); s.quad(P(u1, THICK, z0), P(u1, 0, z0), P(u1, 0, z1), P(u1, THICK, z1), IRON);
+      s.box(u0, u1, 0.2, 0.26, Z + z0 + 0.25, Z + z0 + 0.32, IRON);
+    }
+    back(u, to, DECK, top);
+    s.quad([from, 0, Z + top], [to, 0, Z + top], [to, THICK, Z + top], [from, THICK, Z + top], IRON);
+  };
+  const LOW = [[4.9, 7.2], [8, 10.4], [11.1, 14.4], [15.1, 17.7]], ROWS = [...LOW, ...Array.from({ length: 7 }, (_, r) => [18.7 + r * 3.1, 21.3 + r * 3.1]), [40.5, 43.4]], TOP = 44.7, LINK = 18.4, DECK = 40, OPEN = 13.65; // OPEN: how far the deck reaches from the western wall
   const tower = [[494.9, 116.6], [499.8, 100.5], [527.5, 107.6], [522.9, 122.9]], cut = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
-  clad(tower[1], tower[2], COURT, TOP, PLANK, ROWS, 3.4, 1); clad(tower[3], tower[0], COURT, TOP, TILE, ROWS, 3.4, 2);
+  const S2 = length(tower[1], tower[2]) / 2, N2 = length(tower[3], tower[0]) / 2;
+  clad(tower[1], tower[2], COURT, TOP, PLANK, ROWS, 3.4, 1, [-S2, OPEN - S2]); clad(tower[3], tower[0], COURT, TOP, TILE, ROWS, 3.4, 2, [N2 - OPEN - 0.9, N2]);
   // Its two ends are split by a slit of glass from top to bottom: planks to the south, dark tiles to the north.
   for (const [a, b, first, second, y0, seed] of [[tower[0], tower[1], TILE, PLANK, COURT, 3], [tower[2], tower[3], PLANK, TILE, -3, 4]]) {
-    clad(a, cut(a, b, 0.45), y0, TOP, first, ROWS, first === TILE ? 7 : 3.6, seed); clad(cut(a, b, 0.55), b, y0, TOP, second, ROWS, second === TILE ? 7 : 3.6, seed + 5);
+    const half = first === TILE ? length(a, b) * 0.225 : 0; // the western end is that of the deck
+    clad(a, cut(a, b, 0.45), y0, TOP, first, ROWS, first === TILE ? 7 : 3.6, seed, [-half, half]); clad(cut(a, b, 0.55), b, y0, TOP, second, ROWS, second === TILE ? 7 : 3.6, seed + 5, [-half, half]);
     s.along(a, b); const w = length(a, b) * 0.05;
-    face(-w, w, y0, TOP - 0.7, -0.5, IRON);
+    if (half) inside(-w, w, [], TOP);
+    face(-w, w, y0, half ? TOP : TOP - 0.7, -0.5, IRON);
     for (const d of [-1, 1]) s.quad(...(d < 0 ? [[-w, 0, Z + y0], [-w, 0.5, Z + y0], [-w, 0.5, Z + TOP], [-w, 0, Z + TOP]] : [[w, 0.5, Z + y0], [w, 0, Z + y0], [w, 0, Z + TOP], [w, 0.5, Z + TOP]]), IRON);
     for (let y = Math.max(y0, 0); y < TOP - 3; y += 3.1) face(-w + 0.08, w - 0.08, y + 0.15, y + 2.95, -0.46, glass('#7f95a3', 0.9, 0.7));
   }
-  s.at(0, 0, 0); s.cap(tower, Z + TOP - 0.6, '#3a3a38'); s.skin([...tower].reverse(), () => Z + TOP - 0.6, [...tower].reverse(), () => Z + TOP, IRON);
+  s.along(tower[1], tower[2]);
+  poolDeck(s, Z + DECK, -S2, OPEN - S2, 16.3, Z + TOP);
+  for (const v of [1.9, 3.8, 5.6]) s.box(9.3, 10.8, v - 0.75, v + 0.75, Z + TOP - 0.6, Z + TOP + 0.5, '#dfe0dc');
+  s.at(0, 0, 0); s.cap([cut(tower[1], tower[2], OPEN / S2 / 2), tower[2], tower[3], cut(tower[0], tower[3], (OPEN + 0.75) / N2 / 2)], Z + TOP - 0.6, '#3a3a38'); s.skin([...tower].reverse(), () => Z + TOP - 0.6, [...tower].reverse(), () => Z + TOP, IRON);
   const north = [[503.6, 125.6], [505.5, 119], [522.9, 122.9], [521, 129.5]], south = [[512.5, 104.5], [518, 86.6], [532.6, 90.8], [527.5, 107.6]];
   clad(north[2], north[3], -3, LINK, TILE, LOW, 2.6, 11); clad(north[0], north[1], COURT, LINK, TILE, LOW, 3, 12); clad(south[2], south[3], -3, LINK, PLANK, LOW, 2.5, 13); clad(south[0], south[1], COURT, LINK, PLANK, LOW, 3, 14);
   s.at(0, 0, 0); for (const r of [north, south]) s.cap(r, Z + LINK, '#3a3a38');
+  hotelYard(s, Z + COURT, [[461.8, 123.6], [480.9, 63], [521.7, 63.5], [520.9, 74.7], [518, 86.6], [527, 107], [521.3, 129.6], [503.6, 125.6], [500.7, 135.4], [479.9, 129.2]],
+    { front: () => s.along(all[0], all[1]), clad, rows: ROWS, brick: BRICK, planks: PLANK, tiles: TILE });
   // Way in at the back, between dark slots, and the gates of the yard under the tower.
   const back = (e) => ground(...e) - Z;
   s.along(south[2], south[3]); { const y = back([535, 100]); face(-3.6, 1.6, y, 3.9, 0.06, IRON); for (let i = 0; i < 4; i++) face(-3.4 + i * 1.22, -2.28 + i * 1.22, y + 0.1, 2.9, 0.1, HALL); for (const u of [-6.6, 4.4]) face(u, u + 1, y, 3.9, 0.06, IRON); s.lamp(-1, -0.6, Z + 3.6, 0, -1); }
