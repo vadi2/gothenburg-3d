@@ -7,7 +7,7 @@ const STEPS = [-0.13, 0.66]; // m the ground may lie below the ground floor at a
 const STOREY = 2; // m: a foot lower than this is a plinth, and the window over it belongs to the wall
 const REACH = [-1.2, 2.7];   // and at one of these; at any height with `steep`
 const TALL = 2.5, WIDE = 1.9, FRESH = 2.5, BAY = 3.3; // m: the piece of wall with a door in it, a wider one over the wide windows of `fresh` houses, and one bay to the shader
-const SHORT = 2.15; // m: as low as that piece gets under a moulding, for a door of 1.95 m with its frame
+const SHORT = 2.09; // m: as low as that piece gets under a moulding, for a door of 1.9 m with its frame
 const LAST = 62; // bays: the shader's door number has six bits
 
 /** Doors of a wall with `bays`: { door: the shader's (from 1, 0: none), low: bays with a door at the ground }. `want`: a bay; `rise(b)`: from the ground up to the ground floor there; `row`: one at every stairwell; `steep`: see REACH; `room`: see roomFor(). */
@@ -50,8 +50,11 @@ export function coverTop(style, floors, fh, foot) {
   return (style === STONE && floors > 2 ? Math.min(4, fh * 1.25) : fh) - 0.2; // half the band between two floors, with its shadow
 }
 
-/** How far the ground may lie above the ground floor of a stone house before such a door cuts the moulding over it, m. Other houses have none there. */
-export const roomFor = (style, floors, fh, foot) => (style === STONE ? coverTop(style, floors, fh, foot) - SHORT - 0.2 : Infinity); // 0.2: the ground is not level in front of the door
+/** Does a stone wall have a moulding at the top of its ground floor that such a door could cut? Not with two floors, unless its foot is drawn as a storey of its own. */
+export const moulded = (style, floors, foot) => style === STONE && (floors !== 2 || !!foot?.[4]);
+
+/** How far the ground may lie above the ground floor before such a door cuts that moulding, m. Only stone houses are held to it: no landshövdingehus in the city has such a door. */
+export const roomFor = (style, floors, fh, foot) => (moulded(style, floors, foot) ? coverTop(style, floors, fh, foot) - SHORT - 0.2 : Infinity); // 0.2: the ground is not level in front of the door
 
 /** How high a door down at the ground reaches when it stands at `y`: no strip of a window is left over it. `cover`: see coverTop(). */
 export const lowDoorTop = (y, cover) => (y + TALL > 0.7 ? Math.max(y + TALL, cover) : y + TALL);

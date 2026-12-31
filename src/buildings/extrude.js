@@ -53,7 +53,7 @@ import { dressRoof } from './districts/dressed-roof.js';
 import { ramp } from './districts/ramps.js';
 import { overhangs } from './overhangs.js';
 import { dressStair } from './districts/stair-corner.js';
-import { coverTop, groundDoors, levelBay, lowDoor, roomFor, wellDoors } from './districts/ground-doors.js';
+import { coverTop, groundDoors, levelBay, lowDoor, moulded, roomFor, wellDoors } from './districts/ground-doors.js';
 import { dressPenny, yardWalls, END, entrancesOf, headOf } from './districts/penny.js';
 import { lowerStand, LOWER_TIER, balconySides, lookSides, piers, stretchOf, wellBays, hueBays, pairBays, floorBands, stands } from './attached.js';
 import { partyWalls, wallsAhead, STEPS_OUT, FIRE_SHEET, FIRE_PAINT, SHOWS } from './party.js';
@@ -639,7 +639,7 @@ export const extruder = {
           else if (lowDoors.length && look.foot && !(look.streetFoot && inward)) foot = [footTop(look.foot), ...look.foot.slice(1)];
           for (const b of lowDoors) {
             const m = (b + 0.5) / bays, y = Math.max(...[-0.8, 0, 0.8].map((d) => -under(m + d / L))) + 0.1;
-            t.setColor(foot ? cap.set(foot[1]) : wells ? cap.set(look.wells.col) : col); lowDoor(t, { ax, ay, ux: dx / L, uy: dy / L, base, cover: coverTop(kind, floors, eaves / floors, foot), seed, brick: foot ? foot[2] : wells ? look.wells.brick : bits & F_BRICK, fresh: look.fresh, squeeze: kind === STONE }, m * L, y);
+            t.setColor(foot ? cap.set(foot[1]) : wells ? cap.set(look.wells.col) : col); lowDoor(t, { ax, ay, ux: dx / L, uy: dy / L, base, cover: coverTop(kind, floors, eaves / floors, foot), seed, brick: foot ? foot[2] : wells ? look.wells.brick : bits & F_BRICK, fresh: look.fresh, squeeze: moulded(kind, floors, foot) }, m * L, y);
             doorsteps.push(ax + dx * m, base + y + 0.02, -ay - dy * m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b); entrances.push(ax + dx * m, -ay - dy * m);
           }
           if (parts || wells || lowDoors.length) t.setColor(col);
