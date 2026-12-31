@@ -94,7 +94,7 @@ export default {
       state.pavementAt = pavements(streets, (x, z) => roundCorner(ctx, streets, crossings, x, z, true));
       const levels = { 1: new Map(), [-1]: new Map() }; // side -> piece of a street -> slopedRuns(), of those that were asked for
       const runAt = (p, side, t) => {
-        if (p.setts || ctx.baysComing) return null; // level everywhere; or the parking bays will still change it
+        if (ctx.baysComing) return null; // the parking bays will still change it
         if (!levels[side].has(p)) levels[side].set(p, slopedRuns(ctx, streets, crossings, p, side));
         return levels[side].get(p).find(([t0, t1, st]) => st !== NONE && t >= t0 && t <= t1);
       };
@@ -579,7 +579,7 @@ function kerbRuns(ctx, streets, crossings, p, side) {
 /** The state of run k, which is open. Across a gateway no wider than GATEWAY the paving goes on as deep as before the houses at both sides of it. */
 function acrossGateway(ctx, streets, p, side, runs, k) {
   const [t0, t1, state] = runs[k], sides = [runs[k - 1]?.[2], runs[k + 1]?.[2]];
-  if (p.wide || (t1 - t0) * p.len > GATEWAY || !sides.every((s) => (s & 3) === FULL && !(s & OPEN))) return state;
+  if (p.wide || (t1 - t0) * p.len > GATEWAY || !sides.every((s) => (s & (3 | OPEN)) === FULL)) return state;
   const [x, z, ex, ez] = framesOf(p, side)((t0 + t1) / 2), far = p.hw + KERB_W + paveW(p, ex, ez), deep = Math.min(...sides.map((s) => s >> 3));
   for (let i = 1; i <= deep; i++) {
     const d = far + i * STEP_W, at = [x + ex * d, z + ez * d];
@@ -588,7 +588,7 @@ function acrossGateway(ctx, streets, p, side, runs, k) {
   return state | (deep << 3);
 }
 
-/** The same for paving beside a tram track: the runs that belong to a pavement shorter than PAVED_SCRAP, or AVENYN_SCRAP, with the open street at both ends. */
+/** The scraps of paving beside a tram track: the runs that belong to a pavement shorter than PAVED_SCRAP, or AVENYN_SCRAP, with the open street at both ends. */
 function pavedScraps(ctx, streets, crossings, p, side, runs) {
   const found = new Set(), most = p.wide ? AVENYN_SCRAP : PAVED_SCRAP;
   for (let i = 0, j; i < runs.length; i = j + 1) {

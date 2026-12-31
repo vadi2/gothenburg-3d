@@ -50,6 +50,8 @@ const stood = await city.page.evaluate(async () => {
   return out;
 });
 check('people and the bike stand on them, 11 cm above the street', stood.length > 1 && stood.every((v) => v.every((h) => Math.abs(h - 0.25) < 0.05)), JSON.stringify(stood.map((v) => v.map((h) => Math.round(h * 100) / 100))));
+const gateways = await city.page.evaluate(() => [[228.6, 779.5], [984.1, 814.2], [-669.4, 1492.4]].map(([x, z]) => window.__game.ctx.streetDetails.pavedAt(x, z)));
+check('paving goes on across the passages between houses, as high as beside them', gateways.every((h) => h > 0.15 && h < 0.25), gateways.map((h) => h.toFixed(2)).join(' '));
 // A sign or signal on the bare asphalt where streets meet stands on an island: one of these, or a small one of its own.
 const posts = await city.page.evaluate(() => {
   const { ctx } = window.__game, { islands } = ctx.streetDetails, found = { real: 0, beside: [] };

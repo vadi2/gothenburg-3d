@@ -28,7 +28,7 @@ for (const [x, z] of [[-3692, 2330], [-1736, 4040]]) check(`The grass between th
 for (const [x, z] of [[762.5, 830], [766.5, 826], [750, 829], [758.5, 837]]) check(`No hole in the junction of Engelbrektsgatan and Södra Vägen at ${x}, ${z}`, chink(x, z), 'chinks');
 
 for (const [x, z] of [[453, 722], [454.2, 724], [447, 713.8]]) check(`Nor between the tram tracks of Avenyn and Vasagatan at ${x}, ${z}`, chink(x, z), 'chinks');
-for (const [name, x, z] of [['Södra Allégatan', -712, 811.5], ['Skånegatan', 1109, 571.5], ['Per Dubbsgatan', -660, 2498]]) check(`Asphalt, not slabs or grass, between the tram rails of ${name}`, chink(x, z), 'chinks');
+for (const [name, x, z] of [['Södra Allégatan', -712, 811.5], ['Skånegatan', 1109, 571.5], ['Per Dubbsgatan', -659.7, 2497.7]]) check(`Asphalt, not slabs or grass, between the tram rails of ${name}`, chink(x, z), 'chinks');
 for (const [x, z] of [[2560, -1065], [-1846, 1772]]) check(`None on the ballast between the rails at ${x}, ${z}`, !chink(x, z), 'chinks');
 const { segments } = readLayer('roads');
 const lanes = [[472.6, 516], [499.2, 487.1]].map(([x, z]) => segments.filter((s) => s.c === 'service' && s.s && s.p.some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, -s.p[i + 1] / 10 - z) < 1)).length);
