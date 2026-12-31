@@ -11,7 +11,7 @@ import { onWall, rod, wallOf } from './on-wall.js';
 
 const SEA = 4, deep = -1.6, UP = [0, 1, 0], DOWN = [0, -1, 0];
 const TILE = paint('#eff0ee', 'smooth'), GRANITE = paint('#625f62', 'granite'), DARK = paint('#33383b', 0), GREEN = paint('#72888a', 'enamel'), FIELD = paint('#556a6c', 'enamel'), PALE = paint('#c9cdcf', 0), YELLOW = paint('#f3dc2c', 'enamel'), CLEAR = paint('#b9c9b4', 'enamel');
-const SEDUM = paint('#5c5236', 0), GRAVEL = paint('#75777a', 'roofing'), SLAB = paint('#626e77', 'smooth'), RIM = paint('#e6e8e7', 0), UNDER = paint('#4d5254', 0), DECK = paint('#8d8a83', 0), PIT = paint('#2c3033', 0), POT = paint('#8a8589', 'granite'), BLACK = paint('#26282a', 0);
+const SEDUM = paint('#55544a', 0), GRAVEL = paint('#75777a', 'roofing'), SLAB = paint('#626e77', 'smooth'), RIM = paint('#e6e8e7', 0), UNDER = paint('#4d5254', 0), DECK = paint('#8d8a83', 0), PIT = paint('#2c3033', 0), POT = paint('#8a8589', 'granite'), BLACK = paint('#26282a', 0);
 const LEAF = ['#4c6b35', '#62803f', '#3f5a30'].map((h) => paint(h, 0)), BLOOM = paint('#c2517d', 0);
 
 const FOOT = 9.38, FLOOR = 3.87, TERRACE = FOOT + 4 * FLOOR, SOFFIT = 29.05, TOP = 29.4;

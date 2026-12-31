@@ -8,15 +8,17 @@ import { dormers, foot } from './viktoriagatan.js';
 
 // The black house's walls: to Kungsportsplatsen, to its northern end, to the moat, to the yard.
 const SIDES = [[0.79, 0.61], [-0.61, 0.8], [0.61, -0.79], [-0.79, -0.61]];
+// The white house by the moat over its shops: tall windows under small hoods, small square ones above. How many is a guess.
+const tallAndSmall = (to, min, at) => ({ kind: 'rows', to, min, wall: '#e6e2d8', foot: 4.1, frame: '#5a4a40', rows: [{ y: 6.1, w: 1.1, h: 2.1, at, head: 1, trim: ['#f0ede6', 0.14] }, { y: 9, w: 1, h: 1, cross: 1, at, trim: ['#f0ede6', 0.12] }], ledges: [[4.05, 0.2, 0.12, '#d8d3c7'], [10.35, 0.3, 0.3, '#f0ede6']] });
 const MINT = '#a3c2b5', stone = (wall, hall, more) => ({ style: STONE, walls: [wall], plain: 1, seed: 110, hall, ...more });
 
 export const LOOKS = {
   // Kungstorget's east side: a long yellow-grey house under a hipped copper roof, a white corner of three floors with a steep green one, and behind it a small house with an orange gable.
   squareLong: stone('#d0ab85', 3, { brick: 1, seed: 24, roof: 'hipped', sheet: MINT, dormers: 0, ...foot('#d9c4a4', 0, 4), art: [{ kind: 'course', min: 9, hex: '#e4d6bd', at: [[10.5, 0.55]], out: 0.12 }] }),
   squareWhite: stone('#dedbd3', 3, { roof: 'mansard', sheet: MINT, dormers: 1 }),
-  squareTiles: stone('#e6e2d8', 3, { roof: 'flat', noPlant: 1 }),
+  squareTiles: stone('#e6e2d8', 3, { roof: 'flat', noPlant: 1, art: [[[0.97, -0.25], 18, 20.2, 8], [[-0.68, -0.73], 9, 9.4, 4], [[0.76, 0.64], 6, 6.7, 3]].map(([to, min, long, n]) => tallAndSmall(to, min, Array.from({ length: n }, (_, i) => ((i + 0.5) * long) / n))) }),
   squareYard: stone('#d9bd80', 2, { roof: 'flat', felt: '#a9544f' }),
-  squareBlack: stone('#eed9bc', 2, { roof: 'flat', skirt: [1.1, 2.5, '#b7c4b0', 0], sheet: '#e6dfda', eaves: 0.25, dormers: 0, stack: 0, noPlant: 1, art: [...SIDES.map((to) => ({ kind: 'checks', to, min: 12, hex: '#846c70', inset: 1.1, rise: 2.5, over: 0.25 })), ...SIDES.slice(0, 3).map((to) => dormers(to, '#3a4046', 3.9, { back: 0.35, deep: 1.6, w: 1.2, h: 1.7, y: 0.3 }))] }),
+  squareBlack: stone('#eed9bc', 2, { roof: 'flat', skirt: [1.1, 2.5, '#b7c4b0', 0], sheet: '#e6dfda', eaves: 0.25, dormers: 0, stack: 0, noPlant: 1, art: [...SIDES.map((to) => ({ kind: 'checks', to, min: 12, hex: '#846c70', inset: 1.1, rise: 2.5, over: 0.25 })), ...SIDES.slice(0, 3).map((to) => dormers(to, '#3a4046', 3.9, { back: 0.35, deep: 1.6, w: 1.2, h: 1.4, y: 0.3, arch: 0.5 }))] }),
   // Molinsgatan: a low extension along a house, under one slope of the same red sheet.
   leanRed: stone('#d8d2c4', 1, { roof: 'lean_to', falls: [60000, -80000], sheet: '#b5605a', dormers: 0, sober: 1, shut: 1 }),
 };
