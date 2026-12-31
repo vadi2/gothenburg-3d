@@ -24,7 +24,7 @@ export function createPavements(ctx, key) {
     const along = dx * ux + dz * uz;
     if (Math.abs(along) < ALONG * Math.hypot(dx, dz)) return null;
     if (along < 0) { ux = -ux; uz = -uz; }
-    const q = { seg: r.seg, x: r.x, z: r.z, ux, uz, half: r.seg.width / 2, off: (x - r.x) * uz - (z - r.z) * ux };
+    const q = { seg: r.seg, x: r.x, z: r.z, ux, uz, half: r.seg.halfAt?.(r.x, r.z) ?? r.seg.width / 2, off: (x - r.x) * uz - (z - r.z) * ux };
     return r.dist > kerb(q, q.off < 0 ? -1 : 1) + EDGE ? null : q;
   }
   /** From the middle of the street to its kerb on that side, m: further out where there is a lay-by. */

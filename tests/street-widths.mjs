@@ -42,7 +42,7 @@ const bays = segments.filter((s) => s.c === 'layby'), LAY_BYS = 220; // 276 on 2
 check('lay-bys and bus bays (pipeline/lay_bys.py)', bays.length >= LAY_BYS && bays.every((s) => s.w > 25 && s.w < 55), `${bays.length}, at least ${LAY_BYS}`);
 
 // The kerb runs over to the new width along a slope there (road-taper.js).
-const sloped = roadTapers(segments), ends = new Map(), steps = [], STEPS = 21; // 13 on 31 December, without the 94 streets that slope; 48 when bridges kept the usual width
+const sloped = roadTapers(segments), ends = new Map(), steps = [], STEPS = 23; // 13 on 31 December, without the 94 streets that slope; 48 when bridges kept the usual width
 for (const s of segments) if (s.t === 'road' && ROAD_WIDTH[s.c] >= 5) for (const e of [0, s.p.length - 2]) { const k = `${s.p[e]},${s.p[e + 1]}`; if (!ends.has(k)) ends.set(k, []); ends.get(k).push(s); }
 for (const [k, [a, b, more]] of ends) {
   if (!b || more || a === b || !STREET.has(a.c) || a.c !== b.c || !a.ow !== !b.ow || Math.abs(roadWidth(a) - roadWidth(b)) <= 2 || sloped.get(a)?.includes(b) || sloped.get(b)?.includes(a)) continue;

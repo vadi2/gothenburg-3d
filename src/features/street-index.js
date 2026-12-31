@@ -129,6 +129,7 @@ function* indexStreets(segments, bridges, corners) {
     covering(x, z, mask, inset = 0, but = null, round = true) {
       for (const p of grid.at(x, z)) {
         if (!(mask & (1 << p.kind)) || (but && p.xz === but.xz)) continue;
+        if (p.flare && pastJoint(p, x, z)) continue;
         const r = halfOf(p, x, z) - inset;
         if (distSq(p, x, z) < r * r) return p;
       }
@@ -217,6 +218,11 @@ function halfOf(p, x, z) {
   if (!p.flare) return p.hw;
   const t = along(p, x, z) / p.len;
   return p.hw + p.flare[0] * (1 - t) + p.flare[1] * t;
+}
+/** Does x,z lie beyond an end of p where the street goes on in its next piece? On a slope that one is narrower or wider: it says itself how far it reaches. */
+function pastJoint(p, x, z) {
+  const t = (x - p.ax) * p.ux + (z - p.az) * p.uz;
+  return (t < 0 && p.i > 0) || (t > p.len && p.i + 4 < p.xz.length);
 }
 function distSq(p, x, z) {
   const t = along(p, x, z), dx = p.ax + p.ux * t - x, dz = p.az + p.uz * t - z;
