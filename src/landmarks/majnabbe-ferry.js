@@ -116,7 +116,7 @@ function ferry(s) {
   // Foredeck: a raised hatch, winches, and the ropes to the quay.
   const fore = CAR + 1.3; s.box(109.5, 116, -3, 3, CAR, fore + 0.4, TEAK);
   for (const [u, v] of [[110, 7], [113, 5], [110, -7], [113, -5]]) { s.beam([u, v - 0.9, fore + 0.4], [u, v + 0.9, fore + 0.4], 0.5, 0.5, STEEL, 8, true); s.box(u - 0.4, u + 0.4, v + 0.9, v + 1.5, fore - 0.6, fore + 0.9, YELLOW); }
-  for (const [u, h, to] of [[110, 13, [100, -20]], [108, 13, [94, -20]], [60, 9, [66, -20]], [-6, 9, [-12, -20]], [-8, 9, [2, -20]]]) {
+  for (const [u, h, to] of [[107, 10, [100, -20]], [105, 10, [94, -20]], [60, 9, [66, -20]], [-6, 9, [-12, -20]], [-8, 9, [2, -20]]]) {
     const [a, b] = to; s.rope([u, -side(u, h), h], [a, b, 2]); s.beam([a, b, 1.5], [a, b, 2.1], 0.22, 0.28, BLACK, 7, true);
   }
   for (const u of [0, 25, 50, 75]) { s.box(u - 1.3, u + 1.3, -18.4, -15.6, 0.2, 2.6, BLACK); s.box(u - 1.5, u + 1.5, -15.6, -15, 0, 3.4, CASING); } // the quay's fenders
