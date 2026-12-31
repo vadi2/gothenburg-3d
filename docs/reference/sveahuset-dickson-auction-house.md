@@ -53,7 +53,7 @@ Photo [auction-house], July, sun. The city's guide gives the address Banehagsgat
 - Down pipes in blue-grey. In front brown-grey paving bricks in a woven pattern, a small lawn, two half barrels with box bushes. The masts of laid-up sailing boats show behind.
 
 ## The moat's rough wall and grass bank
-Photos [moat-steps], September, not placed, and [moat-paddan], July, [Kungsportsbron from the east](moat-bridge-and-vasaplatsen.md).
+Photos [moat-steps], not placed, and [moat-paddan], July, [Kungsportsbron from the east](moat-bridge-and-vasaplatsen.md).
 - **Quay by the theatre's garden (a)**: large flat-faced field stones, **no two alike**, 0.3 to 1 m wide, brown, ochre and grey side by side (`#cba16e`, `#a08d79`, `#847465`), dark deep joints, moss in the lowest metre. On top a pale smooth coping about 0.3 m thick.
 - Stands about 2 m above the water; then a landing one metre lower, with **granite steps along the wall**, round-topped granite posts and a sagging chain between them.
 - **Elsewhere no wall**: a grass bank of about 20 degrees (a) ends in a low sloping edge of flat stones, 0.6 to 1 m wide, at the water. People sit all over the grass; one very large round tree stands right on the bank.
@@ -61,5 +61,5 @@ Photos [moat-steps], September, not placed, and [moat-paddan], July, [Kungsports
 
 ## Smaller things
 - **Mariagatan's corner with the café** (house 792 (a), photo [mariagatan-corner]): the ground floor in rough brown-red brick, **white upright boards** above it, a **bay window with slanting sides** hanging over the pavement, frames in dark red with beige surrounds, shop windows down to knee height, the entrance across the corner, long blue tables outside. *Game* from -2968,2541 facing yaw 290: white boards, two bays with straight sides; the corner is a café with a long blue table outside, its door in the long wall.
-- **Haga, a grey wooden shop front** (photo [haga-cafe]): boards `#938c85` with battens, frames dark red, a moulded cap over each window, a granite step; small folding tables and chairs, all different, on red-brown setts. *Game*: one in five shops in the old low houses has such a front, some in green or blue-grey (Kafé Medvind, -626,970), and half the cafés there have mixed folding furniture.
+- **Haga, a grey wooden shop front** (photo [haga-boards]): boards `#938c85` with battens, frames dark red, a moulded cap over each window, a granite step; small folding tables and chairs, all different, on red-brown setts. *Game*: one in five shops in the old low houses has such a front, some in green or blue-grey (Kafé Medvind, -626,970), and half the cafés there have mixed folding furniture.
 - **Sjömanskyrkan** once more [skeppet]: the brick is yellow-brown, laid with every tenth stone or so darker; a granite porch with two thick columns, a balcony with an iron rail on it, six wide steps.
