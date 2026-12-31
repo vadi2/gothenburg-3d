@@ -70,6 +70,7 @@ const DETAIL = {
   standard: { close: [16, 22], shadows: false, photo: ['materials/leaves.webp', 512, 1], cards: 260, near: 85, room: 6000, leaves: '80.0, 35.0', thin: [[900, 0.25], [500, 0.4], [280, 0.65]] },
   cinematic: { close: [42, 52], shadows: true, photo: ['cinematic/leaves.webp', 1024, 2], cards: 400, near: 400, room: 40000, leaves: '220.0, 60.0', thin: [[900, 0.5], [600, 0.75]] },
 };
+const WEBGPU = { close: [28, 34] }; // standard with src/webgpu/: its light shows sooner that a picture of a tree is flat and soft
 const LOW = 45;          // "street level": camera less than this above the ground, m
 const TALLEST = 30;      // m, about the height of the largest tree: how far its shadow reaches
 const UPRIGHT = 20;      // upright cards only below this height: seen from above, they look squashed
@@ -716,7 +717,7 @@ function* buildShapes(THREE, withClose) {
 
 function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   const { THREE, scene, camera } = ctx;
-  const { close: CLOSE, shadows, photo: [leafFile, leafWidth, anisotropy], cards: CARDS, near: NEAR, room, leaves, thin } = DETAIL[ctx.quality];
+  const { close: CLOSE, shadows, photo: [leafFile, leafWidth, anisotropy], cards: CARDS, near: NEAR, room, leaves, thin } = { ...DETAIL[ctx.quality], ...(ctx.quality === 'standard' && ctx.renderer.weathers ? WEBGPU : {}) };
   const time = { value: 0 };
 
   const eye = { value: new THREE.Vector3() }, leafMap = { value: null }, ready = { value: 0 }; // 0..1, the close-up model takes over once its leaves are here

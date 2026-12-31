@@ -3,6 +3,7 @@
 // Usage: node tests/solar-panels.mjs
 // run-all: 2 s
 import { readFileSync } from 'node:fs';
+import { FLOORS as FLOORS_ERIKSBERG } from '../src/buildings/districts/eriksberg.js';
 import { FLOORS as FLOORS_HOSPITAL } from '../src/buildings/districts/south-of-the-hospital.js';
 import { PANELS as BRUNNSBO } from '../src/buildings/districts/brunnsbo.js';
 import FLOORS_NORTH from '../src/buildings/districts/floors-grimmered.js';
@@ -101,7 +102,7 @@ import { PANELS as SEEN_FROM_ABOVE } from '../src/buildings/districts/seen-from-
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
 const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
-const FLOORS = [...FLOORS_HOSPITAL,
+const FLOORS = [...FLOORS_HOSPITAL, ...FLOORS_ERIKSBERG,
   ...FLOORS_NORTH, ...FLOORS_TUVE, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL, ...FLOORS_HARASGATAN];
 
 PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...REDRAWN, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET, ...PAVELUND, ...HAGEN_EDGE, ...SKALLTORP, ...SKALLTORP_NORTH); // west and south of Grimmered

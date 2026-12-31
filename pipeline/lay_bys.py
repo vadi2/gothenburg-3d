@@ -26,6 +26,7 @@ UNDER = 1.0                 # m that it reaches in under the edge of the street
 SLOPE = 1.6                 # m along the street for every metre it swings out
 WALL = 1.2                  # m to the next house, at least
 RAMPS = {(-28975, -14284)}  # corners in dm of streets that climb to a bridge further on: Kustgatan to Taubegatan's
+SHAPED = {(4073, -10915): [(4000, -10918), (4063, -10903), (4117, -10884), (4147, -10869), (4253, -10830), (4358, -10778), (4409, -10778)]}  # the first corner in dm, and the line off the aerial photo: the kerb of Engelbrektsgatan runs in one bend
 OTHERS = {"service", "cycleway", "motorway", "trunk", "pedestrian", "living_street", *USUAL}
 
 
@@ -65,6 +66,8 @@ def fix(segs, kerbs, solid=(), bays=()):
                 bare = without_pavement(s.get("np", []), (at[a] + at[b]) / 2) & ((LEFT if side == 1 else RIGHT) | BARE)
                 if bare:
                     bay["np"] = [0, bare]
+                if tuple(bay["p"][:2]) in SHAPED:
+                    bay["p"] = [v for q in SHAPED[tuple(bay["p"][:2])] for v in q]
                 out.append(bay)
     segs += out
     return out

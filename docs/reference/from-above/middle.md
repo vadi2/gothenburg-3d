@@ -26,13 +26,10 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-690, 3775) 10 x 110 m: in the game a smooth, blurred grey-green band with a jagged grey edge lies across the slope like a plastic sheet; in the photo a brown slope with heather and narrow ridges of rock.
 - (1060, 3980) 10 x 220 m: in the game a smeared grey-green band runs dead straight along the ridge from 975,3900 to 1135,4060, with a thin stone edge; in the photo (2021) a broad slope of rough rock with small pines.
 
-## T02, T46: trees, parks, playgrounds, cemeteries, allotments (6)
-- (-640, 2110) 250 x 200 m: the hill above Per Dubbsgatan: in the game the ground under the trees is an even green and red-brown carpet; in the photo brown leaf litter and heath, with rock showing in many places.
+## T02, T46: trees, parks, playgrounds, cemeteries, allotments (3)
 - (1890, 2530) 100 x 130 m: in the game allotments are sheds, hedges and a few beds on one lawn; in the photo every plot is densely filled with beds, hedges, fruit trees, greenhouses and paths.
 - (-1150, 3465) 50 x 80 m: allotments: in the game about 25 square plots like a chessboard, apart from each other on a lawn; in the photo over 100 narrow plots, dug and dark, with sheds, barrels, fences.
-- (-180, 3110) 250 x 250 m: Änggårdsbergen: in the game tiny dark bushes (3 m across) far apart on bright green ground; in the photo a closed pine wood with crowns of 6-8 m and no green ground at all.
-- (-1610, 4030) 60 x 220 m: hillside above the motorway: in the game bright green ground with small scattered trees; in the photo close pines and birches between many grey rock outcrops.
-- (-1040, 3690) 80 x 130 m: in the game very small conifers (2-3 m across) in loose rows on a green ground, no rock; in the photo pines of 5-7 m with long bare grey rocks between them.
+- (-180, 3110) 250 x 250 m: Änggårdsbergen: the pines stand where the photo has them, but their crowns are 3 to 4 m wide in the game and 6 to 8 m in the photo, so the ground shows between them (T02: the width of `scotspine` in features/trees.js).
 
 ## T07: houses and yards in no district, and shared roof code (21)
 - (1085, -1335) 8 x 5 m: the red-brown hipped roof of the corner house by the motorway has a small sunken court on top in the photo; in the game it is whole.
@@ -83,16 +80,12 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 ## T10: trams (1)
 - (-1390, 3090) 45 x 100 m: tram depot: in the game about ten tracks in brown ballast that fan out to the full width; in the photo the tracks lie sunk in a reddish paved yard and are hardly seen, and only the two running tracks have ballast. The steel portals over the yard are bigger in the photo.
 
-## T36: Nordstan, by Hisingsbron, Kvillebäcken (9)
+## T36: Nordstan, by Hisingsbron, Kvillebäcken (5)
 - (-790, -2455) 100 x 90 m: in the game scrub on bare ground with a loop of road in it; in the photo an asphalt yard packed with bright green lifting machines, without the loop.
 - (-955, -2321) 45 x 40 m: in the game a nearly empty yard; in the photo three rows of blue containers 35 to 45 m long.
 - (-369, -2354) 100 m patches: in the game bright green lawns with lobed, map-like edges lie on waste ground; in the photo rough grass or gravel without such edges. The same at (-725,-1201), (-560,-2090) and (-10,-2110).
-- (150, -1920) 300 x 60 m: in the game the goods yard is completely empty; in the photo five or six long goods trains stand on the tracks, some 250 m long.
-- (690, -2015) 130 x 80 m: in the game the yard north of the long shed is paving with little on it; in the photo a steel yard with stacks of rusty beams, concrete blocks and pipes, and a pale gravel surface.
-- (715, -2030) 50 x 50 m: in the game a wild meadow and lawn; in the photo a storage yard with a dark shed (7 x 28 m at 707,-2043) and concrete blocks.
 - (-250, -1705) tram depot yard: in the game patches of lawn between the tracks; in the photo asphalt all over, and a brown gravel strip of 100 m on the north side.
 - (-160, -1479) 45 x 65 m: in the game paving with four leaf-shaped scraps of green; in the photo a fenced field of grass.
-- (710, -1745) 70 x 80 m: in the game paving with little on it; in the photo a yard crammed with rusty steel, machines and lorries.
 
 ## T39: Majorna, Masthugget (2)
 - (-1440, 990) 15 x 12 m: in the game the part of a roof that lies in shadow is pure black, like a hole: the terrace roof here is black from the shadow line on; in the photo shaded roofs stay grey-blue and readable. Same at (-1584,1095), (-1405,960).
