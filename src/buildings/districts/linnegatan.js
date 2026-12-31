@@ -15,7 +15,7 @@ export const LOOKS = {
   corner1982: { style: LAMELLA, plain: 1, walls: ['#9a7462'], brick: 1, roof: 'hipped', sheet: '#7d4a40' },
   plasterCorner: { style: STONE, walls: ['#cfc8b6'] }, // Nordenskiöldsgatan 20: here for its height, the rest is in SEEN
   // The nursery in the yard: pale green sheet that slopes to all eight sides, four dark hatches round the top (aerial photo of 2025). Its red boards are a guess.
-  linneNursery: { style: WOOD, plain: 1, walls: ['#8b4c3a'], roof: 'hipped', wings: 1, pitch: 0.36, eaves: 0.6, sheet: '#b4d3cc', stack: 0, lights: 0, dormers: 0, sober: 1 },
+  linneNursery: { style: WOOD, plain: 1, walls: ['#8b4c3a'], bend: 1, pitch: 0.36, eaves: 0.6, sheet: '#b4d3cc', stack: 0, lights: 0, dormers: 0, sober: 1 },
 };
 
 // A point inside each house (metres east and north), its look, its height in metres where the map has none.
