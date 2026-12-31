@@ -9,7 +9,7 @@
 //   mesh    - a mesh has broken (NaN or infinite) coordinates
 //   kept    - what was built around earlier rides and taken out of the scene since stays in memory (1 GB on 25 December)
 //   baked   - the bridges the build worked out were not used, as something changed the streets or water before (0.5 s slower)
-//   ballast - missing between two tracks, or lying on a road, a bank or a sunken track, at one of twelve known places
+//   ballast - missing between two tracks, or lying on a road, a bank or a sunken track, at one of the known places
 //   onBridges, inStreets - a tram track lies in ballast, asphalt or grass where the aerial photo shows another of them, at known places
 //   paving  - the asphalt of a tram track ends in a step beside the street, at one of three known places
 //   lakes   - one of four lakes beyond the city's streets lets the bike in, or shuts it out of its island, or nothing grows on their shores
