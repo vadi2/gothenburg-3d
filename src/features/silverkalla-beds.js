@@ -1,4 +1,4 @@
-// The frames of planks round the vegetable beds at Silverkällegatan (T46). Where, and what grows in them: src/yards/silverkalla-beds.js. Its ground is drawn by pitches.js.
+// The frames of planks round the vegetable beds at Silverkällegatan (T46). Where, and what grows in them: src/yards/silverkalla-beds.js. Its ground is drawn by pitches.js; the crops in them stop the rider (gardens.js).
 import { BoxGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { likeMesh } from '../core/warm-programs.js';
@@ -20,9 +20,6 @@ export default {
         return g;
       });
     });
-    // Nobody rides through them; the camera sees over them. Such a thing lies along its own z.
-    const reach = WIDE / 2, items = SILVERKALLA_BEDS.map(([, x, z, turn]) => ({ x, z, rot: turn + Math.PI / 2 }));
-    ctx.posts?.push({ kind: 'planting', items, shade: [], parts: () => [[0, reach - LONG / 2, 0, LONG / 2 - reach, reach]] });
     const mesh = new Mesh(mergeGeometries(parts), new MeshLambertMaterial({ vertexColors: true }));
     mesh.name = 'vegetable-frames';
     mesh.castShadow = mesh.receiveShadow = true;
