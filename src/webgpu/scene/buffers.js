@@ -137,7 +137,7 @@ export function createBuffers(device) {
         if (a.isInterleavedBufferAttribute) {
           const wide = a.array.BYTES_PER_ELEMENT, step = own.stride * wide, offset = a.offset * wide;
           // Four numbers of 8 or 16 bits may be read where there are three, if there is room in the step.
-          if (form.plain && form.Array === Uint32Array || form.format.includes('32') ? form.plain && step % 4 === 0 : step % 4 === 0 && offset % Math.min(4, form.step) === 0 && offset + form.step <= step) {
+          if (form.format.includes('32') ? form.plain && step % 4 === 0 : step % 4 === 0 && offset % Math.min(4, form.step) === 0 && offset + form.step <= step) {
             put(own, step, each, follow(own, GPUBufferUsage.VERTEX)).list.push({ shaderLocation: location, offset, format: form.format });
           } else small.push(entry);
         } else (each === 'instance' ? perInstance : alone).push(entry);

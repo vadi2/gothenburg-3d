@@ -32,7 +32,7 @@ check('nothing but normals and colours is packed', packed('position', tints) ===
 
 const bytes = new THREE.BufferAttribute(Uint8Array.from({ length: 9000 }, () => rand(0, 255)), 3, true), wide = toAttribute(THREE, packed('color', bytes));
 check('three small numbers become four, a format that graphics cards know', wide.data.stride === 4 && wide.itemSize === 3 && [0, 1234, 2999].every((i) => wide.getY(i) === bytes.getY(i) && wide.array[4 * i + 3] === 255), 'colours of one byte');
-const calls = [], gl = { BYTE: 5120, UNSIGNED_BYTE: 5121, SHORT: 5122, UNSIGNED_SHORT: 5123, FLOAT: 5126, UNSIGNED_INT: 5125, UNSIGNED_INT_2_10_10_10_REV: 33640, vertexAttribPointer: (...a) => calls.push(a[1]), vertexAttribIPointer: (...a) => whole.push(a[1]) }, whole = [];
+const calls = [], whole = [], gl = { BYTE: 5120, UNSIGNED_BYTE: 5121, SHORT: 5122, UNSIGNED_SHORT: 5123, FLOAT: 5126, UNSIGNED_INT: 5125, UNSIGNED_INT_2_10_10_10_REV: 33640, vertexAttribPointer: (...a) => calls.push(a[1]), vertexAttribIPointer: (...a) => whole.push(a[1]) };
 wideFormats(gl);
 for (const [size, type, stride] of [[3, gl.UNSIGNED_SHORT, 8], [3, gl.BYTE, 4], [3, gl.UNSIGNED_SHORT, 0], [3, gl.FLOAT, 16], [2, gl.SHORT, 8]]) gl.vertexAttribPointer(0, size, type, true, stride, 0);
 check('WebGL is told of the fourth, and only there', calls.join() === '4,4,3,3,2', calls.join());
