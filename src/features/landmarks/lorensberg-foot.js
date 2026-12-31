@@ -26,7 +26,7 @@ function hylander(p, f, drop, ground) {
   roof(f, LENGTH, { t0: -15.7, t1: -5.1, d0: -8.1, d1: -1.2, y0: EAVE, ridge: [-4.7, 9.95], hips: [3.4, 3.4], over: 0.55, tile: DULL }); const T = board([-16.05, -8.65], [0.533, 0.846], [-0.846, 0.533]); roof(f, T, { t0: 0, t1: 6.38, d0: -3.93, d1: 3.93, y0: EAVE, ridge: [0, 10.9], hips: [3.18, 3.18], over: 0.55, tile: DULL });
   const W = board([-16, -1.2], [-0.533, -0.846], [-0.846, 0.533]), N = board([-19.4, -6.6], [0.853, -0.522], [-0.522, -0.853]), S = board([0, -1.25], [1, 0], [0, 1]), B = board([0, -8.1], [1, 0], [0, -1]);
   for (const [P, ts] of [[W, [1.7, 4.7]], [N, [2, 5.8]], [S, [-13.6]], [B, [-9.4, -6.8]]]) win(P, ts, 5, 1.05, 1.55), win(P, ts, 1.6, 1.05, 1.8);
-  const A = rect(-11.35, X0, -1.25, 3.8), V = sides(-11.35, X0, -1.25, 3.8); f.walls(A, footing(ground, A), 4.1, YELLOW); f.band(A, 3.9, 4.12, 0.1, CREAM); lid(f, STEP, A, 4.1); win(V.W, [0.2, 2.4], 0.9, 1.2, 2);
+  const A = rect(-11.35, X0, -1.25, 3.8), V = sides(-11.35, X0, -1.25, 3.8); f.walls(A, footing(ground, A), 4.1, YELLOW); f.band(A, 3.9, 4.12, 0.1, CREAM); lid(f, STEP, A, 4.12); win(V.W, [0.2, 2.4], 0.9, 1.2, 2);
   for (const [P, a, b] of [[M.S, X0, 5.2], [M.S, 7.2, X1], [M.E, Z0, Z1], [M.N, -5.1, X1], [M.W, 3.8, Z1]]) plinth(f, ground, P, a, b, 0.35);
   // The plastered wall round the corner, with pillars.
   const o = { hex: PLASTER, cap: STEP, high: 1.15, thick: 0.3, step: 5 }; gardenWall(f, ground, [-10, 13], [13.4, 13], { ...o, gates: [[16.2, 1.7, 'iron']] }); gardenWall(f, ground, [13.6, 12.6], [13.6, -5], o);
