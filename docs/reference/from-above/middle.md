@@ -34,13 +34,11 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-1610, 4030) 60 x 220 m: hillside above the motorway: in the game bright green ground with small scattered trees; in the photo close pines and birches between many grey rock outcrops.
 - (-1040, 3690) 80 x 130 m: in the game very small conifers (2-3 m across) in loose rows on a green ground, no rock; in the photo pines of 5-7 m with long bare grey rocks between them.
 
-## T07: houses and yards in no district, and shared roof code (31)
+## T07: houses and yards in no district, and shared roof code (25)
 - (1085, -1335) 8 x 5 m: the red-brown hipped roof of the corner house by the motorway has a small sunken court on top in the photo; in the game it is whole.
 - **(1385, -845)** 15 x 50 m: in the game the new railway bridge ends in a bare pink-brown slab, like a plank, that hangs over a lawn with a dark hole at its top; in the photo the deck ends in a round grey wall and a long gravel slope goes down from it.
 - **(60, -170)** 100 x 100 m: in the game one flat grey roof with a scatter of boxes; in the photo a large glass-walled court (25 x 18 m), long white rows of rooflights and parked cars on the roof.
 - **(215, -190)** 100 x 95 m: in the game one flat grey roof with boxes; in the photo bright grey hipped roofs round six deep courtyards, and a 90 m long green copper roof with solar panels along the station side.
-- **(-1286, 756)** 67 x 51 m: in the game a closed roof with four rows of rooflights and ventilation boxes; in the photo an open parking deck with marked bays and a curved ramp along the south side.
-- **(-1167, 636)** 75 x 53 m: in the game a closed roof with four rows of rooflights; in the photo an open parking deck with about 100 cars.
 - **(1605, 1300)** 110 x 90 m: in the game the children's part of Liseberg is bare pink paving with a few green roofs and a few things on it; in the photo it is full of small rides, gardens, fences and trees.
 - **(1615, 1345)** 40 x 20 m: in the game a plain grey sheet roof; in the photo orange tile with copper parts.
 - **(1628, 1652)** 21 x 21 m: in the game there is an empty lawn inside the loop of the roller coaster; in the photo a big eight-sided red tent roof stands there.
@@ -58,9 +56,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-1058, 8) 40 m high: in the game a lone big tree on the quay; in the photo a large orange harbour crane on red legs. The next crane, at about (-1000,38), is in both.
 - (-711, 509) 25 x 55 m: in the game the curved east part of the power station has a flat brick-red roof; in the photo brown-green sedum with a strip of glass along its inner edge.
 - (-670, 351) 35 x 28 m: in the game a pale beige barrel roof with stepped sheds beside it; in the photo an angled old house with orange tiles and dormers, a beige-green wing and a grey flat part.
-- (-2060, 891) 72 x 40 m: Sjofartsmuseet: in the game one flat plain mint slab; in the photo a hipped copper roof round a sunk gutter with a separate grey hipped ridge roof (45 x 10 m) in the middle.
-- (-1605, 803) 28 x 65 m: in the game one flat grey roof over the whole plot; in the photo two separate roofs at the north and south ends with a planted, sunken terrace of about 30 m between them.
-- (-1250, 668) 100 x 40 m: in the game the ferry terminal is one flat pale roof about 100 m long; in the photo a higher middle block of 52 x 28 m with a long rooflight and plant houses, a dark low roof to the west and grey parts to the east.
 - (1412, 1282) 30 x 35 m: in the game the low house by the Liseberg tower is white; in the photo its roof is brown sedum.
 - (1548, 1222) 42 x 20 m: in the game the big square in Liseberg is bare grey paving; in the photo a green lawn of artificial grass with seats.
 - (1572, 1330) 30 x 25 m: in the game an empty lawn inside the roller coaster; in the photo a round ride with garden and small houses.

@@ -86,7 +86,7 @@ same('closer, where the nearest street is farther off', spot(closer({ x: 500, z:
 same('closer, without a street', closer({ x: 0, z: 0 }, { x: 0, z: 900 }, () => null), null);
 same('round distances', [3, 74, 330, 2480].map(roughly), [10, 70, 350, 2500]);
 same('directions', [towards(0, -5), towards(5, 5), towards(-5, 0)], ['north', 'south-east', 'west']);
-same('the year on a stamp', ['1844–1849', '1906 and about 1946', '1906 och omkring 1946', '1810–1950s', '1810–1950-talet', '1880-talet och 1910-talet', 'probably 1350–1400', '2015, 2024'].map(yearOn), ['1849', '1906', '1906', '1810', '1810', '', '', '2015']);
+same('the year on a stamp', ['1844–1849', '1906 and about 1946', '1906 och omkring 1946', '1810–1950s', '1810–1950-talet', '1880-talet och 1910-talet', 'probably 1350–1400', '2015, 2024', 'around 1730', '1700s or 1806', '1700-talet eller 1806'].map(yearOn), ['1849', '1906', '1906', '1810', '1810', '', '', '2015', '', '', '']);
 check('three different stamps', new Set(GRADES.map((g) => stamp(clues[0], '1874', g))).size === 3);
 
 // ---------- In the game
@@ -218,6 +218,11 @@ async function game() { // The whole game, once
     }
     ctx.player.position.copy(at); ctx.hunt.page.close(); return first;
   }), ['Masthugget and Majorna', 'East of the centre']);
+  // The list of keys, where the story lies, waits until it is closed.
+  const keysShown = () => page.evaluate(() => { const list = document.querySelector('#hud-help'); return [list.classList.contains('shown'), getComputedStyle(list).visibility]; });
+  const keys = () => page.evaluate(() => document.querySelector('#help-toggle').click()); // opened by hand it stays
+  await keys();
+  same('no list of keys under the story', await keysShown(), [true, 'hidden']);
   // Another building's story, from its sign or the album: the button leads back.
   await page.evaluate(async () => { const { histories } = window.__game.ctx, tales = histories.make(await histories.fetch()); tales.tell(tales.place('borsen')); });
   await page.waitForFunction(() => [...document.querySelectorAll('#clue-hunt .acts button')].some((b) => b.textContent === 'Its story' && b.checkVisibility()), null, { timeout: 300_000 });
@@ -227,6 +232,8 @@ async function game() { // The whole game, once
   const second = await placeOf(page);
   check('the next clue', !!second && second !== 'tyska-kyrkan' && (await card(page)).includes(clues.find(({ id }) => id === second).en[0]), second);
   same('and the story is closed', await page.evaluate(() => document.querySelector('#histories .card:not([hidden])')), null);
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#hud-help')).visibility === 'visible', null, { timeout: 300_000 }); // the keys are back, after their fade
+  await keys();
   await click(page, 'Another clue');
   check('another one', ![null, second, 'tyska-kyrkan'].includes(await placeOf(page)), await placeOf(page));
   // Standing before it for a while, without a key; stepped here, so that it takes no time.
