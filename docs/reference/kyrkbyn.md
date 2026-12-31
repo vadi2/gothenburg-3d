@@ -12,6 +12,7 @@ One estate after a town plan of 1952 by Tage William-Olsson. Code: `src/building
 | Byalagsgatan 13: grey-green plaster, pale green balconies, shops towards the square, brown tiles | the same picture, in the background |
 | Roof colours; pale south walls with white balconies at Eketrägatan 14 to 20; point houses salmon, white or pale green | the city's aerial photos of 2023 and 2025 (CC0). The one of 2023 leans north, so south walls show |
 
+**Out of date since 31 December:** photos from the air show ten of the three-floor houses south of the square white, and the high ones half in cream plaster: [kyrkbyn-from-above.md](kyrkbyn-from-above.md).
 **Not seen, only assumed:** that every house with orange tiles south of the square is of the same brick as the ones in the photos (same owner, plan
 and roof; the research report says that both brick and plaster are typical here, and one house of 19 flats was plastered in 2010: which one is not
 known). The pale colour of Byalagsgatan 9 and 11, Inägogatan 10 and 23 to 33 is read off a narrow strip of wall only.

@@ -344,7 +344,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [hisingen-west-sheds.md](hisingen-west-sheds.md) | 893 sheds, garages and extensions west of x −2600 that the map leaves out: from which source, and what is a guess |
 | [haga-campus.md](haga-campus.md) | The university in Haga: a hollow front of red brick over two floors of glass, and yellow brick south of Pilgatan |
 | [eriksberg.md](eriksberg.md) | Dark red brick, white houses on a brick foot with grey tops, a thicket and car parks between the roads; the old flour mill and its green copper tower; the slope from the south, white frames round balconies |
-| [kyrkbyn.md](kyrkbyn.md) | 1950s estate on Hisingen: yellow-brown brick under orange tiles south of the square, pale plaster under brown tiles north of it, salmon point houses |
+| [kyrkbyn.md](kyrkbyn.md) | 1950s estate on Hisingen: white plaster and yellow-brown brick under orange tiles south of the square, pale plaster under brown tiles north of it, salmon point houses |
 | [linnegatan.md](linnegatan.md) | Brick fronts with towers, onion domes and gables behind front gardens, house by house; hardly any white plaster |
 | [haga-nygata.md](haga-nygata.md) | Haga Nygata's four brick houses of 1859 and 1860, no. 9 and its two neighbours, the ornate corner at no. 24 and the Dickson house's cut corner, each beside its photo |
 | [haga.md](haga.md) | Block by block: which houses are wood, brick, plaster or landshövdingehus, their floors and years |

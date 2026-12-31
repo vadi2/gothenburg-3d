@@ -2,7 +2,8 @@
 // Sources, and what is seen and what only assumed: docs/reference/ovre-eriksberg.md.
 import { LAMELLA, PLAIN } from '../styles.js';
 import { houseAt, nameLooks, settleHouses } from './settle.js';
-import { TOPS } from './douglasgatan-tops.js';
+import { TOPS as BAUTASTENSGATAN } from './bautastensgatan-tops.js';
+import { TOPS as DOUGLASGATAN } from './douglasgatan-tops.js';
 
 const WHITE = '#dad9d2', CREAM = '#dbd2b9', YELLOW = '#d6c594', STONE = '#8f8c85', RED = '#9c5a4c', ZINC = '#a3a8aa', BROWN = '#7b6052';
 // Tiled roof without windows; box dormers of sheet where the attic is lived in.
@@ -14,11 +15,14 @@ const boxed = (at, wide, col = RED) => ({ felt: BROWN, boxes: { col, sill: 0.8, 
 const EAST = [1, 0], WEST = [-1, 0], SOUTH = [0, -1];
 const PENTHOUSE = { style: LAMELLA, walls: [WHITE], roof: 'flat', cap: '#c9c8c2', felt: '#6d6a4c', fresh: 1, seed: 6, balcony: { cols: ['#d6d6d0'], every: 3, to: SOUTH } };
 
+const TOPS = [...DOUGLASGATAN, ...BAUTASTENSGATAN];
+const DARK = { sheet: '#454f53', stack: 0 };
+
 const HOUSES = [
   // Prebendegatan: five short slabs across the slope.
   [-3413, 85, slab(CREAM)], [-3405, 117, slab(CREAM)], [-3398, 149, slab(CREAM)], [-3391, 181, slab(CREAM)], [-3384, 213, slab(CREAM)],
   // Bautastensgatan: four long slabs under grey sheet, three under tiles, and the short ones on its north side.
-  [-3345, 139, low(CREAM)], [-3313, 140, low(CREAM)], [-3281, 142, low(CREAM)], [-3246, 131, low(CREAM)],
+  ...[[-3345, 139], [-3313, 140], [-3281, 142], [-3246, 131]].map(([x, z]) => [x, z, low(CREAM, DARK), 0, 0, DARK.sheet]),
   [-3214, 133, slab(CREAM, railed(['#e0ded6'], { long: 1 }))], [-3182, 135, slab(CREAM)], [-3148, 129, slab(CREAM)],
   [-3333, 80, slab(WHITE)], [-3302, 79, slab(WHITE)], [-3269, 76, slab(WHITE, railed(['#e0ded6'], { to: WEST }))], [-3235, 74, slab(YELLOW)],
   [-3202, 71, slab(WHITE, boxed([0.3, 0.5, 0.7], 2))], [-3169, 68, slab(CREAM)], [-3136, 66, slab(CREAM)],

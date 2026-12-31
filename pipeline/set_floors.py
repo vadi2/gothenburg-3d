@@ -26,7 +26,9 @@ HALLS = {"church", "cathedral", "chapel", "sports_centre", "sports_hall", "stadi
          "garage", "garages", "shed", "hut", "kiosk", "service", "toilets", "boathouse"}
 WORK = {"office", "commercial", "retail", "hotel", "hospital", "school", "university", "public", "civic", "industrial", "warehouse", "parking"}
 # Counts that a photograph contradicts, or that the map lacks: [x, y, floors] as in floors.json, or None for "as if nobody had counted".
-BY_HAND = [[-35075, 2929, None], [-35002, 3499, None], [-34933, 4046, None], [-34645, 2731, None],  # brick blocks, docs/reference/kyrkbyn.md
+BY_HAND = [  # Kyrkbyn's four high houses (blocks/eketragatan.py), counted on their southern walls in the photo of 2017, docs/reference/kyrkbyn-from-above.md
+           [-34996, 4107, 7], [-34886, 4100, 7], [-34918, 4012, 7], [-34694, 2786, 7], [-34584, 2779, 7], [-34616, 2691, 7],
+           [-35138, 2990, 7], [-35028, 2983, 7], [-35060, 2895, 7], [-35066, 3560, 7], [-34956, 3553, 7], [-34986, 3465, 7],
            [-25832, 310, None], [-4197, -14541, None],  # counted without the floor that stands set back
            [-23713, 2097, 12],  # the slab at the head of Sannegårdshamnen, docs/reference/sannegardshamnen.md
            [17941, -11552, 5], [17944, -11779, 5], [18031, -11991, 5],  # Jakobsdalsgatan has five to six, docs/reference/skar.md: 14 m is five

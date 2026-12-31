@@ -1,14 +1,18 @@
 // Kyrkbyn, 1951 to 1956: the homes round Kyrkbytorget, along Eketrägatan, Byalagsgatan and Inägogatan.
 // Sources, and which walls are seen and which are only assumed: docs/reference/kyrkbyn.md.
 import { FLOOR, LAMELLA, MODERN } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { TOPS } from './kyrkbyn-tops.js';
+import { houseAt, settleHouses } from './settle.js';
 
-const ORANGE = '#d08a6c', BROWN = '#9c7c6c'; // tiles as an air photo shows them: the map's colours are darkened in the game
+const ORANGE = '#d08a6c', BROWN = '#9c7c6c', FRESH = '#e0946a'; // tiles as an air photo shows them: the map's colours are darkened in the game
 const BASE = [0.9, '#98948a']; // grey concrete
 
 const brick = { style: LAMELLA, felt: ORANGE, walls: ['#9c8a63', '#978560', '#a28f69'], brick: 1, foot: BASE, roof: 'gabled', tiles: 2 };
 const plaster = (wall, more) => ({ style: LAMELLA, felt: BROWN, walls: [wall], foot: BASE, roof: 'hipped', tiles: 2, ...more });
 const RAILS = { cols: ['#d9d3bd'], every: 3, min: 9 }, WHITE_RAILS = { cols: ['#e3e0d6'], every: 2, min: 9, court: 1 };
+// The high houses are turned by 12 degrees; `at`: their balconies, read off the city's aerial photos of 2017, 2021 and 2025, where the walls to the south and east show.
+const EAST = [0.98, -0.21], SOUTH = [-0.21, -0.98], RENDER = { walls: ['#ded4b8'], brick: 0 };
+const high = (row, more) => ({ ...brick, felt: FRESH, pitch: 0.37, stack: 0, boxes: { at: [] }, balcony: { cols: ['#e6e4dc'], every: 1, from: 0, ...row }, ...more });
 
 // The two towers by the rock: every floor has its windows a step beside those below, and at the low end of the roof stands a
 // room under green sheet, with a corner left open as a terrace. `ring` was read off the city's aerial photo of 2025; the size of the windows is a guess.
@@ -24,9 +28,13 @@ const rockTower = (door, ring) => ({
 });
 
 export const LOOKS = {
-  // South of the square: weathered yellow-brown brick under orange tiles, cream balconies.
-  kyrkBrick: { ...brick, balcony: { ...RAILS, court: 1 } },
-  kyrkBrickTower: { ...brick, balcony: RAILS },
+  // South of the square: three floors, once in the brick of the high houses, white by 2017 and (Byalagsgatan) 2023, under orange tiles.
+  kyrkLong: plaster('#e0ddd2', { felt: FRESH, roof: 'gabled', stack: 0, balcony: { ...RAILS, cols: ['#e6e4dc'], court: 1 } }),
+  // The high houses between them: a body from west to east in two halves, in weathered yellow-brown brick, and one from north to south in cream plaster (pipeline/blocks/eketragatan.py).
+  kyrkHighWest: high({ to: SOUTH, at: [0.8] }),
+  kyrkHighEast: high({ to: EAST, at: [0.14, 0.56] }),
+  kyrkHighSouth: high({ to: SOUTH, at: [0.35, 0.86] }, RENDER),
+  kyrkHighSouthBrown: high({ to: SOUTH, at: [0.35, 0.86], cols: ['#8d5a4a'] }, RENDER),
   // Yellow brick over shops, east of the square.
   kyrkShops: { ...brick, walls: ['#aa9062'], foot: [3.2, '#b9b6ae'], plain: 1 },
   // West of it: dark red brick in a frame of grey concrete, shops below.
@@ -63,11 +71,14 @@ const HOUSES = [
   [-3268, -390, 'kyrkFelt'], [-3228, -396, 'kyrkFelt'], [-3223, -588, 'kyrkGallery'], [-3240, -515, 'kyrkGallery'],
   [-3203, -663, 'kyrkRed'], [-3310, -906, 'kyrkNewWhite'], [-3264, -878, 'kyrkNewWhite'],
   // Eketrägatan 2 to 10, Äringsgatan and Byalagsgatan 8 to 12.
-  [-3593, -235, 'kyrkBrick'], [-3576, -289, 'kyrkBrick'], [-3569, -344, 'kyrkBrick'], [-3562, -402, 'kyrkBrick'],
-  [-3452, -210, 'kyrkBrick'], [-3408, -249, 'kyrkBrick'], [-3561, -254, 'kyrkBrick'],
-  [-3424, -463, 'kyrkBrick'], [-3367, -450, 'kyrkBrick'], [-3309, -437, 'kyrkBrick'],
+  [-3593, -235, 'kyrkLong'], [-3576, -289, 'kyrkLong'], [-3569, -344, 'kyrkLong'], [-3562, -402, 'kyrkLong'],
+  [-3452, -210, 'kyrkLong'], [-3408, -249, 'kyrkLong'], [-3561, -254, 'kyrkLong'],
+  [-3424, -463, 'kyrkLong'], [-3367, -450, 'kyrkLong'], [-3309, -437, 'kyrkLong'],
   // Eketrägatan 5, 7 and 9, Äringsgatan 4.
-  [-3507, -293, 'kyrkBrickTower'], [-3500, -350, 'kyrkBrickTower'], [-3493, -405, 'kyrkBrickTower'], [-3464, -273, 'kyrkBrickTower'],
+  [-3513.9, -299, 'kyrkHighWest'], [-3502.9, -298.3, 'kyrkHighEast'], [-3506, -289.5, 'kyrkHighSouth'],
+  [-3506.6, -356, 'kyrkHighWest'], [-3495.6, -355.3, 'kyrkHighEast'], [-3498.7, -346.5, 'kyrkHighSouthBrown'],
+  [-3499.7, -410.7, 'kyrkHighWest'], [-3488.7, -410, 'kyrkHighEast'], [-3491.8, -401.2, 'kyrkHighSouth'],
+  [-3469.5, -278.6, 'kyrkHighWest'], [-3458.5, -277.9, 'kyrkHighEast'], [-3461.6, -269.1, 'kyrkHighSouth'],
   // Round Kyrkbytorget.
   [-3558, -513, 'kyrkSquare'], [-3526.2, -553.4, 'kyrkLibrary'], [-3505.9, -576.4, 'kyrkLibrary'], [-3510.5, -552.7, 'kyrkLibrary'], [-3499, -472, 'kyrkShops'], [-3475, -497, 'kyrkShops'],
   [-3462, -552, 'kyrkGreen'],
@@ -81,4 +92,11 @@ const HOUSES = [
   [-3428, -695, 'kyrkWhite'], [-3266, -636, 'kyrkWhite'], [-3368, -802, 'kyrkMint'],
 ];
 
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export function settle(buildings) {
+  const n = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (b.look === 'kyrkLong' || b.look?.startsWith('kyrkHigh')) {
+    b.tops = houseAt(TOPS, b.r[0])?.[2];
+    if (b.look.startsWith('kyrkHighSouth')) b.gables = 'V'; // its ridge from north to south, over the part that lies under the other roof too
+  }
+  return n;
+}

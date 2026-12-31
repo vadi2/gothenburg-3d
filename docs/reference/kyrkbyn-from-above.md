@@ -6,6 +6,14 @@ T48's pages on the same ground: [Kyrkbyn](kyrkbyn.md), with photos from the stre
 
 **Right already:** where every house here stands, its outline and floors; the grey roof of the preschool (-3452,-332); the angle houses' red and orange tiles, a little dark; the tiles of the short slabs north of Bautastensgatan.
 
+**Built since (T48, 31 December):** rows 342, 343 and 344, but not the two planted sheds and the car park at Åbogårdsgatan. What the photos showed on a second look, where it differs from the notes below:
+- *The four high houses are not all brick.* In 2017 and 2021 the southern body's walls are smooth and **cream**, to the west, south and east alike, beside a northern body in yellow-brown brick in the same light: plaster (a).
+- They have **seven floors**, counted by the windows of the southern wall at (-3500,-350) in 2017; the other three are taken to be the same.
+- The pale "roof windows" of 2025 are windows in the northern *wall*: the photo leans, and in 2021 seven rows of them show. The roofs have none.
+- The tiles do cover the whole southern body; the dark recess is the corner between the bodies, outside the walls.
+- The dormers at Åbogårdsgatan throw three-cornered shadows, as boxes under one flat sheet do: they are built so, in red sheet, not with a gable of tiles.
+- Still missing: the small roof over the balconies in the southern gable.
+
 ## Which houses in Kyrkbyn are brick, and which are white (row 342)
 Game: -3585,-372 from 16 m up facing yaw 75, pitch -8; -3395,-425 from 16 m up facing yaw 10; -3450,-300 from 45 m up facing yaw 310, pitch -22.
 In the game all of these are the same yellow-brown brick. The photo in the owner's paper of 2019 ([PDF](https://goteborg.se/wps/PA_Pabolagshandlingar/file?id=17720), page 1) shows this brick on a house of three floors, though the paper is about the four high ones; it does not say which house it is.
