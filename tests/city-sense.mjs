@@ -47,6 +47,7 @@ const LIMITS = {
   'shop in a closed yard': 0, 'shop beside a motorway': 0, // 34 and 1 on 26 December
   'plants before a shop door': 0, 'table or stand in a shop door': 0, 'house before a shop name': 0, // what a house's look draws on its walls the shops know (src/buildings/overhangs.js); if something else of yours came in between, add the shop's point to HUNG in src/features/shops/catalog.js
   'shop front that does not know its windows': 33, // 23 on 30 December, on halls built elsewhere: see endFronts in shops.js. Not the bays of modelled houses (slim), which no drawn wall cuts
+  'shop with a namesake down the street': 16, // within 150 m; 6 on 31 December, 231 before. Does it grow? More names for the trade in src/features/shops/catalog.js
   'thing in front of a door': 6, // within 1.3 m of it
   'door facing a wall': 11, 'house without a free door': 2, // of houses that have doors; one inside the wall of the house next door counts too
   'house in a lane': 6, 'wall or water in a lane': 0, // more than 1.2 m in from the edge of the street, where you ride into it
@@ -217,7 +218,9 @@ try {
     }
     const masts = ctx.posts.filter((p) => p.kind === 'mast').flatMap((p) => p.items);
     masts.forEach((m, i) => { if (masts.some((o, j) => j < i && Math.hypot(o.x - m.x, o.z - m.z) < 2)) list.push(['masts side by side', m.x, m.z]); });
+    const named = Map.groupBy(ctx.shops.filter((s) => s.name), (s) => s.name);
     for (const s of ctx.shops) {
+      if (named.get(s.name)?.some((o) => o !== s && Math.hypot(o.x - s.x, o.z - s.z) < 150)) list.push(['shop with a namesake down the street', s.x, s.z, s.name]);
       const at = (d) => [s.x + s.nx * d, s.z + s.nz * d], up = s.y - ctx.heightAt(...at(0.6));
       if (inside(...at(1), 0.1, s) || inside(...at(1.8), 0.1, s)) list.push(['shop facing a wall', s.x, s.z, s.type]);
       if (up > 1 || up < -0.6) list.push(['shop floating or buried', s.x, s.z, `${up.toFixed(1)} m`]);

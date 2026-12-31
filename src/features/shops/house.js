@@ -188,13 +188,14 @@ export function modelFront(t, s, { atlas, T, late, night, shuts, h }) {
   return top + (axes.length ? 0.3 : 0.45); // over the awnings of a model that has its own
 }
 
-/** What is left of a sign from afar, `sw` and `sh` to each side of (`c`, `y`), `out` from the wall: the name from the sheet, and its colour from there to both ends. */
+/** What is left of a sign from afar, `sw` and `sh` to each side of (`c`, `y`), `out` from the wall: the name from the sheet, and its colour all round it. */
 export function signFace(t, s, atlas, T, c, y, sw, sh, out, glow) {
-  const { uv, part } = atlas.signs[s.type][s.nameIdx], half = sw * part;
-  const piece = (a, b, ...look) => t.quad([[c + a, y - sh, out], [c + b, y - sh, out], [c + b, y + sh, out], [c + a, y + sh, out]], ...look);
+  const pieces = atlas.signs[s.type][s.nameIdx], half = sw * pieces.reduce((sum, p) => sum + p.part, 0), [foot, top] = atlas.band.map((v) => v * sh);
+  const piece = (a, b, lo, hi, ...look) => t.quad([[c + a, y + lo, out], [c + b, y + lo, out], [c + b, y + hi, out], [c + a, y + hi, out]], ...look);
   t.coarse = true;
-  piece(-half, half, '#ffffff', uv, glow);
-  if (part < 1) { piece(-sw, -half, T.bg, atlas.white, glow); piece(half, sw, T.bg, atlas.white, glow); }
+  let u = -half;
+  for (const { uv, part } of pieces) piece(u, u += 2 * sw * part, foot, top, '#ffffff', uv, glow);
+  for (const side of [[-sw, -half, foot, top], [half, sw, foot, top], [-sw, sw, -sh, foot], [-sw, sw, top, sh]]) piece(...side, T.bg, atlas.white, glow);
   t.coarse = false;
 }
 
