@@ -437,6 +437,7 @@ import * as tofta from './tofta.js';
 import * as hogsboWorks from './hogsbo-works.js';
 import * as hogsboRoofs from './hogsbo-roofs.js';
 import * as ryaDepots from './rya-depots.js';
+import * as railHalls from './rail-halls.js';
 // T62
 import * as biskopDeck from './biskop-deck.js';
 import * as eklandaWest from './eklanda-west.js';
@@ -861,6 +862,7 @@ const DISTRICTS = [
   entrancesSouthEast, // the same
   krokslattDoors, // the same, for houses that still have none
   pathDoors, // the same, only on walls where a path ends
+  railHalls, // before the guess for industrial land
   gropegardsgatan, // before the guess for industrial land
   works,
   annedalSlabs,
