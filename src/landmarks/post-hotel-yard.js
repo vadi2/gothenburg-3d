@@ -5,8 +5,8 @@
 // tower's western wall and the box in the corner are made of, and the furniture.
 // Drawn with the sculptor of landmarks-river.js, like post-office.js, which calls it. Z is the hotel's ground.
 
-const WOOD = '#8a7362', DECK = '#7a5c47', COPPER = '#7fa895', IRON = '#23231f', PAVING = '#a59c90', RIM = '#e9e7de', POOL = '#3fb9d0', FELT = '#7b8080', HOOD = '#34373a', REED = '#5d7440';
-const LID = { hex: '#3d5a68', g: 1, lit: 0.12 }, PANE = { hex: '#4d6068', g: 1, lit: 0.6 }, DOOR = { hex: '#4f6572', g: 1, lit: 1.05 };
+const WOOD = '#8a7362', DECK = '#7a5c47', COPPER = '#7fa895', IRON = '#23231f', PAVING = '#877c71', RIM = '#e9e7de', POOL = '#3fb9d0', FELT = '#7b8080', HOOD = '#34373a', REED = '#5d7440';
+const LID = { hex: '#3a4f57', g: 0.45, lit: 0 }, PANE = { hex: '#4d6068', g: 1, lit: 0.6 }, DOOR = { hex: '#4f6572', g: 1, lit: 1.05 };
 export const SHEET = '#4b3b33';
 
 /** Everything on the floor of the yard, at the height `y`. `front`: puts the sculptor along the hotel's front, u to the south, v into the yard. */
