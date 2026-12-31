@@ -4,6 +4,7 @@ import { LAMELLA } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 import { chequered, chequeredStep, headSlab, headTower, N, E, S, W } from './eriksberg-chequer.js';
 import { PANELS } from './eriksberg-panels.js';
+import { PLATEAU } from './eriksberg-solar.js';
 import { BLUE_ROOF, EAST_SLAB_ROOF, EAST_SLAB_TOP, RED_HOUSES, RED_ROOFS, WEST_SLAB_ROOF } from './eriksberg-row.js';
 import { all, keepDecks } from './settle.js';
 import { LOOKS as ROW_LOOKS, HOUSES as ROWS } from './eriksberg-rows.js';
@@ -64,7 +65,7 @@ export const LOOKS = {
   // Kajen: brown brick on a white ground floor, the side towards the sunset white with glazed bays.
   kajen: home('#836e64', { brick: 1, foot: [3.3, '#c4c2bb'], clad: { col: '#c8c9c5', faces: [{ to: SUNSET }] }, glazed: 1, balcony: { ...stacks('#aeb8bb', 2, 8), to: SUNSET }, cap: '#6d5a50' }),
   // Platån: brick towards the streets and a pale top floor, all pale round the yard.
-  plateau: plateau(8.7), plateauWhiteRoof: plateau(8.7, { deck: PALE_ROOF }), plateauLow: plateau(7.4), // the last has a floor less
+  plateau: plateau(8.7), plateauWhiteRoof: plateau(8.7, { deck: PALE_ROOF, ...PLATEAU }), plateauLow: plateau(7.4), // the last has a floor less
   plateauBent: home('#796c66', { brick: 1, yard: '#bfbdb4', balcony: stacks(STEEL, 4) }),
   // East of the dock.
   gableOchre: gabled('#a59470'), gableRust: gabled('#7a625a'), gableRed: gabled('#93665e'),
@@ -147,6 +148,6 @@ const seats = HOUSES.flatMap(([x, y, look, ...height]) => {
 export function settle(buildings) {
   const found = settlePostwar(buildings, seats);
   for (const b of buildings) if (ROW_LOOKS[b.look]) b.rs = 'flat'; // four of the rows are tagged as gabled; the city's photos show pale sheet with terraces in it
-  keepDecks(buildings, LOOKS, /^riverRedLink$/); // the photo has two of the links in shade, nearly black
+  keepDecks(buildings, LOOKS, /^(riverRedLink|plateauWhiteRoof)$/); // the photo has two of the links in shade, nearly black, and the white roof greyer than it is
   return found;
 }
