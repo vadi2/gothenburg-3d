@@ -8,8 +8,8 @@ import { arch } from './facade.js';
 import { onto } from './corner-turrets.js';
 import { DOWN, UP, belt, skylight, wallTo } from './lilla-torget.js';
 
-const LOW = paint('#ddd8c9', 'ochre'), CUT = paint('#e2ddcf', 'ochre'), WHITE = paint('#e6e2d8', 'ochre'), DIM = paint('#cbc5b6', 'ochre'), JOINT = paint('#b9b3a4', 0), GROUND = paint('#bdb9b0', 0), BRICK = paint('#d19c66', 'brick'), RED = paint('#8a5a50', 'granite'), FOOT = paint('#968e86', 'granite');
-const SASH = paint('#6a2f2c', 0), OAK = paint('#4b2f24', 'wood'), GATE = paint('#74342a', 'wood'), DARK = paint('#2f2f30', 0), SHEET = paint('#a4aaaa', 'roofing'), CURB = paint('#878d8d', 'roofing'), COPPER = paint('#7f9b8c', 'copper'), STACK = paint('#c09a58', 'brick'), PIPE = paint('#d9d5c8', 0), SETTS = paint('#8f8a80', 'paving'), PANE = paint('#59676d', 'paneLit');
+const LOW = paint('#c9c3b4', 'ochre'), CUT = paint('#d0cabb', 'ochre'), WHITE = paint('#d9d4c9', 'ochre'), DIM = paint('#b5ae9e', 'ochre'), JOINT = paint('#9d9687', 0), GROUND = paint('#a5a096', 0), BRICK = paint('#d19c66', 'brick'), RED = paint('#8a5a50', 'granite'), FOOT = paint('#968e86', 'granite');
+const SASH = paint('#6a2f2c', 0), OAK = paint('#4b2f24', 'wood'), GATE = paint('#74342a', 'wood'), DARK = paint('#2f2f30', 0), SHEET = paint('#a4aaaa', 'roofing'), CURB = paint('#878d8d', 'roofing'), COPPER = paint('#7f9b8c', 'copper'), STACK = paint('#c09a58', 'brick'), PIPE = paint('#cbc5b7', 0), SETTS = paint('#8f8a80', 'paving'), PANE = paint('#59676d', 'paneLit');
 
 const W = -8, W1 = -7.05, E = 19.35, E1 = 19.55, E2 = 18.65, N = -19.15, N1 = -19.7, S = 9.45, A0 = 0.3, A1 = 12.4, C = 6.35, Y0 = 4.35, Y1 = 7.45, YZ = 2.1, WS = -6.5;
 const FLOOR = 6.5, ARCHITRAVE = 11.2, EAVES = 14.05, TOP = 2.4, SLOPE = 0.3, BOW = { z: -12.75, r: 2.55, x: E + 1.35 - 2.55, half: 1.08 };

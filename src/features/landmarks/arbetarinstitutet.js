@@ -8,7 +8,7 @@ import { arch } from './facade.js';
 import { DOWN, belt, skylight, wallTo } from './lilla-torget.js';
 import { between, face } from './wernerska-villan.js';
 
-const BRICK = paint('#b3583c', 'brick'), PALE = paint('#e2dccd', 'ochre'), CUT = paint('#ddd6c6', 'ochre'), DIM = paint('#c4bcab', 'ochre'), FOOT = paint('#8f8a83', 'granite'), SASH = paint('#5d4437', 0), OAK = paint('#4a3a30', 'wood'), SHEET = paint('#a2504b', 'roofing'), GUTTER = paint('#7c403c', 0), STACK = paint('#9c4d37', 'brick'), SOOT = paint('#3a3433', 0), GREY = paint('#8d8a84', 'paving');
+const BRICK = paint('#a35f49', 'brick'), PALE = paint('#cac0ac', 'ochre'), CUT = paint('#c3b8a2', 'ochre'), DIM = paint('#ab9f89', 'ochre'), FOOT = paint('#8f8a83', 'granite'), SASH = paint('#5d4437', 0), OAK = paint('#4a3a30', 'wood'), SHEET = paint('#a2504b', 'roofing'), GUTTER = paint('#7c403c', 0), STACK = paint('#9c4d37', 'brick'), SOOT = paint('#3a3433', 0), GREY = paint('#8d8a84', 'paving');
 const W = -17.7, E = 20.1, S = 7.75, N = -9.5, C = 1.2, HW = 9.5, HS = 8.75, MW = 5.95, MS = 9.7, BW = 2.65, BN = -10.6, STEP = 0.9, LEDGE = 5.9, EAVES = 10, HIGH = 12.95, MID = 13.6, FLAT = 0.7;
 const WING = (s) => s < 0 ? [W, C - HW] : [C + HW, E];
 
@@ -17,6 +17,8 @@ function pier(w, u, wide, y0, y1, d = 0.12) {
   w.bl(u, wide, y0, y1, d - 0.05, CUT); const k = Math.round((y1 - y0) / 0.56), h = (y1 - y0) / k;
   for (let i = 0; i < k; i++) { w.fi(u, wide, y0 + i * h + 0.03, y0 + (i + 1) * h - 0.03, d, CUT); if (i % 2) w.fi(u, wide - 0.24, y0 + i * h + 0.16, y0 + (i + 1) * h - 0.16, d + 0.05, DIM); }
 }
+/** Fills the notch where the piers of two walls meet at the end `u` of this one, 0 or its length. */
+const corner = (w, u) => w.bl(u ? u + 0.035 : -0.035, 0.07, 0.72, 5.42, 0.07, CUT);
 /** A low arc over an opening, `half` wide with the given rise. */
 function hood(f, w, u, y, half, rise) { const r = (half * half + rise * rise) / (2 * rise), a = Math.asin((r - rise) / r); arch(f, PALE, [...w.P(u), ...w.n], y - (r - rise), r, 0.2, 0.24, 8, a, Math.PI - a); }
 /** The windows of the ground floor: a broad pale frame, a hood over a low arch. */
@@ -49,7 +51,7 @@ function dress(f, w, drop, y1 = EAVES, gap = []) {
 /** An end of the house: three pairs of windows between four piers. */
 function end(f, w, drop) {
   dress(f, w, drop); const L = w.len, us = [3.45, L / 2, L - 3.45];
-  for (const s of [-1, 1]) { const at = (d) => s < 0 ? d : L - d; pier(w, at(0.8), 1.6, 0.72, 5.42); for (const d of [0.3, 0.9]) pier(w, at(d), 0.5, 6.0, 8.5); } for (const u of [(us[0] + us[1]) / 2, (us[1] + us[2]) / 2]) { pier(w, u, 1, 0.72, 5.42); pier(w, u, 0.62, 6.0, 8.5); }
+  for (const s of [-1, 1]) { const at = (d) => s < 0 ? d : L - d; pier(w, at(0.8), 1.6, 0.72, 5.42); corner(w, at(0)); for (const d of [0.3, 0.9]) pier(w, at(d), 0.5, 6.0, 8.5); } for (const u of [(us[0] + us[1]) / 2, (us[1] + us[2]) / 2]) { pier(w, u, 1, 0.72, 5.42); pier(w, u, 0.62, 6.0, 8.5); }
   for (const u of us) { for (const k of [-0.98, 0.98]) low(f, w, u + k, 1); twin(f, w, u - 1.13, 0); twin(f, w, u + 1.13, 0); } w.bl(L / 2, L, 8.5, 8.72, 0.1, PALE); brackets(w, EAVES);
 }
 /** The long side of a wing, `s` = 1 to the south; plainer in the north. */
@@ -59,15 +61,15 @@ function long(f, side, s, drop) {
   for (let i = 0; i < 3; i++) { const u = from + pitch * (i + 0.5); low(f, w, u); twin(f, w, u, pitch); } w.bl(w.len / 2, w.len, 8.5, 8.72, 0.1, PALE); brackets(w, EAVES);
   f.drain(w, outer ? w.len - 1.75 : 1.75, 0.3, EAVES - 0.35, { hex: GUTTER, out: 0.12 });
 }
-/** The narrow side of a step in the front, from `a` to `b`: a pier with the ledge round it. */
-function turn(f, a, b, drop, y1) { const w = face(f, a, b); dress(f, w, drop, y1); pier(w, w.len / 2, w.len, 0.72, 5.42); }
+/** The narrow side of a step in the front, from `a` to `b`: a pier with the ledge round it, `end` 0 or 1 where it stands out. */
+function turn(f, a, b, drop, y1, end) { const w = face(f, a, b); dress(f, w, drop, y1); pier(w, w.len / 2, w.len, 0.72, 5.42); corner(w, end * w.len); }
 /** The front of the hall: two shoulders and the middle under its gable. */
 function hall(p, f, drop) {
   for (const s of [-1, 1]) {
     const w = s < 0 ? face(f, [C - MW, HS], [C - HW, HS]) : face(f, [C + HW, HS], [C + MW, HS]), o = s < 0 ? w.len - 0.55 : 0.55, u = s < 0 ? 1.35 : w.len - 1.35, X = C + s * HW; dress(f, w, drop, HIGH);
     pier(w, o, 1.1, 0.72, 5.42); low(f, w, u, 1.1); for (const k of [-0.27, 0.27]) inlaid(w, o + k, 0.46, 6, 11.3, 3); tall(f, w, u, 1.4, 10.75); w.bl(w.len / 2, w.len, 11.3, 11.55, 0.2, PALE); brackets(w, HIGH);
-    turn(f, [X, s < 0 ? HS : S], [X, s < 0 ? S : HS], drop, HIGH); wallTo(f, BRICK, [X, N], [X, S], EAVES - 0.2, 11.5, [s, 0]); const side = s < 0 ? face(f, [X, S], [X, N]) : face(f, [X, N], [X, S]); wallTo(f, PALE, side.a, side.b, 11.5, HIGH, side.n); side.bl(side.len / 2, side.len, 11.45, 11.65, 0.14, PALE); brackets(side, HIGH);
-    turn(f, [C + s * MW, s < 0 ? MS : HS], [C + s * MW, s < 0 ? HS : MS], drop, MID); wallTo(f, PALE, [C + s * MW, 6], [C + s * MW, HS], HIGH - 0.1, MID, [s, 0]);
+    turn(f, [X, s < 0 ? HS : S], [X, s < 0 ? S : HS], drop, HIGH, s < 0 ? 0 : 1); wallTo(f, BRICK, [X, N], [X, S], EAVES - 0.2, 11.5, [s, 0]); const side = s < 0 ? face(f, [X, S], [X, N]) : face(f, [X, N], [X, S]); wallTo(f, PALE, side.a, side.b, 11.5, HIGH, side.n); side.bl(side.len / 2, side.len, 11.45, 11.65, 0.14, PALE); brackets(side, HIGH);
+    turn(f, [C + s * MW, s < 0 ? MS : HS], [C + s * MW, s < 0 ? HS : MS], drop, MID, s < 0 ? 0 : 1); wallTo(f, PALE, [C + s * MW, 6], [C + s * MW, HS], HIGH - 0.1, MID, [s, 0]);
   }
   const m = face(f, [C + MW, MS], [C - MW, MS]), c = MW, L = m.len; dress(f, m, drop, MID, [[c, 1.2]]);
   for (const s of [-1, 1]) {
@@ -89,7 +91,7 @@ function hall(p, f, drop) {
 }
 /** The back: a stair tower in the middle with its steps. */
 function back(f, drop) {
-  for (const s of [-1, 1]) { const w = s < 0 ? face(f, [C - HW, N], [C - BW, N]) : face(f, [C + BW, N], [C + HW, N]); dress(f, w, drop, HIGH); for (const u of [w.len * 0.25, w.len * 0.72]) { low(f, w, u, 1.2); tall(f, w, u, 1.3, 9.9); } w.bl(w.len / 2, w.len, 11.3, 11.5, 0.14, PALE); brackets(w, HIGH); turn(f, [C + s * BW, s < 0 ? N : BN], [C + s * BW, s < 0 ? BN : N], drop, HIGH); }
+  for (const s of [-1, 1]) { const w = s < 0 ? face(f, [C - HW, N], [C - BW, N]) : face(f, [C + BW, N], [C + HW, N]); dress(f, w, drop, HIGH); for (const u of [w.len * 0.25, w.len * 0.72]) { low(f, w, u, 1.2); tall(f, w, u, 1.3, 9.9); } w.bl(w.len / 2, w.len, 11.3, 11.5, 0.14, PALE); brackets(w, HIGH); turn(f, [C + s * BW, s < 0 ? N : BN], [C + s * BW, s < 0 ? BN : N], drop, HIGH, s < 0 ? 1 : 0); }
   const w = face(f, [C - BW, BN], [C + BW, BN]), c = BW; dress(f, w, drop, HIGH, [[c, 0.95]]); for (const s of [-1, 1]) { pier(w, c + s * (c - 0.45), 0.9, 0.72, 5.42); inlaid(w, c + s * (c - 0.4), 0.6, 6, 11.2, 4); } for (const s of [-1, 1]) tall(f, w, c + s * 0.95, 1.2, 10.2); w.bl(c, w.len, 11.3, 11.5, 0.14, PALE); brackets(w, HIGH);
   f.window(...w.P(c), ...w.n, STEP + 0.03, 1.5, 4 - STEP, { frame: PALE, bar: OAK, fw: 0.26, out: 0.16, glass: OAK, bars: [1, 1], panes: true, fan: true, depth: 0.4 });
 }
