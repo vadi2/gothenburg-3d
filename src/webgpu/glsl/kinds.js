@@ -20,7 +20,7 @@ vec3 gOwn = vec3(0.0); // light of its own, besides what the chunks find
 /** For Lambert and Phong: [in the name of the material or its object, roughness, metal, mirror]. The first that fits. Metal only below 0.45 rough: the
  *  light traces those; rougher metal gets no reflection from it yet and would be black. */
 const NAMED = [
-  [/^(fern|reeds|sedge|park-flower|yard-(spray|wild|blossom|bloom))$|^garden-(greens|potatoes|beans|blooms|border|roses)|^grave-(afar|bed|flowers)$/, 0.9, 0, 2], // leaves and petals: 2 in the place of the mirror
+  [/^(potted-leaves|fern|reeds|sedge|park-flower|yard-(spray|wild|blossom|bloom))$|^garden-(greens|potatoes|beans|blooms|border|roses)|^grave-(afar|bed|flowers)$/, 0.9, 0, 2], // leaves and petals: 2 in the place of the mirror
   [/guard-rail|switchyard|cemetery-net|grey steel|flood-wall-steel|entrance-park-steel|beyond-rails-rails|buffer-stops/, 0.4, 0.6], // bare and galvanized steel
   [/\biron\b|black paint|bridge-bars|bridge-posts|platform-railing|vasa-(posts|brackets)|kampe|quay-bollards|quay-tubes|handrails|Landmark railings/, 0.45, 0], // painted iron
   [/-lamps|street-poles|catenary|furniture|tram-stop-sign/, 0.5, 0], // painted steel, signs, lamp heads
@@ -161,6 +161,19 @@ else if (vGloss > 0.0) gRough = 0.5;`],
   // features/trams.js
   ['vec4 streetMirror(', [
     ['outgoingLight += mirror * (vGlow < 0.005 ? (0.05 + 0.32 * fresnel) * (1.0 - dirt) : 0.2 + 0.55 * fresnel);', 'if (vGlow < 0.005) { gStraight = 0.04; gMirror = 1.0 - dirt; gRough = mix(0.1, 0.7, dirt); } else { gMirror = 1.0; gRough = 0.03; }', true],
+  ]],
+  // What stands in for the city beyond the reach of the game's fog (features/sky-ridges.js, sky-far-city.js): there only, as there, but the air in front of it is ours.
+  // The ground has the colours of its map, as the light wants them.
+  ['uniform sampler2D land;', [
+    ['uniform sampler2D land;', 'uniform sampler2D land;\nuniform float fogFar;'],
+    ['#ifndef USE_FOG', '#endif', `if ( length( vViewPosition_ ) < fogFar ) discard;
+vec3 land_ = texture2D( land, vPlace ).rgb; outgoingLight = pow( land_, vec3( 2.2 ) );
+float water_ = 1.0 - smoothstep( 0.03, 0.08, distance( land_, vec3( 0.318, 0.388, 0.416 ) ) ); // WATER there: as the river itself is far off, below
+if ( water_ > 0.0 ) { outgoingLight *= 1.0 - 0.6 * water_; gStraight = 0.02; gMirror = water_; gRough = mix( 0.9, 0.25, water_ ); }`, 'span'],
+  ]],
+  ['varying vec4 vWall;\nuniform float lamps;', [
+    ['varying vec4 vWall;', 'varying vec4 vWall;\nuniform float fogFar;'],
+    ['#ifndef USE_FOG', '#endif', 'if ( length( vViewPosition_ ) < fogFar ) discard;', 'span'],
   ]],
   // features/outskirts.js: the far houses' windows
   ['float inBar(float t', [

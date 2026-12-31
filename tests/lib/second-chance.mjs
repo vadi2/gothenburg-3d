@@ -9,5 +9,5 @@ export function secondChance(results, changed) {
   return failed.filter((r) => !r.late && !r.memory && !changed.includes(`tests/${r.test}.mjs`));
 }
 
-/** The line of a test's log that says why it failed, on one line and not too long. */
-export const why = (log) => (/^.*(?:\bFAIL\b|Error\b|Timeout|Stopped after).*$/m.exec(log)?.[0] ?? log.trim().split('\n').at(-1)).replace(/^ *\d+s /, '').trim().slice(0, 300);
+/** The line of a test's log that says why it failed, on one line and not too long. Not a line that begins with ok: some of those tell of an error that was made on purpose. */
+export const why = (log) => (/^(?! *\d+s +(?:[\d.]+s +)?ok ).*(?:\bFAIL\b|Error\b|Timeout|Stopped after).*$/m.exec(log)?.[0] ?? log.trim().split('\n').at(-1)).replace(/^ *\d+s /, '').trim().slice(0, 300);

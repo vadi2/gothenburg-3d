@@ -30,7 +30,8 @@ export default {
     let work = steps();
     ctx.onUpdate(() => { if (work && ctx.spare(() => work.next().done)) work = null; });
     ctx.onUpdate(() => {
-      const far = scene.fog?.isFog && !ctx.sky.rain ? scene.fog.far : Infinity, { x, z } = camera.position;
+      // In three.js' rain nothing of them is left; the WebGPU renderer's rain lets one see further.
+      const far = scene.fog?.isFog && (!ctx.sky.rain || ctx.renderer.weathers) ? scene.fog.far : Infinity, { x, z } = camera.position;
       for (const { mesh, x: cx, z: cz } of cells) {
         const dx = Math.abs(cx - x), dz = Math.abs(cz - z), half = CELL / 2 + 60;
         mesh.visible = Math.hypot(dx + half, dz + half) > far && Math.hypot(Math.max(0, dx - half), Math.max(0, dz - half)) < END;
