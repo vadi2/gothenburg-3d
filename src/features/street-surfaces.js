@@ -147,7 +147,7 @@ const COMMON = (deep) => /* glsl */`
     if (i == 5) { // the photo's own joints lie in deep shade: dry grit has a third of the light of a middling stone (docs/reference/browser-finds.md), and the relief shades them once more
       p.tint += 0.8 * max(0.0, 0.6 - dot(p.tint, vec3(0.3333))) * vec3(1.08, 1.0, 0.9); nook = mix(1.0, nook, 0.5);
     }
-    return p.tint${deep ? ' * (1.0 - 0.6 * sunk.down)' : ''}; // dirt down in the joints
+    return p.tint${deep ? ' * (1.0 - 0.3 * sunk.down)' : ''}; // dirt down in the joints
   }
   vec3 stones = vec3(0.0); // pale stones that show in worn asphalt, to be added by those who want them
   vec3 asphalt(float street, int made) { // street: 1 for asphalt, 0 for gravel
