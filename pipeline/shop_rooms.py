@@ -104,7 +104,9 @@ DIM = {'kitchen': [(0.449, 0.288, 0.548, 0.525, 0.3), (0.757, 0.255, 0.788, 0.54
 
 # What lies on the walls, however near it is: left, top, right, bottom. A lattice right beside the lens, seen between its bars, would tear the room
 # to shreds, and so would a counter with a dark top on white, a frame of beams hung with wire, or the edge of a mirror; slats get ragged edges.
-FLAT = {'shoes': [(0, 0, 1, 1)], 'gallery': [(0.600, 0.190, 1, 0.920)], 'lobby': [(0, 0, 0.170, 1), (0.170, 0.640, 0.212, 1)]}
+# In the whole rooms, big chairs, a bar or a bench stand so near that the floor behind them, which the camera did not see, would be streaks.
+WHOLE = [(0, 0, 1, 1)]
+FLAT = {**dict.fromkeys(['shoes', 'lobby', 'dining', 'bistro', 'parlour', 'taps', 'bikes'], WHOLE), 'gallery': [(0.600, 0.190, 1, 0.920)]}
 
 
 def panorama(name):
@@ -252,6 +254,8 @@ def by_colour(r, picture, reach):
 
 def depth(room, name, middle, w, h, picture):
     """The alpha of a cell. In 64 steps: finer ones would cost more bytes and not show."""
+    if FLAT.get(room) == WHOLE:
+        return Image.new('L', (w, h), 255)
     W, H = 3840, 1920
     pano = panorama(name).resize((W, H), Image.LANCZOS, reducing_gap=3)
     a = np.roll(np.asarray(pano), W // 2 - round(middle * W), axis=1)  # as in cell()
