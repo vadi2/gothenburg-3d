@@ -19,6 +19,10 @@ for (let x = -1485.6; x < -1462; x += 1.25) for (let z = -1872.6; z < -1859; z +
 
 /** Reed beds in wet hollows, without open water: features/pond-shores.js plants them. East of the pitch at (1433, 2532). */
 export const REED_BEDS = [[[1462, 2484], [1475, 2480], [1497, 2481], [1499, 2492], [1503, 2505], [1498, 2520], [1500, 2533], [1492, 2541], [1480, 2540], [1474, 2537], [1476, 2525], [1468, 2517], [1455, 2515], [1449, 2503], [1454, 2494], [1458, 2488]]];
+/** The same in open water: the eastern half of Ödledammen in Slottsskogen. */
+export const WATER_REEDS = [
+  [[-1417, 1713], [-1412.4, 1713.6], [-1405.8, 1719], [-1404, 1724], [-1400.6, 1730.2], [-1394.4, 1737], [-1394.6, 1740.2], [-1401, 1741], [-1404, 1737.4], [-1409, 1736.8], [-1413, 1731], [-1412, 1726], [-1415.4, 1722]],
+];
 
 /** Open heath in woods (or `BELTS`, pipeline/small_parks.py): heather, dry grass and rock on the photo. features/terrain.js draws it, and features/outskirts.js what lies south of the city's edge.
  *  In the middle of Änggårdsbergen; under Masthuggskyrkan, on both sides of the path; the west of Fogelbergsparken; the hill by Sannegårdshamnen, its top and south-western side; the southern tip of Bratteråsberget; the knoll in the court of Borgen. */
