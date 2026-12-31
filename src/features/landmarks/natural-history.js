@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, rect } from './facade.js';
 
-const BRICK = paint('#ad7561', 'brick'), FRIEZE = paint('#9c6655', 'brick'), NEW_BRICK = paint('#ad7d63', 'brick'), TILE = paint('#b8785c', 'tile'), ROCK = paint('#77706a', 'rubble'), STONE = paint('#a9a498', 'step');
+const BRICK = paint('#ad7561', 'brick'), FRIEZE = paint('#9c6655', 'brick'), NEW_BRICK = paint('#ad7d63', 'brick'), TILE = paint('#b8785c', 'tile'), LOW_TILE = paint('#a46a53', 'tile'), HIGH_TILE = paint('#b97b49', 'tile'), ROCK = paint('#77706a', 'rubble'), STONE = paint('#a9a498', 'step');
 const COPPER = paint('#86a595', 'copper'), DARK = paint('#3b3a37', 0), BOARDS = paint('#5d483b', 'wood'), WHITE = paint('#e2dfd6', 0), OAK = paint('#c4933c', 'wood'), GILT = paint('#c9a03a', 'gold'), FELT = paint('#c9cbc8', 0), SHEET = paint('#b9bcb9', 'copper'), BLACK = paint('#2e2f2f', 0), BOULDER = paint('#a8a196', 'step'), WHALE = paint('#45494b', 0), VOID = paint('#17191b', 0), VENTS = paint('#8f9492', 0);
 
 const HALL = [[-18, -21.5], [9.7, -21.5], [8.9, 33.4], [-19, 33.4]], RAISED = [[-11, -13], [2.5, -13], [1.9, 27], [-11.9, 27]]; // the gallery, and the part of its roof that stands up
@@ -31,11 +31,11 @@ function soffit(p, f, ring, y, over = 0.45) {
 }
 
 /** Hipped roof over four corners; the ridge runs from the first side to the third and stops `end` metres short of them. */
-function hipped(p, f, ring, y0, y1, end, over = 0.45) {
+function hipped(p, f, ring, y0, y1, end, over = 0.45, tile = TILE) {
   soffit(p, f, ring, y0, over);
   const [a, b, c, d] = p.grow(ring, over), m = middle(a, b), n = middle(c, d), r = up(towards(m, n, end + over), y1), s = up(towards(n, m, end + over), y1);
-  f.quad(TILE, up(b, y0), up(c, y0), s, r, [0, 1, 0]); f.quad(TILE, up(d, y0), up(a, y0), r, s, [0, 1, 0]);
-  f.tri(TILE, up(a, y0), up(b, y0), r, [0, 1, 0]); f.tri(TILE, up(c, y0), up(d, y0), s, [0, 1, 0]);
+  f.quad(tile, up(b, y0), up(c, y0), s, r, [0, 1, 0]); f.quad(tile, up(d, y0), up(a, y0), r, s, [0, 1, 0]);
+  f.tri(tile, up(a, y0), up(b, y0), r, [0, 1, 0]); f.tri(tile, up(c, y0), up(d, y0), s, [0, 1, 0]);
 }
 
 /** Walls on a rough stone foot, with a brick frieze under the eaves; `rim` = its upper edge. */
@@ -69,8 +69,8 @@ function gallery(p, f, drop) {
   shell(f, HALL, drop, HALL_EAVES);
   floors(f, long, 8, [2.5, 6.2], 1.3, 2); floors(f, west, 10, [2.5, 6.2], 1.3, 2); f.window(...at(south, 3.7), ...south.n, 6.9, 5.6, 2.3, { ...sash, bars: [3, 0] }); // the wide window looks out over the new wing
   { const [x, z] = at(long, long.len - 2.5); f.block(x, z, ...long.n, 1.9, 4.65, 4.9, 0.25, STONE); f.block(x, z, ...long.n, 0.8, 4.9, 5.7, 0.2, STONE); } // carved stone over the southernmost window
-  soffit(p, f, HALL, HALL_EAVES); f.slope(p.grow(HALL, 0.45), RAISED, HALL_EAVES, 12.7, TILE);
-  f.walls(RAISED, 12.5, 15.1, BOARDS); hipped(p, f, RAISED, 15.1, 17.4, 6.4, 0.5);
+  soffit(p, f, HALL, HALL_EAVES); f.slope(p.grow(HALL, 0.45), RAISED, HALL_EAVES, 12.7, LOW_TILE); // on the aerial photos of three years the raised roof is a yellower tile than the slopes below it
+  f.walls(RAISED, 12.5, 15.1, BOARDS); hipped(p, f, RAISED, 15.1, 17.4, 6.4, 0.5, HIGH_TILE);
   for (const [e, n] of [[raised[1], 13], [raised[3], 13], [raised[2], 4], [raised[0], 4]]) floors(f, e, n, [13.15], 1.9, 1.4, { bars: [1, 0], frame: WHITE });
   for (const [e, ts] of [[east, [1, 4, 7].map((k) => 14.5 + pier(long, 8, k))], [west, [1, 5, 8].map((k) => pier(west, 10, k))]]) for (const t of ts) f.drain(e, t, -drop, HALL_EAVES - 0.1, { out: 0.26 });
   for (const [x, z] of [[-7.6, 1], [-1.6, 1], [-8, 12], [-2, 12]]) p.box(0.9, 0.7, 0.7, FELT, x, 16.5, z);

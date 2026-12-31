@@ -10,7 +10,7 @@ import { strip } from './botanical-yard.js';
 import { at, edges, joints, lid, wall } from './facade.js';
 
 const flat = (hex) => paint(hex, 0);
-const PINK = flat('#87726f'), GROOVE = flat('#7a6663'), PALE = flat('#c9c6bf'), GREEN = flat('#51695f'), SEAM = flat('#40554c'), SHEET = flat('#a3b3a4'), FOLD = flat('#8b9b8d'), ZINC = flat('#a9adb2');
+const PINK = flat('#87726f'), GROOVE = flat('#7a6663'), PALE = flat('#c9c6bf'), GREEN = flat('#51695f'), SEAM = flat('#40554c'), SHEET = flat('#98b5a7'), FOLD = flat('#819d90'), ROUND = flat('#8b8f7c'), ROUND_FOLD = flat('#777a69'), ZINC = flat('#a9adb2');
 const BLACK = flat('#26282a'), GAP = flat('#17181a'), BOX = flat('#3a3e42'), FELT = paint('#5f6366', 'roofing'), STONE = paint('#8f8c86', 'granite'), STEP = paint('#a09c94', 'step'), TIMBER = flat('#8a6238'), LAMP = paint('#f8e2ae', 42);
 const STAR = flat('#b9bcbd'), POSTER = ['#c98a4a', '#2f7f9c', '#b0574f'].map(flat), MODULE = flat('#4b5055'), RIB = flat('#3d4146'), ROOF = flat('#5d6770'), STEEL = flat('#54585a'), UNIT = flat('#8d9296');
 
@@ -78,10 +78,10 @@ function round(p, f, y0) {
     const o = out[i], N = [e.n[0], 0, e.n[1]], P = (v, d) => [v[0], EAVE(v[0]) + d, v[1]];
     f.quad(PALE, P(o.a, -0.12), P(o.b, -0.12), P(o.b, 0.12), P(o.a, 0.12), N); f.quad(PALE, P(e.a, -0.12), P(e.b, -0.12), P(o.b, -0.12), P(o.a, -0.12), [0, -1, 0]);
   });
-  const roof = (x) => EAVE(x) + 0.12; for (const { a, b } of out) f.tri(SHEET, [a[0], roof(a[0]), a[1]], [b[0], roof(b[0]), b[1]], [M[0], top, M[1]], [0, 1, 0]);
+  const roof = (x) => EAVE(x) + 0.12; for (const { a, b } of out) f.tri(ROUND, [a[0], roof(a[0]), a[1]], [b[0], roof(b[0]), b[1]], [M[0], top, M[1]], [0, 1, 0]);
   for (const e of out) for (let t = 0.6; t < e.len; t += 1.2) { // folds between the sheets, running to the middle
     const [x, z] = at(e, t), q = 0.6, w = 0.03, y = roof(e.a[0]) + ((roof(e.b[0]) - roof(e.a[0])) * t) / e.len, c = [x + (M[0] - x) * q, y + (top - y) * q, z + (M[1] - z) * q], d = [((e.b[0] - e.a[0]) / e.len) * w, ((e.b[1] - e.a[1]) / e.len) * w];
-    f.fine.quad(FOLD, [x - d[0], y + 0.03, z - d[1]], [x + d[0], y + 0.03, z + d[1]], [c[0] + d[0], c[1] + 0.03, c[2] + d[1]], [c[0] - d[0], c[1] + 0.03, c[2] - d[1]], [0, 1, 0]);
+    f.fine.quad(ROUND_FOLD, [x - d[0], y + 0.03, z - d[1]], [x + d[0], y + 0.03, z + d[1]], [c[0] + d[0], c[1] + 0.03, c[2] + d[1]], [c[0] - d[0], c[1] + 0.03, c[2] - d[1]], [0, 1, 0]);
   }
   for (const e of [bulge, S, park, south]) f.drain(e, 0.3, y0 + 0.4, EAVE(e.a[0]) - 0.15, { hex: PALE });
 }
