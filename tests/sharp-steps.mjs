@@ -3,7 +3,8 @@
 // run-all: 3 s
 import { readFileSync } from 'node:fs';
 import { onSharp } from '../src/core/height-field.js';
-import { drape } from '../src/core/drape.js';
+import { PAVED_FACE, drape } from '../src/core/drape.js';
+import { footpathColor } from '../src/core/ribbons.js';
 import * as THREE from 'three';
 import drops from '../src/features/terrain-drops.js';
 import ledges from '../src/features/terrain-ledges.js';
@@ -140,4 +141,22 @@ for (let i = 0; i < p.length; i += 9) {
   }
 }
 check('streets and paths follow them', whole > 5e4 && under < 0.0005 * whole, `${under.toFixed(1)} of ${whole.toFixed(0)} m² under the ground that is drawn`);
+// But no paving stands up along the face of a wall or a rock, where it was a row of pale spikes, as beside Nordhemsgatan. A stair keeps all of its treads.
+const laid = (kind, position = strips) => {
+  const { r, g, b } = footpathColor(0, 0, 1, 0, 2.4, kind);
+  return drape({ position: Float32Array.from(position), color: Float32Array.from(position, (_, i) => [r, g, b][i % 3]), lift: 0.06, tol: 0.05, steepest: PAVED_FACE }, T).position;
+};
+/** m² seen from above of those triangles, and of the ones that rise more than PAVED_FACE. */
+const areas = (p) => {
+  let all = 0, steep = 0;
+  for (let i = 0; i < p.length; i += 9) {
+    const [ux, uy, uz, vx, vy, vz] = [3, 4, 5, 6, 7, 8].map((k) => p[i + k] - p[i + (k % 3)]), flat = Math.abs(ux * vz - uz * vx);
+    all += flat / 2;
+    if (Math.hypot(uy * vz - vy * uz, vy * ux - uy * vx) > PAVED_FACE * 1.01 * flat && onSharp(T, (p[i] + p[i + 3] + p[i + 6]) / 3, (p[i + 2] + p[i + 5] + p[i + 8]) / 3)) steep += flat / 2;
+  }
+  return { all, steep };
+};
+const before = areas(p), slabs = areas(laid(1)), treads = areas(laid(2));
+check('no paving climbs the face of a wall', before.steep > 500 && slabs.steep < 1 && slabs.all > 0.93 * whole, `${slabs.steep.toFixed(1)} m² of it, ${before.steep.toFixed(0)} if all were laid; ${((1 - slabs.all / whole) * 100).toFixed(1)}% left out`);
+check('but a stair stays whole', Math.abs(treads.all - whole) < 0.001 * whole, `${treads.all.toFixed(0)} of ${whole.toFixed(0)} m²`);
 process.exit(failed ? 1 : 0);

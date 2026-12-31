@@ -18,6 +18,9 @@ export function footpathColor(ax, az, bx, bz, width, kind) {
   return { r: 0.36 + 0.04 * (off - Math.floor(off)), g: 0.33 + 0.03 * t, b: 0.2 + 0.03 * kind + PER_METRE * Math.min(width, WIDEST) };
 }
 
+/** Is that the colour of a flight of steps, kind 2 of footpathColor()? */
+export const isStair = (r, g, b) => r >= 0.359 && r <= 0.401 && g >= 0.329 && g <= 0.361 && b >= 0.26 && b < 0.2895;
+
 /** Offsets of a street's edge from its centreline at point i, as buildRibbons mitres them (for a half width of 1). */
 export function miter(p, i) {
   const n = p.length / 2;

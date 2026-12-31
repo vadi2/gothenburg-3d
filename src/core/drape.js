@@ -3,8 +3,10 @@
 // No three.js or ctx here: worker-drape.js runs this too.
 import { Cutter } from './low-water.js';
 import { patchesIn } from './height-field.js';
-import { ribbonMesh } from './ribbons.js';
+import { isStair, ribbonMesh } from './ribbons.js';
 
+/** Where a wall or a rock holds the ground back, nobody has paved its face: paving steeper than this, in m of rise per m, stood there as a row of pale spikes. For `steepest`. */
+export const PAVED_FACE = 1;
 const SHORT = 0.5; // m: an edge shorter than that stays whole, even at a wall with a step in the ground; elsewhere one shorter than 2 m
 
 class Floats {
@@ -19,8 +21,9 @@ class Floats {
  * lawns: leave out the green triangles that lie on unpaved ground, as the terrain below looks the same (terrain.js).
  * cut: outlines of the low water (low-water.js), where nothing is laid.
  * lift: m added to every corner. tol: m a triangle may miss the ground by.
+ * steepest: beside a step in the ground leave out triangles that rise more than this many m per m, but for the treads of a stair.
  */
-export function drape({ ribbons, position: a, color: C, lawns, lift, tol, cut }, T) {
+export function drape({ ribbons, position: a, color: C, lawns, lift, tol, cut, steepest = Infinity }, T) {
   if (ribbons) ({ position: a, color: C } = ribbonMesh(ribbons));
   if (cut) ({ position: a, color: C } = new Cutter(cut).trim(a, C));
   const { cols, rows, cell, x0, z0, h, fine, heightAt, normalAt } = T;
@@ -45,7 +48,13 @@ export function drape({ ribbons, position: a, color: C, lawns, lift, tol, cut },
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (map[r * mc + c] >> 4) return false;
     return true;
   };
-  let green = false;
+  let green = false, treads = false;
+  /** Does a triangle beside a step in the ground rise more than `steepest`? */
+  const onFace = (ax, az, ha, bx, bz, hb, cx, cz, hc) => {
+    const ux = bx - ax, uz = bz - az, uh = hb - ha, vx = cx - ax, vz = cz - az, vh = hc - ha;
+    return Math.hypot(uh * vz - vh * uz, vh * ux - uh * vx) > steepest * Math.abs(ux * vz - uz * vx)
+      && sharpIn(Math.min(ax, bx, cx), Math.min(az, bz, cz), Math.max(ax, bx, cx), Math.max(az, bz, cz));
+  };
 
   // Does the ground along a straight edge stay within tol of it? Two triangles that share an edge must
   // get the same answer, or one splits it and the other doesn't and light shows through the crack; so
@@ -97,6 +106,7 @@ export function drape({ ribbons, position: a, color: C, lawns, lift, tol, cut },
         add(ax, oa, az, ha, bx, ob, bz, hb, x, o, z, g, 1); add(bx, ob, bz, hb, cx, oc, cz, hc, x, o, z, g, 1); add(cx, oc, cz, hc, ax, oa, az, ha, x, o, z, g, 1);
         return;
       }
+      if (steepest < Infinity && !treads && onFace(ax, az, ha, bx, bz, hb, cx, cz, hc)) return;
       pos.room(9); nor.room(9); col?.room(9);
       const n = pos.n, p = pos.a, q = nor.a;
       p[n] = ax; p[n + 1] = ha + oa; p[n + 2] = az;
@@ -122,7 +132,7 @@ export function drape({ ribbons, position: a, color: C, lawns, lift, tol, cut },
   };
 
   for (let i = 0; i < a.length; i += 9) {
-    if (col) { cr = C[i]; cg = C[i + 1]; cb = C[i + 2]; green = lawns && map && cg - Math.max(cr, cb) >= 0.04; }
+    if (col) { cr = C[i]; cg = C[i + 1]; cb = C[i + 2]; green = lawns && map && cg - Math.max(cr, cb) >= 0.04; treads = isStair(cr, cg, cb); }
     const ax = a[i], az = a[i + 2], bx = a[i + 3], bz = a[i + 5], cx = a[i + 6], cz = a[i + 8];
     const ha = heightAt(ax, az), hb = heightAt(bx, bz), hc = heightAt(cx, cz);
     add(ax, a[i + 1] + lift, az, ha, bx, a[i + 4] + lift, bz, hb, cx, a[i + 7] + lift, cz, hc, 0);
