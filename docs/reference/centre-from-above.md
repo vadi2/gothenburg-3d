@@ -7,6 +7,7 @@ Colours from the air are hazy: take them as the relation between two surfaces. N
 Done before and not repeated: [roofs-inner-city.md](roofs-inner-city.md), [vasa-heden-roofs.md](vasa-heden-roofs.md), T77's [middle](from-above/middle.md).
 
 ## The district court is a two-storey cream house (944,55; row 310)
+**Built on 31 December** (T40, `src/features/landmarks/district-court.js`; the two houses of Ullevi Park beside it in `ullevi-park.js`; the black glass house west of it, part of the police's, in `police-headquarters.js`). *Game* below is how it was. Guessed: the court's walls to its yard and to the east, how the windows of the south divide; the tower's western side and its ground floor in the south; the black house's long sides. The way past the court's southern door and round the tower was a street with cars in the game; in the photos it is a paved walk 6 to 7 m wide (`pipeline/seen_streets.py`).
 Game: 945,-12 from 1.7 m up facing south; 985,115 from 75 m up facing north, pitch -35; 1060,200 from 75 m up facing yaw 340.
 **This is the house with the most to gain in the centre**: it stands at the city's eastern entrance, across the canal from Stampgatan.
 - *Game*: the map's outline (900 to 988, 31 to 78) at 9.4 m, two floors with small sash windows in cream plaster, one flat grey lid.
@@ -50,7 +51,7 @@ Game: each from 149 m up, straight down.
 | ... to Östra Hamngatan (86,233; 96,241) | A yard of about 7 x 10 m at (81,231), a long low glass roof (90,241), a dark slate slope to the street. The grey house with a pyramid at (97,256) is right | White and grey lids |
 | **Kungsgatan to Vallgatan (38,323)** | Pale green in five levels, a glass or solar roof about 5 x 18 m at (37,317), two dark grey houses beside it with terraces | One pale lid, two boxes |
 | **Vallgatan (80,323)** | A **red** house round a small yard at (79,317), three round-topped dormers on the slope to Vallgatan, a pale roof in the west | A flat brown roof |
-| **Lilla Torget to Magasinsgatan (-268,220)** | Green, with **three yards**, at (-296,219), (-285,220) and (-263,228), a **curved glass roof** about 25 x 7 m at (-260,215) and a sunk one of about 24 x 6 m at (-257,231) | Right since the models of T23, 31 December: [lilla-torget.md](lilla-torget.md) |
+| **Lilla Torget to Magasinsgatan (-268,220)** | Green, with **three yards**, at (-296,219), (-285,220) and (-263,228), a **curved glass roof** about 25 x 7 m at (-260,215) and a sunk one of about 24 x 6 m at (-257,231) | Right since the models of T23, 31 December: [lilla-torget.md](lilla-torget.md). Left: the dormers in the north and east are brown-red; in the photo the eastern ones are green sheet like the roof |
 
 ## A black slate house at Vallgatan (-212,409; row 314)
 Game: -212,409 from 149 m up, straight down.
@@ -88,7 +89,7 @@ Game: -5,760 from 149 m up, straight down; -13,790 from 6 m up facing north.
 - East of it a hut with a flat dark roof, about 7 x 7 m, at (16,763), a small patch of turf beside it, a pale tent or van of about 3 x 9 m (12,773), and a second small green (5,779) in 2021.
 
 ## Play places and yards (row 320)
-- **Trädgårdsföreningen (452,300)**, in T77's list too. Game: 450,295 from 60 m up, straight down. *Game*: earth with patches of weed, paths right, a hut and a few things. Real: a floor of **dark green rubber** between the paths, a **bright red** field with a wavy edge, about 12 x 12 m, at (450,297), since 2021 two smaller red ones at (460,302) and (452,316); climbing things all over; round it a belt of dense shrubs, evergreens in the north.
+- Trädgårdsföreningen (452,300): **right since #2761** (799b759cc): green rubber between the paths, red fields with wavy edges.
 - **Kungshöjd (-566,568)**. Game: -560,562 from 60 m up; -535,585 from 8 m up facing yaw 310. *Game*: one floor of earth with two sand boxes, swings, a net and two huts. Real in 2025, all new since 2021: a **green field**, turf or rubber, about 16 x 14 m in the north-west (-582,562) with a hut, a strip of pale sand along the north-eastern edge with climbing things in it, the rest a pinkish brown floor with a long wooden play thing, benches and three round nets or nest swings.
 - **The nursery by Burgården (1205,325)**. Game: 1205,325 from 60 m up. *Game*: asphalt that ends ragged in the lawn, some trees. Real: a **fenced yard of about 30 x 35 m on pale sand** with round planted beds and wooden things to climb on, in 2025 a green rubber corner. The house beside it has curved roofs, smooth, in the game broken into flats.
 - **South of the long school (1208,636)**. Game: 1208,633 from 60 m up. *Game*: slabs, bits of lawn and a car park right along the wall. Real: a fenced strip about 14 m deep along the school, with blue and green rubber rounds at about (1200,640) and (1214,636), hedges and beds, since 2021 paved in red; then a paved lane with few cars. The school's roof is **two gables side by side with a strip of glass between them**, not one wide one.
