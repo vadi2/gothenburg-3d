@@ -38,7 +38,7 @@ BUSH = 0.47, 0.15, 1.75        # bare bushes are as grey as asphalt, but darker 
 USUAL = {**MAIN, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_street": 5, "service": 4, "cycleway": 2.6, "layby": 3, "pedestrian": 5}  # m, as there
 TRAM = 1.4                     # m from the middle of a tram track to the edge of its bed
 IN_STREET, UNDER_TRAM = 0.6, 1.6  # m beside a street: a track whose middle lies so near gets no bed (src/features/track-beds.js), so the asphalt has to reach this far, m from its middle
-WITHIN, BETWEEN = 1.15, 1.6    # m inside its edge: a track whose middle lies further in has its bed in the street, and asphalt that reached out of it would take the kerb there away; but not where it is at most so far, m, to the next street or track
+WITHIN, BETWEEN = 1.15, 1.6    # m inside its edge: a track whose middle lies further in has its bed in the street, and asphalt that reached out of it would take the kerb there away; but not where the next street begins at most so far, m, from it
 PIECE = 10                     # m of such a track that are looked at on the photo in one go
 CHINK, SLIT = 30, 0.8          # m2: larger holes may be islands or squares; m: so far apart two streets still count as touching
 ASPHALT = 0.7                  # of a chink's edge lies at asphalt, not at setts or tracks
@@ -171,16 +171,15 @@ def chinks(segments, raw):
     holes = shapely.STRtree(found)
     found += [slit.buffer(0.1) for slit in polygons(close(carriageways).difference(ground)) if slit.area > 0.3 and len(holes.query(slit, predicate="intersects"))]
     # A track along the edge of a street: the ground would show between its rails. Only where the photo has asphalt there, not ballast or grass.
-    rails, aside = shapely.STRtree(trams), tram_lawns().union(shapely.union_all(other))
+    aside = tram_lawns().union(shapely.union_all(other))
     for g in trams:
         for at in np.arange(0, g.length, PIECE):
             part = substring(g, at, at + PIECE)
             near = shapely.union_all([asphalt[k] for k in tree.query(part.buffer(IN_STREET))])
             reach = lambda line: line.buffer(UNDER_TRAM, cap_style="flat")
-            beds = near.union(shapely.union_all([trams[k] for k in rails.query(part.buffer(5))]).buffer(TRAM, cap_style="flat"))
-            gap = beds.buffer(BETWEEN / 2, quad_segs=2).buffer(-BETWEEN / 2, quad_segs=2).difference(beds).buffer(0.1)
+            filled = near.buffer(BETWEEN / 2, quad_segs=2).buffer(-BETWEEN / 2, quad_segs=2)
             along = part.intersection(near.buffer(IN_STREET))
-            under = reach(along.difference(near.buffer(-WITHIN))).union(reach(along).intersection(gap)).difference(near.buffer(-0.05)).difference(aside)
+            under = reach(along.difference(near.buffer(-WITHIN))).union(reach(along).intersection(filled)).difference(near.buffer(-0.12)).difference(aside)
             under = [p for p in polygons(under.buffer(-0.05).buffer(0.05, join_style="mitre")) if p.area > 0.1]
             if under and paved(raw, part.buffer(TRAM, cap_style="flat")):
                 found += under
