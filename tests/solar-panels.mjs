@@ -17,6 +17,7 @@ import { FLOORS as FLOORS_SOLVADERSBYN } from '../src/buildings/districts/svarte
 import { FLOORS as FLOORS_MORS_BACKE } from '../src/buildings/districts/mors-backe.js';
 import { FLOORS as FLOORS_GODHEMS_BACKE } from '../src/buildings/districts/godhems-backe.js';
 import { FLOORS as FLOORS_BORGEN } from '../src/buildings/districts/borgen.js';
+import { FLOORS as FLOORS_KAPTENSGATAN } from '../src/buildings/districts/amiralitetsgatan.js';
 import { FLOORS as FLOORS_MAJNABBE } from '../src/buildings/districts/majnabbe.js';
 import { FLOORS as FLOORS_HANGMATTAN } from '../src/buildings/districts/hangmattan-west.js';
 import { FLOORS as FLOORS_MASTHUGGET } from '../src/buildings/districts/masthugget-heights.js';
@@ -155,6 +156,7 @@ FLOORS.push(...FLOORS_KARRALUND, ...TORP_FLOORS);
 FLOORS.push(...FLOORS_MORS_BACKE); // Mors Backe (T39)
 FLOORS.push(...FLOORS_SOLVADERSBYN); // Solvädersbyn (T59)
 FLOORS.push(...FLOORS_BORGEN); // Borgen (T39)
+FLOORS.push(...FLOORS_KAPTENSGATAN); // the row on Kaptensgatan (T39)
 FLOORS.push(...FLOORS_MAJNABBE); // Majnabbe's terminal, Paradisgatan (T39)
 FLOORS.push(...FLOORS_HANGMATTAN); // Hoppet, Ankaret and Sågängen (T39)
 FLOORS.push(...FLOORS_MASTHUGGET, ...FLOORS_FIXFABRIKEN, ...FLOORS_MAJORNA, ...FLOORS_MEASURED, ...FLOORS_SPANJOLETTEN); // houses too high or too low, by the survey (T39)
