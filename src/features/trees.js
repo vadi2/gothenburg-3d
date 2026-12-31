@@ -40,8 +40,8 @@ const EVERGREEN = new Set(['needle', 'cityneedle', 'scotspine', 'pine']);
 
 // Size, m below the ground and width of each crown. The hornbeam is an egg: a slim, high crown over a wide middle one and a slightly narrower low one. The maples are low domes, the poplar a column some 20 m high and 5 m wide.
 const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]], maple: [[0.85, 3, 1.5]], lowmaple: [[0.55, 2.1, 1.5]], poplar: [[1.9, 2, 0.36], [1.5, 1.6, 0.5], [1, 0.8, 0.6]] };
-// Trees in rows that are kept alike, and willows: size, m below the ground, width, forked or not. willow: some 13 m high and 16 wide, its thick limbs part right above the ground. smallwillow: some 11 to 12 m high and 9 wide, yellow-green (the last number). pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter. gean: a cherry some 9 m high and 7 to 8 wide. lime: 14 m high, some 10 wide. avenue: old limes of 15 m, bare up to 4 or 5, whose crowns meet over the walk between two rows, wider than the 7 to 8 m of the real ones, for the rows stand 9 to 10 m apart here. quay: 11 m high, 7 wide, crown to crown. bank: young, 6 m high, slim enough for the trams beside them; like quay it may stand so near water and tracks that the raster would forbid it. Where nothing is said about forking, about half of them do.
-const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false], gean: [0.95, 0.5, 1.0], lime: [1.48, 0.9, 0.85], willow: [1.66, 3.1, 0.98, true], smallwillow: [1.3, 2, 0.78, true, 0.9], avenue: [1.52, 0.4, 0.86], quay: [1.12, 0.5, 0.86, false], bank: [0.62, 0.2, 0.62, false] };
+// Trees in rows that are kept alike, and willows: size, m below the ground, width, forked or not. willow: some 13 m high and 16 wide, its thick limbs part right above the ground. smallwillow: some 11 to 12 m high and 9 wide, yellow-green (the last number). pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter. gean: a cherry some 9 m high and 7 to 8 wide. lime: 14 m high, some 10 wide. avenue: old limes of 15 m, bare up to 4 or 5, whose crowns meet over the walk between two rows, wider than the 7 to 8 m of the real ones, for the rows stand 9 to 10 m apart here. quay: 11 m high, 7 wide, crown to crown. bank: young, 6 m high, slim enough for the trams beside them; like quay it may stand so near water and tracks that the raster would forbid it. square: 11 m high and 9 wide, crown to crown. great: 17 m high, 16 wide. weeping: 15 m high, 11 wide, leaves down to the ground. roundpine: a planted pine 9 m high, 5 to 6 wide, leaves from 4 m up. Where nothing is said about forking, about half of them do.
+const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false], gean: [0.95, 0.5, 1.0], lime: [1.48, 0.9, 0.85], willow: [1.66, 3.1, 0.98, true], smallwillow: [1.3, 2, 0.78, true, 0.9], avenue: [1.52, 0.4, 0.86], quay: [1.12, 0.5, 0.86, false], bank: [0.62, 0.2, 0.62, false], square: [1.15, 0.5, 1], great: [1.8, 1.1, 1.1, true], weeping: [1.72, 2.3, 0.81], roundpine: [1.04, 1.2, 0.72] };
 const PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const BAYS = 8;          // m from the middle of a car park's lane to the back of its bays (parked.js)
 const SLIM = 0.66;       // the share of slim, leaning stems among the trees inside a wood
@@ -498,13 +498,15 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
       }
       continue;
     }
-    const spot = kind === 'quay' || kind === 'bank' ? clear(mx, mz, streetsAt(mx, mz)) && [mx, mz] : settle(mx, mz); // on a quay the raster allows no tree, so near the water
+    const spot = kind === 'quay' || kind === 'bank' || kind === 'square' ? clear(mx, mz, streetsAt(mx, mz)) && [mx, mz] : settle(mx, mz); // on a quay the raster allows no tree, so near the water
     if (!spot || crowded(spot[0], spot[1], 2.2)) continue;
     if (ROW[kind]) { // kept alike, so the lot has little to say
       const [size, sunk, wide, fork, tint] = ROW[kind], stood = trees.length;
       add(spot[0], spot[1], LINDEN, size * (0.96 + rand() * 0.08));
       if (trees.length > stood) Object.assign(trees[stood], { sunk, wide, fork, tint: tint ?? rand() * 0.45 });
       if (trees.length > stood && kind === 'avenue') trees[stood].onStrip = true;
+      if (trees.length > stood && kind === 'roundpine') trees[stood].pine = true;
+      if (trees.length > stood && kind === 'weeping') trees[stood].form = FULL;
       continue;
     }
     const boxed = kind === 'broad' && BOXED.find(([x0, z0, x1, z1]) => mx > x0 && mx < x1 && mz > z0 && mz < z1);
