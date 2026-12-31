@@ -28,6 +28,7 @@ import { PATIO_GROUND } from '../yards/kalltorp-patios.js';
 import { PRISON_GROUND } from '../yards/harlanda-prison-yard.js';
 import { HEDEN_GROUND } from '../yards/heden-play.js';
 import { NACKROS_GROUND } from '../yards/nackros-play.js';
+import { PARKS_GROUND } from '../yards/seen-parks.js';
 import { STAGE_GROUND } from '../yards/teatern-stage.js';
 import { ENTRANCE_GROUND } from '../yards/entrance-ground.js';
 import { SLOTTSSKOGEN_GROUND } from '../yards/slottsskogen-ground.js';
@@ -83,7 +84,6 @@ import { WEST_GROUND } from '../yards/west-play.js';
 import { DELSJO_GROUND } from '../yards/delsjo-grounds.js';
 import { HAGA_PLAY_GROUND } from '../yards/haga-play.js';
 import { NURSERY_GROUND } from '../yards/linnegatan-nursery.js';
-import { KUNGSPARKEN_PLAY_GROUND } from '../yards/kungsparken-play.js';
 import { SLAB_FLOORS } from '../yards/slab-floors.js';
 import { MASTHUGG_GARDEN, MASTHUGG_GROUND } from '../yards/masthuggstorget.js';
 import { MASTHUGGET_PLAY_GROUND, MASTHUGGET_PLAY_KEPT } from '../yards/masthugget-play.js';
@@ -134,7 +134,7 @@ const SURFACES = {
   paddock: ['#a99e8e', SOIL, '#ffffff', 0], // a riding ground: yards/karralund-grounds.js
   painted: ['#cfcec6', ASPHALT, '#ffffff', 0], // the lines of a game, there too
   playstone: ['#9e9690', ASPHALT, '#ffffff', 0], // smooth floor of play places in Vasaparken: yards/park-ground.js
-  playcoral: ['#bd5a5b', ASPHALT, '#ffffff', 0], playsage: ['#73886f', ASPHALT, '#ffffff', 0], // rubber: yards/kungsparken-play.js
+  playcoral: ['#bd5a5b', ASPHALT, '#ffffff', 0], playsage: ['#73886f', ASPHALT, '#ffffff', 0], // rubber: yards/garden-play.js
   playrim: ['#a6857c', ASPHALT, '#ffffff', 0], avenyn: ['#968b86', ASPHALT, '#ffffff', 0], // there too: round those floors, and the paving by Avenyn
   parkgravel: ['#5d4e4a', GRAVEL, '#ffffff', 0], // porphyry: yards/keillers-pond-ground.js
   schoolslab: ['#968a86', ASPHALT, '#ffffff', 0], schoolline: ['#b0b1ab', ASPHALT, '#ffffff', 0], // yards/slab-floors.js
@@ -157,6 +157,7 @@ const USUAL = { football: 'grass', basketball: 'asphalt', tennis: 'clay', beach:
 const TORPA_COURT = [[4435.3, -1750.6], [4442.8, -1746.9], [4433.4, -1732.8], [4427.4, -1736.9]]; // the ball court between the long houses of Östra Torpa (pipeline/torpa_play.py)
 // Ground that the map does not have as what it is, seen on photos. World metres. A new place is a file in yards/near/, not a line here: yards/near.js.
 export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
+  ['stone', [[-3648.8, 2045.0], [-3679.0, 2002.3], [-3677.0, 2000.8], [-3646.7, 2043.5]]], // from the brick flats at Klippan to the pavement: no lawn there on the aerial photos
   // The yard of the manor Stora Katrinelund, between the main house and its wings (docs/reference/stora-katrinelund.md).
   ['gravel', [[1250.8, 345], [1281.2, 341.3], [1284, 341], [1284, 352], [1279, 354], [1276.6, 356], [1273, 357], [1272.6, 360], [1271, 359.6], [1266, 359.6], [1262.8, 361], [1260.6, 357.5], [1259.8, 361.8], [1252.5, 362.6], [1251.6, 352]]],
   ...KARRALUND_GROUND,
@@ -190,7 +191,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ...GRIMMERED_PRESCHOOL_GROUND,
   ...MOSSE_SCHOOL_GROUND, ...KARL_GUSTAV_GROUND, ...KARL_GUSTAV_COURT, ...NORDOST_GROUND, ...SEEN_GROUND, ...HAGA_PLAY_GROUND, ...NURSERY_GROUND,
   ...TOLTORP_WEST_GROUND, ...OLOFSHOJD_GROUND,
-  ...KUNGSPARKEN_PLAY_GROUND,
+  ...PARKS_GROUND,
   ...GARDEN_GROUND,
   ...GRIMMERED_GROUND,
   ...BLACK_ROW_GROUND,
