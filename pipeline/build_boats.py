@@ -135,7 +135,7 @@ def through_trough(loop):
 
 ARCHES = [  # where the course needs a particular opening: its middle under the bridge (m, east and north), the way it runs (degrees from east), how far on either side the course bends
     (-232.6, -142.8, 13.1, 45),  # Kämpebron, one arch
-    (217.3, -408.8, 36.8, 45),   # Kungsportsbron, the south-eastern of two
+    (217.0, -408.4, 36.8, 45),   # Kungsportsbron, the south-eastern of two
     (-64.0, -592.2, 65.0, 45),   # Vasabron, the north-western of two
 ]
 

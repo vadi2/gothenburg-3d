@@ -18,10 +18,11 @@ const boat = tourBoat(THREE, { add: put, quad: (a, b, c, d) => { quads.push([a, 
 boat.computeBoundingBox();
 const { min, max } = boat.boundingBox, triangles = boat.attributes.position.count / 3;
 check('As long and wide as the moored ones', Math.abs(TOUR.long - 16.8) < 0.5 && Math.abs(TOUR.beam - 4.2) < 0.3 && Math.abs(max.z - min.z - TOUR.long) < 0.1 && Math.abs(max.x - min.x - TOUR.beam) < 0.2, `${(max.z - min.z).toFixed(1)} x ${(max.x - min.x).toFixed(1)} m`);
-// Under Kungsportsbron's vault there is 1.51 to 1.6 m over the water where the middle of the boat passes, under the other bridges 1.7 m and more but for Vasabron's edge girders with 1.25 (measured in the
-// drawn bridges on 31 December 2026). The boat also heaves by 2 cm and rolls by 0.7 degrees, features/boats.js
+// Under Kungsportsbron's vault there is 1.51 to 1.6 m over the water where the middle of the boat passes, under the other bridges 1.7 m and more (measured in the
+// drawn bridges on 31 December 2026). Not so under Vasabron: its edge girders hang 1.21 to 1.25 m over the water, so there the guide and the skipper go up to 0.3 m into them and the
+// passengers' heads 0.1 m. The boat also heaves by 2 cm and rolls by 0.7 degrees, features/boats.js
 const at = boat.attributes.position, top = Array.from({ length: at.count }, (_, i) => at.getY(i) + 0.0125 * Math.abs(at.getX(i))).reduce((a, b) => Math.max(a, b)) + 0.02;
-check('Low enough for the bridges', top <= 1.55, `${top.toFixed(3)} m over the water`);
+check('Low enough for every bridge but Vasabron', top <= 1.55, `${top.toFixed(3)} m over the water`);
 check('Cheap enough for nine of them', triangles < 10000, `${triangles} triangles`);
 
 const lamp = (hex) => { const g = colours.get(hex)[0]; g.computeBoundingBox(); return (g.boundingBox.min.x + g.boundingBox.max.x) / 2; };
@@ -47,7 +48,7 @@ const { wetAt } = openCity({ buildings: [], segments: [], water: readLayer('wate
 for (let s = 0; s < course.length; s += 2) for (const [e, n] of outline(course, s, TOUR.long, TOUR.beam)) if (!wetAt(e, -n)) ashore.push(`${e.toFixed(0)},${n.toFixed(0)}`);
 check('It stays on the water all the way round', !ashore.length, ashore.length ? ashore.slice(0, 6).join('; ') : `${(course.length / 1000).toFixed(1)} km`);
 // Three bridges have piers or a narrow arch. The middle of the opening it takes, and which way that runs: measured as above.
-const openings = { Kämpebron: [-232.6, -142.8, 13.1], Kungsportsbron: [217.3, -408.8, 36.8], Vasabron: [-64, -592.2, 65] }, off = {};
+const openings = { Kämpebron: [-232.6, -142.8, 13.1], Kungsportsbron: [217, -408.4, 36.8], Vasabron: [-64, -592.2, 65] }, off = {};
 for (const [name, [e, n, turn]] of Object.entries(openings)) {
   const c = Math.cos((turn * Math.PI) / 180), k = Math.sin((turn * Math.PI) / 180), near = [];
   for (let s = 0; s < course.length; s += 0.5) { const [x, y] = course.at(s), u = (x - e) * c + (y - n) * k, v = (y - n) * c - (x - e) * k; if (Math.abs(u) < 11 && Math.abs(v) < 25) near.push(Math.abs(v)); }
