@@ -16,7 +16,8 @@ const SHADES = { White: ['#dcdad0', CLAY], Grey: ['#c6c5c0', '#c4805c'], Rose: [
 
 export const LOOKS = {
   haWood: { style: WOOD, walls: ['#e3dccd', '#cfd0cb', '#d8cdb8', '#d9c48c', '#b9bfae'], roof: 'gabled' },
-  haCellar: { style: WOOD, walls: ['#d8cdb8'], foot: [2.2, '#a3957a'] },
+  haCellar: { style: WOOD, walls: ['#d8cdb8'], foot: [2.2, '#a3957a'], sheet: RED, wings: 1 },
+  haDarkGreen: { style: WOOD, walls: ['#5f6455'], roof: 'gabled' }, haGreyBrown: { style: WOOD, walls: ['#b3ab9a'], roof: 'gabled' },
   haLand: { style: LANDSHOVDING, walls: HAGA_WALLS },
   haRows: { style: LAMELLA, plain: 1, walls: ['#9a6652'], brick: 1, roof: 'gabled', felt: '#5b5f63' },
   haNational: { style: STONE, walls: ['#80523f'], brick: 1, seed: 100, tiles: 1, felt: CLAY },
@@ -43,16 +44,17 @@ const HOUSES = [
   // Block 2, Generalen, 1910.
   [-695, 849, 'haNational'],
   // Block 5, Kaptenen, is a model of its own: landmarks/haga-kaptenen.js.
-  // Block 7, Fänriken, 1859 and 1860: four houses of two floors round a yard, the wash-house in the middle.
-  [-733, 905, 'haRows'], [-705, 889, 'haRows'], [-688, 916, 'haRows'], [-716, 933, 'haRows'], [-710, 911, 'haRows'],
+  // Block 7, Fänriken, 1859 and 1860: the wash-house in the yard. The four houses round it are models: landmarks/haga-fanriken.js.
+  [-710, 911, 'haRows'],
   // Block 9, Styckjunkaren: the new houses of 1992 and 1993 towards the east; the old ones are models of their own.
   [-817, 883, 'haYard', 175, 1], [-826, 901, 'haYard', 175, 1],
   // Landsvägsgatan: no. 4 of 1849, wood of three floors; no. 6 of 1858; the two of 1910 across the street.
   [-795, 891, 'haWood'], [-801, 956, 'haPlaster'], [-842, 984, 'haFrideborg'], [-855, 1010, 'haFrideborg'],
   // Mellangatan 9, 1864: plaster, three floors.
   [-771, 970, 'haLabor'],
-  // Block 12: Haga Nygata 5 and 7 are wood; no. 9 stands on a cellar storey of yellow brick; the two that the map has too low are landshövdingehus.
-  [-739, 949, 'haWood'], [-716, 956, 'haWood'], [-710, 970, 'haCellar'], [-742, 968, 'haLand', 96, 1], [-742, 995, 'haLand', 96, 1],
+  // Block 12: Haga Nygata 5 and 7 are wood, their colours off a photo of the street; no. 9 is a model, landmarks/haga-nine.js, and the house behind it on Västra Skansgatan the rest of its outline on the map;
+  // the two that the map has too low are landshövdingehus.
+  [-739, 949, 'haDarkGreen'], [-716, 956, 'haGreyBrown'], [-712, 975, 'haCellar'], [-742, 968, 'haLand', 96, 1], [-742, 995, 'haLand', 96, 1],
   [-765, 1037, 'haLand'], [-718, 1047, 'haLand'],
   // Block 13: Haga Nygata 11 (three floors) and 13; Västra Skansgatan 10.
   [-672, 964, 'haWood'], [-652, 969, 'haWood'], [-689, 1019, 'haWood'],
