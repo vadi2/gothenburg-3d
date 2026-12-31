@@ -30,7 +30,7 @@ export const LOOKS = {
   // Between Parkgatan and Storgatan: two houses of 1870 as one, and the church house of 1941 with its hall and its glass front of 1981.
   vikPark: plaster('#d9c795', 4, RED, { ...foot('#a3a199'), art: [
     dormers([-0.29, 0.96], RED, 2.6, STEEP), gable([-0.3, 0.95], 8, 4.15, 7.4, '#d9c795', { max: 8.6 }), gable([-0.32, 0.95], 9.5, 4.95, 7.4, '#d9c795', { max: 10.5 }), gable([0.96, 0.29], 6.5, 3.4, 6.2, '#d9c795', { max: 7.2 })] }),
-  vikTower: { style: LAMELLA, walls: ['#cfc0a8'], hall: 6, plain: 1, dormers: 0, roof: 'flat', set: [2.7, 1.5, '#7f9c8c'], cap: '#7f9c8c', noPlant: 1 },
+  vikTower: { style: LAMELLA, walls: ['#cfc0a8'], hall: 6, plain: 1, dormers: 0, roof: 'flat', set: [2.7, 1.5, '#7f9c8c'], cap: '#b0675c', deck: ['#9a7a6c'], noPlant: 1 },
   vikHall: { style: LAMELLA, walls: ['#cfc0a8'], hall: 3, plain: 1, dormers: 0, roof: 'hipped', sheet: '#8a6a60', noPlant: 1 },
   vikGlass: { style: MODERN, walls: ['#5d5148'], hall: 3, plain: 1, dormers: 0, seed: 255, roof: 'flat', deck: ['#7d6a66'], cap: '#5d5148', noPlant: 1 },
   // Between Storgatan and Bellmansgatan, 1869 to 1876.
