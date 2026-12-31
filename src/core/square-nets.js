@@ -11,7 +11,7 @@ const KUNGSPORT = { field: [0.335, 0.312, 0.262], line: [0.25, 0.222, 0.198], sl
 export const NETS = [
   { mid: [207.2, 317.4], from: [180, 287], nets: [[140.75, 6.05, 2.47], [51.25, 6, 5.75]], edge: [157.3, 285, 0.96, -0.28], ...KUNGSPORT }, // Kungsportsplatsen
   { mid: [123.2, 329.2], from: [118, 333], nets: [[140.75, 6.45, 2.47], [51.25, 6.45, 1.06]], ...KUNGSPORT }, // its part west of the street
-  { mid: [351.3, -86.1], from: [395, -83], nets: [[163.25, 5, 1.17], [72.75, 6.75, 3.58]], field: [0.315, 0.272, 0.238], line: [0.25, 0.236, 0.222], wide: 0.45 }, // Drottningtorget
+  { mid: [351.3, -86.1], also: [[440.8, -91.3]], from: [395, -83], nets: [[163.25, 5, 1.17], [72.75, 6.75, 3.58]], field: [0.315, 0.272, 0.238], line: [0.25, 0.236, 0.222], wide: 0.45 }, // Drottningtorget
   { mid: [-826.2, 836], from: [-826, 836], nets: [[168, 7, 0]], field: [0.212, 0.188, 0.166], line: [0.262, 0.245, 0.222], wide: 0.38 }, // Järntorget: one field of setts, the lines hardly seen
   { mid: [-231.3, -374.7], from: [-200, -480], nets: [[92, 9.3, 4]], field: [0.268, 0.224, 0.197], line: [0.2, 0.178, 0.165], wide: 0.28 }, // the opera's quay
   // Götaplatsen, in the frame of landmarks-city/gotaplatsen.js: pale slabs with pieces of grey setts. The dark field round Poseidon is darkField() in street-surfaces.js.

@@ -65,7 +65,7 @@ export function* placeHoops(ctx, streets, mapped) {
   }
   for (const [k, [x0, z0, x1, z1]] of ROWS.entries()) {
     yield;
-    const n = Math.floor(Math.hypot(x1 - x0, z1 - z0) / STEP), r = { x: (x0 + x1) / 2, z: (z0 + z1) / 2, rot: Math.atan2(z0 - z1, x1 - x0), id: `drottningtorget:${k}`, fill: 0.35 + 0.5 * hash01(`drottningtorget:${k}:fill`) };
+    const n = Math.floor(Math.hypot(x1 - x0, z1 - z0) / STEP), r = { x: (x0 + x1) / 2, z: (z0 + z1) / 2, rot: Math.atan2(z0 - z1, x1 - x0), id: `drottningtorget:${k}`, fill: 0.2 + 0.35 * hash01(`drottningtorget:${k}:fill`) };
     for (let i = 0; i <= n; i++) add(r, i - n / 2);
   }
   // At some ends of rows there is room for a bike that fell over, away from the last hoop.
