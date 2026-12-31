@@ -258,8 +258,8 @@ function roof(f) {
 
 function villa(p, f, drop) { front(p, f, drop); bow(p, f, drop); east(p, f, drop); west(p, f, drop); south(p, f, drop); wings(p, f, drop); roof(f); }
 
-const MAIN = [...RING.slice(1, 19)];
+const MAIN = [...RING.slice(1, 19)]; // the bike's walls are in two halves: "About this building" has a place in each, and wants a wall of its own for every place
 export default [{
   name: 'Wernerska villan', at: [280, 668], open: true, covers: [[301.5, 659.0], [288.3, 670.4], [274.2, 680.1]], origin: [280, 668], heading: 37.8, sea: 5.8, fine: true, build: villa,
-  solids: [MAIN, [[E, -15], [20.4, -14], [20.7, BOW.z], [20.4, -11.5], [E, -10.5]], [[E1, -1.7], [26.85, -1.7], [26.85, 9.2], [E2, 9.2]], [[-14.5, -0.2], [W, -0.2], [WS, 9.2], [-14.5, 9.2]], [[-12.7, -3.6], [-9.8, -3.6], [-9.8, -0.2], [-12.7, -0.2]]],
+  solids: [[[W, 0], ...MAIN.slice(4, 16), [E2, 0]], [[E2, 0], ...MAIN.slice(16), ...MAIN.slice(0, 4), [W, 0]], [[E, -15], [20.4, -14], [20.7, BOW.z], [20.4, -11.5], [E, -10.5]], [[E1, -1.7], [26.85, -1.7], [26.85, 9.2], [E2, 9.2]], [[-14.5, -0.2], [W, -0.2], [WS, 9.2], [-14.5, 9.2]], [[-12.7, -3.6], [-9.8, -3.6], [-9.8, -0.2], [-12.7, -0.2]]],
 }];
