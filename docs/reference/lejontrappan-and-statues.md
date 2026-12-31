@@ -3,7 +3,7 @@
 From photos on Flickr (linked in [photos.md](photos.md)), the city's aerial photos of 2021 and April 2025 (Ortofoto, CC0), and the game in Standard on 99aea72a0, 14:00.
 **Seen** unless marked (a) = assumed, (m) = measured in the aerial photos, about half a metre exact, (d) = in our map data, (w) = written in the source named. Places in metres, x east, z south.
 
-## Lejontrappan at Brunnsparken (53,65; row 212)
+## Lejontrappan at Brunnsparken (53,65; was row 212)
 The stone stairs down to Stora Hamnkanalen west of the trams at Brunnsparken, where people sit in the sun by the dozen. Photos [lejontrappan-front], [lejontrappan-corner], [lejontrappan-side], [lejontrappan-crowd].
 
 *Built on 31 December* (T08): stair, low quay, lions, pedestals, wall, railing and bins, in `src/landmarks/lion-steps.js`, `src/features/lejontrappan.js` and `pipeline/statues/stair-lions.mjs`. The canal lies only

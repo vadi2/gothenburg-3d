@@ -52,7 +52,8 @@ Game: -1580,1200 from 25 m up facing yaw 320. Playground, walls, fence and the r
 - **The playground** is orange-pink sand or gravel, `#bdaa99`, in two parts; the swings are right. What stands on the southern part, round (-1579,1183), is a climbing frame in blue and red, about 5 x 9 m, perhaps with some shadow (a); the game has a small wooden tower there.
 - **The curved student houses west of the street** have nearly white roofs, `#cad8d8` to `#d5dadd`. In the game a darker grey.
 
-## The park corner between Avenyn, Parkgatan and Södra Vägen (row 194)
+## The park corner between Avenyn, Parkgatan and Södra Vägen (was row 194)
+**On 39cc13fd9** (#2772) the trees north of the path are closed too; left are the slabs in the east.
 **On f50f6ac12** (#2608) the trees south of the slanting path are closed; north of it low undergrowth and one tree, and the slabs in the east are still there.
 
 Game: 345,565 from 20 m up facing yaw 40; 345,555 facing yaw 60. The ring of hedge with the statue, the hedges by Avenyn, the kiosk and the hut with a planted roof are there.

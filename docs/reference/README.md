@@ -297,6 +297,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [gullbergskajen-ships.md](gullbergskajen-ships.md) | The 45 old ships at Gullbergskajen that people live on, from the aerial photo |
 | [ringon-ships.md](ringon-ships.md) | The ships, tugs, barges and pontoons at Ringön's quays, from the aerial photo |
 | [dammet.md](dammet.md) | Dämmet, the weir by Ullevi: crest, fish pass, dam and stones, the two levels of the water; where Gullbergsån runs under ground |
+| [moat-bridge-and-vasaplatsen.md](moat-bridge-and-vasaplatsen.md) | Kungsportsbron in dark red-brown granite, the white sightseeing boats, the block by Kungsportsplatsen, the box letters over Trädgårdsföreningen's gate; two brick houses by Vasaplatsen: creeper and stone gable, green windows under a stepped arch |
 | [moat-sides.md](moat-sides.md) | The moat's two shores: rough stone slope and lawn towards the parks, boulder wall with flat slabs towards the town; steps still missing |
 | [lilla-bommen-boats.md](lilla-bommen-boats.md) | The large passenger boats at Lilla Bommen's east quay; the floating car park that has left |
 | [moat-boat-and-the-book.md](moat-boat-and-the-book.md) | A white restaurant boat in the moat (built since); The Book's dark tower; Gathenhielmska huset in boards; a brick hall at the sugar works; the fog from 450 m; the gravel, old trees and stage floor beside Stora Teatern |
@@ -452,7 +453,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | City library | 752,1136 | Right since #980: pale upright fins, dark glass foot. **The roof is a plain lid** (row 209) | torget-library-kuggen, library-roof-heden-kungsparken |
 | Heden, north-eastern pitch | 790,520 facing 315, 45 m up | Gravel with a piece of turf since #2574; the lamp masts are missing (row 210) | library-roof-heden-kungsparken |
 | Kungsparken, Floras kulle | 12,592 facing 335 | A lawn with a ring of path; real a floor of setts with a granite fountain (row 211) | library-roof-heden-kungsparken |
-| Lejontrappan, Brunnsparken | 18,62, 4 m up, facing 82 | A flat quay with a railing; real wide stairs down to a low quay between two lions (row 212) | lejontrappan-and-statues |
+| Lejontrappan, Brunnsparken | 18,62, 4 m up, facing 82 | Stairs, low quay and lions are there since #2769; nobody sits there yet | lejontrappan-and-statues |
 | Bronzes: library, Kungsportsplatsen, Ullevi, Gamla Ullevi | see the page | Missing (row 213) | lejontrappan-and-statues |
 | Public art: Lilla Torget, Central Station, the opera, Haga, Kungstorget, Bastionsplatsen | see the page | Missing (rows 220 to 222) | public-art |
 | Linnégatan, Haga, Linnéplatsen, the English church, Kungsladugårdsskolan, Sannaplan, Henriksberg from above | see the page | Most is built; left: rows 226, 228, 230, 272, 273 | linne-haga-majorna-from-above |
@@ -538,7 +539,9 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Frihamnen's basin | -537,-1092 | Sauna, pool and houses in place; the gabled sheds behind the sauna since #1692; stony shore, wild bank and deck built (T08); water without reflections; the park behind is lawn, not thicket (row 179) | haga-cafe-frihamnen-bjorngardsvillan, squares-and-gardens-from-above |
 | Björngårdsvillan | -1296,2412; -1125,2440, 85 m up | Right since #1349, with terrace, steps and stage | haga-cafe-frihamnen-bjorngardsvillan |
 | Lilla Bommen's east quay, the boats | -38,-598; -110,-535 | Built since, after the aerial photo of 2025; the marina beside it has other boats, no booms (row 184) | lilla-bommen-boats, busy-places-from-above |
-| The moat below Kungsportsbron | 186,476; 235,420 | The restaurant boat is right since #1020 | moat-boat-and-the-book |
+| The moat below Kungsportsbron | 185,500; 235,420 | The restaurant boat is right since #1020; the block behind it has other walls and roofs (row 333) | moat-boat-and-the-book, moat-bridge-and-vasaplatsen |
+| Kungsportsbron from the east | 262,362; 268,378 | Shape right; the stone is brown-red, not grey, the moving boats are old ones (rows 331, 332) | moat-bridge-and-vasaplatsen |
+| Vasaplatsen 1 and its neighbour, from Parkgatan | 0,776; 38,776 | The west front was a guess: yellow brick, one stone gable; the neighbour has mixed brick and green windows (rows 330, 329) | moat-bridge-and-vasaplatsen |
 | The Book, Lisebergsgatan | 1665,1775 | Built since (#964) | moat-boat-and-the-book |
 | Gathenhielmska huset | -1935,985; -1920,943 | Shape right since #994, roof too even an orange; the garden south of it is open lawn, real under old trees (row 188) | moat-boat-and-the-book, stigbergstorget, gotaplatsen-drottningtorget-from-above |
 | Linnégatan from Järntorget | -889,930 | Right since #854 and #880, Viktoriahuset at the end has its red roof; limes on both sides since #1405, their crowns apart and too bright (row 165) | linnegatan |

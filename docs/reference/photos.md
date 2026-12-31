@@ -13,7 +13,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | magasin-roofs | same page (`Magasinsgatan_Houseofvision_23_11_7`) | House of Vision, © | Nov 2023 (a) | The street between roofs and the green dome, from above | not matched |
 | tredje-lang | goteborg.com guides (`Tredje-langgatan_Happy-Visuals_2306_02`) | Happy Visuals, © | Jun 2023 (a) | Tredje Långgatan, evening | about -1000,955 (a) |
 | canal | goteborg.com guides (`Paddan_Klara-Hammerth_2507-3`) | Klara Hammerth, © | Jul 2025 (a) | Tour boat in the canal, from the bridge at Drottningtorget, Hotel Eggers on the right | 430,-29 / 281 (placed on 30 December by the houses; earlier its water was compared at 60,60 / 80) |
-| moat | goteborg.com guides (`Vallgraven_Peter-Kvarnstrom_2305_02`) | Peter Kvarnström, © | May 2023 (a) | Vallgraven, grass banks | not placed |
+| moat | goteborg.com guides (`Vallgraven_Peter-Kvarnstrom_2305_02`) | Peter Kvarnström, © | May 2023 (a) | Vallgraven, grass banks | the same picture as [moat-boat] |
 | storan | [goteborg.com, Avenyn](https://www.goteborg.com/en/guides/avenyn) (`Stora-Teatern-Copyright-Frida-Winter`) | Frida Winter, © | early autumn | Stora Teatern and an old tram | near 215,440 (a) |
 | avenyn-air | [dagensps.se](https://www.dagensps.se/teknik/goteborgs-paradgata-ska-snyggas-till/) | not stated where I looked, © | late autumn, article 2021 | Avenyn from above Parkgatan; strongly edited colours | 300,445, 85 m up / 143 |
 | jarntorget-trams | [tramtravels.com](https://tramtravels.com/stop/jaerntorget-gothenburg) | Michael Olsen (2026), René Sørensen (2018), © | 2–3 Jul 2026; 4 Sep 2018 | Trams 325, 510, 516, 420, 848 at Järntorget | -868,900 / 10 (a) |
@@ -143,11 +143,11 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | skansen-winter | [goteborg.com, 10 must-dos](https://www.goteborg.com/en/guides/10-must-dos-in-gothenburg) (`Skansen-Kronan_Bildbyran_2602`) | Bildbyrån, © | Feb 2026 (a), snow, low sun | The hill's open side with road and tunnel, Annedal behind | -745,1100, 58 m up / 156 (a) |
 | tradgard-air | [goteborg.com, the park](https://www.goteborg.com/en/places/the-garden-society-of-gothenburg) (`Tradgardsforeningen_Peter-Kvarnstrom_2605-1`) | Peter Kvarnström, © | May 2026 (a) | The park from above Nya Allén | 655,335, 45 m up / 325 (a) |
 | tradgard-fountain | same page (`..2307-9`) | same | Jul 2023 (a) | Fountain, planting, Palm House | not placed |
-| tradgard-gate | same page (`Entre-Tradgardsforeningen_Peter-Kvarnstrom_2305_01`) | same | May 2023 (a) | The entrance with its arch of letters | not placed |
+| tradgard-gate | same page (`Entre-Tradgardsforeningen_Peter-Kvarnstrom_2305_01`) | same | May 2023 (a) | The entrance with its arch of letters | 344,440 / 60 (placed on 31 December by the houses in it) |
 | gamla-ullevi-air | goteborg.com guides (`ga-ullevi-167-1`) | © goteborg.com | date unknown, summer, low sun | Gamla Ullevi, the glass office, police, Ullevi | 560,130, 80 m up / 95 (a) |
 | oscar-air | [goteborg.com guides](https://www.goteborg.com/en/guides/architecture-in-gothenburg) (`Skansenkronan_Peter-Kvarnstrom_1803-1`) | Peter Kvarnström, © | Mar 2018 (a), snow | Oscar Fredrik's church, Masthuggskyrkan | -716,1236, 5 m up / 277 (a) |
-| vasastaden | goteborg.com guides (`Vasa-Kungspark_2410-4`) | © goteborg.com | Oct 2024 (a) | Brick houses with creeper | not placed |
-| vasaplatsen | goteborg.com guides (`Vasaplatsen_Klara-Hammerth_2505_1`) | Klara Hammerth, © | May 2025 (a) | Brick house by the green | near 165,860 (a), direction not known |
+| vasastaden | goteborg.com guides (`Vasa-Kungspark_2410-4`) | © goteborg.com | Oct 2024 (a) | Brick houses with creeper | 0,776 / 116, long lens (placed on 31 December by the houses in it) |
+| vasaplatsen | goteborg.com guides (`Vasaplatsen_Klara-Hammerth_2505_1`) | Klara Hammerth, © | May 2025 (a) | Brick house by the green | 150,858 / 300 (placed on 31 December by the houses in it) |
 | vasaplatsen-1977 | Riksantikvarieämbetet: [east side](https://pub.raa.se/dokumentation/0be0fee0-2be3-4eda-b996-8ea58f435675), [the same](https://pub.raa.se/dokumentation/0c8d4d09-43e9-46c0-bada-18f406697d5b), [the same](https://pub.raa.se/dokumentation/b7903106-3512-4009-aa01-482426ae86da), [west side](https://pub.raa.se/dokumentation/01e3990a-bc14-4fa7-ac3a-99516137f54f) | Riksantikvarieämbetet, CC BY | 1977 | Nos 4 and 6 with towers, bays and balconies; the brick houses opposite | about 140,830 (a), direction not measured |
 | vasaplatsen-2 | Riksantikvarieämbetet: [front to the square](https://pub.raa.se/dokumentation/88e489cd-4aca-4cd1-8915-fcc3474ebfd4/original), [to Storgatan](https://pub.raa.se/dokumentation/ba922e27-31dc-4d98-aff0-3f8d18ed1234/original), [yard](https://pub.raa.se/dokumentation/e7540d90-d128-402b-be39-84096e7dfb30/original) and twelve more | Riksantikvarieämbetet, CC BY | 2007 | Banded brick, stone consoles, pyramids, the yard's round stair tower | 145,762 (a) |
 | hvitfeldtsgatan-2b | Göteborgs stadsmuseum: [head on](https://carlotta.goteborgsstadsmuseum.se/carlotta/web/image/zoom/3842878/Fotou.nr_0_956.jpg) | not named | before 1953 | Hvitfeldtsgatan 2B whole, the gateway of 2A and the narrow bay of no. 4 | -541,566, looking north |
@@ -228,7 +228,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | kyrkogatan-passage | goteborg.com guides (`Kyrkogatan_Emma-Backman_2510_1`) | Emma Backman, © | Oct 2025 (a) | A gateway and its yard | near -233,310 (a) |
 | torget-north | goteborg.com guides (`gustaf-adolfs-torg-43-1`) | name not given, © | summer, year not known | The north side and the statue | 8,43 / 345 |
 | gotaplatsen-theatre | goteborg.com guides (`Stadsteatern_Peter-Kvarnstrom_2403-1`) | Peter Kvarnström, © | Mar 2024 (a) | Theatre, library, Poseidon | 752,1136 / 32 |
-| library-front | goteborg.com guides (`stadsbibloteket-anna-lena-lundkvist-167-1`) | Anna-Lena Lundkvist, © | year not known | The library's entrance | not matched |
+| library-front | goteborg.com guides (`stadsbibloteket-anna-lena-lundkvist-167-1`) | Anna-Lena Lundkvist, © | year not known | The library's entrance | 705,1048 / 60 (a) |
 | kuggen | goteborg.com guides (`Lindholmen_Klara-Hammerth_2502-06`) | Klara Hammerth, © | Feb 2025 (a) | Kuggen, its bridge and neighbours | -1688,15 / 141 |
 | gothia-dusk | goteborg.com guides (`gothia-towers-ny-43-1e`) | name not given, © | year not known | The three towers after sunset | 1208,1295, 70 m up / 24 |
 | maritiman-quay | goteborg.com guides (`Maritiman_Peter-Kvarnstrom_2305-1`) | Peter Kvarnström, © | May 2023 (a) | Quay, floating decks, ships | near -390,-175 (a) |
@@ -246,7 +246,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | kungsport-house | goteborg.com guides (`Kungsportsplatsen_Peter-Kvarnstrom_2205-1`) | Peter Kvarnström, © | May 2022 (a) | The long grey house and the tram stop | 141,321 / 104 (a) |
 | gamlestaden-gables | goteborg.com guides (`gamlestaden-43Bild-3`) | not named, © | summer (a), evening | Factory gables with tables in front | not certain, about 2396,-2135 |
 | liseberg-north | goteborg.com guides (`Liseberg_Norra-entren_s23`) | not named, © | summer 2023 (a) | The main gate with its new screen | 1446,1112 / 196 (a) |
-| moat-boat | goteborg.com guides (`Vallgraven_Peter-Kvarnstrom_2305_02`, the same as [moat], now placed) | Peter Kvarnström, © | May 2023 (a) | The restaurant boat, Kungsportsbron and the houses behind | 186,476 / 352 (a) |
+| moat-boat | goteborg.com guides (`Vallgraven_Peter-Kvarnstrom_2305_02`, the same as [moat], now placed) | Peter Kvarnström, © | May 2023 (a) | The restaurant boat, Kungsportsbron and the houses behind | 185,500 / 352 (moved 24 m south on 31 December, where the houses line up better) |
 | book-hotel | goteborg.com guides (`The-book-Fasad-4`) | not named, © | 2026 (a), summer | The Book: old printing house and tower | about 1665,1775 / 70 (a) |
 | gathenhielm | goteborg.com guides (`gathenhielmska-reservatet-43-2`) | Hans Wretling, © | spring (a) | Gathenhielmska huset from the lane | not certain, by -1947,957 |
 | sugar-hall | goteborg.com guides (`Sockerbruket_Klara-Hammerth_2507-2`) | Klara Hammerth, © | Jul 2025 (a) | The sugar works at Klippan | not placed |
@@ -264,7 +264,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | victoriapassagen | goteborg.com guides (`Victoriapassagen_Emma-Backman_2510_2`) | Emma Backman, © | Oct 2025 (a) | The passage and the black house beside it | -76,382 / 164 (a) |
 | auction-house | goteborg.com guides (`Goteborgs-Auktionsverk_Klara-Hammerth_2507`) | Klara Hammerth, © | Jul 2025 (a) | Gable, green gateway and the higher part | by -3720,1989, the north front |
 | moat-steps | goteborg.com guides (`Storan_Sommarkampanj_Happy-Visuals_2109-1`) | Happy Visuals, © | Sep 2021 (a) | The moat's stone wall and landing | not placed |
-| moat-paddan | goteborg.com guides (`Paddan_Klara-Hammerth_2507-4`) | Klara Hammerth, © | Jul 2025 (a) | Grass bank, tour boat, stone bridge | not placed |
+| moat-paddan | goteborg.com guides (`Paddan_Klara-Hammerth_2507-4`) | Klara Hammerth, © | Jul 2025 (a) | Grass bank, tour boat, stone bridge | 262,362 / 222 to 268,372 / 232 (placed on 31 December by the houses in it; Kungsportsbron from the east) |
 | storan-tram | goteborg.com guides (`Stora-Teatern_Klara-Hammerth_2505`) | Klara Hammerth, © | May 2025 (a) | Stora Teatern across the tram tracks | near 290,462 / 226 (a) |
 | mariagatan-corner | goteborg.com guides (`Hasselssons-Majorna_Emma-Backman_2409-11`) | Emma Backman, © | Sep 2024 (a) | Corner of a landshövdingehus with a café | by -2984,2522 (a) |
 | haga-cafe | goteborg.com guides (`Cafeva_Ellinore-Wagnervik_260709-5`) | Ellinore Wagnervik, © | Jul 2026 (a) | A grey boarded shop front | not placed |
