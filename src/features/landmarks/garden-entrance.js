@@ -7,7 +7,7 @@ import { C, paint } from '../../core/landmark-kit.js';
 import { edges, LIT, rect } from './facade.js';
 
 const TIMBER = paint('#8f6b4a', 0), LAP = paint('#5a4230', 0), UMBER = paint('#3d2a1e', 0), RUBBLE = paint('#8e877b', 'rubble'), GREEN = paint('#8fae9a', 'copper'), BRICK = paint('#8d5a45', 'brick');
-const TAR = paint('#5a4232', 'wood'), TILE = paint('#a4573f', 'tile'), HATCH = paint('#b8793a', 'wood'), OAK = paint('#4a3222', 'wood'), DULL = paint('#6c7370', 'copper');
+const TAR = paint('#5a4232', 'wood'), TILE = paint('#a4573f', 'tile'), SHEET = paint('#8b98a2', 'copper'), HATCH = paint('#b8793a', 'wood'), OAK = paint('#4a3222', 'wood'), DULL = paint('#a2ae9f', 'copper');
 const RED = paint('#87644a', 0), RED_LAP = paint('#573b27', 0), PALE = paint('#e2dac6', 0), WHITE = paint('#eceae2', 0), IRON = paint('#202524', 0), POST = paint('#b9b2a4', 'step');
 
 export default [
@@ -96,14 +96,14 @@ function seedShop(p, f, drop) {
   const bay = [[N + 0.05, -2.1], [N - 0.85, -1.4], [N - 0.85, 1.6], [N + 0.05, 2.3]], glass = bay.map(([x, z]) => [x + 0.04, z * 0.98 + 0.002]);
   f.band(bay, -drop, 0.3, 0.05, RUBBLE); f.walls(bay, 0.3, 0.85, UMBER); f.walls(glass, 0.85, 3.2, LIT); f.walls(bay, 3.2, 3.5, UMBER); f.band(bay, 0.8, 0.92, 0.07, UMBER); f.band(bay, 3.45, 3.6, 0.16, UMBER);
   for (const d of edges(bay).slice(0, 3)) for (let i = 0, n = d.len > 2 ? 3 : 1; i <= n; i++) f.block(...on(d, (d.len * i) / n, -0.02), ...d.n, 0.11, 0.85, 3.2, 0.06, UMBER);
-  f.slope(p.grow(bay, 0.2), [[N, -1.5], [N - 0.1, -1.2], [N - 0.1, 1.4], [N, 1.7]], 3.6, 4.05, GREEN);
+  f.slope(p.grow(bay, 0.2), [[N, -1.5], [N - 0.1, -1.2], [N - 0.1, 1.4], [N, 1.7]], 3.6, 4.05, SHEET);
   // The recess: a taller wall under the same long roof, with the cheeks of the wings on either side.
   f.quad(TIMBER, [-7.5, EAVE, -4], [2.2, EAVE, -4], [2.2, top, -4], [-7.5, top, -4], [0, 0, -1]);
   for (const [x, s] of [[-7.5, 1], [2.2, -1]]) f.tri(TIMBER, [x, EAVE, E], [x, EAVE, -4], [x, top, -4], [s, 0, 0]);
   const O = 0.75, low = EAVE - k * O;
-  slab(f, true, N - 0.7, S + 0.7, mid, RIDGE, W + O, low, GREEN, UMBER);
-  slab(f, true, N - 0.7, -7.3, mid, RIDGE, E - O, low, GREEN, UMBER, [true, true]); slab(f, true, 2, S + 0.7, mid, RIDGE, E - O, low, GREEN, UMBER, [true, true]);
-  slab(f, true, -7.3, 2, mid, RIDGE, -4 - O, top - k * O, GREEN, UMBER, [false, false]);
+  slab(f, true, N - 0.7, S + 0.7, mid, RIDGE, W + O, low, SHEET, UMBER);
+  slab(f, true, N - 0.7, -7.3, mid, RIDGE, E - O, low, SHEET, UMBER, [true, true]); slab(f, true, 2, S + 0.7, mid, RIDGE, E - O, low, SHEET, UMBER, [true, true]);
+  slab(f, true, -7.3, 2, mid, RIDGE, -4 - O, top - k * O, SHEET, UMBER, [false, false]);
   for (const [z, s, spans] of [[W, 1, [[N, S]]], [E, -1, [[N, -15.8], [2.2, S]]]]) for (const [a, c] of spans) {
     for (let x = a + 0.4, n = Math.max(1, Math.round((c - a - 0.8) / 1.7)), i = 0; i <= n; i++) { const u = x + ((c - a - 0.8) * i) / n; p.limb([u, EAVE - 0.95, z], [u, low + 0.02, z + s * 0.6], 0.05, 0.05, UMBER, 4); }
     p.limb([a - 0.6, low + 0.06, z + s * (O + 0.07)], [c + 0.6, low + 0.06, z + s * (O + 0.07)], 0.07, 0.07, UMBER, 6);
@@ -113,7 +113,7 @@ function seedShop(p, f, drop) {
   const wx = -11.6, WR = 6.75;
   f.tri(TIMBER, [-15.7, EAVE, -8.3], [-7.5, EAVE, -8.3], [wx, WR, -8.3], [0, 0, -1]); f.block(wx, -8.3, 0, -1, 8.2, EAVE - 0.06, EAVE + 0.14, 0.09, UMBER);
   f.window(wx, -8.3, 0, -1, 5, 1.5, 0.75, { ...sash, bars: [2, 0], sill: 0.1 });
-  saddle(f, false, -8.3, mid, -15.7, -7.5, EAVE, WR, GREEN, UMBER, 0.65, 0.7, [true, false]);
+  saddle(f, false, -8.3, mid, -15.7, -7.5, EAVE, WR, SHEET, UMBER, 0.65, 0.7, [true, false]);
   for (const [x, z] of [[-12.4, mid + 0.5], [9, mid - 0.4]]) f.chimney(x, z, RIDGE - 0.6, RIDGE + 1.15, 0.95, 0.75, BRICK);
 }
 
@@ -195,7 +195,7 @@ function shed(f, drop, r, X, eave, ridge, roof) {
 const GATE = { frame: UMBER, fw: 0.12, out: 0.05, bars: [1, 1], glass: OAK, planks: true, depth: 0.1 }, PANE = { frame: UMBER, fw: 0.1, out: 0.05, bars: [1, 1], bar: PALE, lit: 0.2, depth: 0.1 };
 
 function garage(p, f, drop) {
-  const [n, e, s, w] = shed(f, drop, rect(-3.2, 3.2, -6.4, 6.4), false, 2.9, 4.9, TILE);
+  const [n, e, s, w] = shed(f, drop, rect(-3.2, 3.2, -6.4, 6.4), false, 2.9, 4.9, SHEET);
   for (const d of [n, s]) f.window(...on(d, d.len / 2), ...d.n, 0.1, 2.9, 2.4, GATE);
   f.row(e, 4, 1.3, 1, 1, PANE); f.row(w, 4, 1.3, 1, 1, { ...PANE, skip: (i) => i === 1 }); f.window(...on(w, w.len * 0.375), ...w.n, 0.1, 1, 2.1, GATE);
 }

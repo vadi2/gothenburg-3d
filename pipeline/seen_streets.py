@@ -16,7 +16,7 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 
 # World metres, x east and z south, as in the game's address. "ends": where the map has the two ends. "line": where it runs instead.
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
-# "c", "sc", "w" (dm), "wk" (dm of it to walk on), "s" (the surface, as in path_surfaces.py), "ln", "np" (as in no_pavements.py) and "ow" (1: one-way as drawn) are set as they stand; "sc", "s", "f" or "ow": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there. "new": the map has no such path.
+# "c", "sc", "w" (dm), "wk" (dm of it to walk on), "s" (the surface, as in path_surfaces.py), "ln", "np" (as in no_pavements.py) and "ow" (1: one-way as drawn) are set as they stand; "sc", "s", "f" or "ow": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there, or with "twice" only one of the two there. "new": the map has no such path.
 SEEN = [
     # Skansen Kronan: the paths behind the cannons end before them; the map has them run through the cannons, where the photo has grass (T01)
     {"ends": [(-694.6, 1203.2), (-705.9, 1199.1)], "line": [(-694.6, 1203.2), (-693.8, 1200.6), (-693.6, 1198.6), (-693.7, 1197.0), (-694.0, 1195.5), (-695.1, 1192.7), (-698.0, 1189.4)]},
@@ -40,7 +40,24 @@ SEEN = [
     {"ends": [(-565.9, -1802.1), (-586.4, -1798.2)], "drop": True},
     {"ends": [(-577.8, -1779.2), (-572.4, -1789.8)], "np": [0, 7]},
     {"ends": [(-572.4, -1789.8), (-565.9, -1802.1)], "np": [0, 7]},
-    {"ends": [(-586.4, -1798.2), (-572.4, -1789.8)], "np": [0, 3]},
+    {"ends": [(-586.4, -1798.2), (-572.4, -1789.8)], "np": [0, 7]},
+    # its slip lane to the south runs between islands; the map has the middle piece twice
+    {"ends": [(-587.3, -1791.3), (-584.0, -1783.5)], "drop": True, "twice": True},
+    {"ends": [(-587.3, -1791.3), (-584.0, -1783.5)], "np": [0, 5]},
+    {"ends": [(-619.3, -1823.8), (-587.3, -1791.3)], "np": [0, 1]},
+    {"ends": [(-584.0, -1783.5), (-582.4, -1769.7)], "np": [0, 3]},
+    {"ends": [(-582.4, -1769.7), (-577.8, -1779.2)], "np": [0, 3]},
+    # The railway tunnel's building sites: a pit full of water where the slip road went round north of Liseberg (Sofierogatan is the way there now),
+    *({"ends": ends, "drop": True} for ends in (
+        [(1576.4, 1094.8), (1653.3, 1173.4)], [(1653.3, 1173.4), (1738.3, 1199.6)], [(1708.4, 1105.7), (1640.7, 1153.4)], [(1640.7, 1153.4), (1641.6, 1086.9)], [(1695.6, 1187.7), (1694.2, 1173.9)])),
+    # and Olof Wijksgatan closed along the music school's east wall, from Johannebergsgatan to the drive south of the pit
+    {"ends": [(978.4, 1242.3), (986.1, 1149.4)], "split": (982.8, 1229.0)},
+    {"ends": [(982.8, 1229.0), (986.1, 1149.4)], "drop": True},
+    # The two paths of slabs along the south-western edge of Heden (the gravel, birches and benches between them: seen_ground.py, yard_trees.py, src/yards/seen-yards.js)
+    {"ends": [(576.8, 632.7), (510.4, 559.6)],
+     "line": [(576.8, 632.7), (568.3, 625.0), (563.8, 620.2), (559.8, 616.0), (555.2, 612.0), (543.0, 600.2), (532.0, 590.2), (522.0, 580.6), (516.3, 574.0), (513.0, 569.6), (510.9, 564.8), (510.4, 559.6)]},
+    {"ends": [(579.8, 630.6), (606.2, 510.9)], "w": 40,
+     "line": [(581.5, 629.4), (575.0, 620.0), (567.0, 610.0), (559.5, 600.0), (551.5, 590.0), (543.0, 580.0), (538.5, 574.8), (611.7, 517.3), (606.2, 510.9)]},
     # Sanna: the footway goes round the preschool's small green pitch, trodden in the grass, not across it (src/yards/school-yards.js)
     {"ends": [(-3258.1, 2430.9), (-3134.5, 2408.5)], "split": (-3173.8, 2425.4)},
     {"ends": [(-3173.8, 2425.4), (-3134.5, 2408.5)], "c": "path",
@@ -359,7 +376,8 @@ REDDISH = [[(-4456, 4687), (-4448, 4687), (-4438, 4728), (-4400, 4693), (-4330, 
 # Paths through yards of asphalt, of the same asphalt: the game draws none there (T42). They get "s": 8. The yards are in seen_ground.py and inner_yards.py.
 BLACK = [[(158, 1326), (166, 1326), (193, 1400), (206, 1444), (199, 1446), (186, 1405)],  # Kapellgången
          [(286, 1505), (311, 1505), (321, 1501), (334, 1496), (349, 1500), (349, 1516), (322, 1522), (286, 1522)],  # Landala torg
-         [(-1157, 1514), (-1136, 1514), (-1136, 1582), (-1157, 1582)]]  # by Nordostpassagen
+         [(-1157, 1514), (-1136, 1514), (-1136, 1582), (-1157, 1582)],  # by Nordostpassagen
+         [(1988, -1071), (2002, -1086), (2013, -1086), (2024, -1052), (2021, -1029), (2008, -1024), (1996, -1052)]]  # the garden behind the long house in Olskroken: gravel and paving, not asphalt
 
 # Ringön: every street but Ringögatan is asphalt from wall to wall, without pavements or kerbs (T43)
 RINGON = [
@@ -375,6 +393,11 @@ RINGON = [
 # Östra Hamngatan at Kungsportsplatsen turns after its first 10 cm: no pavement on the outside of those, for it was a torn fan with nothing beyond (T16)
 SEEN.append({"ends": [(149.6, 334.0), (127.8, 351.6)], "np": [0, 5, 1, 0]})
 SEEN += [{"ends": ends, "np": [0, 7]} for ends in RINGON]
+# The path behind the long house in Olskroken runs over the garden's own gravel in the north (T42)
+SEEN += [{"ends": [(2021.8, -1120.5), (2030.6, -985.8)], "split": (2019.8, -1105.8)},
+         {"ends": [(2019.8, -1105.8), (2030.6, -985.8)], "split": (1996.2, -1052.5), "line": [(2019.8, -1105.8), (2001.2, -1084.0), (1992.5, -1071.6), (1991.8, -1067.2), (1991.0, -1062.7), (1996.2, -1052.5), (2009.5, -1026.6), (2030.6, -985.8)]},
+         {"ends": [(2019.8, -1105.8), (1996.2, -1052.5)], "s": 8},
+         {"ends": [(1991.8, -1067.2), (2021.5, -1053.7)], "at": {(2007.6, -1066.9): (2007.6, -1067.4), (2009.5, -1066.8): (2011.0, -1067.4), (2013.6, -1066.1): (2015.6, -1067.5), (2016.3, -1063.2): (2018.3, -1063.2)}}]  # round the pavilion's posts
 # The way over the quay south of the containers: the map's corner lies in them
 SEEN.append({"ends": [(745.6, -1519.7), (823.8, -1572.6)], "at": {(745.6, -1519.7): (748.5, -1519.7), (733.6, -1505.8): (741.5, -1506.5)}})
 
@@ -420,6 +443,8 @@ def fix(segs):
                 print("not on the map any more:", seen["ends"])
             continue
         if seen.get("drop"):
+            if seen.get("twice") and sum(off(t) <= NEAR * 10 for t in roads) < 2:
+                continue
             roads.remove(s)
             segs[:] = [t for t in segs if t is not s]
             changed += 1

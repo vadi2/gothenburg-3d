@@ -44,6 +44,8 @@ export function lightClass(...keys) {
     }
   }
   keys.forEach((key, k) => share(Row, key, function () { return all[this._row + k]; }));
+  /** All are made: gives back the room for more. One can still make another. */
+  Row.trim = () => { if (n) all = all.slice(0, n); };
   return Row;
 }
 

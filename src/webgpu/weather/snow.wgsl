@@ -9,7 +9,7 @@
 @group(1) @binding(5) var colourOut: texture_storage_2d<rgba16float, write>;
 @group(1) @binding(6) var shapeOut: texture_storage_2d<rgba16float, write>;
 @group(1) @binding(7) var kindOut: texture_storage_2d<rgba8unorm, write>;
-struct Snow { rider: vec4f, lies: f32, spare: f32, spare2: f32, spare3: f32 } // rider: place of the bike, w: 1 if ridden
+struct Snow { rider: vec4f, lies: f32, spare: f32, slope: vec2f } // rider: place of the bike, w: 1 if ridden; slope: how much the ground rises there per m to x and z
 @group(1) @binding(8) var<uniform> S: Snow;
 struct Cells { x: f32, z: f32, size: f32, wide: f32, cells: array<u32> } // cells: first of its list << 6 | number; then the lists
 struct Piece { a: vec2f, b: vec2f, ya: f32, yb: f32, half: f32, kind: f32 } // kind: 1..4 + 8 if the street begins there + 16 if it ends + 32 x its number
@@ -112,7 +112,7 @@ fn open_(at: vec3f, flat_: vec3f, metres: f32) -> f32 {
     // What moves by itself has been shaken free: its motion is not the one that the camera's gives. So has the bike that is ridden.
     let was = frame.gClipWas * vec4f(at, 1.0);
     let moves = length((textureLoad(way, p, 0).xy - (was.xy / was.w * vec2f(0.5, -0.5) + 0.5 - uv)) * frame.gSize.xy) > 1.2 || textureLoad(way, p, 0).z > 0.9;
-    let rider = S.rider.w > 0.5 && length(at.xz - S.rider.xz) < 1.1 && at.y > S.rider.y + 0.22 && at.y < S.rider.y + 2.3;
+    let rider = S.rider.w > 0.5 && length(at.xz - S.rider.xz) < 1.1 && abs(at.y - S.rider.y - dot(S.slope, at.xz - S.rider.xz) - 1.26) < 1.04;
     let water = k.b > 0.05 && k.b < 0.1 && k.a < 0.37 && flat_.y > 0.8;
     let lands = up > 0.0 && !moves && !rider && !water;
     // A crown is seen from below, and there no leaf looks up. Rime dulls its green all through, and snow hangs in it in clumps. (Blades of grass do look up: they get the snow below, unless the wind shakes them.)
@@ -124,7 +124,7 @@ fn open_(at: vec3f, flat_: vec3f, metres: f32) -> f32 {
       c = vec4f(mix(mix(c.rgb, grey, 0.65 * hangs), vec3f(0.78, 0.80, 0.84), hangs * (0.12 + 0.36 * smoothstep(0.34, 0.62, clumps))), c.a);
     }
     if (lands) {
-      throwDice(p, 9u);
+      throwDice(p, 9u); rays_stillOnly = true; // or each walker and the bike would drag a bare patch along
       var wear = Wear(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
       if (flat_.y > 0.85 && leaf < 0.5) { wear = wearAt(at, (noise(at.xz * 0.7) - 0.5) * 0.3 + (grain - 0.5) * 0.06); }
       // it falls in patches, and joins up as more comes

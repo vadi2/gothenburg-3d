@@ -47,7 +47,7 @@ const REACH = 32;          // how far a place may be from its facade
 const CENTRE = [80, 420];   // the shopping streets inside the moat; Haga and Avenyn are within a kilometre
 const FRONTAGE = 20;       // how far from its centre line a shopping street gets extra shops
 // Trades that keep each other company. Two of any other in one row, such as two pharmacies, look like a mistake, and the map sometimes has one shop under two names.
-const SIDE_BY_SIDE = new Set(['restaurang', 'bar', 'kafe', 'mode', 'frisor', 'second', 'galleri', 'kontor', 'livs']);
+const SIDE_BY_SIDE = new Set(['restaurang', 'bar', 'kafe', 'mode', 'skor', 'frisor', 'second', 'galleri', 'kontor', 'livs']);
 const GLAZED = { torgRow: '#d3c8b0', torgRowAcross: '#d3c8b0' }; // looks of houses with glass from end to end on the ground floor, and the colour of the band over it: Guldhedstorget
 const SLOT = 6;            // preferred shop width
 const NO_SHOPS = new Set(['house', 'detached', 'semidetached_house', 'terrace', 'allotment_house', 'garage', 'garages', 'shed', 'carport',
@@ -208,7 +208,7 @@ vec3 shopRoom() {
 }
 `;
 
-const CLOTH = 1, WOOD = 2, BOARD = 3, METAL = 4, STONE = 5, STEP = 6; // WOOD: grain runs up; BOARD: grain runs along the wall; 10 to 19: photographed deck boards, see Builder.board()
+const CLOTH = 1, WOOD = 2, BOARD = 3, METAL = 4, STONE = 5, STEP = 6, PAINTED = 7; // WOOD: grain runs up; BOARD: grain runs along the wall; PAINTED: joinery under gloss paint; 10 to 19: photographed deck boards, see Builder.board()
 // Surface detail for woodwork, awnings and metal, in metres on the surface. Fades out before it is finer than a pixel.
 const SURFACE = `varying float vKind; varying vec3 vAt; varying vec3 vEye;
 varying vec2 vFace; // the two metres of the face itself: along and up, or along and out on top
@@ -226,7 +226,10 @@ vec3 shopSurface(vec3 c, vec3 at, float px) {
     float fold = sin(at.x * 9.0 + 2.0 * shopNoise(at.xy * 1.5)) * 0.5 + 0.5;
     c *= 0.9 + 0.14 * fold * close - 0.16 * shopNoise(vec2(at.x * 7.0, at.y * 1.3)) * smoothstep(2.75, 2.2, at.y);
     if (fine > 0.0) c *= 1.0 + 0.10 * fine * (sin(at.x * 1250.0) * sin((at.y + at.z) * 1250.0));
-  } else if (vKind < 3.5) { // painted wood: grain, brush marks, bare edges and dirt low down
+  } else if (vKind < 1.9) { // joinery under several coats of paint: the brush shows a little, no grain, and some shade at the foot
+    c *= 1.0 + 0.06 * close * (shopNoise(at.xy * vec2(23.0, 3.0)) - 0.5);
+    c *= 0.86 + 0.14 * smoothstep(-0.1, 0.4, at.y);
+  } else if (vKind < 3.5) { // wood of crates and tubs, and boarded walls: grain, brush marks, bare edges and dirt low down
     vec2 g = vKind < 2.5 ? at.xy : at.yx;
     float grain = shopNoise(vec2(g.x * 90.0, g.y * 2.5)), broad = shopNoise(vec2(g.x * 14.0, g.y * 0.9) + 7.0);
     c *= 1.0 + close * (0.30 * (grain - 0.5) + 0.22 * (broad - 0.5));
@@ -367,7 +370,7 @@ vGlow = glow < 0.0 ? (shopNight ? 0.9 * shopStays : -glow * shopClosed) : glow;`
       Object.assign(sh.uniforms, granite.uniforms);
       sh.uniforms.shopShuts = shuts; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky; sh.uniforms.shopFine = { value: ctx.quality === 'cinematic' ? 1 : 0 };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;\nattribute vec3 at;\nvarying float vKind;\nvarying vec3 vAt;\nvarying vec3 vEye;\nvarying vec2 vFace;\n' + AWAY_PARS + '\n' + LIT)
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + AWAY + '\n' + LIT_MAIN + '\nvKind = kind > 99.5 ? kind * 0.01 - 1.0 : kind; vAt = at; vFace = abs(normal.y) > 0.5 ? at.xz : abs(dot(normal.xz, away.xy)) > 0.5 ? at.xy : at.zy; vEye = position - cameraPosition;\nif (glow < -1.5) { vGlow = 0.5; if (shopClosed > 0.6) transformed -= normal * 0.06; }'); // -2: door sign, behind the glass until then
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + AWAY + '\n' + LIT_MAIN + '\nvKind = kind > 99.5 ? kind * 0.01 - 1.0 : kind == 7.0 ? 1.75 : kind; vAt = at; vFace = abs(normal.y) > 0.5 ? at.xz : abs(dot(normal.xz, away.xy)) > 0.5 ? at.xy : at.zy; vEye = position - cameraPosition;\nif (glow < -1.5) { vGlow = 0.5; if (shopClosed > 0.6) transformed -= normal * 0.06; }'); // -2: door sign, behind the glass until then
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float shopGlow;\nvarying float vGlow;\nvarying float vLit;\n' + granite.glsl + SURFACE)
         .replace('#include <color_fragment>', `#include <color_fragment>
 diffuseColor.rgb *= vLit;
@@ -603,8 +606,8 @@ function* lonelySights(places, buildings, wanted) {
 function* placeShops(ctx, places, buildings, segments, runsOf) {
   const wanted = [], yards = new Map();
   for (let i = 0; i < places.length; i++) {
-    const [px, py, cat] = places[i];
-    const known = KNOWN[px + ',' + py], type = known?.type ?? typeFor(cat, hash01('t' + i));
+    const [px, py, cat, called] = places[i];
+    const known = KNOWN[px + ',' + py], type = known?.type ?? typeFor(cat, hash01('t' + i), called);
     if (type) wanted.push({ i, type, x: px / 10, z: -py / 10, paint: known?.paint });
     if (i % 2000 === 1999) yield;
   }
@@ -1004,6 +1007,13 @@ class Builder {
     this.quad([[u0, y1, d1], [u1, y1, d1], [u1, y1, d0], [u0, y1, d0]], color);
     if (y0 > 1) this.quad([[u0, y0, d0], [u1, y0, d0], [u1, y0, d1], [u0, y0, d1]], color);
   }
+  /** A raised panel on joinery whose face is `d` from the wall: four slanting edges, which catch the light, round a flat middle. */
+  panel(u0, u1, y0, y1, d, color) {
+    const shade = '#' + this.c2.set(color).multiplyScalar(0.8).getHexString(), ring = (e, out) => [[u0 + e, y0 + e, out], [u1 - e, y0 + e, out], [u1 - e, y1 - e, out], [u0 + e, y1 - e, out]];
+    const a = ring(0, d), b = ring(0.03, d + 0.02);
+    this.quad(b, color);
+    for (let i = 0; i < 4; i++) { const k = (i + 1) % 4; this.quad([a[i], a[k], b[k], b[i]], shade); }
+  }
   /** Yields between the larger steps; returns the geometry. */
   *geometry(rooms = false) {
     const T = this.THREE, g = new T.BufferGeometry();
@@ -1072,7 +1082,7 @@ function frameFor(c, T, r) {
 }
 // Three kinds of shopfront: painted wood with pilasters, slim aluminium, and glass set between stone piers.
 const CARVED = 0, SLIM = 1, PIERS = 2;
-const NEWER = new Set(['mode', 'elektronik', 'optiker', 'bank', 'resa', 'gym', 'klinik', 'apotek', 'kontor', 'tryck', 'frisor', 'halsa']);
+const NEWER = new Set(['mode', 'skor', 'elektronik', 'optiker', 'bank', 'resa', 'gym', 'klinik', 'apotek', 'kontor', 'tryck', 'frisor', 'halsa']);
 const frontFor = (type, r) => (NEWER.has(type) ? (r < 0.25 ? CARVED : r < 0.75 ? SLIM : PIERS) : r < 0.62 ? CARVED : r < 0.76 ? SLIM : PIERS);
 const ALUMINIUM = ['#26292c', '#3a3d40', '#4c4238', '#7f8587', '#d9d7d0'], PIER = ['#8d877c', '#a39a88', '#77736d', '#9a8472'];
 const CHAIRS = ['#26282a', '#6b4a2e', '#a67c48', '#3b5040', '#7f2d2a', '#d8d2c4'];
@@ -1130,21 +1140,20 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
   const style = metal || s.slim || s.indoor || s.hall || s.flush !== null ? SLIM : clad ? PIERS : frontFor(s.type, h('y')), slim = style === SLIM, pick = picker(h);
   t.fit = panes.fit = letters.fit = clad ? null : fitTo(s.top ?? FRONT);
   const crown = clad ? s.top ?? Math.max(FRONT, crownOf(s)) : FRONT, tall = crown > 4.5, lift = tall ? 0 : Math.min(0.5, (crown - 3.46) / 2);
-  const frame = metal ? (clad === '#2c2f32' ? '#7f8587' : '#26292c') : SKIN === BOARD ? clad : s.glazed ? '#4c4238' : slim || (clad && h('fm') < 0.6) ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : WOOD, face = clad ? 0.22 : slim ? 0.13 : 0.27, pier = clad || pick(PIER, 'p'); // face: how far the sign board stands out
+  const frame = metal ? (clad === '#2c2f32' ? '#7f8587' : '#26292c') : SKIN === BOARD ? clad : s.glazed ? '#4c4238' : slim || (clad && h('fm') < 0.6) ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : PAINTED, face = clad ? 0.22 : slim ? 0.13 : 0.27, pier = clad || pick(PIER, 'p'); // face: how far the sign board stands out
 
   // Window and door, mirrored half of the time. On a slope the door is at the upper end, where you can walk in.
   const f = atlas.fronts[s.look], plain = isPlain(s), room = roomNumber(s, !plain, group);
   panes.door = [0.765 * s.w, s.w]; // metres along the drawing: nothing stands in the doorway
   panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], night || 0.8 * late, room);
-  t.k = paint;
   // Joinery in front of the glass. `at` places it as fractions of the width from the window end; the door is at the other.
   const at = (a, b) => { const p = (a - 0.5) * s.w, q = (b - 0.5) * s.w; return plain ? [p, q] : [-q, -p]; };
   const m = (slim ? 0.028 : 0.045) / s.w, door = 0.765, dark = '#' + t.c.set(frame).multiplyScalar(0.7).getHexString();
-  t.k = slim ? 0 : style === PIERS ? SKIN : BOARD;
-  t.bar(...at(0, door), 0, 0.46, 0.07, 0.15, style === PIERS ? pier : slim || h('st') < 0.5 ? frame : '#8a857c');       // under the window
-  t.k = slim ? 0 : BOARD;
-  t.bar(...at(0, door), 0.46, slim ? 0.49 : 0.53, 0.07, slim ? 0.17 : 0.24, dark);                               // sill
+  const panels = !slim && style !== PIERS && h('st') < 0.5; // painted wood under the window, else stone
+  t.k = style === PIERS ? SKIN : slim || panels ? paint : STONE;
+  t.bar(...at(0, door), 0, 0.46, 0.07, 0.15, style === PIERS ? pier : slim || panels ? frame : '#8a857c');       // under the window
   t.k = paint;
+  t.bar(...at(0, door), 0.46, slim ? 0.49 : 0.53, 0.07, slim ? 0.17 : 0.24, dark);                               // sill
   const posts = slim && h('mu') < 0.4 ? [m, door] : [m, h('mu') < 0.5 ? door / 2 : door * 0.64, door];
   for (const x of posts) t.bar(...at(x - m, x + m), 0.53, 2.72, 0.07, 0.15, frame);
   t.bar(...at(1 - 2 * m, 1), 0, 2.72, 0.07, 0.15, frame);
@@ -1152,6 +1161,9 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
   if (slim) t.bar(...at(door, 1), 2.28, 2.32, 0.07, 0.14, frame);
   else t.bar(...at(0, 1), 2.28, 2.34, 0.07, 0.14, frame);                                 // transom over window and door
   t.bar(...at(door + m, 1 - 2 * m), 0, 0.44, 0.07, 0.12, dark);                      // foot of the door
+  const inset = (a, b, y0, y1, d, color) => { const [p, q] = at(a, b); if (q - p > 0.4) t.panel(p + 0.09, q - 0.09, y0, y1, d, color); };
+  if (!slim) inset(door + 3.2 * m, 1 - 4.2 * m, 0.1, 0.38, 0.12, dark);
+  if (panels) posts.slice(1).forEach((x, i) => inset(posts[i] + m, x - m, 0.09, 0.4, 0.15, frame));
   for (const x of [door + 2.2 * m, 1 - 3.2 * m]) t.bar(...at(x - m, x + m), 0.44, 2.28, 0.07, 0.12, dark);
   if (clad && !metal) { // the wall comes down between window and door
     t.k = SKIN; t.box(...at(door - 0.17 / s.w, door + 0.05 / s.w), 0, 2.82, 0.07, 0.22, clad);
@@ -1188,7 +1200,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
   // Fascia with the name.
   const board = clad ? 1 : boardOf(s.top ?? FRONT) / (FRONT - GLASS); // how much higher the board is than usual, or lower
   const signW = clad ? Math.min(1.25 + 0.4 * h('sw'), s.w / 2 - 0.3) : Math.min(4.8, s.w - 0.2, 2 * SIGN_ASPECT * (0.33 * board - 0.03)) / 2, signH = signW / SIGN_ASPECT / board; // so that the name keeps its shape
-  t.k = slim ? 0 : BOARD;
+  t.k = paint;
   if (clad) { // the same stone over all the shops of the house, and a small plate with the name
     t.k = SKIN; t.box(-hw - 0.15, hw + 0.15, 2.8, tall ? 3.55 : crown, 0, 0.2, clad);
     if (tall) { // a high ground floor: a second row of panes over the name
@@ -1204,7 +1216,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
     }
     if (scheme.canopy && !s.dry) { t.k = METAL; t.box(-hw - 0.15, hw + 0.15, crown, crown + 0.16, 0, 1.35, '#8f9290'); }
     else t.box(-hw - 0.15, hw + 0.15, crown, crown + 0.1, 0, metal ? 0.22 : 0.28, clad);
-    t.k = BOARD; t.box(-signW - 0.03, signW + 0.03, 3.11 + lift - signH, 3.15 + lift + signH, 0.2, face + 0.015, T.bg, false, late);
+    t.k = PAINTED; t.box(-signW - 0.03, signW + 0.03, 3.11 + lift - signH, 3.15 + lift + signH, 0.2, face + 0.015, T.bg, false, late);
   } else if (!s.glazed && s.flush !== null && Math.abs(s.flush - s.y) < 0.35 && h('sb') < 0.55) { // a shallow box on the wall, no longer than the name; it hides nothing, so only where no window of the house comes up behind it
     t.box(-signW - 0.03, signW + 0.03, 3.11 - signH, 3.15 + signH, 0, face, T.bg, false, late);
   } else if (slim) t.box(-hw - 0.05, hw + 0.05, 2.8, 3.44, 0, face, s.glazed ?? T.bg, false, late);
@@ -1213,7 +1225,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
     if (style === PIERS) t.k = STONE;
     t.box(-hw - 0.2, hw + 0.2, 3.44, 3.52, 0, 0.36, style === PIERS ? pier : T.bg, false, style === PIERS ? 0 : 0.5 * late); // cornice, throws a shadow line
   }
-  t.k = slim ? 0 : BOARD;
+  t.k = paint;
   signFace(t, s, atlas, T, 0, 3.13 + lift, signW, signH, face + 0.02, night || late);
   t.k = 0;
 
@@ -1268,7 +1280,7 @@ function hangingSign(t, s, atlas, T, late, night, h, y0) {
 }
 
 const ROUND = 20, TURN = Array.from({ length: ROUND }, (_, i) => [Math.cos((i * 2 * Math.PI) / ROUND), Math.sin((i * 2 * Math.PI) / ROUND)]);
-const TALL = new Set(['leaf', 'cup', 'cutlery', 'hammer', 'book', 'note', 'bed', 'sheaf', 'bean', 'wine', 'pot', 'wrap', 'pole', 'button', 'bun', 'lamp', 'chair', 'rug']); // pictures that an oval lying down would cut
+const TALL = new Set(['leaf', 'cup', 'cutlery', 'hammer', 'book', 'note', 'bed', 'sheaf', 'bean', 'wine', 'pot', 'wrap', 'pole', 'button', 'bun', 'lamp', 'chair', 'rug', 'bag']); // pictures that an oval lying down would cut
 /** A round sign, on old houses often an oval, painted on a disc with a rim, on two short chains. */
 function roundSign(t, u, y, d0, size, old, ic, glow) {
   const b = size * 0.46, a = old && t.s.seed % 2 < 1 && !TALL.has(signOf(t.s).icon) ? b * 1.25 : b, d = d0 + a, top = y + size / 2 + 0.03;
@@ -1411,8 +1423,14 @@ function pavement(t, s, atlas, T, shuts, h) {
   if (s.board) {
     const { u, d, y, uv } = s.board;
     // A-board standing square to the wall, facing riders in both directions.
-    t.quad([[u + 0.3, y, d + 0.3], [u + 0.3, y, d - 0.3], [u + 0.04, y + 0.95, d - 0.3], [u + 0.04, y + 0.95, d + 0.3]], '#ffffff', uv, 0.3);
-    t.quad([[u - 0.3, y, d - 0.3], [u - 0.3, y, d + 0.3], [u - 0.04, y + 0.95, d + 0.3], [u - 0.04, y + 0.95, d - 0.3]], '#ffffff', uv, 0.3);
+    for (const k of [-1, 1]) { // a leaf leans by 0.26 m; written on outside, plain wood on its back and round its edges
+      const p = (e, up, thick) => [u + k * (0.3 - 0.26 * up - 0.023 * thick), y + 0.95 * up - 0.006 * thick, d + 0.3 * e * k];
+      t.quad([p(1, 0, 0), p(-1, 0, 0), p(-1, 1, 0), p(1, 1, 0)], '#ffffff', uv, 0.3);
+      t.quad([p(-1, 0, 1), p(1, 0, 1), p(1, 1, 1), p(-1, 1, 1)], '#4f3822');
+      t.quad([p(1, 0, 1), p(1, 0, 0), p(1, 1, 0), p(1, 1, 1)], '#7b5836');
+      t.quad([p(-1, 0, 0), p(-1, 0, 1), p(-1, 1, 1), p(-1, 1, 0)], '#7b5836');
+      t.quad([p(1, 1, 0), p(-1, 1, 0), p(-1, 1, 1), p(1, 1, 1)], '#7b5836');
+    }
   }
   for (const g of s.goods) drawGoods(t, g, KINDS, drum);
   if (T.buckets && s.room > 1.2) {

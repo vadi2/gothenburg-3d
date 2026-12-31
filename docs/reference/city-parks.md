@@ -74,7 +74,9 @@ Hidden on a hill between tall houses; neglected and wild (w). *Real*:
 *Real*: south of the church **a wide plan of pale grey gravel** `#908a8e` that flows into the paths `#9d9ca2` without any edge, clipped hedges at its rim, beds of tall ornamental grass and orange flowers, white globe lamps. Two very tall old trees stand close to the church's south wall; four old horse chestnuts line the way up to it from the north (w).
 *Game*: narrow beige paths that cross on a lawn, a playground beside them, no gravel plan; low trees that leave the church free, one of them a birch; black lanterns. **Hagakyrkan's roof and spire were dark slate until 29 December 2026 ([hagakyrkan-st-johannes.md](hagakyrkan-st-johannes.md)); in both photos they are pale green copper**, `#a8c1b2` to `#bed6cf`, and the spire is slimmer (a). ([houses-by-address.md](houses-by-address.md) has said so for a while.)
 
-**From the air (row 217; the city's photos of April 2021 and 2025, measured to about half a metre).** The plan is still there; in April 2025 a part of it was a builders' yard with cabins and sacks.
+**Built since #2737; the notes on the game below are how it was.**
+
+**From the air (row 217, struck; the city's photos of April 2021 and 2025, measured to about half a metre).** The plan is still there; in April 2025 a part of it was a builders' yard with cabins and sacks.
 - **The gravel plan** lies between the horseshoe path and the library: corners about (-313.5,967), (-292,968), (-271,965.5), (-265,981.5), (-269,988.5), (-284,991.5), (-287.5,995), (-304,995), (-312,974), about 1,000 m2. No kerb, the paths run into it. `#b8b5b0` in sun in 2021, browner, `#a19389`, in 2025. A few trees stand in the gravel at its south-western corner.
   *Game*: lawn, crossed by two narrow paths.
 - **The basin** at (-295.6,1000.4) is 14.6 m long and 11 m wide, the outline of the map (a long shape with a round bay in the middle of each side), **with a wall of pale stone about 0.3 m wide all round** and a flat floor. Dry or nearly so in both Aprils: brown leaves and pale sand on the floor. The wall is low, knee height at most outside, and the floor lies deeper than the paving (a, from the shadows). Whether water stands in it in summer I do not know.
@@ -91,7 +93,7 @@ Hidden on a hill between tall houses; neglected and wild (w). *Real*:
 
 ## Johannebergs landeri (1133,1220)
 *Real*: two terraces. **The upper one**: mown lawn with young fruit trees in stakes, in straight rows (w), a gravel path, and along the wood **a wall of rough grey-brown stone** `#575155` about 2 m high (a) with a small white door in it; the white wooden houses at its end. **The lower one**, by Södra Vägen: a dark asphalt path between lawns, young limes in stakes, a broad stone stair up the bank.
-*Game*: **not a place to build from these photos.** The map has a building site on the lower terrace (the railway tunnel) and the new university building beside the upper one. The game shows bare rock and grass on the slope and the white houses; how it looks today needs a newer photo. The houses themselves can be built: [Korsvägen](korsvagen-liseberg-orgryte.md#johannebergs-landeri-side-by-side-row-172).
+*Game*: **not a place to build from these photos.** The map has a building site on the lower terrace (the railway tunnel) and the new university building beside the upper one. The game shows bare rock and grass on the slope and the white houses; how it looks today needs a newer photo. The houses themselves can be built: [Korsvägen](korsvagen-liseberg-orgryte.md#johannebergs-landeri-side-by-side-row-172-fixed-since).
 
 ## The others, shortly
 - **Kungsparken**: open lawn under oaks and elms with wide crowns; a dark asphalt path `#4d4e53` a few metres from the moat; low spreading bushes and hedges only towards Parkgatan and the water.

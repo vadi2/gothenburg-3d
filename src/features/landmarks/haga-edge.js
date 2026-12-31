@@ -73,7 +73,7 @@ function awning(f, x, z, n, w, y, hex, d = 1.3) {
 
 /** Corner of Husargatan, 1888: dark olive boards, a bay window on the corner under a tall pointed hood. */
 function olive(p, f, drop) {
-  const WALL = wood('#777664'), TRIM = wood('#676556'), SASH = wood('#4a4638'), ROOF = metal('#626d74'), HOOD = metal('#8b9ba3'), OAK = wood('#3a2520'), GREEN = paint('#1f4a36', 0), EAVE = 10.4;
+  const WALL = wood('#777664'), TRIM = wood('#676556'), SASH = wood('#4a4638'), ROOF = metal('#a2aa99'), HOOD = metal('#8b9ba3'), OAK = wood('#3a2520'), GREEN = paint('#1f4a36', 0), EAVE = 10.4;
   const ring = [[-3, -14.1], [6.2, -14.1], [6.3, 12.6], [4.4, 14.5], [-4.3, 14.6], [-4.4, 2.4], [-2.7, 2.4]], [back, side, cut, front, yard, , yard2] = edges(ring);
   f.walls(ring, -drop, EAVE, WALL); f.band(ring, 3.55, 3.85, 0.16, TRIM); f.band(ring, 6.95, 7.1, 0.07, TRIM); eaves(f, ring, [side, front], EAVE, TRIM);
   foot(f, side, outside(p, side), 0.4, drop, FOOT, 0.08, [3, 7].map((i) => [10.1 - i * 2.52 - side.a[1], 0.77])); f.block(0.05, 14.55, 0, 1, 8.7, -drop, 0.45, 0.08, FOOT);
@@ -99,7 +99,7 @@ function olive(p, f, drop) {
 
 /** Corner of Sprängkullsgatan, 1894: red-brown woodwork over striped brick arches, a dome with a lantern; a dark red house joined to it. */
 function domed(p, f, drop) {
-  const WALL = wood('#987d6d'), TRIM = wood('#836a5b'), SASH = wood('#5a4032'), ROOF = metal('#5a646b'), BRICK = brick('#a07766'), PALE = brick('#c0a183'), DARK = wood('#6f5551'), DTRIM = wood('#5c4643'), DSASH = wood('#2c2426'), OAK = wood('#3c241c'), EAVE = 10.6;
+  const WALL = wood('#987d6d'), TRIM = wood('#836a5b'), SASH = wood('#5a4032'), ROOF = metal('#a4ac9c'), BRICK = brick('#a07766'), PALE = brick('#c0a183'), DARK = wood('#6f5551'), DTRIM = wood('#5c4643'), DSASH = wood('#2c2426'), OAK = wood('#3c241c'), EAVE = 10.6;
   const ring = [[-13, -8.8], [-3, -8.7], [-3, 6.9], [-11.6, 6.8], [-13, 5.4]], [back, , front, cut, side] = edges(ring);
   f.walls(ring, -drop, 3.7, BRICK); f.walls(ring, 3.7, EAVE, WALL); f.band(ring, 3.6, 3.95, 0.2, TRIM); f.band(ring, 6.95, 7.15, 0.09, TRIM); eaves(f, ring, [front, side], EAVE, TRIM, 0.8);
   for (const e of [front, side]) for (let y = 1.3; y < 3.5; y += 0.42) f.band([e.a, e.b, [e.b[0] - e.n[0] * 0.2, e.b[1] - e.n[1] * 0.2], [e.a[0] - e.n[0] * 0.2, e.a[1] - e.n[1] * 0.2]], y, y + 0.12, 0.015, PALE);

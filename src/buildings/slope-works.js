@@ -6,7 +6,7 @@
 //   'terrace'  cut into the roof: a floor, a glazed wall behind it; `over`: length of the dormer that begins at that wall, under sheet in the colour `col`; `cheek`: colour of its low sides and front, without `over` also round the glass, or white
 //   'pane'     roof window, or in the colour `col` a sheet or gangway that lies on the roof
 //   'slope'    sheet in the colour `col` over the whole slope, up to its hips and valleys; without `w` and `d`. `end`: [x, z, x, z], only the part to the left of this line, seen from above from its first point to its second
-//   'solar'    field of solar panels, each about 1 by 1.7 m
+//   'solar'    field of solar panels, each about 1 by 1.7 m; `fit`: 1 lays each on the slope under itself and leaves out those that would reach over a hip, a ridge or an edge
 //   'tiles'    the tiles have the colour `col` inside `at`, there the corners of one convex outline, which may reach past the roof; the colour is drawn as it is, so darker than on a sunlit photo. `sheet`: 1 for sheet or felt instead of tiles
 //   'stack'    chimney of brick, or rendered in the colour `col`; `up`: metres above the roof, 1 without it; `round`: 1 for a round one, like the top of a stairwell
 // `way`: [east, north], for any of them on a roof that is flat all over: which way is up
@@ -36,11 +36,11 @@ export function slopeWorks(t, from, tops, col, seed) {
   }
   for (const { kind, s, w, d } of works) if (kind === 'terrace') cut(t, from, s, w, d);
   const until = t.ni;
-  for (const { kind, s, w, d, col: paint, up, over, deep, wall, round, cheek, end } of works) {
+  for (const { kind, s, w, d, col: paint, up, over, deep, wall, round, cheek, end, fit, way } of works) {
     if (kind === 'stack') stack(t, s, w, d, up ?? 1, col.set(paint ?? BRICK), !paint, seed, round);
     else if (kind === 'pane') { t.setColor(col.set(paint ?? GLASS)); t.setFac(ROOF_METAL, seed, 0, 0); lying(t, s, w, d, 0.07); }
     else if (kind === 'slope') { t.setColor(col.set(paint)); t.setFac(ROOF_METAL, seed, 0, 0); clad(t, from, until, s, 0.05, end); }
-    else if (kind === 'solar') solar(t, s, w, d, col, seed);
+    else if (kind === 'solar') solar(t, s, w, d, col, seed, fit && ((x, z) => slopeAt(t, from, x, z, way, until)));
     else if (kind === 'terrace') terrace(t, s, w, d, over ?? 0, deep, col, paint, seed, cheek ?? RENDER);
     else if (kind === 'gable') gable(t, s, w, d, deep, col, paint, wall, seed);
     else {
@@ -51,18 +51,18 @@ export function slopeWorks(t, from, tops, col, seed) {
 }
 
 /** The roof at x, z: its height there and `g`, metres it rises per metre, towards `up` on the map. `along` runs beside the eaves. */
-function slopeAt(t, from, x, z, way) {
-  const top = topAt(t, from, x, z);
+function slopeAt(t, from, x, z, way, until) {
+  const top = topAt(t, from, x, z, until);
   if (!top) return null;
   let { g, up } = tilt(t, top.i);
   if (g < 0.05) { g = 0; up = way ? [way[0], -way[1]] : tilt(t, nearestSlope(t, from, x, z) ?? top.i).up; } // on the flat top of a roof: square to the slope beside it
   return { x, z, y: top.y, g, up, along: [-up[1], up[0]] }; // along: to the right for who looks up the slope
 }
 
-/** The highest triangle at x, z, and its height there. */
-function topAt(t, from, x, z) {
+/** The highest triangle at x, z, and its height there; `until`: only of those drawn before this one. */
+function topAt(t, from, x, z, until = t.ni) {
   let best = null;
-  for (let i = from; i < t.ni; i += 3) {
+  for (let i = from; i < until; i += 3) {
     const y = heightIn(t, i, x, z);
     if (y !== null && !(best?.y > y)) best = { y, i };
   }
@@ -151,12 +151,23 @@ function leftOf(corners, s, [ax, az, bx, bz]) {
   });
 }
 
-function solar(t, s, w, d, col, seed) {
+/** `roof`: the slope at x, z, for a field whose panels are laid one by one. */
+function solar(t, s, w, d, col, seed, roof) {
   const l = Math.hypot(1, s.g), cols = Math.max(1, Math.round(w / 1.05)), rows = Math.max(1, Math.round(d * l / 1.75)), a = w / cols, b = d / rows, h = 0.12;
   t.setColor(col.set(CELLS)); t.setFac(ROOF_METAL, seed, 0, 0);
   for (let i = 0; i < cols; i++) for (let k = 0; k < rows; k++) { // with the roof showing between them
     const u0 = a * i - w / 2, u1 = u0 + a * 0.95, v0 = b * k - d / 2, v1 = v0 + b * 0.96;
-    face(t, s, [[u0, v0, h], [u1, v0, h], [u1, v1, h], [u0, v1, h]], [0, 1 / l, -s.g / l], [[0.1, 0], [0.5, 0], [0.5, 1], [0.1, 1]]);
+    const UV = [[0.1, 0], [0.5, 0], [0.5, 1], [0.1, 1]];
+    if (roof) {
+      const p = (u1 - u0) / 2, q = (v1 - v0) / 2, [x, y, z] = point(s, u0 + p, v0 + q, 0), laid = { ...s, x, y, z }, corners = [[-p, -q], [p, -q], [p, q], [-p, q]];
+      for (const own of [laid, roof(x, z)]) { // in the plane of the whole field, else on the slope under this one if it goes the same way
+        const off = own && own.up[0] * s.up[0] + own.up[1] * s.up[1] > 0.99 ? corners.map(([u, v]) => { const [cx, cy, cz] = point(own, u, v, 0); return (roof(cx, cz)?.y ?? Infinity) - cy; }) : [Infinity];
+        if (off.some((o) => Math.abs(o) > 0.35)) continue;
+        const lift = h + Math.max(0, ...off), long = Math.hypot(1, own.g); // over a bend of the slope, not into it
+        face(t, own, corners.map((c) => [...c, lift]), [0, 1 / long, -own.g / long], UV);
+        break;
+      }
+    } else face(t, s, [[u0, v0, h], [u1, v0, h], [u1, v1, h], [u0, v1, h]], [0, 1 / l, -s.g / l], UV);
   }
 }
 
