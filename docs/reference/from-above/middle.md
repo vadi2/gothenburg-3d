@@ -87,19 +87,14 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 ## T10: trams (1)
 - (-1390, 3090) 45 x 100 m: tram depot: in the game about ten tracks in brown ballast that fan out to the full width; in the photo the tracks lie sunk in a reddish paved yard and are hardly seen, and only the two running tracks have ballast. The steel portals over the yard are bigger in the photo.
 
-## T36: Nordstan, by Hisingsbron, Kvillebäcken (19)
+## T36: Nordstan, by Hisingsbron, Kvillebäcken (14)
 - **(335, -1420)** 25 x 110 m: in the game a bare quay; in the photo about 60 parked cars, boats on land and a dozen boats at stern moorings along the west side.
 - (-790, -2455) 100 x 90 m: in the game scrub on bare ground with a loop of road in it; in the photo an asphalt yard packed with bright green lifting machines, without the loop.
-- (-1939, -1865) 45 x 45 m: in the game lawn with bits of paving; in the photo a car park.
-- (-1553, -1832) 45 x 20 m: in the game plain lawn; in the photo a playground of green rubber and sand circles. The worn oval track of about 70 x 40 m north of it is missing too.
-- (-1417, -1890) 60 x 35 m: in the game bright lawn with solid dark brown beds; in the photo a large reddish-brown oval of bare play ground. The sand circles of the preschool at (-1420,-1845) are missing as well.
-- (-1302, -1872) 50 x 38 m: in the game a plain dark grey roof; in the photo a broad skirt of green copper round a dark flat middle with a copper box.
 - (-955, -2321) 45 x 40 m: in the game a nearly empty yard; in the photo three rows of blue containers 35 to 45 m long.
 - (-369, -2354) 100 m patches: in the game bright green lawns with lobed, map-like edges lie on waste ground; in the photo rough grass or gravel without such edges. The same at (-725,-1201), (-560,-2090) and (-10,-2110).
 - (150, -1920) 300 x 60 m: in the game the goods yard is completely empty; in the photo five or six long goods trains stand on the tracks, some 250 m long.
 - (690, -2015) 130 x 80 m: in the game the yard north of the long shed is paving with little on it; in the photo a steel yard with stacks of rusty beams, concrete blocks and pipes, and a pale gravel surface.
 - (715, -2030) 50 x 50 m: in the game a wild meadow and lawn; in the photo a storage yard with a dark shed (7 x 28 m at 707,-2043) and concrete blocks.
-- (-1019, -1770) 60 x 25 m and 30 x 25 m: in the game two playgrounds are scruffy brown patches; in the photo orange, sand and blue-green rubber with paths and hedges, at (-1019,-1794) and (-1023,-1743).
 - (-250, -1705) tram depot yard: in the game patches of lawn between the tracks; in the photo asphalt all over, and a brown gravel strip of 100 m on the north side.
 - (-160, -1479) 45 x 65 m: in the game paving with four leaf-shaped scraps of green; in the photo a fenced field of grass.
 - (35, -1370) 80 x 90 m: in the game slabs with odd wheel tracks and a few containers; in the photo a hire yard with rows of diggers, trailers, containers and small machines.
