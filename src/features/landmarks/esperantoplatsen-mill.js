@@ -8,8 +8,8 @@ import { at, eaves, edges, LIT } from './facade.js';
 import { rod } from './on-wall.js';
 import { shrub } from './planters.js';
 
-const BRICK = paint('#a3916f', 'brick'), HEAD = paint('#a08a63', 0), STONE = paint('#b7b1a3', 'granite'), TILE = paint('#b5704f', 'tile'), RED = paint('#9c553f', 'tile'); // the gables are a darker red
-const GREEN = paint('#3c6b52', 0), BOARDS = paint('#23503a', 'wood'), GUTTER = paint('#8fa596', 0), PIPE = paint('#7d8d92', 0), BLACK = paint('#222527', 0), SHEET = paint('#34383a', 0), WHITE = paint('#d8dad6', 0), RAIL = paint('#b9b2a4', 0), GREY = paint('#8d8f8c', 0), PLANKS = paint('#7d7668', 'wood'), SOIL = paint('#3d342b', 0), LAMP = paint('#efe6c8', 'paneLit'), GLASS = paint('#46545c', 'pane');
+const BRICK = paint('#b1a283', 'brick'), HEAD = paint('#a5936f', 'brick'), STONE = paint('#b7b1a3', 'granite'), TILE = paint('#b5704f', 'tile'), RED = paint('#9c553f', 'tile'); // the gables are a darker red
+const GREEN = paint('#3f5a4a', 0), BOARDS = paint('#25423a', 'wood'), GUTTER = paint('#8fa596', 0), PIPE = paint('#7d8d92', 0), BLACK = paint('#222527', 0), SHEET = paint('#34383a', 0), WHITE = paint('#d8dad6', 0), RAIL = paint('#b9b2a4', 0), GREY = paint('#8d8f8c', 0), PLANKS = paint('#7d7668', 'wood'), SOIL = paint('#3d342b', 0), LAMP = paint('#efe6c8', 'paneLit'), GLASS = paint('#46545c', 'pane');
 const RING = [[0, 0], [28.97, 0], [29.14, 10.5], [7.26, 11.16], [4.92, 12.48], [-7.87, 31.5], [-17.24, 25.3]];
 const [STREET, EAST, NORTH_YARD, CORNER, WEST_YARD, SOUTH, WEST] = edges(RING);
 const EAVE = 8.95, RIDGE = 11.95, IN = 5.5, K = (RIDGE - EAVE) / IN; // m; half the depth of a wing, and how steep the roof is
@@ -20,7 +20,7 @@ const PLANTS = [...[2.4, 4.6, 10.9, 13.4].map((t) => [NORTH_YARD, NORTH_YARD.len
 const strip = (e, t0, t1, d0, d1) => [at(e, t0, d0), at(e, t1, d0), at(e, t1, d1), at(e, t0, d1)];
 const CANOPY = 1.35; // m: its posts to each side of the main door
 const GROUND = { y: 1.1, w: 1.12, h: 2.2 }, UPPER = { y: 4.85, w: 1.12, h: 2.15 }, ATTIC = { y: 7.8, w: 1.0, h: 0.62 };
-const SASH = { frame: GREEN, fw: 0.06, out: 0.012, sill: 0.05, bars: [1, 2], thick: 0.03, lit: 0.35 };
+const SASH = { frame: GREEN, fw: 0.045, out: 0.012, sill: 0, bars: [1, 2], thick: 0.03, lit: 0.35 };
 
 /** Tools for wall `e`: windows by metres along it, each under a flat arch of upright bricks. */
 function tools(f, e) {
