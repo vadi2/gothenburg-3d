@@ -20,7 +20,7 @@ const framed = (to, at, more) => ({ kind: 'rows', to, wall: BRICK, brick: 1, fra
 const LOGGIA = evenly(24.5, 11);
 // The house full of ornament: round arches below, a carved row and a dark cornice under the red roof.
 const ornate = (to, at) => [{ kind: 'rows', to, wall: ORNATE, frame: '#4c5650', rows: [{ y: 2.6, w: 1, h: 1.7, arch: 1, at, trim: ['#d2bd90', 0.22], sill: '#d2bd90' }, { y: 7, w: 1.05, h: 2.35, at, trim: ['#d2bd90', 0.18], head: 1, sill: '#d2bd90' }, { y: 11, w: 1.05, h: 2.1, at, trim: ['#d2bd90', 0.18], sill: '#d2bd90' }],
-  ledges: [[5.2, 0.32, 0.2, '#cbb486'], [9.1, 0.16, 0.12, '#cbb486']] }, { kind: 'brackets', to, hex: '#d2bd90', dark: '#4a3b31', every: 0.8, h: 0.5 }];
+  ledges: [[5.2, 0.32, 0.2, '#cbb486'], [9.1, 0.16, 0.12, '#cbb486']] }, { kind: 'brackets', to, hex: '#d2bd90', dark: '#4a3b31', every: 0.8, h: 0.5, top: 14.4 }];
 const GREEN9 = evenly(25, 9), GREEN6 = [...GREEN9.slice(0, 3), ...GREEN9.slice(6)], GREEN3 = GREEN9.slice(3, 6), PLAIN_TRIM = ['#b8b8a6', 0.14];
 // The office workers' house: six floors in orange brick, the lowest in rough dark stone.
 const tall = (to, at, wide = 0, door) => [{ kind: 'rows', to, wall: ORANGE, brick: 1, foot: 4.3, frame: '#4a3a30', rows: [6.3, 9.7, 12.9, 16.1].map((y, i) => ({ y, w: wide && i === 0 ? wide : 1.15, h: i ? 1.9 : 2.2, bars: wide && i === 0 ? 3 : 2, at })).concat({ y: 19.1, w: 0.85, h: 1.2, at }), ledges: [[17.9, 0.22, 0.18, '#a8825e']] },

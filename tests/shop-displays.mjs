@@ -52,6 +52,15 @@ for (const [what, y, h] of [['an ordinary pane', 0.5, 1.8], ['one that begins be
   check('  from edge to edge', Math.abs(quads.reduce((sum, { p }) => sum + p[2][1] - p[0][1], 0) - h) < 1e-9);
 }
 
+// The glass of an arch that stands flat on the wall: nothing hides its corners, so the room has to end at the curve.
+{
+  const quads = [], t = { frame() {}, quad: (p) => quads.push(p) };
+  for (const room of rooms([{ ...pane(0, 0.5, 2.4, 1.6), spring: 1.6 }])) addDisplay(t, room, [0, 0, 1, 1], { late: -1, night: 0, light: '#fff' }, 0);
+  const across = (up) => Math.sqrt(Math.max(0, 0.8 ** 2 - Math.max(0, up - 2.1) ** 2)), corners = quads.flat();
+  check('an arch keeps its curve', corners.every(([u, up]) => Math.abs(Math.abs(u) - across(up)) < 1e-6), JSON.stringify(corners));
+  check('  up to its top, without a gap', Math.abs(corners.at(-1)[1] - 2.9) < 1e-9 && quads.every((q, i) => !i || Math.abs(q[0][1] - quads[i - 1][2][1]) < 1e-9));
+}
+
 const dir = new URL('../src/features/landmarks/', import.meta.url), models = readdirSync(dir).map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n');
 const lost = Object.keys(TRADES).filter((n) => !['\'', '"', '`'].some((q) => models.includes(q + n + q)));
 check('every house in the list is modelled', !lost.length, lost.join('; '));
