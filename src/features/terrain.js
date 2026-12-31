@@ -640,7 +640,7 @@ export function groundSurface(ctx, material, wild) {
           groundPhotoOn *= photoOn * groundReady(groundPhoto);
           // The rocks here are greyer than the one in the picture, and so are the fallen leaves.
           if (groundPhoto == G_ROCK || groundPhoto == G_WOOD) skin.tint = mix(vec3(dot(skin.tint, vec3(0.3, 0.6, 0.1))), skin.tint, groundPhoto == G_ROCK ? 0.4 : 0.75);
-          if (groundPhoto == G_ROCK) groundPhotoOn *= 0.8;
+          if (groundPhoto == G_ROCK) groundPhotoOn *= mix(0.5, 0.85, broken); // worn smooth by the ice, the layers hardly show
           diffuseColor.rgb *= mix(vec3(1.0), skin.tint, groundPhotoOn);
           skin.tilt *= groundPhotoOn; skin.occlusion = mix(1.0, skin.occlusion, groundPhotoOn);
         }
