@@ -1,11 +1,13 @@
-// What stands in the concrete works and the stone yard on Ringön and is no stack of goods (T36): heaps of setts between low walls, blocks of concrete, the lorries with their drums, two long
-// blue trailers, and racks of steel in the yard of scaffolding. Where: yards/ringon-yards.js. The stacks and containers are drawn by terrain-yards.js, the works by landmarks/concrete-works.js.
+// What stands in the concrete works, the stone yard and the yard for hire on Ringön and is no stack of goods (T36): heaps of setts between low walls, blocks of concrete, the lorries with their drums, two long
+// blue trailers, and racks of steel in the yard of scaffolding. Where: yards/ringon-yards.js, ringon-quays.js. The stacks and containers are drawn by terrain-yards.js, the works by landmarks/concrete-works.js.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { heap, heapRing } from '../yards/heaps.js';
-import { kit, mixer } from '../yards/machines.js';
-import { BLOCKS, HEAPS, MIXERS, RACKS, TRAILERS, WALLS } from '../yards/ringon-yards.js';
+import { excavator, kit, mixer, tractor } from '../yards/machines.js';
+import { HEAPS as QUAY_HEAPS, MACHINES, SMALL, WALLS as QUAY_WALLS } from '../yards/ringon-quays.js';
+import { BLOCKS, HEAPS as YARD_HEAPS, MIXERS, RACKS, TRAILERS, WALLS as YARD_WALLS } from '../yards/ringon-yards.js';
 
+const HEAPS = [...YARD_HEAPS, ...QUAY_HEAPS], WALLS = [...YARD_WALLS, ...QUAY_WALLS];
 const SEEN = 800, NEAR = 55; // m: from how far away the yards are drawn; and, from their edge, the loose stones of a heap and what lies in a group of racks
 const RED = '#b03a2c', BLUE = '#2f8fb8', DARK = '#2b2e30', CONCRETE = ['#a29d92', '#98938a', '#aba699'];
 const STUFF = { setts: ['#7c7066', '#6d645d', '#867a6e', '#5f5853', '#766b64'], grit: ['#77746e', '#6d6a65', '#827f78'] };
@@ -46,6 +48,22 @@ function things(ctx) {
     stone.push(...k.parts);
   }
   return { works, stone };
+}
+
+/** What the yard for hire has to offer: tractors and excavators, and two rows of small machines on two wheels with an engine and a handle. */
+function forHire(ctx) {
+  const at = (x, z, turn, size) => kit(x, ctx.heightAt(x, z), z, turn, size), parts = [];
+  for (const [what, x, z, turn, size, colour] of MACHINES) { const k = at(x, z, (turn + 90) * RAD, size); (what === 'tractor' ? tractor : excavator)(ctx, k, colour); parts.push(...k.parts); }
+  SMALL.forEach(([x, z], i) => {
+    const k = at(x, z, 2.1 + (hash(x, z, 1) - 0.5) * 0.5, 0.9 + 0.3 * hash(z, x, 2));
+    for (const side of [-1, 1]) k.drum(0.24, 0.12, side * 0.36, 0.24, 0, DARK);
+    k.box(0.55, 0.34, 0.8, 0, 0.5, 0.1, i % 7 === 3 ? RED : '#3b3f42');
+    k.box(0.62, 0.1, 0.5, 0, 0.72, 0.15, '#74797b');
+    k.box(0.5, 0.05, 0.9, 0, 0.85, -0.6, DARK, 0.5);
+    k.block(ctx, -0.42, -0.95, 0.42, 0.55);
+    parts.push(...k.parts);
+  });
+  return parts;
 }
 
 /** The stones that lie loose on the heaps of setts, a mesh for each heap. */
@@ -110,7 +128,7 @@ export default {
     const sphere = (mesh) => { const of = mesh.isInstancedMesh ? mesh : mesh.geometry; of.computeBoundingSphere(); return of.boundingSphere; };
     /** What is drawn from close by, and what stands for it from there to SEEN. */
     const show = (whole, near, far) => { const { center, radius } = sphere(whole); shown.push({ center, radius, near, far }); };
-    for (const [name, parts] of [['concrete-works', works], ['stone-yard', stone]]) { const mesh = add(new THREE.Mesh(merged(parts), material), name); show(mesh, [], [mesh]); }
+    for (const [name, parts] of [['concrete-works', works], ['stone-yard', stone], ['yard-for-hire', forHire(ctx)]]) { const mesh = add(new THREE.Mesh(merged(parts), material), name); show(mesh, [], [mesh]); }
     for (const mesh of loose(ctx)) show(add(mesh, 'stone-yard-loose', false), [mesh], []);
     for (const { near, far } of racks(ctx)) { near.forEach((mesh) => add(mesh, 'racks')); show(add(far, 'racks-far'), near, [far]); }
     ctx.onUpdate(() => {
