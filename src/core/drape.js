@@ -22,13 +22,13 @@ class Floats {
  * lawns: leave out the green triangles that lie on unpaved ground, as the terrain below looks the same (terrain.js).
  * cut: outlines of the low water (low-water.js), where nothing is laid.
  * lift: m added to every corner. tol: m a triangle may miss the ground by.
- * steepest: for ribbons only. Where one runs along a step in the ground, leave out the triangles at its sides that rise more than this many m per m.
+ * steepest: for ribbons only, and not with cut. Where one runs along a step in the ground, leave out the triangles at its sides that rise more than this many m per m.
  * What goes over the step stays whole, and so do the treads of a stair.
  */
 export function drape({ ribbons, position: a, color: C, lawns, lift, tol, cut, steepest = Infinity }, T) {
   let edge;
   if (ribbons) ({ position: a, color: C, side: edge } = ribbonMesh(ribbons));
-  if (cut) ({ position: a, color: C } = new Cutter(cut).trim(a, C));
+  if (cut) { ({ position: a, color: C } = new Cutter(cut).trim(a, C)); edge = undefined; } // it made other corners
   const { cols, rows, cell, x0, z0, h, fine, heightAt, normalAt } = T;
   /** Is there a wall with a step in the ground in the box between two corners? */
   const sharpIn = (ax, az, bx, bz) => !!fine && patchesIn(T, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz), fine.sharpSums) > 0;
@@ -67,8 +67,12 @@ export function drape({ ribbons, position: a, color: C, lawns, lift, tol, cut, s
     const [gx, gz, g0] = across, x = (ax + bx + cx) / 3, z = (az + bz + cz) / 3, off = gx * x + gz * z + g0, g = Math.hypot(gx, gz), sign = Math.sign(off);
     if (sign * g0 + Math.min(sign * (gx * ax + gz * az), sign * (gx * bx + gz * bz), sign * (gx * cx + gz * cz)) < MIDDLE) return false; // it reaches into the middle
     if (!sharpIn(Math.min(ax, bx, cx), Math.min(az, bz, cz), Math.max(ax, bx, cx), Math.max(az, bz, cz))) return false;
-    const mx = x - off * gx / g ** 2, mz = z - off * gz / g ** 2, dx = -gz / g * STRIDE, dz = gx / g * STRIDE; // the middle of the way there, and a stride along it
-    return Math.abs(heightAt(mx + dx, mz + dz) - heightAt(mx - dx, mz - dz)) < CROSSES * 2 * STRIDE;
+    const lx = -gz / g, lz = gx / g, mx = x - off * gx / g ** 2, mz = z - off * gz / g ** 2; // along the way, and its middle there
+    for (let k = -1; k <= 1; k += 0.5) { // over a step at a slant, its side meets the face earlier or later than its middle
+      const px = mx + lx * k / g, pz = mz + lz * k / g;
+      if (Math.abs(heightAt(px + lx * STRIDE, pz + lz * STRIDE) - heightAt(px - lx * STRIDE, pz - lz * STRIDE)) >= CROSSES * 2 * STRIDE) return false;
+    }
+    return true;
   };
 
   // Does the ground along a straight edge stay within tol of it? Two triangles that share an edge must
