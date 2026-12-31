@@ -1,10 +1,10 @@
 // What stands in the yards of Brunnsbo (T72): long seats on the square, two tables for table tennis at the school, and the frames of the
-// raised beds between the pale towers, with those round Kyrkbyn (T28). Where: src/yards/brunnsbo-square.js, brunnsbo-towers.js and kyrkbyn-yards.js; the ground is drawn by pitches.js.
+// raised beds between the pale towers, with those round Kyrkbyn (T28). Where: src/yards/brunnsbo-square.js, brunnsbo-towers.js and kyrkbyn-beds.js; the ground is drawn by pitches.js.
 import { BoxGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SEATS, TABLES } from '../yards/brunnsbo-square.js';
 import { between, FRAMES } from '../yards/brunnsbo-towers.js';
-import { KYRKBYN_FRAMES, SOIL_UP } from '../yards/kyrkbyn-yards.js';
+import { KYRKBYN_FRAMES, SOIL_UP } from '../yards/kyrkbyn-beds.js';
 
 const SEAT = 0.45; // m, its height
 const SOIL = new Color('#4b4337').toArray(), STONE = new Color('#a8a39a').toArray(), PLANK = new Color('#7a6650').toArray(), GREEN = new Color('#2f7d5b').toArray(), WHITE = new Color('#d8dad8').toArray();

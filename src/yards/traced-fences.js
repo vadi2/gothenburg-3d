@@ -5,7 +5,7 @@ import { GROUND_EDGES } from './hogsbo-grounds.js';
 import { PITCH_EDGES, PLATFORM_EDGES } from './hill-platform.js';
 import { SCHOOL_FRAME_EDGES, SCHOOL_PLACE_EDGES } from './majorna-school-yards.js';
 import { STORE_EDGES } from './rail-store.js';
-import { PRESCHOOL_EDGES } from './kyrkbyn-yards.js';
+import { PRESCHOOL_EDGES } from './kyrkbyn-beds.js';
 import { ROW_EDGES } from './row-gardens.js';
 import { HEDEN_EDGES, OVAL_EDGES, SANNAPLAN_EDGES } from './seen-yards.js';
 

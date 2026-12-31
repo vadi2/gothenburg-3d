@@ -4,14 +4,12 @@ T29, 31 December. The [city's aerial photos](https://opengeodata.goteborg.se) of
 
 ## Clarion Hotel Post: one grey lid where the yard is (515,-99; row 353)
 Game: 515,-97 from 168 m up, straight down; 430,-40 from 75 m up facing yaw 55, pitch -33. Seen from the air, from Gothia Towers and on every flight in; from the street the old wings hide it.
-The old brick wings, their dormers and the tall tower are right (`src/landmarks/post-office.js`). Between them the game has a flat grey surface about 10 m up, with six ridges of glass and a plain box on it. Real (o):
-- **A second, lower tower** west of the tall one, close against it: about 18 x 16 m, corners (477,-110), (494,-115), (499,-100), (481,-95), some 24 m high, about as high as the ridge of the old wings (from how far it leans, against the tall one). The side to the south has the same thin grey plank courses as the tall tower. Flat grey roof, `#808d8e`, with four dark round hoods in two pairs. *Game*: nothing.
-- **On the tall tower's roof a pool**, bright turquoise, `#9ed1da` in 2021, about 10 x 5 m, its middle at (506,-106), along the southern edge, with loungers. North of it, about (502,-113), a **terrace** of about 14 x 8 m on a pale floor with furniture, pale stripes at its eastern end (an awning or slats, a). Both lie sunk behind the walls. The eastern half is flat dark grey with three white boxes in a row. The pool is heated all year (w, [goteborg.com](https://www.goteborg.com/en/places/clarion-hotel-post)). *Game*: one empty dark lid.
-- **A roof of dark blue glass** south of the towers, about 23 x 13 m, corners (492,-93), (514,-99), (518,-86), (494,-80), about as high as the yard's floor: many narrow panes across, two or three lines along, `#45636d`. Between it and the tower four square boxes in a row, about 3 m each.
-- **The yard's floor** is beige to pink-brown, `#a8a498` in sun, not grey. West of the glass roof, since 2023, two strips of brown wooden beds or decks (a) with a pale walk between them, together about 10 x 14 m (one strip in 2021).
-- **Glass ridges along the front wing**: **four north of the hut and six south of it** (*game*: three and three), about 4.3 m apart, the last at z -75. Frames and gables are green copper with small dark panes; in the game they are pale blue all over.
-- **Three single lanterns** with green copper roofs in the southern part, about 8 x 3.5 m each, at x 498, 507 and 515, z about -68.
-- In the south-western corner, east of the round copper hood, **a box with a flat grey roof**, about 12 x 8 m round (486,-66), nearly as high as the wings.
+**Built on 31 December (T23)**: `src/landmarks/post-hotel-yard.js` and the tower in `src/landmarks/post-office.js`. What it was built from, and what later readings corrected:
+- **The tall tower's southern half is clad in patinated copper, the northern one in slate** (w, [Aurubis](https://www.aurubis.com/nordic-copper/copper-stories/the-clarion-hotel-post), who made the copper: strips 200 to 300 mm high in three surfaces). In its photos: pale grey-green, grey-green and grey-brown strips in turn; the slate dark charcoal.
+- **The western half of its top floor has no roof.** The [plan of the 13th floor](https://www.archdaily.com/321360/clarion-hotel-post-semren-mansson) has the pool, about 10 x 5 m, along the southern wall in a raised deck of wood, and tables north of it. The windows there are holes one sees the sky through; the walls are dark brown sheet on the inside ([photos](https://www.goteborg.com/en/places/clarion-hotel-post)).
+- **The lower tower** west of it is about 25.6 m high, from how far it leans in 2021 and 2025 against the tall one: (477,-110), (481.5,-95), (499,-100), (494,-115).
+- The box in the south-western corner is about 22 m high, by the same reckoning. The yard's floor lies about 10 m up.
+- Not known: how high the glass lid and the lanterns stand, the lower tower's western wall, what the corner box is made of.
 
 ## Svenska Mässan: halls in steps, not one sheet (1330,1020; row 354)
 Game: 1350,1010 from 298 m up, straight down; 1300,1180 from 150 m up facing yaw 20, pitch -35. The towers' guests look down on this roof.

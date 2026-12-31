@@ -35,6 +35,14 @@ YARDS = {
         "birch": [(546.8, 588.8), (548.8, 590.7), (546.8, 593.1), (545.2, 596.7), (546.8, 599.9), (553.6, 604.7), (555.2, 607.1), (557.2, 604.7), (559.6, 606.3), (558, 609.9), (561.2, 608.7), (560.8, 611.9), (563.2, 611.5), (564.8, 614.3)]}),
     "the birches between the railway's store and the street in Gamlestaden": ([(2848, -2028), (2888, -2028), (2888, -2020.5), (2848, -2020.5)], {
         "birch": [(2852.4, -2023.6), (2854.8, -2025.2), (2856.8, -2022.8), (2859.6, -2024.8), (2862, -2023.2), (2864.4, -2025.2), (2866.8, -2024), (2869.2, -2025.6), (2871.6, -2024.4), (2874.4, -2025.2), (2884.8, -2024.8)]}),
+    # still in the city's survey, but not in its photo of 2025 (seen_ground.py has the ground there)
+    "the terrace of the preschool in Kyrkbyn": ([(-3524.5, 122.5), (-3515, 122.5), (-3515, 130.5), (-3518, 130.5), (-3524.5, 126)], {}),
+    "the slabs before the preschool in Kyrkbyn": ([(-3510.5, 138.5), (-3502.5, 139), (-3502.5, 145.5), (-3510.5, 145.5)], {}),
+    "the drive of the school in Kyrkbyn, north": ([(-3547, 265), (-3544, 265), (-3544, 268), (-3547, 268)], {}),
+    "the drive of the school in Kyrkbyn, south": ([(-3550, 329), (-3547, 329), (-3547, 332), (-3550, 332)], {}),
+    "the trodden ground of the school in Kyrkbyn": ([(-3575.5, 305.5), (-3570.5, 305.5), (-3570.5, 312.5), (-3575.5, 312.5)], {}),
+    "the dogs' ground in Olskroken": ([(1968.5, -1132), (1971.5, -1132), (1971.5, -1129), (1968.5, -1129)], {}),
+    "Ramberget, the west end of the car park at the viewpoint": ([(-2057, -818.5), (-2050, -819.5), (-2035, -814), (-2034, -802), (-2041, -805)], {}),
 }
 
 
@@ -56,17 +64,19 @@ def main(data="public/data"):
             new = sorted(mine - set(kept))
             gone, come = gone + len(points) - len(kept), come + len(new)
             layer["trees"][kind] = [v for p in kept + new for v in p]
-    cut, woods = 0, []
+    cut = 0
     yards = unary_union([Polygon([(x * 10, -z * 10) for x, z in outline]) for outline, _ in YARDS.values()])
-    for w in layer["woods"]:
-        g = ring(w["r"][0]).difference(unary_union([ring(r) for r in w["r"][1:]]))
-        if g.intersection(yards).buffer(-2).is_empty:  # a corner rounded to the decimetre is no overlap
-            woods.append(w)
-            continue
-        cut += 1
-        left = [p for p in shapely.get_parts(g.difference(yards)) if p.area > 2000]  # dm2: no scraps
-        woods += [{**w, "r": [[round(v) for xy in r.coords[:-1] for v in xy] for r in (p.exterior, *p.interiors)]} for p in left]
-    layer["woods"] = woods
+    for sort in ("woods", "groves"):
+        kept = []
+        for w in layer[sort]:
+            g = ring(w["r"][0]).difference(unary_union([ring(r) for r in w["r"][1:]]))
+            if g.intersection(yards).buffer(-2).is_empty:  # a corner rounded to the decimetre is no overlap
+                kept.append(w)
+                continue
+            cut += 1
+            left = [p for p in shapely.get_parts(g.difference(yards)) if p.area > 2000]  # dm2: no scraps
+            kept += [{**w, "r": [[round(v) for xy in r.coords[:-1] for v in xy] for r in (p.exterior, *p.interiors)]} for p in left]
+        layer[sort] = kept
     if gone or come or cut:
         pack.write_layer(file, layer)
     print(f"{gone} trees gone, {come} planted, {cut} woods cut")
