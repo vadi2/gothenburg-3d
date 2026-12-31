@@ -219,10 +219,12 @@ function halfOf(p, x, z) {
   const t = along(p, x, z) / p.len;
   return p.hw + p.flare[0] * (1 - t) + p.flare[1] * t;
 }
-/** Does x,z lie beyond an end of p where the street goes on in its next piece? On a slope that one is narrower or wider: it says itself how far it reaches. */
+/** Does x,z lie beyond an end of p where the street goes on in its next piece? On a slope that one is narrower or wider: it says itself how far it reaches. Not in the wedge outside a bend, which is beside neither. */
 function pastJoint(p, x, z) {
-  const t = (x - p.ax) * p.ux + (z - p.az) * p.uz;
-  return (t < 0 && p.i > 0) || (t > p.len && p.i + 4 < p.xz.length);
+  const t = (x - p.ax) * p.ux + (z - p.az) * p.uz, k = t < 0 ? p.i - 2 : p.i + 4; // k: the far end of that next piece
+  if ((t >= 0 && t <= p.len) || k < 0 || k >= p.xz.length) return false;
+  const ex = t < 0 ? p.ax : p.bx, ez = t < 0 ? p.az : p.bz;
+  return (x - ex) * (p.xz[k] - ex) + (z - ez) * (p.xz[k + 1] - ez) > 0;
 }
 function distSq(p, x, z) {
   const t = along(p, x, z), dx = p.ax + p.ux * t - x, dz = p.az + p.uz * t - z;
