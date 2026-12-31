@@ -24,6 +24,7 @@
 #histories .story a { display: inline; padding: 0; text-decoration: underline; overflow-wrap: break-word; } /* within the running text */
 #histories .ride { min-height: 38px; margin: 12px 8px 0 0; padding: 0 16px; background: var(--hud-accent); color: #0e1c28; font-weight: 700; }
 #histories .card.right { left: auto; right: var(--hud-gap); }
+body:has(#histories .card:not([hidden], .right)) #hud-help { opacity: 0; visibility: hidden; transition: none; } /* the list of keys, which would shine through */
 /* On a phone at the top, below the words of the menu: the lower part belongs to the thumbs. */
 html.touch #histories :is(.note, .card) { left: 12px; top: calc(56px + var(--menu, 40px)); }
 html.touch #histories .card.right { left: auto; right: 12px; }

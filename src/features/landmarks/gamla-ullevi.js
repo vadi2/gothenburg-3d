@@ -9,7 +9,7 @@ import { ROOM, UNLIT, LIT } from './facade.js';
 
 const WHITE = paint('#dcdcd7', 'ochre'), STEEL = paint('#e2e4e3', 'smooth'), WEB = paint('#aab0b2', 0), RAIL = paint('#8f9697', 0), DARK = paint('#26292b', 0);
 const RAW = paint('#b3b5b7', 'ochre'), BEAM = paint('#a19d93', 'ochre'), DECK = paint('#76736d', 'paving'), RECESS = paint('#4b4a47', 0), RISER = paint('#b3b1ab', 0);
-const FOLDS = [paint('#a39c89', 'copper'), paint('#827d74', 'copper'), paint('#6b6764', 'copper'), paint('#454248', 'copper')], SHEET = paint('#b9b8b0', 0), PURLIN = paint('#6f7070', 0);
+const FOLDS = ['#8b9aa3', '#7f8e98', '#748490', '#687884'].map((c) => paint(c, 'copper')), SHEET = paint('#b9b8b0', 0), PURLIN = paint('#6f7070', 0);
 const SEATS = [paint('#4b7187', 52), paint('#505f88', 52), paint('#55808a', 52)], GREY = paint('#9b9c9b', 52), YELLOW = paint('#b99a3e', 0);
 const GRASS = [paint('#4d6f35', 0), paint('#456630', 0)], LINE = paint('#e6e9e2', 0), LAMP = paint('#f0f3f4', 42), SCREEN = paint('#2f6f49', 0), KIOSK = paint('#2e5a40', 0), FLAG = paint('#c4d3e4', 0);
 const VIEW = paint('#74857a', 'pane'), BLACK = paint('#191d1f', 'enamel'), BLACK_LIT = paint('#23292c', 'paneRoom');

@@ -86,7 +86,7 @@ same('closer, where the nearest street is farther off', spot(closer({ x: 500, z:
 same('closer, without a street', closer({ x: 0, z: 0 }, { x: 0, z: 900 }, () => null), null);
 same('round distances', [3, 74, 330, 2480].map(roughly), [10, 70, 350, 2500]);
 same('directions', [towards(0, -5), towards(5, 5), towards(-5, 0)], ['north', 'south-east', 'west']);
-same('the year on a stamp', ['1844–1849', '1906 and about 1946', '1906 och omkring 1946', '1810–1950s', '1810–1950-talet', '1880-talet och 1910-talet', 'probably 1350–1400', '2015, 2024'].map(yearOn), ['1849', '1906', '1906', '1810', '1810', '', '', '2015']);
+same('the year on a stamp', ['1844–1849', '1906 and about 1946', '1906 och omkring 1946', '1810–1950s', '1810–1950-talet', '1880-talet och 1910-talet', 'probably 1350–1400', '2015, 2024', 'around 1730', '1700s or 1806', '1700-talet eller 1806'].map(yearOn), ['1849', '1906', '1906', '1810', '1810', '', '', '2015', '', '', '']);
 check('three different stamps', new Set(GRADES.map((g) => stamp(clues[0], '1874', g))).size === 3);
 
 // ---------- In the game
@@ -121,7 +121,7 @@ async function visitor({ person = false, storage = {}, met = true, news = false,
   await paceFrames(page);
   await startUndrawn(page);
   const open = async (query = '', houses = true, at = 'x=0&z=0') => { // most of it needs no houses, and is there sooner without
-    const only = `${houses ? 'roads,buildings,' : ''}histories,clue-hunt,touch-controls,look-around,map-gestures,minimap,audio,sky,skyline${news ? ',sky-controls,live-card' : ''}`;
+    const only = `${houses ? 'roads,buildings,' : ''}histories,clue-hunt,touch-controls,look-around,map-gestures,minimap,audio,sky,skyline${news ? ',sky-controls,live-card,quality-control' : ''}`;
     await page.goto(`http://localhost:${PORT}/?ride&${at}&t=14&only=${only}${query}${query.includes('lang=') ? '' : '&lang=en'}`, { waitUntil: 'commit' });
     await gameReady(page);
     await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); })); // the game is made in the first frame
@@ -218,6 +218,11 @@ async function game() { // The whole game, once
     }
     ctx.player.position.copy(at); ctx.hunt.page.close(); return first;
   }), ['Masthugget and Majorna', 'East of the centre']);
+  // The list of keys, where the story lies, waits until it is closed.
+  const keysShown = () => page.evaluate(() => { const list = document.querySelector('#hud-help'); return [list.classList.contains('shown'), getComputedStyle(list).visibility]; });
+  const keys = () => page.evaluate(() => document.querySelector('#help-toggle').click()); // opened by hand it stays
+  await keys();
+  same('no list of keys under the story', await keysShown(), [true, 'hidden']);
   // Another building's story, from its sign or the album: the button leads back.
   await page.evaluate(async () => { const { histories } = window.__game.ctx, tales = histories.make(await histories.fetch()); tales.tell(tales.place('borsen')); });
   await page.waitForFunction(() => [...document.querySelectorAll('#clue-hunt .acts button')].some((b) => b.textContent === 'Its story' && b.checkVisibility()), null, { timeout: 300_000 });
@@ -227,6 +232,8 @@ async function game() { // The whole game, once
   const second = await placeOf(page);
   check('the next clue', !!second && second !== 'tyska-kyrkan' && (await card(page)).includes(clues.find(({ id }) => id === second).en[0]), second);
   same('and the story is closed', await page.evaluate(() => document.querySelector('#histories .card:not([hidden])')), null);
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#hud-help')).visibility === 'visible', null, { timeout: 300_000 }); // the keys are back, after their fade
+  await keys();
   await click(page, 'Another clue');
   check('another one', ![null, second, 'tyska-kyrkan'].includes(await placeOf(page)), await placeOf(page));
   // Standing before it for a while, without a key; stepped here, so that it takes no time.
@@ -512,6 +519,24 @@ async function first() { // Somebody who has never seen it
   await context.close();
 }
 
+/** In the page: what lies on what, sticks out or is cut, in the window as it is now. */
+async function measure(name) {
+  const { ctx } = window.__game, c = document.getElementById('clue-hunt');
+  await new Promise((r) => { let n = 0; ctx.onUpdate(() => { if (++n === 3) r(); }); });
+  for (let i = 0; i < 6; i++) { document.documentElement.style.setProperty('--menu', `${document.getElementById('hud-menu').offsetHeight}px`); ctx._update(0.3); }
+  dispatchEvent(new Event('resize'));
+  const boxes = [...document.querySelectorAll('#clue-hunt, #hud-menu button, #sky-ui .sun i, #sky-ui .sun b, #touch button, #touch .stick, #live-card, #hud-street, #hud-speed, #hud-district, #credits-link, #updates-link, #contact-link, #hud-travel button')]
+    .filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => [e.id || e.className || e.textContent, e.getBoundingClientRect()]).filter(([, r]) => r.width && r.height), bad = [];
+  boxes.forEach(([a, p], i) => boxes.slice(i + 1).forEach(([b, q]) => { if (p.left < q.right - 1 && p.right > q.left + 1 && p.top < q.bottom - 1 && p.bottom > q.top + 1) bad.push(`${a} on ${b}`); }));
+  const k = document.getElementById('hud-help'), h = k.getBoundingClientRect(), r = c.getBoundingClientRect();
+  if (k.classList.contains('shown') && r.width && r.left < h.right && r.right > h.left && r.top < h.bottom && r.bottom > h.top) bad.push('it lies on the list of keys');
+  if (document.querySelector('#live-card .badge')?.checkVisibility({ visibilityProperty: true })) (window.__beside ??= new Set()).add(`${name} at ${innerWidth}`);
+  const texts = c.querySelector('.texts'), touch = document.documentElement.classList.contains('touch'), needs = c.classList.contains('found') ? Math.max(...[...texts.children].map((e) => e.offsetHeight)) : touch ? texts.scrollHeight : 0; // with a mouse a clue may be scrolled
+  if (c.checkVisibility() && needs - texts.clientHeight > 2) bad.push('its text is cut');
+  if (r.left < 0 || r.right > innerWidth || r.bottom > innerHeight || [...c.querySelectorAll('button')].filter((b) => b.checkVisibility()).map((b) => b.getBoundingClientRect()).some((b) => b.bottom > r.bottom + 1 || b.right > r.right + 1)) bad.push('sticks out');
+  return bad.map((b) => `${innerWidth} x ${innerHeight}, ${name}: ${b}`);
+}
+
 /** On every size of phone, in both languages, with the longest clue, the news on and off: nothing over anything, and all of it readable. */
 async function sizes() {
   for (const [lang, news] of [['en', true], ['sv', 'off'], ['sv', true]]) {
@@ -521,7 +546,7 @@ async function sizes() {
     const id = clues.toSorted((a, b) => b[lang].join('').length - a[lang].join('').length)[0].id, faults = [], how = `${lang}, ${news === 'off' ? 'news off' : 'with the news'}`;
     if (news === true) await page.waitForSelector('#live-card:not([hidden])', { state: 'attached' }); // a long clue lies over its line
     const look = async (what, answer = false) => {
-      for (const [width, height] of [[360, 640], [412, 780], [480, 800], [780, 360], [667, 375]]) {
+      for (const [width, height] of [[360, 640], [412, 780], [480, 800], [780, 360], [667, 375], [844, 390]]) {
         await page.setViewportSize({ width, height });
         if (answer) faults.push(...await page.evaluate(async () => { // an answer comes in the place of the last line: what is above stays where it is
           const { ctx } = window.__game, frames = () => new Promise((r) => { let n = 0; ctx.onUpdate(() => { if (++n === 4) r(); }); });
@@ -534,20 +559,7 @@ async function sizes() {
           const said = document.querySelector('#clue-hunt .say').checkVisibility(), after = top();
           return [old && 'the old answer still stands', !said && 'no answer', String(before) !== String(after) && `the answer moves the clue from ${before} to ${after}`].filter(Boolean).map((b) => `${innerWidth} px: ${b}`);
         }));
-        faults.push(...await page.evaluate(async (name) => {
-          const { ctx } = window.__game, c = document.getElementById('clue-hunt');
-          await new Promise((r) => { let n = 0; ctx.onUpdate(() => { if (++n === 3) r(); }); });
-          for (let i = 0; i < 6; i++) { document.documentElement.style.setProperty('--menu', `${document.getElementById('hud-menu').offsetHeight}px`); ctx._update(0.3); }
-          dispatchEvent(new Event('resize'));
-          const boxes = [...document.querySelectorAll('#clue-hunt, #hud-menu button, #sky-ui .sun i, #sky-ui .sun b, #touch button, #touch .stick, #live-card, #hud-street, #hud-speed, #hud-district, #credits-link, #updates-link, #contact-link, #hud-travel button')]
-            .filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => [e.id || e.className || e.textContent, e.getBoundingClientRect()]).filter(([, r]) => r.width && r.height), bad = [];
-          boxes.forEach(([a, p], i) => boxes.slice(i + 1).forEach(([b, q]) => { if (p.left < q.right - 1 && p.right > q.left + 1 && p.top < q.bottom - 1 && p.bottom > q.top + 1) bad.push(`${a} on ${b}`); }));
-          if (document.querySelector('#live-card .badge')?.checkVisibility({ visibilityProperty: true })) (window.__beside ??= new Set()).add(`${name} at ${innerWidth}`);
-          const texts = c.querySelector('.texts'), r = c.getBoundingClientRect();
-          if ((c.classList.contains('found') ? Math.max(...[...texts.children].map((e) => e.offsetHeight)) : texts.scrollHeight) - texts.clientHeight > 2) bad.push('its text is cut');
-          if (r.left < 0 || r.right > innerWidth || r.bottom > innerHeight || [...c.querySelectorAll('button')].some((b) => b.checkVisibility() && b.getBoundingClientRect().bottom > r.bottom + 1)) bad.push('sticks out');
-          return bad.map((b) => `${innerWidth} px, ${name}: ${b}`);
-        }, what));
+        faults.push(...await page.evaluate(measure, what));
       }
     };
     await look('the first words');
@@ -622,6 +634,39 @@ async function sizes() {
   }
 }
 
+/** With a mouse, in small windows (or with the page made larger): the clock, the menu and the street stay free, and a find is seen whole. */
+async function windows() {
+  for (const lang of ['en', 'sv']) {
+    const { page, context, open, errors } = await visitor({ news: 'off' }), faults = [], sizes = [[640, 360], [683, 384], [780, 360], [844, 390], [932, 430], [640, 700], [800, 600], [1024, 600]];
+    await open(`&hunt&lang=${lang}`, false);
+    const name = async () => {
+      await page.evaluate(() => { const { ctx } = window.__game, { x, z } = ctx.player.position; ctx.addRoad({ xz: [x - 40, z, x + 40, z], name: 'Kungsportsavenyen', cls: 'residential', width: 6, drawn: [] }); }); // no roads are loaded here
+      await page.waitForFunction(() => document.getElementById('hud-district').textContent);
+    };
+    await name();
+    const look = async (what) => {
+      for (const [width, height] of sizes) {
+        await page.setViewportSize({ width, height });
+        for (const keys of [true, false]) { // the list of keys is there for a few seconds after a landing; the card may wait for it
+          await page.evaluate((on) => document.getElementById('hud-help').classList.toggle('shown', on), keys);
+          faults.push(...await page.evaluate(measure, keys ? `${what} and the keys` : what));
+        }
+        const there = await page.evaluate(() => ['#clue-hunt', '#hud-menu button', '#sky-ui .sun i', '#sky-ui .sun b', '#hud-speed', '#hud-street', '#hud-district'].filter((q) => !document.querySelector(q)?.checkVisibility({ visibilityProperty: true })));
+        faults.push(...there.map((q) => `${width} x ${height}, ${what}: ${q} is not there`));
+      }
+    };
+    await look('a clue');
+    await page.evaluate(([x, z]) => { const { ctx } = window.__game; ctx.player.position.set(x + 5, 0, z); ctx.hunt.guess(); }, story.get(await placeOf(page)).at[0]);
+    same(`found in a small window, ${lang}`, await placeOf(page), null);
+    await page.evaluate(() => document.querySelector('#histories .card:not([hidden]) .close, #histories .card:not([hidden]) button')?.click()); // its story lies in the same place
+    await name();
+    await look('a find');
+    same(`nothing under the card in small windows, ${lang}`, faults, []);
+    same('no errors', errors, []);
+    await context.close();
+  }
+}
+
 async function phone() { // On a phone, where nothing can be stored
   const { page, context, open, errors } = await visitor({ storage: null, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await open('&hunt');
@@ -684,7 +729,7 @@ async function phone() { // On a phone, where nothing can be stored
   await context.close();
 }
 
-await Promise.all([game(), without(), phone(), first().then(sizes)]);
+await Promise.all([game(), without(), phone(), first().then(sizes).then(windows)]);
 await browser.close();
 server.kill();
 console.log(failed ? `${failed} FAILED` : 'clue hunt ok');

@@ -16,7 +16,7 @@ A new state comes over a few seconds (`TAKES` in `index.js`): rain 4 s, fog 6 s,
 - **Order in `draw()`**: `ease` -> sky -> `lie` (before the light) -> light -> `mist` -> over pass -> `fall` -> film (`bias`: opened up for snow and bright fog).
 - **Snow that lies** (`snow.wgsl`): a compute pass on the surface pictures, into copies of colour, shape and kind that the light then reads. On all that faces up, in patches that join,
   bumpy, with sparkling grains near the eye; on leaves and grass on every side that looks up at all, and rime with clumps of snow all through the crowns of trees (also of the few under a roof). It does not lie on what moves, the ridden bike, or water.
-  Not under roofs and bridges: one or two rays upward (within 220 m).
+  Not under roofs and bridges: one or two rays upward (within 220 m), which see only what stands still (`rays_stillOnly`).
 - **Streets** (`tracks.js`): the road segments round the place looked at, in a grid on the card: wheel ruts with slush, packed grey snow, trodden pavements, banks at the kerb, tram rails kept clear.
 - **Falling snow** (`flakes.wgsl`): 21,000 flakes (low 9,000, high 36,000) moved by the vertex shader in two boxes round the camera; streaks by their own and the camera's motion,
   lit by sky, sun and lamps, hidden by depth, followed by `taa.wgsl` like the over pass' thin things.

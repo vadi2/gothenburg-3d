@@ -79,8 +79,9 @@ bool shopPhoto(int k, vec3 o, vec3 d, float w, out vec3 c, out float deep) {
   deep = s.y; // not where the ray meets a side wall: that would cut people through in a narrow room
   vec2 gx = dFdx(at) / SHEET, gy = dFdy(at) / SHEET; // on the walls, for at the edge of a thing the place jumps
   float solid = 1.0 - smoothstep(0.02, 0.03, fwidth(o.y)); // things come away from the wall as one gets nearer, without a jump
+  solid *= 1.0 - smoothstep(1.0, 2.0, abs(p.x)); // but not in the outer windows of a wide shop: from there one would see sides of them that the camera did not, as shreds
   if (solid > 0.0) { // go along the ray until something in the room is in the way
-    t = (0.2 * walls - p) / away; // nothing is nearer than that (from beside this box, in windows wider than 9 m, a ray may skip a little of it)
+    t = (0.2 * walls - p) / away; // nothing is nearer than that (from beside this box, in wide windows, a ray may skip a little of it)
     float from = max(0.0, min(t.x, min(t.y, t.z))), every = (far - from) / float(SHOP_STEPS), is, seen, before = 1.0;
     for (int i = 0; i < SHOP_STEPS; i++) {
       float to = from + every;
