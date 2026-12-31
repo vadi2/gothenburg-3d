@@ -1,15 +1,20 @@
-// Kungsportsbron, 1901: two flat arches of granite on a pier in the middle of the moat, a balustrade with turned balusters
-// and lamps of cast iron on its pedestals. The other bridges in town are drawn in features/bridges.js.
+// Kungsportsbron, 1901: two flat arches of reddish granite on a pier in the middle of the moat, ringed by rough wedge stones; a balustrade of turned balusters between closed blocks,
+// and lamps of cast iron with three lanterns on its pedestals. Off a photo of July 2025 from the east (docs/reference/moat-bridge-and-vasaplatsen.md); the west side is drawn alike.
+// The real deck is level with the streets, 1.8 m higher than the quays; here the banks lie as low as the quays, so it rises to its middle. The other bridges in town: features/bridges.js.
 import { announce } from '../features/sky-hung-lamps.js';
 import { shining } from '../features/furniture-fine.js';
 import { box, model } from '../features/street-models.js';
 import { lowWater } from '../core/low-water.js';
+import { hash01 } from '../core/geo.js';
 
 const KUNGSPORT = { x: 212, z: 404, r: 14 }; // m
-const PIER = 0.85, SPRING = 0.5, CROWN = 0.42; // m: half its width; from the water to where the arches begin; from their top to the deck
-const PLINTH = 0.32, RAIL = 0.94, TOP = 1.12, HALF = 0.2; // m above the deck, half the balustrade's thickness
-const PITCH = 0.31, PEDESTAL = 0.34, STEPS = 12;  // m between balusters, half a pedestal, pieces per arch
-const POST = 3.9;   // m from a pedestal to the middle of its lamps
+const PIER = 0.85, TRUNK = 1.1, SPRING = 0.5, CROWN = 0.62; // m: half its width; that of an abutment; from the water to where the arches begin; from their top to the deck
+const RING = 0.5, COURSE = 0.42, LONG = 0.95, CORNICE = 0.32, JOINT = 0.02, GAP = 0.014; // m: how deep the wedge stones are, how high and long those of the wall; a joint's depth and width
+const PLINTH = 0.26, RAIL = 0.92, TOP = 1.12, HALF = 0.2; // m above the deck, half the balustrade's thickness
+const PITCH = 0.3, PEDESTAL = 0.36, FLANK = 0.42, CLOSED = 0.9; // m between balusters, half a pedestal, the block beside one, the blocks between two fields
+const STEPS = 14, WEDGES = 21; // pieces of a vault, stones in a ring
+const STONES = ['redstone', 'redstone', 'red-pale', 'red-dark']; // colours of features/bridges.js
+const POST = 2.75;  // m from a pedestal to the middle of its lanterns
 
 /** Is this deck part of the stone bridge? */
 export function isStone(d) {
@@ -33,7 +38,7 @@ export function lineOf(pts) {
 }
 
 /**
- * Draws it. sides: the outer edges, [{ d, side, pts: [{ x, y, z }] }]. Stone goes into the Soup; returns where balusters
+ * Draws it. sides: the outer edges, [{ d, side, pts: [{ x, y, z }] }]. Stone goes into the Soup, every one by itself with an open joint round it; returns where balusters
  * and lamps stand, flat [x, y, z, 1, ...] and [{ x, y, z, rot }].
  */
 export function drawStone(sides, structure) {
@@ -42,81 +47,99 @@ export function drawStone(sides, structure) {
   const [p, q] = sides.map((e) => e.pts);
   // Both the same way round, so that the vaults run straight across.
   if ((p[p.length - 1].x - p[0].x) * (q[q.length - 1].x - q[0].x) + (p[p.length - 1].z - p[0].z) * (q[q.length - 1].z - q[0].z) < 0) q.reverse();
-  const lines = [p, q].map(lineOf), water = lowWater(0.1), spring = water + SPRING;
+  const water = lowWater(0.1), foot = water - 0.5, spring = water + SPRING;
   const across = { x: q[0].x - p[0].x, z: q[0].z - p[0].z }, w = Math.hypot(across.x, across.z);
-  const sections = lines.map((line, k) => {
-    const n = { x: (across.x / w) * (k ? 1 : -1), z: (across.z / w) * (k ? 1 : -1) }; // out over the water
-    const half = PIER / line.length, end = 0.5 / line.length;
-    // Shares of the length where the wall is cut into pieces, and how high its lower edge is there.
-    const cuts = [];
-    for (const [from, to] of [[end, 0.5 - half], [0.5 + half, 1 - end]]) {
-      const crown = line.at((from + to) / 2).y - CROWN, rise = crown - spring, chord = ((to - from) * line.length) / 2, R = (chord * chord + rise * rise) / (2 * rise);
-      for (let i = 0; i <= STEPS; i++) {
-        const t = (i / STEPS) * 2 - 1;
-        cuts.push({ u: from + ((to - from) * i) / STEPS, y: crown - R + Math.sqrt(R * R - (t * chord) ** 2), arch: i < STEPS });
-      }
-    }
-    return { line, n, cuts };
-  });
-  const out = ({ x, z }, n, o) => [x + n.x * o, z + n.z * o];
-  const face = (a, b, n, o, la, lb, ha, hb, colour) => {
-    const [ax, az] = out(a, n, o), [bx, bz] = out(b, n, o);
-    structure.quad(ax, la, az, bx, lb, bz, bx, hb, bz, ax, ha, az, colour);
-  };
-  for (const { line, n, cuts } of sections) {
-    const all = [{ u: 0, y: water - 0.5 }, { u: cuts[0].u, y: water - 0.5 }, ...cuts, { u: cuts[cuts.length - 1].u, y: water - 0.5 }, { u: 1, y: water - 0.5 }];
-    for (let i = 0; i < all.length - 1; i++) {
-      const c = all[i], e = all[i + 1], pier = c === cuts[STEPS], a = line.at(c.u), b = line.at(e.u);
-      if (e.u - c.u < 1e-6) continue;
-      face(a, b, n, 0, pier ? water - 0.5 : c.y, pier ? water - 0.5 : e.y, a.y, b.y, 'granite');
-      if (c.arch) { // the ring of wedge-shaped stones, a hand's breadth proud of the wall
-        const [ax, az] = out(a, n, 0.07), [bx, bz] = out(b, n, 0.07);
-        const ta = Math.min(c.y + 0.34, a.y - 0.04), tb = Math.min(e.y + 0.34, b.y - 0.04);
-        structure.quad(ax, c.y, az, bx, e.y, bz, bx, tb, bz, ax, ta, az, 'dressed');
-        structure.quad(ax, c.y, az, bx, e.y, bz, b.x, e.y, b.z, a.x, c.y, a.z, 'dressed');
-        structure.quad(ax, ta, az, bx, tb, bz, b.x, tb, b.z, a.x, ta, a.z, 'dressed');
-      }
-    }
-    // Cornice, plinth, and the rail on top, in stones as long as the deck's pieces.
-    const N = 12, half = PEDESTAL / line.length;
-    for (let i = 0; i < N; i++) {
-      const a = line.at(i / N), b = line.at((i + 1) / N);
-      for (const [lo, hi, r, R] of [[-0.12, 0.1, -HALF - 0.1, 0.16], [0.1, PLINTH, -2 * HALF, 0], [RAIL, TOP, -2 * HALF - 0.04, 0.04]]) {
-        face(a, b, n, R, a.y + lo, b.y + lo, a.y + hi, b.y + hi, 'dressed');
-        if (lo > 0) face(a, b, n, r, a.y + lo, b.y + lo, a.y + hi, b.y + hi, 'dressed');
-        for (const [y, on] of [[hi, true], [lo, lo !== 0.1]]) if (on) {
-          const [ax, az] = out(a, n, R), [bx, bz] = out(b, n, R), [cx, cz] = out(b, n, r), [dx, dz] = out(a, n, r);
-          structure.quad(ax, a.y + y, az, bx, b.y + y, bz, cx, b.y + y, cz, dx, a.y + y, dz, 'dressed');
+  let stone = 0;
+  const tint = () => STONES[Math.floor(hash01(++stone * 7) * STONES.length)];
+  const quad = (a, b, c, d, colour) => structure.quad(...a, ...b, ...c, ...d, colour);
+  const vaults = [p, q].map(lineOf).map((line, k) => {
+    const n = { x: (across.x / w) * (k ? 1 : -1), z: (across.z / w) * (k ? 1 : -1) }, L = line.length; // out over the water
+    const deck = (s) => line.at(s / L).y, at = (s, y, o) => { const c = line.at(s / L); return [c.x + n.x * o, y, c.z + n.z * o]; };
+    const under = (s) => deck(s) - CORNICE;
+    /** A stone from its four corners [s, y], its face o proud of the wall; rough: how far its middle stands out more. */
+    const block = (corners, o, rough = 0) => {
+      const colour = tint(), face = corners.map(([s, y]) => at(s, y, o));
+      for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(at(...corners[i], -JOINT), at(...corners[j], -JOINT), face[j], face[i], colour); }
+      if (!rough) { quad(...face, colour); return; }
+      const mean = (c, m) => c.reduce((t, v) => t + v[m], 0) / c.length, dice = (m) => hash01(stone * 5 + m) - 0.5;
+      const middle = at(mean(corners, 0) + 0.12 * dice(1), mean(corners, 1) + 0.1 * dice(2), o + rough * (1 + dice(3)));
+      const half = corners.map(([s, y], i) => { const [t, z] = corners[(i + 1) % 4]; return at((s + t) / 2, (y + z) / 2, o + rough * 0.5 * (0.5 + dice(4 + i))); });
+      for (let i = 0; i < 4; i++) quad(face[i], half[i], middle, half[(i + 3) % 4], colour);
+    };
+    const arches = [[TRUNK, L / 2 - PIER], [L / 2 + PIER, L - TRUNK]].map(([from, to]) => {
+      const m = (from + to) / 2, crown = deck(m) - CROWN, rise = crown - spring, chord = (to - from) / 2, R = (chord * chord + rise * rise) / (2 * rise), y = crown - R;
+      return { from, to, m, y, R, lean: Math.asin(chord / R), top: (s, r) => (Math.abs(s - m) < r ? y + Math.sqrt(r * r - (s - m) ** 2) : -Infinity) };
+    });
+    // The bed of the joints, then the courses: along the cornice, down to the ring.
+    const over = (s) => Math.max(spring, ...arches.map((a) => (Math.abs(s - a.m) < (a.R + RING) * Math.sin(a.lean) ? a.top(s, a.R + RING) : -Infinity)));
+    for (let i = 0, N = 48; i < N; i++) { const a = (i / N) * L, b = ((i + 1) / N) * L, low = (s) => Math.max(foot, over(s) - RING * 0.8); quad(at(a, low(a), -JOINT), at(b, low(b), -JOINT), at(b, under(b), -JOINT), at(a, under(a), -JOINT), 'red-joint'); }
+    for (let row = 0; under(L / 2) - row * COURSE > spring; row++) {
+      for (let s = -(row % 2) * LONG * 0.5; s < L; s += LONG) {
+        const a = Math.max(0, s + GAP), b = Math.min(L, s + LONG), colour = tint();
+        for (let i = 0; i < 4 && b > a; i++) {
+          const u = a + ((b - a) * i) / 4, v = a + ((b - a) * (i + 1)) / 4, [u1, v1] = [u, v].map((t) => under(t) - row * COURSE), [u0, v0] = [u, v].map((t) => Math.max(under(t) - (row + 1) * COURSE + GAP, over(t) + GAP));
+          if (u1 - u0 > 0.02 || v1 - v0 > 0.02) quad(at(u, Math.min(u0, u1), 0), at(v, Math.min(v0, v1), 0), at(v, v1, 0), at(u, u1, 0), colour);
         }
       }
     }
-    // Pedestals at both ends, over the pier and between them; the balusters fill the bays.
-    const stands = [half, 0.25, 0.5, 0.75, 1 - half];
-    stands.forEach((u, i) => {
-      const c = line.at(u), lamp = i % 2 === 0, [x, z] = out(c, n, -HALF), h = lamp ? 1.32 : 1.2, k = lamp ? 1 : 0.8;
-      block(structure, x, c.y - 0.05, z, n, PEDESTAL * k, h - 0.12, 0);
-      block(structure, x, c.y + h - 0.17, z, n, PEDESTAL * k + 0.06, 0.15, 0.03);
-      if (lamp) lamps.push({ x, y: c.y + h - 0.02, z, rot: Math.atan2(n.x, n.z), up: POST });
-      if (!i) return;
-      const from = stands[i - 1] * line.length + PEDESTAL, to = u * line.length - PEDESTAL, count = Math.floor((to - from) / PITCH);
-      for (let j = 0; j < count; j++) {
-        const b = line.at((from + ((j + 0.5) * (to - from)) / count) / line.length), [bx, bz] = out(b, n, -HALF);
-        balusters.push(bx, b.y + PLINTH, bz, 1);
-      }
-    });
-    // The pier's nose, which parts the current, with a sloping cap.
-    pierNose(structure, line.at(0.5), n, PIER, water - 0.5, spring + 0.45, 0.5);
-  }
-  // The vaults, and the pier and abutments below them, from one side to the other.
-  const [f, g] = sections;
-  for (let i = 0; i < f.cuts.length; i++) {
-    const a = f.line.at(f.cuts[i].u), c = g.line.at(g.cuts[i].u);
-    if (f.cuts[i].arch) {
-      const b = f.line.at(f.cuts[i + 1].u), d = g.line.at(g.cuts[i + 1].u);
-      structure.quad(a.x, f.cuts[i].y, a.z, b.x, f.cuts[i + 1].y, b.z, d.x, g.cuts[i + 1].y, d.z, c.x, g.cuts[i].y, c.z, 'granite');
+    // The rings: rough wedge stones.
+    for (const a of arches) for (let i = 0; i < WEDGES; i++) {
+      const [from, to] = [i, i + 1].map((k) => a.lean * ((2 * k) / WEDGES - 1)), g = GAP / 2 / a.R, on = (t, r) => [a.m + Math.sin(t) * r, a.y + Math.cos(t) * r];
+      block([on(from + g, a.R), on(to - g, a.R), on(to - g, a.R + RING), on(from + g, a.R + RING)], 0.06, 0.07);
     }
-    if (i % (STEPS + 1) === 0 || !f.cuts[i].arch) structure.quad(a.x, water - 0.5, a.z, c.x, water - 0.5, c.z, c.x, g.cuts[i].y, c.z, a.x, f.cuts[i].y, a.z, 'granite');
-  }
+    // Pier and abutments: a smooth trunk in the water, over it rough blocks up to the cornice.
+    for (const [from, to] of [[0, TRUNK], [L / 2 - PIER, L / 2 + PIER], [L - TRUNK, L]]) {
+      const mid = (foot + spring) / 2 + 0.25, m = (from + to) / 2, rows = Math.max(1, Math.round((under(m) - spring) / COURSE)), h = (Math.min(under(from), under(to), under(m)) - spring) / rows;
+      for (const [lo, hi, o] of [[foot, mid, 0.24], [mid + GAP, spring - 0.1, 0.2], [spring - 0.09, spring, 0.27]]) {
+        block([[from, lo], [to, lo], [to, hi], [from, hi]], o);
+      }
+      for (let i = 0; i < rows; i++) {
+        // The lowest fits between the rings, that lean over it; the one but highest is the wide one.
+        const [low, high] = i ? Array(2).fill(i === rows - 2 ? 0.02 : 0.22) : [GAP, RING * Math.sin(arches[0].lean) + GAP], a = (d) => (from ? from + d : 0), b = (d) => (to < L ? to - d : L);
+        block([[a(low), spring + i * h + GAP], [b(low), spring + i * h + GAP], [b(high), spring + (i + 1) * h], [a(high), spring + (i + 1) * h]], 0.08, 0.09);
+      }
+    }
+    // Cornice, plinth and rail: [height over the deck, how far out], in stones as long as the deck's pieces.
+    const N = 14, IN = -2 * HALF;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * L, b = ((i + 1) / N) * L, ya = deck(a), yb = deck(b), colour = tint();
+      for (const row of [[[-CORNICE, 0], [-CORNICE, 0.08], [-0.22, 0.1], [-0.15, 0.2], [0.02, 0.24], [0.07, 0.19], [0.07, 0], [PLINTH, 0], [PLINTH, IN], [-0.05, IN]],
+        [[RAIL, IN - 0.03], [RAIL, 0.03], [RAIL + 0.03, 0.08], [TOP - 0.06, 0.09], [TOP, 0.04], [TOP, IN - 0.04], [TOP - 0.06, IN - 0.09], [RAIL + 0.03, IN - 0.08], [RAIL, IN - 0.03]]]) {
+        for (let k = 1; k < row.length; k++) { const [y, o] = row[k - 1], [z, r] = row[k]; quad(at(a, ya + y, o), at(b, yb + y, o), at(b, yb + z, r), at(a, ya + z, r), colour); }
+      }
+    }
+    // Between plinth and rail: pedestals with lamps at the ends and over the pier, closed blocks, and three short fields of balusters to an arch.
+    const solid = (a, b) => {
+      const colour = tint(), y = (s, h) => deck(s) + h, wall = (s, t, o, lo, hi) => quad(at(s, y(s, lo), o), at(t, y(t, lo), o), at(t, y(t, hi), o), at(s, y(s, hi), o), colour);
+      for (const o of [-0.03, IN + 0.03]) wall(a, b, o, PLINTH, RAIL);
+      for (const o of [-0.012, IN + 0.012]) wall(a + 0.1, b - 0.1, o, PLINTH + 0.08, RAIL - 0.08); // its panel
+      for (const s of [a, b]) quad(at(s, y(s, PLINTH), -0.03), at(s, y(s, PLINTH), IN + 0.03), at(s, y(s, RAIL), IN + 0.03), at(s, y(s, RAIL), -0.03), colour);
+    };
+    const field = (L / 2 - 3 * PEDESTAL - 2 * FLANK - 2 * CLOSED) / 3;
+    for (const turned of [false, true]) {
+      const span = (a, b) => (turned ? [L - b, L - a] : [a, b]);
+      let s = 2 * PEDESTAL;
+      solid(...span(s, s += FLANK));
+      for (let i = 0; i < 3; i++) {
+        const count = Math.round(field / PITCH);
+        for (let j = 0; j < count; j++) { const u = s + ((j + 0.5) / count) * field, t = turned ? L - u : u; balusters.push(...at(t, deck(t) + PLINTH, -HALF), 1); }
+        s += field;
+        solid(...span(s, s += i < 2 ? CLOSED : FLANK));
+      }
+    }
+    for (const s of [PEDESTAL, L / 2, L - PEDESTAL]) {
+      const c = line.at(s / L), [x, , z] = at(s, 0, -HALF + 0.05), colour = tint(), big = s === L / 2 ? 1 : 0.92;
+      for (const [lo, hi, r, to] of [[0.05, 0.3, 0.4, 0.38], [0.3, 1.2, 0.34, 0.29], [1.2, 1.27, 0.33, 0.39], [1.27, 1.36, 0.39, 0.36]]) shaft(structure, x, c.y + lo, z, n, hi - lo, r * big, to * big, colour);
+      lamps.push({ x, y: c.y + 1.36, z, rot: Math.atan2(n.x, n.z), up: POST });
+    }
+    return arches.map((a) => Array.from({ length: STEPS + 1 }, (_, i) => { const t = a.lean * ((2 * i) / STEPS - 1), s = a.m + Math.sin(t) * a.R; return at(s, a.y + Math.cos(t) * a.R, 0); }));
+  });
+  // The vaults, and the pier and abutments below them, from one side to the other.
+  const [f, g] = vaults, down = ([x, , z]) => [x, foot, z];
+  f.forEach((arch, k) => {
+    for (let i = 0; i < STEPS; i++) quad(arch[i], arch[i + 1], g[k][i + 1], g[k][i], 'redstone');
+    for (const i of [0, STEPS]) quad(down(arch[i]), down(g[k][i]), g[k][i], arch[i], 'redstone');
+  });
   return { balusters, lamps };
 }
 
@@ -131,22 +154,17 @@ export function pierNose(structure, m, n, half, foot, top, cap) {
   }
 }
 
-/** A square stone with side 2r, its top drawn in by `bevel`. n: which way it faces. */
-function block(structure, x, y, z, n, r, h, bevel) {
-  const ring = (up, k) => [[-k, -k], [k, -k], [k, k], [-k, k]].map(([s, t]) => [x + n.x * s - n.z * t, y + up, z + n.z * s + n.x * t]);
-  const a = ring(0, r), b = ring(h - bevel, r), c = ring(h, r - bevel);
-  for (let i = 0; i < 4; i++) {
-    const k = (i + 1) % 4;
-    structure.quad(...a[i], ...a[k], ...b[k], ...b[i], 'dressed');
-    if (bevel) structure.quad(...b[i], ...b[k], ...c[k], ...c[i], 'dressed');
-  }
-  structure.quad(...c[0], ...c[1], ...c[2], ...c[3], 'dressed');
-  structure.quad(...a[0], ...a[1], ...a[2], ...a[3], 'dressed');
+/** A square stone h high, its side 2r at the bottom and 2 * to at the top. n: which way it faces. */
+function shaft(structure, x, y, z, n, h, r, to, colour) {
+  const ring = (up, k) => [[-k, -k], [k, -k], [k, k], [-k, k]].map(([s, t]) => [x + n.x * s - n.z * t, y + up, z + n.z * s + n.x * t]), a = ring(0, r), b = ring(h, to);
+  for (let i = 0; i < 4; i++) structure.quad(...a[i], ...a[(i + 1) % 4], ...b[(i + 1) % 4], ...b[i], colour);
+  structure.quad(...b[0], ...b[1], ...b[2], ...b[3], colour);
+  structure.quad(...a[0], ...a[1], ...a[2], ...a[3], colour);
 }
 
-/** A baluster between plinth and rail: a foot, a belly low down, a slim neck. */
+/** A baluster between plinth and rail: a foot, a heavy belly low down, a slim neck. */
 export const balusterGeometry = (THREE) => {
-  const h = RAIL - PLINTH, turned = [[0.085, 0], [0.085, 0.07], [0.05, 0.1], [0.055, 0.13], [0.088, 0.24], [0.08, 0.33], [0.045, 0.47], [0.042, 0.51], [0.065, 0.54], [0.085, 0.55], [0.085, h]];
+  const turned = [[0.1, 0], [0.1, 0.07], [0.06, 0.1], [0.07, 0.13], [0.115, 0.23], [0.105, 0.32], [0.06, 0.45], [0.055, 0.5], [0.08, 0.53], [0.1, 0.56], [0.1, RAIL - PLINTH]];
   return new THREE.LatheGeometry(turned.map(([r, y]) => new THREE.Vector2(r, y)), 8);
 };
 
@@ -160,24 +178,27 @@ export function clearLamps(lamps, own) {
   if (lamps) lamps.length = out;
 }
 
-/** The lamps: a cast-iron post with a turned foot, two arms with a globe each and a third globe on top. */
+/** The lamps, 3.6 m high: a stout cast-iron foot with scrolls, two arms and three tapered lanterns with green caps. */
 export function addLamps(ctx, group, lamps) {
   if (!lamps.length) return;
-  const { THREE } = ctx, IRON = '#2b3632', GLASS = '#efeee8', parts = [];
+  const { THREE } = ctx, IRON = '#5d6d65', CAP = '#33705a', GLASS = '#efeee8', parts = [];
   const lathe = (pts, n) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), n);
-  parts.push([box(THREE, 0.42, 0.1, 0.42, 0, 0.05, 0), IRON]);
-  parts.push([lathe([[0.2, 0.1], [0.2, 0.16], [0.15, 0.22], [0.17, 0.42], [0.12, 0.62], [0.085, 0.7], [0.11, 0.76], [0.075, 0.84], [0.06, 1.5], [0.085, 1.55], [0.055, 1.62], [0.045, 2.9], [0.1, 2.98], [0.1, 3.06], [0.045, 3.14], [0.04, 3.62], [0.1, 3.7], [0.11, 3.76], [0, 3.76]], 12), IRON]);
-  const globe = (x, y) => {
-    const ball = new THREE.SphereGeometry(0.19, 14, 10).translate(x, y, 0);
-    parts.push([ball, GLASS], [lathe([[0.04, 0], [0.05, 0.05], [0.015, 0.1], [0, 0.16]], 8).translate(x, y + 0.17, 0), IRON]);
+  parts.push([box(THREE, 0.62, 0.1, 0.62, 0, 0.05, 0), IRON]);
+  parts.push([lathe([[0.27, 0.1], [0.28, 0.2], [0.23, 0.26], [0.26, 0.5], [0.25, 0.7], [0.2, 0.92], [0.24, 0.98], [0.24, 1.05], [0.15, 1.12], [0.13, 1.3], [0.17, 1.36], [0.16, 1.5], [0.11, 1.62], [0.13, 1.7], [0.13, 1.8], [0.08, 1.9], [0.075, 2.2],
+    [0.12, 2.26], [0.12, 2.32], [0.06, 2.4], [0.055, 2.68], [0.13, 2.76]], 12), IRON]);
+  for (let i = 0; i < 4; i++) { // the scrolls on its corners
+    const a = Math.PI / 4 + (i * Math.PI) / 2, turn = (g) => g.rotateY(-a);
+    parts.push([turn(new THREE.TorusGeometry(0.1, 0.035, 5, 10).translate(0.27, 0.24, 0)), IRON], [turn(new THREE.TorusGeometry(0.07, 0.03, 5, 10).translate(0.24, 0.88, 0)), IRON]);
+  }
+  const lantern = (x, y) => {
+    parts.push([lathe([[0, 0], [0.09, 0], [0.13, 0.05]], 8).translate(x, y, 0), IRON], [lathe([[0.115, 0.05], [0.17, 0.42]], 8).translate(x, y, 0), GLASS]);
+    parts.push([lathe([[0.17, 0.42], [0.21, 0.44], [0.2, 0.5], [0.13, 0.58], [0.06, 0.62], [0.045, 0.68], [0.02, 0.72], [0, 0.78]], 8).translate(x, y, 0), CAP]);
   };
-  globe(0, 3.94);
+  lantern(0, 2.76);
   for (const s of [-1, 1]) {
-    const arm = new THREE.CatmullRomCurve3([[0, 3.02], [0.2, 2.9], [0.42, 2.98], [0.52, 3.2]].map(([x, y]) => new THREE.Vector3(s * x, y, 0)));
-    parts.push([new THREE.TubeGeometry(arm, 10, 0.024, 6), IRON]);
-    const scroll = new THREE.TorusGeometry(0.1, 0.016, 5, 14, 5).translate(s * 0.2, 3.1, 0);
-    parts.push([scroll, IRON], [lathe([[0.03, 0], [0.1, 0.05], [0.1, 0.08], [0, 0.08]], 10).translate(s * 0.52, 3.18, 0), IRON]);
-    globe(s * 0.52, 3.43);
+    const arm = new THREE.CatmullRomCurve3([[0.08, 1.75], [0.35, 1.6], [0.62, 1.68], [0.72, 1.92], [0.72, 2.08]].map(([x, y]) => new THREE.Vector3(s * x, y, 0)));
+    parts.push([new THREE.TubeGeometry(arm, 12, 0.04, 6), IRON], [new THREE.TorusGeometry(0.13, 0.022, 5, 14, 5).translate(s * 0.34, 1.78, 0), IRON]);
+    lantern(s * 0.72, 2.06);
   }
   const geo = model(THREE, parts), c = geo.attributes.color.array;
   for (let i = 0; i < c.length; i++) if (c[i - (i % 3)] > 0.5) c[i] *= 4; // what shines at night: see shining()

@@ -34,7 +34,7 @@ import { drawPillarQuay, drawPillars, drawPosts, FRONT, KERB, pillarQuay, POST_I
 import { onNewEdge } from '../landmarks/flood-wall.js';
 import { byParkDeck } from '../yards/ringon-park.js';
 import { drawFlushEdge, PROUD } from '../bridges/flush-edge.js';
-import { drawBank, drawTownWall, planMoat } from '../bridges/moat.js';
+import { drawBank, drawTownWall, planMoat, TOWN_FACE } from '../bridges/moat.js';
 import { SLOPE_BARS, drawOldSlope, eriksbergShore, noGrass, slopeAt } from '../bridges/eriksberg-slipway.js';
 import { byStep, drawCorner, EDGE, HOLE, inCorner, lampsAbove, outside } from '../bridges/moat-steps.js';
 import { buildShore } from '../bridges/shore.js';
@@ -291,7 +291,7 @@ export default {
     instances(ctx, group, 'bridge-columns-tall', new THREE.CylinderGeometry(0.95, 0.95, 1, 16).translate(0, 0.5, 0), C.pylon, tall, stone);
     instances(ctx, group, 'jetty-piles', new THREE.CylinderGeometry(0.16, 0.16, 1, 8, 1, true).translate(0, 0.5, 0), C.pile, piles, stone);
     instances(ctx, group, 'mooring-piles', new THREE.CylinderGeometry(0.28, 0.28, 1, 12).translate(0, 0.5, 0), C.mooring, moorings, stone);
-    instances(ctx, group, 'bridge-balusters', balusterGeometry(THREE), '#9d958b', old.balusters);
+    instances(ctx, group, 'bridge-balusters', balusterGeometry(THREE), '#8a7265', old.balusters);
     addLamps(ctx, group, old.lamps);
     const cast = railGeometries(THREE, iron.turn);
     instances(ctx, group, 'iron-posts', cast.post, C.iron, iron.posts);
@@ -423,13 +423,14 @@ function lampsOutOfWater(lamps, decks, shore, deckAt) {
 const C = {
   ...RAIL_COLOURS, asphalt: '#4b4e53', paving: '#a8a194', cycle: CYCLE_PAINT, red: '#6f4540', plaza: '#968b81', setts: '#968b81', steel: '#3a3530', gap: '#0d0d0d', wood: '#7d7568', plank: '#c1ad8e',
   concrete: '#b4b3ac', pier: '#8b8a83', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', sage: '#717b72', moss: '#5b7353', line: '#d9d9d2', earth: '#566a35',
+  redstone: '#8d7467', 'red-pale': '#9a8172', 'red-dark': '#7c6457', 'red-joint': '#40322b', // Kungsportsbron (../bridges/stone.js)
   pylon: '#a39b91', truss: '#88bbb6', cable: '#d3e4ea', hull: '#efe9da', // the two great bridges (../bridges/great.js)
   post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', slip: '#84827e', worn: '#8d8a84', 'old-rust': '#7a4f3f', shade: '#1b231e', pane: '#3d484f', chain: '#26282a', alu: '#a3a5a3', buoy: '#d06e4c', faded: '#d8a48c', rubble: '#6b6258', riprap: '#736e66', shingle: '#7a7772', gravel: '#857e75', turf: '#6d7f43', gneiss: '#888680', 'damp-gneiss': '#74736c', 'wet-gneiss': '#55564d', sand: '#c0b193', 'pipe-blue': '#6d9bb8', 'pale-green': '#9cc79d', rusty: '#9d8068', fresh: '#d3d0c7', 'lift-glass': '#64808b', // along the water (../bridges/edges.js)
 };
 
 // Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
 const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8, EARTH = 9, TOWER = 10;
-const MADE_OF = { asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, fresh: TOWER, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, sand: EARTH, gravel: EARTH, gneiss: COLUMN, 'damp-gneiss': COLUMN, 'wet-gneiss': COLUMN, 'pipe-blue': PAINT, 'pale-green': PAINT, rusty: PAINT, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, shingle: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, 'old-rust': PAINT, chain: PAINT, alu: PAINT };
+const MADE_OF = { redstone: GRANITE, 'red-pale': GRANITE, 'red-dark': GRANITE, 'red-joint': GRANITE, asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, fresh: TOWER, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, sand: EARTH, gravel: EARTH, gneiss: COLUMN, 'damp-gneiss': COLUMN, 'wet-gneiss': COLUMN, 'pipe-blue': PAINT, 'pale-green': PAINT, rusty: PAINT, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, shingle: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, 'old-rust': PAINT, chain: PAINT, alu: PAINT };
 
 // Photographed walls, coping stones, concrete, what the streets are paved with, and the banks (core/materials.js); "sort" in the shader is the place in this list.
 const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts', 'lawn', 'soil', 'rubble'];
@@ -528,14 +529,14 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
         }
         else if (kind == ${PATH}) diffuseColor.rgb *= (SETTS(vColor.r) ? 0.45 + 0.75 * detail.b : 0.7 + 0.6 * detail.r) * (0.8 + 0.4 * tone);
         else if (kind == ${GRANITE}) {
-          // Courses of blocks, each row shifted; on top, one row of long slabs. The palest is cut smooth, in long stones without courses (stone.js).
-          bool dressed = vColor.r > 0.5, fitted = vColor.r < 0.2, plain = level || dressed;
+          // Courses of blocks, each row shifted; on top, one row of long slabs. The palest is cut smooth, in long stones without courses (iron.js, vasa.js). The red is built stone by stone (stone.js).
+          bool red = vColor.r > 1.7 * vColor.b, dressed = !red && vColor.r > 0.5, fitted = !red && vColor.r < 0.2, plain = level || dressed || red;
           if (dressed) diffuseColor.rgb *= 0.62;
           float row = plain ? 0.0 : floor(v / 0.44), size = plain ? 1.7 : 1.25;
           float x = u + row * 0.47 + 0.3 * dice(vec2(row, 7.0));
-          float joint = fitted ? 0.0 : max(stripes(x, size, dressed ? 0.008 : 0.018, wu), plain ? 0.0 : stripes(v, 0.44, 0.016, wv));
+          float joint = fitted || red ? 0.0 : max(stripes(x, size, dressed ? 0.008 : 0.018, wu), plain ? 0.0 : stripes(v, 0.44, 0.016, wv));
           float drawn = plain ? 1.0 : 1.0 - photoOn; // the photo of a wall has its own blocks and joints
-          float own = dice(vec2(floor(x / size), row));
+          float own = red ? vColor.g : dice(vec2(floor(x / size), row));
           if (!fitted) diffuseColor.rgb *= mix(1.0, 0.8 + 0.42 * own, drawn) * mix(0.72 + 0.56 * detail.r, 1.0, photoOn) * (0.85 + 0.3 * tone);
           diffuseColor.rgb *= 1.0 - 0.6 * joint * drawn;
           if (fitted) {
@@ -638,7 +639,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
           float rag = damp + 0.6 * (textureLod(blotches, vec2(spot.x * 0.09, v * 0.05), 0.0).x - 0.5) + 0.25 * (detail.r - 0.5);
           diffuseColor.rgb *= mix(vec3(1.0), vec3(0.5, 0.49, 0.45), 1.0 - smoothstep(0.4 + 0.35 * rag, 0.62 + 0.45 * rag, above));
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.03, 0.042, 0.017), 0.85 * (1.0 - smoothstep(0.1 + 0.15 * rag, 0.24 + 0.4 * rag, above)));
-          rough = mix(rough, sort == 8 ? 0.5 : 0.16, 1.0 - smoothstep(0.3, 0.5 + 0.4 * damp, above)); // still wet from the last wave
+          rough = mix(rough, ${real ? 'sort == 8 ? 0.5 : 0.16' : '0.52'}, 1.0 - smoothstep(0.3, 0.5 + 0.4 * damp, above)); // still wet from the last wave; Standard's sketch of a gloss turns white at a slant
         }
       }`);
     sh.fragmentShader = sh.fragmentShader
@@ -1532,8 +1533,10 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
         continue;
       }
       if (under) { // below a bridge: the bare wall
-        structure.quad(aix, foot, aiz, bix, foot, biz, bix, e.g - 0.05, biz, aix, e.g - 0.05, aiz, 'granite');
-        structure.quad(aix, e.g - 0.05, aiz, bix, e.g - 0.05, biz, box, e.g - 0.05, boz, aox, e.g - 0.05, aoz, 'granite');
+        const face = e.side === 'wall' ? TOWN_FACE : IN, y = e.g - 0.05; // flush with the wall it carries on
+        const [sx, sz, tx, tz] = [ax - pa * face, az - qa * face, bx - pb * face, bz - qb * face];
+        structure.quad(sx, foot, sz, tx, foot, tz, tx, y, tz, sx, y, sz, 'granite');
+        structure.quad(sx, y, sz, tx, y, tz, box, y, boz, aox, y, aoz, 'granite');
         continue;
       }
       const planks = planksAt((ax + bx) / 2, (az + bz) / 2);
