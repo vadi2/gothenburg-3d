@@ -17,6 +17,8 @@ const BED = { tram: 1.5, standard_gauge: 2.1 }, FLAT = 0.4, FOOT = 2.8, ACROSS =
 const LANE = 0.6, OFF = 2;             // m beside a carriageway where tracks still lie in its asphalt, without a bed (track-beds.js), and m from there until a path is as high as the bed
 const EVERY = 0.35, ALONG = 1.5, FINE = 0.008; // m between two looks along the path, where it crosses a street and where it follows one, and how far from the real height a straight piece may be
 const NARROW = 0.8, STONE = 0.2, UNDERLAP = 0.06; // m between a path and a kerb: more can be grass; as wide as the kerbstone, which covers a smaller gap; m that the filling reaches under the path
+const LEAST = 0.18, ALIKE = 0.87, STEEPEST = 1.5; // slant (m along the path for each metre across) from which its sections turn with the kerb; cosine between path and street from which it runs beside it; the most that they turn
+const TURN = 0.85, STRAIGHT = 0.9;     // m that the edge of a path may run ahead for each metre along it, or sections would cross; cosine up to which the next path goes straight on
 const LOOK = 2.5, SHORTEST = 1, BESIDE = 0.2; // m between two looks along the path, m of the shortest filling; sine of the angle up to which a street runs beside it
 
 /** m that a path lies higher, `over` m from the street's edge. level: beside a lane without a kerb, which it meets as high as the asphalt. */
@@ -33,7 +35,7 @@ const bedAt = (over) => TOP * Math.max(0, Math.min(1, (FOOT - over) / (FOOT - FL
 
 /** segments: of roads.json. owns(s): is it drawn as a deck? Those have no kerbs here. onGround(s): where the tracks of a deck lie on the ground, as lines of x, z. hidden(x, z): does the asphalt of a junction cover paths there? */
 export function pathRise(segments, owns = () => false, onGround = () => [], hidden = () => false) {
-  const grid = new Grid(20), Piece = lightClass('ax', 'az', 'ux', 'uz', 'len', 'hw', 'from');
+  const grid = new Grid(20), sections = new Grid(10), ends = pathEnds(segments), Piece = lightClass('ax', 'az', 'ux', 'uz', 'len', 'hw', 'from');
   function add(s, line, hw, bed, lane = false) {
     const m = hw + LEVEL;
     let from = 0;
@@ -74,7 +76,9 @@ export function pathRise(segments, owns = () => false, onGround = () => [], hidd
   /** m that a cycle path lies higher at x, z: a piece of it from a to b, `half` m wide to each side. As shape() lays it, straight from edge to edge. */
   function at(x, z, ax, az, bx, bz, half) {
     if (!grid.near(x, z, 2 * half).length) return 0;
-    const len = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / len, uz = (bz - az) / len, off = Math.max(-half, Math.min(half, (z - az) * ux - (x - ax) * uz));
+    const len = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / len, uz = (bz - az) / len, slanted = sections.at(x, z);
+    if (slanted.length) { const up = bySections(slanted, x, z, ax, az, ux, uz, half); if (up !== null) return up; }
+    const off = Math.max(-half, Math.min(half, (z - az) * ux - (x - ax) * uz));
     const edge = (o) => { const px = x - uz * (o - off), pz = z + ux * (o - off); return above(grid.at(px, pz), px, pz, ux, uz); };
     const l = edge(-half), r = edge(half);
     return l + ((r - l) * (off + half)) / (2 * half);
@@ -105,14 +109,92 @@ export function pathRise(segments, owns = () => false, onGround = () => [], hidd
     return { streets: [...streets], parts, step };
   }
 
-  /** Line xz of a path of this width with points added where it climbs: { xz, lifts: m at the left and right edge of each point }, or null if it is level. */
+  /** m along the path for each metre to its left that the kerb or the bed at x, z runs, which a path in the direction ux, uz crosses: 0 where there is none, or it runs beside the path. */
+  function slantAt(list, x, z, ux, uz) {
+    let over = LEVEL, best = 0;
+    for (const q of list) {
+      if (q.lane) continue;
+      const cos = q.ux * ux + q.uz * uz, sin = q.uz * ux - q.ux * uz;
+      if (Math.abs(cos) > ALIKE) continue;
+      const dx = x - q.ax, dz = z - q.az, t = Math.max(0, Math.min(q.len, dx * q.ux + dz * q.uz)), off = Math.hypot(dx - q.ux * t, dz - q.uz * t) - q.hw;
+      if (off < over) { over = off; best = Math.max(-STEEPEST, Math.min(STEEPEST, cos / sin)); }
+    }
+    return over > PAVED ? (best * (LEVEL - over)) / (LEVEL - PAVED) : best;
+  }
+
+  /**
+   * As shape(), where the path crosses a kerb at a slant: its sections lie along the kerb there, not square to the path, or one half of it would be down in the street already while the
+   * other still lies behind the kerb, and the paving comes through. slants: of each section, as slantAt() gives them. Null where it crosses nothing so.
+   */
+  function slanted(xz, width, spans) {
+    const h = width / 2, rows = [];
+    if (!spans.some((o) => o?.streets.some((q) => { const cos = Math.abs(q.ux * o.ux + q.uz * o.uz); return !q.lane && cos > LEAST && cos < ALIKE; }))) return null;
+    let any = false, gone = 0;
+    for (let i = 0; i + 3 < xz.length; i += 2) {
+      const x = xz[i], z = xz[i + 1], { ux, uz, len, streets, parts } = spans[i / 2], last = i + 5 > xz.length, at = [0];
+      if (len < 1e-6) continue;
+      for (let k = 0; k < parts.length; k += 2) { const n = Math.ceil((parts[k + 1] - parts[k]) / EVERY); for (let m = 0; m <= n; m++) at.push(parts[k] + ((parts[k + 1] - parts[k]) * m) / n); }
+      if (last) at.push(len);
+      at.forEach((t, k) => {
+        if (k && t - at[k - 1] < 0.01) { if (t < len || !last) return; rows.pop(); }
+        if (t > len - 0.01 && !last) return; // the next piece begins there
+        const px = x + ux * t, pz = z + uz * t, slant = streets.length ? slantAt(grid.at(px, pz), px, pz, ux, uz) : 0;
+        if (Math.abs(slant) > LEAST) any = true;
+        rows.push({ x: px, z: pz, ux, uz, slant, m: gone + t, corner: k === 0 || t === len });
+      });
+      gone += len;
+    }
+    if (!any || rows.length < 2) return null;
+    // Square where another path meets it from the side.
+    for (const [row, way] of [[rows[0], -1], [rows.at(-1), 1]]) if (!ends.goesOn(row.x, row.z, row.ux * way, row.uz * way)) row.slant = 0;
+    const calm = (a, b) => { const most = (TURN * Math.abs(b.m - a.m)) / h; b.slant = Math.max(a.slant - most, Math.min(a.slant + most, b.slant)); };
+    const from = rows[0].slant;
+    for (let i = rows.length - 1; i > 0; i--) calm(rows[i], rows[i - 1]);
+    if (Math.abs(rows[0].slant - from) > 1e-9 && rows.length > 2) rows[0].slant = from; // both ends stay as the next path has them
+    for (let i = 1; i < rows.length - 1; i++) calm(rows[i - 1], rows[i]);
+    for (const r of rows) {
+      const along = r.slant * h, edge = (side) => { const px = r.x + (-r.uz * h + r.ux * along) * side, pz = r.z + (r.ux * h + r.uz * along) * side; return above(grid.at(px, pz), px, pz, r.ux, r.uz); };
+      r.l = edge(1); r.r = edge(-1);
+    }
+    // Only the sections that a straight piece between their neighbours would miss.
+    const kept = [rows[0]], fits = (p, q, next, k) => Math.abs(q.l - p.l - (next.l - p.l) * k) < FINE && Math.abs(q.r - p.r - (next.r - p.r) * k) < FINE && Math.abs(q.slant - p.slant - (next.slant - p.slant) * k) < 0.06;
+    for (let a = 0, i = 1; i < rows.length; i++) {
+      const next = rows[i + 1], p = rows[a];
+      let keep = !next || rows[i].corner || i - a > 20;
+      for (let k = i; k > a && !keep; k--) keep = !fits(p, rows[k], next, (rows[k].m - p.m) / (next.m - p.m));
+      if (keep) { kept.push(rows[i]); a = i; }
+    }
+    for (let i = 1; i < kept.length; i++) {
+      const a = kept[i - 1], b = kept[i], m = h * (1 + STEEPEST);
+      if (a.slant || b.slant) sections.insert({ a, b, h }, Math.min(a.x, b.x) - m, Math.min(a.z, b.z) - m, Math.max(a.x, b.x) + m, Math.max(a.z, b.z) + m);
+    }
+    return { xz: Float64Array.from(kept.flatMap((r) => [r.x, r.z])), lifts: kept.flatMap((r) => [r.l, r.r]), slants: kept.map((r) => r.slant) };
+  }
+  /** at() where the sections of the path from ax, az in the direction ux, uz are slanted: as high as it is laid. Null where they are not. */
+  function bySections(list, x, z, ax, az, ux, uz, half) {
+    for (const { a, b, h } of list) {
+      if (Math.abs(h - half) > 0.01 || Math.abs((a.x - ax) * uz - (a.z - az) * ux) > 0.05 || Math.abs((b.x - ax) * uz - (b.z - az) * ux) > 0.05) continue;
+      const len = Math.hypot(b.x - a.x, b.z - a.z), vx = (b.x - a.x) / len, vz = (b.z - a.z) / len;
+      const dx = x - a.x, dz = z - a.z, off = Math.max(-h, Math.min(h, dz * vx - dx * vz)), k = (dx * vx + dz * vz - a.slant * off) / (len + (b.slant - a.slant) * off); // off: to the left
+      if (k < -1e-6 || k > 1 + 1e-6) continue;
+      const l = a.l + (b.l - a.l) * k, r = a.r + (b.r - a.r) * k;
+      return r + ((l - r) * (off + h)) / (2 * h);
+    }
+    return null;
+  }
+
+  /** Line xz of a path of this width with points added where it climbs: { xz, lifts: m at the left and right edge of each point, slants: see slanted() }, or null if it is level. */
   function shape(xz, width) {
-    const out = [], lifts = [], h = width / 2;
+    const out = [], lifts = [], h = width / 2, spans = [];
+    for (let i = 0; i + 1 < xz.length; i += 2) {
+      const more = i + 3 < xz.length, j = more ? i : i - 2, dx = xz[j + 2] - xz[j], dz = xz[j + 3] - xz[j + 1], len = Math.hypot(dx, dz) || 1, ux = dx / len, uz = dz / len;
+      spans.push({ ux, uz, len, ...crossed(xz[i], xz[i + 1], ux, uz, more ? len : 0.01, h) });
+    }
+    const turned = slanted(xz, width, spans);
+    if (turned) return turned;
     let any = false;
     for (let i = 0; i + 1 < xz.length; i += 2) {
-      const x = xz[i], z = xz[i + 1], more = i + 3 < xz.length, j = more ? i : i - 2;
-      const dx = xz[j + 2] - xz[j], dz = xz[j + 3] - xz[j + 1], len = Math.hypot(dx, dz) || 1, ux = dx / len, uz = dz / len;
-      const { streets, parts, step } = crossed(x, z, ux, uz, more ? len : 0.01, h);
+      const x = xz[i], z = xz[i + 1], more = i + 3 < xz.length, { ux, uz, len, streets, parts, step } = spans[i / 2];
       const look = (t) => { const px = x + ux * t, pz = z + uz * t; return [t, above(streets, px - uz * h, pz + ux * h, ux, uz), above(streets, px + uz * h, pz - ux * h, ux, uz)]; };
       const put = ([t, l, r]) => { out.push(x + ux * t, z + uz * t); lifts.push(l, r); if (l || r) any = true; };
       put(parts.length ? look(0) : [0, 0, 0]);
@@ -195,4 +277,17 @@ export function pathRise(segments, owns = () => false, onGround = () => [], hidd
     return out;
   }
   return { at, shape, strips };
+}
+
+/** Where cycle paths end on the map: goesOn(x, z, ux, uz): does one run straight on there in that direction, or nothing meet it? */
+function pathEnds(segments) {
+  const nodes = new Map(), key = (x, z) => `${Math.round(x * 10)},${Math.round(z * 10)}`;
+  for (const { t, c, w, tu, p } of segments) if (t === 'road' && !tu && (c === 'cycleway' || (c === 'path' && w))) {
+    const n = p.length;
+    for (const [i, j] of [[0, 2], [n - 2, n - 4]]) {
+      const k = key(p[i] / 10, -p[i + 1] / 10), dx = p[j] - p[i], dz = p[i + 1] - p[j + 1], len = Math.hypot(dx, dz) || 1;
+      if (nodes.has(k)) nodes.get(k).push([dx / len, dz / len]); else nodes.set(k, [[dx / len, dz / len]]);
+    }
+  }
+  return { goesOn(x, z, ux, uz) { const arms = nodes.get(key(x, z)); return !arms || arms.length < 2 || arms.some(([vx, vz]) => vx * ux + vz * uz > STRAIGHT); } };
 }
