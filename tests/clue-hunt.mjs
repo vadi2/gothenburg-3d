@@ -518,6 +518,10 @@ async function first() { // Somebody who has never seen it
   same('Enter held down asks for one hint, not for all, and the focus stays on that button', [(await hints()).length, await at()], [2, 'Hint']);
   await page.keyboard.up('Enter');
   same('of the clue only the new hint is read out', await aloud(), (await hints())[1]);
+  await page.evaluate(() => { const { hunt } = window.__game.ctx; hunt.show(false, true); });
+  check('switched off, that is read out', (await aloud()).startsWith('The clues are off.'), await aloud());
+  await page.evaluate(() => { const { hunt } = window.__game.ctx; hunt.show(true); });
+  same('and on again, all of the clue', await aloud(), (await hints()).join(' '));
   await page.evaluate(() => { window.heard = 0; new MutationObserver(() => { heard++; }).observe(document.getElementById('clue-hunt-aloud'), { childList: true, characterData: true, subtree: true }); const { ctx } = window.__game, line = document.querySelector('#clue-hunt .where').textContent; ctx.player.position.x += 400; ctx._update(0.3); window.moved = document.querySelector('#clue-hunt .where').textContent !== line; });
   same('how far it is changes on the way without being read out', await page.evaluate(() => [moved, heard, !!document.querySelector('#clue-hunt [aria-live]')]), [true, 0, false]);
   same('its count is read out, too', await page.getAttribute('#clue-hunt .count', 'aria-label'), `0 of ${clues.length}. Open the album (J)`);
@@ -551,6 +555,21 @@ async function measure(name) {
   if (r.left < 0 || r.right > innerWidth || r.bottom > innerHeight || [...c.querySelectorAll('button')].filter((b) => b.checkVisibility()).map((b) => b.getBoundingClientRect()).some((b) => b.bottom > r.bottom + 1 || b.right > r.right + 1)) bad.push('sticks out');
   return bad.map((b) => `${innerWidth} x ${innerHeight}, ${name}: ${b}`);
 }
+
+/** In the page, with a find on the card: whether it would hold the names of all the others, too, in the window as it is now. */
+function names(all) {
+  const texts = document.querySelector('#clue-hunt.found .texts'), line = texts?.querySelector('strong'), own = line?.textContent;
+  if (!line) return ['no find to put the names in'];
+  const cut = all.filter((name) => {
+    line.textContent = name;
+    dispatchEvent(new Event('resize')); // the card makes room
+    return Math.max(...[...texts.children].map((e) => e.offsetHeight)) - texts.clientHeight > 2;
+  });
+  line.textContent = own;
+  dispatchEvent(new Event('resize'));
+  return cut.map((name) => `${innerWidth} x ${innerHeight}: a find called ${name} is cut`);
+}
+const NAMES = clues.map(({ id }) => story.get(id).name.replace(/ \(.*\)$/, ''));
 
 /** On every size of phone, in both languages, with the longest clue, the news on and off: nothing over anything, and all of it readable. */
 async function sizes() {
@@ -616,6 +635,10 @@ async function sizes() {
     await page.evaluate(([x, z]) => { const { ctx } = window.__game; ctx.player.position.set(x + 5, 0, z); ctx.hunt.guess(); }, story.get(id).at[0]);
     same(`and found, ${lang}`, await placeOf(page), null);
     await look('a find');
+    for (const [width, height] of [[360, 640], [412, 780], [780, 360], [667, 375]]) {
+      await page.setViewportSize({ width, height });
+      faults.push(...await page.evaluate(names, NAMES));
+    }
     await page.setViewportSize({ width: 360, height: 640 });
     await page.evaluate(() => document.querySelector('#clue-hunt .main').click());
     await page.evaluate(() => { const { hunt } = window.__game.ctx; hunt.hint(); hunt.hint(); });
@@ -676,6 +699,10 @@ async function windows() {
     await page.evaluate(() => document.querySelector('#histories .card:not([hidden]) .close, #histories .card:not([hidden]) button')?.click()); // its story lies in the same place
     await name();
     await look('a find');
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      faults.push(...await page.evaluate(names, NAMES));
+    }
     same(`nothing under the card in small windows, ${lang}`, faults, []);
     same('no errors', errors, []);
     await context.close();

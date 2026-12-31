@@ -55,7 +55,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
   root.append(head, texts, acts, say, more);
   document.body.append(root, aloud);
   keepToItself(root);
-  root.addEventListener('keydown', (e) => { if (e.repeat && e.code === 'Enter') e.preventDefault(); }); // held down, it does not press the next button, too
+  root.addEventListener('keydown', (e) => { if (e.repeat && e.key === 'Enter') e.preventDefault(); }); // held down, it does not press the next button, too
 
   let on = false, clue = null, won = null, offer = null; // the clue one is at; the one just found { clue, x, z }; one that is far away
   let from = null, last = NaN, stood = 0, wait = 0, passed = Infinity, answered = 0, unfolded = false, shut = false, pad = null, note = 0;
@@ -86,7 +86,12 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
   new ResizeObserver(() => requestAnimationFrame(room)).observe(texts); // shown again after a story lay over it, or an answer of three lines
   const link = (text, run) => button('link', text, '', run);
   const words = (b) => b.firstChild.textContent; // without its key, which is another on a gamepad
-  const read = (text) => { if (aloud.textContent !== text) aloud.textContent = text; };
+  let heard = []; // the lines read out before
+  function read() {
+    const lines = [...texts.querySelectorAll('p:not(.where), strong')].map((e) => e.textContent), fresh = lines.filter((line) => !heard.includes(line));
+    if (fresh.length) aloud.textContent = fresh.join(' ');
+    heard = lines;
+  }
   function draw() {
     const keys = root.querySelector(':focus-visible'); // somebody who uses the keyboard: the button they pressed is about to go
     pad = !!ctx.pad;
@@ -115,7 +120,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
       more.replaceChildren(link(t('Just explore'), leave));
     }
     if (keys && !keys.isConnected) ([...root.querySelectorAll('.acts button, .more button')].find((b) => words(b) === words(keys)) ?? acts.querySelector('button')).focus();
-    read(clue ? clue[lang][album.hints(clue.id) - 1] : [...texts.querySelectorAll('p, strong')].map((e) => e.textContent).join(' '));
+    read();
     room();
   }
   const left = () => known.filter(({ id }) => !album.has(id)).length;
@@ -328,7 +333,9 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
         texts.replaceChildren(el('p', '', t('The clues are off. “Clues” in the menu brings them back.')));
         note = setTimeout(() => { root.hidden = true; }, NOTE * 1000);
       }
-      read(saying ? texts.textContent : '');
+      aloud.textContent = '';
+      heard = [];
+      if (saying) read();
       if (on && from) draw();
       if (!on) page.close();
     },
