@@ -52,7 +52,7 @@ export function wayOf(p) {
 
 /**
  * On the map a stair begins in the middle of the street it leads to, and may cross others: the parts of it that lie clear of the
- * asphalt. At their ends the edges do too, unless that costs more than LOST metres: there it runs along a street. half: half its width.
+ * asphalt. At their ends the edges do too, unless that costs more than LOST metres at that end: there it runs along a street. half: half its width.
  * Where a street ends at the stair, the stair begins right there: no asphalt lies past that end.
  */
 export function offTheStreet(ctx, line, half) {
@@ -85,7 +85,9 @@ export function offTheStreet(ctx, line, half) {
     let a = from, b = i;
     while (a < b && !edges(a)) a++;
     while (b > a && !edges(b)) b--;
-    if (b - a < 2 || ((i - from - b + a) * way.length) / n > LOST) { a = from; b = i; }
+    const far = (k) => (k * way.length) / n > LOST, whole = b - a < 2;
+    if (whole || far(a - from)) a = from;
+    if (whole || far(i - b)) b = i;
     if (b - a >= 2 || (!a && b === n)) {
       const s0 = (a / n) * way.length, s1 = (b / n) * way.length, stops = [s0, ...between(cuts, s0, s1), s1];
       for (let i = 0; i + 1 < stops.length; i++) parts.push([stops[i], stops[i + 1]]);

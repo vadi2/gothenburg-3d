@@ -83,6 +83,8 @@ check(levelsOf(wayOf([0, 0, 20, 0]), HALF, (x) => (x < 10 ? 0 : 4)).length === 0
   const dead = { ...street, drawn: [[-20, 0, 0, 0]] }, onward = { ...street, drawn: [[0, 0, 0, 20]] };
   check(short(offTheStreet(ctx(dead), [0, 0, 10, 0], HALF)) === '0.0,0.0,10.0,0.0', 'a street that ends at the stair: no gap between them');
   check(short(offTheStreet(ctx(dead, onward), [0, 0, 10, 0], HALF)) === '3.5,0.0,10.0,0.0', 'a street that turns there: the stair begins at its kerb');
+  const [[from]] = offTheStreet(ctx({ ...dead, drawn: [[-20, -5, 0, 0]] }, { ...street, drawn: [[10, 3.8, 20, 3.8]] }), [0, 0, 20, 0], HALF);
+  check(from > 0.1 && from < 0.6, `a street that ends there at an angle, another along the far end: the edges stay clear of the first (from ${from.toFixed(2)} m)`);
   const [[x]] = offTheStreet(ctx(street), [0, 0, 10, 10], HALF);
   check(x > 3.7 && x < 4, `a street at an angle: the edges stay clear of it too (from ${x.toFixed(2)} m)`);
   check(short(offTheStreet(ctx(street), [3.5, -8, 3.5, 8], HALF)) === '3.5,-8.0,3.5,8.0', 'close along a street: the stair stays');
