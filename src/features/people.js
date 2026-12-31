@@ -342,35 +342,50 @@ export default {
     const inWay = (x, z, dx, dz) => solidAt(x, z) || ctx.postAt?.(x, z, 0.25, dx, dz);
     /** Room for a chat circle: nothing solid within arm's length either. */
     const cramped = (x, z) => badSpot(x, z) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => solidAt(x + i, z + j));
-    // ---------- Wide pavements: who walks there keeps to a lane of their own, clear of trees, lamps and tables from end to end.
-    const narrow = []; let measured = 0; // paths near the visitor whose width is not known yet; how many things stood in the street when they were measured
-    function measureWidths() {
+    // ---------- Wide pavements: who walks there keeps to a lane of their own, clear of trees, lamps and tables.
+    const narrow = []; let measured = 0, low = false, unsorted = false; // paths near the visitor whose width is not known yet, the nearest last; how many things stood in the street when they were measured; is the crowd in view?
+    function measureWidths(fx, fz) {
       if (!ctx.postsIndexed) return;
       if (ctx.posts.length !== measured) { // a list more has been indexed
         measured = ctx.posts.length; narrow.length = 0;
         for (const c of active) queueWidths(c);
       }
-      const until = performance.now() + (ctx.timings.ready ? 0 : 6); // one path in a frame, well ahead of the visitor
+      if (unsorted) { unsorted = false; const far = (e) => Math.hypot(e.xz[0] - fx, e.xz[1] - fz); narrow.sort((a, b) => far(b) - far(a)); }
+      const until = performance.now() + (ctx.loading.active ? 50 : 0); // one path in a frame, well ahead of the visitor
       while (narrow.length) {
         const e = narrow.pop();
-        e.lanes = isOpen(e) ? freeLanes(e, solidAt, inLane, onCyclePath, byPost) : null;
+        e.lanes = isOpen(e) ? freeLanes(e, solidAt, inLane, onCyclePath, byPost) : null; e.measured = measured;
         if (performance.now() >= until) break;
       }
     }
-    function queueWidths(c) { for (const e of c.items) if (e.wide) narrow.push(e); }
-    /** How far to the right of their place on the path itself those of g walk, on a wide pavement. */
+    function queueWidths(c) { for (const e of c.items) if (e.wide && e.measured !== measured) { narrow.push(e); unsorted = true; } }
+    ctx.waitFor('pavement widths', () => low && ctx.postsIndexed && narrow.length > 0);
+    /** How far to the right g walks in a stretch of path e with these free lanes, or in one without. */
+    function placeIn(g, e, dir, free) {
+      if (!free) return g.lane * e.hw + dir * e.off;
+      const edge = g.members.length > 1 && free.length > 3 ? 1 : 0;
+      return dir * free[edge + Math.round((dir > 0 ? g.side : 1 - g.side) * (free.length - 1 - 2 * edge))];
+    }
+    /** How far to the right of their place on the path itself those of g walk, on a wide pavement. Sets g.clear: nothing stands in their way here, and g.spare: m to their left where they may overtake. */
     function besides(g) {
-      const { lanes, len, a, b } = g.e;
+      const { e, dir } = g, { lanes, len } = e;
+      g.clear = false; g.spare = 9;
       if (!lanes) return 0;
-      const part = len / lanes.length, last = lanes.length - 1, here = Math.max(0, Math.min(last, Math.floor(g.s / part)));
-      const next = here + g.dir, to = g.dir > 0 ? (here + 1) * part - g.s : g.s - here * part; // m to where the next stretch begins
-      const free = lanes[to < 3 && lanes[next] ? next : here];
-      if (!free) return 0;
-      const edge = g.members.length > 1 && free.length > 3 ? 1 : 0, k = edge + Math.round((g.dir > 0 ? g.side : 1 - g.side) * (free.length - 1 - 2 * edge));
-      const o = g.dir * free[k] - g.lane * g.e.hw - g.dir * g.e.off;
-      if (next < 0 || next > last ? (g.dir > 0 ? b : a).some((e) => e !== g.e && e.lanes) : lanes[next]) return o;
-      const most = 0.3 + to * 0.6; // back to the path in time, where it gets narrow
-      return Math.max(-most, Math.min(most, o));
+      const part = len / lanes.length, i = Math.max(0, Math.min(lanes.length - 1, Math.floor(g.s / part))), own = placeIn(g, e, dir, null);
+      const to = Math.max(0, dir > 0 ? (i + 1) * part - g.s : g.s - i * part); // m to where the next stretch begins
+      let here = lanes[i], next = lanes[i + dir], then = e, way = dir;
+      if (next === undefined) { // on another path
+        const node = dir > 0 ? e.b : e.a;
+        if (!node.includes(g.next)) g.next = nextPath(g, node);
+        then = g.next;
+        if (then) { way = then.a === node ? 1 : -1; next = way > 0 ? then.lanes?.[0] : then.lanes?.at(-1); } else { then = e; next = here; } // they will turn back
+      }
+      g.clear = !!here && (to >= 3 || !!next);
+      const place = placeIn(g, e, dir, here), goal = placeIn(g, then, way, next), most = 0.3 + to * 0.5; // over to the next place in time
+      const left = here ? (dir > 0 ? here[0] : -here.at(-1)) : own, right = here ? (dir > 0 ? here.at(-1) : -here[0]) : own;
+      const at = Math.max(left, Math.min(right, Math.max(goal - most, Math.min(goal + most, place)))); // but not before there is room for it
+      if (here) g.spare = at - left;
+      return at - own;
     }
     const inPlaza = (it, x, z) => pointInRing(x, z, it.rings[0]) && !it.rings.slice(1).some((r) => pointInRing(x, z, r));
     function plazaPoint(it, standing, room = 0.25) {
@@ -428,7 +443,7 @@ export default {
       for (const g of groups) embody(g);
     }, { standard: true });
     // Every field any mode uses, so that all groups have one shape: many shapes made the step below clearly slower.
-    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, hemmed: u, it: u, side: u, wide: u, behind: 0, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, lawn: u, deck: u, pram: u, cases: u,
+    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, hemmed: u, it: u, side: u, wide: u, behind: 0, clear: u, spare: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, lawn: u, deck: u, pram: u, cases: u,
       place: u, waiting: u, idle: u, asked: u, lead: u, way: u, k: u, arrive: u, faces: u, ended: u, pace: u, car: u, rise: u, deckY: u, next: u, lit: u, kerb: u, looks: u, bold: u, boldTo: u, hurry: u, aim: u, sway: u, stood: u };
     /** Some of those who walk push a pram. Not a matter of rand(), whose order decides where everybody is. */
     function maybePram(g) {
@@ -736,15 +751,18 @@ export default {
     }
     // At a junction the next path is picked in proportion to how busy it is, which keeps the crowd
     // where the density map wants it instead of letting it diffuse into the side streets.
-    function nextEdge(g) {
-      const e = g.e, node = g.dir > 0 ? e.b : e.a;
-      let sum = 0, choice = node.includes(g.next) && isOpen(g.next) ? g.next : null;
-      g.next = null;
-      if (!choice) for (const o of node) {
-        if (o === e || !isOpen(o) || ((g.pram || g.cases) && o.steps)) continue;
+    function nextPath(g, node) {
+      let sum = 0, choice = null;
+      for (const o of node) {
+        if (o === g.e || !isOpen(o) || ((g.pram || g.cases) && o.steps)) continue;
         sum += o.w;
         if (rand() * sum < o.w) choice = o;
       }
+      return choice;
+    }
+    function nextEdge(g) {
+      const e = g.e, node = g.dir > 0 ? e.b : e.a, choice = node.includes(g.next) && isOpen(g.next) ? g.next : nextPath(g, node);
+      g.next = null;
       if (!choice) { turnBack(g); g.s = Math.max(0, Math.min(e.len, g.s)); return; }
       if (choice.cross && !e.cross && !g.fresh && !g.run && oncoming(choice)) { // wait at the kerb
         g.s = Math.max(0, Math.min(e.len, g.s)); g.pause = between(0.4, 0.8);
@@ -761,10 +779,11 @@ export default {
       g.i = g.dir > 0 ? 0 : choice.cum.length - 2;
       g.y = choice.y;
       if (!g.fresh && (e.lanes || choice.lanes)) { // from where they are on a wide pavement, not from the end of the path
-        const { xz, cum } = choice, j = 2 * g.i, l = (cum[g.i + 1] - cum[g.i] || 1) * g.dir, ux = (xz[j + 2] - xz[j]) / l, uz = (xz[j + 3] - xz[j + 1]) / l;
-        const k = g.dir > 0 ? 0 : xz.length - 2, rx = g.x - g.px - xz[k], rz = g.z - g.pz - xz[k + 1], along = Math.min(Math.max(over, rx * ux + rz * uz), choice.len * 0.8);
+        const { xz, cum } = choice, j = 2 * g.i, first = cum[g.i + 1] - cum[g.i], l = (first || 1) * g.dir, ux = (xz[j + 2] - xz[j]) / l, uz = (xz[j + 3] - xz[j + 1]) / l;
+        const k = g.dir > 0 ? 0 : xz.length - 2, rx = g.x - g.px - xz[k], rz = g.z - g.pz - xz[k + 1];
+        const along = litPieces(choice).length ? Math.min(over, choice.len) : Math.min(Math.max(over, rx * ux + rz * uz), first, choice.len * 0.8); // not past a red light
         g.s = g.dir > 0 ? along : choice.len - along;
-        g.wide = rz * ux - rx * uz - g.lane * choice.hw - g.dir * choice.off;
+        g.wide = rz * ux - rx * uz - (placeIn(g, choice, g.dir, null) - g.over) * g.shrink - g.sway;
       }
     }
     const turnTo = (h, want, k) => h + Math.atan2(Math.sin(want - h), Math.cos(want - h)) * k;
@@ -776,8 +795,12 @@ export default {
       return !!(inWay(x + dx, z + dz, dx, dz) || inWay(x + dx * (1 + body), z + dz * (1 + body), dx, dz));
     }
 
-    /** Back along the path. What they walk round stays on the same side of the street, so on their other side. */
-    const turnBack = (g) => { g.dir = -g.dir; g.aim = -g.aim; g.sway = -g.sway; g.wide = -g.wide; g.side = 1 - g.side; };
+    /** Back along the path. What they walk round stays on the same side of the street, so on their other side. here: on the side where they are, for now. */
+    function turnBack(g, here = false) {
+      g.dir = -g.dir; g.aim = -g.aim; g.sway = -g.sway; g.wide = -g.wide; g.side = 1 - g.side; g.next = null;
+      if (here) g.lane = -g.lane;
+      else if (g.e.lanes) g.wide -= 2 * g.lane * g.e.hw; // from where they are over to the other side, little by little
+    }
 
     /** p, whose place is x,z, on the way towards ux,uz, gives way to a post they touch: like somebody who slides round it, and drifts back into place behind it. Sets p.offx and p.offz. */
     function roundPost(p, x, z, ux, uz, dt) {
@@ -946,7 +969,7 @@ export default {
         } else if (go && zoneAt(g.x + ux * (0.6 + g.v * 0.4), g.z + uz * (0.6 + g.v * 0.4))) { // let it pass; but a car may wait for them in turn
           go = 0;
           g.held += dt;
-          if (g.held > PATIENCE) { g.held = 0; turnBack(g); g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // back along the path, on the side where they are, or to another place on the square
+          if (g.held > PATIENCE) { g.held = 0; turnBack(g, true); g.tx = g.x; g.tz = g.z; } // back along the path, on the side where they are, or to another place on the square
         } else if (!g.lit) g.held = 0;
       }
       if (g.pause > 0) g.pause -= dt;
@@ -967,18 +990,18 @@ export default {
         const ux = ((xz[j + 2] - xz[j]) / l) * g.dir, uz = ((xz[j + 3] - xz[j + 1]) / l) * g.dir;
         const cx = xz[j] + (xz[j + 2] - xz[j]) * t, cz = xz[j + 1] + (xz[j + 3] - xz[j + 1]) * t;
         g.passing -= dt; g.hemmed -= g.v * dt;
-        g.over += ((g.passing > 0 && !g.squeeze && g.lane >= LEFT ? 0.95 : 0) - g.over) * Math.min(1, dt * 1.6);
+        g.over += ((g.passing > 0 && !g.squeeze && g.lane >= LEFT ? Math.min(0.95, g.spare ?? 0) : 0) - g.over) * Math.min(1, dt * 1.6);
         g.mx = cx; g.mz = cz;
         if (g.lane < LEFT) g.lane = Math.min(LEFT, g.lane + 0.1 * g.v * dt); // turned back, and little by little over to the right again
         const lat = g.lane * g.e.hw - g.over + g.dir * g.e.off; // keep to the right, like (most) people do
-        const beside = besides(g) - g.wide, most = (g.e.lanes ? 0.5 : 1) * g.v * dt, over = g.fresh || !ctx.timings.ready ? beside : Math.max(-most, Math.min(most, beside));
-        g.wide += over;
+        const beside = besides(g) - g.wide, most = (g.e.lanes ? 0.55 : 1) * g.v * dt, shift = g.fresh || ctx.loading.active ? beside : Math.max(-most, Math.min(most, beside));
+        g.wide += shift;
         if (check) {
           const more = g.members.length > 1, body = more ? 0.7 : 0.35, look = more ? 1.6 : 1.1;
           // Seen in time: in file until the last one is past it as well. One of several walks half a metre in front of the middle then.
           const ahead = (d, o) => [cx + ux * d - uz * o, cz + uz * d + ux * o], post = (d) => ctx.postAt?.(...ahead(d, lat), more ? 0.8 : 0.5, ux, uz);
           if (post(look) || post(look / 2) || solidAt(...ahead(look, lat + body)) || solidAt(...ahead(look, lat - body))) g.hemmed = look + 1.2; // half way: the path may have a bend
-          g.squeeze = g.hemmed > 0 && !g.e.lanes; // a lane is free of them
+          g.squeeze = g.hemmed > 0 && !g.clear;
           // A bollard or a lamp in the middle of the path itself: past it on whichever side is free, seen a little earlier.
           if (!g.squeeze) g.aim = 0;
           else {
@@ -994,7 +1017,7 @@ export default {
         g.sway += (g.aim - g.sway) * Math.min(1, dt * 3.5);
         const off = lat * g.shrink + g.sway + g.wide;
         tx = cx - uz * off; tz = cz + ux * off;
-        const drift = g.fresh || !dt ? 0 : over / dt, v = Math.max(0.1, g.v);
+        const drift = g.fresh || !dt ? 0 : shift / dt, v = Math.max(0.1, g.v);
         const want = strays ? Math.atan2(tx - g.x, tz - g.z) : Math.atan2(ux * v - uz * drift, uz * v + ux * drift);
         const turn = Math.min(1, dt * 5), swing = (g.members.length > 1 ? 3 : 6) * dt; // rad: two abreast swing round each other
         g.h = g.fresh ? want : g.h + Math.max(-swing, Math.min(swing, turnTo(0, want - g.h, turn)));
@@ -1051,7 +1074,7 @@ export default {
             }
             flee = true; quick = meets ? 2 : 5;
             if (push !== null) { wx = -fz * push; wz = fx * push; } else if (onFoot && ahead < 2) { wx = g.px; wz = g.pz; } else wx = wz = 0; // at the water's edge: rather stand still
-            if (push === null && meets && ahead > 0.6 && ahead < 1.6 && (wall || Math.abs(right) < 0.6) && g.balk <= 0 && g.mode !== 'led') { g.balk = 3; turnBack(g); g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // no way past: back
+            if (push === null && meets && ahead > 0.6 && ahead < 1.6 && (wall || Math.abs(right) < 0.6) && g.balk <= 0 && g.mode !== 'led') { g.balk = 3; turnBack(g, true); g.tx = g.x; g.tz = g.z; } // no way past: back
           }
         }
       }
@@ -1073,7 +1096,7 @@ export default {
       if (g.mode === 'sit' && dt) g.v = (far * kp) / dt;
       g.px += (wx - g.px) * kp; g.pz += (wz - g.pz) * kp;
 
-      if (g.mode === 'path' && !g.fresh) {
+      if (g.mode === 'path' && !g.fresh && !ctx.loading.active) {
         // Rounds corners off, no faster than a hurried step: at a bend their side of the path is suddenly metres away.
         g.behind = Math.hypot(tx + g.px - g.x, tz + g.pz - g.z);
         const k = Math.min(1, dt * 6, (flee || zone ? HOP + 1.6 * g.v : Math.abs(g.wide) > 0.4 ? 0.1 + 1.15 * g.v : 0.4 + 1.6 * g.v) * dt / (g.behind || 1));
@@ -1223,16 +1246,17 @@ export default {
       if (flying) {
         const high = cp.y - ctx.heightAt(cp.x, cp.z);
         for (const c of crowds) c.mesh.visible = high < HIDE_ABOVE;
-        if (high >= HIDE_ABOVE) return;
+        low = high < HIDE_ABOVE;
+        if (!low) return;
         cam.getWorldDirection(look);
         const t = look.y < -0.1 ? high / -look.y : 0;
         fx = cp.x + look.x * t; fz = cp.z + look.z * t;
-      } else for (const c of crowds) c.mesh.visible = true;
+      } else { low = true; for (const c of crowds) c.mesh.visible = true; }
 
       frame++;
       uniforms.uTime.value = (uniforms.uTime.value + dt) % 3600;
       if ((since += dt) > 0.3) { since = 0; refresh(fx, fz); if (!benches) findBenches(fx, fz); if (!tables) findTables(fx, fz); flattenGrass(); } // may ask for another go
-      measureWidths();
+      measureWidths(fx, fz);
       if (!lighting && ctx.lampHeads?.length > lampsKnown) { // sky-hung-lamps.js adds more some time later
         lighting = indexLamps(ctx.lampHeads, lampsKnown);
         lampsKnown = ctx.lampHeads.length;
