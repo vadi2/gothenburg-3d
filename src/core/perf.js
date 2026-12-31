@@ -93,10 +93,10 @@ export function optimiseScene(ctx, warm) {
       attributes[name] = made.get(a);
     }
   }
-  const soon = new Set(); // objects that have come into reach, and may be drawn any moment: unfolded in spare time, before that
-  let standing = false, preparing = true; // the city is finished; it, or a landing, is being prepared
+  const near = new Set(); // objects that have come into reach, and may be drawn any moment: unfolded in spare time, before that
+  let standing = false, preparing = false; // the start is over; a landing is being prepared
   const once = renderer.isWebGLRenderer ? oneCopy(renderer.getContext()) : null; // our WebGPU renderer reads the arrays, for its rays
-  if (once) ctx.whenBuilt(() => { for (const { mesh } of tiled) delete mesh.geometry.userData.tiles; once.again(); standing = true; }); // the squares have the lists themselves
+  if (once) ctx.whenBuilt(() => { for (const { mesh } of tiled) delete mesh.geometry.userData.tiles; once.again(); }); // the squares have the lists themselves
   function adopt(mesh) {
     const { active } = ctx.loading; // what comes while riding is little, and goes again: not worth making a frame longer
     if (active) { pack(mesh); if (!mesh.userData.read) once?.keep(mesh.geometry); }
@@ -230,14 +230,14 @@ export function optimiseScene(ctx, warm) {
     const now = away >= from && away < to ? mask : 0;
     if (object.layers.mask === now) return;
     object.layers.mask = now;
-    if (now && standing) soon.add(object);
+    if (now && standing) near.add(object);
     hidden.touch(object);
   }
   function unfoldNext() {
-    const [object] = soon;
-    soon.delete(object);
+    const [object] = near;
+    near.delete(object);
     if (object?.layers.mask) once.unfold(object.geometry);
-    return !soon.size;
+    return !near.size;
   }
   const cull = () => {
     const fog = fogLimit(scene.fog), way = camera.position.distanceTo(last), moved = way >= 5;
@@ -294,14 +294,15 @@ export function optimiseScene(ctx, warm) {
     even = !even && stats.farModels > 3; // the largest, then turn and turn about
     if (measuring && (even || !making)) { if (ctx.spare(() => measuring.next().done)) measuring = null; }
     else if (making && ctx.spare(() => making.next().done)) making = null;
-    else if (once && ctx.loading.active && !making) ctx.spare(() => !once.foldNext());
+    else if (once && !standing && !making) ctx.spare(() => !once.foldNext());
     nearPlane(ctx);
     cull();
-    if (standing) {
-      const { active } = ctx.loading;
-      if (active && !preparing) for (const { object } of culled) if (object.layers.mask) soon.add(object); // before a landing, also what was in reach but behind you
-      preparing = active;
-      if (soon.size) ctx.spare(unfoldNext);
+    if (once) {
+      const { active } = ctx.loading, landed = !standing && !active && ctx.mode === 'ride'; // from the air too much is in reach
+      if (landed || (standing && active && !preparing)) for (const { object } of culled) if (object.layers.mask) near.add(object); // also what was in reach before, but behind you
+      standing ||= !active;
+      preparing = standing && active;
+      if (near.size) ctx.spare(unfoldNext);
     }
     hidden.step();
     adapt?.();
