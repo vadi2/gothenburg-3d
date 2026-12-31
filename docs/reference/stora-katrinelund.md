@@ -16,4 +16,4 @@ The yard is gravel, with a round bed and a white flagpole in it at about (1268.5
 lower edge stands at z 383.
 
 **Guessed in the game:** the outer long sides of the wings, the gables of the manor, which panels of the cistern have doors and which have braces, the southern end of the western wing, its southern gable (as the eastern one).
-**Not built:** the step in the ground at the terrace: the game's slope is smooth, so the wall shows only 0.1 to 0.4 m of its height; the iron fence and gates round the yard, the steps further up the hill. The avenue's brown gravel and the hill's shape are T46's.
+**Not built:** the step in the ground at the terrace: the game's slope is smooth, so the wall shows only 0.1 to 0.4 m of its height; the iron fence and gates round the yard, the steps further up the hill. The avenue's gravel, the yard's bed and forecourt and the terrace on the hill: T46, [City parks](city-parks.md).

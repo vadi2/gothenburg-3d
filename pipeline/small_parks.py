@@ -89,6 +89,11 @@ PATHS = {
     (-2598, 160, -2185, 207): [(-259.8, -16), (-252.4, -27.3), (-252, -27.9), (-230.3, -62.2)],  # Kronhusparken: not through the small garden, whose own way out is in CROSSED
     # The trodden path by Avenyn: past the ends of the hedges, not through one
     (3533, -5651, 3711, -5047): [(353.3, 565.1), (361.2, 560.2), (363, 555.5), (367, 547.3), (368.3, 535.7), (370, 517.6), (371.1, 504.7)],
+    # The yard of Stora Katrinelund: gravel all over, see yards/katrinelund-yard.js
+    (12677, -3588, 12672, -3520): None,
+    (12695, -3724, 12673, -3721): None,
+    (12402, -3546, 12672, -3520): None,
+    (12673, -3721, 12695, -3724): None,
     # The garden of Gathenhielmska huset: earth under old trees, no loops of asphalt
     (-19471, -9931, -19462, -9707): None,
     (-19304, -9658, -19398, -9908): [(-1930.4, 965.8), (-1946.2, 970.7)],

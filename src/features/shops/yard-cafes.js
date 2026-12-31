@@ -13,6 +13,7 @@ import { ROSE_CAFE } from '../../yards/rose-cafe.js';
 import { HEDEN_GARDEN } from '../../yards/heden-garden.js';
 import { LINNEGATAN_CAFES } from '../../yards/linnegatan-cafes.js';
 import { GATE_CAFE } from '../../yards/garden-cafe.js';
+import { KATRINELUND_TABLES } from '../../yards/katrinelund-yard.js';
 import { MARIAGATAN_CAFE } from '../../yards/mariagatan-cafe.js';
 import { CAFE_SQUARE } from '../../landmarks/gronsakstorget.js';
 import { ALONG_DECK, DECK as MUSEUM_DECK, TABLES as MUSEUM_TABLES } from '../../bridges/museum-decks.js';
@@ -52,7 +53,7 @@ const YARDS = [
   CAFE_SQUARE, ZOO_CAFE,
   ...LINNEGATAN_CAFES,
   ...ROSE_CAFE,
-  SLATTA_DAMM_CAFE, HEDEN_GARDEN, MARIAGATAN_CAFE, GATE_CAFE,
+  SLATTA_DAMM_CAFE, HEDEN_GARDEN, MARIAGATAN_CAFE, GATE_CAFE, KATRINELUND_TABLES,
 ];
 /** Is this in one of the yards? */
 export const inYard = (x, z) => YARDS.some(({ at, along, size }) => {
