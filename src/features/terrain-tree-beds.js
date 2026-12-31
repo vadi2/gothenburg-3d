@@ -6,6 +6,7 @@ import { Grid } from '../core/spatial.js';
 import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 import { groundNoise } from './terrain.js';
 import { streetY } from '../core/street-height.js';
+import { bareAt } from '../yards/laid-ground.js';
 
 const REACH = { standard: 60, cinematic: 110 }; // m; they shrink to nothing over the last third
 const STEP = 6;     // m the camera may move before the nearest trees are chosen again
@@ -97,7 +98,7 @@ export default {
       const to = reach + STEP;
       for (let j = z - to; j < z + to + 32; j += 32) for (let i = x - to; i < x + to + 32; i += 32) for (const t of trees.at(i, j)) {
         const d = Math.hypot(t.x - x, t.z - z);
-        if (d < to) near.push([d, t]);
+        if (d < to && !(t.foot === undefined && (t.laidRound ??= bareAt(t.x, t.z)))) near.push([d, t]); // rubber, gravel or slabs laid by hand reach the trunk
       }
       if (near.length > ROOM) near.sort((a, b) => a[0] - b[0]).length = ROOM;
       near.forEach(([, t], i) => {

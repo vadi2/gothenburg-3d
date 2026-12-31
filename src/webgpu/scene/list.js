@@ -1,10 +1,10 @@
 // What of the three.js scene is in this picture, in the order in which three.js would draw it: solid things first, then what is laid over them.
-import { roleOf } from './roles.js';
+import { hasNoHeight, roleOf } from './roles.js';
 
 export function createList(THREE) {
   const frustum = new THREE.Frustum(), all = new THREE.Matrix4(), at = new THREE.Vector3(), sphere = new THREE.Sphere();
   const skeletons = new Set(), pool = [];
-  let solid, laid, over, used, camera;
+  let solid, laid, over, heights, used, camera;
 
   function push(o, geometry, material, group, order, z) {
     const role = roleOf(material, o);
@@ -12,6 +12,7 @@ export function createList(THREE) {
     const item = pool[used] ??= {}; used++;
     item.o = o; item.geometry = geometry; item.material = material; item.group = group; item.order = order; item.renderOrder = o.renderOrder; item.z = z; item.role = role;
     (role === 'over' || role === 'shine' ? over : material.transparent ? laid : solid).push(item);
+    if (hasNoHeight(role, material)) heights.push({ ...item, role: 'height' });
   }
   function visit(o, order) {
     if (!o.visible) return;
@@ -37,14 +38,17 @@ export function createList(THREE) {
   const near = (a, b) => a.order - b.order || a.renderOrder - b.renderOrder || a.material.id - b.material.id || a.z - b.z || a.o.id - b.o.id;
   const far = (a, b) => a.order - b.order || a.renderOrder - b.renderOrder || b.z - a.z || a.o.id - b.o.id;
 
-  /** { solid, over }: solid with what is laid over it, both ready to draw one after the other. The camera's matrices have to be up to date. */
+  /**
+   * surface: what is solid, with what is laid over it; over: what is drawn over the light; both ready to draw one after the other. The camera's matrices have to be up to date.
+   * heights: solid things that write no depth, so that the later of two at the same height wins (lawns, park paving). Drawn once more after `surface`, for the depth alone: their light would be that of the terrain 10 to 25 cm below.
+   */
   return function list(scene, from) {
-    camera = from; solid = []; laid = []; over = []; used = 0; skeletons.clear();
+    camera = from; solid = []; laid = []; over = []; heights = []; used = 0; skeletons.clear();
     frustum.setFromProjectionMatrix(all.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     visit(scene, 0);
     pool.length = used;
     solid.sort(near); laid.sort(far); over.sort(far);
     for (const s of skeletons) s.update();
-    return { surface: solid.concat(laid), over };
+    return { surface: solid.concat(laid), over, heights };
   };
 }

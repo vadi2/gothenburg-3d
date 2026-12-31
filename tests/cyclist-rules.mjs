@@ -442,6 +442,20 @@ const z60 = (r) => r.z > 60 && r.z < 72; // on the crossing of that test
     if (hit) across++;
   }
   check('nor in a bend', !across, `${across} of ${bends}`);
+  let bunched = 0, queues = 0, stayed = 0;
+  for (let gap = 1.5; gap <= 4; gap += 0.25) for (const pace of [4.2, 4.5, 5, 5.5]) for (const more of [0, 0.5, 1]) for (const seeds of [[1, 50], [50, 1], [3, 5]]) { // people stand right across the path, two on bikes wait behind them and then go past: as at (1676, 1042)
+    const a = rider(50, pace, seeds[0]), b = rider(50 - gap, pace + more, seeds[1]), people = [-1.1, 0, 1.1].map((x) => ({ x, z: 60, vx: 0, vz: 0, room: 0.55 }));
+    let stood = false, inside = false;
+    ride([a, b], people, [], () => {
+      const apart = Math.hypot(a.x - b.x, a.z - b.z);
+      if (apart > 0.6 && a.v < 0.3 && b.v < 0.3) stood = true;
+      if (stood && apart < 0.45) inside = true;
+    });
+    queues++;
+    if (inside) bunched++;
+    if (Math.min(a.z, b.z) < 70) stayed++;
+  }
+  check('nobody who sets off rides through who sets off in front of them', !bunched && !stayed, `${bunched} of ${queues} do, ${stayed} stay there`);
 }
 
 process.exit(failed ? 1 : 0);

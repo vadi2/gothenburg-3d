@@ -1,7 +1,7 @@
 """Small green places that the map has wrong or not at all (T46): the entrance park of Slottsskogsvallen, Fjärdingsparken, some woods, thickets and gaps in them, a gravel pitch and a nursery, the paths of a cemetery, some places in the west of Slottsskogen, and the beds of Botaniska trädgården.
 
 Usage: python3 -I pipeline/small_parks.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pillow, pyproj, pyshp, scipy, shapely, tifffile)
-Run it after all other scripts that change landuse, roads, trees, cemetery-walls, park-hedges, park-fences or canopy. Running it again changes nothing.
+Run it after all other scripts that change landuse, water, roads, trees, furniture, cemetery-walls, park-hedges, park-fences or canopy. Running it again changes nothing.
 Sources, all by Göteborgs Stad, CC0, no account needed: the aerial photos of 2023 (the entrance park), 2025 and, where that ends, 2021, outlines read off them to about half a metre,
 and the survey of the ground (Baskarta SHP) for the entrance park's walls (lines "Mur", with the height of the top) and its hedges, which the survey outlines as fences ("Staket"). How tall the woods are: canopy.py.
 
@@ -105,8 +105,11 @@ CROSSED = [[(1371.5, -572.5), (1366, -577), (1352, -588), (1344, -594.4), (1335,
 BIRCHES = [(-1655, 3090), (-1640, 3070), (-1613, 3066), (-1600, 3086), (-1613, 3114), (-1636, 3118)]  # weeping birches round the basin, older than the park
 MORE = [(-1649.8, 3090.2)]
 FELLED = [(-1579.2, 3100.4), (-1589.6, 3120.4), (-1620, 2363.6), (-1640, 2204.8), (-651.6, 2740.4), (-650, 2745.2),
-          (2314.4, 2783.6), (2324.4, 2802.4), (2328.4, 2816.4), (2339.6, 2834.4), (2351.6, 2863.6), (2358.4, 2878.4), (3794.4, -510.4), (3799.2, -500.8), (564, 80), (568.4, 86.8)]
-# On the lane and beside it, in the pens, on the lawn by Botaniska's glasshouses, on bare ground between railway and motorway, in a car park, and by the channel in Trädgårdsföreningen: nothing stands there
+          (2314.4, 2783.6), (2324.4, 2802.4), (2328.4, 2816.4), (2339.6, 2834.4), (2351.6, 2863.6), (2358.4, 2878.4), (3794.4, -510.4), (3799.2, -500.8), (564, 80), (568.4, 86.8),
+          (114, 39.6), (123.2, 53.6), (133.6, 33.6), (136, 39.2), (145.2, 47.2), (147.2, 46.4), (148.4, 36.8), (150.4, 39.6), (152.4, 28.4), (153.6, 35.6), (170.8, 40),
+          (126, 45.6), (161.6, 42), (170, 32.8), (182.8, 19.2), (184, 24.4), (134.8, 30.8), (-304.8, 993.2), (578.8, -38.4), (204.8, 470), (208, 472),
+          (586.8, -38.8), (592.8, -38.8), (598.4, -38.8), (603.6, -38.8), (608.4, -38.8), (615.2, -38.8), (565.2, -38.4)]
+# On the lane and beside it, in the pens, on the lawn by Botaniska's glasshouses, on bare ground between railway and motorway, in a car park, by the channel in Trädgårdsföreningen, in the beds and on the paving of Brunnsparken, by Stora Teatern: nothing stands there. (134.8, 30.8), (-304.8, 993.2) and the ones on the canal bank by the station, all with z -38.4 or -38.8, stand beside that, in KINDS
 
 # Woods up to the street and the plots, where the map's wood ends too early, and gaps in it. The western side of Sanna is the edge of the map.
 WOODS = {
@@ -154,6 +157,9 @@ BELTS = [
     # both sides of the path under Masthuggskyrkan, mostly rock: heath as well (src/yards/park-ground.js)
     [(-1824, 943), (-1780, 941), (-1777, 985), (-1779, 1002), (-1773, 1012), (-1781, 1025), (-1792, 1038), (-1766, 1038), (-1761, 1055), (-1767, 1065), (-1784, 1071), (-1793, 1092), (-1812, 1099), (-1829, 1088), (-1833, 1050), (-1829, 1020), (-1822, 985), (-1827, 965)],
     [(-1756, 1014), (-1735, 1010), (-1710, 1029), (-1694, 1041), (-1684, 1060), (-1682, 1100), (-1700, 1111), (-1717, 1101), (-1724, 1093), (-1746, 1086), (-1753, 1070), (-1750, 1050), (-1758, 1030)],
+    # south of the lane behind Konserthuset, up to its street and a car park; under Oscar Fredriks kyrka, south of the path to the street
+    [(682, 1217), (694, 1214), (700, 1206.5), (712, 1198.5), (726, 1187.5), (737, 1180), (742, 1183), (732, 1193), (724, 1199), (716, 1206), (709, 1212), (710, 1224), (711, 1231), (700, 1236), (690, 1238), (685, 1230)],
+    [(-1209, 1099), (-1200, 1098.5), (-1190, 1100), (-1184, 1099), (-1181, 1101.5), (-1192, 1107.5), (-1203, 1115), (-1207, 1119), (-1224, 1118), (-1225, 1108), (-1212, 1106)],
     [(-1674, 2224), (-1662, 2225), (-1645, 2228), (-1625, 2232), (-1610, 2240), (-1610, 2262), (-1640, 2272), (-1666, 2272), (-1670, 2250)],  # south of the deer pen
 ]
 # Slopes under brushwood of some 1 to 4 m on the photo, too low for the heights of canopy.py: they were lawns with a few trees. Between two rows of
@@ -212,7 +218,18 @@ GROUND = [
     ("flowerbed", [(-226.4, -48.2), (-225.8, -48), (-225.6, -47.4), (-225.8, -46.8), (-226.4, -46.6), (-227, -46.8), (-227.2, -47.4), (-227, -48)]),
     ("gravel", [(1331, -138), (1339, -136.5), (1346, -140), (1351, -140), (1366, -135.5), (1364, -128), (1361, -117), (1356, -116), (1341, -128), (1334, -131)]),  # the car park in Stampens kyrkogård
     ("gravel", [(-1953.5, 969), (-1951.5, 974), (-1931, 967.5), (-1929, 961), (-1933, 960.5)]),  # before Gathenhielmska huset
+    # Floras kulle in Kungsparken: one round of stone, no lawn in it
+    ("plaza", [(12.9, 579.6), (12.4, 582.2), (11.1, 584.4), (9, 586), (6.5, 586.6), (3.9, 586.1), (1.7, 584.7), (0.2, 582.5), (-0.3, 580), (0.1, 577.4), (1.5, 575.2), (3.6, 573.7), (6.1, 573.1), (8.7, 573.5), (10.9, 574.9), (12.4, 577)]),
+    # the beds round the playground by Näckrosdammen, which src/yards/nackros-play.js lays out
+    ("flowerbed", [(957.6, 1290), (957.6, 1293.3), (956, 1297.5), (956.2, 1302), (953.8, 1305.6), (950, 1305.6), (951.4, 1301), (954, 1296)]),
+    ("flowerbed", [(958.4, 1288.6), (963.8, 1277.6), (968.6, 1277.4), (969.4, 1281.4), (967.8, 1285.6), (964.6, 1288.8), (961, 1290)]),
+    ("flowerbed", [(977, 1275), (979.5, 1277.2), (984, 1281.6), (988, 1287), (991, 1291.5), (988.2, 1293.5), (986.3, 1288), (982, 1283.4), (977, 1280.3), (976, 1277)]),
+    # by Stora Teatern the gravel goes on to the wall, where the map has the outline of a house that is gone
+    ("gravel", [(201, 500.5), (218, 487.5), (227, 488), (236, 492.5), (232, 498), (210, 516.5)]),
+    ("gravel", [(-1209, 1070), (-1183, 1065.5), (-1180.5, 1070), (-1183, 1079), (-1194.5, 1079.5), (-1194.5, 1087), (-1200, 1087.5), (-1202, 1093), (-1206.6, 1088), (-1209.6, 1081), (-1210, 1075)]),  # under the trees north of the playground at Värmlandsgatan
 ]
+BENCH = (12.5, 579.2)  # the second one at Floras kulle; the map has the first
+HAGA_BASIN, HAGA_PAVED = (-290.1, 996.8), 3.3  # the first corner of the basin on Haga Kyrkoplan; it has a rim of stone, and paving so many m wide round it
 
 # Fjärdingsparken on Hisingen, finished in November 2023: a mown meadow dug out to hold the rain of a cloudburst, with beds round it, and beds in pink gravel
 # south of the path. The fenced rings of the survey (park-fences.json) in RINGS, x0, z0, x1, z1, are beds as well.
@@ -263,14 +280,26 @@ KINDS = {  # trees that are something else than the photo made of them, or that 
     "poplar": [(-1901.2, 2289.2)],
     "birch": [(-2051.6, 1567.2), (-2046.4, 1574), (-2042.4, 1582.8), (-2038.4, 1590.8), (-2069.6, 1577.2), (-2066, 1590)],  # in the court of Borgen
     # Crowns by Avenyn, in Vasaparken, round Gathenhielmska huset and in Kronhusparken, then on the castle hill at Klippan, off the photo of 2021
-    "broad": [(376, 520.8), (386, 526.8), (375.2, 539.2), (381.6, 533.2), (388, 529.2), (375.6, 534), (244.4, 1038.8), (222, 1044.4), (224, 1056.8), (223.2, 1078.8), (242.4, 1076.8), (226, 1030), (241.2, 1015.2), (-1950.4, 986), (-1944.4, 989.6), (-1937.6, 984.4), (-1930.8, 981.6), (-1928.4, 992), (-1921.6, 996.4), (-1934.8, 997.2), (-1942, 999.2), (-1949.2, 998.8), (-1955.6, 1002.8), (-1925.6, 1003.6), (-1940.4, 1006.4), (-1925.2, 976.8), (-270, -34), (-265.6, -22.8),
+    "broad": [(376, 520.8), (380.4, 511.2), (384.8, 516.4), (372.4, 526), (381, 519.6), (386, 526.8), (375.2, 539.2), (381.6, 533.2), (388, 529.2), (375.6, 534), (244.4, 1038.8), (222, 1044.4), (224, 1056.8), (223.2, 1078.8), (242.4, 1076.8), (226, 1030), (241.2, 1015.2), (-1950.4, 986), (-1944.4, 989.6), (-1937.6, 984.4), (-1930.8, 981.6), (-1928.4, 992), (-1921.6, 996.4), (-1934.8, 997.2), (-1942, 999.2), (-1949.2, 998.8), (-1955.6, 1002.8), (-1925.6, 1003.6), (-1940.4, 1006.4), (-1925.2, 976.8), (-270, -34), (-265.6, -22.8),
+              (-1920, 975.2), (-1918, 982), (-1924, 985.2), (-1918.8, 990), (-1917.6, 1003.6), (-1922, 1006), (-1957.6, 1006),  # the last seven: along the street and the path there
+              (-1200, 1074.8), (-1204.8, 1083.6), (-1211.6, 1088), (-1222, 1089.6), (-1184, 1090.4), (-1190.4, 1102.4), (-1208.4, 1106.4), (-1203.2, 1110.8), (-1213.2, 1112), (-1222.4, 1112.8), (-1207.2, 1115.6),  # below Oscar Fredriks kyrka
+              (-896, 1905.6), (-894, 1912), (-892, 1936), (-924.8, 1913.2), (-926.4, 1920), (-927.6, 1926),  # round the lawn at Linnéplatsen
+              (668.8, 1228), (671.2, 1233.6), (664, 1234), (690, 1226), (706.4, 1207.6), (712, 1204), (718.4, 1200.4), (722, 1192.8), (732.4, 1188), (737.2, 1183.2), (688, 1219.2), (694, 1219.2), (700, 1216), (706, 1214), (696.8, 1224.8),
+              (703.2, 1223.2), (707.2, 1229.2), (702, 1233),  # behind Konserthuset
               (-3557.6, 1900), (-3553.6, 1888), (-3548.8, 1893.2), (-3566, 1908), (-3536, 1897.2), (-3540, 1906), (-3526.4, 1890.8), (-3528.4, 1900), (-3531.6, 1917.2), (-3529.2, 1924), (-3536, 1942.4), (-3554, 1935.2)],
-    # Dark conifers, off the photo and the heights: in the thicket of Trädgårdsföreningen, then in rows along the west of Västra kyrkogården, and by Storatorpsvägen.
-    "cityneedle": [(594, 113.6), (599.2, 108.8), (604, 106), (606.4, 122.4), (613.6, 110), (611.6, 126), (600, 126.8), (617.2, 113.2), (620, 97.6),
+    # Dark conifers, off the photo and the heights: slim ones in the garden of Gathenhielmska huset, then in the thicket of Trädgårdsföreningen, then in rows along the west of Västra kyrkogården, and by Storatorpsvägen.
+    "cityneedle": [(-1950, 1002.4), (-1946.4, 1004), (-1938.4, 1001.6), (-1928, 1000),
+              (594, 113.6), (599.2, 108.8), (604, 106), (606.4, 122.4), (613.6, 110), (611.6, 126), (600, 126.8), (617.2, 113.2), (620, 97.6),
               (-3360, 2732), (-3355.6, 2735.2), (-3355.6, 2747.2), (-3358, 2750), (-3354.4, 2752.4), (-3357.6, 2757.2), (-3355.2, 2763.2), (-3357, 2765.2), (-3354, 2769.6), (-3351.6, 2777.2), (-3350, 2783.2),
                    (3165.2, 797.2), (3169.2, 794.8), (3173.6, 796.4), (3178, 795.2), (3167.6, 801.6), (3172, 801.2), (3176, 799.6), (3164.4, 805.6), (3169.2, 807.2), (3173.6, 805.2)],
-    "old": [(-143.6, 36.8), (-129.2, 29.2), (-113.2, 15.6), (-103.6, 12.4), (-101.6, 17.6), (-99.6, 25.2), (-136.4, 35.2), (-108.8, 24.4), (-135.2, 24)],  # round the German church
-    "scotspine": [(273.2, 1079.2), (277.2, 1077.6), (285.2, 1080), (278, 1083.6), (284, 1086.4), (279.2, 1089.6), (273.6, 1091.6), (284.8, 1092.4), (280.4, 1093.2)],  # the closed evergreens in Vasaparken
+    "old": [(-143.6, 36.8), (-129.2, 29.2), (-113.2, 15.6), (-103.6, 12.4), (-101.6, 17.6), (-99.6, 25.2), (-136.4, 35.2), (-108.8, 24.4), (-135.2, 24),  # round the German church
+            (113.6, 56), (174.4, 36),  # two of the three large ones of Brunnsparken; the third in "quay"
+            (-316, 971.6), (-317.6, 985.6), (-308.8, 992), (-316.8, 996.8), (-315.6, 1008),  # the grove west of the basin on Haga Kyrkoplan
+            (202.8, 488.8), (198, 500.8), (202.8, 474.4), (204.4, 482), (206.4, 465.6)],  # between Stora Teatern and the moat
+    "scotspine": [(-920.4, 1910), (-916.4, 1908), (-914.4, 1914.4), (-919.6, 1916.4), (-916, 1926), (-904, 1932.4), (-920, 1927.2), (-914.8, 1920.8), (-915.6, 1930.8),  # a group at Linnéplatsen's way into Slottsskogen
+              (273.2, 1079.2), (277.2, 1077.6), (285.2, 1080), (278, 1083.6), (284, 1086.4), (279.2, 1089.6), (273.6, 1091.6), (284.8, 1092.4), (280.4, 1093.2)],  # the closed evergreens in Vasaparken
+    "bank": [(532, -37.6), (536.4, -37.6), (542.4, -37.6), (547.2, -37.6), (558, -38), (565.2, -38), (570.4, -38), (575.2, -38), (581.2, -38), (586.8, -38), (592.8, -38), (598.4, -38), (603.6, -38.4), (608.4, -38.4), (615.2, -38.4)],  # young ones on the canal bank by the station
+    "quay": [(137.6, 31.2)],  # by the footbridge; 2.5 m nearer to the canal in reality, where the map's path runs
     "scrub": [(-1896.4, 2860.8), (-1786.4, 2342.4), (-1781.6, 2331.6), (-1781.2, 2338.8), (-1778.8, 2339.2), (-1772.8, 2341.6)],
 }
 # Playgrounds that src/yards/west-play.js lays by hand: the map's outline (its first corner, dm) takes in the lawns round them. The outline of what the photo shows, or None for nothing but lawn.
@@ -283,6 +312,7 @@ REDRAWN = {
     (-38108, 4221): None,
     (26333, -2231): None,
     (-28348, -22586): None,
+    (9835, -12942): None,
     (-28089, -22129): [(-2822.7, 2224.3), (-2818.3, 2231.7), (-2811.2, 2227.7), (-2804.0, 2220.5), (-2809.2, 2213.9)],
     (-36442, 10876): None,
     (-36355, 10536): [(-3649.5, -1063.9), (-3644.3, -1055.1), (-3638.3, -1054.8), (-3636.2, -1056.2), (-3639.2, -1067.5), (-3644.0, -1072.3)],
@@ -326,6 +356,14 @@ def main(raw="data-raw", data="public/data"):
     load = lambda name: json.loads((data / f"{name}.json").read_text())
     save = lambda name, layer: (data / f"{name}.json").write_text(json.dumps(layer, separators=(",", ":")))
 
+    layer = load("water")
+    haga = next((w for w in layer["water"] if "r" in w and w["r"][0][:2] == flat([HAGA_BASIN])), None)
+    if not haga:
+        raise SystemExit("water.json has no outline that begins at HAGA_BASIN")
+    haga |= {"c": "reflecting_pool", "n": "Hagabassängen"}  # our own name for it: src/features/pond-shores.js
+    pack.write_layer(data / "water.json", layer)
+    paving = [(x, -y) for x, y in outline(haga["r"]).buffer(HAGA_PAVED).simplify(0.2).exterior.coords[:-1]]
+
     layer = load("landuse")
     first = lambda c, x, z: next(o for o in layer["landuse"] if o["c"] == c and outline(o["r"]).contains(shapely.Point(x, -z)))
     basin = first("grass", -1650, 3091)["r"][0]  # what is new lies on top of everything (pack.py): the gravel leaves out the lawn round the basin
@@ -335,7 +373,7 @@ def main(raw="data-raw", data="public/data"):
         if not o:
             raise SystemExit(f"no playground begins at {corner}, nor at its new outline")
         o |= {"r": [flat(shape)]} if shape else {"c": "grass"}
-    new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND, *FJARDING, *CRUSHED, *YARDS, *BOTANISKA, *(("flowerbed", p) for p in SOWN)]
+    new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND, ("plaza", paving, haga["r"][0]), *FJARDING, *CRUSHED, *YARDS, *BOTANISKA, *(("flowerbed", p) for p in SOWN)]
     ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
     in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]
     ours += [{"r": [flat(shapely.Point(at).buffer(r, 6).exterior.coords[:-1])], "c": "gravel", "yard": 9, "new": 1} for at, r in ROUNDS]
@@ -388,6 +426,7 @@ def main(raw="data-raw", data="public/data"):
     stands = {kind: here if kind == "birch" else [q for q in here if q not in birches] for kind, here in stands.items()}
     stands["scotspine"] = [q for q in stands["scotspine"] if not plots.contains(shapely.Point(q[0] / 10, q[1] / 10))]
     for kind, points in KINDS.items():
+        stands.setdefault(kind, [])
         here = [tuple(flat([p])) for p in points]
         stands = {k: [q for q in s if q not in here] if k != kind else s + [q for q in here if q not in s] for k, s in stands.items()}
     known = set(stands["birch"])
@@ -415,6 +454,12 @@ def main(raw="data-raw", data="public/data"):
     found = canopy.framed(canopy.squares(tall, np.empty((0, 2)), inside.repeat(canopy.SQUARE, 0).repeat(canopy.SQUARE, 1), WEST, NORTH), WEST)
     layer["rows"] = [{"h": "".join(b if a == "0" else a for a, b in zip(r["h"], f["h"]))} for r, f in zip(layer["rows"], found)]
     pack.write_layer(data / "canopy.json", layer)
+
+    layer = load("furniture")
+    benches, new = layer["points"]["bench"], flat([BENCH])
+    if new not in [benches[i:i + 2] for i in range(0, len(benches), 2)]:
+        benches += new
+        pack.write_layer(data / "furniture.json", layer)
 
     layer = load("cemetery-walls")
     ours = [{"s": MADE, "t": THICK, "p": [v for p in line for v in (*flat([p]), round((top - QUAY) * 10), HIGH, HIGH)]} for top, *line in WALLS]

@@ -3,6 +3,7 @@
 // run-all: 1 s
 import assert from 'node:assert/strict';
 import { lightClass, lighten } from '../src/core/light-rows.js';
+import { Table } from '../src/core/spatial.js';
 
 const run = (work) => { let step; do step = work.next(); while (!step.done); return step.value; };
 let bad = 0;
@@ -32,5 +33,18 @@ check('made one at a time, they keep their numbers while the column grows', () =
   pieces.forEach((p, i) => assert.deepEqual([p.x, p.len, p.kind], [plain[i].x, i / 3, i]));
   pieces[1].x = 9;
   assert.deepEqual([pieces[0].x, pieces[1].x, pieces[1].len, pieces[2].x, other.x], [plain[0].x, 9, 1 / 3, plain[2].x, 0.25]);
+});
+check('the room for more given back, all is there, and more can come', () => {
+  const Piece = lightClass('x', 'len'), first = new Piece(1.5, 2);
+  Piece.trim();
+  const second = new Piece(3.5, 4);
+  assert.deepEqual([first.x, first.len, second.x, second.len], [1.5, 2, 3.5, 4]);
+  const table = new Table(8, 3), empty = new Table(8, 3);
+  for (let i = 0; i < 700; i++) table.add(i % 40, i / 20, i);
+  const near = table.near(20, 20, 9).map((o) => [...table.data.subarray(o, o + 3)]);
+  table.trim(); empty.trim();
+  assert.equal(table.data.length, 2100);
+  assert.deepEqual(table.near(20, 20, 9).map((o) => [...table.data.subarray(o, o + 3)]), near);
+  for (const t of [table, empty]) { t.add(100, 100, 5); assert.equal(t.data[t.at(100, 100)[0] + 2], 5); }
 });
 process.exit(bad ? 1 : 0);

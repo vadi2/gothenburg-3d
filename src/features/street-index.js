@@ -108,6 +108,7 @@ function* indexStreets(segments, bridges, corners) {
       }
     }
   }
+  Piece.trim();
   for (const p of bays) { // the street it belongs to: that says how wide the road is and what kind
     const x = (p.ax + p.bx) / 2, z = (p.az + p.bz) / 2;
     let best = 3;
