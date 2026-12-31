@@ -617,11 +617,12 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     if (i % 2000 === 1999) yield;
   }
   const villas = yield* unmarkedVillas(buildings), sights = yield* lonelySights(places, buildings, wanted);
-  const bare = new Grid(40);
+  const bare = new Grid(40), arched = new Grid(40); // arched: houses that a street runs through
   let n = 0;
   for (const b of buildings) {
     if (++n % 2000 === 0) yield;
     if (BARE.has(b.look) || WITHIN.has(b.c) || villas.has(b)) bare.insert(flatToXZArray(b.r[0]), ...measure(b).box);
+    if (runsOf(b)?.length) arched.insert(b.r.map(flatToXZArray), ...measure(b).box);
   }
   yield;
   for (let i = wanted.length; i--;) if (bare.at(wanted[i].x, wanted[i].z).some((ring) => pointInRing(wanted[i].x, wanted[i].z, ring))) wanted.splice(i, 1);
@@ -641,6 +642,13 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
   for (const { x, z, nx, nz, w, door, eave, head, axes, name } of ctx.modelShops ?? []) {
     index.insert({ b: null, top: eave, slots: [{ x, z, nx, nz, w, y: 0, drop: 0, head: 0, taken: false, street: null, clad: null, house: { n: 1, bw: 1, door, rise: 0, stone: false, model: { head, axes, name } } }] }, x, z, x, z);
   }
+
+  // Where a gateway runs along the wall of the house next door, that wall is the side of the gateway: no place for a shop.
+  const inGateway = (s) => [-0.35, 0, 0.35].every((k) => {
+    const x = s.x + s.nx + s.nz * s.w * k, z = s.z + s.nz - s.nx * s.w * k;
+    return arched.at(x, z).some(([ring, ...yards]) => pointInRing(x, z, ring) && !yards.some((yard) => pointInRing(x, z, yard)));
+  });
+  const slotsOf = (e) => (e.slots ??= facadeSlots(ctx, e, runsOf(e.b)).filter((s) => !inGateway(s)));
 
   const byType = {}, shops = [];
   const opened = new Grid(20);
@@ -696,7 +704,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
     const near = [], seen = new Set();
     for (const e of index.near(p.x, p.z, REACH)) {
       if (seen.has(e)) continue; seen.add(e);
-      for (const s of (e.slots ??= facadeSlots(ctx, e, runsOf(e.b)))) {
+      for (const s of slotsOf(e)) {
         const d = Math.hypot(s.x - p.x, s.z - p.z);
         if (!s.taken && d < REACH) near.push([d, s, e]);
       }
@@ -727,7 +735,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       for (let k = 0; k < steps; k++) {
         yield;
         const x = l[i] + (l[i + 2] - l[i]) * (k + 0.5) / steps, z = l[i + 1] + (l[i + 3] - l[i + 1]) * (k + 0.5) / steps;
-        for (const e of new Set(index.near(x, z, FRONTAGE))) for (const s of (e.slots ??= facadeSlots(ctx, e, runsOf(e.b)))) {
+        for (const e of new Set(index.near(x, z, FRONTAGE))) for (const s of slotsOf(e)) {
           if ((s.taken && !(seg.open && s.street && !s.street.ok)) || s.asked || s.z > south) continue;
           const dx = x - s.x, dz = z - s.z, d = Math.hypot(dx, dz);
           if (d > FRONTAGE || dx * s.nx + dz * s.nz < d * 0.8) continue; // must look straight at the street

@@ -48,8 +48,9 @@ const NO_FLATS = new Set(['Centralstationen', 'Restaurant by the pool', 'Guldhed
 const PUBLIC = (of) => TRADES[of].includes('hotell') || NO_FLATS.has(of);
 const HALL = 2.4; // m: how wide the hall behind a door to the flats is
 const SEEN = 2.3, ROOM = 2.8; // m: up to here a room is drawn as it is; the taller part of a window shows the rest of it, drawn out
+const ARC = [0, 1, 2, 3, 4, 5].map((i) => Math.sin((i * Math.PI) / 12)); // heights in an arch at which its strips meet
 
-/** Finds the rooms; yields now and then. {  x, y, z, nx, nz, w, type, seed, look, level, stairs, windows: [{ u, w, y, h, out }] }, u = metres along the wall from (x, z), y above the floor. `shops`: those that stand there already. */
+/** Finds the rooms; yields now and then. {  x, y, z, nx, nz, w, type, seed, look, level, stairs, windows: [{ u, w, y, h, spring, out }] }, u = metres along the wall from (x, z), y above the floor. `shops`: those that stand there already. */
 export function* displaysOf(ctx, shops) {
   const walls = new Map(), rooms = [], known = new Grid(20), entries = new Grid(20), note = (s) => known.insert(s, s.x, s.z, s.x, s.z); // known: shops and rooms
   shops.forEach(note);
@@ -93,7 +94,7 @@ function roomOf(ctx, group, known) {
   const x = first.x + nz * (mid - first.u), z = first.z - nx * (mid - first.u), seed = Math.round(x * 10) + ',' + Math.round(z * 10);
   const ground = ctx.heightAt(x + nx * 0.6, z + nz * 0.6), y = Math.max(ground, Math.min(...group.map((p) => p.y - (p.door ? 1 : 0.75)))); // the floor
   const room = { x, y, z, nx, nz, seed, stairs, level: (u, d) => ctx.heightAt(x + nz * u + nx * d, z - nx * u + nz * d) - y,
-    windows: group.map((p) => ({ u: p.u - mid, w: p.w, y: p.y - y, h: p.h, out: (p.x - x) * nx + (p.z - z) * nz + 0.012 })) };
+    windows: group.map((p) => ({ u: p.u - mid, w: p.w, y: p.y - y, h: p.h, spring: p.spring, out: (p.x - x) * nx + (p.z - z) * nz + 0.012 })) };
   if (stairs) return { ...room, w: Math.max(to - from, HALL), type: 'hotell', look: looksOf(TYPES.hotell.front)[0] }; // lit all night, as a hotel is; its picture is not used
   const near = known.near(x, z, 16).filter((o) => Math.hypot(o.x - x, o.z - z) < 16), mix = TRADES[of], start = Math.floor(hash01('d' + seed) * mix.length);
   const pick = (list, taken) => list.find((v) => !near.some((o) => taken(o) === v)) ?? list[0]; // not what a neighbour has already
@@ -108,12 +109,13 @@ export function addDisplay(t, s, cell, { late, night, light }, group) {
   const uv = (u, y) => { const a = u / s.w + 0.5; return [cell[0] + (cell[2] - cell[0]) * (flip ? 1 - a : a), cell[1] + (cell[3] - cell[1]) * drawn(y) / ROOM]; };
   t.frame(s); t.door = [s.w, s.w]; // the door is the model's: things may stand anywhere
   for (const p of s.windows) {
-    const head = p.y + p.h, l = p.u - p.w / 2, r = p.u + p.w / 2;
-    // Level strips, one for each bend in drawn(): below the floor, up to SEEN, and over it.
-    const cuts = [p.y, ...[0, SEEN].filter((y) => y > p.y && y < head), head];
+    const head = p.y + p.h, spring = p.y + (p.spring ?? p.h), arc = head - spring;
+    const half = (y) => (y > spring ? Math.sqrt(Math.max(0, 1 - ((y - spring) / arc) ** 2)) : 1) * p.w / 2; // an arch, round or flattened, over the straight part
+    // Level strips, one for each bend in drawn(): below the floor, up to SEEN, and over it. And those of the arch.
+    const cuts = [...new Set([p.y, ...[0, SEEN, ...(p.spring === undefined ? [] : ARC.map((a) => spring + arc * a))].filter((y) => y > p.y && y < head).sort((a, b) => a - b), head])];
     for (let i = 1; i < cuts.length; i++) {
-      const y0 = cuts[i - 1], y1 = cuts[i];
-      t.quad([[l, y0, p.out], [r, y0, p.out], [r, y1, p.out], [l, y1, p.out]], light, [...uv(l, y0), ...uv(r, y0), ...uv(r, y1), ...uv(l, y1)], night || 0.8 * late, roomNumber(s, flip, group));
+      const y0 = cuts[i - 1], y1 = cuts[i], w0 = half(y0), w1 = half(y1), l0 = p.u - w0, r0 = p.u + w0, l1 = p.u - w1, r1 = p.u + w1;
+      t.quad([[l0, y0, p.out], [r0, y0, p.out], [r1, y1, p.out], [l1, y1, p.out]], light, [...uv(l0, y0), ...uv(r0, y0), ...uv(r1, y1), ...uv(l1, y1)], night || 0.8 * late, roomNumber(s, flip, group));
     }
   }
 }
