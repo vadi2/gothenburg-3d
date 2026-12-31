@@ -1,6 +1,6 @@
 // The graves that the map knows one by one: OpenStreetMap draws the lawns of Västra and Mariebergs kyrkogård round the frame of each, so every
-// frame is a hole in a lawn (landuse.json), about 3 m long and 1.2 to 2.6 m wide. Those it lacks between them are read off the aerial photo
-// (pipeline/graves_seen.py). Which way they face is not mapped: the stone stands at the end
+// frame is a hole in a lawn (landuse.json), about 3 m long and 1.2 to 2.6 m wide. So are some 90 in the cemetery at (-3090, -29) and 30 in Stampens
+// kyrkogård. Those it lacks between them in Västra and Mariebergs are read off the aerial photo (pipeline/graves_seen.py). Which way they face is not mapped: the stone stands at the end
 // with a hedge or another grave behind it, the foot towards the path, and neighbours in a row face the same way.
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';

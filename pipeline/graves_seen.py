@@ -16,6 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves th
 from crowns import M_LAT, M_LON, ORIGIN, PHOTO
 
 LAND = {"cemetery", "grave_yard"}
+WEST = shapely.box(-3600, -3500, -2400, -1400)  # m, Västra and Mariebergs; under Stampens' trees the photo cannot tell a grave from bare earth
 TILE = 250               # m, the pieces in which the photo is read, finer than in crowns.py
 SIDES = (1, 4)           # m, the sides of a grave
 WIDTHS = (2.4, 1.9, 1.45)  # m, the widths to try, the widest first
@@ -45,7 +46,7 @@ def holes(landuse):
             (long, way), (wide, _) = sorted(((float(np.hypot(*v)), v) for v in (one, two)), key=lambda v: -v[0])
             if wide >= SIDES[0] and long <= SIDES[1]:
                 found.append((*r.mean(0), long, wide, math.atan2(way[1], way[0])))
-        if found:
+        if found and WEST.contains(shapely.Point(found[0][:2])):
             yield shapely.Polygon(ring(a["r"][0])).buffer(0), found
 
 

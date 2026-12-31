@@ -5,6 +5,7 @@ import { roadWidth } from '../src/core/road-width.js';
 import { Grid } from '../src/core/spatial.js';
 import { area, farCemeteries } from '../src/yards/far-cemeteries.js';
 import { hedgeParts, placeGraves, quarterAt, stoneParts } from '../src/yards/graves.js';
+import { mappedGraves } from '../src/yards/mapped-graves.js';
 import { barsOf, between } from '../src/features/elbow-room.js';
 import { readLayer } from './lib/sense.mjs';
 
@@ -86,6 +87,13 @@ check('Graves close to a path have their backs to it', close.length > 500 && ask
 const mapped = graves.filter((g) => g.mapped), knows = (x, z) => mapped.some((g) => Math.hypot(g.x + Math.sin(g.rot) * (g.frame[0] / 2 - g.back) - x, g.z + Math.cos(g.rot) * (g.frame[0] / 2 - g.back) - z) < 0.7);
 check('Nearly every grave of the map has its place', mapped.length > 6300, `${mapped.length} of about 6700`);
 check('Two of them in Västra and Mariebergs, read off the aerial photo of 2025', knows(-3279, 2776.7) && knows(-2599.5, 1562.5), 'frames within 0.7 m');
+const yards = readLayer('landuse').landuse.filter((l) => l.c === 'cemetery' || l.c === 'grave_yard').map((l) => area(l.r.map(flatToXZArray)));
+const asked = mappedGraves(readLayer('landuse').landuse, readLayer('graves-seen'), (x, z) => yards.some(({ has }) => has(x, z)), () => false, () => false);
+while (!(step = asked.next()).done);
+const { full } = step.value, within = count(graves, (g) => !g.mapped && full.some(({ has }) => has(g.x, g.z)));
+check('No invented grave in a lawn where the map has them all', full.length > 50 && !within, `${within} in ${full.length} lawns`);
+const dense = graves.filter((g) => !g.mapped && quarter(g.x, g.z) === 'd'), bare = count(dense, (g) => !g.frame);
+check('Where frame lies against frame most of the invented ones have one too', dense.length > 1000 && bare < dense.length * 0.5, `${dense.length - bare} of ${dense.length}`);
 const rows = new Grid(8);
 for (const g of mapped) rows.insert(g, g.x, g.z, g.x, g.z);
 const alone = count(mapped, (g) => { const next = rows.near(g.x, g.z, 3).filter((o) => o !== g && Math.hypot(o.x - g.x, o.z - g.z) < 3 && Math.abs(Math.sin(g.rot) * (o.x - g.x) + Math.cos(g.rot) * (o.z - g.z)) < 0.9); return next.length > 1 && next.every((o) => Math.cos(o.rot - g.rot) < 0.5); });
