@@ -324,7 +324,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [harasgatan.md](harasgatan.md) | Haråsgatan 3 to 27 (1960), the brick houses with blue balconies above Karl Johansskolan |
 | [graberget.md](graberget.md) | What is left of Gråberget after its galleries, boards and wooden houses were built: details of fronts, the cemetery's path |
 | [mariaplan.md](mariaplan.md) | Slottsskogsgatan 20 to 42, Ärlegatan, the new quarter at Kabelgatan, Timmermansgatan 8, Kusttorget and Kommendörsgatan |
-| [lorensbergs-villastad.md](lorensbergs-villastad.md) | Engelska längan and seventeen houses on the hill behind Götaplatsen (1913 to 1950): what the plan's photographs, the base map and the air show of each, and what is guessed |
+| [lorensbergs-villastad.md](lorensbergs-villastad.md) | Engelska längan and twenty-four houses on the hill behind Götaplatsen (1913 to 1950): what the plan's photographs, the base map and the air show of each, and what is guessed |
 | [three-city-houses.md](three-city-houses.md) | Exercishuset of 1867 on Heden, Wernerska villan of 1889, Arbetarinstitutet of 1881: what is known of each, heights, look, guesses |
 | [poorhouse-and-workhouse.md](poorhouse-and-workhouse.md) | Mariagården (1767, red boards and white pilasters) and Gullbergsbrohemmet (1742, ochre and slate) with its yard house: sizes, look, guesses |
 | [mors-backe.md](mors-backe.md) | Mors Backe 1 to 11 above Slottsskogen: grey-blue concrete, yellow window frames, balconies of milky glass, 2004 |
