@@ -17,7 +17,7 @@ const SHADES = { White: ['#dcdad0', CLAY], Grey: ['#c6c5c0', '#c4805c'], Rose: [
 export const LOOKS = {
   haWood: { style: WOOD, walls: ['#e3dccd', '#cfd0cb', '#d8cdb8', '#d9c48c', '#b9bfae'], roof: 'gabled' },
   haCellar: { style: WOOD, walls: ['#d8cdb8'], foot: [2.2, '#a3957a'], sheet: RED, wings: 1 },
-  haDarkGreen: { style: WOOD, walls: ['#5f6455'], roof: 'gabled' }, haGreyBrown: { style: WOOD, walls: ['#b3ab9a'], roof: 'gabled' },
+  haDarkGreen: { style: WOOD, walls: ['#5f6455'], roof: 'gabled' }, haGreyBrown: { style: WOOD, walls: ['#9b9382'], roof: 'gabled' },
   haLand: { style: LANDSHOVDING, walls: HAGA_WALLS },
   haRows: { style: LAMELLA, plain: 1, walls: ['#9a6652'], brick: 1, roof: 'gabled', felt: '#5b5f63' },
   haNational: { style: STONE, walls: ['#80523f'], brick: 1, seed: 100, tiles: 1, felt: CLAY },

@@ -9,7 +9,7 @@ import { front } from './haga-corners.js';
 import { edge } from './linne-row.js';
 import { at } from './school-jarntorget.js';
 
-const RED = paint('#b87c60', 'brick'), YELLOW = paint('#b39c74', 'brick'), SLOPE = paint('#a8906a', 'brick'), ROUGH = paint('#7d7870', 'rubble'), SHEET = paint('#666b70', 'copper'), RIM = paint('#4e5357', 'copper');
+const RED = paint('#9c6d57', 'brick'), YELLOW = paint('#9c886a', 'brick'), SLOPE = paint('#8f7c5f', 'brick'), ROUGH = paint('#7d7870', 'rubble'), SHEET = paint('#666b70', 'copper'), RIM = paint('#4e5357', 'copper');
 const SASH = paint('#6a3b31', 0), OAK = paint('#4d3a2e', 'wood'), DARK = paint('#25282b', 0), PIPE = paint('#2c2e30', 0), ZINC = paint('#868b8e', 0);
 const UP = [0, 1, 0], DOWN = [0, -1, 0];
 const FOOT = 1.2, EAVE = 8.05, RISE = 3.5, SILLS = [2.1, 5.25], TALL = 1.95, PROUD = 0.1, BAND = 1.2; // BAND: the yellow brick between the teeth and the roof, measured upright

@@ -18,7 +18,7 @@ export const LOOKS = {
   asMauve: screened({ roof: 'hipped', pitch: 0.22, sheet: '#7b6a66' }),
   asLow: { style: LAMELLA, plain: 1, walls: [PLAIN], brick: 1, hall: 1, roof: 'flat', cap: '#4a3a35' },
   asSteel: banded({ sheet: STEEL }),
-  asSlate: banded({ sheet: SLATE }),
+  asSlate: banded({ sheet: SLATE, stack: 0 }),
   asBlack: banded({ sheet: BLACK }),
   asPale: banded({ sheet: PALE }),
   asLink: banded({ roof: 'flat', felt: '#565b5f', cap: '#6b5a50' }),
@@ -60,6 +60,6 @@ const TOPS = [
 /** Sets look and height of the houses above, and what stands on their roofs. Returns how many were found. */
 export const settle = (buildings) => {
   const found = settleHouses(buildings, HOUSES, LOOKS);
-  for (const b of buildings) if (b.look === 'asYellow' || b.look === 'asRed') { b.tops = houseAt(TOPS, b.r[0])?.[2]; b.panes = ''; } // no roof windows by lot
+  for (const b of buildings) if (b.look === 'asYellow' || b.look === 'asRed') { b.tops = houseAt(TOPS, b.r[0])?.[2]; b.panes = ''; } else if (b.look === 'asSlate') b.panes = ''; // no roof windows by lot
   return found;
 };

@@ -9,7 +9,7 @@ import { edge, ledge, off } from './linne-row.js';
 import { at } from './school-jarntorget.js';
 
 const flat = (h) => paint(h, 0);
-const BOARDS = paint('#cfccc0', 'lap'), UPRIGHT = paint('#cbc8bb', 'battens'), TRIM = flat('#dcd8cb'), BRICK = paint('#b39c74', 'brick'), ROUGH = paint('#7d7870', 'rubble'), RED = paint('#a8605a', 'copper'), RIM = flat('#8b4f49');
+const BOARDS = paint('#bab8ae', 'lap'), UPRIGHT = paint('#b3b1a6', 'battens'), TRIM = flat('#cbc7bb'), BRICK = paint('#9c886a', 'brick'), ROUGH = paint('#7d7870', 'rubble'), RED = paint('#95524c', 'copper'), RIM = flat('#8b4f49');
 const SASH = flat('#69705e'), GREEN = paint('#5d7336', 'wood'), DARK = flat('#2b2d2b'), YELLOW = flat('#c79a45'), CHIM = paint('#a57a68', 'brick');
 const O = [-703.2, 950.2], place = ([x, z]) => [x - O[0], z - O[1]], V = ([x, z], y) => [x, y, z];
 // From its north-west corner round by the south; the fifth wall is the one against the house behind it.
