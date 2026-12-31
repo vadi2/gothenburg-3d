@@ -46,7 +46,7 @@ export const LOOKS = {
   koTower: town(['#a98a5f'], { sheet: '#a9cbb8' }),
   koBakery: { style: STONE, walls: ['#cdc4b0'], sheet: '#c9cccb' },
   koRed36: batteriet('#a5603f'), koRed36Red: batteriet(RED),
-  anWorkers: workers('#a5604e'),
+  anWorkers: workers('#c9774f'), // bright orange tiles on the city's aerial photo of 2025
 };
 
 // Middle of each house on the map (x east, z south, metres), its look, and its height in decimetres where the map only guesses it.
@@ -77,4 +77,8 @@ const HOUSES = [
 ];
 
 /** Sets look and height of the houses above. Returns how many were found. */
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export const settle = (buildings) => {
+  const found = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (b.look === 'anWorkers') b.panes = ''; // no roof windows on the photo
+  return found;
+};
