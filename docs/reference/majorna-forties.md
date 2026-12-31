@@ -16,5 +16,5 @@ For T39. Sources: the city museum's conservation programme ([slottsskogen-hus] i
   houses of 1858 pulled down in 1974, a preschool in their place, then the new houses. That page has photos from both streets and the yard.
 - The programme gives the post office five floors. From the ground to the eaves there is room for three, with an attic above and a cellar below (a).
 - **Still different:** the stone frames and reliefs at Enhörningen's doors; the bays start over the ground floor, real ones may reach the ground; the post's doorway is a front of glass in the wall, not a corner cut out of the house.
-- **Still different** at Amiralitetsgatan 19: the foot of granite, the shops and doors of oak on the ground floor, concrete under the windows, the balcony up in the gable to the yard, balconies you can see through. The row: its white walls across the roof.
+- **Still different** at Amiralitetsgatan 19: the foot of granite, the shops and doors of oak on the ground floor, concrete under the windows, the balcony up in the gable to the yard, balconies you can see through.
   The yellow corner house: green window frames, a bay of brick with reliefs on its gable, terraces cut into the roof (o). The rest of the block's west side has roofs of several ages (o), its walls are not known.
