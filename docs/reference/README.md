@@ -232,6 +232,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [lilla-torget.md](lilla-torget.md) | The block between Lilla Torget and Drottninggatan, house by house: the two protected houses of 1811, the bank of 1888, the orange brick of Drottninggatan 6, Sveahuset's doorway and statue |
 | [otterhallan.md](otterhallan.md) | Otterhällan, Kaserntorget, Magasinsgatan's west side and the English church: the telegraph house, the oval block, Hästkvarnen, Sidenvävaren, and what is still a guess |
 | [schillerska.md](schillerska.md) | Vasagatan at the old school: Schillerska, Betlehemskyrkan and the blocks on both sides of the square, and what is still a guess |
+| [gotabergsgatan.md](gotabergsgatan.md) | Götabergsgatan 24 to 30 opposite the park and the fronts of Engelbrektsgatan, house by house: brick, stone ground floors, arcades, and what is still a guess |
 | [hvitfeldtsplatsen.md](hvitfeldtsplatsen.md) | The brick office block between Hvitfeldtsgatan and Rosenlundsplatsen: floors, bands of windows, glazed boxes, top floors, glass yards, and what is a guess |
 | [kungshojd.md](kungshojd.md) | Kungshöjd, three blocks: Hvitfeldtsgatan, Arsenalsgatan, Kungshöjdsgatan and Kungsgatan 5 to 9C |
 | [heden.md](heden.md) | Heden's southern end from the air: the brick front on Engelbrektsgatan, a playground with a blue ball court, groves, the low pink hotel, the brick and glass court on Sten Sturegatan, the pale hotel tower at Opalen |
