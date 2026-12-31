@@ -54,7 +54,7 @@ function no50(p, f, drop) {
     H.window(t, y0, w, y1 - y0, { frame: WHITE, fw: 0.04, out: 0.03, bar: SASH, bars: [w > 1.3 ? 2 : w > 0.7 ? 1 : 0, 0], thick: 0.055, depth: 0.2, lit: 0.35, ...o });
     if (!o.shop) { const v = y1 - (y1 - y0) * 0.32; patch(g, H.e, SASH, t - w / 2, t + w / 2, v - 0.04, v + 0.04, -0.16); }
   };
-  const free = (holes, len) => { let s = 0; const out = []; for (const [t, w] of [...holes].sort((a, b) => a[0] - b[0])) { if (t - w / 2 - 0.3 > s) out.push([s, t - w / 2 - 0.3]); s = t + w / 2 + 0.3; } if (len > s) out.push([s, len]); return out; };
+  const free = (holes, len) => { let s = 0; const out = []; for (const [t, w] of [...holes].sort((a, b) => a[0] - b[0])) { if (t - w / 2 - 0.3 > s + 0.1) out.push([s, t - w / 2 - 0.3]); s = t + w / 2 + 0.3; } if (len > s) out.push([s, len]); return out; };
   /** Bands of darker brick between the openings, `list` = [bottom, top]. */
   const bands = (e, holes, list, hex = DARK, d = 0.012) => { const gaps = free(holes, e.len); for (const [a, b] of list) for (const [s, t] of gaps) patch(g, e, hex, s, t, a + Y, b + Y, d); };
   const FOOT = [[0.75, 0.9], [2.35, 2.5]], LOW = [[3.2, 3.32], [3.5, 3.58], [4.4, 4.52], [4.7, 4.78], [5.4, 5.52], [5.72, 5.94]], HIGH = [[6.5, 6.66], [9.28, 9.5], [12.86, 13.02], [14.02, 14.16], [16.54, 16.7], [18.36, 18.46], [20.3, 20.4]];
@@ -109,7 +109,7 @@ function no50(p, f, drop) {
   f.walls(bow, -drop, 0.4, STONE); f.walls(bow, 0.4, EAVE, BROWN);
   B.forEach((e, i) => { const lit = i === 1 || i === 2 || i === 3, w = i === 2 ? 0.95 : 0.62, H = front(f, e), t = e.len / 2; strings(e, i ? 0.1 : 0, i < 4 ? 0.1 : 0); bands(e, lit ? [[t, w]] : [], [...FOOT, ...LOW]); bands(e, lit ? [[t, w]] : [], HIGH); if (!lit) return; axis(H, t, w); street(H, t, w); });
   { const ring = [off(at(W, T(23.8)), W.n, -1.6), ...bow.slice(1, 5).map(([x, z]) => { const c = off(at(W, T(21.75)), W.n, 0); return [c[0] + (x - c[0]) * 0.93, c[1] + (z - c[1]) * 0.93]; }), off(at(W, T(19.7)), W.n, -1.6)], c = off(at(W, T(21.75)), W.n, 0.3), y = EAVE + 1.85;
-    p.prism(bow, EAVE - 0.06, EAVE - 0.01, WHITE); f.walls(ring, EAVE - 0.05, y, RED); const lip = p.grow(ring, 0.22); f.band(ring, y - 0.12, y + 0.04, 0.22, RED); f.slope(lip, inner(ring.map((a, i) => edge(a, ring[(i + 1) % 6])), [1, 1, 1, 1, 1, 1]), y + 0.04, y + 0.5, RED); p.prism(inner(ring.map((a, i) => edge(a, ring[(i + 1) % 6])), [1, 1, 1, 1, 1, 1]), y + 0.44, y + 0.5, RED);
+    p.prism(bow, EAVE - 0.05, EAVE, WHITE); f.walls(ring, EAVE - 0.05, y, RED); const lip = p.grow(ring, 0.22); f.band(ring, y - 0.12, y + 0.04, 0.22, RED); f.slope(lip, inner(ring.map((a, i) => edge(a, ring[(i + 1) % 6])), [1, 1, 1, 1, 1, 1]), y + 0.04, y + 0.5, RED); p.prism(inner(ring.map((a, i) => edge(a, ring[(i + 1) % 6])), [1, 1, 1, 1, 1, 1]), y + 0.44, y + 0.5, RED);
     p.lathe([[0.16, 0], [0.09, 0.35], [0.24, 0.6], [0.22, 0.75], [0.04, 1], [0.02, 1.3]], 10, RED, c[0], y + 0.48, c[1]);
     for (const i of [1, 2, 3]) { const e = edge(ring[i], ring[i + 1]); f.window(...at(e, e.len / 2), ...e.n, EAVE + 0.35, i === 2 ? 1.5 : 0.62, 1.15, { frame: RED, fw: 0.05, out: 0.03, bar: PALE, bars: [i === 2 ? 1 : 0, 0], depth: 0, lit: 0.3 }); } }
 
