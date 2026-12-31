@@ -101,7 +101,7 @@ PATHS = {
 }
 CUT, LANES_END = (-15783, -30979, -16946, -32186), (-1560.4, 3137)
 PLOTS = (-1158, 3468)  # the kitchen gardens in Änggården: the shade of the wood on them had been taken for evergreens
-PAVED = [[(-1571.9, 3046.1), (-1577, 3052.5)], [(-1624.3, 3176.9), (-1624.2, 3189.3)]]  # both ends of the walk, across the pavement and the lane: asphalt
+PAVED = [[(1274.9, 392.4), (1275.6, 398), (1276.9, 404.6)], [(-1571.9, 3046.1), (-1577, 3052.5)], [(-1624.3, 3176.9), (-1624.2, 3189.3)]]  # past the terrace on Stora Katrinelund's hill; both ends of the walk, across the pavement and the lane: asphalt
 CROSSED = [[(1371.5, -572.5), (1366, -577), (1352, -588), (1344, -594.4), (1335, -602.5)], [(1351, -588.8), (1340, -578), (1330, -568), (1321.5, -560.5)], [(-223.9, -41), (-223.2, -38), (-222.5, -35.5), (-218.5, -20.7)],  # two gravel paths of the walled cemetery by the railway at Svingeln, by the photo: its graves stand along them; and the way out of the garden in Kronhusparken
            [(572, 99.6), (580.7, 93.6), (588.6, 88.2), (596.4, 82.8), (608.9, 74.2), (611.2, 71.8), (612.9, 69.4), (614.1, 67), (615.3, 62.4), (615.2, 59.9), (614.6, 56.5), (613.1, 53.4), (611, 50.4), (608.4, 48.3), (606.1, 46.9), (604.1, 46), (600.7, 45.5), (597.3, 45.5), (593.6, 46.4), (591.1, 47.3)],  # Trädgårdsföreningen: the outer ring of the rose garden, and below it the way in from the north-east, the lane by the villa and what goes on from it: of their own, for the widths of core/garden.js
            [(604.5, 43), (603.7, 46), (603, 48.8), (602.2, 51.9), (601.1, 56.8)],
@@ -310,8 +310,9 @@ DOGS = [(-1756, 2027), (-1746, 2027), (-1756, 2050)]  # in both halves of the do
 # Liseberg: a planted strip of 1.7 m between the lawns and the main walk, by the outer edge of each, and the round bed at its beginning. Its hedge: src/yards/liseberg-beds.js
 WALK_BEDS = [[(1424.5, 1158.4), (1432.4, 1158.9), (1434.4, 1161.8), (1445.4, 1164.9), (1453.4, 1180.6), (1464.4, 1198.5), (1468.4, 1206.5)], [(1473, 1215), (1479.2, 1227.5)]]
 SOWN = [shapely.LineString(p).buffer(1.7, single_sided=True, join_style="mitre").exterior.coords[:-1] for p in WALK_BEDS] + [shapely.Point(1428.4, 1165.4).buffer(4, 5).exterior.coords[:-1]]
+YOUNG = [(1290, 303.6), (1287.6, 308), (1293.2, 307.6), (1288.4, 313.2), (1293.6, 312.8), (1288.8, 318.4), (1293.6, 317.6), (1298.8, 316.8), (1289.2, 323.6), (1294, 322.8), (1299.2, 322), (1289.6, 328.4), (1294.4, 327.6), (1299.6, 327.2), (1290.4, 337.6), (1295.2, 336.4), (1299.6, 334.4), (1296.4, 341.2)]  # planted east of the avenue to Stora Katrinelund about 2020
 KINDS = {  # trees that are something else than the photo made of them, or that it did not find: a Lombardy poplar some 20 m high, by its shadow, and in Azaleadalen low evergreen bushes, by the heights of canopy.py
-    "poplar": [(-1901.2, 2289.2)],
+    "poplar": [(-1901.2, 2289.2)], "young": YOUNG,
     "birch": [(-2051.6, 1567.2), (-2046.4, 1574), (-2042.4, 1582.8), (-2038.4, 1590.8), (-2069.6, 1577.2), (-2066, 1590)],  # in the court of Borgen
     # Crowns by Avenyn, in Vasaparken, round Gathenhielmska huset and in Kronhusparken, then on the castle hill at Klippan, off the photo of 2021
     "broad": [(386, 526.8), (375.2, 539.2), (381.6, 533.2), (388, 529.2), (375.6, 534), (244.4, 1038.8), (222, 1044.4), (224, 1056.8), (223.2, 1078.8), (242.4, 1076.8), (226, 1030), (241.2, 1015.2), (-1950.4, 986), (-1944.4, 989.6), (-1937.6, 984.4), (-1930.8, 981.6), (-1928.4, 992), (-1921.6, 996.4), (-1934.8, 997.2), (-1942, 999.2), (-1949.2, 998.8), (-1955.6, 1002.8), (-1925.6, 1003.6), (-1940.4, 1006.4), (-1925.2, 976.8), (-270, -34), (-265.6, -22.8),
