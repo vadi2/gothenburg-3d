@@ -1,0 +1,63 @@
+name: Handover trial
+'on':
+  push:
+    branches:
+    - claude/t22-handover-trial
+permissions:
+  contents: read
+jobs:
+  site:
+    name: Build the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+    - uses: actions/checkout@v6
+    - run: 'mkdir -p site
+
+        echo ''<html><meta name="viewport"/></html>'' > site/index.html
+
+        node -e "import(''./scripts/keep-baked.mjs'').then(m=>m.keepBaked(''site'',{''yards.standard'':''[1]'',''graves.standard'':''[2]''}))"
+
+        '
+    - name: Add the same for Cinematic
+      timeout-minutes: 15
+      run: "until gh run download \"$GITHUB_RUN_ID\" -n baked-cinematic -D \"$RUNNER_TEMP/cinematic\"\
+        ; do\n  state=$(gh api \"repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100\"\
+        \ --jq '.jobs[] | select(.name == \"Work out Cinematic\") | .status') || true\n\
+        \  # it ended: the files are there now, or never\n  if [ \"$state\" = completed\
+        \ ]; then gh run download \"$GITHUB_RUN_ID\" -n baked-cinematic -D \"$RUNNER_TEMP/cinematic\"\
+        \ && break; exit 1; fi\n  sleep 15\ndone\ncp -r site baked\nnode scripts/add-baked.mjs\
+        \ baked \"$RUNNER_TEMP/cinematic\"\nrm -r site\nmv baked site\n"
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - run: cat site/index.html; ls site/baked; grep -q yards.cinematic site/index.html
+  cinematic:
+    name: Work out Cinematic
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v6
+    - run: 'sleep 70
+
+        mkdir -p dist
+
+        echo ''<html><meta name="viewport"/></html>'' > dist/index.html
+
+        node -e "import(''./scripts/keep-baked.mjs'').then(m=>m.keepBaked(''dist'',{''yards.cinematic'':''[1]'',''graves.cinematic'':''[2]''}))"
+
+        '
+    - uses: actions/upload-artifact@v6
+      with:
+        name: baked-cinematic
+        path: 'dist/index.html
+
+          dist/baked/
+
+          '
+        if-no-files-found: error
+        retention-days: 1
