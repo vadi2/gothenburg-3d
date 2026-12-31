@@ -1,6 +1,7 @@
 // What the houses of Lorensbergs villastad share: dark red hand-made brick on red granite, steep roofs of single-lap tiles, small-paned white windows, gardens behind a high wall of the same brick.
 // See docs/reference/lorensbergs-villastad.md. No house of its own: the row and the villas draw with it.
 import { paint } from '../../core/landmark-kit.js';
+import { rect } from './facade.js';
 import { board, DOWN, field, ledge, range, UP } from './boards.js';
 
 export const BRICK = paint('#86645a', 'brick'), DARKER = paint('#665753', 'brick'), HEAD = paint('#6e453a', 0), TILE = paint('#ad7460', 'tile'), GRANITE = paint('#8b8580', 'rubble'), STEP = paint('#a29d97', 'step');
@@ -139,4 +140,28 @@ export function terrace(f, ground, line, y, { wall = GRANITE, floor = STEP, rim 
     if (post) for (const t of i ? [0] : []) { const [x, , z] = P(t, 0, -0.18), r = [[x - 0.24, z - 0.24], [x + 0.24, z - 0.24], [x + 0.24, z + 0.24], [x - 0.24, z + 0.24]]; f.walls(r, y, y + 1.08, post); f.band(r, y + 1.02, y + 1.14, 0.06, rim); f.quad(rim, ...r.map(([p, q]) => [p, y + 1.14, q]), UP); }
   }
   const m = [(line[0][0] + line.at(-1)[0]) / 2, line[0][1]]; for (const i of range(line.length - 1)) f.tri(floor, [m[0], y, m[1]], [line[i][0], y, line[i][1]], [line[i + 1][0], y, line[i + 1][1]], UP);
+}
+
+/** The steep lower part of a broken roof over a rectangle, `ix` and `iz` = how far it leans in from the sides and from the fronts (0 = upright, a gable), from `y0` up to `y1`, with a low wall of `rise` on it. Returns the rectangle for the upper roof. */
+export function skirt(f, [x0, x1, z0, z1], y0, y1, ix, iz, { over = 0.5, rise = 0.4, hex = BRICK, tile = TILE } = {}) {
+  const kx = ix ? (y1 - y0) / ix : 0, kz = (y1 - y0) / iz, ex = ix ? over : 0.18, low = y0 - over * kz, a = rect(x0 - ex, x1 + ex, z0 - over, z1 + over), b = rect(x0 + ix - (ix ? 0 : ex), x1 - ix + (ix ? 0 : ex), z0 + iz, z1 - iz), inner = [x0 + ix, x1 - ix, z0 + iz, z1 - iz];
+  const n = [[0, -1], [1, 0], [0, 1], [-1, 0]], w = rect(x0, x1, z0, z1);
+  for (const i of range(4)) {
+    const j = (i + 1) % 4, at = (v, y) => [v[0], y, v[1]];
+    if (i % 2 && !ix) { f.quad(hex, at(w[i], y0 - 1.2), at(w[j], y0 - 1.2), at(w[j], y0), at(w[i], y0), [n[i][0], 0, 0]); const g = i === 1 ? x1 : x0; f.quad(hex, [g, y0, z0], [g, y0, z1], [g, y1, z1 - iz], [g, y1, z0 + iz], [n[i][0], 0, 0]); continue; }
+    f.quad(tile, at(a[i], low), at(a[j], low), at(b[j], y1), at(b[i], y1), [n[i][0] * kx, 1, n[i][1] * kz]);
+    if (!ix) for (const x of [x0, x1]) f.tri(CREAM, [x, low - 0.13, a[i][1]], [x, low - 0.13, w[i][1]], [x, y0, w[i][1]], [x - (x0 + x1) / 2, 0, 0]); // the end of the eaves
+    f.quad(PIPE, at(a[i], low - 0.13), at(a[j], low - 0.13), at(a[j], low + 0.02), at(a[i], low + 0.02), [n[i][0], 0, n[i][1]]); f.quad(CREAM, at(a[i], low - 0.13), at(a[j], low - 0.13), at(w[j], low - 0.13), at(w[i], low - 0.13), [0, -1, 0]);
+    if (!ix) for (const s of [0, 1]) { const [u, v] = s ? [a[j], b[j]] : [a[i], b[i]]; f.quad(tile, [u[0], low - 0.13, u[1]], [v[0], y1 - 0.14, v[1]], [v[0], y1, v[1]], [u[0], low, u[1]], [Math.sign(u[0] - (x0 + x1) / 2), 0, 0]); const g = u[0] < (x0 + x1) / 2 ? x0 : x1; f.quad(HEAD, [u[0], low - 0.13, u[1]], [v[0], y1 - 0.14, v[1]], [g, y1 - 0.14, v[1]], [g, low - 0.13, u[1]], DOWN); }
+  }
+  f.walls(rect(...inner), y1 - 0.05, y1 + rise, hex);
+  return inner;
+}
+
+/** A balcony on wall `P` from t0 to t1, its floor at `y`, with an iron rail on three sides. */
+export function balcony(f, P, t0, t1, y, out, { slab = STEP, rail = IRON, high = 0.95 } = {}) {
+  ledge(f, P, slab, t0, t1, y - 0.18, y, out);
+  ledge(f, P, rail, t0, t1, y + high, y + high + 0.05, out - 0.02, out - 0.07); const n = Math.round((t1 - t0) / 0.13);
+  for (const i of range(n + 1)) { const t = t0 + 0.02 + ((t1 - t0 - 0.04) * i) / n; ledge(f, P, rail, t - 0.012, t + 0.012, y, y + high, out - 0.03, out - 0.055); }
+  for (const t of [t0, t1 - 0.05]) { ledge(f, P, rail, t, t + 0.05, y + high, y + high + 0.05, out - 0.07); for (const i of range(Math.round(out / 0.13))) ledge(f, P, rail, t + 0.012, t + 0.036, y, y + high, 0.13 * i + 0.09, 0.13 * i + 0.065); }
 }
