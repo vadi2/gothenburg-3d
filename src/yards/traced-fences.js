@@ -3,6 +3,7 @@ import { CAMP_EDGES } from './karralund-camp.js';
 import { COURT_EDGES } from './karralund-courts.js';
 import { GROUND_EDGES } from './hogsbo-grounds.js';
 import { PITCH_EDGES, PLATFORM_EDGES } from './hill-platform.js';
+import { SCHOOL_FRAME_EDGES, SCHOOL_PLACE_EDGES } from './majorna-school-yards.js';
 import { STORE_EDGES } from './rail-store.js';
 import { ROW_EDGES } from './row-gardens.js';
 import { HEDEN_EDGES, OVAL_EDGES, SANNAPLAN_EDGES } from './seen-yards.js';
@@ -19,6 +20,8 @@ export const TRACED = {
   'The platform on the hill': PLATFORM_EDGES,
   'The pitches below it': PITCH_EDGES,
   'The rows on Örgryte Stomgata': ROW_EDGES,
+  "Kungsladugårdsskolan's place with many corners": SCHOOL_PLACE_EDGES,
+  'The round frame in it': SCHOOL_FRAME_EDGES,
   // The mesh fence round the allotments on Lindholmen (T28), open at both ends of the path through them. That it is mesh, and how high, is a guess.
   'The allotments on Lindholmen': {
     ...none, area: [-22400, -1500, -21400, -1500, -21400, -2150, -22400, -2150], look: { tall: 0.6, luck: 0.2 },
