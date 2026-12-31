@@ -43,7 +43,7 @@ nine houses, eight wall colours, three of them dark.
 
 **Haga Nygata 24, corner of Husargatan** (-408,976), 1892, seen [haga-24]: four floors of **shiny yellow-brown brick** `#98795d` with yellow-painted bands and
 ornament, and **arches of dark red-brown and yellow bricks in turn** over every window. Frames red-brown `#4e2422`. Round corner bay from the first floor up with a small dark spire, a
-curved gable, grey downpipes running straight down the front.
+curved gable, grey downpipes running straight down the front. More, beside the game's picture: [Haga Nygata](haga-nygata.md).
 
 Further along Haga Nygata [haga-2010]: the houses go **olive-brown boards, orange-brown plaster `#574a37` in shade, yellow boards, cream stone, grey-beige boards** within 60 m. Frames
 are red-brown. Each upper window has its own small triangular or flat hood. Shops: single green, blue or red awnings over separate openings, one round black hanging sign.

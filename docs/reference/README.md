@@ -332,6 +332,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [eriksberg.md](eriksberg.md) | Dark red brick, white houses on a brick foot with grey tops, a thicket and car parks between the roads; the old flour mill and its green copper tower; the slope from the south, white frames round balconies |
 | [kyrkbyn.md](kyrkbyn.md) | 1950s estate on Hisingen: yellow-brown brick under orange tiles south of the square, pale plaster under brown tiles north of it, salmon point houses |
 | [linnegatan.md](linnegatan.md) | Brick fronts with towers, onion domes and gables behind front gardens, house by house; hardly any white plaster |
+| [haga-nygata.md](haga-nygata.md) | Haga Nygata's four brick houses of 1859 and 1860, nos. 7 and 9, the ornate corner at no. 24 and the Dickson house's cut corner, each beside its photo |
 | [haga.md](haga.md) | Block by block: which houses are wood, brick, plaster or landshövdingehus, their floors and years |
 | [pustervik.md](pustervik.md) | The three blocks between the canal and Norra Allégatan: Adventskyrkan, the cinema corner, the houses of 1860 and 1870 |
 | [jarntorget-brick.md](jarntorget-brick.md) | The brick house with three turrets on Järntorget: floors, stripes, gables, balconies, heights measured in a photo from the air |
@@ -362,7 +363,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Långgatorna | -1085,808; -1024,975; -966,951 | Offices, fire station and workshop right since #674 and #675; tables on Tredje Långgatan too | langgatorna |
 | Första Långgatan as of 2026 | -1222,838; -1103,778; -1048,715 | Street as before its rebuilding (row 143); Brf Sydney and Brick Studios right since 29 December | forsta-langgatan-2026 |
 | Linnégatan | -880,1378; -900,1008; -872,1352 | Nos. 3 to 37 and the church right since #697 and #732; Villa Ideborg since #754 | linnegatan |
-| Skansen Kronan | -650,1262; -583,1095, 58 m up | Tower right since #742, level since #795; behind it Linné's red roofs and Annedal's brown slabs are right (ad83a26b) | skansen-kronan |
+| Skansen Kronan | -650,1262; -541,1133, 85 m up | Tower right since #742, level since #795; behind it Linné's red roofs and Annedal's brown slabs are right (ad83a26b) | skansen-kronan |
 | Skanstorget | -610,1262, 40 m up; -520,1262 | Walls, roofs and balconies follow the photos since T47's first round; no gables or dormers on the tall row. Skansberget from the square is bare rock, real a closed slope | skanstorget, kastellgatan-haga |
 | Eriksberg | -2912,150, 62 m up; -2950,330; -3060,900, 70 m up | Houses right since #756, on bare lawn; the shipyard's halls since #847; on Pier 4 the white sheds are right in kind since #1089 (no portal or timber framing), the ship lies there since #1365; the flour mill has its green tower since #1547; the first pier has its boats and the ferry's stage since #2628 | eriksberg, botanic-pool-ship-hotel |
 | Ullevi | 1060,215; 900,330 | Right since #696, roof and service houses since #2656; the lower stand yellow-green instead of blue (row 276) | ullevi |
