@@ -470,7 +470,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Liseberg's pool: stage, restaurant, corner towers | 1562,1206; 1478,1224 | Right since #1522 and #1552 | liseberg-inside |
 | Liseberg's old houses, Rondo, villa, mill | 1500,1247; 1548,1224; 1628,1142; 1402,1164; 1364,1203 | All built since from photos (T23) | liseberg-inside |
 | Liseberg's southern half | 1464,1421; 1556,1592; 1600,1420; 1575,1326 | A coaster missing, roofs all pale grey, garden empty, flume's end a pond (rows 236 to 242) | liseberg-south |
-| The railway's building sites | 1200,1230; -315,868; -370,750; -395,96; 1535,1168 | The pits by Korsvägen, Haga and Rosenlund and the dammed canal are built; left: rows 245, 247, 248 | station-sites |
+| The railway's building sites | 1200,1230; -315,868; -370,750; -395,96; 1535,1168 | The pits by Korsvägen, Haga and Rosenlund and the dammed canal are built, since the end of December also the music school's and the one north of Mölndalsån; left: row 245 and, of 247, what lies inside Liseberg | station-sites |
 | Johannebergs landeri | 1172,1218; 1161,1236 | Pale boards and a tall glass veranda, as in the photo, since #2717 | korsvagen, liseberg-inside |
 | Liseberg's harbour | 1712,1377 | Right since #1072 | parks-and-liseberg |
 | The Palm House from the air | 598,191 | Right since #1087, the yard since #1066; the belt of trees behind is there, thinner than real | tradgardsforeningen |
