@@ -25,7 +25,8 @@ part; the aerial photos of 2017 to 2025. The photos lean a little, each year to 
 | **-2896,-893** offices at Gropegårdsgatan | 25.9, 21.3, 18.5 round a deep yard | Pale fronts with rows of windows in the south, red-brown rim and two rows of solar panels on the highest, coolers on the lowest (drawn as ordinary plant) | Walls of the other sides |
 | **-2713,-807**, **-2713,-856** works | 7.7; 16.2 | Low storey under brown stonecrop with a dark storey set back on it (made: `SEDUM_ROOF`; its heights are guesses); the higher was being built in 2025, brown roof | All walls |
 | **-2714,-882** works | 12.6, strip 5.8 | White roof. The map had it up to 5 m too far south | All walls |
-| **-2662,-484** works east of Säterigatan | 13.3, hall 4.8 | Dark roof, blue-grey roof | All walls |
+| **-2662,-484** works east of Säterigatan | 14.6 in the east, 12.7 in the west (31.2 and 29.3 m over the sea in the base map), hall 4.8 | Dark roof in two levels, on the lower one a box of grey sheet and round white hoods (photo of 2025); blue-grey roof on the hall | All walls |
+| **-2646,-340** small house south of the works | North part 3.8, south part 2.8 to the low edge of the roof | Two slopes of dark sheet, one behind the other, that both fall south: 14.6 m over the sea at the north edge, 11.7 m at the south edge | White walls, what it is used for, the height of the step between the slopes (half a metre, from its shadow) |
 
 Gone since, by the photo of 2025: three small houses inside or between the works at Gropegårdsgatan, and a box where a bridge crosses the street (`GONE` in `pipeline/ghosts.py`).
 

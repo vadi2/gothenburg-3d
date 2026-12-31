@@ -3,8 +3,10 @@
 import { YARD_CRANES, yardCrane } from '../src/landmarks/shipyard-cranes.js';
 import { YARD_HOUSES } from '../src/landmarks/gotaverken.js';
 import { PAINTED_CONTAINERS } from '../src/landmarks/painted-containers.js';
-import { TRACED } from '../src/yards/traced-fences.js';
+import { gameModule } from './lib/game-module.mjs';
 import { STREETS, openCity, readLayer } from './lib/sense.mjs';
+
+const { TRACED } = await gameModule('/src/yards/traced-fences.js');
 
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };

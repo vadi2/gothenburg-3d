@@ -30,7 +30,7 @@ export const LOOKS = {
   // On the photo of 2025 (page 30) the second one has white casements, four rounded balconies one above the other beside its western corner, and red sheet with box dormers of three sizes
   // on the roof; where those stand is from the air photo. On the slope to the yard only the two widest are drawn, not the terraces between them. Its pitch is a guess, from how far the dormers reach in.
   stigbergsliden: {
-    style: LAMELLA, plain: 1, walls: ['#b0906c'], brick: 1, hall: 6, seed: 5, roof: 'hipped', pitch: 0.6, sheet: '#a5605a', lights: 0, // 5: a seed with white casements
+    style: LAMELLA, plain: 1, walls: ['#ab8d70'], brick: 1, hall: 6, seed: 5, roof: 'hipped', pitch: 0.6, sheet: '#a5605a', lights: 0, // 5: a seed with white casements
     balcony: { cols: ['#a5a69e'], every: 1, from: 0, at: [0.87], min: 10, max: 16, to: [-0.95, 0.31], both: 1, round: 1 },
     boxes: [
       ...[[2, [0.216, 0.404]], [1, [0.505, 0.714]], [3, [0.626, 0.868]]].map(([wide, at]) => ({ at, wide, col: '#a5605a', sill: 0.7, to: [0.31, -0.95] })),
@@ -38,7 +38,7 @@ export const LOOKS = {
     ],
   },
   // East side, 1960s, and down the slope: pale grey-white tiles, stacks of green balconies with glass over their fronts (in life closed up to the next one).
-  stigbergEastSide: { style: LAMELLA, walls: ['#d6d7d0'], hall: 6, foot: [3.2, '#a3a096'], streetFoot: 1, cap: '#9c5443', stack: 0, glazed: 1, balcony: { cols: ['#6f9a83'], every: 4, min: 9, max: 60 }, art: [greenGlass([-0.32, 0.947], 106.9, 1, [16.3, 34.8, 53.3, 72, 90.7]), greenGlass([0.32, -0.947], 101.1, 2, [6.5, 25.1, 43.6, 62.4, 81, 99.1])] },
+  stigbergEastSide: { style: LAMELLA, walls: ['#d6d7d0'], hall: 6, foot: [3.2, '#a3a096'], streetFoot: 1, cap: '#9c5443', soffit: '#93473a', stack: 0, glazed: 1, balcony: { cols: ['#6f9a83'], every: 4, min: 9, max: 60 }, art: [greenGlass([-0.32, 0.947], 106.9, 1, [16.3, 34.8, 53.3, 72, 90.7]), greenGlass([0.32, -0.947], 101.1, 2, [6.5, 25.1, 43.6, 62.4, 81, 99.1])] },
   // Stigbergsliden below Sjömanshuset: yellow brick over a dark shop floor under orange tiles, with brown box dormers.
   slidenYellow: { style: LAMELLA, plain: 1, walls: ['#bf9a5c'], brick: 1, hall: 5, foot: [3.3, '#4b4037'], streetFoot: 1, roof: 'gabled', dormers: { col: '#5c4236', every: 7 } },
   // Across from it, beside the office house: brown-yellow brick, the roof since then in green copper, and a low house of shops between the two.
