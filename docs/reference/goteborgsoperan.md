@@ -39,7 +39,7 @@ Game: -210,-440 from 248 m up, straight down. In the game all of it is one empty
 
 ## On the quay (row 348)
 Game: -284,-500 from 3.5 m up facing yaw 145, and -210,-440 from 248 m up, straight down: flags, kiosks and arch are missing.
-Also here, on other pages: a tall post on a round foot at (-183,-486) ([Six busy places](busy-places-from-above.md)), missing too, and the bronze singer on the corner of the quay (-178.9,-514) ([public art](public-art.md)).
+Also here, on other pages: a tall post on a round foot at (-183,-486) ([Six busy places](busy-places-from-above.md)), and the bronze singer on the corner of the quay (-178.9,-514) ([public art](public-art.md)); both are missing. The singer is T09's (row 222).
 
 - **Nine flagpoles** stand in one row along the low wall by the river, evenly from about (-228,-466) to (-193,-497), about 5 to 6 m apart (o, by their shadows of 2023; seven show in the photo, which ends there). White, thin, about 12 m high, each with a narrow crimson flag (`#a92a54` in sun at the entrance), that hangs down about a third of the pole. Leave the lettering out. The game has the four by the entrance.
 - **Four small kiosks** (o): (-205.5,-485) and (-253,-424) by the low wall, both in the photo; (-162.5,-479.5) and (-131,-432.5) among the trees on the marina side, seen from above only, with the same red roof and shadow (a: the same kind). A square hut about 2 m wide on four posts, dark, panels on some sides, under a **red tent roof** of about 3.5 m with a small glazed lantern and a second red roof on top; about 4.5 m high in all. What they are for cannot be seen (a: notice boards or stairs to something below).
