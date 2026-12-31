@@ -14,7 +14,7 @@ export const LOOKS = {
   gropeHigh: office('#8a5a4c', '#626a6e', { noPlant: 1, solar: { at: [[-2916, -924, -2916, -876, 7.5], [-2911, -922.3, -2879.5, -922.3, 7]] } }), gropeLower: office('#8d9396', '#626a6e'),
   gropeNew: office('#cfc6bf', '#877b72'), gropeSedum: workshop('#6b5646', { planted: 1, works: SEDUM_ROOF }), gropeWhite: workshop('#d3d6d5'), gropeStrip: workshop('#a9adac'),
   saterigatanHigh: workshop('#5a5f62'), saterigatanLow: workshop('#565b5a', { works: [
-    { at: [-2668.3, -491, -2664.3, -491.6, -2663.6, -481.9, -2667.1, -481.4], skin: 'zinc', walls: 2.3 },
+    { at: [-2668.3, -491, -2664.6, -491.6, -2663.9, -481.9, -2667.1, -481.4], skin: 'zinc', walls: 2.3 },
     ...[[-2670, -484.4], [-2669.1, -479.3], [-2667.4, -476], [-2668.4, -474]].map(([x, z]) => ({ at: [x - 0.4, z - 0.4, x + 0.4, z - 0.4, x + 0.4, z + 0.4, x - 0.4, z + 0.4], skin: 'white', walls: 0.6 })),
   ] }), saterigatanHall: workshop('#8b9aa3'),
   sheetTwins: workshop('#7d8a8c', { roof: 'gabled', pitch: 0.1, sheet: '#7d8a8c' }),
