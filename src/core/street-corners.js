@@ -3,7 +3,7 @@
 import { distSqToSegment, flatToXZArray } from './geo.js';
 import { dashFrom, dashStarts } from './dash-run.js';
 import { KERBED, noPavement, roadWidth } from './road-width.js';
-import { roadTapers } from './road-taper.js';
+import { onSlope, roadTapers } from './road-taper.js';
 import { SHARP_CORNERS } from './sharp-corners.js';
 import { Grid } from './spatial.js';
 import { carriagewayRed, inInnerCity, settStreet } from './street-stone.js';
@@ -39,7 +39,7 @@ export function streetCorners(segments, blocked = () => false, owns = () => fals
     }
   }
   const free = ([x, z]) => !others.at(x, z).some((o) => distSqToSegment(x, z, o.ax, o.az, o.bx, o.bz) < o.w * o.w), open = ([x, z]) => !blocked(x, z);
-  const round = ({ s }) => KERBED.has(s.c) && s.c !== 'layby' && !s.br && !owns(s) && !tapers.has(s) && !settStreet(s) && !carriagewayRed(s);
+  const round = ({ s, i }) => KERBED.has(s.c) && s.c !== 'layby' && !s.br && !owns(s) && !onSlope(s, tapers.get(s), i) && !settStreet(s) && !carriagewayRed(s);
   /** Has the street of this side its kerb where the arc ends? */
   const kerbAt = ({ s, i, dir, side, to }) => {
     if (!s.np) return true;
