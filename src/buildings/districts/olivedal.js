@@ -33,9 +33,6 @@ export const LOOKS = {
   ol1970: later('#96705a'), ol1970Brown: later('#96705a', { sheet: GREY_BROWN }),
   ol1956: later('#a98a5f'),
   ol1971: later('#96705a', { roof: 'flat', felt: '#7d8184' }),
-  // Its round bays rise about 2 m over the eaves (base map) under white domes (aerial photo of 2025); the brick up there is a guess.
-  ol1981: later('#9a6652', { sheet: '#a5604a', towers: [[-875.2, 1505], [-870.4, 1532.4], [-869.4, 1540.1], [-868, 1555.9], [-867.3, 1563.4], [-866.9, 1579.3], [-866.7, 1587], [-867.6, 1615], [-892.2, 1614.4]]
-    .map(([x, z]) => [x, -z, 1.6, 'dome', 2, 0, '#e2e3df', '#9a6652']) }),
   olSlab: later('#cdbf98', { brick: 0, sheet: '#5f6a70' }),
 };
 
@@ -50,9 +47,9 @@ const HOUSES = [
   [-1084, 1641, 'olGreen'], [-1063, 1642, 'olPlaster'], [-1046, 1643, 'olPlasterBrown'],
   // Block 12, Landeriet, 1906 to 1913, and its east end of 1973 to 1979.
   [-961, 1675, 'olYellow'], [-930, 1676, 'olYellowOrange'], [-938, 1638, 'olYellowOrange'], [-912, 1638, 'ol1970Brown'], [-890, 1661, 'ol1970'],
-  // Block 13, Bergfästet, 1903 and 1904 on Nordhemsgatan and Majorsgatan; 1956 and 1971 on Nordenskiöldsgatan; the long front of 1981.
+  // Block 13, Bergfästet, 1903 and 1904 on Nordhemsgatan and Majorsgatan; 1956 and 1971 on Nordenskiöldsgatan; the long front of 1981 is a model (src/features/landmarks/linnegatan-1981.js).
   [-949, 1519, 'olMixDark'], [-916, 1523, 'olBrick'], [-954, 1538, 'olPlaster'], [-956, 1556, 'olBrick'], [-958, 1575, 'olPlaster'], [-957, 1597, 'ol1956'],
-  [-920, 1596, 'ol1971'], [-883, 1560, 'ol1981'],
+  [-920, 1596, 'ol1971'],
   // Block 14, Bergslänten, 1899 to 1904: rendered fronts up the hill, lower than those on Linnégatan.
   [-938, 1389, 'olPlaster'], [-946, 1417, 'olPlaster'], [-949, 1442, 'olPlaster'], [-951, 1460, 'olPlaster'], [-948, 1482, 'olPlaster'],
   // Block 7, Smugglaren, is in majorna-slopes.js.
