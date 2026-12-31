@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, rect } from './facade.js';
 
-const BRICK = paint('#ad7561', 'brick'), FRIEZE = paint('#9c6655', 'brick'), NEW_BRICK = paint('#ad7d63', 'brick'), TILE = paint('#b8785c', 'tile'), LOW_TILE = paint('#a46a53', 'tile'), HIGH_TILE = paint('#bb773f', 'tile'), ROCK = paint('#77706a', 'rubble'), STONE = paint('#a9a498', 'step');
+const BRICK = paint('#ad7561', 'brick'), FRIEZE = paint('#9c6655', 'brick'), NEW_BRICK = paint('#ad7d63', 'brick'), TILE = paint('#b8785c', 'tile'), LOW_TILE = paint('#a46a53', 'tile'), HIGH_TILE = paint('#b97b49', 'tile'), ROCK = paint('#77706a', 'rubble'), STONE = paint('#a9a498', 'step');
 const COPPER = paint('#86a595', 'copper'), DARK = paint('#3b3a37', 0), BOARDS = paint('#5d483b', 'wood'), WHITE = paint('#e2dfd6', 0), OAK = paint('#c4933c', 'wood'), GILT = paint('#c9a03a', 'gold'), FELT = paint('#c9cbc8', 0), SHEET = paint('#b9bcb9', 'copper'), BLACK = paint('#2e2f2f', 0), BOULDER = paint('#a8a196', 'step'), WHALE = paint('#45494b', 0), VOID = paint('#17191b', 0), VENTS = paint('#8f9492', 0);
 
 const HALL = [[-18, -21.5], [9.7, -21.5], [8.9, 33.4], [-19, 33.4]], RAISED = [[-11, -13], [2.5, -13], [1.9, 27], [-11.9, 27]]; // the gallery, and the part of its roof that stands up

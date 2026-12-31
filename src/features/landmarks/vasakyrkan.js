@@ -143,11 +143,15 @@ function southSide(p, f, drop, foot) {
   f.quad(DRESSED, [W, y - 0.1, z2], [E, y - 0.1, z2], [E, y - 0.1, z2 + 0.3], [W, y - 0.1, z2 + 0.3], [0, -1, 0]);
   frieze(f, south(z1, W, E), eave - 0.1);
   f.quad(GREEN, [W, eave - 0.3, z1 + 0.3], [E, eave - 0.3, z1 + 0.3], [E, EAVE, SOUTH], [W, EAVE, SOUTH], UP);
+  // Newer sheet in the valley between the first two cross roofs, from the eave to just behind their tops; it lies 4 cm over the old.
+  const [v0, v1] = [(bays[0] + bays[1]) / 2, (bays[1] + bays[2]) / 2], y2 = 17.4, zv = MID + ((RIDGE - y2) * (SOUTH - MID)) / (RIDGE - EAVE), on = 0.04;
+  f.tri(NEWER, [bays[1], eave - 0.3 + on, z1 + 0.3], [v1, EAVE + on, SOUTH], [v0, EAVE + on, SOUTH], UP);
+  f.quad(NEWER, [v0, EAVE + on, SOUTH], [v1, EAVE + on, SOUTH], [v1, y2 + on, zv], [v0, y2 + on, zv], UP);
   f.quad(DRESSED, [W, eave - 0.3, z1 + 0.3], [E, eave - 0.3, z1 + 0.3], [E, eave - 0.3, z1], [W, eave - 0.3, z1], [0, -1, 0]);
   for (let i = 0; i < 3; i++) {
     const a = bays[i], b = bays[i + 1], m = (a + b) / 2, top = [m, 19.6, 11.6], e0 = eave - 0.3, z = z1 + 0.3;
     f.tri(GREEN, [a, e0, z], [b, e0, z], top, [0, 1, 1]);
-    f.tri(i === 1 ? NEWER : GREEN, [a, e0, z], [a, e0, 5], top, [-1, 1, 0]); f.tri(i === 0 ? NEWER : GREEN, [b, e0, z], [b, e0, 5], top, [1, 1, 0]); // newer sheet in the valley between the first two
+    f.tri(i === 1 ? NEWER : GREEN, [a, e0, z], [a, e0, 5], top, [-1, 1, 0]); f.tri(i === 0 ? NEWER : GREEN, [b, e0, z], [b, e0, 5], top, [1, 1, 0])
     f.tri(GREEN, [a, e0, 5], [b, e0, 5], top, [0, 1, -1]);
     p.cyl(0.03, 0.09, 1, 6, PIPE, m, 20, 11.6);
     pair(f, south(z1, a, b), 7.3, 1, 2.8, 1.3, { ...WINDOW, bars: [1, 2] });
