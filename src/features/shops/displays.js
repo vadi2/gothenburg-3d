@@ -29,7 +29,7 @@ export const TRADES = {
   'Barken, corner of Tredje Långgatan': ['restaurang'], 'Järntorget, white house of 1861': EAT, 'Järntorget 6': EAT, 'Clarion Hotel Draken': ['hotell', 'restaurang', 'bar'],
   'Old fire station, Nordhemsgatan': EAT, 'Workshop of 1898, Nordhemsgatan': EAT, 'Kaparen': LOCAL, 'Brf Sydney': ['livs'], 'Habitat, Masthuggskajen': ['kontor', 'kafe'],
   'Våghuset and Brick Studios': WORK, 'Green slab on Första Långgatan': ['restaurang', 'mode', 'kontor', 'inredning'], 'Stuveriet, the tower': ['kafe', 'kontor'], 'Stuveriet, the low house': ['restaurang'],
-  'Linnégatan 5 to 7, Linneaborg': LOCAL, 'Linnégatan 23 to 33': LOCAL, 'Linnégatan 32, shops': LOCAL, 'Linnégatan 37': LOCAL, 'Linnégatan 40, corner of Djupedalsgatan': LOCAL, 'Linnégatan 42': LOCAL, 'Linnégatan 44': LOCAL,
+  'Linnégatan 5 to 7, Linneaborg': LOCAL, 'Linnégatan 23 to 33': LOCAL, 'Linnégatan 32, shops': LOCAL, 'Linnégatan 37': LOCAL, 'Linnégatan 40, corner of Djupedalsgatan': LOCAL, 'Linnégatan 42 to 46': LOCAL,
   'Linnégatan 48': LOCAL, 'Linnégatan 50': LOCAL, 'Linnégatan 52': LOCAL, 'Linnégatan, the house of 1968': LOCAL, 'Linnégatan and Olivedalsgatan, house of 1985': LOCAL,
   'Prinsgatan 3 to 7 and Nordhemsgatan 35, 1907': LOCAL, 'Nordhemsgatan 29, 1907': LOCAL,
   'Kastellgatan, corner of Risåsgatan': LOCAL, 'Kastellgatan, the cream house and the tan one': LOCAL, 'Kastellgatan, the houses over rough stone': LOCAL,

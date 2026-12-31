@@ -1,9 +1,8 @@
-// Linnégatan 42 to 52, the east side between Djupedalsgatan and Majorsgatan: a brick house with a pointed gable, one with its whole front in
-// limestone, and one in pale brick with stepped gables. No. 50, the corner house with the onion dome, is in linnegatan-50.js.
+// Linnégatan 48 and 52, on the east side: a house with its whole front in limestone, and one in pale brick with stepped gables. The brick houses beside
+// them are in linnegatan-42.js, and no. 50, the corner house with the onion dome, in linnegatan-50.js.
 // Read off the city museum's black and white photographs: the order of windows, gables, balconies, the tower. Heights are scaled in them by
-// the widths on the map. Guesses: which outline is which number, all of no. 42 but its brick, every colour of no. 48 beyond "limestone"
-// (no. 52 has its own from photographs of 2024), what trees hide of the lower floors, the shop windows, and all
-// yards. The house door of no. 44 is left out: the map's footpath goes through the house right beside it, and the passage takes its place. Names and signs are left out.
+// the widths on the map. The stone of no. 48, its windows and its broad gateway are as in photographs of 2024 and 2025. Guesses: what trees hide of the
+// lower floors, the shop windows, and all yards. Names and signs are left out.
 import { paint } from '../../core/landmark-kit.js';
 import { awning, onto } from './corner-turrets.js';
 import { front } from './haga-corners.js';
@@ -16,16 +15,14 @@ const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), shee
 const RED = sheet('#8c4f47'), OAK = wood('#5a3a2a'), IRON = flat('#26282a'), DARK = flat('#17181b'), CHIMNEY = brick('#8d6a5e'), PIPE = flat('#4a4442'), WHITE = plaster('#d9d6cc'), UP = [0, 1, 0];
 
 // Every plan starts at the front's north end and runs south along the street, then round the back.
-const P42 = [[0, 0], [3.5, 15.7], [15.8, 13.1], [12.7, -3]], P44 = [[0, 0], [7.2, 31.2], [19.4, 28.5], [12.3, -2.6]], P48 = [[0, 0], [3.4, 15.8], [16.5, 13], [13, -2.8]];
+const P48 = [[0, 0], [3.4, 15.8], [16.5, 13], [13, -2.8]];
 const P52 = [[0.27, 1.78], [4.1, 27.7], [16.6, 25.85], [14.25, 10], [25.2, 7.9], [22.9, -4.6], [1.77, -0.35]];
 /** Garden walls in front of a house, `d` out from it: pieces [from, to] along the front. */
-const plot = (ring, d, pieces) => { const e = edge(ring[0], ring[1]); return pieces.map(([a, b]) => ({ a: off(at(e, a), e.n, d), b: off(at(e, b), e.n, d), n: e.n })); };
-const G44 = plot(P44, 3, [[1, 13.3], [18.4, 20.4]]), G48 = plot(P48, 3, [[0.4, 8.6]]);
-const solids = (walls) => walls.map(({ a, b, n }) => [a, b, off(b, n, -0.4), off(a, n, -0.4)]);
+export const plot = (ring, d, pieces) => { const e = edge(ring[0], ring[1]); return pieces.map(([a, b]) => ({ a: off(at(e, a), e.n, d), b: off(at(e, b), e.n, d), n: e.n })); };
+const G48 = plot(P48, 3, [[0.4, 8.6]]);
+export const solids = (walls) => walls.map(({ a, b, n }) => [a, b, off(b, n, -0.4), off(a, n, -0.4)]);
 
 export default [
-  { name: 'Linnégatan 42', at: [-845, 1395], origin: [-853.1, 1389.3], heading: 0, door: [1.7, 7.8], build: no42, fine: true },
-  { name: 'Linnégatan 44', at: [-841, 1418], origin: [-849.6, 1405], heading: 0, door: [3.2, 13.84], build: no44, fine: true, solids: solids(G44) },
   { name: 'Linnégatan 48', at: [-835, 1443], origin: [-842.4, 1436.2], heading: 0, door: [2.1, 9.7], build: no48, fine: true, solids: solids(G48) },
   { name: 'Linnégatan 52', at: [-820, 1503], origin: [-829.4, 1496.9], heading: 0, door: [2, 13], build: no52, fine: true },
 ];
@@ -57,7 +54,7 @@ export const back = (f, E, list, sills, o) => { for (const i of list) for (const
 export const low = (p, e, t, y = 0.5) => Math.max(y, p.ground(...at(e, t)) + 0.4);
 export const door = (p, F, t, w, top, o) => { const y = p.ground(...off(at(F.e, t), F.e.n, 0.6)) + 0.12; F.window(t, y, w, top - y, { glass: OAK, bar: OAK, door: true, panes: true, bars: [1, 2], ...o }); F.block(t, w + 0.7, y - 0.9, y - 0.005, 0.9, granite('#8b8680')); };
 /** Low walls round the front gardens, with capped posts, and bushes behind them. */
-function garden(p, f, walls, hex, cap, seed) {
+export function garden(p, f, walls, hex, cap, seed) {
   walls.forEach(({ a, b, n }, w) => {
     const e = edge(a, b), k = Math.max(1, Math.round(e.len / 2.6)), M = (t, d) => off(at(e, t), n, d), g = (t) => p.ground(...at(e, t));
     const post = (t) => { const [x, z] = M(t, -0.2), y = g(t); f.walls([[x - 0.24, z - 0.24], [x + 0.24, z - 0.24], [x + 0.24, z + 0.24], [x - 0.24, z + 0.24]], y - 0.8, y + 1.02, hex); p.box(0.6, 0.16, 0.6, cap, x, y + 1.1, z); };
@@ -71,49 +68,9 @@ function garden(p, f, walls, hex, cap, seed) {
   });
 }
 
-/* ---------- 42 and 44: brown-red brick of 1912, broken roof of red sheet; tiles only on 44's steep slope to the street ---------- */
-const BRICK = brick('#80655b'), RED_ROOF = sheet('#8a4a44'), TILES = paint('#b06a3d', 'tile'), PANE = flat('#d8d3c6'), LEAD = sheet('#6f625c'), STOREY = 3.4, SILLS = [1, 2, 3, 4].map((k) => k * STOREY + 0.95);
-const small = { frame: BRICK, bar: PANE, bars: [2, 3], fw: 0.07, out: 0.02, depth: 0.24, lit: 0.42 };
-/** Box-shaped roof window under a flat sheet lid. */
-const box = (f, F, t, y, inset, w = 1.7, h = 1.75) => { const [x, z] = off(at(F.e, t), F.e.n, -inset); f.dormer(x, z, ...F.e.n, y, w, h, 1.8, LEAD, LEAD, { rise: 0.12, bar: PANE, frame: LEAD, bars: [2, 2], trim: 0.35, sill: 0.3 }); };
-function brown(p, f, drop, plan, wing) {
-  const o = { wall: BRICK, roof: RED_ROOF, foot: BRICK, footTop: 1, party: [1, 3], yard: [2] }, E = shell(p, f, plan, -drop, 16, [[1.5, 3.9], [6.25, 7.2]], o), F = front(f, E[0]);
-  back(f, E, [2], [1.4, ...SILLS], small); for (const q of wing) { const W = shell(p, f, q, -drop, 13, [[3.35, 2.4]], { ...o, party: [], side: brick('#8f7468') }); back(f, W, [0, 1, 2], [1.4, ...SILLS.slice(0, 3)], small); }
-  ledge(f, E[0], 3.55, 3.75, 0.09, BRICK); ledge(f, E[0], 15.5, 15.72, 0.14, BRICK); ledge(f, E[0], 15.72, 15.95, 0.34, LEAD);
-  return { E, F, M: E[0] };
-}
-function no42(p, f, drop) {
-  const { F, M } = brown(p, f, drop, P42, [[[32.4, 2.7], [14.4, 6.2], [15.8, 13.1], [33.7, 9.4]]]), B = bay(f, M, 6.1, 10, 0.55), G = front(f, B.face);
-  f.walls(B.ring, 3.7, 13.3, BRICK); f.slope(B.ring, B.ring.map((v, i) => (i === 1 || i === 2 ? off(v, M.n, -0.5) : v)), 13.3, 13.8, LEAD); corbels(f, B.face, 3.7, BRICK, { pitch: 0.55, w: 0.25, h: 0.35, d: 0.3 });
-  SILLS.forEach((y, k) => { for (const t of [1.6, 4.4, 11.8, 14.5]) F.window(t, y, 1.5, 1.75, small); if (k < 3) for (const s of [-1.05, 0, 1.05]) G.window(1.95 + s, y, 0.8, 1.75, { ...small, bars: [1, 3] }); else F.window(8.05, y, 1.7, 1.75, small); });
-  for (const t of [1.7, 4.6, 11.6, 14.4]) { const y = low(p, M, t, 0.3); F.window(t, y, 1.8, 3.1 - y, { ...small, arch: true, lit: 0.85, bars: [2, 1] }); } door(p, F, 8.05, 1.6, 3.1, { ...small, frame: granite('#7f7a74'), fw: 0.25, out: 0.1, arch: true, glass: OAK, bar: OAK, bars: [1, 2] });
-  for (const t of [2.9, 8.05, 13.2]) box(f, F, t, 16.9, 0); for (const t of [2.9, 13.2]) box(f, F, t, 20.1, 1.7, 1.3, 1.1);
-  for (const [t, b] of [[0.8, 5], [15, 5.6]]) f.chimney(...off(at(M, t), M.n, -b), 21, 24.6, 1.9, 0.8, CHIMNEY); for (const t of [0.25, 15.8]) F.drain(t, -drop, 15.6, PIPE, 0.1);
-}
-function no44(p, f, drop) {
-  const { F, M } = brown(p, f, drop, P44, [[[30.2, -6.3], [12.3, -2.6], [13.5, 4.2], [31.6, 0.7]], [[17.9, 28.8], [36.6, 24.8], [35.4, 18.8], [16.5, 22.4]]]), c = 16, N = [M.n[0], 0, M.n[1]];
-  { const V = (e, d, y) => { const [x, z] = off(e, M.n, d); return [x, y, z]; }; f.quad(TILES, V(M.a, 0.5, 16.05), V(M.b, 0.5, 16.05), V(M.b, -1.46, 19.96), V(M.a, -1.46, 19.96), [N[0], 0.5, N[2]]); } // tiles on the steep slope to the street, sheet above
-  for (const s of [-1, 1]) { // the two flat bays with three narrow windows on each floor
-    const B = bay(f, M, c + s * 12.4 - 1.7, c + s * 12.4 + 1.7, 0.5), G = front(f, B.face); f.walls(B.ring, 3.8, 13.2, BRICK); f.slope(B.ring, B.ring.map((v, i) => (i === 1 || i === 2 ? off(v, M.n, -0.45) : v)), 13.2, 13.7, LEAD); corbels(f, B.face, 3.8, BRICK, { pitch: 0.55, w: 0.25, h: 0.35, d: 0.3 });
-    for (const y of SILLS.slice(0, 3)) for (const u of [-1, 0, 1]) G.window(1.7 + u, y, 0.72, 1.75, { ...small, bars: [1, 3] });
-    F.window(c + s * 12.4, SILLS[3], 1.6, 1.75, small);
-  }
-  SILLS.forEach((y, k) => { for (const u of [-15.1, -9, -5.5, 5.5, 9, 15.1]) F.window(c + u, y, Math.abs(u) > 15 ? 1.1 : 1.65, 1.75, small); for (const u of [-1.8, 1.8]) F.window(c + u, y, 1.7, k === 3 ? 2.15 : 1.75, { ...small, arch: k === 3, bars: [2, 3] }); });
-  for (const u of [-3.65, 3.65]) F.block(c + u, 0.5, 3.75, 16, 0.07, BRICK);
-  gable(f, M, c, 16, [[0, 4.1], [0.35, 4.1], [8.3, 0.16], [8.5, 0]], BRICK, BRICK, RED_ROOF, 6);
-  for (const u of [-2.25, -0.78, 0.78, 2.25]) F.window(c + u, 16.7, 0.8, 1.55, { ...small, arch: true, bars: [1, 2], proud: 0.03 }); F.window(c, 20.6, 0.9, 1, { ...small, arch: true, bars: [1, 1], proud: 0.03 });
-  { const P = onto(...at(M, c), M.n); for (const u of [-0.25, 0.25]) f.quad(DARK, P(u - 0.2, 15.55, 0.16), P(u + 0.2, 15.55, 0.16), P(u + 0.2, 16.05, 0.16), P(u - 0.2, 16.05, 0.16), N); }
-  const STONE = granite('#7f7a74'), stoneDoor = { ...small, frame: STONE, fw: 0.24, out: 0.08, arch: true, glass: OAK, bar: OAK, bars: [1, 2] };
-  for (const u of [6.4, 10.2]) door(p, F, c + u, 2.3, 3.5, { ...stoneDoor, fw: 0.12 });
-  for (const u of [-15, -12.4, -9, -5.5, 2, 14.2]) { const y = low(p, M, c + u, 0.55); if (3.1 - y > 1.2) F.window(c + u, y, u === -12.4 ? 2.4 : 1.7, 3.1 - y, { ...small, frame: Math.abs(u + 1.75) < 3.9 ? WHITE : BRICK, arch: true, lit: 0.85, bars: [2, 1] }); }
-  for (const u of [-14, -9.6, -6, 6, 9.6, 14]) box(f, F, c + u, 16.9, 0); for (const u of [-11.8, -6, 6, 11.8]) box(f, F, c + u, 20.1, 1.7, 1.3, 1.1);
-  for (const [t, b] of [[9, 4.6], [24.2, 4.6], [0.9, 5.6]]) f.chimney(...off(at(M, t), M.n, -b), 20.5, 25, 2, 0.85, CHIMNEY); for (const t of [0.25, 11.3, 20.7, 31.7]) F.drain(t, -drop, 15.6, PIPE, 0.1);
-  garden(p, f, G44, BRICK, WHITE, 3);
-}
-
 /* ---------- 48: the front in limestone ---------- */
 function no48(p, f, drop) {
-  const LIME = granite('#aba394'), SMOOTH = plaster('#b3ab9c'), SLATE = paint('#484a4e', 'slate'), SASH = flat('#4b3b30'), YARD = plaster('#b9a98c');
+  const LIME = paint('#8f8371', 'rubble'), SMOOTH = granite('#92867a'), SLATE = paint('#484a4e', 'slate'), SASH = flat('#26211e'), YARD = plaster('#b9a98c');
   const E = shell(p, f, P48, -drop, 20.4, [[1.6, 4.2], [6.6, 5.6]], { wall: LIME, side: YARD, foot: LIME, footTop: 1, roof: SLATE, party: [1, 3], yard: [2] }), M = E[0], F = front(f, M), B = bay(f, M, 0.02, 5.9, 0.45), G = front(f, B.face), S = [1, 2, 3, 4, 5].map((k) => 3.45 * k + 0.75), o = { frame: SMOOTH, bar: SASH, bars: [1, 1], fw: 0.16, out: 0.07, depth: 0.28, lit: 0.42 };
   const W = shell(p, f, [[29.4, -6.4], [13, -2.8], [14.5, 3.9], [30.9, 0.5]], -drop, 16.5, [[3.35, 2]], { wall: YARD, roof: SLATE }); back(f, W, [0, 1, 2], [1.6, ...S.slice(0, 4)], { frame: YARD, bar: SASH }); back(f, E, [2], [1.6, ...S], { frame: YARD, bar: SASH });
   f.walls(B.ring, -drop, 20.42, LIME);
