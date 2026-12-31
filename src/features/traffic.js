@@ -44,6 +44,7 @@ const ACCEL = 2.2, BRAKE = 3, MIN_GAP = 2;
 const LANE_CAPACITY_GAP = 14;            // metres kept free around a newly placed vehicle
 const MERGE = 25;                        // m before the end of a wide one-way street where its two lanes become one
 const EXIT = 150, TAPER = 70;             // m before a motorway exit to look for the right lane; m of ramp that bend towards the lane it joins
+const LAST_CHANCE = 30, BESIDE_US = 30;   // m before that exit where whoever could not get into its lane gives up; m of road before and behind us to look for others before we change lanes
 const GLIDE = 1.2;                         // m/s to the side at most while changing lanes, from 10 m/s on; slower below that
 const SIGNAL_CYCLE = 24, SIGNAL_GREEN = 9; // seconds, as the lamps in street-details.js
 const NEAR = { standard: 42, cinematic: 110 }, MAX_NEAR = 48; // metres within which vehicles get their detailed model, and how many of a type
@@ -206,7 +207,11 @@ export default {
         for (const n of v.route) {
           if (d > EXIT) break;
           const fork = forkSide(n);
-          if (fork) { if (v.side === -fork && l.lanes === 3) to = 0; else to = n.ramp || v.side === -fork ? fork : v.side; break; }
+          if (fork) {
+            if (v.side === -fork && l.lanes === 3) to = 0; else to = n.ramp || v.side === -fork ? fork : v.side;
+            if (n.ramp && v.side !== fork && d < LAST_CHANCE && taken(v, to)) { missExit(v, n); to = v.side; }
+            break;
+          }
           const join = joinSide(from);
           if (join) { to = join; break; }
           d += n.length; from = n;
@@ -220,11 +225,25 @@ export default {
     }
     /** Is somebody beside v in that lane, or would have to brake hard for it? A car that comes up fast needs more room. */
     function taken(v, side) {
-      return v.lane.vehicles.some((o) => {
+      const beside = (l, start) => l.vehicles.some((o) => { // start: metres from v to the beginning of l
         if (o === v || o.side !== side) return false;
-        const closing = Math.max(0, (o.s < v.s ? 1 : -1) * (o.speed - v.speed));
-        return Math.abs(o.s - v.s) < (o.type.length + v.type.length) / 2 + 9 + closing * closing / 4;
+        const d = start + o.s, closing = Math.max(0, (d < 0 ? 1 : -1) * (o.speed - v.speed));
+        return Math.abs(d) < (o.type.length + v.type.length) / 2 + 9 + closing * closing / 4;
       });
+      if (!v.lane.highway) return beside(v.lane, -v.s);
+      // Also on the pieces of road before and after this one, or two who are side by side where they meet change places through each other.
+      for (let k = -1, l = v.lane, d = -v.s; l?.highway && d < BESIDE_US; d += l.length, l = v.route[++k]) if (beside(l, d)) return true;
+      const behind = (l, d) => d < BESIDE_US && l.from.in.some((m) => m.highway && (beside(m, -d - m.length) || behind(m, d + m.length)));
+      return behind(v.lane, v.s);
+    }
+    /** Somebody is beside v all the way to its exit: it drives on. */
+    function missExit(v, exit) {
+      const on = exit.from.out.find((m) => m.highway && !m.ramp);
+      if (!on) return;
+      v.route.length = v.route.indexOf(exit);
+      v.route.push(on);
+      const i = v.held.findIndex((h) => h.crossing === exit.from.crossing && !h.entered);
+      if (i >= 0) { v.held[i].crossing.holders.delete(v); v.held.splice(i, 1); } // it asks again, for the other way
     }
     function moveTo(v, side) {
       v.side = side; v.changing = true;
@@ -388,7 +407,7 @@ export default {
       const ahead = q[i];
       if (ahead && !x.holders.has(ahead)) return false; // first come, first served
       let exit = null;
-      for (let k = v.route.indexOf(lane) + 1; k < v.route.length; k++) { exit = v.route[k]; if (!exit.internal) break; }
+      for (let k = after(v, lane); k < v.route.length; k++) { exit = v.route[k]; if (!exit.internal) break; }
       if (!exit) return true;
       const path = wayAcross(lane, exit, v), big = v.type.width > 2.3;
       const first = firstInLine(x, v, path);
@@ -443,13 +462,20 @@ export default {
       let room = lead.speed > 3 && lead.who.braking < 0.5 ? lead.gap + lead.who.room : lead.gap + lead.speed ** 2 / (2 * BRAKE);
       // A hairpin: slowly, and one at a time. Whoever is nearer goes first.
       for (const s of (lane.bends ??= bendsOf(lane))) {
-        const d = s - v.s, stop = d - 5.5 - v.type.length / 2;
+        const d = s - v.s, stop = d - 5.5 - v.type.length / 2, on = s === lane.length ? next : null; // on: the bend is where one street becomes the next
         if (d < 0 || d > 45) continue;
         if (v.speed > 4.5 && v.speed * v.speed - 20 > 2 * 2.2 * Math.max(0, d - 4)) a = Math.min(a, -BRAKE);
         if (stop < -1 || stop > (v.speed * v.speed) / (2 * 2.2) + 8) continue;
-        for (const o of lane.reverse.vehicles) {
-          const far = lane.length - s - o.s;
+        for (const o of on ? [...on.reverse.vehicles, ...lane.reverse.vehicles] : lane.reverse.vehicles) {
+          const far = (on && o.lane === on.reverse ? on.reverse.length : lane.length - s) - o.s;
           if (far > 18 || far < -o.type.length / 2 - 5 || far > d || (far === d && o.looks > v.looks)) continue;
+          a = Math.min(a, follow(v, stop + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, stop));
+        }
+      }
+      // The end of a street that others come into by a one-way street: whoever has to turn round there lets them by first, but not for ever.
+      if (next && next === lane.reverse && !lane.to.crossing && lane.to.in.length > 1 && v.stuck < 25) {
+        const stop = toEnd - Math.min(8, lane.length * 0.6);
+        if (stop > -1 && stop < (v.speed * v.speed) / (2 * 2.2) + 8 && (lane.to.in.some((m) => m !== lane && m.vehicles.some((o) => m.length - o.s < Math.max(12, o.speed * 6))) || next.vehicles.some((o) => o.s < o.type.length / 2 + 8))) {
           a = Math.min(a, follow(v, stop + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, stop));
         }
       }
@@ -699,7 +725,10 @@ export default {
         const dx = o.x - v.x, dz = o.z - v.z, f = dx * sh + dz * ch;
         if (f > 0.5 && Math.hypot(dx, dz) < reach + o.type.length / 2 + 3) around.push(o);
         // Beside us and coming the other way: we stay where we are until it has gone by.
-        if (v.dodge > 0 && f < 1 && f > -(v.type.length + o.type.length) / 2 - 0.5 && sh * Math.sin(o.heading) + ch * Math.cos(o.heading) < -0.85 && Math.abs(dx * ch - dz * sh) < (v.type.width + o.type.width) / 2 + 0.6) v.aside = Math.max(v.aside, v.dodge);
+        const right = dz * sh - dx * ch, along = sh * Math.sin(o.heading) + ch * Math.cos(o.heading), close = (v.type.width + o.type.width) / 2 + 0.6;
+        if (v.dodge > 0 && f < 1 && f > -(v.type.length + o.type.length) / 2 - 0.5 && along < -0.85 && Math.abs(right) < close) v.aside = Math.max(v.aside, v.dodge);
+        // Beside us on the lane next to ours, and we moved over for it: the same.
+        else if (v.dodge * right < 0 && along > 0.85 && Math.abs(right) < close && Math.abs(f) < (v.type.length + o.type.length) / 2 + 0.5 && Math.abs(v.dodge) > Math.abs(v.aside)) v.aside = v.dodge;
       };
       for (let i = Math.floor((cx - half) / CELL); i <= Math.floor((cx + half) / CELL); i++)
         for (let j = Math.floor((cz - half) / CELL); j <= Math.floor((cz + half) / CELL); j++) for (const o of cells.get(i * 65537 + j) || []) consider(o);
@@ -1235,6 +1264,12 @@ function pullAhead(o, only, entry) {
   return sum;
 }
 
+/** Is there no way on from o but to where the tour has been? */
+function leadsBack(o, tour, far = 2) {
+  if (tour.includes(o.to)) return true;
+  const on = far && o.to.crossing === tour[0].crossing ? o.to.out.filter((l) => l !== o.reverse) : [];
+  return on.length > 0 && on.every((l) => leadsBack(l, tour, far - 1));
+}
 function chooseNext(lane, only, random, { tour, came, entry }) {
   if (only && lane.narrowEnd && lane.reverse && !lane.reverse.narrow) return lane.reverse; // closeTraps counted on that
   let total = 0;
@@ -1247,7 +1282,7 @@ function chooseNext(lane, only, random, { tour, came, entry }) {
       k = (1 + o.cls.rank * o.cls.rank) * (turn < 0.5 ? 3 : turn < 2 ? 1 : turn < 2.5 ? 0.05 : o.internal ? 1e-5 : 0.002); // back the way it came only where there is no other way, and never by a hairpin within a crossing
       if (o.deadEnd || (only && o.narrowEnd)) k *= 0.03;
       if (lane.internal) { // two divided streets meet in a square: nobody drives round and round in it, and few turn back
-        if (o.internal && tour.includes(o.to)) k *= 1e-4;
+        if (leadsBack(o, tour)) k *= 1e-4;
         if (!o.internal && Math.abs(wrap(o.startDir - came)) > 2.3) k *= 0.05;
       }
       if (only && !o.cls[only]) k *= 0.001;
@@ -1261,15 +1296,18 @@ function chooseNext(lane, only, random, { tour, came, entry }) {
   return lane.to.out[w.findIndex((k) => k > 0)];
 }
 
-/** Where a two-way street turns by more than 60 degrees within a few metres: too tight for two to meet there. */
+/** Where a two-way street turns by more than 60 degrees within a few metres, a narrow one by more than 40: too tight for two to meet there. Also where it becomes the next street, without a crossing. */
 function bendsOf(lane) {
   const found = [];
   if (!lane.reverse || lane.internal || lane.highway || lane.wide) return found;
+  const tight = (half) => (half * 2 < NARROW ? 0.77 : 0.5), most = tight(lane.half);
   let from = 0; // the middle of the bend, so that it is the same place for both directions
   for (let s = 5; s <= lane.length - 4; s++) {
-    const a = pointOnLane(lane, s - 4, 0, P0), b = pointOnLane(lane, Math.min(lane.length, s + 4), 0, P1), sharp = s <= lane.length - 5 && a.dx * b.dx + a.dz * b.dz < 0.5;
+    const a = pointOnLane(lane, s - 4, 0, P0), b = pointOnLane(lane, Math.min(lane.length, s + 4), 0, P1), sharp = s <= lane.length - 5 && a.dx * b.dx + a.dz * b.dz < most;
     if (sharp) from ||= s; else if (from) { found.push((from + s - 1) / 2); from = 0; }
   }
+  const [on, ...more] = lane.to.crossing ? [] : lane.to.out.filter((o) => o !== lane.reverse);
+  if (on?.reverse && !more.length && !on.wide && Math.cos(on.startDir - lane.endDir) < tight(Math.min(on.half, lane.half))) found.push(lane.length);
   return found;
 }
 
@@ -1290,9 +1328,11 @@ function turnSpeed(a, b) {
   return t > 2.4 ? 2.5 : t > 1 || (t > 0.5 && Math.min(a.half, b.half) * 2 < NARROW) ? 4.5 : t > 0.5 ? 7 : Infinity;
 }
 
+/** Where v's route goes on behind that lane. Its own lane may be in the route once more: it drives round a square and comes back. */
+const after = (v, lane) => (lane === v.lane ? 0 : v.route.indexOf(lane) + 1);
 /** The way v takes over a crossing, from the stop line on `from` to the first metres of `to`: x, z every 1.5 m. */
 function wayAcross(from, to, v) {
-  const lanes = [from, ...v.route.slice(v.route.indexOf(from) + 1, v.route.indexOf(to) + 1)], side = to.wide || from.wide ? v.side || (v.looks < 0.5 ? 0.5 : -0.5) : 0; // from the middle there are two ways on, see sideOn
+  const next = after(v, from), lanes = [from, ...v.route.slice(next, v.route.indexOf(to, next) + 1)], side = to.wide || from.wide ? v.side || (v.looks < 0.5 ? 0.5 : -0.5) : 0; // from the middle there are two ways on, see sideOn
   const known = (from.ways ??= []).find((w) => w.side === side && w.lanes.length === lanes.length && w.lanes.every((l, i) => l === lanes[i]));
   if (known) return known;
   const p = {}, pts = [], at = []; // at: metres along the way
