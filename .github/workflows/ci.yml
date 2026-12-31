@@ -54,7 +54,7 @@ jobs:
           if-no-files-found: warn
 
   # Everything else, and main: all tests, on five machines side by side: tests/run-all.mjs says which one does what. On three, one took 18, 25 and 30 minutes on 30 December,
-  # and what is merged waits for the longest. Not more than needed: each repeats the setup, and building the site takes 18 minutes anyway.
+  # and what is merged waits for the longest. Not more than needed: each repeats the setup, and building the site takes 10 to 16 minutes anyway.
   test:
     name: Tests, machine ${{ matrix.machine }} of 5
     if: >-
@@ -147,7 +147,7 @@ jobs:
     name: Build the site
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 45 # usually 18
+    timeout-minutes: 45 # usually 10 to 16
     permissions:
       contents: read
       actions: read
@@ -194,7 +194,7 @@ jobs:
       # A minute less to load for every visitor. Last, because it opens the site as it goes out. If it fails, the site goes out as it is and every browser works these things out itself.
       - name: Work out once what every browser would work out while loading
         continue-on-error: true
-        timeout-minutes: 20 # usually 5
+        timeout-minutes: 20 # usually 6 to 10
         run: |
           npm install -g "playwright@$PLAYWRIGHT_VERSION"
           playwright install --only-shell chromium
@@ -204,22 +204,62 @@ jobs:
           mv baked site
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-      - name: The same for Cinematic # by itself: a slow machine then loses only this one
+      # From the job below, which usually ends a few minutes after this one gets here. Without them the site goes out, and who plays in Cinematic waits a minute longer.
+      - name: Add the same for Cinematic
         continue-on-error: true
-        timeout-minutes: 14 # usually 6
+        timeout-minutes: 15
         run: |
-          rm -rf baked
+          until gh run download "$GITHUB_RUN_ID" -n baked-cinematic -D "$RUNNER_TEMP/cinematic"; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq '.jobs[] | select(.name == "Work out Cinematic") | .status') || true
+            # it ended: the files are there now, or never
+            if [ "$state" = completed ]; then gh run download "$GITHUB_RUN_ID" -n baked-cinematic -D "$RUNNER_TEMP/cinematic" && break; exit 1; fi
+            sleep 15
+          done
           cp -r site baked
-          node scripts/bake.mjs baked cinematic
+          node scripts/add-baked.mjs baked "$RUNNER_TEMP/cinematic"
           rm -r site
           mv baked site
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
+          GH_TOKEN: ${{ github.token }}
       # Uploaded here rather than in the deploy job: deploying right after the upload often fails with
       # "No artifacts named github-pages were found".
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
+
+  # Each of the two qualities opens the city twice. One after the other they took 24 of the 26 minutes of "Build the site" on 31 December, longer than any test machine, and Cinematic was stopped by
+  # its limit one second before its end. Both at once on one machine: one browser ran out of memory, the other out of time. So Cinematic has a machine of its own, and "Build the site" fetches the files.
+  cinematic:
+    name: Work out Cinematic # "Build the site" looks for this name
+    if: github.ref == 'refs/heads/main'
+    continue-on-error: true # the site goes out without it
+    runs-on: ubuntu-latest
+    timeout-minutes: 30 # usually 9 to 16
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - name: Work out once what every browser would work out while loading
+        run: |
+          npm install -g "playwright@$PLAYWRIGHT_VERSION"
+          playwright install --only-shell chromium
+          node scripts/bake.mjs dist cinematic
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - uses: actions/upload-artifact@v6
+        with:
+          name: baked-cinematic
+          path: |
+            dist/index.html
+            dist/baked/
+          if-no-files-found: error
+          retention-days: 1
 
   # Tests that failed on main and passed when they ran again: the site goes out, and they are written down, or nobody would ever repair them. And counts that are one below
   # their limit, or at it: the next house may turn main red, as with the doors on 30 December, where 5 of 6 stood only in the log.
