@@ -17,9 +17,9 @@ const SOUTH = 2.3; // m: the map's jetties lie that much further south than the 
 /** Bow and stern [x, z] on the photo, without the bowsprit, beam, what stands on deck. masts: part of the half length and m over the deck; sprit: m of the bowsprit before the bow. */
 const BOATS = [
   // the outer corner and the northern arm
-  { bow: [-3524.3, 1680], stern: [-3509.7, 1666.7], beam: 6.2, build: cutter, masts: [[0.2, 17], [-0.62, 11]], sprit: 2.9, cabin: '#c99a5c', spec: { ...LARGE, deck: 1.8, hull: MOSS, floor: '#4d6f5c' } },
+  { bow: [-3524.3, 1680], stern: [-3509.7, 1666.7], beam: 6.2, far: 9.5, build: cutter, masts: [[0.2, 17], [-0.62, 11]], sprit: 2.9, cabin: '#c99a5c', spec: { ...LARGE, deck: 1.8, hull: MOSS, floor: '#4d6f5c' } },
   { bow: [-3501, 1675.7], stern: [-3488.3, 1665], beam: 5, build: motor, cloth: BLUE, spec: { deck: 1.4, bow: 0.8, transom: 0.75 } },
-  { bow: [-3482.7, 1660], stern: [-3467.3, 1646.7], beam: 6.4, build: barge, spec: { ...LARGE, deck: 1.6, bow: 0.8, hull: BARGE, floor: LEAD, transom: 0.7, fine: 3.4 } },
+  { bow: [-3482.7, 1660], stern: [-3467.3, 1646.7], beam: 6.4, far: 9.5, build: barge, spec: { ...LARGE, deck: 1.6, bow: 0.8, hull: BARGE, floor: LEAD, transom: 0.7, fine: 3.4 } },
   // north of the cross jetty, square to the long one
   { bow: [-3491, 1682.3], stern: [-3500.7, 1691], beam: 3.6, build: cutter, masts: [[0.15, 13]], sprit: 2.2, spec: { ...SMALL, deck: 1, hull: WHITE, floor: LEAD } },
   { bow: [-3496.3, 1696], stern: [-3487.7, 1687], beam: 3.2, build: cutter, masts: [[0.15, 13]], spec: { ...SMALL, deck: 0.9, hull: WHITE, floor: LEAD } },
@@ -43,7 +43,7 @@ const BOATS = [
   { bow: [-3455.3, 1735.3], stern: [-3452.6, 1733.2], beam: 1.5, build: dinghy, spec: { deck: 0.45, bow: 0.25, stern: 0.1, bulwark: 0.25, hull: WHITE, floor: PLANK } },
   // the outer side; the two at the ferry stage beside it are left out, as the map does not have the stage
   { bow: [-3465.3, 1739], stern: [-3479.7, 1726.3], beam: 5.8, build: cutter, masts: [[0.3, 15], [-0.45, 12]], cabin: SAILCLOTH, spec: { ...LARGE, hull: PALE_GREEN, floor: PALE_GREEN } },
-  { bow: [-3455.7, 1749.3], stern: [-3464, 1741.7], beam: 3.9, build: dinghy, spec: { ...SMALL, deck: 0.9, bulwark: 0.4, hull: OLD_WOOD, floor: '#3f6a5a' } },
+  { bow: [-3455.7, 1749.3], stern: [-3464, 1741.7], beam: 3.9, far: 9.5, build: dinghy, spec: { ...SMALL, deck: 0.9, bulwark: 0.4, hull: OLD_WOOD, floor: '#3f6a5a' } },
 ].map((b) => placed({ ...b, bow: [b.bow[0], b.bow[1] + SOUTH], stern: [b.stern[0], b.stern[1] + SOUTH], fast: false }));
 
 /** A strake of wood along the rail on both sides, and one of the same along the middle of the hull's side. */
@@ -90,8 +90,8 @@ function barge(m) {
   hatch(s, -L * 0.5, -L * 0.28, B * 0.4, deck(-L * 0.4), DARK);
 }
 
-/** The jetties of the map, in the middle, [x, z, x, z]; the long one a little short, so that ropes round its end are made fast on it. */
-const JETTIES = [[-3473.8, 1646.4, -3515.6, 1682.9], [-3515.6, 1682.9, -3492.3, 1706.7], [-3492.3, 1706.7, -3454.5, 1744.6], [-3442.4, 1663.7, -3493.2, 1707.5]];
+/** The jetties of the map, in the middle, [x, z, x, z]; two of them a little short, so that ropes round their ends are made fast on it. */
+const JETTIES = [[-3474.6, 1647.1, -3515.6, 1682.9], [-3515.6, 1682.9, -3492.3, 1706.7], [-3492.3, 1706.7, -3454.5, 1744.6], [-3442.4, 1663.7, -3493.2, 1707.5]];
 
 /** Its middle is in the water, where the ground of the map is as high as the quay. */
 export const KLIPPAN_MARINA = { name: 'Marina at Klippan', e: -3472, n: -1690, afloat: true, build(s) {
