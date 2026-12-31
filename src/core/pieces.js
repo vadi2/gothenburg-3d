@@ -1,7 +1,8 @@
 // Finished shapes as a file: what scripts/bake.mjs makes of a modelled house when the site is published, and near-pieces.js fetches when the rider comes near.
 // Plain data with typed arrays anywhere in it. Of these the difference to the corner before is kept, and first the first byte of all, then the second: gzip then makes 8 % of a house, instead of 22 %.
-// The places of corners are counted in steps of 1/8192 m from the middle of the house. Everything else comes back bit for bit. Without three.js: a worker reads them (worker-pieces.js).
-const STEPS = 8192, WIDEST = 2 ** 23 / STEPS; // m; up to there a 32-bit number holds every step
+// The places of corners are counted in steps of 1/8192 m from the middle of the house (or in what the attribute says: steps, in a metre), and those that many triangles share are written once.
+// Everything else comes back bit for bit. Without three.js: a worker reads them (worker-pieces.js).
+const STEPS = 8192, WIDEST = 1024; // m; up to there a 32-bit number holds every step
 const TYPES = [Float32Array, Float64Array, Int8Array, Uint8Array, Int16Array, Uint16Array, Int32Array, Uint32Array];
 const WHOLE = { 1: Uint8Array, 2: Uint16Array, 4: Uint32Array };
 
@@ -26,6 +27,18 @@ function join(from, array, by) {
   }
 }
 
+/** Each different corner once, and which of them comes when; or null if that is no less. */
+function table(array, stride) {
+  const known = new Map(), once = [], which = new Uint32Array(array.length / stride);
+  for (let c = 0; c < which.length; c++) {
+    const corner = array.subarray(c * stride, (c + 1) * stride), key = corner.join();
+    let n = known.get(key);
+    if (n === undefined) { known.set(key, n = known.size); once.push(...corner); }
+    which[c] = n;
+  }
+  return once.length + which.length < array.length ? { once: Int32Array.from(once), which } : null;
+}
+
 /** The same data, with see(array) in the place of every typed array. */
 function walk(value, see) {
   if (ArrayBuffer.isView(value)) return see(value);
@@ -34,7 +47,7 @@ function walk(value, see) {
   return value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, walk(v, see)])) : value;
 }
 
-/** data -> bytes, to be compressed. An attribute is { array, itemSize, normalized, stride }, as in pack-geometry.js; one named `position` is rounded. */
+/** data -> bytes, to be compressed. An attribute is { array, itemSize, normalized, stride }, as in pack-geometry.js; one named `position` is rounded, to 1/steps m if it has `steps` too. */
 export function encode(data) {
   const blocks = [];
   const head = walk(data, (array) => {
@@ -46,20 +59,21 @@ export function encode(data) {
   const tell = (value, name) => {
     if (!value || typeof value !== 'object') return;
     const block = blocks[value.array?.$];
-    if (block && value.itemSize) { block.stride = value.stride ?? value.itemSize; block.places = name === 'position'; }
+    if (block && value.itemSize) { block.stride = value.stride ?? value.itemSize; block.steps = name === 'position' ? (value.steps ?? STEPS) : 0; }
     for (const k in value) tell(value[k], k);
   };
   tell(head);
-  const parts = blocks.map(({ array, type, stride = 1, places }) => {
-    const counted = places && array instanceof Float32Array && array.every((v) => Math.abs(v) < WIDEST);
-    return { about: [type, array.length, stride, +!!counted], bytes: split(counted ? Int32Array.from(array, (v) => Math.round(v * STEPS)) : array, stride) };
+  const parts = blocks.map(({ array, type, stride = 1, steps = 0 }) => {
+    if (!steps || !(array instanceof Float32Array) || !array.every((v) => Math.abs(v) < WIDEST)) return { about: [type, array.length, stride], bytes: [split(array, stride)] };
+    const counted = Int32Array.from(array, (v) => Math.round(v * steps)), shared = table(counted, stride);
+    return { about: [type, array.length, stride, steps, ...(shared ? [shared.once.length] : [])], bytes: shared ? [split(shared.once, stride), split(shared.which, 1)] : [split(counted, stride)] };
   });
   const text = new TextEncoder().encode(JSON.stringify({ head, blocks: parts.map((p) => p.about) }));
-  const to = new Uint8Array(4 + text.length + parts.reduce((sum, p) => sum + p.bytes.length, 0));
+  const to = new Uint8Array(4 + text.length + parts.reduce((sum, p) => sum + p.bytes.reduce((n, b) => n + b.length, 0), 0));
   new DataView(to.buffer).setUint32(0, text.length, true);
   to.set(text, 4);
   let at = 4 + text.length;
-  for (const { bytes } of parts) { to.set(bytes, at); at += bytes.length; }
+  for (const { bytes } of parts) for (const b of bytes) { to.set(b, at); at += b.length; }
   return to;
 }
 
@@ -67,12 +81,20 @@ export function encode(data) {
 export function decode(bytes) {
   const length = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true), { head, blocks } = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + length)));
   let at = 4 + length;
-  const arrays = blocks.map(([type, n, stride, counted]) => {
-    const array = new (counted ? Int32Array : TYPES[type])(n), end = at + array.byteLength;
+  const next = (Type, n, stride) => {
+    const array = new Type(n), end = at + array.byteLength;
     if (end > bytes.length) throw new Error('pieces: the file is too short');
     join(bytes.subarray(at, end), array, stride);
     at = end;
-    return counted ? Float32Array.from(array, (v) => v / STEPS) : array;
+    return array;
+  };
+  const arrays = blocks.map(([type, n, stride, steps, once]) => {
+    if (!steps) return next(TYPES[type], n, stride);
+    const counted = next(Int32Array, once ?? n, stride);
+    if (!once) return Float32Array.from(counted, (v) => v / steps);
+    const which = next(Uint32Array, n / stride, 1), array = new Float32Array(n);
+    for (let c = 0, o = 0; c < which.length; c++) for (let k = 0; k < stride; k++) array[o++] = counted[which[c] * stride + k] / steps;
+    return array;
   });
   const back = (value) => {
     if (!value || typeof value !== 'object') return value;
