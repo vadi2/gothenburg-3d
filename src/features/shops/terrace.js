@@ -243,10 +243,10 @@ export function buildTerrace(t, glass, inside, s, { T, late, door }) {
   /** Pointed leaves all round a dark heart, lit as one bush: each shines the way it lies out from the middle. */
   function shrub(p, q, d0, d1, y0) {
     const n = Math.round((q - p) * 150), mid = (d0 + d1) / 2, deep = (d1 - d0) / 2;
-    inside.box(p + 0.12, q - 0.12, y0, y0 + 0.15, mid - deep * 0.4, mid + deep * 0.4, '#26331d', true);
+    inside.box(p + 0.2, q - 0.2, y0, y0 + 0.12, mid - deep * 0.25, mid + deep * 0.25, '#1b2415', true);
     for (let i = 0; i < n; i++) {
       const r = (k) => hash01(k + i + ',' + p.toFixed(2) + s.seed), u = p + 0.04 + (q - p - 0.08) * r('u'), a = Math.PI * r('a'), high = 0.34 + 0.07 * Math.sin(u * 7);
-      const out = Math.cos(a), up = Math.sin(a), k = 0.75 + 0.3 * r('k'), n0 = [0.5 * (r('n') - 0.5), 0.35 + 0.65 * up, 0.8 * out], lean = -0.8 * Math.sign(out) * up; // round the bush, from its back over the top to its front
+      const out = Math.cos(a), up = Math.sin(a), k = 0.4 + 0.65 * Math.sqrt(r('k')), n0 = [0.5 * (r('n') - 0.5), 0.35 + 0.65 * up, 0.8 * out], lean = -0.8 * Math.sign(out) * up; // round the bush, from its back over the top to its front
       const c = [u, y0 + 0.02 + high * up * k, mid + deep * out * k], turn = 6.28 * r('t'), long = 0.045 + 0.03 * r('l'), wide = long * 0.5;
       const A = [Math.cos(turn), 0.55 * Math.sin(turn), lean * Math.sin(turn)], B = [-Math.sin(turn), 0.55 * Math.cos(turn), lean * Math.cos(turn)]; // along the leaf and across it
       const at = (x, y) => c.map((v, j) => v + x * long * A[j] + y * wide * B[j] + (1 - x) * 0.012 * n0[j]);
