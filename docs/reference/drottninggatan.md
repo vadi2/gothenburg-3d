@@ -24,8 +24,8 @@ Shop fronts and signs may have changed since; the game's shops are invented anyw
 | 77 | 420,72 | Pale plaster with grooves, arched ground-floor windows in red frames, hoods, heavy brackets under the eaves; four windows towards the square | thirteen or fourteen windows on Drottninggatan |
 | Smedjegatan 6 | -240,37 | Dark red brick on a raised cellar, orange brick with grey stripes above, dark red frames, a cut corner, a door between white studded stones; two floors over the ground floor | the number of windows; the garlands of fruit are left out |
 | Köpmansgatan 4 to 6 | -217,30 | Yellow and red brick in stripes, low arched windows, four floors, a gate at the western end, dormers | nine windows a floor |
-| Postgatan 1 to 3 | -276,11 | Mottled brown brick on rough stone, wide shop windows, a carved door in the middle, a red roof with white glass dormers | the side towards Smedjegatan |
-| Its western neighbour | -297,14 | Orange-yellow brick, five windows in cream frames with curved hoods, a cream band over the shops, the same roof | |
+| Postgatan 3 B | -276,11 | Mottled brown brick on rough stone, wide shop windows, a carved door in the middle, a red roof with white glass dormers | the side towards Smedjegatan |
+| Postgatan 3 | -297,14 | Orange-yellow brick, five windows in cream frames with curved hoods, a cream band over the shops, the same roof | |
 | Smedjegatan 3 | -268,28 | Dark yellow brick, pillars in level bands, 3 + 1 + 3 windows, plaster below, deep pale cornice, red dormers | the number of dormers |
 | Packhusplatsen 4 | -325,20 | Red brick ground floor with arches of rough stone, four floors of yellow brick in red bands, four broad balconies over a stone portal, green sheet with dormers | the southern side after the northern; the row of white diamonds under the eaves is a pale band in the game |
 | Södra Hamngatan 13 to 15 | -155,177 | An office house of 1980 in pinkish concrete, every third window a stack of glass that stands out, a dark top floor behind, a deep entrance at the western end. Eaves 15.3 m, top 18.5 m over the ground (h) | the back |

@@ -48,7 +48,7 @@ export const LOOKS = {
     front(S, 23.8, 9, { wall: '#a88a5c', brick: 1, from: 0, frame: '#41322c', ledges: [...bands(3.7, 12.9, 0.62, 0.28, '#96493c'), [3.3, 0.2, 0.15, '#96493c'], [13, 0.5, 0.45, '#8a4a3c']] },
       [[1.6, 2.1, 2.7, { at: [1.6], bars: 2, cross: 1 }], [1.6, 1.1, 1.9, { at: even(23.8, 9).slice(1), arch: 0.3 }], ...[4.95, 8.25, 11.55].map((y) => [y, 1.05, 1.75, { head: 1, trim: ['#a88a5c', 0.14] }])]),
     { ...dormers(S, RED, 4, { w: 1.2, h: 1.3 }), max: 25 }] }),
-  // Postgatan 1 to 3 at Smedjegatan: mottled brick over rough stone, a carved door, a red roof with white glass dormers; its neighbour in orange brick has the same roof.
+  // Postgatan 3 B at Smedjegatan: mottled brick over rough stone, a carved door, a red roof with white glass dormers; no 3 in orange brick has the same roof.
   drMottled: stone(MIXED, 4, { brick: 1, ...foot(ROUGH, 0, 4.2), shut: 1, ...mansard(RED, RED, 2.6), art: [...post(N, 18.8, 6, 3), ...post(E, 14, 5), { kind: 'doorway', to: N, min: 17, max: 20, hex: '#4a3527', stone: '#8d887c', w: 1.3, h: 3.1, m: 10.97, gabled: 1 },
     { ...dormers(N, '#dfe3e2', 3.13, { w: 1.4, h: 1.5, back: 0.5 }), max: 20 }] }),
   drOrange: stone('#b3824d', 4, { brick: 1, ...foot(ROUGH, 0, 4.2), shut: 1, ...mansard(RED, RED, 2.6), art: [

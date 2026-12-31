@@ -9,7 +9,9 @@ Göteborg 01, 04", "Aschebergsgatan 53-59", "Landalagatan - Aschebergsgatan", "L
 
 | House | Walls | Roof |
 |---|---|---|
-| Kapellplatsen 2, 1923 | yellow-brown brick over a dark grey ground floor | steep tiles towards the streets with dormers, pale sheet in the middle |
+| Kapellplatsen 2, 1923 | yellow-brown brick over a dark grey ground floor; towards the square five windows a floor with four half columns of pale stone between them, a beam and an attic of green-black sheet with three panels above, a stone portal in the middle (photo of the National Heritage Board, 2012 to 2014) | steep tiles towards the streets with dormers, pale sheet in the middle |
+| Kapellplatsen 1, 1880s | two floors of cream boards with olive frames and red-brown windows over plaster on a white foot; four balconies at the corners, one over the arched door (same source) | dark sheet, two cut-off pyramids of slate with round-topped dormers and iron crests |
+| Its three neighbours up Erik Dahlbergsgatan (247,1455 to 1484) | not seen; pale boards are a guess. The map has them and no 1 as one house: cut where the roofs change (`pipeline/blocks/kapellplatsen.py`) | orange tiles towards the street, dark sheet behind |
 | its neighbour towards Aschebergsgatan | the same brick, white strips from top to bottom, pale ground floor | tiles, grey-mauve sheet behind |
 | Aschebergsgatan's west side, 1915 to 1925 | red-brown brick, five to six floors | dark brown tiles with dormers towards the street; the sheet behind is mauve on the northern corner house, red on the next, red-orange on the third |
 | Erik Dahlbergsgatan, 1915 to 1920 | *landshövdingehus*: red brick at the bottom, brown boards above | orange tiles towards the street; the sheet behind is, from the north, mauve (two houses), grey-blue (two), brown-grey, plum |
@@ -38,7 +40,7 @@ higher each time, at (107,1342) and (117,1358). The two by the lane have theirs 
 north-west, and the ridge of the lower part runs into it. On all of them stand hoods of pale green sheet, one or two at each stairwell; two have a gangway beside the ridge. How high the hoods are is a guess.
 
 **Measured.** Where one house ends and the next begins in the two old blocks: read off the roofs in the aerial picture, to about half a metre
-(`pipeline/blocks/landala.py`). Roof edges in the base map: 55.2 m above the sea at Kapellplatsen 2, 50.3 m along Erik Dahlbergsgatan. Eaves above the street: 17.2 and 19.8 m, and 11.2 m along Erik Dahlbergsgatan.
+(`pipeline/blocks/landala.py`). Roof edges in the base map: 55.2 m above the sea at Kapellplatsen 2, 50.3 m along Erik Dahlbergsgatan. Eaves above the street: 17.2 and 19.8 m, and 11.2 m along Erik Dahlbergsgatan. Kapellplatsen 2 stands on a slope: 17.2 m over the square, 19.8 m at its lowest corner; until 31 December the game had 19.8 m over the square. Kapellplatsen 1: 49.0 m above the sea, its neighbours 50.1.
 
 The block at 225,1397 has black sheet in the middle of its roof and orange tiles along the edge. Tiles on the slabs and on the brick houses of the 1970s are about `#c99273` in the photo; the game had them much darker.
 
@@ -51,7 +53,7 @@ lokaler vid fd Holtermanska sjukhuset"): the south pavilion's street sides, the 
 53.5 (office), 53.8 and 52.0 (kitchen house) and 49.0 m (passage) in the city's survey; heights on the wall off the photo, with the survey's eaves and ground as the scale. **Assumed:** the north pavilion's street sides are
 the south one's mirrored, the backs of the two plain houses. The game's ground lies about 2.3 m lower than the survey's round the yard, but right at the tram stop: each house keeps its height above the ground at its own door.
 
-**Still wrong in the game.** Kapellplatsen 2 has no half columns. The solar cells on the bent house at 199,1452 are missing: `cells` works only on a straight roof. The street slopes of Kapellplatsen 2 and of Aschebergsgatan's third house (320,1442) are drawn as sheet instead of tiles, and the sheet in the middle of tiled roofs has the pattern of tiles.
+**Still wrong in the game.** The solar cells on the bent house at 199,1452 are missing: `cells` works only on a straight roof. The street slopes of Kapellplatsen 2 and of Aschebergsgatan's third house (320,1442) are drawn as sheet instead of tiles, and the sheet in the middle of tiled roofs has the pattern of tiles.
 Three outlines by the hospital (286,1882; 274,1863; 307,1894) are no houses in the aerial photo but a car park with trees: `pipeline/ghosts.py` takes them out of the data. The one at 251,1871 is a real shed with
 moss on its roof.
 A shop on the map at 236,1210 stands in the middle of the street; the base map has nothing there, so it is taken away.
