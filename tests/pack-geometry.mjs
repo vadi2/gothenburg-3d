@@ -22,6 +22,9 @@ for (const [name, a, least, exact] of [['normal', ball, 1 / 32767], ['color', ti
 const ten = packed('color', tints), again = packed('color', packed('color', tints, true)), one = toAttribute(THREE, ten), wideTint = toAttribute(THREE, spread(ten)), copy = one.clone();
 check('a colour takes four bytes, also when it had been packed into eight', ten.array.byteLength === 4 * tints.count && ten.array.every((v, i) => Math.abs((v & 1023) - (again.array[i] & 1023)) <= 1), `${ten.array.byteLength} bytes`);
 check('spread out or copied it is the same', [0, 77, tints.count - 1].every((i) => [0, 1, 2].every((k) => Math.abs(wideTint.getComponent(i, k) - one.getComponent(i, k)) < 1 / 65535 && copy.getComponent(i, k) === one.getComponent(i, k))) && copy.array !== one.array, 'for what cuts holes in the ground');
+const ways = Float32Array.from({ length: 3 * 1200 }, (_, i) => 0.3 + 0.1 * (Math.floor(i / 3) % 360) / 360), laid = packed('color', { array: ways, itemSize: 3 }, true);
+const way = (v) => Math.floor((v - 0.3) * 3600 + 0.5); // laid() in street-surfaces.js
+check('the squares keep the direction they are laid in', ways.every((v, i) => way(laid.array[Math.floor(i / 3) * 4 + (i % 3)] / 65535) === way(v)), '360 directions');
 const glowing = tints.clone();
 glowing.setX(700, 1.8);
 check('a colour brighter than white stays as it is', packed('color', glowing) === null, 'a lamp');
