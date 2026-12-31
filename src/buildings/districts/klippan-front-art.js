@@ -10,8 +10,8 @@ const CONCRETE = '#a7a6a0', BLACK = '#1d1f20', ZINC = '#4d5e63', SEAM = '#415156
 
 export const KLIPPAN_FRONT = {
   klippanFront({ t, at, paint, plaster, flat, pane, box, ux, uy, nx, ny }, _, w) {
-    const { ground, L, eaves } = w;
-    const k = L / SURVEYED;
+    const { ground, L, eaves, floors } = w;
+    const k = L / SURVEYED, fh = eaves / floors;
     for (const [from, upto] of PORTALS) {
       const a = from * k, b = upto * k, low = Math.min(ground(a / L), ground(b / L)) - 0.1, sill = Math.max(ground(a / L), ground(b / L)), top = sill + HIGH, post = 0.45;
       plaster(CONCRETE); box(a, a + post, low, top, DEEP); box(b - post, b, low, top, DEEP); box(a, b, top - 0.4, top, DEEP + 0.01);
@@ -20,7 +20,7 @@ export const KLIPPAN_FRONT = {
       for (let i = 0; i < 4; i++) pane(l + i * wide + 0.05, l + (i + 1) * wide - 0.05, sill + 0.1, top - 0.48, back + 0.02, LIT);
     }
     for (const [from, upto, flush] of BAYS) {
-      const a = from * k, b = upto * k, low = Math.max(ground(a / L), ground(b / L)) + HIGH - 0.1, top = eaves - 0.12;
+      const a = from * k, b = upto * k, low = fh - 0.1, top = eaves - 0.12;
       const [o0, o1] = flush ? [OUT, 0.03] : [0.03, OUT], long = Math.hypot(b - a, OUT), dx = (b - a) / long, dn = (o1 - o0) / long;
       // The slanting face is a wall of its own for the pens.
       const face = tools(t, { ...w, ax: w.ax + ux * a + nx * o0, ay: w.ay + uy * a + ny * o0, ux: ux * dx + nx * dn, uy: uy * dx + ny * dn, L: long });
@@ -31,9 +31,9 @@ export const KLIPPAN_FRONT = {
       at(end, low, p); at(end, low, q); at(end, top, q); at(end, top, p); t.quad();
       t.setNormal(0, 1, 0); at(a, top, o0); at(b, top, o1); at(b, top, 0); at(a, top, 0); t.quad();
       t.setNormal(0, -1, 0); at(b, low, o1); at(a, low, o0); at(a, low, 0); at(b, low, 0); t.quad();
-      const floors = Math.max(1, Math.round((top - low) / 2.9)), fh = (top - low) / floors, m = long / 2; // a tall window on each floor
-      for (let f = 0; f < floors; f++) {
-        const y0 = low + f * fh + 0.35, y1 = y0 + fh - 0.75;
+      const m = long / 2; // a tall window on each floor
+      for (let f = 1; f < floors; f++) {
+        const y0 = f * fh + 0.35, y1 = y0 + fh - 0.75;
         paint(BLACK); face.flat(m - 0.72, m + 0.72, y0, y1, 0.03);
         face.pane(m - 0.65, m - 0.03, y0 + 0.07, y1 - 0.07, 0.045); face.pane(m + 0.03, m + 0.65, y0 + 0.07, y1 - 0.07, 0.045);
       }
