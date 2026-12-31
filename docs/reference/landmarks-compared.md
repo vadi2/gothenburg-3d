@@ -96,7 +96,7 @@ Seen from the tower, the roofs around are bright red tile and green copper with 
 
 ## Masthuggskyrkan close up
 Photo masthugg-winter; game -2010,1355 from 45 m up facing yaw 50 (this page first had the wrong side of the hill). The tower is red-brown brick; its top steps in to a part with small corner turrets and clocks. **The cap is one tall pointed bullet of grey-green copper**, the upright walls below it darker and browner.
-This page said "nearly black" until 31 December; the city's aerial photos of four years show pale grey-green in sun. Shape and height are right in the game, the colour is not: [from above and from the river](landmarks-from-above.md#masthuggskyrkan-rows-350-and-352). The church's roof is very steep and long. Bare rock right up to the wall.
+This page said "nearly black" until 31 December; the city's aerial photos of four years show pale grey-green in sun. Shape and height were right in the game, the colour has been since 31 December: [from above and from the river](landmarks-from-above.md#masthuggskyrkan-rows-350-and-352). The church's roof is very steep and long. Bare rock right up to the wall.
 
 ## Saluhallen, the market hall
 Photo saluhallen, December 2019; game 128,462 facing yaw 318.

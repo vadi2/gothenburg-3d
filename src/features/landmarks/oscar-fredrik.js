@@ -154,7 +154,7 @@ function tower(p, f, drop) {
   f.window(x, z - h, 0, -1, 0.9, 2.2, 4, { point: true, glass: DOOR, frame: SAND, fw: 0.45, out: 0.3, bars: [1, 0] }); gable(p, f, x, z - h - 0.3, 0, -1, 2, 5.4, 8.6, 0.6); f.window(x, z - h, 0, -1, 9.2, 0.7, 2.2, { ...GLASS, bars: [0, 1] });
   p.steps(x, z - h - 0.1, 0, -1, 3.4, 0.9, 0.9);
 
-  // The spire: eight-sided, steep, almost black; a spirelet on every corner and a hooded niche on every side.
+  // The spire: eight-sided, steep; a spirelet on every corner and a hooded niche on every side.
   const r0 = 3.3, at = (t) => (t < 12 ? r0 - (t * (r0 - 2)) / 12 : 2 - ((t - 12) * 1.72) / 17), H = [0, 12, 29];
   p.cyl(r0, r0 + 0.55, 0.7, 8, DARK, x, TOP + 0.55, z);
   for (let i = 0; i < 2; i++) p.cyl(at(H[i + 1]), at(H[i]), H[i + 1] - H[i], 8, DARK, x, TOP + 0.9 + (H[i] + H[i + 1]) / 2, z);

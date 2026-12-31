@@ -34,6 +34,8 @@ Photos [masthugg-winter], from the south-west: game -2010,1355 from 45 m up faci
 - Tiles: a dull orange-red with paler and brighter patches, the south wing darker; in the game one even red.
 - **The gatehouse** (-1762,1101) has a steep tiled roof with gables, higher than wide in [masthugg-winter]; in the game a flat red canopy.
 
+**Built on 31 December** (T23, now `landmarks-city/masthugg-church.js`): all of the above but the streaks. The tower's place was fitted to [masthugg-river] and [oscar-air] together: it stands about 6 m further south than the game had it, half in the nave. The hood is 35.6 m high over the brick (a). Guesses: the doors, the parish house's windows but for its western gable, the wing north of the choir.
+
 **The ground (row 352).** Game: -1737,1128 from 149 m up, straight down. Real, in all four years: **asphalt and grey gravel from wall to wall**, no lawn and no pale pavement. Inside the bend of the road a walled yard: a wall of rough stone with a dark top (a: 1 to 3 m high, highest in the west) from the gatehouse round the west side and along the south to the south wing. East of the tower a **half-round paved apron** about 13 m wide, middle (-1723,1114), with a low wall. White stones or low posts stand every 2 m or so along the outer edge of the road in the south-east. In the game pale pavements run along both sides of the road, and lawns lie round the tower, along the nave and by the south wing.
 
 ## Oscar Fredrik's church (row 350)
@@ -41,6 +43,7 @@ Game: -1166,1177 from 149 m up, straight down; -716,1236 from 5 m up facing yaw 
 
 - **The spire is copper too**, a little greyer than the hood above: in sun `#a6b3ac` (2023, 2025) from the air, its shaded sides `#40504e` to `#496669` [oscar-air]. **Always darker and greyer than the mint green** of the small gables, `#8ebcb8` in the same light, so do not go back to that. In the game `#414949` in full sun, nearly black. *Places compared* called it "nearly the colour of slate"; that holds for the shade only.
 - **The slim turret on the ridge** was mint green in 2017 and in [oscar-air] of 2018, and is **brown** in 2021, 2023 and 2025, `#7d766f` to `#96928f`: new copper that has not turned yet (a). In the game mint green.
+- **Both changed on 31 December** (T23).
 
 ## Nordstan's copper roofs by the canal (row 351)
 Game: 170,-40 from 298 m up, straight down; 160,60 from 110 m up facing yaw 350. `src/features/landmarks/nordstan.js` and `nordstan-roofs.js` (`yardRoof`). They are seen from the air over Brunnsparken. In the game each house is one smooth hipped sheet round a square hole, the beige one without any court.

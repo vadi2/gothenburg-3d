@@ -103,7 +103,7 @@ Game: 540,1092 from 60 m up, straight down. The walls are on [Arkivgatan's page]
 
 | Place | Real | Game |
 |---|---|---|
-| The old stable on Magasinsgatan (-250,505) | Between the hall and the orange roof lie **a sunk dark strip with a long narrow skylight and a hall under a curved roof**, dusky pink, with two pale skylights end to end; the hall's sheet is brick red to pink; the western part is flat and red with machines | The long skylights are there, but in one dark wine-red sheet over all of it |
+| The old stable on Magasinsgatan (-250,505) | Between the hall and the orange roof lie **a sunk dark strip with a long narrow skylight and a hall under a curved roof**, dusky pink, with two pale skylights end to end; the hall's sheet is brick red to pink; the western part is flat and red with machines | Right since 31 December (T23): sunk roof, curved hall, red western part; heights of the two are guesses |
 | The school yard south of it (-247,552) | A yard of pale sand with trees and a fence | Asphalt and slabs |
 | Parkgatan's church house (-190,879) | Red sheet with a dozen vents, a lower red-brown hall beside it ([more](viktoriagatan.md)) | Pale mint with a cream rim |
 | Burgårdens gymnasium, wing by Skånegatan (1121,412) | One even dark blue-grey gable, `#4d626f`, vents and hatches in a row along the ridge | Pale blue, hatches at the eaves |
