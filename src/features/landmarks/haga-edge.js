@@ -30,11 +30,11 @@ function hood(p, ring, y, steps, hex) {
   return [cx, cz];
 }
 /** Round roof window: a short drum with a rim, its front `d` metres out from the wall point. */
-function oxeye(f, x, z, n, y, r, hex, d = 0.3) {
+function oxeye(f, x, z, n, y, r, hex, d = 0.3, deep = 1.3) {
   const P = (i, k, q) => { const a = (i * Math.PI) / 6; return [x + n[1] * Math.cos(a) * k + n[0] * q, y + Math.sin(a) * k, z - n[0] * Math.cos(a) * k + n[1] * q]; }, N = [n[0], 0, n[1]];
   for (let i = 0; i < 12; i++) {
     const a = ((i + 0.5) * Math.PI) / 6, out = [n[1] * Math.cos(a), Math.sin(a), -n[0] * Math.cos(a)];
-    f.quad(hex, P(i, r, d), P(i + 1, r, d), P(i + 1, r, d - 1.3), P(i, r, d - 1.3), out); f.quad(hex, P(i, r, d), P(i + 1, r, d), P(i + 1, r * 0.68, d + 0.05), P(i, r * 0.68, d + 0.05), N);
+    f.quad(hex, P(i, r, d), P(i + 1, r, d), P(i + 1, r, d - deep), P(i, r, d - deep), out); f.quad(hex, P(i, r, d), P(i + 1, r, d), P(i + 1, r * 0.68, d + 0.05), P(i, r * 0.68, d + 0.05), N);
     f.tri(GLASS, P(i, r * 0.68, d + 0.02), P(i + 1, r * 0.68, d + 0.02), P(0, 0, d + 0.02), N);
   }
 }
@@ -149,17 +149,26 @@ function low(p, f, drop) {
   for (const t of [0.25, front.len - 0.25]) f.drains(front, t, -drop, EAVE - 0.2, { out: 0.1, hex: TRIM });
 }
 
-/** Sprängkullsgatan 7-13, 1886-89: one long red roof over four wooden houses, a bay window under a steep hood of red sheet at both ends. */
+/** Sprängkullsgatan 7-13, 1886-89: one long red roof over four wooden houses round a yard, a bay window under a steep hood of red sheet at both ends. */
 function row(p, f, drop) {
-  const RED = metal('#b0665a'), LOW = plaster('#bfae98'), JOINT = plaster('#9f8e79'), BOARDS = wood('#d3c8b2'), TRIM = wood('#c2b59d'), SASH = wood('#6a3029'), GREEN = wood('#a9aa94'), GTRIM = wood('#94907a'), HOOD = metal('#a85f54'), DOOR = wood('#5b2126'), ORANGE = paint('#d98a2b', 0), EAVE = 9.9, Z = 6;
-  const ring = [[-31.1, -20.6], [-20.9, -20.6], [-20.9, -4.4], [15.1, -5], [14.9, -20.9], [31, -21.2], [31, 3.7], [28.4, 6], [-28.4, 6], [-31, 3.7]], E = edges(ring), [, , , , northBack, north, , front, , south] = E;
-  const wing = [[-4.3, -25.5], [14.8, -25.6], [14.9, -15.5], [5.3, -15.5], [5.5, -4.8], [-4.6, -4.8]];
+  const RED = metal('#b8735a'), PINK = metal('#ab6a62'), LOW = plaster('#bfae98'), JOINT = plaster('#9f8e79'), BOARDS = wood('#d3c8b2'), TRIM = wood('#c2b59d'), SASH = wood('#6a3029'), GREEN = wood('#a9aa94'), GTRIM = wood('#94907a'), HOOD = metal('#a85f54'), DOOR = wood('#5b2126'), ORANGE = paint('#d98a2b', 0), EAVE = 9.9, Z = 6;
+  const ring = [[-31.1, -20.6], [-20.9, -20.6], [-20.9, -4.8], [20.9, -4.8], [20.9, -20.9], [31, -21.2], [31, 3.7], [28.4, 6], [-28.4, 6], [-31, 3.7]], E = edges(ring), [, , , , northBack, north, , front, , south] = E;
+  const wing = [[-4.3, -25.5], [14.8, -25.6], [14.8, -20.9], [20.9, -20.9], [20.9, -16.2], [14.8, -16.2], [14.8, -15.5], [5.4, -15.5], [5.4, -4.8], [-4.4, -4.8]];
   // The boards change colour towards the north end; everything below the band is plaster.
-  f.walls(ring, -drop, 3.35, LOW); f.walls(ring, 3.35, EAVE, BOARDS); f.walls([[7.7, -0.5], [31.03, -0.5], [31.03, 3.72], [28.42, 6.03], [7.7, 6.03]], 3.35, EAVE, GREEN); f.walls([[20, -21.23], [31.03, -21.23], [31.03, 3.7], [20, 3.7]], 3.35, EAVE, GREEN);
+  f.walls(ring, -drop, 3.35, LOW); f.walls(ring, 3.35, EAVE, BOARDS); f.walls([[7.7, -0.5], [31.03, -0.5], [31.03, 3.72], [28.42, 6.03], [7.7, 6.03]], 3.35, EAVE, GREEN); f.walls([[20.87, -21.23], [31.03, -21.23], [31.03, 3.7], [20.87, 3.7]], 3.35, EAVE, GREEN);
   f.band(ring, 3.3, 3.55, 0.12, TRIM); f.band(ring, 6.35, 6.45, 0.05, TRIM); f.band(ring, -drop, 0.5, 0.07, plaster('#a5937e')); eaves(f, ring, [front, north, south], EAVE, TRIM);
-  skirt(p, f, ring, EAVE, 1.55, RED); const top = EAVE + 1.55;
-  f.hip(-30.4, 30.3, -4.2, 5.3, top, top + 0.7, RED, { over: 0, end: 4 }); f.hip(-30.4, -21.6, -20, 0, top, top + 0.7, RED, { over: 0, end: 4 }); f.hip(15.6, 30.3, -20.4, 0, top, top + 0.9, RED, { over: 0, end: 5 });
-  f.walls(wing, -drop, 9.6, BOARDS); f.hip(-4.3, 14.8, -25.6, -15.5, 9.6, 11.4, RED, { over: 0.3, end: 3 }); f.hip(-4.6, 5.4, -16, -4, 9.6, 11.2, RED, { over: 0.3, end: 0.1 });
+  f.walls(wing, -drop, EAVE, BOARDS);
+  // Roofs, [x, z, up]: a ridge in the middle of every wing. The arm across the yard belongs to one house and has a pinker red.
+  const top = EAVE + 3.1, roof = (hex, ...list) => { const v = list.map(([x, z, up]) => [x, up ? top : EAVE, z]); for (let i = 1; i + 1 < v.length; i++) f.tri(hex, v[0], v[i], v[i + 1], [0, 1, 0]); };
+  const S = [-26, 0.55, 1], N = [26, 0.55, 1], A = [0.5, 0.55, 1], B = [0.5, -20.5, 1], back = [26, -20.9, 1];
+  roof(RED, [-31.4, -20.6], [-31.4, 3.9], S, [-26, -20.6, 1]); roof(RED, [-31.4, 3.9], [-28.6, 6.4], S); roof(RED, [-28.6, 6.4], [28.6, 6.4], N, S); roof(RED, [28.6, 6.4], [31.4, 3.9], N); roof(RED, [31.4, 3.9], [31.4, -21.2], [26, -21.2, 1], N);
+  roof(RED, [-20.5, -20.6], [-20.5, -5.2], S, [-26, -20.6, 1]); roof(RED, [-20.5, -5.2], [-4.8, -5.2], A, S); roof(RED, [5.8, -5.2], [20.5, -5.2], N, A); roof(RED, [20.5, -5.2], [20.5, -15.8], back, N); roof(RED, [20.5, -15.8], [14.8, -15.8], [14.8, -20.9, 1], back);
+  roof(PINK, [-4.8, -5.2], [-4.8, -25.9], B, A); roof(PINK, [5.8, -5.2], [5.8, -15.1], B, A); roof(PINK, [-4.8, -25.9], [14.8, -25.9], [14.8, -20.5, 1], B); roof(PINK, [5.8, -15.1], [14.8, -15.1], [14.8, -20.5, 1], B);
+  for (const [x0, x1, z0, z1] of [[-20.9, -20.5, -20.6, -4.8], [-20.5, -4.8, -5.2, -4.8], [5.8, 20.5, -5.2, -4.8], [20.5, 20.9, -15.8, -4.8], [14.8, 20.9, -16.2, -15.8], [-4.8, -4.4, -25.9, -4.8], [5.4, 5.8, -15.5, -4.8], [5.4, 14.8, -15.5, -15.1], [-4.4, 14.8, -25.9, -25.5]])
+    f.quad(TRIM, ...rect(x0, x1, z0, z1).map(([x, z]) => [x, EAVE - 0.02, z]), [0, -1, 0]);
+  // Where the wings end against the neighbours.
+  f.tri(LOW, [-31.1, EAVE, -20.6], [-20.9, EAVE, -20.6], [-26, top, -20.6], [0, 0, -1]); f.tri(LOW, [14.8, EAVE, -25.9], [14.8, EAVE, -15.1], [14.8, top, -20.5], [1, 0, 0]);
+  f.quad(LOW, [14.8, EAVE, -20.9], [26, EAVE, -20.9], [26, top, -20.9], [14.8, top, -20.9], [0, 0, -1]); f.tri(LOW, [26, EAVE, -21.2], [31, EAVE, -21.2], [26, top, -21.2], [0, 0, -1]);
   const south1 = { frame: TRIM, fw: 0.15, out: 0.07, bar: SASH, bars: [1, 1], lit: 0.45 }, north1 = { ...south1, frame: GTRIM };
   const holes = [], hole = (x, w, y0, y1) => holes.push([28.4 - x, w / 2 + 0.2, y0 - 0.2, y1 + 0.2]);
   const low = (x, o, arch) => { f.window(x, Z, 0, 1, 1.25, 1, 1.65, { ...o, sill: 0.12, arch: arch ? 0.18 : false }); hole(x, 1, 1.25, 2.9); };
@@ -172,10 +181,10 @@ function row(p, f, drop) {
   for (const [i, d] of [1.37, 4.45, 6.45, 8.54, 10.6, 13.7].entries()) { floors(f, d - 15.2, Z, [0, 1], south1, 4.2, 7.05, false); if (i) low(d - 15.2, south1); else gate(d - 15.2); }
   for (let i = 0; i < 13; i++) { const x = 1.1 + i * 2.17, o = x > 7.7 ? north1 : south1; floors(f, x, 6.03, [0, 1], o, 4.2, 7.05); if (i === 6) gate(x); else low(x, o, true); }
   rustic(f, front, 0.5, 3.3, 7, JOINT, holes);
-  for (let i = 0; i < 5; i++) { oxeye(f, -26.8 + i * 2.5, Z, [0, 1], EAVE + 0.8, 0.46, RED); oxeye(f, -13.7 + i * 3.02, Z, [0, 1], EAVE + 0.8, 0.46, RED); }
-  const gabled = (x, z, n) => f.dormer(x + n[0] * 0.12, z + n[1] * 0.12, ...n, EAVE + 0.2, 1.05, 0.95, 1.4, TRIM, RED, { sill: 0.1, trim: 0.4, rise: 0.42, bar: SASH, frame: TRIM, fw: 0.07 });
+  for (let i = 0; i < 5; i++) { oxeye(f, -26.8 + i * 2.5, Z, [0, 1], EAVE + 0.8, 0.46, RED, 0.3, 2.6); oxeye(f, -13.7 + i * 3.02, Z, [0, 1], EAVE + 0.8, 0.46, RED, 0.3, 2.6); }
+  const gabled = (x, z, n) => f.dormer(x + n[0] * 0.12, z + n[1] * 0.12, ...n, EAVE + 0.2, 1.05, 0.95, 2.4, TRIM, RED, { sill: 0.1, trim: 0.4, rise: 0.42, bar: SASH, frame: TRIM, fw: 0.07 });
   for (let i = 0; i < 8; i++) gabled(2.2 + i * 3.25, 6, [0, 1]);
-  for (const x of [-15.2, 0, 15.4]) { p.limb([x, EAVE + 0.1, 6.45], [x, top + 0.12, 5.35], 0.12, 0.12, RED, 4); f.drains(front, 28.4 - x, -drop, EAVE - 0.2, { out: 0.12, hex: TRIM }); }
+  for (const x of [-15.2, 0, 15.4]) { p.limb([x, EAVE + 0.06, 6.4], [x, top + 0.06, 0.55], 0.12, 0.12, RED, 4); p.limb([x, top + 0.06, 0.55], [x, EAVE + 0.06, x ? -5.2 : 0.4], 0.12, 0.12, RED, 4); f.drains(front, 28.4 - x, -drop, EAVE - 0.2, { out: 0.12, hex: TRIM }); }
   f.drains(front, 53.9, -drop, EAVE - 0.2, { out: 0.12, hex: TRIM }); f.drains(front, 2.4, -drop, EAVE - 0.2, { out: 0.12, hex: GTRIM });
   // Short sides. South: shops towards Haga Nygata. North: a gate, and the ground falls away.
   const side = (e, x0, n, o, isShop) => {
@@ -185,14 +194,17 @@ function row(p, f, drop) {
       if (isShop && i < 6) { if (i % 2 === 0) { const q = at(e, t + 1); f.window(...q, ...e.n, 0.45, 2.4, 2.35, { ...o, bars: [1, 0], lit: 0.95 }); cut.push([t + 1, 1.4, 0, 3]); } }
       else if (!isShop && i === 4) { const y = street(x, z, e.n), head = Math.min(2.9, y + 2.7); f.window(x, z, ...e.n, y, 1.5, head - y, { ...o, glass: DOOR, bar: DOOR, bars: [1, 0], planks: true }); if (head < 2.2) f.window(x, z, ...e.n, head + 0.2, 1.5, 2.7 - head, { ...o, bars: [1, 0] }); cut.push([t, 0.95, y, 3.1]); }
       else { f.window(x, z, ...e.n, 1.25, 1, 1.65, { ...o, sill: 0.12, arch: isShop ? false : 0.18 }); cut.push([t, 0.7, 1.05, 3.1]); }
-      if (i % 2 === 1) (isShop ? oxeye(f, x, z, e.n, EAVE + 0.8, 0.46, RED) : gabled(x, z, e.n));
+      if (i % 2 === 1) (isShop ? oxeye(f, x, z, e.n, EAVE + 0.8, 0.46, RED, 0.3, 2.6) : gabled(x, z, e.n));
     }
     rustic(f, e, 0.5, 3.3, 7, JOINT, cut);
   };
   side(south, 0, 11, south1, true); side(north, 0, 11, north1, false);
-  for (const y of [1.3, 4.2, 7.05]) { f.row(E[0], 4, y, 1, 1.6, south1); f.row(E[1], 6, y, 1, 1.6, south1); f.row(northBack, 6, y, 1, 1.6, north1); f.row(E[4 - 1], 5, y, 1, 1.6, south1); }
+  for (const y of [1.3, 4.2, 7.05]) {
+    f.row(E[0], 4, y, 1, 1.6, south1); f.row(E[1], 6, y, 1, 1.6, south1); f.row(northBack, 6, y, 1, 1.6, north1); f.row(E[3], 5, y, 1, 1.6, south1);
+    for (const [t0, t1] of [[0.4, 16.2], [26.4, 41.4]]) f.row(span(E[2], t0, t1), 6, y, 1, 1.6, south1);
+    for (const e of edges(wing)) if (e.len > 5.5 && Math.hypot(...e.a) < 27) f.row(e, Math.round(e.len / 2.6), y, 1, 1.6, south1); }
   awning(f, -24.1, 6, [0, 1], 6.6, 3.25, ORANGE, 1.5); awning(f, ...at(south, 3.6), south.n, 5.4, 3.25, ORANGE, 1.5);
-  for (const [x, z] of [[-10, 0], [5, 0], [-26, -9], [22, -8]]) f.chimney(x, z, top, top + 1.7, 0.9, 0.7, brick('#a08770'));
+  for (const [x, z] of [[18, 0.9], [7.6, 0.9], [-2.1, 0.9], [-5.3, 0.9], [-13.6, 0.9], [-23.3, 0.9], [-26, -12.3], [0.5, -9]]) f.chimney(x, z, top - 0.6, top + 0.9, 0.9, 0.7, brick('#5f5450'));
 
   /** Corner bay under its hood. */
   const tower = (e, o, wall, door) => {
@@ -263,6 +275,7 @@ function musicHallYard(p, f, drop, { BRICK, TILE, RED, SASH, DARK }) {
   const lip = [[-10.75, z0], [-10.85, -32.7], [-9.1, -34.55], [0.6, -34.65], [2.65, -32.6], [2.65, z0]].map(([x, z]) => [x, low, z]);
   f.walls(back, -drop, low, BRICK);
   for (let i = 0; i < 5; i++) f.tri(RED, lip[i], lip[i + 1], peak, [0, 1, 0]);
+  for (let i = 0; i < 5; i++) f.quad(C.trim, lip[i], lip[i + 1], [back[i + 1][0], low, back[i + 1][1]], [back[i][0], low, back[i][1]], [0, -1, 0]);
   for (const c of [lip[0], lip[5]]) f.tri(RED, c, peak, [m, peak[1], z0], [0, 1, 0]);
   for (const e of edges(back)) if (e.len > 5 && e.n[1] < 0.5) f.row(e, e.len > 8 ? 3 : 2, 0.9, 1.1, 1.5, { ...o, margin: 1 });
 }
