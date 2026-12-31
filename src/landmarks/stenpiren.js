@@ -3,6 +3,12 @@
 // Heights are measured in photos with the glass (5.9 m) as the yardstick, within half a metre or so. The furniture is interpreted.
 import { LETTERS } from './eriksberg-crane.js';
 
+/** The signs of rusty steel, x, z, and what stands by the quay's northern edge and east of the hall: read off the aerial photos of 2021 and 2025. */
+export const SIGNS = [[-570.5, 90], [-555, 94.6], [-537.6, 99.3], [-521, 104], [-503.1, 109.2], [-484.3, 114], [-468, 118.5]];
+const POLES = [[-582.8, 75.5], [-577.2, 76.7], [-571.2, 78.6]], PILLAR = [-525, 118], MAST = [-595, 82.3];
+/** The pier's edge towards the west dock, x, z from its western corner. Its face carries on the bands of the floor above, whose formula is in core/pier-paving.js. */
+const DOCK = [[-613, 91.8], [-582.3, 100.3]], BAND = 0.4, OUT = 0.12, dice = (x, y) => { const v = Math.sin((((x % 289) + 289) % 289) * 12.99 + y * 78.23) * 437.58; return v - Math.floor(v); };
+
 /** Surface in lamplight: glows a little after dark without mirroring the sky. */
 const warm = (hex, glow) => ({ hex, g: 0.001, glow });
 // Counter-clockwise from the corner by the pier: A = east, B = north, C = west, D = south.
@@ -184,8 +190,8 @@ export function stenpiren(s, ring, ground, extra, clear) {
     s.beam([u, -3.4, y], [u, -3.4, y + 2.9], 0.035, 0.035, PALE, 6); s.beam([u, -3.4, y + 1.1], [u, -3.4, y + 1.5], 0.1, 0.24, CLOTH, 8, true); s.beam([u, -3.4, y + 1.5], [u, -3.4, y + 2.8], 0.24, 0.04, CLOTH, 8, true);
   }
   s.along(A, B);
-  for (let k = 0; k < 5; k++) {
-    const l = dist(A, B), u = l / 2 - k * (l / 3), V = -15, y = ground(...world(A, B, u, V));
+  for (const [x, z] of SIGNS) {
+    const l = dist(A, B), m = mix(A, B, 0.5), [ex, ey] = [(B[0] - A[0]) / l, (B[1] - A[1]) / l], u = (x - m[0]) * ex + (-z - m[1]) * ey, V = (-z - m[1]) * ex - (x - m[0]) * ey, y = ground(x, -z);
     // A leg that leans back and an arm towards the hall. T = half its thickness.
     const T = 0.2, leg = [[-0.5, 0], [0.45, 0], [-0.28, 8.5], [-1.0, 8.5]], arm = [[-0.34, 7.75], [1.75, 8.1], [1.75, 8.5], [-1, 8.5]];
     for (const [q, f] of [[leg, 0], [arm, 1]]) for (const d of [-1, 1]) { const p = q.map(([v, h]) => [u + d * T, V + v, y + h - (h ? 0 : 0.5)]); if (d < 0) p.reverse(); s.poly(p, CORTEN[f]); }
@@ -202,6 +208,29 @@ export function stenpiren(s, ring, ground, extra, clear) {
       }
     }
     block(A, B, u - T, u + T, V - 0.5, V + 0.45);
+  }
+  s.at(0, 0, 0);
+  const spot = ([x, z], r) => solids.push([[-r, -r], [r, -r], [r, r], [-r, r]].map(([a, b]) => [x + a, -z + b]));
+  for (const p of POLES) { // no flags on any of the photos
+    const [e, n] = [p[0], -p[1]], y = ground(e, n);
+    s.beam([e, n, y - 0.1], [e, n, y + 13], 0.09, 0.045, '#e4e5e2', 8, true); ball(s, e, n, y + 13.08, 0.1, '#d8c06a'); spot(p, 0.12);
+  }
+  { // what this green pillar with its domed head is for is not known
+    const [e, n] = [PILLAR[0], -PILLAR[1]], y = ground(e, n), GREEN = '#33594a', ring = (r, h) => [Array.from({ length: 16 }, (_, j) => [e + r * Math.cos((j * Math.PI) / 8), n + r * Math.sin((j * Math.PI) / 8)]), y + h];
+    s.loft([ring(0.78, -0.2), ring(0.78, 0.35)], GREEN); s.loft([ring(0.66, 0.35), ring(0.66, 3.75)], GREEN);
+    s.loft([ring(0.66, 3.75), ring(0.9, 3.95), ring(0.9, 4.15), ring(0.74, 4.5), ring(0.42, 4.8), ring(0.12, 4.95)], GREEN, GREEN); s.loft([ring(0.78, 0.35), ring(0.66, 0.36)], GREEN); spot(PILLAR, 0.7);
+  }
+  {
+    const [e, n] = [MAST[0], -MAST[1]], y = ground(e, n);
+    s.beam([e, n, y - 0.1], [e, n, y + 8], 0.09, 0.06, DARK, 8, true); spot(MAST, 0.12);
+    for (const [a, h] of [[0.6, 7.9], [2.7, 7.5], [4.8, 7.1]]) { const c = Math.cos(a), d = Math.sin(a); s.beam([e, n, y + h], [e + c * 0.3, n + d * 0.3, y + h], 0.03, 0.03, DARK, 5); s.beam([e + c * 0.25, n + d * 0.25, y + h + 0.1], [e + c * 0.5, n + d * 0.5, y + h - 0.15], 0.1, 0.12, DARK, 8, true); s.lamp(e + c * 0.5, n + d * 0.5, y + h - 0.2, 0, 1); }
+  }
+  // Upright fields of pale and dark smooth stone on the pier's edge, one to each row of slabs.
+  const [P, Q] = DOCK, run = dist(P, Q), dx = (Q[0] - P[0]) / run, dz = (Q[1] - P[1]) / run, LONG = [-0.9594, -0.282], CORNER = [-536.2, 113.3], rowAt = (t) => ((P[0] + dx * t - CORNER[0]) * LONG[0] + (P[1] + dz * t - CORNER[1]) * LONG[1]) / BAND;
+  for (let t = 0, r = Math.floor(rowAt(0)); t < run; r--) {
+    const to = Math.min(run, t + Math.max(0.02, (rowAt(t) - r) * BAND)), dark = dice(r, 3) < 0.56 - 0.44 * Math.min(1, Math.max(0, (r * BAND + 20) / 75));
+    const at = (d, h) => { const x = P[0] + dx * d - dz * OUT, z = P[1] + dz * d + dx * OUT; return [x, -z, ground(P[0] + dx * d + dz * 0.5, -(P[1] + dz * d - dx * 0.5)) + h]; };
+    s.quad(at(t, -1), at(to, -1), at(to, 0.12), at(t, 0.12), dark ? '#57524e' : '#8e8985'); t = to;
   }
   return [WALL, ...solids];
 }

@@ -1,6 +1,6 @@
 // The travel centre at Stenpiren: walls on the map's outline, a roof that juts out in points, nothing on a street or in the water.
 // No browser or build needed: node tests/stenpiren.mjs
-import { stenpiren } from '../src/landmarks/stenpiren.js';
+import { SIGNS, stenpiren } from '../src/landmarks/stenpiren.js';
 import { STREETS, openCity, readLayer } from './lib/sense.mjs';
 
 let failed = 0;
@@ -29,4 +29,6 @@ check('its walls follow the outline', off < 0.8, `${off.toFixed(2)} m off at mos
 const loose = solids.slice(1).flatMap(rim), on = loose.filter(([x, z]) => city.linesAt(x, z).some(({ s }) => STREETS.has(s.c) || s.t === 'rail'));
 check('portals, tubs and sign posts stand on no street or track', !on.length, `${on.length} of ${loose.length} places`);
 check('and not in the water', loose.every(([x, z]) => !city.wetAt(x, z)), `${loose.length} places`);
+const steps = SIGNS.slice(1).map(([x, z], i) => Math.hypot(x - SIGNS[i][0], z - SIGNS[i][1])), stand = solids.slice(1).map((r) => r.reduce((t, [e, n]) => [t[0] + e / 4, t[1] - n / 4], [0, 0]));
+check('seven sign posts, 16 to 19 m apart, where the photos have them', SIGNS.length === 7 && steps.every((d) => d > 15.5 && d < 19.5) && SIGNS.every((p) => stand.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.3)), steps.map((d) => d.toFixed(1)).join(', '));
 process.exit(failed ? 1 : 0);
