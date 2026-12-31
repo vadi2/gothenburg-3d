@@ -33,24 +33,13 @@ Game: -385,1525 from 149 m up, straight down.
 - The old house at (-355,1546) has bright orange tiles; in the game they are dark red with four roof windows, of which the photos show none.
 
 ## Solar roofs at Eriksberg and Sannegården (rows 303 and 304)
-Game: -3595,870 from 149 m up; -2820,360 and, for the last of the point blocks, -2580,360 from 298 m up, all straight down. No panels in 2021 on the first; all as of 2025.
+Built on 31 December 2026: the panels of the closed block, the curved house, its small wing, the row houses and the five white point blocks ([Eriksberg](eriksberg.md)). Left:
 
-| House | Real roof | Game |
-|---|---|---|
-| **-3593,879**, closed block of about 60 x 66 m | White, with **two rows of panels on each of the four wings**, the outer one nearly from end to end, the inner one shorter; each row 2.5 to 3 m deep | White and bare |
-| **-2784,389**, the curved house by the bend, from (-2797,362) to (-2773,430) | Dark felt, panels over most of its length in five or six fields | Pale blue-grey, one box |
-| -2777,358, the small house at its northern end | Two long rows on the northern half, bare roof and a white terrace south of them | None |
-| -2778,322, the row houses north of it | One field of about 9 x 6 m near the southern end, a few small ones | None |
-| **-2742,365; -2739,413; -2699,365; -2697,413; -2674,383**, white point blocks | White, two fields each: a long one in the west, a short broad one in the east; on the last the two join into an L | White, none |
-
-- **The closed block's yard** is a garden: curved paths round oval beds and lawns, shrubs along the walls. In the game it is a bare floor of slabs.
+- **The closed block's yard** (-3593,879) is a garden: curved paths round oval beds and lawns, shrubs along the walls. In the game it is a bare floor of slabs.
 - The four point blocks south of these five, at z 450 to 495, have dark hipped roofs without panels: right in the game.
 
 ## Two closed blocks on Douglasgatan, roof by roof (-3134,-218 and -3049,-219; row 305)
-Game: -3088,-190 from 149 m up, straight down. [Övre Eriksberg](ovre-eriksberg.md) has their walls and already says that the tiles change from house to house.
-- *Game*: one even dark red over both blocks, a chimney here and there.
-- **Real**: brown-orange, orange and dark brown tiles side by side, a house every 18 m or so, and **between two houses a low pale fire wall across the roof**. Chimneys along the ridge, two or three to a house.
-- **Western block, east side**, from the south: the corner house (-3106,-187) is bright orange with solar panels on both streets, on the slope to the yard too; the next is dark brown with a row of red box dormers to the yard and pairs of roof windows to the street.
+The roofs are built since 31 December 2026, house by house ([Övre Eriksberg](ovre-eriksberg.md)). Left:
 - **Yards**: lawn with paths, hedged corners and old trees. In the eastern one, at (-3054,-231), **a play floor of coloured rubber**, blue, green, yellow and cream in curved fields, about 11 x 17 m (2025; sand in 2021); two linked small houses with pointed tiled roofs at (-3043,-199). The game has the two houses, but a floor of slabs round them, only patches of lawn in the north, and no play floor.
 
 ## The harbour railway's tunnel has orange mouths (-3755,742 and -2917,110; row 306)
