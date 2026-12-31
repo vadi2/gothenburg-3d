@@ -1,0 +1,22 @@
+# Lorensbergs villastad: the English row and five villas
+
+On the hill between Götaplatsen and Näckrosdammen, built from 1913 on. Points are x east and z south in metres. Letters say where a fact comes from: (p) the city's detailed plan of the area, whose pages 8 to 19 list every house
+with year, architect, client and one to three photographs in black and white; (r) the national register of protected buildings; (u) the university's own photographs of Ågrenska villan, in colour; (h) the city's base map, for
+outlines, eaves, bays and annexes; (o) the city's aerial photo of 2025; (g) guess. No photo is in the game or the repository.
+
+What they share: red hand-made brick, details and rough plinths of red Bohus granite, two to three floors, steep roofs of single-lap tiles with dormers, terraced gardens behind walls (r, p). The houses at no. 2 and 4 on
+Lyckans väg have new windows without glazing bars, the others small panes (p). The colour of the bricks is taken from (u) and (o); all black and white photographs leave it open.
+
+| House | What is seen | Guessed |
+|---|---|---|
+| Engelska längan, Dicksonsgatan 2 to 12 (900,1255), Arvid Bjerke, 1914 and 1915 (p) | No. 2, his own: a steep gable to the garden with a round light, three round arches beside a round bay, a wide low arch at the ground (p). Eaves 42.8 m over the sea there, 39.6 to 40.1 along the row (h). Four bays, round and flat-sided (h); a small dormer over nearly every window, three round green ones at no. 12 (o, p). A brick wall under tiles closes the gardens, with pairs of board gates (p) | The windows on the lane behind, of which one photograph shows two doors; the southern gable; the slope of the roofs. A low building on the lane (912,1246) in the base map is left out: the map's path runs through it |
+| Skyttegatan 1 (846,1266), Bjerke and Swensson, 1916 (p, the city museum's programme) | Broad eaves, three tall chimneys, a wide leaded window on the street, a flat-sided bay in the west; a rubble wall and iron gates (p). A lower wing to the garden, a two-storey bay under copper (h, o) | The garden front; which window lies where on the street. The monogram on the gate pillars and the club's name are left out |
+| Ågrenska villan, Högåsplatsen 2 (865,1302), Ernst Torulf, 1916 to 1918 (p, u) | Dark red-brown brick, a pale cornice, dark window frames, a wing with a curved gable in a pale border, a stone doorway with a figure, dormers under round hoods, a glass bay with a small iron balcony over it in the west, creeper, a granite wall with pillars (u). Terrace over a winter garden with round-arched windows, iron rail between pale piers (u) | The garden front; the inside of the eastern pavilion's windows; the figure is a plain vase |
+| Högåsplatsen 4 (837,1325), Torulf, 1915 (p) | The only villa of wood, dark upright boards with strips. On the square a broad gable with an arched attic light and a balcony over the entrance; on both sides of it the steep tiled roof comes down to the ground floor, with pale curved boards at the ends (p). Three small lights on the garden side (o) | The garden front, the terrace's bowed flight (only its line is in (o)); the shade of the boards |
+| Lyckans väg 2 (901,1323), Bjerke, 1914 (p) | A long steep hipped roof with three heavy chimneys and small dormers (p, o); a western wing with a round room under half a cone of brown sheet (o, h); a flat annex of 1987 in the east (p, h) | The windows of the round room; the garden front |
+| Lyckans väg 4 (867,1365), Bjerke, 1913 (p) | Steep gables, a long band of windows close under the eaves on the street, five tall round-topped dormers, a porch on a pillar in the corner, a veranda with five panes in the west, three small arched windows high in the gable (p). The dormers' green sheet (o) | That the stone arches of one photograph belong to the garden wing; the annex's windows |
+
+Not built yet: Högåsplatsen 3 and 6, Viktor Rydbergsgatan 18 to 26, Lennart Torstenssonsgatan 1 to 6. The plan has photographs of all of them.
+
+Sources: [the detailed plan](https://www5.goteborg.se/prod/fastighetskontoret/etjanst/planobygg.nsf/vyFiler/markanvisningMarkanvisningst%C3%A4vling%20f%C3%B6r%20Lennart%20Torstenssonsgatan%209--06%20bilaga%204%20Detaljplan/$File/06%20Bilaga%204%20Detaljplan.pdf);
+the register, for the [whole area](https://kulturarvsdata.se/raa/bbr/21300000008400) and [Ågrenska villan](https://kulturarvsdata.se/raa/bbrb/21420000016245); [the university](https://www.gu.se/boka-konferens-och-moten/agrenska-villan).

@@ -1,4 +1,4 @@
-// Three villas by Arvid Bjerke in Lorensbergs villastad, in dark red brick. Skyttegatan 1 (1916, for the shipowner Herbert Metcalfe): broad eaves, tall chimneys, a wide leaded window in its hall. Lyckans väg 2 (1914, for Bertil Wijk): a long steep
+// Three villas by Arvid Bjerke in Lorensbergs villastad, in dark red brick. Skyttegatan 1 (1916, with R O Swensson, for the shipowner Herbert Metcalfe): broad eaves, tall chimneys, a wide leaded window in its hall. Lyckans väg 2 (1914, for Bertil Wijk): a long steep
 // roof with three heavy chimneys and a round room under half a cone. Lyckans väg 4 (1913, for Axel Carlander): steep gables, a band of windows under the eaves and five round-topped dormers over the street.
 // After docs/reference/lorensbergs-villastad.md: photographs of the city's detailed plan, eaves, bays and annexes from the base map, ridges, chimneys and dormers from the aerial photo of 2025.
 // Guesses: the garden fronts of all three, the windows of the annexes, how steep the roofs are, where at no. 4 the stone arches of one photograph stand.
