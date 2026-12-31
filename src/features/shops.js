@@ -1222,7 +1222,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
       for (const y of y1 - y0 > 1.5 ? [y0, (y0 + y1) / 2, y1 - 0.06] : [y0, y1 - 0.06]) t.bar(-e, e, y, y + 0.06, 0.07, 0.15, frame);
       t.k = SKIN;
     }
-    if (scheme.canopy && !s.dry) { t.k = SHEET; t.box(-hw - 0.15, hw + 0.15, crown, crown + 0.16, 0, 1.35, '#8f9290'); }
+    if (scheme.canopy && !s.dry) t.box(-hw - 0.15, hw + 0.15, crown, crown + 0.16, 0, 1.35, '#8f9290');
     else t.box(-hw - 0.15, hw + 0.15, crown, crown + 0.1, 0, metal ? 0.22 : 0.28, clad);
     t.k = PAINTED; t.box(-signW - 0.03, signW + 0.03, 3.11 + lift - signH, 3.15 + lift + signH, 0.2, face + 0.015, T.bg, false, late);
   } else if (!s.glazed && s.flush !== null && Math.abs(s.flush - s.y) < 0.35 && h('sb') < 0.55) { // a shallow box on the wall, no longer than the name; it hides nothing, so only where no window of the house comes up behind it
