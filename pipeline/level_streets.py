@@ -83,11 +83,12 @@ COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlandersk
           (-428, -300, -362, -204),  # Otterhällegatan in its cutting, 3 to 5 m too high, and the court of the house it runs round
           (-546, -486, -478, -442),  # the crossing on Kungsgatan at (-505, 468), 3 m too high
           (-422, -680, -390, -646),  # the yard at the foot of the rock at (-405, 645)
-          (528, -1445, 635, -1398), (702, -1328, 748, -1315), (-1214, -1221, -1124, -1143),  # streets on hills, 1 to 2 m off: Teknologgatan with Läraregatan, Viktor Rydbergsgatan, round Oscar Fredriks kyrka
-          (-446, -554, -330, -503), (-269, -197, -177, -120), (-166, -269, -105, -203),  # Hvitfeldtsgatan, Kvarnbergsgatan, Nedre Kvarnbergsgatan
-          (-9, -1547, 31, -1477), (-21, -1912, 63, -1854), (851, -1436, 907, -1381),  # Malmstensgatan, Reutersgatan, Olof Wijksgatan
-          (786, -1472, 843, -1436), (-543, -384, -524, -333), (-861, -1228, -829, -1183),  # Lennart Torstenssonsgatan, Norra Liden, Lilla Risåsgatan
           (384, -1920, 430, -1858), (1340, -1650, 1424, -1556)]  # in front of the tram tunnel's mouths, with the streets the tracks cross there: src/core/tram-courts.js digs their floors
+# Streets on hills in the inner city that lay 1 to 2 m off: the same, but what lies under the houses there slopes on, and is not cut level as in COURTS [west, south, east, north, m]
+SLOPES = [(528, -1445, 635, -1398), (702, -1328, 748, -1315), (-1214, -1221, -1124, -1143),  # Teknologgatan with Läraregatan, Viktor Rydbergsgatan, round Oscar Fredriks kyrka
+          (-446, -554, -330, -503), (-269, 120, -177, 197), (-166, 203, -105, 269),  # Hvitfeldtsgatan, Kvarnbergsgatan, Nedre Kvarnbergsgatan
+          (-9, -1547, 31, -1477), (-21, -1912, 63, -1854), (851, -1436, 907, -1381),  # Malmstensgatan, Reutersgatan, Olof Wijksgatan
+          (786, -1472, 843, -1436), (-543, -384, -524, -333), (-861, -1228, -829, -1183)]  # Lennart Torstenssonsgatan, Norra Liden, Lilla Risåsgatan
 FLAT = [(-1156, -1728, -1149, -1677, 27.6),  # yards level up to a wall, where the grid of the scan makes a bank: nothing in them lies higher [west, south, east, north, m]. This one ends at the edge of a deck
         (-1216.5, -1690, -1208, -1672, 37.6), (-1220, -1702, -1210, -1688, 37.6), (-1222.9, -1714, -1210, -1702, 37.6),  # behind the long house there: gravel up to the foot of a cliff on the aerial photo
         (-3279, -2353, -3246, -2322, 10.9)]  # a heap of building soil in the scan, 4 m high, in the yard of the new houses at Guldkällegatan
@@ -339,7 +340,7 @@ def eased(tree, P, much, reach):
     return out
 
 
-def courts(x, y, boxes=COURTS):
+def courts(x, y, boxes=(*COURTS, *SLOPES)):
     """How far each place is inside one of these, 0..1."""
     return np.max([smooth(np.minimum.reduce([x - w, e - x, y - s, n - y]) / SOFT) for w, s, e, n in boxes], axis=0)
 
@@ -674,7 +675,7 @@ def main(data, raw):
     level = top - foot < FOOT[0]
     cliff = houses & level & (new - foot > FOOT[1])
     cliff |= ndi.binary_dilation(cliff, np.ones((3, 3))) & ~houses & level & (new > foot)
-    move += np.where(cliff, foot - new, 0)[row, col] * smooth((least - BESIDE[0]) / (BESIDE[1] - BESIDE[0])) * (courts(*Q.T) > 0)
+    move += np.where(cliff, foot - new, 0)[row, col] * smooth((least - BESIDE[0]) / (BESIDE[1] - BESIDE[0])) * (courts(*Q.T, COURTS) > 0)
     print(f"{(rock > 0.5).sum() * fine * fine / 1e4:.1f} ha of rock faces and yards")
 
     # In front of an underpass the paths, or the street if it is one's tunnel, go down to its floor. The other streets beside and above it stay where they are, with their pavements.
