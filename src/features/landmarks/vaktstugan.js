@@ -1,7 +1,7 @@
 // Vaktstugan below Skansen Kronan, drawn in 1901 by Claes Grill, the commander who had the fort made into a museum, and built in 1904 for a sergeant and the park's keeper:
 // rock-faced granite in low courses, green woodwork, an eight-sided corner tower under a copper dome, and a porch on each side of the tower.
 // Read off the owner's photo from the south (docs/reference/skansen-kronan.md), whose camera was found from the roof lines of the city's base map: every height, the tower, windows, porches and
-// steps, within 0.1 m on the side of Linnégatan and 0.3 m on the other. Off the aerial photo of 2025: the colours of the roof, its chimney and roof lights. Guesses: the two walls towards
+// landings, within 0.1 m on the side of Linnégatan and 0.3 m on the other. The steps follow the game's ground, which is lower than the real one, so their number does too. Off the aerial photo of 2025: the colours of the roof, its chimney and roof lights. Guesses: the two walls towards
 // north-west and north-east, the doors inside the porches.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
@@ -109,7 +109,7 @@ function tower(p, f, drop) {
     const F = front(f, e), holes = [];
     if (i < 3) holes.push(...slit(f, F, m, 6.93, 0.44, 0.76));
     if (i === 0) { // the stairs' window, and the cellar's double door under a flat arch
-      holes.push(...slit(f, F, m, 2.98, 0.4, 1.2)); const t = HALF - CELLAR; F.window(t, 0.02, 1.02, 1.7, { frame: LEAF, glass: LEAF, bar: LEAF, fw: 0.03, out: 0.02, bars: [1, 0], door: false, depth: 0.14, arch: 0.1, lit: 0 }); { const q = (u, y) => { const [x, z] = at(e, t + u, -0.1); return [x, y, z]; }; f.quad(SOFFIT, q(-0.012, 0.06), q(0.012, 0.06), q(0.012, 1.68), q(-0.012, 1.68), [e.n[0], 0, e.n[1]]); } lintel(f, F, t, 1.62, 1.08, 0.1); holes.push([t, 0.53, -9, 1.5], [t, 0.8, 1.44, 2.05]);
+      holes.push(...slit(f, F, m, 2.98, 0.4, 1.2)); const t = HALF - CELLAR; F.window(t, 0.02, 1.02, 1.7, { frame: LEAF, glass: LEAF, bar: LEAF, fw: 0.03, out: 0.02, bars: [1, 0], door: false, depth: 0.14, arch: 0.1, lit: 0 }); { const q = (u, y) => { const [x, z] = at(e, t + u, -0.09); return [x, y, z]; }; f.quad(SOFFIT, q(-0.012, 0.06), q(0.012, 0.06), q(0.012, 1.68), q(-0.012, 1.68), [e.n[0], 0, e.n[1]]); } lintel(f, F, t, 1.62, 1.08, 0.1); holes.push([t, 0.53, -9, 1.5], [t, 0.8, 1.44, 2.05]);
     }
     if (i === 1) holes.push(...slit(f, F, m, 2.1, 0.46, 1.17));
     if (i < 3) wall(f, e, TOP, drop, holes); else { field(f, e, WALL, 0, W, i !== 5 ? 3.5 : EAVE - 1, TOP); stones(f, e, TOP, [], drop, i !== 5 ? 3.78 : 6.84); }
@@ -139,7 +139,7 @@ function porch(p, f, s, drop, ground) {
   };
   const post = POST - 0.12; stick(post, 0.18, FLOOR, 1.95); for (const [y0, y1, w] of [[1.95, 2.06, 0.13], [2.06, 2.62, 0.1], [2.62, 2.8, 0.14]]) stick(post, w, y0, y1); stick(post, 0.18, 2.8, 3.5); stick(STEPS - 0.08, 0.13, -drop, foot + 0.95);
   bar(WING, FLOOR + 0.12, post, FLOOR + 0.12, 0.07); bar(WING, FLOOR + 0.78, post, FLOOR + 0.78, 0.08); for (let m = WING + 0.12; m < post - 0.1; m += 0.13) stick(m, 0.035, FLOOR + 0.19, FLOOR + 0.78);
-  bar(post, FLOOR + 0.72, STEPS - 0.08, foot + 0.78, 0.08); bar(post, FLOOR + 0.02, STEPS - 0.08, foot + 0.1, 0.06); for (let i = 1; i < 10; i++) { const k = i / 10; stick(post + (STEPS - 0.08 - post) * k, 0.035, FLOOR + 0.05 + (foot + 0.13 - FLOOR - 0.05) * k, FLOOR + 0.75 + (foot + 0.8 - FLOOR - 0.75) * k); }
+  bar(post, FLOOR + 0.72, STEPS - 0.08, foot + 0.78, 0.08); bar(post, FLOOR + 0.1, STEPS - 0.08, foot + 0.18, 0.06); for (let i = 1; i < 10; i++) { const k = i / 10; stick(post + (STEPS - 0.08 - post) * k, 0.035, FLOOR + 0.13 + (foot + 0.21 - FLOOR - 0.13) * k, FLOOR + 0.75 + (foot + 0.8 - FLOOR - 0.75) * k); }
   // The beam over the opening, cut to a flat arch below.
   const mid = (WING + post) / 2, half = (post - WING) / 2, bow = (i) => { const c = Math.PI * (1 - i / 8); return [mid + Math.cos(c) * half, 2.95 + Math.sin(c) * 0.33]; };
   for (const [d, dir] of [[edgeAt + 0.05, out], [edgeAt - 0.05, out.map((v) => -v)]]) for (let i = 0; i < 8; i++) { const [m0, y0] = bow(i), [m1, y1] = bow(i + 1); f.quad(GREEN, S(m0, d, y0), S(m1, d, y1), S(m1, d, 3.5), S(m0, d, 3.5), dir); if (d > edgeAt) f.quad(GREEN, S(m0, d, y0), S(m1, d, y1), S(m1, d - 0.1, y1), S(m0, d - 0.1, y0), DOWN); }
