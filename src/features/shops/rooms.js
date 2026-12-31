@@ -71,16 +71,16 @@ vec3 shopStage(int room, vec3 o, vec3 d, vec2 door, vec3 c) {
   return vec3(0.27, 0.25, 0.225) * (1.0 - 0.3 * z) * (z > 1.07 ? 0.45 : 1.0);
 }
 float shopDraw(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
-/** People who stand about in the shop, none further behind the glass than deep: in two rows, now and then one, each of them another. shop: a whole number of its own. Times its alpha.
+/** People who stand about in the shop, none behind the back wall of its photo: in two rows, now and then one, each of them another. shop: a whole number of its own. Times its alpha.
     They stand little above the threshold (0), or their heads are over the door; at tables, which stand on 0.44, a little higher. */
-vec4 shopPeople(int room, float deep, vec3 o, vec3 d, float shop, vec2 gx, vec2 gy) {
+vec4 shopPeople(int room, int photo, vec3 o, vec3 d, float shop, vec2 gx, vec2 gy) {
   if ((${maskOf(DESERTED)} >> room & 1) == 1) return vec4(0.0);
   bool seated = (${maskOf(SEATED)} >> room & 1) == 1;
   vec4 all = vec4(0.0);
   float busy = seated ? 0.2 : 0.42, ground = seated ? 0.24 : 0.06;
   for (int row = 0; row < 2; row++) {
     float z = row == 0 ? 1.6 : 2.4, every = row == 0 ? 1.7 : 1.5;
-    if (z > deep) break;
+    if (z > SPACE_OF[photo].y) break;
     vec2 at = (o + d * (z / d.z)).xy;
     float n = floor(at.x / every), own = shop + n * 7.0 + float(row) * 131.0, y = (at.y - ground) / 2.0;
     if (y < 0.004 || y > 0.99 || shopDraw(own) > busy) continue;
@@ -112,8 +112,8 @@ ${Object.entries(STANDS).map(([n, [cell, many, every, back, next]]) => `  if (ro
   if (past) n += 2.0;
   float who = mod(table + floor(fract(sin(w * 91.7 + door.x * 47.3) * 43758.5453) * 3.0), 3.0); // 0: nobody; never the same at two tables side by side
   if (open && s.x == ${f(names.length + TABLES)} && who > 0.5) s.x = ${f(names.length + GUESTS - 1)} + who;
-  vec2 q = vec2((mod(n * skip + floor(w * 7.0), s.y) + 0.5 + x) / s.y, clamp((at.y - 0.4375) / SIZE.y, 0.004, 0.99)), k = 1.0 / (SIZE * vec2(${f(COLUMNS)}, ${f(ROWS)}));
-  return textureGrad(shopPhotos, (vec2(mod(s.x, ${f(COLUMNS)}), ${f(ROWS - 1)} - floor(s.x / ${f(COLUMNS)})) + q) / vec2(${f(COLUMNS)}, ${f(ROWS)}), gx * k, gy * k);
+  vec2 q = vec2((mod(n * skip + floor(w * 7.0), s.y) + 0.5 + x) / s.y, clamp((at.y - 0.4375) / SIZE.y, 0.004, 0.99)), k = 1.0 / (SIZE * SHEET);
+  return textureGrad(shopPhotos, (vec2(mod(s.x, ${f(COLUMNS)}), ${f(ROWS - 1)} - floor(s.x / ${f(COLUMNS)})) + q) / SHEET, gx * k, gy * k);
 }
 `;
 
