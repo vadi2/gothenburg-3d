@@ -55,7 +55,7 @@ export const TYPES = {
   hotell: { front: 'lobby', awning: 0.7, board: [], tables: 0,
     names: 'Hotell Fyrvaktarn|Hotell Västerdyning|Pensionat Kudden|Hotell Skutseglet|Vandrarhem Kojplatsen|Hotell|Hotell Sängkammarn|Pensionat Nattlampan|Hotell Ankarspelet|Pensionat Frukosten|Hotell Morgonrocken|Hotell Kajutan|Pensionat Stärkta Lakan|Hotell Fjärilslampan|Hotell Nattportiern' },
   gym: { front: 'gym', awning: 0, board: ['Prova|gratis'], tables: 0,
-    names: 'Gym Hantelhallen|Träningslokalen Svettis|Klätterhallen Greppet|Gym Armhävningen|Gym Skivstången|Danslokalen Taktfast|Gym Upphoppet|Träningslokalen Hopprepet|Gym Magrutan|Klätterhallen Repet|Danslokalen Tåspets|Gym Hantelstället' },
+    names: 'Gym Hantelhallen|Träningslokalen Svettis|Klätterhallen Greppet|Gym Armhävningen|Gym Skivstången|Motionslokalen Taktfast|Gym Upphoppet|Träningslokalen Hopprepet|Gym Magrutan|Klätterhallen Repet|Motionslokalen Tåspets|Gym Hantelstället' },
   djur: { front: 'pets', awning: 0.4, board: ['Hundar|välkomna'], tables: 0,
     names: 'Djurboden Tassavtryck|Hundtrim Pälsen|Zoohandel Guldfenan|Djurboden Morrhåret|Zoohandel Papegojan|Hundtrim Svansen|Djurboden Kattluckan|Djurboden Köttbenet' },
   kontor: { front: 'office', awning: 0, board: [], tables: 0,

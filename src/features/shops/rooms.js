@@ -15,8 +15,8 @@ const SPACES = {
 const names = Object.keys(SPACES);
 // Which photos a trade's window may show, up to three: each shop keeps to one of them. A trade that is not here has the one with its own name.
 const PHOTOS = { cafe: ['cafe', 'parlour', 'lounge'], counter: ['counter', 'cabin'], dining: ['dining', 'bistro'], clothes: ['clothes', 'shoes'], salon: ['salon', 'parlour'], barber: ['salon', 'parlour'],
-  lobby: ['lobby', 'lounge'], bread: ['counter', 'cabin'], grocery: ['shoes'], books: ['home', 'parlour'], flowers: ['salon', 'cabin'], toys: ['home', 'cabin'],
-  screens: ['clothes', 'shoes'], pharmacy: ['waiting'], glasses: ['clothes', 'waiting'], home: ['bikes', 'cabin'], interior: ['home', 'lounge', 'parlour'], footwear: ['clothes', 'shoes', 'cabin'], laundry: ['waiting', 'shoes'], music: ['shoes', 'parlour'], pets: ['clothes', 'shoes'] };
+  lobby: ['lobby', 'cabin'], bread: ['counter', 'cabin'], grocery: ['shoes'], books: ['home', 'parlour'], flowers: ['salon', 'cabin'], toys: ['home', 'cabin'],
+  screens: ['clothes', 'shoes'], pharmacy: ['waiting'], glasses: ['clothes', 'waiting'], home: ['bikes', 'cabin'], interior: ['home', 'lounge', 'parlour'], footwear: ['clothes', 'shoes', 'cabin'], laundry: ['shoes', 'clothes'], music: ['shoes', 'parlour'], pets: ['clothes', 'shoes'] };
 const CHOICES = 6; // so many numbers a shop may draw: each of one, two or three photos comes up equally often
 /** The room number of a pane, which its vertex shader takes apart again: metres wide, below 0 if the picture is the other way round, `group` of opening hours, in a hall or not, and which of the photos: STAIRS is none of them but the way up to the flats, drawn by shopStairs() in shops.js. */
 export const roomNumber = (s, mirrored, group) => (mirrored ? -1 : 1) * (s.w + 100 * group + (s.indoor ? 1000 : 0) + 10000 * (s.stairs ? STAIRS : Math.floor(hash01('photo' + s.seed) * CHOICES)));
