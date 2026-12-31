@@ -6,9 +6,9 @@ const N = 8; // steps in an arch
 
 export const VARNAMO = {
   /** A wall from `foot` metres up, plastered in `wall`, with `rows` of windows: { y middle, w, h, at: [middles], bars, frame, trim: [colour, width], head: 1 for a cornice, or the middle of the one window that has a small gable on it too, tips: 1 for such a gable on every one, sill, arch: 1 for a half-round top above `h` }.
-   * `ledges`: [height, thick, out, colour]; `top`: where the wall ends if not at the eaves, `brick`: laid in brick. */
-  rows({ t, at: put, nx, ny, paint, brick, plaster, flat, pane, box, quad }, { wall, foot = 0, top: up, brick: laid, frame, rows, ledges = [] }, { L, eaves, cap }) {
-    (laid ? brick : plaster)(wall); flat(0, L, foot, up ?? eaves, 0.02);
+   * `ledges`: [height, thick, out, colour]; `top`: where the wall ends if not at the eaves, `brick`: laid in brick; `gap`: [from, to, up to] left open for a passage. */
+  rows({ t, at: put, nx, ny, paint, brick, plaster, flat, pane, box, quad }, { wall, foot = 0, top: up, brick: laid, frame, rows, ledges = [], gap }, { L, eaves, cap }) {
+    (laid ? brick : plaster)(wall); if (gap) { flat(0, gap[0], foot, gap[2], 0.02); flat(gap[1], L, foot, gap[2], 0.02); } flat(0, L, gap ? gap[2] : foot, up ?? eaves, 0.02);
     // Half a disc on top of a window; `glass` shows the same room as the panes do.
     const half = (m, y, r, out, glass) => {
       if (glass) { t.setColor(cap.set('#3a4144')); t.setFac(MODERN, 200, 1, 0); }
@@ -27,7 +27,7 @@ export const VARNAMO = {
         if (r.tips || r.head === m) quad([[a - 0.2, top + 0.15], [b + 0.2, top + 0.15], [m + 0.02, top + 0.6], [m - 0.02, top + 0.6]], 0.2);
       }
     }
-    for (const [y, h, out, hex] of ledges) { paint(hex ?? wall); box(0, L, y, y + h, out); }
+    for (const [y, h, out, hex] of ledges) { paint(hex ?? wall); for (const [a, b] of gap && y < gap[2] ? [[0, gap[0]], [gap[1], L]] : [[0, L]]) box(a, b, y, y + h, out); }
   },
   /** The ground floor closed with `wall` up to `top` metres but for its shop windows, `at`: [from, to, 1 for a door]; the glass and what stands behind it are the house's own, or plain panes with `glass`, for a house without windows down to the pavement. `frame`: of the windows, from 0.45 to
    * `head` metres; `stone`: colour of the foot; `grooves`: level joints in this colour; `band`: [from, to, colour] over the windows; `piers`: { at, w, hex } in stone; `marble`: band and piers of it, and the wall too with 2. */

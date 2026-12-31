@@ -445,6 +445,8 @@ SEEN = [
     {"ends": [(-1330.0, -2651.5), (-1302.8, -2710.6)], "w": 35, "line": [(-1330.0, -2651.5), (-1326.1, -2652.0), (-1318.2, -2656.5), (-1315.2, -2663.0), (-1314.5, -2674.2), (-1314.6, -2693.6), (-1311.5, -2700.5), (-1306.0, -2706.5), (-1302.8, -2710.6)]},
     # In the depot by Nellickevägen: only the lane east of the painted bays. On the one west of them stand goods (src/yards/krokslatt-yards.js).
     {"ends": [(1807.8, 1734.0), (1799.8, 1736.6)], "cut": True, "w": 24, "line": [(1799.8, 1736.6), (1799.6, 1722.0), (1801.2, 1709.0), (1808.6, 1697.0), (1808.2, 1686.0), (1804.8, 1668.0), (1802.3, 1655.0), (1801.2, 1645.0), (1797.3, 1626.0), (1795.4, 1613.0)]},
+    # Packhusplatsen 4: the gate to the yard is in the middle of the front, under the balconies (T40)
+    {"ends": [(-335.2, 23.2), (-317.1, 27.4)], "at": {(-335.2, 23.2): (-335.4, 24.5), (-330.4, 24.5): (-330.7, 25.7), (-317.1, 27.4): (-317.4, 28.7)}},
 ]
 # Paths of a reddish asphalt: most of their length lies in one of these outlines. They get "s": 7, as the numbers of path_surfaces.py and street_setts.py go up to 6.
 REDDISH = [[(-4456, 4687), (-4448, 4687), (-4438, 4728), (-4400, 4693), (-4330, 4685), (-4330, 4712), (-4350, 4716), (-4350, 4738), (-4334, 4741), (-4334, 4752),

@@ -15,6 +15,17 @@ export const MOATSIDE = {
   },
   /** Gates and doors flat in the wall, from the ground up to `h` metres; `at`: [from, to]. */
   openings({ paint, flat }, { hex, at, h }, { foot }) { paint(hex); for (const [a, b] of at) flat(a, b, foot, h, 0.05); },
+  /** A block of stone in the wall, `h` high and `side` wider than the gate on either side, with a round-arched gate `w` wide in it at `m`; `spring`: where its arch begins. */
+  stonegate({ paint, box, flat, quad, pane }, { hex, stone, m, w, h, side, spring, pass, free }, { foot }) {
+    const r = w / 2, a = m - r, b = m + r, P = (i) => [m - Math.cos((i / 10) * Math.PI) * r, spring + Math.sin((i / 10) * Math.PI) * r];
+    paint(stone); box(a - side, a, foot, h, 0.2); box(b, b + side, foot, h, 0.2); box(a - side - 0.1, b + side + 0.1, h, h + 0.25, 0.35);
+    for (let i = 0; i < 10; i++) quad([P(i), P(i + 1), [P(i + 1)[0], h], [P(i)[0], h]], 0.2);
+    // The passage through the house is cut as a square hole, `pass` wide and `free` high: dark wood beside it and glass over it fill the arch.
+    paint(hex); flat(a, m - pass / 2, foot, spring, 0.06); flat(m + pass / 2, b, foot, spring, 0.06);
+    const Y = (u) => spring + Math.sqrt(Math.max(0, r * r - (u - m) ** 2)), U = Array.from({ length: 21 }, (_, i) => a + (w * i) / 20);
+    for (let i = 0; i < 20; i++) { const low = Math.abs((U[i] + U[i + 1]) / 2 - m) < pass / 2 ? free : spring, c = Y(U[i]), d = Y(U[i + 1]); if (Math.max(c, d) > low) quad([[U[i], low], [U[i + 1], low], [U[i + 1], Math.max(low, d)], [U[i], Math.max(low, c)]], 0.06); }
+    pane(m - pass * 0.32, m + pass * 0.32, free + 0.08, spring + r * 0.85, 0.07);
+  },
   /** A thin iron railing at the edge of the roof, seen from both sides. */
   toprail({ paint, box, flat, back }, { hex, h = 1 }, { L, eaves }) {
     paint(hex); box(0, L, eaves + h - 0.05, eaves + h, 0.05); back([[L, eaves + h - 0.05], [0, eaves + h - 0.05], [0, eaves + h], [L, eaves + h]], 0);
