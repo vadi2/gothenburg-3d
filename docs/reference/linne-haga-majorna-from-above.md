@@ -126,15 +126,18 @@ Read off the aerial photos of 2025 and 2021, which agree; game on a6446ce70: -60
 | **Pilgatan, to the corner of Skolgatan** (-553 to -533, 1110 to 1132) | At least **four**: one apart at (-551,1115), then a row from (-546.5,1116) eastwards | Like its neighbour |
 | **The house in the yard** (-574 to -559, 1123 to 1145) | - | In the west **four** in pinkish sheet, 2.5 m wide, at (-570,1131), (-570.7,1134), (-571.4,1137), (-572.2,1140.5); in the east two, 5 m wide, at (-564,1133) and (-566,1140) |
 | **Corner of Pilgatan and Skolgatan** (-529 to -504, 1117 to 1136) | On Pilgatan **four**, the third wider: (-518,1123), (-515,1124), (-511,1125), (-508,1125); one over the cut corner; on Skolgatan three: (-526.4,1128), (-527.3,1132.5), (-528,1135) | One wide, two small; white balconies |
-| **Corner of Pilgatan and Husargatan, south-east** (-465 to -433, 1133 to 1165) | On Pilgatan one steep dark red strip, 15 m long, set back in the slope, with four windows in it, x -449 to -434 | Terraces |
+| **Corner of Pilgatan and Husargatan, south-east** (-465 to -433, 1133 to 1165) | On Pilgatan one steep dark red strip, 15 m long, set back in the slope, with four windows in it, x -449 to -434; on Husargatan about four small terraces or dormers cut in, x -465 to -462, z 1147 to 1159 | Terraces |
+| **Skolgatan, west side** (-560 to -547, 1173 to 1190) | About **four** pinkish boxes near (-548.5,1175), (-549,1178.5), (-550.5,1184.5), (-551.5,1188.5) | Terraces cut in |
+| **Skolgatan, west side, the southern corner** (from z 1208) | At least three small ones, x -559 to -557, z 1210 to 1217 | Not judged |
 
-Without dormers, right as they are: the house between the first two on Pilgatan (-589 to -574), and the ones on Skolgatan's western side.
+Without dormers, right as they are: the house between the first two on Pilgatan (-589 to -574), and on Skolgatan's western side those at z 1137 to 1170 and 1191 to 1207.
 
-## The hedges on Haga's playground (-620,1057; row 362)
-Below the hill, between the school's yard and the ball court; aerial photos of 2021, 2023 and 2025, game -620,1055 from 75 m up, straight down (a6446ce70). Red house, swings and the pale gravel are right (`src/yards/haga-play.js`); its middle is empty.
-- **A small maze of clipped hedges**, dark green, about 0.8 m wide and 3 to 4 m long, in corners and U-shapes that leave ways between them, x -630 to -611, z 1052 to 1062: one group in the west (-630 to -624), a gap of 4 m, a larger group in the east (-619 to -611). Height about 1 m (a).
-- **South of it three low walls, fences or long benches in one line** (a), each about 5 m: (-630,1058.6) to (-625.6,1059.7), (-622.8,1060.5) to (-617.6,1061.7), (-614.7,1062.5) to (-609.6,1063.7). The ball court begins there, with a net or line across it at x -618.
-- North of the hedges a **long turquoise thing** of about 4 x 1 m (-625,1051), a bench or table (a), and a climbing frame with a **yellow slide** (-613,1042).
+## The hedges on Haga's playground (-620,1057)
+Below the hill, between the school's yard and the ball court; aerial photos of 2021, 2023 and 2025, game -620,1055 from 60 m up, straight down (3a70d950e; from 75 m the hedges are not drawn). Too little for a row of its own.
+- **There**: red house with a slide (the real slide is yellow), swings, pale gravel, the western group of clipped hedges (x -630 to -624, z 1051 to 1058) and two of the three low walls or long benches south of them.
+- **Missing**: most of the **eastern group** of the small maze, x -619 to -611, z 1052 to 1061: dark green hedges about 0.8 m wide and 3 to 4 m long, in corners and U-shapes that leave ways between them, about 1 m high (a). The game has one corner at (-617,1054) and a stump at (-612,1059).
+- **Missing**: the western of the three walls, (-630,1058.6) to (-625.6,1059.7), and a **long turquoise thing** of about 4 x 1 m (-625,1051), a bench or table (a).
+- **In the way**: the game has a tree beside the maze (-620.8,1058.4) and five over its western end (-634 to -630, 1052 to 1062); the photo of 2025 shows no trunk in the middle.
 
 ## Sheds in the yards look like holes (row 230)
 In the shade the roofs of the small sheds in the inner yards come out as pure black (`#000000` to `#080808`), so from the air they read as pits: (-646,935), (-960,1049), (-895,1100), (-943,1529), in Haga and Linnéstaden. The ground beside them, in the same shade, is still brown-grey.
