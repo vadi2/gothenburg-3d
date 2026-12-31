@@ -5,6 +5,7 @@ import { COURTYARD_GROUND, COURTYARD_KEPT, courtyardPlay } from './brantings-cou
 import { REDBERG_GROUND, REDBERG_KEPT, redbergPlay } from './redbergslid-courts.js';
 import { KLIPPAN_KEPT } from './klippan-garden.js';
 import { TERRACE_YARD_GROUND, TERRACE_YARD_KEPT, terraceBenches } from './masthugg-terrace-yard.js';
+import { STORE_GROUND, STORE_KEPT } from './rail-store.js';
 import { onGround } from './skar-play.js';
 import { PARK_GROUND, PARK_KEPT, parkPlay } from './small-parks.js';
 
@@ -26,11 +27,11 @@ export const SEEN_GROUND = [
   ...CROSS,
   ['blue', [[50.6, -576.8], [51.9, -576], [43.2, -560.6], [41.9, -561.3]]],
   ['blue', [[56.4, -593.4], [58.6, -593.8], [58.7, -589.5], [57.4, -585.8], [56.2, -586.2], [57.2, -589.8]]],
-  ...ALLOTMENT_GROUND, ...TERRACE_YARD_GROUND, ...COURTYARD_GROUND, ...REDBERG_GROUND, ...PARK_GROUND,
+  ...ALLOTMENT_GROUND, ...TERRACE_YARD_GROUND, ...COURTYARD_GROUND, ...REDBERG_GROUND, ...PARK_GROUND, ...STORE_GROUND,
 ];
 const TRAM_LOOP = [[1547.7, -411.8], [1552, -428], [1556, -442.6], [1562, -439], [1574.5, -431.8], [1589, -424], [1584, -408], [1581, -392]]; // the open yard before Gårdahallen's northern gates, where the trams turn
 /** Rings in which nothing is planted or set out by chance. */
-export const SEEN_KEPT = [TRAM_LOOP, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERRACE_YARD_KEPT, ...COURTYARD_KEPT, ...REDBERG_KEPT, ...PARK_KEPT];
+export const SEEN_KEPT = [TRAM_LOOP, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERRACE_YARD_KEPT, ...COURTYARD_KEPT, ...REDBERG_KEPT, ...PARK_KEPT, ...STORE_KEPT];
 
 /** For placePlay(). */
 export const seenPlay = (ctx) => [
