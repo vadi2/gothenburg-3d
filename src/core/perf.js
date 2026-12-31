@@ -235,7 +235,7 @@ export function optimiseScene(ctx, warm) {
     const from = tall ? Math.min(minDist, soon) : minDist, to = Math.min(early ? Math.min(maxDist, soon) : maxDist, tall ? fog * SIGHT : fog);
     c.until = travelled + Math.min(Math.abs(away - from), Math.abs(away - to)); // before that it cannot change
     if (c.leads) {
-      if (away < to + AHEAD) piece.want(); else if (away > to + BEHIND) piece.drop();
+      if (away < to + AHEAD) piece.want(); else if (away > to + BEHIND) piece.drop(once.forget);
       c.until = Math.min(c.until, travelled + Math.min(Math.abs(away - to - AHEAD), Math.abs(away - to - BEHIND)));
     }
     const now = away < to && (piece && !piece.here ? minDist > 0 : away >= from) ? mask : 0; // until the fine shape is there, the far version stands at any distance

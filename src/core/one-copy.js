@@ -11,10 +11,12 @@ const TIMES = 2;     // that an array is folded at most: who asks again and agai
  *  page stops until the card has answered. Who writes through a subarray keeps the array itself too, else what they wrote is lost.
  *  again(geometry): somebody has read them and is done; without a geometry, everybody is, and whatever is asked for from now on stays.
  *  unfold(geometry): it will be drawn soon, so what is folded of it is made now, not in the frame that shows it.
+ *  forget(geometry): nobody needs its numbers again. Before its dispose(), which then empties the card at once; without it that waits until the browser clears up.
  *  foldNext(): folds one array of those that still wait, or says false: none is left. Behind the loading screen of the start, when most of them have been read for the last time.
  *  enough(): the start is over, nothing is folded any more. */
 export function oneCopy(gl) {
   const known = new WeakSet(), held = new WeakSet(), left = new WeakSet(); // attributes; buffers with the only copy; those that three.js no longer wants
+  const only = new WeakMap(); // attribute whose numbers only the card has -> its buffer
   const waiting = new Map(); // attribute that is not on the card yet -> [its name, numbers a corner, how often it may still be folded]
   const folded = new WeakSet(); // attributes
   let folding = true;
@@ -33,7 +35,7 @@ export function oneCopy(gl) {
     if (attribute.version || !buffer || left.has(buffer)) return; // it does change, or is not on the card (any more)
     const { array } = attribute, Type = array.constructor, { length } = array;
     const own = new WeakRef(array); // still there if a feature has kept it, to change it later: then it must be this one
-    held.add(buffer);
+    held.add(buffer); only.set(attribute, buffer);
     onDemand(attribute, () => {
       let array = own.deref(); // no function in here may use the array above: it would stay in memory
       if (!array) {
@@ -44,7 +46,7 @@ export function oneCopy(gl) {
         gl.bindBuffer(gl.COPY_READ_BUFFER, null);
       }
       become(attribute, array);
-      held.delete(buffer);
+      held.delete(buffer); only.delete(attribute);
       if (left.has(buffer)) deleteBuffer.call(gl, buffer); else back?.set(attribute, buffer);
       return array;
     });
@@ -98,6 +100,12 @@ export function oneCopy(gl) {
         if (!folded.has(own)) continue;
         void own.array;
         waiting.delete(own); // and it stays so, also while the rest is still being folded
+      }
+    },
+    forget({ attributes, index }) {
+      for (const a of [index, ...Object.values(attributes)]) {
+        const own = a?.data ?? a;
+        waiting.delete(own); held.delete(only.get(own));
       }
     },
     foldNext,
