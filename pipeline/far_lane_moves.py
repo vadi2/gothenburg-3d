@@ -1,6 +1,6 @@
 """Streets of outskirts.bin that lie elsewhere on the city's aerial photo of 2025 (CC0), moved there in place (T45). Where roads.json has the same street, seen_streets.py moves it as well.
 
-Usage: python3 -I pipeline/far_lane_moves.py [DATA_DIR]    (default: public/data; after far_streets.py. Running it twice changes nothing)
+Usage: python3 -I pipeline/far_lane_moves.py [DATA_DIR]    (default: public/data; after far_streets.py and before far_lanes.py. Running it twice changes nothing)
 """
 import pathlib, sys
 
