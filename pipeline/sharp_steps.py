@@ -62,7 +62,9 @@ BY_HAND = [((-3602, -2694), (-3578, -2671)),    # x, y, from and to: the rock be
            ((-3625, -1932), (-3618, -1952)),    # the rock behind a shed in Klippan
            ((-2005, -298), (-2001, -340)), ((-2001, -340), (-1997, -390)), ((-1997, -390), (-1995, -424))]    # the cutting of Kunskapsgatan at Lindholmen
 HILLS = [[(-752, -1140), (-700, -1124), (-652, -1124), (-630, -1142), (-612, -1172), (-600, -1206), (-596, -1240), (-602, -1284),    # x, y: here all the ground is the scanned one, with
-          (-626, -1288), (-656, -1298), (-684, -1326), (-728, -1326), (-752, -1300), (-756, -1220)]]    # its paths. Skansberget: the ramparts round Skansen Kronan lay up to 6 m too low
+          (-626, -1288), (-656, -1298), (-684, -1326), (-728, -1326), (-752, -1300), (-756, -1220)],    # its paths. Skansberget: the ramparts round Skansen Kronan lay up to 6 m too low
+         [(-432, -620), (-392, -614), (-386, -626), (-397, -638), (-406, -648), (-420, -650), (-432, -642)],    # the rock of 20 m by Rosenlundsplatsen, with the walls on top
+         [(-445, -266), (-424, -266), (-404, -273), (-390, -284), (-396, -296), (-410, -288), (-424, -282), (-445, -279)]]    # the rim of the car park above Otterhällegatan
 HILL = (0.0, 4.0)  # m outside it, along which streets, tracks and stairs go back to the ground they had; the rest, paths too, does so along REACH
 HOLES = [(-1160, -665, -1122, -640)]  # x0, y0, x1, y1, where the ground stays as it is: the way down into the parking house by Första Långgatan, which the game's house does not have
 TILE = 400      # m: the scan is fetched in squares of that size
