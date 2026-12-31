@@ -99,6 +99,7 @@ function paint() {
 }
 
 /** One mesh for all `art` of a sculptor, at height y. Empty until the camera is within 500 m. */
+let sheet = null; // painted once, for whoever comes near first
 export function artMesh(ctx, art, y) {
   const { THREE } = ctx, geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(art.pos, 3));
@@ -109,9 +110,11 @@ export function artMesh(ctx, art, y) {
   mesh.name = 'Graffiti'; mesh.position.y = y; mesh.visible = false; mesh.receiveShadow = true;
   ctx.onUpdate(() => {
     if (mesh.visible || Math.hypot(ctx.camera.position.x - center.x, ctx.camera.position.z - center.z) > 500) return;
-    const map = new THREE.CanvasTexture(paint());
-    map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
-    mat.map = map; mat.needsUpdate = true; mesh.visible = true;
+    if (!sheet) {
+      sheet = new THREE.CanvasTexture(paint());
+      sheet.colorSpace = THREE.SRGBColorSpace; sheet.anisotropy = 8;
+    }
+    mat.map = sheet; mat.needsUpdate = true; mesh.visible = true;
   });
   return mesh;
 }

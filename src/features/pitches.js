@@ -32,6 +32,7 @@ import { JUBILEE_GROUND } from '../yards/jubileumsparken.js';
 import { GARDEN_PLAY_GROUND } from '../yards/garden-play.js';
 import { KUNGSHOJD_GROUND } from '../yards/kungshojd-play.js';
 import { GOLF_GROUND } from '../yards/nya-allen-golf.js';
+import { RODA_STEN_GROUND } from '../yards/roda-sten-park.js';
 import { ROUNDABOUT_GROUND } from '../yards/roundabouts.js';
 import { SILVERKALLA_GROUND } from '../yards/silverkalla-beds.js';
 import { STAGE_GROUND } from '../yards/teatern-stage.js';
@@ -175,6 +176,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
   ...LUNDEN_GROUND, ...GARDEN_PLAY_GROUND, ...KUNGSHOJD_GROUND, ...GOLF_GROUND, ...ROUNDABOUT_GROUND,
+  ...RODA_STEN_GROUND,
   ...JOHANNEBERG_GROUND, ...RINGON_GROUND, ...RINGON_YARD_GROUND, ...QUAY_GROUND, ...GULLBERG_YARD_GROUND,
   ...RAMBERG_GROUND, ...KEILLERS_GROUND, ...DANCE_FLOOR, ...QUAY_PAINT, ...LUNDBY_GROUND, ...WILD_GROUND,
   ...OVERAS_GROUND, ...DELSJO_GROUND, ...WEST_GROUND,
