@@ -38,7 +38,7 @@ function horn(f, x, z, y, dx, dz, hex, gold) {
 /** Otterhall. +z looks north-west over the river; y = 0 is the street, 66 m below the edge of the roof. */
 function otterhall(p, f, drop) {
   const BODY = metal('#5b6765'), SIDE = metal('#525c5e'), RIB = metal('#7d9089'), RIB2 = metal('#6d807a'), DARK = metal('#40494a'), PANEL = metal('#8fa5a7'), CORNICE = metal('#616f6b'), SEAM = paint('#3f4c49', 0),
-    SHEET = metal('#8f989b'), PALE = metal('#a3b3a6'), LEAD = metal('#a5605a'), GOLD = paint('#c79a45', 'gold'), WHITE = paint('#d8d9d3', 0);
+    SHEET = metal('#8f989b'), PALE = metal('#a3b3a6'), RED = metal('#a5605a'), GOLD = paint('#c79a45', 'gold'), WHITE = paint('#d8d9d3', 0);
   const FOOT = 17, SHOULDER = 58, EAVE = 65, TOP = 66, W = 5.6, BACK = -27, ROWS = Array.from({ length: 11 }, (_, i) => 56.2 - i * 3.4); // sills of the rows under the shoulder
   const ring = [[-4.4, -34.6], [4.7, -34.8], [8.3, -30.4], [8.2, -1.7], [W, -1.7], [W, 0], [-W, 0], [-W, -2], [-9.9, -2], [-10.5, -20.7], [-7.9, -20.7], [-7.9, -30.9]], all = edges(ring);
   const [south, corner, west, flankR, , front, , flankL, east, , east2, south2] = all, o = { frame: WHITE, bar: WHITE, fw: 0.07, out: 0.03, depth: 0.12, bars: [1, 0], lit: 0.4 };
@@ -87,11 +87,11 @@ function otterhall(p, f, drop) {
     const m = at(e, e.len / 2), w = e.len - 5.6, d = 0.6; f.block(...m, ...e.n, w, SHOULDER, 61.3, d, SIDE); f.block(...m, ...e.n, w + 0.3, 61.3, 61.45, d + 0.2, CORNICE);
     for (let i = 0; i < 4; i++) { const [x, z] = at(e, 2.8 + (w * (i + 0.5)) / 4); f.window(x + e.n[0] * d, z + e.n[1] * d, ...e.n, 59, 3.4, 1.75, { ...o, bars: [1, 0], thick: 0.16, depth: 0.06 }); }
   }
-  f.band(crown, EAVE - 0.1, EAVE + 0.3, 0.22, CORNICE); f.band(crown, EAVE + 0.3, TOP, 0.42, CORNICE);
-  const lip = p.grow(crown, 0.42); p.prism(lip, TOP - 0.1, TOP, CORNICE, SHEET); f.hip(0.3 - W, W - 0.3, BACK + 0.3, -0.3, TOP, TOP + 0.95, SHEET, { end: 1.2 });
+  f.band(crown, EAVE - 0.1, EAVE + 0.3, 0.22, CORNICE); f.band(crown, EAVE + 0.3, TOP - 0.05, 0.42, CORNICE);
+  const lip = p.grow(crown, 0.42); p.prism(lip, TOP - 0.1, TOP, CORNICE, SHEET); f.hip(0.3 - W, W - 0.3, BACK + 0.3, -0.3, TOP, TOP + 0.95, SHEET, { over: 0, end: 1.2 });
   for (const [x, z] of lip) { const l = Math.SQRT1_2, dx = x > 0 ? l : -l, dz = z > BACK / 2 ? l : -l; horn(f, x - dx * 0.35, z - dz * 0.35, TOP, dx, dz, CORNICE, GOLD); }
   // On the terrace behind: a hut under a red sheet roof and a low round turret.
-  const hut = rect(-1.8, 1.5, -33, -29.6); f.walls(hut, SHOULDER, SHOULDER + 2.2, SIDE); f.band(hut, SHOULDER + 2.1, SHOULDER + 2.25, 0.2, LEAD); f.hip(-1.8, 1.5, -33, -29.6, SHOULDER + 2.25, SHOULDER + 2.8, LEAD, { over: 0.2 });
+  const hut = rect(-1.8, 1.5, -33, -29.6); f.walls(hut, SHOULDER, SHOULDER + 2.2, SIDE); f.band(hut, SHOULDER + 2.1, SHOULDER + 2.25, 0.2, RED); f.hip(-1.8, 1.5, -33, -29.6, SHOULDER + 2.25, SHOULDER + 2.8, RED, { over: 0.2 });
   p.cyl(1.9, 1.9, 2.5, 20, SIDE, -5.3, SHOULDER + 1.25, -29.9); p.cyl(2.05, 2.05, 0.18, 20, CORNICE, -5.3, SHOULDER + 2.55, -29.9); p.cyl(0.1, 2.05, 0.4, 20, SHEET, -5.3, SHOULDER + 2.84, -29.9);
   p.limb([-W + 0.4, TOP + 0.35, -0.5], [W - 0.4, TOP + 0.35, -0.5], 0.03, 0.03, IRON, 4);
 }

@@ -101,7 +101,7 @@ function dormer(f, x, z, nx, nz, louvres) {
   const y = 17.62, r = 0.66, s = 0.95, back = 4.6, P = (u, v, d) => [x + nz * u + nx * d, y + v, z - nx * u + nz * d], line = (q) => [[q, 0], ...Array.from({ length: 9 }, (_, i) => [Math.cos((i / 8) * Math.PI) * q, s + Math.sin((i / 8) * Math.PI) * q]), [-q, 0]];
   const ring = line(r), crest = line(r + 0.17);
   ring.slice(1).forEach((b, i) => { const a = ring[i], c = crest[i], d = crest[i + 1], o = [(a[0] + b[0]) / 2, i && i < 9 ? (a[1] + b[1]) / 2 - s : 0], n = [nz * o[0], o[1], -nx * o[0]];
-    f.quad(ZINC, P(...a, 0), P(...b, 0), P(...b, -back), P(...a, -back), n);
+    f.quad(ZINC, P(...a, 0), P(...b, 0), P(b[0], b[1] - 1, -back), P(a[0], a[1] - 1, -back), n); // sinks towards the ridge
     f.quad(LEAD, P(...a, 0.1), P(...b, 0.1), P(...d, 0.1), P(...c, 0.1), [nx, 0, nz]); f.quad(LEAD, P(...c, 0.1), P(...d, 0.1), P(...d, -0.12), P(...c, -0.12), n); });
   f.window(x, z, nx, nz, y + 0.3, 0.9, 1.1, { arch: true, frame: LEAD, fw: 0.22, out: 0.09, bar: louvres ? LEAD : OAK, bars: louvres ? [0, 6] : [1, 1], lit: 0.3, ...(louvres ? { glass: IRON } : {}) });
   for (const [u, v, k] of [[0, s + r + 0.22, 0.13], [-0.52, s + r - 0.1, 0.09], [0.52, s + r - 0.1, 0.09], [-0.86, 0.2, 0.14], [0.86, 0.2, 0.14]]) f.fine.block(...((q) => [q[0], q[2]])(P(u, 0, 0)), nx, nz, k * 2, y + v - k, y + v + k, 0.13, LEAD);
@@ -139,11 +139,10 @@ function palace(p, f, drop) {
   const inner = BLOCK.map(([x, z]) => [Math.sign(x) * (A - 5), Math.abs(z) > 7 ? Math.sign(z) * (B - 5) : z]);
   f.slope(p.grow(BLOCK, OVER + 0.05), inner, EAVE, DECK, ZINC); f.quad(ZINC, ...rect(5 - A, A - 5, 5 - B, B - 5).map(([x, z]) => [x, DECK, z]), UP);
   // On the flat top: the glass roof over the stairs, nine chimneys round it, a low house for the lift, hatches and vents.
-  f.walls(rect(-1.8, 1.9, -1.9, 5.3), DECK - 0.1, DECK + 0.5, LEAD); f.slope(rect(-1.9, 2, -2, 5.4), [[0.05, -2], [0.05, -2], [0.05, 5.4], [0.05, 5.4]], DECK + 0.5, DECK + 1.2, SKY);
-  for (const z of [-2, 5.4]) f.tri(LEAD, [-1.9, DECK + 0.5, z], [2, DECK + 0.5, z], [0.05, DECK + 1.2, z], [0, 0, z]);
-  for (let i = 0; i <= 6; i++) { const z = -1.94 + i * 1.213; for (const s of [-1, 1]) f.quad(LEAD, [0.05, DECK + 1.24, z - 0.04], [0.05, DECK + 1.24, z + 0.04], [0.05 + s * 1.97, DECK + 0.54, z + 0.04], [0.05 + s * 1.97, DECK + 0.54, z - 0.04], UP); }
+  f.walls(rect(-1.8, 1.9, -1.9, 5.3), DECK - 0.1, DECK + 0.5, LEAD); f.hip(-1.8, 1.9, -1.9, 5.3, DECK + 0.5, DECK + 1.2, SKY, { over: 0.1, end: 0, wall: LEAD });
+  for (let i = 0; i <= 6; i++) { const z = -1.94 + i * 1.213; for (const s of [-1, 1]) f.quad(LEAD, [0.05, DECK + 1.26, z - 0.04], [0.05, DECK + 1.26, z + 0.04], [0.05 + s * 1.97, DECK + 0.56, z + 0.04], [0.05 + s * 1.97, DECK + 0.56, z - 0.04], UP); }
   for (const [x, z] of [[6.9, -6.8], [6.9, -1.2], [6.9, 6.4], [-6, 6.5], [-6, -6.8]]) chimney(f, x, z);
-  for (const [x, z] of [[-2.5, 8], [3.5, 8], [-2.8, -8.2], [3.5, -8.2]]) chimney(f, x, z, true);
+  for (const [x, z] of [[-3.1, 8], [3.5, 8], [-3.1, -8.2], [3.5, -8.2]]) chimney(f, x, z, true);
   { const r = rect(0.3, 3.7, -6.2, -3); f.walls(r, DECK - 0.1, DECK + 1.1, LEAD); f.band(r, DECK + 1, DECK + 1.12, 0.12, ZINC); f.hip(0.3, 3.7, -6.2, -3, DECK + 1.12, DECK + 1.4, ZINC, { over: 0.12 }); }
   for (const [x, z, h] of [[-5.1, -4.2, 0.4], [-4.9, -1.3, 0.8], [-5.1, 0.6, 0.4], [-5.1, 2.9, 0.4], [4.7, 1.5, 0.5]]) f.walls(rect(x - 0.5, x + 0.5, z - 0.5, z + 0.5), DECK - 0.1, DECK + h, LEAD), f.quad(ZINC, ...rect(x - 0.5, x + 0.5, z - 0.5, z + 0.5).map(([a, b]) => [a, DECK + h, b]), UP);
   for (const z of [-9.6, -4.8, -2.4, 0, 2.4, 4.8, 9.6]) dormer(f, A - 0.55, z, 1, 0, z < -8);

@@ -317,7 +317,7 @@ function residence(p, f, drop) {
   for (const y of [6.8, 10.6]) { f.row(span(ee, 0.5, 22), 6, y, 1.25, 2, q); f.row(span(ew, 7.6, 29), 6, y, 1.25, 2, q); } for (const [e, n] of [[qe, 4], [qs, 3], [qw, 2]]) f.row(e, n, 14, 1.2, 1.9, q);
   // At the east end of the office's roof: two broad dormers with flat roofs to the yard, three roof lights to the street (the city's aerial photo of 2025).
   const roof = (z) => EAVE2 + (3.2 * (8.1 - Math.abs(z + 18.45))) / 8.1;
-  for (const x of [22.6, 26.2]) f.dormer(x, -13.2, 0, 1, roof(-13.2) - 0.05, 2.4, 17.5 - roof(-13.2), 5, PALE, TIN, { ...q, rise: 0, bars: [2, 0] });
-  for (const x of [20.4, 24, 27.6]) { const V = (u, z, h) => [x + u, roof(z) + h, z]; f.quad(GLAZED, V(-0.42, -21.9, 0.1), V(0.42, -21.9, 0.1), V(0.42, -20.9, 0.1), V(-0.42, -20.9, 0.1), [0, 1, 0]); f.quad(PALE, V(-0.5, -22, 0.06), V(0.5, -22, 0.06), V(0.5, -20.8, 0.06), V(-0.5, -20.8, 0.06), [0, 1, 0]); }
+  for (const x of [22.6, 26.2]) { f.dormer(x, -13.2, 0, 1, roof(-13.2) - 0.05, 2.4, 17.2 - roof(-13.2), 4.4, PALE, TIN, { ...q, rise: 0, bars: [2, 0] }); p.block(x - 1.32, x + 1.32, 17.14, 17.24, -17.9, -13.05, TIN); }
+  for (const x of [20.4, 24, 27.6]) { const V = (u, z, h) => [x + u, roof(z) + h, z]; f.quad(GLAZED, V(-0.42, -21.9, 0.12), V(0.42, -21.9, 0.12), V(0.42, -20.9, 0.12), V(-0.42, -20.9, 0.12), [0, 1, 0]); f.quad(PALE, V(-0.5, -22, 0.06), V(0.5, -22, 0.06), V(0.5, -20.8, 0.06), V(-0.5, -20.8, 0.06), [0, 1, 0]); }
   for (const [x, z, y] of [[3, -18.4, 19.3], [18, -18.4, 19.3], [16.3, 4, 19.4]]) f.chimney(x, z, 15.5, y, 1.8, 0.9, TIN);
 }
