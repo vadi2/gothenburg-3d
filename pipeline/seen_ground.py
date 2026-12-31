@@ -17,7 +17,7 @@ from inner_yards import in_place
 
 ASPHALT, LAWN, SAND = {"c": "asphalt", "yard": 1}, {"c": "grass"}, {"c": "sand"}
 RED, GREY, BALLAST, DRY = {"c": "bare", "yard": 4}, {"c": "bare", "yard": 5}, {"c": "bare", "yard": 24}, {"c": "meadow", "yard": 12}
-GRAVEL, GREY_GRAVEL, SLABS, BED = {"c": "gravel"}, {"c": "gravel", "yard": 9}, {"c": "plaza", "yard": 2}, {"c": "flowerbed"}
+GRAVEL, GREY_GRAVEL, SLABS, BED, SETTS = {"c": "gravel"}, {"c": "gravel", "yard": 9}, {"c": "plaza", "yard": 2}, {"c": "flowerbed"}, {"c": "court", "yard": 2}
 LEAST = 3  # m2
 # "edges": the outline goes to the edges of the streets as they are drawn and is not cut by STREETS, which leaves room for a pavement
 USES = {"residential", "commercial", "retail", "industrial", "construction", "brownfield", "greenfield", "railway", "school", "university", "education", "religious", "park", "kindergarten"}  # say what a place is for: left whole
@@ -154,6 +154,10 @@ GROUND = {
     # The map has a football pitch where the big trees stand
     "below the playground at the north end of Skanstorget": [
         (GRAVEL, [(-630.4, 1058.5), (-609, 1063.5), (-605.5, 1066), (-608.6, 1066), (-616.4, 1086), (-626, 1110.5), (-644.4, 1110), (-647.4, 1108), (-641, 1083), (-635, 1060)])],
+    "Sankt Pauli kyrka, the floor before its front": [(ASPHALT, [(2164.5, -809), (2156, -809), (2151, -805.5), (2147, -800.5), (2145, -796), (2144.5, -791), (2146, -788), (2150, -785), (2156, -782.5), (2163, -780.5), (2172, -779), (2172, -786), (2166, -786)])],
+    "Bastionsplatsen, up to the houses": [(SLABS, [(300, 301.5), (303, 303.5), (306, 306.5), (312, 306.5), (334, 302.5), (336.5, 303), (337, 309), (334.5, 313.2), (317, 336.6), (314.4, 339.5), (306.5, 339.5), (303.5, 316), (298, 305)]),
+        (SETTS, [(322.5, 344.5), (323.2, 341), (329.7, 333), (336, 326.5), (345, 315.5), (348.3, 315.5), (352, 347), (338.4, 347.5), (323.5, 348.5)])],
+    "Rosenlund, where the road to the old bridge was": [(GREY, [(-365, 716.5), (-342, 714), (-339, 752), (-352, 756.5), (-361, 758)])],
     # Where the green rubber is laid: SEEN_GROUND in src/yards/seen-yards.js
     "playground in the court between Haga Östergata and Landsvägsgatan": [({"c": "court", "yard": 1}, [(-499.6, 1075.4), (-487.8, 1075.4), (-487.8, 1090.2), (-499.6, 1090.2)])],
     # Hard and smooth in the photo, most of it in the shade: that it is asphalt round the deck is a guess
@@ -227,6 +231,15 @@ GROUND = {
         (LAWN, [(-443.5, 1799), (-430, 1807), (-424, 1808), (-419.4, 1812), (-421, 1822), (-449.4, 1808.4), (-448, 1804)]),
         (GRAVEL, [(-440, 1772), (-434.4, 1776), (-434, 1784), (-431, 1788.6), (-425, 1789), (-420, 1786.4), (-411, 1791), (-404, 1795.4), (-400, 1798), (-400.2, 1801.6), (-402, 1804.4), (-405, 1808), (-409, 1809.4),
                   (-412, 1813), (-419, 1812), (-449.4, 1808.4), (-458.6, 1802.6), (-443.6, 1777)])],
+    # The rubber: src/yards/eriksberg-courts.js. The south of the yard lay in shadow
+    "yard of the eastern closed block on Douglasgatan (T28)": [
+        ({"c": "court", "yard": 1}, [(-3058.6, -236.4), (-3056.7, -238.8), (-3055.3, -238.2), (-3051.5, -234.4), (-3048.5, -228.4), (-3046.3, -225.2), (-3050.5, -224), (-3056.9, -222), (-3059.9, -223.8), (-3058.9, -230.2)]),
+        (LAWN, [(-3067.5, -240.6), (-3064.7, -240.2), (-3064, -238.5), (-3064.1, -235), (-3065.3, -230.5), (-3065.6, -222), (-3065.3, -213), (-3066.3, -209.6), (-3067.3, -209)]),
+        (LAWN, [(-3057.1, -239.4), (-3061, -236.4), (-3062.8, -230), (-3063.9, -222), (-3063.9, -213.4), (-3061.9, -211.4), (-3055.9, -212.6), (-3050.5, -214.4), (-3047.5, -217.2), (-3045.9, -222), (-3045.7, -225), (-3048.1, -229), (-3050.9, -234.4), (-3054.9, -238.8)]),
+        (LAWN, [(-3045.7, -227.4), (-3043.7, -227), (-3042.4, -219), (-3041.1, -211.4), (-3046.9, -210.6), (-3046.3, -214), (-3044.7, -220)]),
+        (LAWN, [(-3067.5, -206), (-3060.9, -209), (-3053.9, -210), (-3049.5, -210), (-3049.5, -193.5), (-3054.9, -192), (-3059.9, -196), (-3067.5, -197)]),
+        (BED, [(-3068.3, -248.6), (-3055.9, -248.8), (-3055.9, -244.8), (-3060.9, -244), (-3068.3, -245)]), (BED, [(-3046.9, -235.6), (-3044.5, -234), (-3043.9, -230), (-3046.3, -230.4)]), (BED, [(-3067.9, -193), (-3063.3, -193), (-3063.3, -189), (-3066.9, -188.4)]),
+        (ASPHALT, [(-3071.6, -252.8), (-3044.2, -253), (-3030.2, -182.6), (-3069.8, -182.2)])],
     "round the tracks between the grass and the roundabout on Första Långgatan": [(ASPHALT, [(-1216.5, 828), (-1208.5, 828), (-1207, 840.5), (-1216.5, 840.5)])],  # T10
     "below Hisingsbron's ramp, round the painted island": [  # reddish slabs on the long island between the lanes and beside the ramp; west of the lanes in the north a building site
         (SLABS, [(248.8, -298.5), (249.2, -300.2), (251, -300.6), (252.4, -299.6), (253.2, -297), (256.4, -284.5), (255.6, -282.8), (254.2, -284), (251.8, -289.5), (250, -293.5)]),
