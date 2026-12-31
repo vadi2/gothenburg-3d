@@ -2,7 +2,7 @@
 T29, 31 December. The [city's aerial photos](https://opengeodata.goteborg.se) of 2017, 2021, 2023 and 2025 (CC0) and three photos of the churches, beside the game on 0f4400227, Standard only.
 **Seen** unless marked (a) = assumed. Places are read off the aerial photos: good to about 1 m on the ground, 2 to 3 m on high roofs, which lean a different way each year. Colours from the air are pale; compare them with their neighbours in the same picture.
 
-**Right already, leave it:** the outlines and heights of the tower and the churches; Saluhallen, Kronhuset and Feskekörka from straight above; the white department store with its garden; the vaulted street between the two blocks by the canal, with its strip of glass.
+**Right already, leave it:** the outlines and heights of the tower and the churches; Saluhallen, Kronhuset and Feskekörka (its colour is too dark: [post hotel and fair](post-hotel-and-fair-from-above.md)) from straight above; the white department store with its garden; the vaulted street between the two blocks by the canal, with its strip of glass.
 
 ## The red-and-white tower at Lilla Bommen (row 349)
 Game: 40,-680 from 186 m up, straight down; -90,-560 from 90 m up facing yaw 48. `utkiken()` in `src/features/landmarks-river.js`.
