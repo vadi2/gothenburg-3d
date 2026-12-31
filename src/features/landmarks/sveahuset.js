@@ -17,7 +17,7 @@ const STRING = 6.3, FIRST = 7.3, SECOND = 12.2, ATTIC = 16, CORNICE = 18.1, EAVE
 
 
 /** Stones round the head of an arch of radius `r`, its centre at height `y`: `k` of them, `long` metres, every other one a little longer if `step`. */
-function archivolt(f, x, z, n, y, r, long, out, k, hex, step = 0, gap = 0.012) {
+export function archivolt(f, x, z, n, y, r, long, out, k, hex, step = 0, gap = 0.012) {
   const on = onto(x, z, n), P = (q, a, d) => on(-Math.cos(a) * q, y + Math.sin(a) * q, d);
   for (let i = 0; i < k; i++) {
     const a = (Math.PI * i) / k + gap, b = (Math.PI * (i + 1)) / k - gap, m = (a + b) / 2, q = r + long + (i % 2 ? 0 : step), up = [-n[1] * Math.cos(m), Math.sin(m), n[0] * Math.cos(m)];

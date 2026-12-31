@@ -3,6 +3,8 @@ T29, 30 December. x -2700 to -1260, z -360 to 600, 126 roofs and the ground betw
 **The colours of most of the old houses' roofs are right.** What is left is ground laid as lawn that is paved, and what stands on the large modern roofs. All sizes are read off the aerial photos (o), good to about 1 m on the ground and 3 m on roofs: tall ones lean, on the pier and in the science park north in 2025 and south in 2021, by Sannegårdshamnen the other way round. Colours are those of hazy pictures from the air: take them as the relation between two surfaces.
 
 ## Lindholmen's stop, where trams 10 and 12 turn (-1712,-108; row 280)
+**Built since #2739**; what follows is how it was.
+
 Game: -1752,-85 from 5 m up facing yaw 48; -1711,-119 from 149 m up, straight down.
 The line was opened on 12 December 2025 and has been in use [since 14 December](https://www.mynewsdesk.com/se/trafikgoteborg/pressreleases/nu-oeppnar-nya-spaarvaegen-till-lindholmen-3420937) (w). The photo is from the spring before: the stop looks finished, the crossing east of it (x above -1695) is still a building site. No photo of the finished stop found.
 - *Game*: two narrow platforms, one behind the other, 25 to 28 m long and about 2.5 m wide, with a shelter each; **the rest between the streets is lawn**, with an asphalt lane through it on either side of the tracks.
@@ -27,6 +29,8 @@ Game: -2403,-125 from 2.5 m up facing yaw 22; -2385,-120 from 149 m up, straight
 - No lawn and no tree on the whole quay from z -158 to -80.
 
 ## The nurseries' yards below the rock (-2140,-120; row 283)
+**The yards are built since #2744**; the roofs are left.
+
 Game: -2160,-122 from 3 m up facing yaw 100; -2140,-110 from 149 m up, straight down. T77 has them in [the west](from-above/west-east.md).
 - *Game*: a slope of lawn with a low wall and some twenty trees right behind the houses, and one short asphalt drive that ends in it.
 - **Real**: between and behind the houses a floor of light grey asphalt (`#b6b4ae`); behind it
@@ -59,7 +63,7 @@ Game: -1390,200 from 149 m up, straight down.
 | North end of Lindholmstorget (-2120,183) | A **three-cornered place of grey asphalt or fine gravel** (`#8a8a88`), about 30 x 25 m, with a row of trees along the two streets | Lawn with flowers |
 | L-shaped house on the rock (-1958,158) | **Light grey sheet**, `#bbbcb7` (2021 `#a2a7aa`), hipped in the south, a plain gable in the north-west, a dark boxed part in the corner | Dark grey sheet |
 | Two houses by Förmansgatan (-2062,157) and (-2043,165) | The first pale red **sheet** with a broad cross gable to either side; the second, L-shaped, **orange-red** sheet or tiles, several small chimneys along its ridges | The first bright red tiles on one ridge; the second dark crimson sheet |
-| Allotments (-2187,180) | Plot beside plot, about 75 x 48 m, with one narrow green path from north to south, and a smaller piece in the north; a dense hedge or fence all round, brown and grey, hardly a hut taller than a person (a) | Half of it lawn between the beds, about 20 huts |
+| Allotments (-2187,180) | Plot beside plot, about 75 x 48 m, with one narrow green path from north to south, and a smaller piece in the north; a dense hedge or fence all round, brown and grey, hardly a hut taller than a person (a) | Half of it lawn between the beds, about 20 huts. Full of plots since, seen on 04dcdc4ff |
 
 The southern half of the square is the reddish gravel of [the wooden streets](lindholmen-wooden-streets.md).
 
