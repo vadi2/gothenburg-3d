@@ -37,7 +37,8 @@ const legs = (k) => at('_L_Thigh')[k].y - at('_L_Foot')[k].y, size = legs('N') /
 for (const k of ['', '_Pelvis']) at(k).N = V(0, at('_L_Thigh').N.y + (at('').P.y - at('_L_Thigh').P.y) * size, (at('_L_Thigh').N.z + at('_R_Thigh').N.z) / 2 + (at('').P.z - at('_L_Thigh').P.z) * size);
 // The body and head stay upright as they were; limbs turn from the old direction to the new one; the palm of a hand counts too.
 const frame = (a, b) => { const x = a.clone().normalize(), z = V().crossVectors(a, b).normalize(), y = V().crossVectors(z, x); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); };
-const to = (k, next) => { const b = at(k), n = at(next); return new THREE.Quaternion().setFromUnitVectors(n.P.clone().sub(b.P).normalize(), n.N.clone().sub(b.N).normalize()); };
+// Feet turn only to the side (up = 0): both skeletons stand on flat soles, but their ankles and toes are not equally high in the shoe. With that slope taken over, everybody walked on tiptoe.
+const to = (k, next, up = 1) => { const b = at(k), n = at(next), way = (p) => n[p].clone().sub(b[p]).multiply(V(1, up, 1)).normalize(); return new THREE.Quaternion().setFromUnitVectors(way('P'), way('N')); };
 for (const b of bones) b.M = b.Q.clone();
 // The collarbones: these people slope more than the photographed ones, whose movements would lift their shoulders to the ears. So what
 // the movements call standing (the average of the idle clips) is, for them, how they were modelled, but SLOPE lower: drape.py turns down
@@ -55,9 +56,10 @@ const standing = (bone) => {
 };
 for (const s of ['L', 'R']) {
   const collar = at(`_${s}_Clavicle`); collar.M = bones[collar.up].M.clone().multiply(standing(collar.name)).premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, s === 'L' ? 1 : -1), SLOPE));
-  for (const [k, next] of [['UpperArm', 'Forearm'], ['Forearm', 'Hand'], ['Thigh', 'Calf'], ['Calf', 'Foot'], ['Foot', 'Toe0']]) at(`_${s}_${k}`).M.premultiply(to(`_${s}_${k}`, `_${s}_${next}`));
+  for (const [k, next] of [['UpperArm', 'Forearm'], ['Forearm', 'Hand'], ['Thigh', 'Calf'], ['Calf', 'Foot']]) at(`_${s}_${k}`).M.premultiply(to(`_${s}_${k}`, `_${s}_${next}`));
   const f = (k) => { const h = at(`_${s}_Hand`)[k], g = (n) => at(`_${s}_Finger${n}`)[k].clone().sub(h); return frame(g(2), g(1).sub(g(4))); }, palm = f('N').multiply(f('P').invert());
-  at(`_${s}_Hand`).M.premultiply(palm); at(`_${s}_Toe0`).M.premultiply(to(`_${s}_Foot`, `_${s}_Toe0`));
+  at(`_${s}_Hand`).M.premultiply(palm);
+  const point = to(`_${s}_Foot`, `_${s}_Toe0`, 0); for (const k of ['Foot', 'Toe0']) at(`_${s}_${k}`).M.premultiply(point);
   for (let i = 0; i < 5; i++) { const q = to(`_${s}_Finger${i}`, `_${s}_Finger${i}1`); at(`_${s}_Finger${i}`).M.premultiply(q); at(`_${s}_Finger${i}1`).M.premultiply(q); }
 }
 for (const b of bones) { const p = bones[b.up]; b.lt = p ? b.N.clone().sub(p.N).applyQuaternion(p.M.clone().invert()) : b.N.clone(); b.lq = p ? p.M.clone().invert().multiply(b.M) : b.M.clone(); }
@@ -133,8 +135,9 @@ for (const [k, [left, top, width, height]] of Object.entries(spots)) {
   for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200) for (let c = 0; c < 3; c++) s[c].push(data[i + c]);
   hex[k] = '#' + s.map((l) => l.sort((a, b) => a - b)[l.length >> 1].toString(16).padStart(2, '0')).join('');
 }
-// The hip height of a movement is scaled by leg: a little more of it puts the soles, not the bare feet, on the ground.
-const leg = at('_L_Calf').lt.length() + at('_L_Foot').lt.length(), file = `${OUT}/people.json`, list = JSON.parse(fs.readFileSync(file)), me = { name, ...hex, sex, child: false, tall: +tall.toFixed(3), leg: +(leg - low * 0.9).toFixed(4), fine: true, ...(info.bare && { bare: true }) };
+// The hip height of a movement is scaled by leg: as much as puts these soles on the ground where the photographed people have theirs.
+const length = (k) => at('_L_Thigh')[k].distanceTo(at('_L_Calf')[k]) + at('_L_Calf')[k].distanceTo(at('_L_Foot')[k]);
+const leg = (length('P') * (length('N') + at('_L_Foot').N.y - low)) / (length('P') + at('_L_Foot').P.y), file = `${OUT}/people.json`, list = JSON.parse(fs.readFileSync(file)), me = { name, ...hex, sex, child: false, tall: +tall.toFixed(3), leg: +leg.toFixed(4), fine: true, ...(info.bare && { bare: true }) };
 const i = list.people.findIndex((p) => p.name === name); if (i < 0) list.people.push(me); else list.people[i] = me;
 fs.writeFileSync(file, JSON.stringify(list, null, 1) + '\n');
 console.log(name, 'triangles', count.join('/'), 'tall', tall.toFixed(3), 'low', low.toFixed(3), 'leg', leg.toFixed(3), Math.round(fs.statSync(`${OUT}/${name}.glb`).size / 1024), 'KB', hex);

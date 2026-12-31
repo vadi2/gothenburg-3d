@@ -28,19 +28,20 @@ const BOATS = [
   // the second pier: the old ferry with tables on deck, and the blue and white boat south of it
   { bow: [-3013.6, 698.2], stern: [-3009.3, 721.8], beam: 8.4, build: tables, fast: false, spec: { deck: 1.9, bow: 0.5, stern: 0.3, boot: BLUE, transom: 0.45, bulwark: 0.5, fine: 2.8 } },
   { bow: [-2994.6, 766.7], stern: [-2999.1, 753.6], beam: 4.6, build: motor, cloth: BLUE, fast: false, spec: { deck: 1.3, bow: 0.7, floor: BLUE } },
-].map((b) => placed({ ...b, spec: { ...SMALL, ...b.spec } }));
+].map(placed);
 
 /** Its middle is in the water beside the pier, where the ground of the map is as high as the quay. */
-export const PIER_BOATS = { name: 'Boats at the first pier, Eriksberg', e: -3036, n: -768, afloat: true, build: fleet };
+export const PIER_BOATS = { name: 'Boats at the first pier, Eriksberg', e: -3036, n: -768, afloat: true, build: (s) => fleet(s, BOATS) };
 /** The berths that boats.data.json has by these two piers and along the quay between them give way: on the photo nobody else lies there. */
 export const byFirstPier = (x, z) => x > -3126 && x < -2990 && z > 690 && z < 920;
 
-const PIER_TOP = 1.8; // m over the water
+export const PIER_TOP = 1.8; // m over the water
 
-function fleet(s) {
+/** Boats made with placed(), each with a hull and what its `build` puts on it; also for bommen-marina.js. Returns their outlines. */
+export function fleet(s, boats) {
   s.finish([WHITE, PALE, NAVY, BLUE, SEA, TARP, SAND, PINK, ALU, ANTIFOUL, CREAM, '#a9aeaa'], 0.4);
-  const solids = BOATS.map((boat) => {
-    const { e, n, angle, half, beam, build, spec, fast = true, line = 2, quay, ...look } = boat;
+  const solids = boats.map((boat) => {
+    const { e, n, angle, half, beam, build, spec: own, fast = true, line = 2, quay, ...look } = boat, spec = { ...SMALL, ...own };
     s.at(e, n, angle);
     const m = { s, L: half, B: beam / 2, glass: PANE, ...hull(s, half, beam / 2, spec), ...look };
     build(m);
@@ -81,7 +82,7 @@ function sprayhood({ s }, u, w, y, k) {
   s.box(u - 0.15, u + 0.6, -w * 0.85, w * 0.85, y + 0.5, y + 0.75, k);
 }
 /** high: m of the mast over the deck; sail: the cover over the sail on its boom; panels: for the sun, on the coachroof. */
-function sailer(m) {
+export function sailer(m) {
   const { s, L, deck, high, sail = '#d8d8d2', hood = NAVY, panels } = m, y = deck(0), u = L * 0.2;
   const top = coachroof(m, -L * 0.3, L * 0.55, 0.62, y, 0.5);
   cockpit(m, -L * 0.88, -L * 0.42);
@@ -92,12 +93,12 @@ function sailer(m) {
   rails(m, L * 0.62, L * 0.95, ALU, 1.6); rails(m, -L * 0.95, -L * 0.5, ALU, 1.8);
 }
 /** Under a tarpaulin, the mast still up. */
-function laidUp(m) {
+export function laidUp(m) {
   covered(m, m.cloth);
   mast(m.s, m.L * 0.15, m.deck(0), m.deck(0) + 13, ALU, 0.09);
 }
 /** A motor boat with a cabin forward and cloth over the well and the steering place on top. */
-function motor(m) {
+export function motor(m) {
   const { s, L, B, deck, cloth } = m, y = deck(0);
   coachroof(m, L * 0.18, L * 0.72, 0.7, y, 0.5);
   const a = house(m, -L * 0.3, L * 0.3, B * 0.74, y, 1.75, WHITE, WHITE, { nose: 1, step: 1.5, over: 0.1 });
@@ -108,7 +109,7 @@ function motor(m) {
   rails(m, L * 0.35, L * 0.94, ALU, 1.5);
 }
 /** A small open boat, its forward half under a cloth. */
-function day(m) {
+export function day(m) {
   const { s, L, B, deck, cloth } = m, y = deck(0);
   coachroof(m, -L * 0.05, L * 0.62, 0.78, y, 0.45, cloth); cockpit(m, -L * 0.8, -L * 0.1);
   s.box(-L * 0.12, -L * 0.02, -B * 0.55, B * 0.55, y + 0.3, y + 0.85, GLASSY);
