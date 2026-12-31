@@ -105,14 +105,14 @@ Game: 540,1092 from 60 m up, straight down. The walls are on [Arkivgatan's page]
 - **Real, both years**: along the whole row, x 482 to 561, **small lawns behind low hedges**, 5 to 6 m deep, with a paved way to each door between them; at the eastern end a terrace, under a white tent in 2021.
 
 ## Smaller ones (row 322)
-Built since: Parkgatan's church house (its flat roof red-brown in a red rim; the copper is the cladding of its top floor) and Burgårdens gymnasium, cut into its two wings and the hall behind them in `pipeline/blocks/burgardens_gymnasium.py`.
+Built since: Parkgatan's church house (its flat roof red-brown in a red rim; the copper is the cladding of its top floor) and Katrinelundsgymnasiet (Skånegatan 14; this file called it Burgårdens gymnasium, which stands at 1165,700), cut into its two wings and the hall behind them in `pipeline/blocks/katrinelundsgymnasiet.py`; light yellow brick and a dark roof on both wings after a photo from the air in the [city museum's report](https://www5.goteborg.se/prod/fastighetskontoret/etjanst/planobygg.nsf/vyFiler/Heden%20-%20Detaljplaneprogram%20f%C3%B6r%20del%20av%20evenemangsomr%C3%A5det-Program%20-%20samr%C3%A5d-Kulturmilj%C3%B6%20-%20%C3%B6versiktlig/$File/Kulturmilj%C3%B6underlag%20%C3%B6versiktligt.pdf) of 2023, page 44.
 
 | Place | Real | Game |
 |---|---|---|
 | The old stable on Magasinsgatan (-250,505) | Between the hall and the orange roof lie **a sunk dark strip with a long narrow skylight and a hall under a curved roof**, dusky pink, with two pale skylights end to end; the hall's sheet is brick red to pink; the western part is flat and red with machines | The long skylights are there, but in one dark wine-red sheet over all of it |
 | The school yard south of it (-247,552) | A yard of pale sand with trees and a fence | Asphalt and slabs |
 | Parkgatan's church house (-190,879) | Red sheet with a dozen vents, a lower red-brown hall beside it ([more](viktoriagatan.md)) | Pale mint with a cream rim |
-| Burgårdens gymnasium, wing by Skånegatan (1121,412) | One even dark blue-grey gable, `#4d626f`, vents and hatches in a row along the ridge | Pale blue, hatches at the eaves |
+| Katrinelundsgymnasiet, wing by Skånegatan (1121,412) | One even dark blue-grey gable, `#4d626f`, vents and hatches in a row along the ridge | Pale blue, hatches at the eaves |
 
 **Not wrong, though it looks so in one year**: the grey-brown field round Heden's pitches (dry grass in spring), the open ground at Kungshöjd (-440,255), which lies in shade in both.
 **Left**: what stands on the building sites south of the canal changes every month: [Station sites](station-sites.md) has what matters.

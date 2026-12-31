@@ -20,7 +20,7 @@ const front = (to, min, at, doors) => [
 const plain = (wall, floors, more) => ({ style: STONE, walls: [wall], seed: 85, hall: floors, dormers: 0, roof: 'flat', stack: 0, noPlant: 1, shut: 1, ...more });
 
 export const LOOKS = {
-  tgTurret: plain(YELLOW, 4, { foot: [5, SAGE], sheet: SHEET, towers: [[257.2, -259.3, 3.95, 'tent', 1.8, 1]], art: [
+  tgTurret: plain(YELLOW, 4, { foot: [5, SAGE], sheet: SHEET, towers: [[257.2, -259.3, 3.95, 'tent', 1.8, 1, SHEET]], art: [
     ...front(STREET, 18, evenly(20.8, 7), [3]), ...front(SQUARE, 15, evenly(17.7, 6), [1, 3]), dormers(STREET, SHEET, 2.97, { min: 18, less: [2, 0], back: 0.9, y: 0.9, deep: 4 }), dormers(SQUARE, SHEET, 2.2, { min: 15, less: [0, 3], back: 0.9, y: 0.9, deep: 4 })] }),
   tgCream: plain(CREAM, 3, { art: [{ kind: 'rows', to: STREET, min: 10, wall: CREAM, frame: FRAME, rows: [{ y: 2.2, w: 1, h: 2.9, at: evenly(12.9, 5), trim: [PALE, 0.1] }, { y: 5.95, w: 0.95, h: 1.4, at: evenly(12.9, 5) }, { y: 8.55, w: 0.95, h: 1.7, at: evenly(12.9, 5) }],
     ledges: [[4.85, 0.2, 0.16, PALE], [10.5, 0.4, 0.28, PALE]] }] }),
@@ -52,7 +52,7 @@ const TURRET = [
   ...[2, 5, 8, 11, 14].map((u) => { const [x, z] = step(inS(7.6), [-0.765, -0.644], u); return glass(x, z, 0.765, 0.644, TOP - 0.35); }),
 ];
 const CREAMS = [piece('innerRed', 0, [[270.7, 275.8], [280.5, 284.2], [285.3, 278.1], [275.4, 269.5]], { rise: 2.8, ...UP }), piece('innerRed', 0, [[275.9, 268.8], [285.9, 277.3], [287, 276], [277, 267.4]], { rise: 1.4, ...DOWN })];
-const REDS = [piece('link', 0, [[280.5, 284.2], [294.2, 295.3], [299.9, 289.6], [285.5, 277.9]], { rise: 3.8, ...UP })];
+const REDS = [piece('dull', 0, [[280.5, 284.2], [294.2, 295.3], [299.9, 289.6], [285.5, 277.9]], { rise: 3.8, ...UP })];
 // The house at Stora Nygatan behind them, whose walls are in stora-nygatan.js: clay-coloured sheet that rises from the street to the yard, a red slope to the lane, the round tops of its two stairs.
 const G = [302, 217.6], H = [322.8, 225.3], round = (c, r) => Array.from({ length: 8 }, (_, i) => step(c, [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)], r));
 const drum = (c, r, y) => { const o = round(c, r); return [[0, 1, 2, 3], [4, 5, 6, 7], [3, 4, 7, 0]].map((k) => piece('innerClay', y, k.map((i) => o[i]))); };
@@ -63,7 +63,7 @@ const ORNATE = [
   ...drum([315, 232.6], 3.4, 4), ...drum([305.2, 237.8], 2.1, 3),
 ];
 // [x east, z south of the middle of the box round the house, its pieces, the colour under them]
-const ROOFS = [[270.9, 258.25, TURRET, '#a5575a'], [278.85, 275.8, CREAMS, '#a5575a'], [290.2, 286.6, REDS, '#c3c1ba'], [308.55, 237.7, ORNATE, '#b0785f']];
+const ROOFS = [[270.9, 258.25, TURRET, '#a5575a'], [278.85, 275.8, CREAMS, '#a5575a'], [290.2, 286.6, REDS, '#9aa09f'], [308.55, 237.7, ORNATE, '#8f6350']];
 
 export function settle(buildings) {
   for (const b of buildings) {
