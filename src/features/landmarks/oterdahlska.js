@@ -16,10 +16,10 @@ const L = 48.46, D = 19.95, EAVES = 9.2, RIDGE = 12.4, PLINTH = 1.45, OVER = 0.4
 const RING = [[0, 0], [L, 0], [L, D], [37.8, D], [37.8, 11.7], [5.1, 11.7], [5.1, 19.86], [22.65, 19.86], [22.65, 25.5], [0, 25.5]];
 const RIDGE_X = 43.1, RIDGE_Z = 6.2;
 
-/** A window with a cross in it: the glass set back, the bar at two thirds of its height. */
+/** A window with a cross in it, the bar at two thirds of its height. Two windows with a gap between their holes: where holes meet, the glass is not set back. */
 function sash(f, x, z, n, y, w, h, lit) {
-  f.window(x, z, ...n, y, w, h * 0.64, { frame: SASH, fw: 0.05, out: 0.01, bars: [1, 0], depth: 0.2, lit }); f.window(x, z, ...n, y + h * 0.64, w, h * 0.36, { frame: SASH, fw: 0.05, out: 0.01, bars: [1, 0], depth: 0.2, lit });
-  f.block(x, z, ...n, w, y + h * 0.61, y + h * 0.67, 0.07, SASH);
+  f.window(x, z, ...n, y, w, h * 0.64, { frame: SASH, fw: 0.05, out: 0.03, bars: [1, 0], depth: 0.2, lit }); f.window(x, z, ...n, y + h * 0.64 + 0.05, w, h * 0.36 - 0.05, { frame: SASH, fw: 0.05, out: 0.03, bars: [1, 0], depth: 0.2, lit });
+  f.block(x, z, ...n, w, y + h * 0.61, y + h * 0.67 + 0.05, 0.05, SASH);
 }
 
 /** One window of the street fronts in its frame of brick: `low` ones have a bent head with a keystone. */
@@ -58,7 +58,7 @@ function portal(f, x, z, n, gate) {
 }
 
 function house(p, f, drop) {
-  const all = edges(RING), [north, east, stub, court1, court2, court3, court4, end, south, west] = all;
+  const all = edges(RING), [north, east, , court1, court2, court3, court4] = all;
   for (const e of all) { const hex = e === north || e === east ? WALL : YARD; f.quad(hex, [e.a[0], -drop, e.a[1]], [e.b[0], -drop, e.b[1]], [e.b[0], EAVES, e.b[1]], [e.a[0], EAVES, e.a[1]], [e.n[0], 0, e.n[1]]); }
   for (const [e, n, way] of [[north, 17, 8], [east, 7, 3]]) {
     const step = e.len / n;
@@ -66,16 +66,18 @@ function house(p, f, drop) {
       const [x, z] = at(e, step * (i + 0.5));
       framed(f, x, z, e.n, false);
       if (i !== way) framed(f, x, z, e.n, true); else { const pole = portal(f, x, z, e.n, e === north); if (pole) p.limb(...pole, 0.035, 0.03, WHITE, 6); }
-      if (i !== way && i % 2) f.fine.block(x, z, ...e.n, 0.5, 0.35, 0.75, 0.02, SLOT); // cellar openings
+      if (i !== way && i % 2 && p.ground(x + e.n[0], z + e.n[1]) < 0.3) f.fine.block(x, z, ...e.n, 0.5, 0.5, 0.9, 0.09, SLOT); // cellar openings, where the street is low enough
     }
     const half = e === north ? 1.7 : 1.45, mid = step * (way + 0.5);
     for (const [a, b] of [[-0.06, mid - half], [mid + half, e.len + 0.06]]) { f.block(...at(e, (a + b) / 2), ...e.n, b - a, -drop, PLINTH - 0.1, 0.06, FOOT); f.block(...at(e, (a + b) / 2), ...e.n, b - a, PLINTH - 0.1, PLINTH, 0.11, LEDGE); }
   }
-  for (const [e, n] of [[court2, 11], [court1, 2], [court3, 2], [court4, 5]]) for (const [y, h] of [[1.9, 1.7], [5.5, 1.8]]) f.row(e, n, y, 1.1, h, { frame: WHITE, bar: SASH, fw: 0.08, out: 0.03, bars: [1, 1], lit: 0.3, margin: 0.8 });
+  for (const [e, n] of [[court2, 11], [court1, 2], [court3, 2], [court4, 5]]) for (const [y, h] of [[1.9, 1.7], [5.5, 1.8]]) f.row(e, n, y, 1.1, h, { frame: WHITE, bar: SASH, fw: 0.08, out: 0.03, bars: [1, 1], lit: 0.3, margin: 0.8, skip: (i) => (e === court1 && i === 0) || (e === court4 && i === 4) }); // two stand behind the house in the yard
   // A smooth hollow moulding under the eaves of the streets, in three steps, and the red gutter.
   const q = (v, y) => [v[0], y, v[1]], run = (o) => [[0, -o], [L + o, -o], [L + o, D]];
   const steps = [[0, 8.42], [0.06, 8.42], [0.08, 8.62], [0.16, 8.8], [0.32, 8.98], [0.36, 9.08], [OVER, 9.08], [OVER, 9.3]];
   for (let k = 0; k + 1 < steps.length; k++) for (let i = 0; i < 2; i++) { const [o0, y0] = steps[k], [o1, y1] = steps[k + 1], a = run(o0), b = run(o1), n = i ? [1, 0] : [0, -1]; f.quad(k > 5 ? SHEET : COVE, q(a[i], y0), q(a[i + 1], y0), q(b[i + 1], y1), q(b[i], y1), [n[0], o1 > o0 ? -0.6 : 0, n[1]]); }
+  for (let k = 1; k + 1 < steps.length; k++) f.tri(COVE, [0, steps[0][1], 0], [0, steps[k][1], -steps[k][0]], [0, steps[k + 1][1], -steps[k + 1][0]], [-1, 0, 0]); // its end
+  f.tri(COVE, [0, 8.42, 0], [0, 9.3, -OVER], [0, 9.3, 0], [-1, 0, 0]);
   for (const [e, t] of [[east, 0.35], [east, D - 0.3], [north, 0.3], [north, (L * 10) / 17]]) f.drain(e, t, 0.1, 9, { hex: LEDGE, out: 0.12 });
   roof(p, f);
 }
@@ -86,10 +88,10 @@ function roof(p, f) {
   T([0, 2, 1], P(0, RIDGE, Z), P(X, RIDGE, Z), P(ci, low, cz), P(0, low, cz)); T([-1, 2, 0], P(X, RIDGE, Z), P(X, RIDGE, D), P(ci, low, D), P(ci, low, cz));
   // The two back ranges lean on the neighbours and fall to the yard.
   T([1, 2, 0], P(0, 11.3, 8), P(0, 11.3, 25.5), P(5.5, low, 25.5), P(5.5, low, 8)); T([0, 2, -1], P(0, 11.3, 25.5), P(22.65, 11.3, 25.5), P(22.65, low, 19.45), P(0, low, 19.45));
-  f.quad(YARD, P(0, EAVES, 0), P(0, EAVES, 25.5), P(0, 11.3, 25.5), P(0, 11.3, 0), [-1, 0, 0]); f.tri(YARD, P(0, y, -o), P(0, y, cz), P(0, RIDGE, Z), [-1, 0, 0]); f.quad(YARD, P(0, EAVES, 25.5), P(22.65, EAVES, 25.5), P(22.65, 11.3, 25.5), P(0, 11.3, 25.5), [0, 0, 1]);
+  f.quad(YARD, P(0, EAVES, 0), P(0, EAVES, 8), P(0, y, 8), P(0, y, 0), [-1, 0, 0]); f.quad(YARD, P(0, EAVES, 8), P(0, EAVES, 25.5), P(0, 11.3, 25.5), P(0, 11.3, 8), [-1, 0, 0]); f.tri(YARD, P(0, y, -o), P(0, y, cz), P(0, RIDGE, Z), [-1, 0, 0]); f.quad(YARD, P(0, EAVES, 25.5), P(22.65, EAVES, 25.5), P(22.65, 11.3, 25.5), P(0, 11.3, 25.5), [0, 0, 1]);
   f.tri(YARD, P(22.65, low, 19.45), P(22.65, low, 25.5), P(22.65, 11.3, 25.5), [1, 0, 0]); f.quad(YARD, P(37.8, EAVES, D), P(L, EAVES, D), P(L, y, D), P(37.8, y, D), [0, 0, 1]); f.tri(YARD, P(ci, low, D), P(L + o, y, D), P(X, RIDGE, D), [0, 0, 1]);
   // Undersides and gutters over the yard.
-  for (const [a, b, c, d, n] of [[5.5, ci, cz, 11.7, [0, 0, 1]], [ci, 37.8, cz, D, [-1, 0, 0]], [5.1, 5.5, cz, 19.45, [1, 0, 0]], [5.5, 22.65, 19.45, 19.86, [0, 0, -1]]]) f.quad(COVE, P(a, low - 0.02, c), P(b, low - 0.02, c), P(b, low - 0.02, d), P(a, low - 0.02, d), DOWN);
+  for (const [a, b, c, d, n] of [[5.1, 37.8, cz, 11.7, [0, 0, 1]], [ci, 37.8, cz, D, [-1, 0, 0]], [5.1, 5.5, cz, 19.86, [1, 0, 0]], [5.5, 22.65, 19.45, 19.86, [0, 0, -1]]]) f.quad(COVE, P(a, low - 0.02, c), P(b, low - 0.02, c), P(b, low - 0.02, d), P(a, low - 0.02, d), DOWN);
   p.limb([5.5, low, cz], [ci, low, cz], 0.07, 0.07, SHEET, 5); p.limb([ci, low, cz], [ci, low, D], 0.07, 0.07, SHEET, 5); p.limb([5.5, low, cz], [5.5, low, 19.45], 0.07, 0.07, SHEET, 5); p.limb([5.5, low, 19.45], [22.65, low, 19.45], 0.07, 0.07, SHEET, 5);
   p.limb([0, RIDGE + 0.02, Z], [X, RIDGE + 0.02, Z], 0.1, 0.1, TILE, 5); p.limb([X, RIDGE + 0.02, Z], [X, RIDGE + 0.02, D], 0.1, 0.1, TILE, 5); p.limb([L + o, y + 0.02, -o], [X, RIDGE + 0.02, Z], 0.1, 0.1, TILE, 5);
   // Chimneys clad in red sheet, two of them with slats for the air; the largest wears a hood.
