@@ -1,13 +1,13 @@
-// Sankt Eriksgatan and the northern end of Östra Hamngatan, below Kvarnberget, 1875 to the camera maker's block of the 1970s. Floors, material, colours and ornament off the national register of
+// Sankt Eriksgatan and the northern end of Östra Hamngatan, below Kvarnberget, 1875 to the camera maker's block of the 1950s. Floors, material, colours and ornament off the national register of
 // buildings and its photos, roofs off the city's aerial photo of 2025; what is a guess stands in docs/reference/kvarnberget.md.
 import { LAMELLA, MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
+import { spread } from './kvarnberget.js';
 import { brick, dormers, foot, mansard, plaster } from './viktoriagatan.js';
 
 const NORTH = [-0.14, 0.99], EAST = [0.96, 0.27];
 const ORANGE = '#a5654c', RED = '#8f3f42', PATINA = '#7fa593', PALE = '#c6c7c2';
 
-const spread = (from, to, n) => Array.from({ length: n }, (_, i) => from + ((to - from) * i) / (n - 1));
 const NINE = spread(1.5, 18.2, 9), BESIDE = [1.5, 3.6, 5.7, 7.8, 15.8, 17.9, 20, 22.1, 24.2, 26];
 const GREY = '#a2a3a3', LEAF = '#4f6a58', BEIGE = '#b3a999', PEACH = '#dec3a5', STONE = '#e6d8c4';
 
@@ -16,7 +16,7 @@ const GRANITE = [6, 27], RIBBONS = [5.6, 8.6, 11.6, 14.6];
 
 /** A front of the merchant's palace: windows framed in stone, a cornice over those of the first and second floor, brackets under the eaves. */
 const palace = (to, min, at) => [
-  { kind: 'rows', to, min, wall: PEACH, foot: 5, frame: '#6b5442', rows: [[7.6, 2.4, 1], [12.2, 2.3, 1], [16.5, 1.8]].map(([y, h, head]) => ({ y, w: 1.2, h, at, trim: [STONE, 0.2], head, sill: STONE })), ledges: [[4.85, 0.35, 0.2, STONE], [9.75, 0.18, 0.12, STONE], [14.5, 0.18, 0.12, STONE]] },
+  { kind: 'rows', to, min, wall: PEACH, foot: 4.5, frame: '#6b5442', rows: [[7.6, 2.4, 1], [12.2, 2.3, 1], [16.5, 1.8]].map(([y, h, head]) => ({ y, w: 1.2, h, at, trim: [STONE, 0.2], head, sill: STONE })), ledges: [[4.5, 0.4, 0.2, STONE], [9.75, 0.18, 0.12, STONE], [14.5, 0.18, 0.12, STONE]] },
   { kind: 'brackets', to, min, hex: STONE, dark: '#cdb08e', every: 0.6, h: 0.35 }, dormers(to, PALE, 3, { min })];
 
 export const LOOKS = {
@@ -32,7 +32,7 @@ export const LOOKS = {
     { kind: 'patch', to: EAST, min: 20, at: [[10.4, 14, 3.8, 18.6, PATINA, 0.14], ...spread(4, 16.7, 6).flatMap((y) => [[10.6, 12.15, y, y + 1.75, null, 0.16, 1], [12.25, 13.8, y, y + 1.75, null, 0.16, 1]])] }] },
   eriLow: { style: LAMELLA, walls: [BEIGE], hall: 6, plain: 1, dormers: 0, roof: 'hipped', sheet: '#8f9d92', cap: PATINA, sober: 1 },
   eriSlabs: { style: LAMELLA, walls: ['#c9c6bd'], hall: 6, plain: 1, roof: 'hipped', sheet: ORANGE, sober: 1, cap: PATINA, dormers: 0, foot: [3.4, '#4a4644'], art: [dormers(EAST, ORANGE, 3.2)] },
-  eriOrange: brick('#94614a', 4, RED, { grounded: 2, seed: 110, ...foot('#94614a', 1) }),
+  eriOrange: brick('#94614a', 4, RED, { grounded: 2, seed: 79, ...foot('#94614a', 1) }),
   // Östra Hamngatan 17 and 19.
   eriHoods: plaster(GREY, 3, '#7a7f82', { grounded: 2, seed: 27, art: [
     { kind: 'rows', to: EAST, min: 15, wall: GREY, foot: 4.2, frame: LEAF, rows: [{ y: 6, w: 1.1, h: 2, at: NINE, trim: ['#b4b5b3', 0.16], head: 1 }, { y: 9.2, w: 1.1, h: 1.7, at: NINE, trim: ['#b4b5b3', 0.16], sill: '#b4b5b3' }, { y: 11.3, w: 1, h: 0.8, at: NINE, bars: 2, cross: 1 }], ledges: [[4.1, 0.28, 0.16, '#b4b5b3'], [7.7, 0.14, 0.08, '#b4b5b3'], [10.4, 0.16, 0.1, '#b4b5b3']] },
