@@ -195,7 +195,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
       sky.low = dry * (1 - smooth(10, 25, el)) * (1 - night); // the meter looks at the street rather than at a sky that is far brighter
       sky.adapt = dry * smooth(8, 20, el) * (1 - night);
       sky.shady = dry * smooth(0, 5, el) * (1 - night);
-      sky.guard = Math.max(sky.shady, snow * smooth(0, 5, el) * (1 - night));
+      sky.guard = Math.max(sky.shady, snow * (1 - night));
       const lid = (clearLux * 0.22 * 9) / (7 * 1e5);
       const lamps = mix(0.3, 1, night), glow = lamps * (1 + 1.6 * snow + 1.5 * fog); // a snowy city throws much more of its light back up, and fog keeps it over the streets
       const away = drift ?? [5.5 * seconds, -2.5 * seconds]; // the wind of sky-cloud-shade.js

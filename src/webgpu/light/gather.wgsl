@@ -9,7 +9,7 @@
 @group(1) @binding(7) var surfaceWas: texture_2d<f32>;  // xy: normal, z: metres ahead
 @group(1) @binding(8) var aroundNow: texture_storage_2d<rgba16float, write>;
 @group(1) @binding(9) var sunnyNow: texture_storage_2d<rgba16float, write>;
-@group(1) @binding(10) var surfaceNow: texture_storage_2d<rgba16float, write>;
+@group(1) @binding(10) var surfaceNow: texture_storage_2d<rgba16float, write>; // a: how many pictures the light from all round has, for smooth.wgsl
 
 const LONG = 40.0;       // pictures that light from all round is kept for
 const LONG_SHADOW = 12.0;
@@ -68,5 +68,5 @@ const LONG_SHADOW = 12.0;
   textureStore(aroundNow, p, vec4f(mix(a.rgb, ray, share), count + known));
   let power = sqrt(mix(b.a * b.a, square, share));
   textureStore(sunnyNow, p, vec4f(mix(b.r, sun, 1.0 / (countSun + 1.0)), mix(b.g, sun * sun, 1.0 / (countSun + 1.0)), countSun + 1.0, power));
-  textureStore(surfaceNow, p, vec4f(s.xy, metres, 1.0));
+  textureStore(surfaceNow, p, vec4f(s.xy, metres, count + known));
 }
