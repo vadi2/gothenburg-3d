@@ -143,7 +143,6 @@ function porch(p, f, H, t) {
     const [[a, ya], [b, yb]] = [line[i], line[i + 1]]; if (yb > ya) f.quad(HEX, P(-a, ya, d), P(a, ya, d), P(b, yb, d), P(-b, yb, d), N);
     for (const s of [-1, 1]) f.quad(HEX, P(s * a, ya, 0), P(s * b, yb, 0), P(s * b, yb, d), P(s * a, ya, d), [n[1] * s * Math.abs(yb - ya), a - b, -n[0] * s * Math.abs(yb - ya)]);
   }
-  for (const s of [-1, 1]) f.quad(HEX, P(s * 1.24, 4.3, d + 0.08), P(s * 1.0, 4.3, d + 0.08), P(s * 0.1, 6.05, d + 0.08), P(s * 0.3, 6.05, d + 0.08), N);
   p.ball(0.3, HEX, ...P(0, 6.32, d / 2)); f.block(...at(e, t), ...n, 0.5, 4.25, 4.9, d + 0.07, flat('#2f4a3a'));
   const y = p.ground(...off(at(e, t), n, 0.9)) + 0.12; H.window(t, y, 1.6, 3.35 - y, { frame: HEX, glass: OAK, bar: OAK, door: true, panes: true, bars: [1, 2], arch: true, fw: 0.36, out: 0.08, proud: d, depth: 0.25 }); H.block(t, 2.4, y - 0.9, y - 0.005, 1.2, granite('#8b8680'));
 }
