@@ -1,7 +1,7 @@
 // Numbers of a shape in less memory while it waits to be drawn: most of the city is never seen in one ride. fold() gives a function that makes the array again, or null where
-// that would not save a quarter. Only the places of corners are rounded, and only where a 32-bit number is finer than STEP: within 1 km of the middle of the city, by less than 0.1 mm.
+// that would not save a quarter. Only the places of corners are rounded, and only where a 32-bit number is finer than FINEST: within 1 km of the middle of the city, by less than 0.1 mm.
 const BITS = 21, MOST = 2 ** BITS - 1;  // of each of x, y and z: three in 64 bits
-const FINEST = -14;                     // a step is a power of two in metres, this one or more, and counted from 0: a corner that two squares of 250 m share stays one place
+const FINEST = [-13, -14, -13];         // a step is this power of two in metres, or a larger one, and counted from 0: a corner that two squares of 250 m share stays one place
 const COARSEST = -11;                   // 0.5 mm: larger shapes stay as they are
 const FAR = -128;                       // in a list of steps: the number itself is in the other list
 
@@ -16,7 +16,7 @@ function places(from) {
   }
   const step = [0, 0, 0], first = [0, 0, 0];
   for (let k = 0; k < 3; k++) {
-    let e = FINEST;
+    let e = FINEST[k];
     while (Math.round(high[k] / 2 ** e) - Math.round(low[k] / 2 ** e) > MOST) if (++e > COARSEST) return null;
     step[k] = 2 ** e; first[k] = Math.round(low[k] / step[k]);
   }

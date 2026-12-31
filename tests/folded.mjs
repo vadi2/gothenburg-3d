@@ -12,7 +12,7 @@ const corners = (n, [x, y, z], [w, h, d]) => Float32Array.from({ length: n * 3 }
 // Places
 for (const [what, at, size, most] of [
   ['a square 3 km from the middle', [3000, 5, -2700], [250, 60, 250], 0], ['one across the middle', [-120, -9, -130], [250, 90, 250], 6.2e-5],
-  ['a large one', [-1700, 0, 1200], [1000, 80, 900], 2.5e-4], ['a flat one', [400, 7, 400], [90, 0, 90], 3.1e-5],
+  ['a large one', [-1700, 0, 1200], [1000, 80, 900], 2.5e-4], ['a flat one', [400, 7, 400], [90, 0, 90], 6.2e-5],
 ]) {
   const from = corners(9000, at, size), folded = fold('position', from, 3), back = folded();
   let off = 0;
