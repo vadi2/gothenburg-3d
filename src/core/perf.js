@@ -26,7 +26,7 @@ import { joinWhenRead, splitTiles } from './tile-split.js';
 import { createSharpness } from './sharpness.js';
 import { depthFirst } from './depth-first.js';
 import { FAR, coarse } from './far-models.js';
-import { AHEAD, BEHIND, nextArrived, someArrived } from './near-pieces.js';
+import { LINGER, nextArrived, someArrived } from './near-pieces.js';
 import { oneCopy } from './one-copy.js';
 import { packed, shared, toAttribute } from './pack-geometry.js';
 import { CODED, LAID } from './ribbons.js';
@@ -135,10 +135,12 @@ export function optimiseScene(ctx, warm) {
       const sphere = owner.boundingSphere;
       let maxDist = mesh.userData.maxDist ?? Infinity;
       if (still) maxDist = Math.min(maxDist, (apparentSize(mesh.geometry) * maxScale(mesh) * PX) / minPixels);
-      if (sphere && sphere.radius < 1000 && (sphere.radius > 50 || maxDist < Infinity || mesh.userData.farVersion)) {
+      const { piece, farVersion } = mesh.userData;
+      if (sphere && sphere.radius < 1000 && (sphere.radius > 50 || maxDist < Infinity || farVersion || piece)) {
         const c = { object: mesh, sphere, maxDist, mask: mesh.layers.mask };
+        if (piece && !farVersion) { Object.assign(c, { piece, leads: true }); piece.entries = [c]; } // the others: farVersions()
         culled.push(c);
-        if (!still && !mesh.userData.farVersion && maxDist === Infinity) unmeasured.push(c);
+        if (!still && !farVersion && maxDist === Infinity) unmeasured.push(c);
       }
     }
   }
@@ -235,8 +237,9 @@ export function optimiseScene(ctx, warm) {
     const from = tall ? Math.min(minDist, soon) : minDist, to = Math.min(early ? Math.min(maxDist, soon) : maxDist, tall ? fog * SIGHT : fog);
     c.until = travelled + Math.min(Math.abs(away - from), Math.abs(away - to)); // before that it cannot change
     if (c.leads) {
-      if (away < to + AHEAD) piece.want(); else if (away > to + BEHIND) piece.drop(once.forget);
-      c.until = Math.min(c.until, travelled + Math.min(Math.abs(away - to - AHEAD), Math.abs(away - to - BEHIND)));
+      const comes = to + piece.ahead, goes = comes + LINGER;
+      if (away < comes) piece.want(); else if (away > goes) piece.drop(once.forget);
+      c.until = Math.min(c.until, travelled + Math.min(Math.abs(away - comes), Math.abs(away - goes)));
     }
     const now = away < to && (piece && !piece.here ? minDist > 0 : away >= from) ? mask : 0; // until the fine shape is there, the far version stands at any distance
     if (object.layers.mask === now) return;

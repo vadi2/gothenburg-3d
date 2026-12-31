@@ -115,14 +115,14 @@ export default {
     /** The finished house of a job, if it stands where the job wants it: { house, details, bays, panes, piece }. */
     const ready = (job, h) => {
       if (!h || !['x', 'z', 'rot', 'level'].every((k) => Math.abs(h[k] - job[k]) < 0.01)) return null;
-      const piece = createPiece(h.file, h.parts, () => modeller.again(job, grid, ctx.quality));
+      const piece = createPiece('landmarks-buildings', h.file, h.parts, () => modeller.again(job, grid, ctx.quality));
       const [house, details] = h.parts.map((part, k) => { triangles += part.triangles; return { ...part, geometry: piece.geometries[k] }; });
       return { house, details, bays: h.bays, panes: h.panes, piece: h.file && piece };
     };
-    ctx.landmarksReady = piecesOf().then((finished) => {
+    ctx.landmarksReady = piecesOf('houses').then((finished) => {
       const missing = jobs.filter((job) => { const h = ready(job, finished.get(job.i)); if (h) made.set(job.i, h); return !h; });
       ctx.stats.landmarkBuildingsFetched = jobs.length - missing.length;
-      return modeller.model({ jobs: missing, grid, quality: ctx.quality, keep: !!globalThis.__keepHouse && !finished.size }, ({ kept, ...one }) => { made.set(one.i, one); if (kept) globalThis.__keepHouse(kept); });
+      return modeller.model({ jobs: missing, grid, quality: ctx.quality, keep: !!globalThis.__keepHouse && !finished.size }, ({ kept, ...one }) => { made.set(one.i, one); if (kept) globalThis.__keepHouse({ group: 'houses', ...kept }); });
     }).then(() => {
       const broken = [];
       for (const { i, x, z, rot } of jobs) { // in the order of the list, whichever way they came

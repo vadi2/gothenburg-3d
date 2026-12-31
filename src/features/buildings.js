@@ -41,13 +41,14 @@ export default {
     const mat = facadeMaterial(THREE, ctx.sky?.uniforms?.lamps ?? { value: 0 }, mirror.envMap, ctx.quality === 'cinematic', ctx.materials.use(WALL_PHOTOS), housesAcross(ctx.later));
     const group = new THREE.Group();
     group.name = 'buildings';
-    const add = (arrays, into = group) => {
-      const m = new THREE.Mesh(toGeometry(THREE, arrays), mat);
+    const add = (tile, into = group) => {
+      const m = new THREE.Mesh(tile.geometries?.[0] ?? toGeometry(THREE, tile), mat);
+      if (tile.geometries) m.userData.piece = tile;
       m.castShadow = true; m.receiveShadow = true;
       m.userData.depthFirst = true;
       into.add(m);
     };
-    /** Walls, roofs and balconies, as the extruder lists them. */
+    /** Walls, roofs and balconies, as the extruder lists them. A tile may also be one of near-pieces.js. */
     const draw = (into, { tiles, stacks, glazed, irons }) => {
       tiles.forEach((t) => add(t, into));
       const colour = (hex) => new THREE.Color(hex);
