@@ -8,6 +8,7 @@ import { PLASKIS } from './paddling-pool.js';
 import { NACKROS_BEACH } from '../yards/nackros-play.js';
 import { REED_BEDS, WATER_REEDS } from '../yards/park-ground.js';
 import { gardenPool } from '../yards/pools.js';
+import { stoneMaterial, stoneShape } from '../yards/water-stones.js';
 
 const NATURAL = new Set(['pond', 'lake', 'reservoir']), BUILT = new Set(['reflecting_pool', 'swimming_pool']);
 const SEALS = 'Säldammen'; // a pond on the map, but a basin of concrete
@@ -15,7 +16,7 @@ const SEALS = 'Säldammen'; // a pond on the map, but a basin of concrete
 const TRODDEN = { 'Stora dammen': 8, Hjorthagsdammen: 8, 'Lilla dammen': 8, Fågeldammen: 6, Karlsrodammen: 0, Alpdammen: 0, 'August Kobbs damm': 5, Hästhagsdammen: 0, Ödledammen: 3, Näckrosdammen: 0 };
 const isMire = (w) => w.n === 'Näckrosdammen' && w.c === 'lake'; // its islands are sedge from shore to shore
 const troddenOf = (w) => (isMire(w) ? undefined : TRODDEN[w.n]);
-const STONES = 0.9; // m from one stone to the next
+const STONES = 0.9; // m between the two stones at each point of the shore
 export const UP = 0.05; // m that the water of the city lies above the ground
 const STEP = 2.2;       // m between points along the shore
 const BEACH = NACKROS_BEACH.flat(); // no reeds here
@@ -219,13 +220,7 @@ function stonesAlong(ctx, shore, share) {
 
 /** One mesh a pond, so that those behind the eye cost nothing. */
 function stonesOf(ctx, ponds) {
-  const { THREE } = ctx, shape = new THREE.IcosahedronGeometry(1, 1), at = shape.attributes.position;
-  for (let i = 0; i < at.count; i++) { // no two sides alike; a corner moves the same way in all its triangles
-    const [x, y, z] = [at.getX(i), at.getY(i), at.getZ(i)], k = 0.85 + 0.25 * Math.abs(Math.sin(Math.round(x * 50) * 7 + Math.round(y * 50) * 131 + Math.round(z * 50) * 1009));
-    at.setXYZ(i, x * k, Math.max(-0.6, Math.min(0.7, y * k)), z * k);
-  }
-  shape.computeVertexNormals();
-  const material = ctx.materials.cover(new THREE.MeshLambertMaterial({ name: 'shore stones' }), 'rock');
+  const { THREE } = ctx, shape = stoneShape(THREE), material = stoneMaterial(ctx, 'shore stones', ponds.map((spots) => spots[0]));
   const m = new THREE.Matrix4(), turn = new THREE.Quaternion(), tilt = new THREE.Euler(), tint = new THREE.Color(), place = new THREE.Vector3(), scale = new THREE.Vector3();
   for (const spots of ponds) {
     const mesh = new THREE.InstancedMesh(shape, material, spots.length);

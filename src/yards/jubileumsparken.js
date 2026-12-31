@@ -1,19 +1,23 @@
 // Jubileumsparken in Frihamnen (T46), off the city's aerial photo of 2025 (CC0), to about half a metre: the asphalt of the old quay road and round the thickets, the three playgrounds, and the ground
 // by the bath. The thickets themselves and the boat-shaped beds are in the data (THICKETS and GROUND in pipeline/small_parks.py). The large swings, the towers and the sand are seen from above; which sort
 // each of the smaller things is was guessed from its shadow.
-import { pointInRing } from '../core/geo.js';
 import { playPlaces } from './kalltorp-play.js';
-import { OVER_PATH } from './over-path.js';
+import { oval } from './oval.js';
+import { OVER_PATH, standOn, withHoles } from './over-path.js';
 
-const oval = (x, z, a, b, n = 24) => Array.from({ length: n }, (_, i) => [x + a * Math.cos((i / n) * 2 * Math.PI), z + b * Math.sin((i / n) * 2 * Math.PI)]);
+/** The boat-shaped beds, which the asphalt leaves open: the same outlines as in GROUND of pipeline/small_parks.py, but south positive as here. */
+const BEDS = [
+  [[-664.2, -1108.4], [-662.6, -1108.9], [-659, -1105.8], [-657.4, -1101.6], [-660, -1101.6], [-663.2, -1104.7]], [[-660.5, -1112.1], [-655.8, -1114.2], [-650, -1114.2], [-650, -1111.6], [-655.8, -1110.5]],
+  [[-624.3, -1129.9], [-621.3, -1132.2], [-618, -1131.6], [-618.7, -1128.7], [-623.7, -1128]], [[-611.2, -1143.5], [-608.3, -1151.8], [-605.9, -1151.8], [-606.5, -1145.3], [-608.9, -1142.5]],
+];
 const BIG = [[-601.7, -1160], [-583, -1159.4], [-581, -1166], [-577, -1170.6], [-565, -1165.8], [-554.6, -1157.3], [-555, -1147], [-557.5, -1138.2], [-569, -1136.2], [-577.5, -1135], [-583.4, -1136.4], [-592.9, -1139.8], [-598.2, -1141.6], [-602.4, -1146.6], [-598, -1144.4], [-595.6, -1147.6], [-596, -1159.4]];
 
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. What comes later lies on top. The map's paths run through under it. */
 export const JUBILEE_GROUND = [
   // Asphalt: from the western corner between the thickets and the large lawn to the quay road, along that to the south, and the lane south of the large playground.
-  ['asphalt', [[-607.2, -1186], [-602, -1183], [-602, -1160], [-602.8, -1147], [-598.4, -1137], [-591.7, -1131], [-578.7, -1128], [-570, -1127], [-556, -1129.2], [-556, -1118.8], [-578.7, -1125], [-598.3, -1130.5], [-605.5, -1125],
+  ['asphalt', withHoles([[-607.2, -1186], [-602, -1183], [-602, -1160], [-602.8, -1147], [-598.4, -1137], [-591.7, -1131], [-578.7, -1128], [-570, -1127], [-556, -1129.2], [-556, -1118.8], [-578.7, -1125], [-598.3, -1130.5], [-605.5, -1125],
     [-611, -1114], [-637.6, -1037.4], [-642.4, -1037.4], [-616.5, -1121.4], [-620.5, -1122.6], [-627.8, -1124.3], [-633, -1120.5], [-640, -1116.7], [-649.5, -1110.8], [-653, -1105], [-658.4, -1092], [-662, -1073], [-665.4, -1067],
-    [-662.4, -1090.6], [-664.4, -1101], [-673, -1107.8], [-675.5, -1113.6], [-662.5, -1113.1], [-648, -1117.5], [-633.2, -1123.6], [-619.2, -1139.2], [-609.6, -1154], [-608.4, -1160.7], [-607, -1163]]],
+    [-662.4, -1090.6], [-664.4, -1101], [-673, -1107.8], [-675.5, -1113.6], [-662.5, -1113.1], [-648, -1117.5], [-633.2, -1123.6], [-619.2, -1139.2], [-609.6, -1154], [-608.4, -1160.7], [-607, -1163]], BEDS)],
   // The large playground: brown paving with a lawn, sand in ovals, a round of green rubber and one of pale gravel.
   ['playstone', BIG],
   ['grass', [[-575.7, -1160.7], [-571.6, -1163.6], [-562, -1161.2], [-556, -1156], [-555.6, -1152.4], [-558.5, -1147.6], [-569, -1148.8], [-574, -1153.5]]],
@@ -42,6 +46,4 @@ const PLACES = [
   { things: [['swings', -650, -1130.4, 0.9, 0.4, 1], ['swings', -646.4, -1133, 0.9, 0.7, 1], ['rocker', -642.2, -1136.6, 0.3, 0.5, 0], ['boulders', -638.4, -1131.6, 1, 0.5, 0]], edge: [] },
 ];
 /** What stands on the ground laid above stands as high as that. */
-export const jubileePlay = (ctx) => playPlaces(ctx, PLACES).map((place) => ({
-  ...place, things: place.things.map((t) => (JUBILEE_GROUND.some(([, ring]) => pointInRing(t.x, t.z, ring.flat())) ? { ...t, y: t.y + OVER_PATH / 10 } : t)),
-}));
+export const jubileePlay = (ctx) => standOn(JUBILEE_GROUND, playPlaces(ctx, PLACES));

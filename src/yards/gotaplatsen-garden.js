@@ -2,8 +2,8 @@
 // and rows of small round bushes. What grows there and how high it is, is a guess. Metres, x east and z south.
 const GARDEN = [[813, 1123.6], [817.6, 1129.4], [823.8, 1138.6], [812.4, 1147.2], [803.4, 1133]];
 
-/** For BESIDE in features/pitches.js. */
-export const TERRACE_GARDEN_GROUND = [['redgravel', GARDEN]];
+/** The gravel, which features/landmarks-city/gotaplatsen.js lays on its paving: the ground of the city has a hole there. */
+export const TERRACE_GARDEN = GARDEN;
 /** Nothing is planted there by chance. */
 export const TERRACE_GARDEN_KEPT = [GARDEN];
 /** For gardens.js: list, x, z, turn, luck. */
