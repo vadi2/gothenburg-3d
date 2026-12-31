@@ -26,7 +26,7 @@ https://bebyggelseregistret.raa.se; (p) photographs of 2007 to 2014 found by add
 | The Salvation Army's hall (-288,496), N E Pettersson 1954 (r) | Yellow brick, three tall windows in concrete frames, green mansard (p) | The shops' fronts |
 | Kaserntorget 8 (-285,514) | Two floors in pink plaster, red-orange tiles (p) | Its gateway is left out |
 | Kungsgatan's north side (-430,430 to -374,400) | Red-brown brick, square windows, solar cells (o) | The brick's exact colour, from the edge of a photo |
-| Kungsgatan 10 (-462,440), Zetterström & Jonsson 1908-09 (r) | Dark brick with pale details, like a castle (r), red sheet on the round corner (o) | The bay's place |
+| Kungsgatan 10 (-462,440), Zetterström & Jonsson 1908-09 (r) | Red-brown brick with green windows and no pale surrounds, two grey floors at the low corner, round arches on the floor over them, white strips under the eaves, a brick bay beside the corner; on the roof a round room with windows at the corner and a smaller one at either end; two stacks of black balconies on Kungsgatan (register's photo of 2012 to 2014 from the south-east); red sheet (o) | The number of windows on Kungsgatan and the places of its balconies |
 | Kungshöjdsgatan (-380,545; -380,588) | Yellow brick with red bands over a rough floor; the corner in smooth plaster | Where plaster meets brick |
 | Hvitfeldtsplatsen 4 (-315,607), J A Westerberg 1872 (r) | Yellow brick, a round wooden bay of two floors on the west side (r) | The bay's place and colour |
 | Gegerfeltska villan (-286,600), V von Gegerfelt 1874, listed (r) | Roughcast, pale corner chains (p) | |
