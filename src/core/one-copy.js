@@ -9,6 +9,7 @@ const TIMES = 2;     // that an array is folded at most: who asks again and agai
 /** Both are for what never changes:
  *  keep(geometry, folds): from their first upload on, only the graphics card has its numbers. Call it before it is drawn. folds = false: it does not wait folded. Not for what is read while riding (userData.read): the
  *  page stops until the card has answered. Who writes through a subarray keeps the array itself too, else what they wrote is lost.
+ *  keep(geometry, folds, true): and nobody else has its arrays. Their memory is given back at once: hundreds of MB that wait for the browser to clear up make it stop the ride more often.
  *  again(geometry): somebody has read them and is done; without a geometry, everybody is, and whatever is asked for from now on stays.
  *  unfold(geometry): it will be drawn soon, so what is folded of it is made now, not in the frame that shows it.
  *  forget(geometry): nobody needs its numbers again. Before its dispose(), which then empties the card at once; without it that waits until the browser clears up.
@@ -18,7 +19,7 @@ export function oneCopy(gl) {
   const known = new WeakSet(), held = new WeakSet(), left = new WeakSet(); // attributes; buffers with the only copy; those that three.js no longer wants
   const only = new WeakMap(); // attribute whose numbers only the card has -> its buffer
   const waiting = new Map(); // attribute that is not on the card yet -> [its name, numbers a corner, how often it may still be folded]
-  const folded = new WeakSet(); // attributes
+  const folded = new WeakSet(), alone = new WeakSet(); // attributes; those whose array nobody else has
   let folding = true;
   let back = new Map(); // attribute whose array somebody has asked for -> its buffer
   const { deleteBuffer } = gl;
@@ -36,9 +37,10 @@ export function oneCopy(gl) {
     const { array } = attribute, Type = array.constructor, { length } = array;
     const own = new WeakRef(array); // still there if a feature has kept it, to change it later: then it must be this one
     held.add(buffer); only.set(attribute, buffer);
+    if (alone.delete(attribute) && array.byteLength === array.buffer.byteLength) array.buffer.transfer?.(0); // `own` is empty now, see below
     onDemand(attribute, () => {
       let array = own.deref(); // no function in here may use the array above: it would stay in memory
-      if (!array) {
+      if (!array?.length) {
         if (gl.isContextLost()) throw new Error('one-copy.js: only the graphics card had these numbers, and it has lost them');
         array = new Type(length);
         gl.bindBuffer(gl.COPY_READ_BUFFER, buffer);
@@ -70,19 +72,20 @@ export function oneCopy(gl) {
     });
     return true;
   }
-  function watch(name, a, binding, folds) {
+  function watch(name, a, binding, folds, single) {
     const own = a.data ?? a; // three.js uploads the common array of interleaved numbers
     if (known.has(own)) return; // first: below, its array would come back from the card
     if (a.isInstancedBufferAttribute || own.version || own.usage !== gl.STATIC_DRAW || Object.hasOwn(own, 'onUploadCallback')) return; // it changes, or somebody else waits for its upload
     if (own.array.byteLength < LEAST) return;
     known.add(own);
+    if (single) alone.add(own);
     if (folding && folds) waiting.set(own, [name, own.stride ?? own.itemSize, TIMES]);
     own.onUpload(() => { delete own.onUploadCallback; release(own, gl.getParameter(binding)); });
   }
   return {
-    keep({ attributes, index }, folds = true) {
-      for (const name in attributes) watch(name, attributes[name], gl.ARRAY_BUFFER_BINDING, folds);
-      if (index) watch('index', index, gl.ELEMENT_ARRAY_BUFFER_BINDING, folds);
+    keep({ attributes, index }, folds = true, single = false) {
+      for (const name in attributes) watch(name, attributes[name], gl.ARRAY_BUFFER_BINDING, folds, single);
+      if (index) watch('index', index, gl.ELEMENT_ARRAY_BUFFER_BINDING, folds, single);
     },
     again(geometry) {
       if (!back) return;

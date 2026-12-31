@@ -87,7 +87,7 @@ await placed();
 {
   const near = (await pieces()).filter((p) => p.away < p.reach && !p.here);
   check('until a house has come its far version stands there', near.length > 5 && near.every((p) => p.coarse && !p.fine), `${near.length} on the way, ${names(near.filter((p) => !p.coarse || p.fine))}`);
-  check('and its file was asked for', held.size >= near.length, `${held.size} files`);
+  check('and its file was asked for', held.size >= Math.min(near.length, 12), `${held.size} files, at most 12 at a time`);
 }
 const [first] = held.keys();
 lost.add(first);
