@@ -28,6 +28,13 @@ export const LOOKS = {
   gotaOchreNarrow: brick('#a47048', 5, SHEET, { seed: PLAIN, ...round(PALE), art: balconies(STREET, 14, 4, 3.4, [1, 2, 3, 4], { hex: IRON }) }),
   gotaOchrePale: brick('#b48f62', 5, SHEET, { seed: 153, ...round(PALE), art: [...balconies(STREET, 20, 3, 2.6, [1, 2, 3, 4], { hex: IRON }), ...balconies(STREET, 20, 8, 2.6, [1, 2, 3, 4], { hex: IRON })] }),
   gotaOchreCorner: brick('#b08a5c', 5, SHEET, { seed: 171, ...round(PALE), art: balconies(STREET, 14, 3, 2.6, [1, 2, 3, 4], { hex: IRON }) }),
+  // Vasagatan between Götabergsgatan and the park: beige brick under a steep green roof with a cut corner full of balconies, and paler brick with a red roof and a row of dormers.
+  orebroGreen: brick('#a8946f', 6, '#c3cdb8', { seed: PLAIN, ...round('#b5a888'), ...mansard('#5c7a73', '#c3cdb8', 3.4), art: [
+    { kind: 'course', to: PARK, min: 20, hex: PALE, at: [[7.6, 0.3]] }, ...balconies(PARK, 20, 7, 3.2, [1, 2, 3, 4], { hex: IRON }), ...balconies([0.1, 0.99], 3, 0, 2.6, [1, 2, 3, 4, 5], { hex: IRON }),
+    dormers(PARK, '#5c7a73', 3.2, { w: 1.1, h: 1.4, ...UPRIGHT }), dormers([0.78, 0.63], '#5c7a73', 3.2, { w: 1.1, h: 1.4, ...UPRIGHT })] }),
+  orebroRose: brick('#c0a883', 6, RED, { seed: ARCHES, ...round('#c2b79c'), ...mansard(RED, RED, 2.6), art: [
+    { kind: 'course', to: PARK, min: 20, hex: PALE, at: [[7.6, 0.3]] }, ...wide(PARK, 20, 7.5, [4.1], { hex: IRON }), ...balconies(PARK, 20, 5, 2.8, [2, 3], { hex: IRON }),
+    dormers(PARK, RED, 3), dormers([-0.79, -0.61], RED, 3)] }),
 
   // Engelbrektsgatan, the south side from the west.
   engelBrown: brick('#9b8a74', 5, '#a3abb0', { street: 1, seed: 153, ...round('#cbbf9f'), yard: '#d9d4c6', art: [...wide(N, 12, 2.8, [7.9, 11.8, 15.6], { front: '#d3ccba' })] }),
@@ -50,6 +57,7 @@ export const LOOKS = {
 const HOUSES = [
   [443, -1022, 'gotaRust', 20.2, 2], [452, -1040, 'gotaYellow', 19.7, 2], [418, -997, 'gotaOchre', 19.3, 2], [406, -980, 'gotaOchreNarrow', 18.6, 2], [393, -962, 'gotaOchrePale', 19, 2], [430, -938, 'gotaOchreCorner', 19.1, 2],
   [99, -1173, 'engelBrown', 19.5, 2], [109, -1175, 'engelBrownGreen', 19.5, 2], [129, -1161, 'engelSpires', 22.7, 2], [172, -1160, 'engelSalmon', 20, 2], [198, -1141, 'engelNational', 23.6, 2],
+  [354, -837, 'orebroGreen'], [322, -860, 'orebroRose'], // their heights are measured
   [157, -1108, 'engelWhite', 16.6, 2], [188, -1098, 'engelOrnate', 18, 2], [484, -1077, 'engelCorner', 19.3, 2],
 ];
 

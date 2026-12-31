@@ -1,7 +1,7 @@
 // Vasagatan between Viktoriagatan and Aschebergsgatan, and the blocks round the old school: fronts towards the square and at the corners from the photographs in the city's own study
 // of the block (2012), roofs and yard walls from its aerial photo of 2025, eaves from its base map. What is a guess stands in docs/reference/schillerska.md.
 import { settlePostwar } from '../postwar.js';
-import { brick, dormers, foot, mansard, plaster } from './viktoriagatan.js';
+import { balconies, brick, dormers, foot, mansard, plaster } from './viktoriagatan.js';
 
 const N = [-0.28, 0.96], E = [0.96, 0.28], S = [0.28, -0.96], W = [-0.96, -0.28];
 const RED = '#8c4f47', TILE = '#9a5a44', BROWN = '#7f5f57', VIOLET = '#6f666b', SLATE = '#5b5a60', PALE = '#a3abb0', GREEN = '#a3b8ac', PINK = '#a86e62';
@@ -17,7 +17,7 @@ export const LOOKS = {
   schYellowDark: light(YELLOW, 5, SLATE),
   schYellowViolet: light('#c9b68c', 5, VIOLET),
   // The same block towards Aschebergsgatan and Vasaplatsen.
-  schCorner: light(CREAM, 5, GREEN, { ...foot('#b5b0a4'), ...mansard(GREEN, GREEN, 2.6), yard: '#d3c493', towers: [[160.5, -972.4, 2.5, 'dome', 0.6, 1, GREEN]] }),
+  schCorner: light('#cfb277', 5, GREEN, { ...foot('#c6b083'), ...mansard(GREEN, GREEN, 2.6), yard: '#d3c493', towers: [[160.5, -972.4, 2.5, 'dome', 0.6, 1, GREEN]] }),
   schPeach: light('#c9b79c', 5, '#b98a72'),
   schRedLofts: light(WHITE, 5, RED, { art: [dormers(E, RED, 3.4)] }),
   schBrownEast: light(CREAM, 5, '#736a6d', { yard: '#d8c98e' }),
@@ -27,13 +27,13 @@ export const LOOKS = {
   schWhiteTile: light(WHITE, 5, TILE),
   schYellowTile: light('#cdb98a', 5, TILE),
   schOchreGrey: light(OCHRE, 5, PALE),
-  schRedNorth: light(CREAM, 5, RED, { yard: '#d8c98e', art: [dormers(N, RED, 3.4)] }),
-  schPaleWest: light(CREAM, 5, PALE, { ...mansard(PALE, PALE, 2.6), art: [dormers(W, PALE, 3.4), dormers(N, PALE, 3.4)] }),
+  schRedNorth: light(WHITE, 5, RED, { yard: '#d8c98e', art: [dormers(N, RED, 3.4)] }),
+  schPaleWest: light('#cda864', 5, PALE, { ...foot('#c3a06a'), ...mansard(PALE, PALE, 2.6), yard: YARD, towers: [[-54.4, -1036.3, 1.9, 'cone', 0.8, 1, PALE]], art: [dormers(W, PALE, 3.4), dormers(N, PALE, 3.4), ...balconies(N, 20, 5, 2.4, [1, 2], { hex: '#5a564e' })] }),
   schPaleFlat: light(CREAM, 5, PALE),
   schRedWest: light(CREAM, 5, RED),
   schGreyWest: light(CREAM, 5, '#8f9397'),
   schBrownWest: light(CREAM, 5, BROWN),
-  schRedCorner: light(WHITE, 5, RED),
+  schRedCorner: light('#cdbf9c', 5, RED, { art: balconies(N, 13, 2, 2.6, [1, 2, 3, 4], { hex: '#4f6b58' }) }),
   // North of Vasagatan, west of the church: a rich front of yellow stone over a grey cellar, then pink and white towards the park.
   schYellowStone: brick('#b3a077', 4, PALE, { seed: 101, ...foot('#9b9990'), yard: YARD, ...mansard(PALE, PALE, 2.6), art: [dormers(E, PALE, 3.6), dormers(S, PALE, 3.6)] }),
   schPinkRed: light('#cdb3a2', 4, RED),
