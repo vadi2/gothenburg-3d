@@ -35,6 +35,7 @@ const CARS = 3, PITCH = 10, LENGTH = CARS * PITCH; // three 10 m modules
 const HALF_W = 1.32, HALF_L = PITCH / 2;
 const VMAX = 12, ACCEL = 1.1, BRAKE = 1.3;         // m/s, m/s2
 const LOOKAHEAD = 80;                              // must exceed VMAX^2 / (2 BRAKE)
+const BESIDE = 3.2;                                // m between two trams that are in each other's way
 const DECK_LOW = 0.11;                             // on a bridge the rails lie this much nearer to the deck (0.13, bridges.js)
 const RAIL_Y = 0.24;                               // rail top above heightAt (roads.js 0.18 + terrain-drape.js 0.06)
 const MAX_TURN = 1.1;                              // rad; sharper joints are switches taken backwards
@@ -238,7 +239,8 @@ export default {
     /** Free track (m) in front of the tram: other trams, junctions to give way at, cars, the bike. */
     function clearAhead(t) {
       let free = clearJunction(t, trams, LOOKAHEAD);
-      const near = trams.filter((o) => o !== t && o.state !== 'away' && Math.hypot(o.x - t.x, o.z - t.z) <= LOOKAHEAD + 2 * LENGTH);
+      // Not one whose front is beside ours, on a track next to this one: neither is ahead of the other, and both would wait for good.
+      const near = trams.filter((o) => o !== t && o.state !== 'away' && Math.hypot(o.x - t.x, o.z - t.z) <= LOOKAHEAD + 2 * LENGTH && Math.hypot(o.body[0] - t.body[0], o.body[1] - t.body[1]) > BESIDE);
       const p = ctx.mode === 'ride' ? ctx.player.position : null;
       const bike = p && Math.hypot(p.x - t.x, p.z - t.z) < LOOKAHEAD + LENGTH;
       // Cars give way to trams (traffic.js), but one in a queue may stand across the track, or drive ahead on it.
@@ -251,7 +253,7 @@ export default {
         sample(t, t.s + d, tmp);
         for (const o of near) for (let k = 0; k < o.body.length; k += 2) {
           const b = o.body, dx = b[k] - tmp.x, dz = b[k + 1] - tmp.z;
-          if (dx * dx + dz * dz > 3.2 * 3.2) continue; // body points are 5 m apart: 3.2 m covers the gaps
+          if (dx * dx + dz * dz > BESIDE * BESIDE) continue; // body points are 5 m apart: BESIDE covers the gaps
           // A tram facing us here is on the opposite track: pass it, however close that track is mapped.
           const i = Math.min(k, b.length - 4), hx = b[i] - b[i + 2], hz = b[i + 1] - b[i + 3];
           if (hx * tmp.dx + hz * tmp.dz < 0) continue;

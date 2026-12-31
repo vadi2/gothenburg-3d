@@ -114,6 +114,21 @@ try {
       if (left.length) stuck.push(left.map(({ t }) => `line ${t.line.n} at ${R(t.body[0])}, ${R(t.body[1])}`).join(' and '));
       await new Promise((q) => { setTimeout(q); });
     }
+    // At Drottningtorget the tracks of lines 3 and 4 lie 3 m apart for a while: with their fronts side by side neither is ahead of the other, and both go on, before the safety net takes one off.
+    const pair = [3, 4].map((n) => {
+      const t = list.find((o) => o.line.n === n), best = [Infinity, 0];
+      for (const { e, from } of t.round.steps) for (let i = 2; i < e.pts.length; i += 2) {
+        const [ax, az, bx, bz] = e.pts.subarray(i - 2, i + 2), dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz), f = Math.max(0, Math.min(1, ((325 - ax) * dx - (42.5 + az) * dz) / (l * l))), d = Math.hypot(ax + dx * f - 325, az + dz * f + 42.5);
+        if (dx > 0 && d < best[0]) best.splice(0, 2, d, from + e.cum[i / 2 - 1] + f * l);
+      }
+      return { t, at: best[1] };
+    });
+    for (const t of list) Object.assign(t, { state: 'away', dwell: 1e9 });
+    for (const { t, at } of pair) put(t, at);
+    ctx._update(0.001);
+    const abreast = Math.hypot(pair[0].t.body[0] - pair[1].t.body[0], pair[0].t.body[1] - pair[1].t.body[1]);
+    let together = 0;
+    for (; together < 30 && pair.some(({ t, at }) => t.round.steps[t.first].from + t.s < at + 40); together += STEP) ctx._update(STEP);
     list.forEach((t, i) => { // the page as it was, for the next test
       const { body, cars: were, ...rest } = before[i];
       Object.assign(t, rest); t.body.set(body); t.cars.forEach((c, k) => Object.assign(c, were[k]));
@@ -122,7 +137,7 @@ try {
     ctx.player.position.copy(spot);
     ctx._update(0.001);
     ctx._idle = idle; ctx.crowd = crowd;
-    return { places, stuck, into: [...into], most, longest, trams, meets: meets.length, missed: [...new Set(missed)], lacking, taken: (ctx.trams.restarts ?? 0) - restarts };
+    return { places, stuck, into: [...into], most, longest, trams, meets: meets.length, missed: [...new Set(missed)], abreast, together, lacking, taken: (ctx.trams.restarts ?? 0) - restarts };
   }, { given: how === 'read' && file ? JSON.parse(readFileSync(file, 'utf8')) : null, LONGEST, STEP });
   if (how === 'write') writeFileSync(file, JSON.stringify(r.places));
   const say = (l) => `${l.length}: ${l.slice(0, 8).join('; ') || 'none'}`;
@@ -131,6 +146,7 @@ try {
   check('a tram on every way', !r.lacking.length, say(r.lacking));
   check('everybody gets through', !r.stuck.length && !r.taken, `${r.taken} taken off the tracks; the slowest took ${Math.round(r.longest)} s; not through: ${say(r.stuck)}`);
   check('no tram is in another', !r.into.length, say(r.into));
+  check('two side by side on neighbouring tracks both go on', r.abreast < 3.2 && r.together < 30, `${r.abreast.toFixed(2)} m apart, ${Math.round(r.together)} s`);
   const errors = await city.errors();
   check('no errors', !errors.length, errors.join('; ') || 'none');
 } finally { await city.close(); }
