@@ -201,6 +201,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [rosenlund-canal.md](rosenlund-canal.md) | Feskekörka is brick; the canal has a floating restaurant, steps, boats and rows of parked cars; Draken is a slab, twice as deep as in the game |
 | [hisingen-compared.md](hisingen-compared.md) | Lindholmen's dock in blue-green glass, a shipyard hall painted in all colours, a tin sauna on legs, a brick market hall, World of Volvo |
 | [lundby-school.md](lundby-school.md) | West of Kvillebäcken: the roof and yard of Lundbyskolan, the open-air theatre with ten rows of benches, a preschool's two yards, four slabs with orange dormers |
+| [kvillebacken-play.md](kvillebacken-play.md) | The two playgrounds by Kvillebäcken, the pads and the worn oval in Fjärdingsparken, a preschool's pits of sand, the copper roof of Hisinge Hus |
 | [lundby-works.md](lundby-works.md) | The factory ground at Lundby: a wide brick shaft beside a low eight-sided house; the ball-bearing works of about 1915; the works of 1918 with its tower, shaft and office wing |
 | [vasakyrkan.md](vasakyrkan.md) | The granite church of 1909: heights, tower from bottom to top, north side, roofs |
 | [parks-and-liseberg.md](parks-and-liseberg.md) | The pond in Slottsskogen is a dark mirror beside an apricot house; paths without edges; the Botanical garden's beds; Liseberg's gate, round hall and harbour close up; a crooked tower in Lundby |
@@ -298,6 +299,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [moat-sides.md](moat-sides.md) | The moat's two shores: rough stone slope and lawn towards the parks, boulder wall with flat slabs towards the town; steps still missing |
 | [lilla-bommen-boats.md](lilla-bommen-boats.md) | The large passenger boats at Lilla Bommen's east quay; the floating car park that has left |
 | [moat-boat-and-the-book.md](moat-boat-and-the-book.md) | A white restaurant boat in the moat (built since); The Book's dark tower; Gathenhielmska huset in boards; a brick hall at the sugar works; the fog from 450 m; the gravel, old trees and stage floor beside Stora Teatern |
+| [gas-station-tunnel-end-bryggaregatan.md](gas-station-tunnel-end-bryggaregatan.md) | The gas station at Falutorget, where the railway tunnel ends at Gullbergsvass, and the old house by Bryggaregatan, from above |
 | [heat-plant.md](heat-plant.md) | The plant at Rosenlund: its parts, colours and the chimneys' heights |
 | [frihamnen.md](frihamnen.md) | The church of 2023, Magasin D, E and 113, the banana shed and the pavilions on the pier |
 | [klippan.md](klippan.md) | The brewery that became a hotel, its tower and the houses on the quay; the sugar works, the office of 1913 and the kiln; Sjömagasinet with its terrace |
@@ -332,6 +334,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [linnegatan.md](linnegatan.md) | Brick fronts with towers, onion domes and gables behind front gardens, house by house; hardly any white plaster |
 | [haga.md](haga.md) | Block by block: which houses are wood, brick, plaster or landshövdingehus, their floors and years |
 | [pustervik.md](pustervik.md) | The three blocks between the canal and Norra Allégatan: Adventskyrkan, the cinema corner, the houses of 1860 and 1870 |
+| [jarntorget-brick.md](jarntorget-brick.md) | The brick house with three turrets on Järntorget: floors, stripes, gables, balconies, heights measured in a photo from the air |
 | [roda-bryggan.md](roda-bryggan.md) | Three new houses of 2022 by the canal at Järntorget, in stone, plaster and brick, floor by floor; the warehouse of 1859 beside them close up |
 | [handelshogskolan.md](handelshogskolan.md) | The school of business: a new house of grey concrete where the brick wings stood, the marble tower beside it, pale houses of 1995 round the yard |
 | [kommendantsangen.md](kommendantsangen.md) | Block by block between Linnégatan and Övre Husargatan, and the red and yellow brick houses along Carl Grimbergsgatan |

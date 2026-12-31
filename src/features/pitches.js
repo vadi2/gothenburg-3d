@@ -65,6 +65,8 @@ import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
 import { CARE_GROUND } from '../yards/care-home-court.js';
 import { KAGGELED_GROUND, KAGGELED_SQUARE } from '../yards/kaggeledstorget.js';
 import { KEILLERS_GROUND } from '../yards/keillers-pond-ground.js';
+import { CREEK_PLAY_GROUND } from '../yards/kvillebacken-play.js';
+import { FJARDINGS_GROUND } from '../yards/fjardings-play.js';
 import { DANCE_FLOOR } from '../yards/kvillebacken-dance.js';
 import { LUNDBY_GROUND } from '../yards/lundby-grounds.js';
 import { WILD_GROUND } from '../yards/lundby-wild.js';
@@ -128,6 +130,7 @@ const SURFACES = {
   parkgravel: ['#5d4e4a', GRAVEL, '#ffffff', 0], // porphyry: yards/keillers-pond-ground.js
   schoolslab: ['#968a86', ASPHALT, '#ffffff', 0], schoolline: ['#b0b1ab', ASPHALT, '#ffffff', 0], // yards/slab-floors.js
   schoolasphalt: ['#3b3b40', ASPHALT, '#ffffff', 0], // the yard of Rambergsskolan: yards/ramberg-yard-ground.js
+  coral: ['#c0614f', ASPHALT, '#ffffff', 0], seafoam: ['#58b0ac', ASPHALT, '#ffffff', 0], leafrubber: ['#5a8250', ASPHALT, '#ffffff', 0], // rubber: yards/kvillebacken-play.js, fjardings-play.js
   dancepurple: ['#8a4a8c', ASPHALT, '#ffffff', 0], // yards/kvillebacken-dance.js
   grating: ['#2d2f30', ASPHALT, '#ffffff', 0], // yards/frihamnen-paint.js
   gridstone: ['#6f6860', ASPHALT, '#ffffff', 0], playred: ['#b0354c', ASPHALT, '#ffffff', 0], // painted games: yards/ramberg-yard-ground.js
@@ -144,6 +147,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ['gravel', [[1250.8, 345], [1281.2, 341.3], [1284, 341], [1284, 352], [1279, 354], [1276.6, 356], [1273, 357], [1272.6, 360], [1271, 359.6], [1266, 359.6], [1262.8, 361], [1260.6, 357.5], [1259.8, 361.8], [1252.5, 362.6], [1251.6, 352]]],
   ...KARRALUND_GROUND,
   ...BRUNNSBO_GROUND,
+  ...CREEK_PLAY_GROUND, ...FJARDINGS_GROUND,
   ...DELSJON_GROUND, ...ZOO_CAFE_GROUND,
   // The painted ball court south of Björkekärr's slabs, after the aerial photo of 2025 (pipeline/painted_court.py), without its butterflies.
   ['teal', [[2636.9, 2545.3], [2638.2, 2544.9], [2636.6, 2554.7], [2634.3, 2554.8]]],
