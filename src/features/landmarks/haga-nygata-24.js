@@ -20,7 +20,7 @@ const EAVE = 12.7, TOP = EAVE + 2.6, LOW = 3.55; // LOW: the ledge over the grou
 const [HUSAR, NYGATA] = [edge(PLAN[0], PLAN[1]), edge(PLAN[1], PLAN[2])];
 const PAIRS = [3, 24], SINGLE = spread(5.2, 21.8, 6), SIDE = spread(0.6, 14.6, 5), GAP = 0.8; // middles of the windows from the northern end of Husargatan and from the corner; those of a pair stand `GAP` to each side
 const BAY = { c: [0.45, -0.7], r: 1.3 };
-const SHOPS = [[NYGATA, [3, 7.9], 5.5], [NYGATA, [14, 19.6], 16.8], [HUSAR, [2, 7.4], 4.7]], WAY_IN = 23.6, PASSAGE = 10.98; // the map's footway into the yard
+const SHOPS = [[NYGATA, [3, 8.25], 6], [NYGATA, [14, 19.6], 16.8], [HUSAR, [2, 7.4], 4.7]], WAY_IN = 23.6, PASSAGE = 10.98; // the map's footway into the yard
 
 export default [{ name: 'Haga Nygata 24, corner house with a round bay', at: [-408, 980], origin: O, heading: 0, door: at(NYGATA, WAY_IN, 0.6), build: house,
   shops: SHOPS.map(([e, ts, door]) => counter(e, ts, door, 2.75, EAVE, true, { y: 3.12, out: 0.08 })) }];
@@ -81,7 +81,7 @@ function house(p, f, drop) {
     for (let i = 0; i + 1 < all.length; i++) { const a = all[i] + 0.98, b = all[i + 1] - 0.98; if (b - a < 0.4) continue; for (const [y0, y1] of [[10.8, 10.88], [12.0, 12.08]]) field(f, e, STRIPE, a, b, y0, y1, 0.015); for (const t of [a, b - 0.08]) field(f, e, STRIPE, t, t + 0.08, 10.88, 12.0, 0.015); }
     for (const t of singles) { for (const s of [-1, 1]) F.block(t + s * 0.8, 0.16, 12.0, 12.45, 0.24, RELIEF); arch(f, e, t, EAVE - 0.22, 1.5, 0.28, 0.16, LEDGE, 0.36); }
     const free = pairs.length ? [[pairs[0] + 1.95, pairs[1] - 1.95]] : [[0, L]]; for (const [a, b] of free) { F.block((a + b) / 2, b - a, 12.45, 12.58, 0.2, LEDGE); F.block((a + b) / 2, b - a, 12.58, EAVE, 0.34, LEDGE); }
-    for (const t of pairs.length ? [pairs[0] + 2.1, pairs[1] - 2.1] : [0.3]) if (!over(t)) F.drain(t, LOW + 0.3, EAVE - 0.1, PIPE, 0.27);
+    for (const t of pairs.length ? [pairs[0] + 2.1, pairs[1] - 2.1] : [0.3]) if (!over(t)) { F.drain(t, LOW - 0.14, EAVE - 0.1, PIPE, 0.27); F.drain(t, -drop, LOW - 0.1, PIPE, 0.12); } // set back under the ledge
     // The ground floor: plaster over a foot of granite, shop windows with a door between them.
     for (const [w, ts, d] of SHOPS) if (w === e) { for (const t of ts) { F.window(t, 0.7, 2.3, 2.05, { frame: OAK, bar: OAK, fw: 0.1, out: 0.04, bars: [2, 1], lit: 1, shop: true }); } F.door(d, 2.75, 1.15, { frame: OAK, glass: OAK, bar: OAK, fw: 0.1, out: 0.04, bars: [1, 1], door: true, panes: true }); F.keep(d - 0.7, d + 0.7, -9, 3); }
     if (e === NYGATA) { F.door(WAY_IN, 2.8, 1.3, { frame: PLASTER, glass: OAK, bar: OAK, fw: 0.16, out: 0.06, bars: [1, 1], door: true, panes: true }); F.keep(WAY_IN - 0.8, WAY_IN + 0.8, -9, 3); }
