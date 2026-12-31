@@ -75,7 +75,7 @@ Seen [vastlanken], summer and spring sun.
 | Customs and warehouse, 1864–66 | -442,-49 | Yellow brick `#dacaba` sun, `#95887a` shade, round-arched windows, low wing with large arches; part by part in [The river front](river-front.md) | Pale zinc `#eeefed`, hipped |
 | Residenset, Södra Hamngatan 1, 1650 | -407,162 | **Pale pink plaster** `#efe0d5` sun, the wing beside it light grey `#bab0b0`; three floors | Black-green sheet with chimneys, round-arched stone doorway, flag |
 | Wijkska huset, Lilla Torget, 1851 | -336,174 | White, five floors | **White round tower** on the corner, flat brim, hardly a cone: [The river front](river-front.md) |
-| Sankt Eriksgatan 4, 1871 | -142,-260 (o) | Grey-white plaster `#777476` shade, three floors, four flat pilasters in the middle | Wine-red chimneys, low roof; four shop windows with dark awnings in arched openings |
+| Sankt Eriksgatan 4, 1871 | -142,-260 (o) | Grey-white plaster `#777476` shade, three floors, four flat pilasters in the middle | Wine-red chimneys, low roof; four shop windows with dark awnings in arched openings; straight openings with green awnings in [Higab's photo](higab-houses.md) |
 | Sankt Eriksgatan 3, 1871 | -179,-261 (o) | Yellow patterned brick `#837975` shade, two floors on a high cellar | Red roof with one long strip of dormers |
 | Kvarnberget, 1903–04 | -241,-200 (o) | Yellow brick with **red-brown bands** `#e7d2c5` sun, stacks of small dark balconies | Stands on **bare rock** `#95857a` with bushes, above a concrete retaining wall `#d2bfb1` with a white railing |
 | Navigation school, 1862 and 1916 | -262,-159 (o) | Red brick on granite | High tower with clocks, masts |

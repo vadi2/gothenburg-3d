@@ -487,6 +487,18 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | mill-square | [higab.se, Esperantoplatsen 7-9](https://www.higab.se/vara-hus/esperantoplatsen-7-9/) | not stated, © Higab (a) | not dated, autumn, before 2023 (a, file folder May 2023) | The eastern end and yard side of the old spinning mill, café tables | about -640,545 / 310 (a) |
 | mill-night | [goteborg.com, Esperantoscenen](https://www.goteborg.com/en/places/esperantoscenen) | not stated, © | not dated, night | Eastern end and street side of the mill, blind arch, bike-share stand | about -640,512 / 235 (a) |
 | glade | [e-flux](https://www.e-flux.com/announcements/581936/conny-karlsson-lundgren-gl-ntan), [the artist's page](https://karlssonlundgren.cargo.site/the-glade) | Lo Birgersson, Claudia Schaper, © | Nov 2023 (a) | The pink monument from above and close, behind it the mill's yard side | about -660,568 / 315 (a) for the one with the mill |
+| musikens-hus | [higab.se, Musikens Hus](https://www.higab.se/vara-hus/musikens-hus/) | not stated, © Higab (a) | not dated | Long front and short end, street signs readable | the crossing north of the house, facing south (a) |
+| regionarkivet | [higab.se, Regionarkivet](https://www.higab.se/vara-hus/otterhallegatan-5/) | not stated, © Higab (a) | not dated | Eastern end from the street | about -395,262 / 285 (a) |
+| sahlgrenska-huset | [higab.se, Sahlgrenska huset](https://www.higab.se/vara-hus/sahlgrenska-huset/) | not stated, © Higab (a) | not dated | The whole front from the quay | about -156,108 / 0 (a) |
+| sankt-eriksgatan | [higab.se, Sankt Eriksgatan 4](https://www.higab.se/vara-hus/sankt-eriksgatan-4/) | not stated, © Higab (a) | not dated, 1990s by the cars (a) | Corner and long front | not worked out |
+| langgatan-10 | [higab.se, Första Långgatan 10](https://www.higab.se/vara-hus/forsta-langgatan-10/) | not stated, © Higab (a) | not dated | The front to the tram street | about -985,770 / 185 (a) |
+| kapten-hansson | [higab.se, Kapten Hanssons hus](https://www.higab.se/vara-hus/kapten-hanssons-hus/) | not stated, © Higab (a) | not dated | The long front over its hedge, summer | not worked out |
+| hantverkshuset | [higab.se, Hantverkshuset Stampen](https://www.higab.se/vara-hus/hantverkshuset-stampen/) | not stated, © Higab (a) | not dated | Long side, blind end and the wing behind | not worked out |
+| hagapojkarna | [higab.se, Hagapojkarnas hus](https://www.higab.se/vara-hus/hagapojkarnas-hus/) | not stated, © Higab (a) | not dated | House, hedge and street of setts, autumn | not worked out |
+| idrottsgarden | [higab.se, Idrottsgården](https://www.higab.se/vara-hus/idrottsgarden/) | not stated, © Higab (a) | not dated | Barn and house from the crossing, summer | not worked out |
+| kinesiska-muren | [higab.se, Skeppsbron 4](https://www.higab.se/vara-hus/skeppsbron-4/) | not stated, © Higab (a) | not dated | Two upper floors and copper dormers of one side | not worked out |
+| kronans-bryggeri | [higab.se, Kronans bryggeri](https://www.higab.se/vara-hus/kronans-bryggeri/) | not stated, © Higab (a) | not dated, 1990s by the cars (a) | Corner and long front along the tram street | not worked out |
+| lundbybadet | [higab.se, Gamla Lundbybadet](https://www.higab.se/vara-hus/gamla-lundbybadet/) | not stated, © Higab (a) | not dated | Stepped gable and long side, from above | not worked out |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)
