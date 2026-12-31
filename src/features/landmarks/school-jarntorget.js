@@ -37,7 +37,7 @@ function school(p, f, drop) {
   const o = { frame: JOINT, fw: 0.05, out: 0.02, bar: SASH, bars: [1, 2], lit: 0.4, depth: 0.16 }, win = (x, z, n, y, w, h) => { f.window(x, z, ...n, y, w, h, o); f.block(x, z, ...n, w + 0.16, y - 0.12, y, 0.07, JOINT); };
   f.walls(ring, -drop, B, FOOT); f.walls(ring, B, EAVE, BRICK); f.band(ring, B, B + 0.12, 0.06, FOOT); f.band(ring, EAVE - 0.3, EAVE - 0.12, 0.1, BRICK); f.band(ring, EAVE - 0.12, EAVE + 0.08, 0.3, GREEN);
   // Tiled lower slope, a flat roof behind it with a railing between little copper chests.
-  const lip = p.grow(ring, 0.28), high = p.grow(ring, -1.15); p.walls(lip, EAVE + 0.08, TOP, TILE, high); f.quad(GREEN, ...high.map(([x, z]) => [x, TOP, z]), UP);
+  const lip = p.grow(ring, 0.28), high = p.grow(ring, -1.15); p.walls(lip, EAVE + 0.08, TOP, TILE, high); f.quad(paint('#8a8783', 'roofing'), ...high.map(([x, z]) => [x, TOP, z]), UP);
   for (const e of edges(high)) {
     const n = Math.max(2, Math.round(e.len / 3)), N = [e.n[0], 0, e.n[1]];
     for (let i = 0; i <= n; i++) { const [x, z] = at(e, (e.len * i) / n); if (i < n && !(x > -8 && x < 7)) p.box(0.62, 0.75, 0.62, GREEN, x, TOP + 0.35, z); }

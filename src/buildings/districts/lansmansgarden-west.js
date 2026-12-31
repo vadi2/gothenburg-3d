@@ -3,6 +3,7 @@
 // have the colour of those that do. East of here: biskopsgarden.js. docs/reference/lansmansgarden-west.md.
 import { INDUSTRY, LAMELLA, WOOD } from '../styles.js';
 import { LONG_NORTH, LONG_SOUTH } from './lansmansgarden-roofs.js';
+import { settleSteps, STEPS } from './lansmansgarden-steps.js';
 import { LOOKS as DECKS } from './parking-west.js';
 import { houseAt, nameLooks, settleHouses } from './settle.js';
 
@@ -43,7 +44,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('lansman', [
   [-4116, -3653.5, edged('#8fd0bf', '#4b5157', [[-4116.5, -3727], [-4114.5, -3698], [-4113, -3680], [-4113.5, -3662], [-4113.5, -3644], [-4115, -3626], [-4116.5, -3608], [-4117.5, -3597], [-4120, -3578]])],
   [-4114.2, -3492.2, edged('#b8505a', '#474c51', [[-4102.4, -3533.2], [-4107.3, -3517], [-4111, -3500.5], [-4115, -3484], [-4120, -3468.6], [-4124.5, -3454]])],
   [-4175.9, -3386.4, edged('#b8505a', '#474c51', [[-4165, -3407], [-4173, -3392], [-4179.6, -3376], [-4187, -3363]])],
-  ...of(pitched(PEACH, '#7a574b', { plain: 0 }), [[-4100.1, -3554.8], [-4102.3, -3542.4], [-4127.6, -3444.2], [-4130.6, -3434.8], [-4157.2, -3430.6], [-4161.5, -3419.1], [-4092.5, -3564]]),
+  ...of(low(PEACH, '#a59a8c', { plain: 0, cap: '#7a574b', board: 0.4, noPlant: 1 }), STEPS), [-4092.5, -3564, pitched(PEACH, '#7a574b', { plain: 0 })],
   // Beside them a hall for cars under orange sheet, three rows of garages under brown tiles, and sheds
   [-4033.5, -3557.5, { style: INDUSTRY, walls: ['#cdb193'], roof: 'hipped', tiles: 1, pitch: 0.3, felt: '#c98569' }],
   ...of({ style: INDUSTRY, walls: ['#a88a76'], roof: 'gabled', tiles: 1, pitch: 0.4, felt: '#94685a' }, [[-4100.5, -3460], [-4089.5, -3454], [-4075.5, -3451]]),
@@ -84,6 +85,7 @@ export const FLOORS = [[-4057, -3273, 49.3], [-4039, -3212, 55.4]];
 
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
+  settleSteps(buildings);
   for (const b of buildings) {
     const look = LOOKS[b.look];
     if (!look) continue;

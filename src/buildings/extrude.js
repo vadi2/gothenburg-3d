@@ -233,9 +233,10 @@ export const extruder = {
         const but = style === LANDSHOVDING ? ROUND : -1;
         seed = Math.floor(j3 * 255);
         if (seed === but) seed++;
-        // Works look worn more often than houses, and in the streets people know no house does.
-        if (style === INDUSTRY && (j * 7877) % 1 < WORN_WORKS) seed = wornSeed(seed, true);
-        else if (style !== INDUSTRY && Math.hypot(x0, y0n) < KNOWN) seed = wornSeed(seed, false, but);
+        // Works look worn more often than houses, and in the streets people know no house does. An open parking deck is no works.
+        const isWorks = style === INDUSTRY && !look?.paved;
+        if (isWorks && (j * 7877) % 1 < WORN_WORKS) seed = wornSeed(seed, true);
+        else if (!isWorks && Math.hypot(x0, y0n) < KNOWN) seed = wornSeed(seed, false, but);
       }
 
       const ov = roof.kind !== 'flat' && area > 40 && !look?.trim && (look?.eaves ?? EAVES[style]) || 0;

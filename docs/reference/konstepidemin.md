@@ -11,7 +11,7 @@ a photo of 1907 on konstepidemin.se; the city's aerial photo of 2025 for outline
 | Isolation ward -525,1906 | Same brick (1907), green roof | photo of 1907, aerial |
 | Konstepidemins väg 6, -589,1912 | Grey upright boards with battens above dark grey pebble-dash, red tiles, gable to the road | colour photo |
 | The Blue House -580,1832 | Timber: dark blue boards with white battens, white roof. In 1907 a dark barrack | colour photo, name on the map |
-| Pavilions of 1906, -544,1853 and -533,1834 | Timber, one floor, a door to each room, pale walls; white roof and green roof | programme, aerial |
+| Pavilions of 1906, -544,1853 and -533,1834 | Timber, one floor, a door to each room, pale walls; white roof and green roof. The white one is two halls in line and a third across them, up to the green one | programme, aerial, the city's base map (eaves about 4.2 m) |
 | House at the lower gate -472,1868 | Pale brick, one floor, four slopes; now red tiles | photo of 1907, aerial |
 | Staff homes -460,1849 | A free-standing landshövdingehus of 1920, hipped roof | programme |
 | Lying-in hospital -744,1822 | 1896 to 1900: three floors over a high cellar, red brick, brown-black glazed bricks in the top floor, a gable with a round window, dark roof | programme with photo |
