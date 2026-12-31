@@ -43,7 +43,7 @@ Built in `src/buildings/districts/tradgardsgatan.js`; the outlines were cut in `
 - **(308,238)**, whose walls are in `stora-nygatan.js`: clay-coloured sheet that rises from the eaves at Stora Nygatan (16.1) to the yard (19.4), a red slope to the lane in the north, and two round stair tops by the yard, about 7 and 4 m across.
 
 ## Blocks under one lid (row 313)
-**Built** in `src/buildings/districts/kungsgatan-roofs.js`, all but Lilla Torget, which has models. *Guesses*: how high each level stands over the eaves, read only off the shadows. On this aerial photo roofs of 11 m lean about 2.5 m to the north; the pieces are shifted back by that.
+**Built, looked at on bc27509d8: right in outline, levels and colours.** `src/buildings/districts/kungsgatan-roofs.js`, all but Lilla Torget, which has models. *Guesses*: how high each level stands over the eaves, read only off the shadows. On this aerial photo roofs of 11 m lean about 2.5 m to the north; the pieces are shifted back by that. The two glass pyramids are flat grids of glass in the game.
 Game: each from 149 m up, straight down.
 
 | Block | Real | Game |
@@ -82,13 +82,14 @@ Game: 1185,630 from 55 m up facing north, pitch -30; 1200,540 from 149 m up, str
 - Walls were not looked at.
 
 ## The design school's hall has a pyramid ringed with glass (426,857; row 318)
-**Built** in the same file: the pyramid 2.8 m high (a guess). The old house in front is as before.
+**Built** in the same file: the pyramid 2.8 m high (a guess). The old house in front is as before (bc27509d8): pale grey sheet.
 Game: 435,855 from 149 m up, straight down. That it is the design school's is from memory (a).
 - *Game*: one flat pale beige lid with two boxes behind a pale grey roof with small roof windows.
 - **Real**: pale grey sheet, and on it at about (432,847) a **low pyramid of about 24 m with a round knob on top and a band of roof windows all round its foot**; a lower grey roof in the north-east.
 - The old house in front, along Kristinelundsgatan (442,872): dark slate between edges of **bright green copper**, a tall gable at each end with a green curved top, a long glass roof on the inner slope, chimneys.
 
 ## Mini-golf in the park by Nya Allén (-10,765; row 319)
+**Built, looked at on bc27509d8**: the leaf of turf, the round place, the hut; the mounds are fainter than the real ones. *Game* below is how it was.
 Game: -5,760 from 149 m up, straight down; -13,790 from 6 m up facing north.
 - *Game*: a lawn inside a loop of path.
 - **Real, both years**: a course in the shape of a leaf, about 40 x 32 m, pointed at the north-eastern end: **one floor of green artificial turf with rolling mounds**, bowls and small white marks, in the middle a round paved place of about 5 m (-8,768) with a path to it from the east, all inside a brown path with posts along its edge.
@@ -96,11 +97,12 @@ Game: -5,760 from 149 m up, straight down; -13,790 from 6 m up facing north.
 
 ## Play places and yards (row 320)
 - Trädgårdsföreningen (452,300): **right since #2761** (799b759cc): green rubber between the paths, red fields with wavy edges.
-- **Kungshöjd (-566,568)**. Game: -560,562 from 60 m up; -535,585 from 8 m up facing yaw 310. *Game*: one floor of earth with two sand boxes, swings, a net and two huts. Real in 2025, all new since 2021: a **green field**, turf or rubber, about 16 x 14 m in the north-west (-582,562) with a hut, a strip of pale sand along the north-eastern edge with climbing things in it, the rest a pinkish brown floor with a long wooden play thing, benches and three round nets or nest swings.
+- **Kungshöjd (-566,568)**, **built, looked at on bc27509d8**: green field, strip of sand, wooden play things, benches; its floor is grey, the real one pinkish brown. Before it was built, *game* from -560,562 from 60 m up; -535,585 from 8 m up facing yaw 310. *Game*: one floor of earth with two sand boxes, swings, a net and two huts. Real in 2025, all new since 2021: a **green field**, turf or rubber, about 16 x 14 m in the north-west (-582,562) with a hut, a strip of pale sand along the north-eastern edge with climbing things in it, the rest a pinkish brown floor with a long wooden play thing, benches and three round nets or nest swings.
 - **The nursery by Burgården (1205,325)**. Game: 1205,325 from 60 m up. *Game*: asphalt that ends ragged in the lawn, some trees. Real: a **fenced yard of about 30 x 35 m on pale sand** with round planted beds and wooden things to climb on, in 2025 a green rubber corner. The house beside it has curved roofs, smooth, in the game broken into flats.
 - **South of the long school (1208,636)**. Game: 1208,633 from 60 m up. *Game*: slabs, bits of lawn and a car park right along the wall. Real: a fenced strip about 14 m deep along the school, with blue and green rubber rounds at about (1200,640) and (1214,636), hedges and beds, since 2021 paved in red; then a paved lane with few cars. The school's roof is **two gables side by side with a strip of glass between them**, not one wide one.
 
 ## Front gardens on Geijersgatan (520,1094; row 321)
+**Built, looked at on a build without #2810** (ee17d7976): lawns, hedges, paved ways. *Game* below is how it was.
 Game: 540,1092 from 60 m up, straight down. The walls are on [Arkivgatan's page](arkivgatan.md).
 - *Game*: striped slabs from the wall to the kerb.
 - **Real, both years**: along the whole row, x 482 to 561, **small lawns behind low hedges**, 5 to 6 m deep, with a paved way to each door between them; at the eastern end a terrace, under a white tent in 2021.
@@ -110,8 +112,8 @@ Built since: Parkgatan's church house (its flat roof red-brown in a red rim; the
 
 | Place | Real | Game |
 |---|---|---|
-| The old stable on Magasinsgatan (-250,505) | Between the hall and the orange roof lie **a sunk dark strip with a long narrow skylight and a hall under a curved roof**, dusky pink, with two pale skylights end to end; the hall's sheet is brick red to pink; the western part is flat and red with machines | The long skylights are there, but in one dark wine-red sheet over all of it |
-| The school yard south of it (-247,552) | A yard of pale sand with trees and a fence | Asphalt and slabs |
+| The old stable on Magasinsgatan (-250,505) | Between the hall and the orange roof lie **a sunk dark strip with a long narrow skylight and a hall under a curved roof**, dusky pink, with two pale skylights end to end; the hall's sheet is brick red to pink; the western part is flat and red with machines | Right since 31 December (T23): sunk roof, curved hall, red western part; heights of the two are guesses |
+| The school yard south of it (-247,552) | A yard of pale sand with trees and a fence | Built: sand (a6446ce70) |
 | Parkgatan's church house (-190,879) | Red sheet with a dozen vents, a lower red-brown hall beside it ([more](viktoriagatan.md)) | Pale mint with a cream rim |
 | Katrinelundsgymnasiet, wing by Skånegatan (1121,412) | One even dark blue-grey gable, `#4d626f`, vents and hatches in a row along the ridge | Pale blue, hatches at the eaves |
 

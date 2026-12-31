@@ -19,7 +19,7 @@ Photo [art-alstromer]. The square at the western end of Stora Hamnkanalen, passe
 - **The lawn** is right in the north in the game; in the south it should reach about 3 m further, to a line from about (-303,192) to (-270.4,182.8) (m, 2021), so that the tree at (-299.6,188) stands in grass, not on paving. The trees
   are right but for one: at (-300,180.8) neither year shows any.
 
-*Game* (-283,158 facing yaw 205): the whole triangle is lawn with five trees, nothing in the middle. From above: (-290,176).
+*Game* (-283,158 facing yaw 205): the paved place is there (bc27509d8), without its kerb and without the statue. From above: (-290,176).
 
 ## The rock and the rope, between Nordstan and Central Station (316,-166; row 221)
 Photo [art-rock]. "Bohuslän" by Claes Hake, 1983, here since 2009 (w). Thousands walk past it daily.
