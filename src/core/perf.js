@@ -75,8 +75,8 @@ export function optimiseScene(ctx, warm) {
 
   const smaller = [new WeakMap(), new WeakMap()]; // attribute -> the packed one, or itself: several meshes may share it. The second: with exact colours
   /** Its attributes in less memory, and the corners of our own models (landmark-kit.js), paving and pitches once instead of once per triangle. Not what changes. */
-  function pack({ geometry: g, name: meshName, isInstancedMesh = false }) {
-    const exact = isInstancedMesh || meshName === LAID; // cars/rubber.js finds a hubcap by its colour
+  function pack({ geometry: g, name: meshName, material, isInstancedMesh = false }) {
+    const surface = material.userData?.surface ?? meshName, exact = isInstancedMesh || surface === LAID; // cars/rubber.js finds a hubcap by its colour
     const { attributes } = g, still = (a) => !a.isInstancedBufferAttribute && !a.isInterleavedBufferAttribute && !a.version && a.usage === THREE.StaticDrawUsage;
     if ((attributes.aKind || LOOSE.has(meshName)) && !g.index && !g.userData.tiles && !g.isInstancedBufferGeometry && Object.values(attributes).every(still)) {
       const fewer = shared(attributes);
@@ -87,7 +87,7 @@ export function optimiseScene(ctx, warm) {
     }
     for (const name in attributes) {
       const a = attributes[name];
-      if (name === 'position' || (name === 'color' && CODED.has(meshName)) || !still(a)) continue;
+      if (name === 'position' || (name === 'color' && CODED.has(surface)) || !still(a)) continue;
       const made = smaller[+exact];
       if (!made.has(a)) { const to = packed(name, a, exact); made.set(a, to ? toAttribute(THREE, to) : a); }
       attributes[name] = made.get(a);
