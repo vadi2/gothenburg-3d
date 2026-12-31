@@ -26,7 +26,7 @@ HALLS = {"church", "cathedral", "chapel", "sports_centre", "sports_hall", "stadi
          "garage", "garages", "shed", "hut", "kiosk", "service", "toilets", "boathouse"}
 WORK = {"office", "commercial", "retail", "hotel", "hospital", "school", "university", "public", "civic", "industrial", "warehouse", "parking"}
 # Counts that a photograph contradicts, or that the map lacks: [x, y, floors] as in floors.json, or None for "as if nobody had counted".
-BY_HAND = [  # Kyrkbyn's four high houses (blocks/eketragatan.py), counted on their southern walls in the photo of 2017, docs/reference/kyrkbyn-from-above.md
+BY_HAND = [  # Kyrkbyn's four high houses (blocks/eketragatan.py): seven floors counted on the southern wall of one in the photo of 2017, the others taken to be the same, docs/reference/kyrkbyn-from-above.md
            [-34996, 4107, 7], [-34886, 4100, 7], [-34918, 4012, 7], [-34694, 2786, 7], [-34584, 2779, 7], [-34616, 2691, 7],
            [-35138, 2990, 7], [-35028, 2983, 7], [-35060, 2895, 7], [-35066, 3560, 7], [-34956, 3553, 7], [-34986, 3465, 7],
            [-25832, 310, None], [-4197, -14541, None],  # counted without the floor that stands set back

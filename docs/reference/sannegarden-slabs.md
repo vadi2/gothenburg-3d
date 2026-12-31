@@ -11,4 +11,4 @@ Read off the photos, house by house in `src/buildings/districts/sannegard-slabs.
 - The care home (-2804,-524): one floor, white, orange tiles, small bays outward and a glazed corridor round its garden.
 
 Assumed: the years, the pitch of the roofs (30 degrees), the grey plinth, that the dark walls are red-brown brick, the shade within white and cream, where the doors are.
-Not made: the roofs changed since 2023 in detail (-2937,-501 has more dormers now), the glazed corridor, the long skylights of some houses, the number of chimneys.
+Not made: the roofs changed since 2023 in detail (but -2937,-501 has its new one: [kyrkbyn-from-above.md](kyrkbyn-from-above.md)), the glazed corridor, the long skylights of some houses, the number of chimneys.

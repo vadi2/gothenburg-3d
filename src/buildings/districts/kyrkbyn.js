@@ -11,7 +11,7 @@ const brick = { style: LAMELLA, felt: ORANGE, walls: ['#9c8a63', '#978560', '#a2
 const plaster = (wall, more) => ({ style: LAMELLA, felt: BROWN, walls: [wall], foot: BASE, roof: 'hipped', tiles: 2, ...more });
 const RAILS = { cols: ['#d9d3bd'], every: 3, min: 9 }, WHITE_RAILS = { cols: ['#e3e0d6'], every: 2, min: 9, court: 1 };
 // The high houses are turned by 12 degrees; `at`: their balconies, read off the city's aerial photos of 2017, 2021 and 2025, where the walls to the south and east show.
-const EAST = [0.98, -0.21], SOUTH = [-0.21, -0.98], RENDER = { walls: ['#ded4b8'], brick: 0 };
+const EAST = [0.98, -0.21], SOUTH = [-0.21, -0.98], RENDER = { walls: ['#ded4b8'], brick: 0, pitch: 0.36 }; // a little lower, so that its ridge ends under the eastern half's
 const high = (row, more) => ({ ...brick, felt: FRESH, pitch: 0.37, stack: 0, boxes: { at: [] }, balcony: { cols: ['#e6e4dc'], every: 1, from: 0, ...row }, ...more });
 
 // The two towers by the rock: every floor has its windows a step beside those below, and at the low end of the roof stands a
@@ -28,8 +28,8 @@ const rockTower = (door, ring) => ({
 });
 
 export const LOOKS = {
-  // South of the square: three floors, once in the brick of the high houses, white by 2017 and (Byalagsgatan) 2023, under orange tiles.
-  kyrkLong: plaster('#e0ddd2', { felt: FRESH, roof: 'gabled', stack: 0, balcony: { ...RAILS, cols: ['#e6e4dc'], court: 1 } }),
+  // South of the square: three floors in white plaster under orange tiles. Seven were white by 2017; Byalagsgatan 8 to 12 were yellow brick then, white by 2023.
+  kyrkLong: plaster('#e0ddd2', { felt: FRESH, roof: 'gabled', balcony: { ...RAILS, cols: ['#e6e4dc'], court: 1 } }),
   // The high houses between them: a body from west to east in two halves, in weathered yellow-brown brick, and one from north to south in cream plaster (pipeline/blocks/eketragatan.py).
   kyrkHighWest: high({ to: SOUTH, at: [0.8] }),
   kyrkHighEast: high({ to: EAST, at: [0.14, 0.56] }),
@@ -94,9 +94,9 @@ const HOUSES = [
 
 export function settle(buildings) {
   const n = settleHouses(buildings, HOUSES, LOOKS);
-  for (const b of buildings) if (b.look === 'kyrkLong' || b.look?.startsWith('kyrkHigh')) {
+  for (const b of buildings) if (LOOKS[b.look]) {
     b.tops = houseAt(TOPS, b.r[0])?.[2];
-    if (b.look.startsWith('kyrkHighSouth')) b.gables = 'V'; // its ridge from north to south, over the part that lies under the other roof too
+    if (/^kyrkHigh[ES]/.test(b.look)) b.gables = 'V'; // across the longer side, which for the almost square eastern half is the one from north to south, by 8 cm
   }
   return n;
 }

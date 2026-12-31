@@ -16,13 +16,13 @@ const EAST = [1, 0], WEST = [-1, 0], SOUTH = [0, -1];
 const PENTHOUSE = { style: LAMELLA, walls: [WHITE], roof: 'flat', cap: '#c9c8c2', felt: '#6d6a4c', fresh: 1, seed: 6, balcony: { cols: ['#d6d6d0'], every: 3, to: SOUTH } };
 
 const TOPS = [...DOUGLASGATAN, ...BAUTASTENSGATAN];
-const DARK = { sheet: '#454f53', stack: 0 };
+const DARK = { sheet: '#454f53' };
 
 const HOUSES = [
   // Prebendegatan: five short slabs across the slope.
   [-3413, 85, slab(CREAM)], [-3405, 117, slab(CREAM)], [-3398, 149, slab(CREAM)], [-3391, 181, slab(CREAM)], [-3384, 213, slab(CREAM)],
   // Bautastensgatan: four long slabs under grey sheet, three under tiles, and the short ones on its north side.
-  ...[[-3345, 139], [-3313, 140], [-3281, 142], [-3246, 131]].map(([x, z]) => [x, z, low(CREAM, DARK), 0, 0, DARK.sheet]),
+  ...[[-3345, 139], [-3313, 140], [-3281, 142], [-3246, 131]].map(([x, z]) => [x, z, low(CREAM, DARK)]),
   [-3214, 133, slab(CREAM, railed(['#e0ded6'], { long: 1 }))], [-3182, 135, slab(CREAM)], [-3148, 129, slab(CREAM)],
   [-3333, 80, slab(WHITE)], [-3302, 79, slab(WHITE)], [-3269, 76, slab(WHITE, railed(['#e0ded6'], { to: WEST }))], [-3235, 74, slab(YELLOW)],
   [-3202, 71, slab(WHITE, boxed([0.3, 0.5, 0.7], 2))], [-3169, 68, slab(CREAM)], [-3136, 66, slab(CREAM)],

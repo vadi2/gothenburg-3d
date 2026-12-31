@@ -1,10 +1,10 @@
 // What stands on the roofs of Kyrkbyn's long and high houses: chimneys clad in sheet, a gangway. Read off the city's aerial photo of 2025 (CC0) and moved onto the ridge
 // of the drawn roof; how high things stand is a guess. docs/reference/kyrkbyn-from-above.md.
-// Middle of the house, x east and z south in metres, then its rows for ../slope-works.js.
+// Middle of the house, or of that half, x east and z south in metres, then its rows for ../slope-works.js.
 const RED = '#9c5a4a';
-const chimneys = (at) => [{ kind: 'stack', w: 1.1, d: 1.1, up: 1.2, col: RED, at }];
-// The northern body of a high house, western half and eastern half.
-const west = (chimney, walk) => [{ kind: 'stack', w: 1.1, d: 0.9, up: 1.2, col: RED, at: chimney }, { kind: 'pane', w: 6.5, d: 0.5, col: '#6b4334', at: walk }];
+const chimneys = (at, d = 1.1) => [{ kind: 'stack', w: 1.1, d, up: 1.2, col: RED, at }];
+// The western half of a high house's northern body: a chimney and a gangway. Nothing stands on its other two parts.
+const west = (chimney, walk) => [...chimneys(chimney, 0.9), { kind: 'pane', w: 6.5, d: 0.5, col: '#6b4334', at: walk }];
 
 export const TOPS = [
   // Eketrägatan 2 to 10, Äringsgatan, Byalagsgatan 8 to 12.
