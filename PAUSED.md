@@ -3,8 +3,10 @@
 Majorna, Masthugget, Kungsladugård, Sandarna. **Before a pull request delete `PAUSED.md` and the folder `t39-pause/`;** this branch holds nothing else.
 
 ## Done
-Everything up to #2850 (railings on walls) is on `main`. Broströmska stiftelsen, Kungsladugårdsgatan 17–27, is finished and reviewed on `claude/t39-brostrom` (e683f3561, `main` merged in). Its full test run was going when the pause came.
-If that branch has no pull request: the run did not pass or did not end. Then merge `main`, run all tests, and open it with `t39-pause/r32top.md`, `r32ph.md`, the review (two rounds, seven faults found by measuring, all repaired), the line of the tests and the footer.
+Everything up to #2850 (railings on walls) is on `main`. Broströmska stiftelsen, Kungsladugårdsgatan 17–27, is finished and reviewed on `claude/t39-brostrom` (e683f3561, `main` merged in). Its full run on 31 December: 215 of 216 passed. Only `parked-cars` failed, and it failed the same way on `main` (`src/yards/near.js` line 15, `import.meta.glob` outside the build, since #2852 and #2853 met).
+So there is no pull request yet. When that is repaired on `main`:
+1. Merge `main` into `claude/t39-brostrom`. It conflicts in `docs/found/t120.md` (keep the lines of both sides) and in `src/features/shops.js` (the list `BARE`: keep both sides, with 'brostromFront' and 'brostromBack').
+2. Run all tests, then open the pull request with `t39-pause/r32top.md`, `r32ph.md`, the review (two rounds, seven faults found by measuring, all repaired), the line of the tests and the footer.
 
 ## Next, in this order
 1. **Kungsladugårdsskolan** (-2700,2480): paler ground floor, entrance towards the pool, low part of about 1970, animal reliefs over the doors to the yard and round-arched windows in the middle (city museum, conservation programme vol. 1 part 2, PDF pages 77 and 81), about 18 log stumps in a ring round (-2714,2507), 4 m.
