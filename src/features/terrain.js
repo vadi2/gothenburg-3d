@@ -318,32 +318,41 @@ float industrial(vec2 at) {
   return mix(mix(industrialAt(c), industrialAt(c + ivec2(1, 0)), f.x), mix(industrialAt(c + ivec2(0, 1)), industrialAt(c + ivec2(1, 1)), f.x), f.y);
 }`;
 
-// Yards are a patchwork, as they are dug up and mended piece by piece: worn asphalt with darker repairs and
-// tar along their seams, and fields of concrete slabs between rows of small setts, with moss in the joints. px, py: how far p moves per pixel.
+const KNOWN = 1900; // m: tests/wear.mjs has the same for houses
+// Yards: asphalt, and fields of concrete slabs between rows of small setts. About one place in ten is worn ("Wear is the exception" in CLAUDE.md), with
+// repairs and tar along their seams, cracks, stains and moss in the joints. px, py: how far p moves per pixel.
 const PAVING = /* glsl */`
 float pHash(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
 /** 1 on a line of half-width w (m) at distance d, no thinner than a pixel but fainter instead. */
 float pLine(float d, float w, float pixel) { float r = max(w, pixel * 0.7); return (1.0 - smoothstep(r * 0.6, r * 1.4, d)) * min(w / r, 1.0); }
-// Land without houses: worn gravel with wheel ruts, hollows and weeds, and here and there an old car park.
-vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float pixel, float paved) {
+/** Ringön, the island of workshops: between the railway, the road to Hisingsbron and the river (T43, docs/reference/ringon-park.md). */
+bool onRingon(vec2 at) { return at.x > -260.0 && at.x < 950.0 && at.y > -2080.0 && at.y < min(-1100.0, -932.0 - 0.59 * at.x); }
+/** 0 to 1: does the ground look worn at this place? Chosen by slow waves, for some 60 m at a time: about half of it at workshops, a tenth elsewhere, and none within
+ * KNOWN m of Gustaf Adolfs torg, as with the houses (tests/wear.mjs). */
+float wornGround(vec2 at) {
+  float chance = sin(at.x * 0.023 + 2.0 * sin(at.y * 0.011) + 1.7) * sin(at.y * 0.019 + 2.0 * sin(at.x * 0.013));
+  return onRingon(at) ? smoothstep(-0.05, 0.05, chance) : smoothstep(0.66, 0.76, chance) * step(${KNOWN}.0, length(at));
+}
+// Land without houses: gravel with wheel ruts, hollows and weeds, and here and there an old car park.
+vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float pixel, float paved, float worn) {
   vec2 lot = q / vec2(60.0, 48.0); lot.y += 0.5 * floor(lot.x);
   groundPhoto = G_SOIL;
   float kind = pHash(floor(lot) + 2.9), fine = 1.0 - smoothstep(0.05, 0.4, pixel);
   // Weeds grow where no one drives.
   float lane = abs(sin(q.x * 0.05 + 1.7 * sin(q.y * 0.031)) + 0.25 * sin(q.y * 0.11)) * 18.0; // about m from the middle of a track
   float rut = (1.0 - smoothstep(0.15, 0.45, abs(lane - 0.85) + near.g * 0.35)) * smoothstep(-0.3, 0.1, mid.r + near.r * 0.4);
-  float green = mid.g * 0.9 + near.g * 0.55 + wide * 0.5 + near.r * 0.12 - 0.3 * (1.0 - smoothstep(1.2, 4.0, lane));
+  float green = mid.g * 0.9 + near.g * 0.55 + wide * 0.5 + near.r * 0.12 - 0.3 * (1.0 - smoothstep(1.2, 4.0, lane)) - 0.12 * (1.0 - worn);
   if (kind < 0.34) {
-    // Rows of bays, 2.5 x 5 m, on either side of an aisle; the paint is mostly worn away.
+    // Rows of bays, 2.5 x 5 m, on either side of an aisle; the paint is mostly gone where it is worn.
     vec2 l = (fract(lot) - 0.5) * vec2(60.0, 48.0), rim2 = vec2(30.0, 24.0) - abs(l) - vec2(12.0, 8.0) * vec2(pHash(floor(lot) + sign(l.x)), pHash(floor(lot) + 7.0 + sign(l.y))); // no two the same size
     float inside = smoothstep(1.6, 1.9, min(rim2.x, rim2.y) + near.g * 1.6) * smoothstep(0.93, 0.97, paved + near.g * 0.03); // not on verges
     float y = mod(l.y + 24.0, 16.0), bay = step(min(y, 16.0 - y), 5.0);
     float line = max(pLine(abs(mod(l.x, 2.5) - 1.25), 0.05, pixel) * bay, pLine(min(y, 16.0 - y), 0.05, pixel));
-    line *= step(2.5, min(rim2.x, rim2.y)) * smoothstep(-0.25, 0.12, near.r * 0.7 + mid.r + grit * 0.5) * 0.75;
+    line *= step(2.5, min(rim2.x, rim2.y)) * mix(1.0, smoothstep(-0.25, 0.12, near.r * 0.7 + mid.r + grit * 0.5), worn) * 0.75;
     vec3 tar = ${ASPHALT_GREY} * (1.0 + grit * 0.45 + mid.g * 0.12 + wide * 0.2);
-    float oil = step(0.45, pHash(floor(vec2(l.x + 1.25, l.y + 24.0) / vec2(2.5, 8.0)))) * (1.0 - smoothstep(0.03, 0.12, pixel));
+    float oil = worn * step(0.45, pHash(floor(vec2(l.x + 1.25, l.y + 24.0) / vec2(2.5, 8.0)))) * (1.0 - smoothstep(0.03, 0.12, pixel));
     tar *= 1.0 - 0.35 * oil * bay * (1.0 - smoothstep(0.2, 0.9, length(vec2(mod(l.x + 1.25, 2.5) - 1.25, min(y, 16.0 - y) - 1.6)) + near.g)); // dripped by parked cars
-    float crack = clamp(max(near.b, 0.0) * smoothstep(0.0, 0.2, mid.g) + max(mid.b, 0.0) * 0.8, 0.0, 1.0);
+    float crack = worn * clamp(max(near.b, 0.0) * smoothstep(0.0, 0.2, mid.g) + max(mid.b, 0.0) * 0.8, 0.0, 1.0);
     tar = mix(tar, vec3(0.09, 0.105, 0.05), crack * 0.8); // weeds in the cracks
     tar = mix(tar, vec3(0.5, 0.49, 0.46), line);
     if (inside > 0.5) { groundPhoto = G_ASPHALT; groundPhotoOn = 1.0 - 0.5 * line; }
@@ -358,28 +367,27 @@ vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float
     float stone = 1.0 - smoothstep(0.2, 0.3, length(fract(at) - 0.3 - 0.4 * vec2(luck, pHash(id + 6.1))) / (0.5 + luck));
     c = mix(c, vec3(0.34, 0.33, 0.315) * (0.55 + 0.9 * pHash(id + 8.2)), (1.0 - photoOn) * stone * step(0.45, luck) * (1.0 - smoothstep(0.012, 0.03, pixel)));
   }
-  c *= 1.0 - 0.32 * smoothstep(0.12, 0.35, -mid.g - near.g * 0.3); // damp hollows
-  c *= 1.0 - 0.3 * rut;
+  c *= 1.0 - (0.12 + 0.2 * worn) * smoothstep(0.12, 0.35, -mid.g - near.g * 0.3); // damp hollows
+  c *= 1.0 - (0.15 + 0.15 * worn) * rut;
   c *= mix(vec3(1.0), vec3(1.13, 0.85, 0.72), 1.0 - smoothstep(34.0, 60.0, length(vGround.xz - vec2(-3933.0, 2012.0)) + mid.r * 25.0)); // red-brown gravel at Röda Sten
   vec3 weed = mix(vec3(0.24, 0.215, 0.12), vec3(0.165, 0.205, 0.082), smoothstep(0.08, 0.24, green)) * (1.0 + near.r * 0.8 + grit * 0.4);
   float weeds = smoothstep(0.02, 0.16, green);
   if (weeds > 0.5 && groundPhoto == G_SOIL) groundPhoto = G_LAWN;
   return mix(c, weed, weeds * 0.9);
 }
-/** Ringön, the island of workshops: between the railway, the road to Hisingsbron and the river (T43, docs/reference/ringon-park.md). */
-bool onRingon(vec2 at) { return at.x > -260.0 && at.x < 950.0 && at.y > -2080.0 && at.y < min(-1100.0, -932.0 - 0.59 * at.x); }
 vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float open, float paved) {
   float pixel = max(length(px), length(py));
   float grit = drawnGrain(p, px, py) * 1.3;
   vec2 q = groundPhotoAt; // roughly along the streets in the centre
-  if (open + mid.g * 0.5 + near.g * 0.15 > 0.5) return openLand(p, q, near, mid, wide, grit, pixel, paved);
+  float worn = wornGround(vGround.xz);
+  if (open + mid.g * 0.5 + near.g * 0.15 > 0.5) return openLand(p, q, near, mid, wide, grit, pixel, paved, worn);
   // Fields of 26 x 19 m, every other row shifted.
   vec2 f = q / vec2(26.0, 19.0); f.x += floor(f.y) * 0.37;
   float field = pHash(floor(f));
   if (onRingon(vGround.xz)) field = 0.45 + 0.55 * field; // nobody has laid slabs there: all asphalt
-  float stain = smoothstep(0.08, 0.4, mid.g + near.g * 0.35);
-  // Where people walk, some 3 m wide and winding: rubbed pale and clean, with chewing gum trodden in.
-  float walked = 1.0 - smoothstep(0.1, 0.45, abs(sin(q.x * 0.09 + 1.6 * sin(q.y * 0.061)) + mid.r * 0.5));
+  float stain = worn * smoothstep(0.08, 0.4, mid.g + near.g * 0.35);
+  // Where people walk on worn slabs, some 3 m wide and winding: rubbed pale and clean, with chewing gum trodden in.
+  float walked = worn * (1.0 - smoothstep(0.1, 0.45, abs(sin(q.x * 0.09 + 1.6 * sin(q.y * 0.061)) + mid.r * 0.5)));
   vec2 rim = (0.5 - abs(fract(f) - 0.5)) * vec2(26.0, 19.0);
   float kerb = pLine(min(rim.x, rim.y), 0.15, pixel);
   if (field < 0.45) {
@@ -400,18 +408,18 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float ope
     vec3 slab = mix(vec3(0.262, 0.257, 0.246), vec3(0.27, 0.255, 0.235), other * 0.6) * (0.96 + 0.08 * mix(tone, 0.5, far)); // cast in one mould: hardly a shade between them, more made a chessboard
     slab *= 1.0 + (step(0.97, tone) * 0.14 - step(tone, 0.03) * 0.1) * (1.0 - far) * (1.0 - sett); // new ones, and old ones put back
     slab = mix(slab, vec3(0.2, 0.186, 0.178) * (0.65 + 0.7 * mix(tone, 0.5, far)), sett);
-    // A few are cracked right across.
+    // On worn ones a few are cracked right across.
     float split = abs(dot(fract(s) - 0.5, vec2(other - 0.5, 0.6)) + near.g * 0.12) * size.y;
-    slab *= 1.0 - 0.6 * pLine(split, 0.004, pixel) * step(0.94, pHash(c + 2.1)) * (1.0 - sett) * (1.0 - far);
+    slab *= 1.0 - 0.6 * worn * pLine(split, 0.004, pixel) * step(0.94, pHash(c + 2.1)) * (1.0 - sett) * (1.0 - far);
     slab *= 1.0 + grit * 0.26 + mid.g * 0.2 + wide * 0.25 - stain * 0.24;
-    slab *= 1.0 - 0.16 * (1.0 - smoothstep(0.0, 0.07, inner)) * (1.0 - far) * (0.4 + 0.6 * own) * (1.0 - walked * 0.6); // dirt gathers along the joints
+    slab *= 1.0 - 0.16 * (1.0 - smoothstep(0.0, 0.07, inner)) * (1.0 - far) * (0.4 + 0.6 * own) * (0.35 + 0.65 * worn - walked * 0.6); // dirt gathers along the joints
     slab *= 1.0 + walked * 0.13;
-    float moss = (1.0 - smoothstep(0.01, 0.05, inner + near.g * 0.08)) * smoothstep(0.05, 0.25, mid.g) * (1.0 - far) * (1.0 - walked);
+    float moss = worn * (1.0 - smoothstep(0.01, 0.05, inner + near.g * 0.08)) * smoothstep(0.05, 0.25, mid.g) * (1.0 - far) * (1.0 - walked);
     slab = mix(mix(slab, vec3(0.085, 0.08, 0.07), joint * 0.8), vec3(0.085, 0.108, 0.05), moss * 0.5);
-    if (pixel < 0.02) {
+    if (pixel < 0.02 && worn > 0.0) {
       vec2 g = p * 3.1, id = floor(g);
       float gum = 1.0 - smoothstep(0.05, 0.075, length(fract(g) - 0.2 - 0.6 * vec2(pHash(id), pHash(id + 4.4))) + near.r * 0.03);
-      slab *= 1.0 - 0.3 * gum * step(1.0 - 0.45 * walked, pHash(id + 8.8));
+      slab *= 1.0 - 0.3 * worn * gum * step(1.0 - 0.45 * walked, pHash(id + 8.8));
     }
     return mix(slab, vec3(0.31, 0.293, 0.277) * (1.0 + grit * 0.5) * (1.0 - 0.4 * pLine(abs(min(rim.x, rim.y) - 0.15), 0.01, pixel)), kerb);
   }
@@ -419,10 +427,11 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float ope
   // The grey of the streets (core/asphalt-look.js) in one even tone, as car parks and yards have in the city's aerial photo: clouds in it look like poured concrete.
   vec3 asphalt = ${ASPHALT_GREY} * (0.97 + (field - 0.7) * 0.3 + wide * 0.15 + grit * 0.5 + near.g * 0.08 - stain * 0.05);
   float crack = max(near.b, 0.0) * smoothstep(0.0, 0.25, mid.g + 0.05) + max(mid.b, 0.0) * 0.6;
-  asphalt *= 1.0 - 0.45 * clamp(crack * 1.6, 0.0, 1.0);
-  // One mended patch in some of the 9 x 7 m cells.
+  asphalt *= 1.0 - 0.45 * worn * clamp(crack * 1.6, 0.0, 1.0);
+  // One mended patch in some of the 9 x 7 m cells of worn ground, whole or not at all.
   vec2 g = q / vec2(9.0, 7.0), id = floor(g); float luck = pHash(id + 3.7);
-  if (luck > 0.6) {
+  vec2 middle = (id + 0.5) * vec2(9.0, 7.0); // back from alongStreets()
+  if (luck > 0.6 && wornGround(vec2(0.88 * middle.x + 0.475 * middle.y, 0.88 * middle.y - 0.475 * middle.x)) > 0.5) {
     vec2 half2 = vec2(0.6 + 3.0 * pHash(id + 9.1), 0.4 + 1.6 * pHash(id + 5.3));
     vec2 d = abs((fract(g) - 0.5) * vec2(9.0, 7.0)) - half2 + near.g * 0.04;
     float edge = max(d.x, d.y);
