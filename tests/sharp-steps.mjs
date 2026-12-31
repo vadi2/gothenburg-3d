@@ -78,6 +78,9 @@ for (const [name, x, z, dx, dz, step] of [
 // The scan is of 2022, when the railway's pit was open at the foot of Kvarnberget: its edge must not come into the game.
 const pit = Math.min(...Array.from({ length: 12 }, (_, n) => T.heightAt(-184 + 1.5 * n, -276.5)));
 check('no trench where the scan shows a building pit', pit > 2.5, `${pit.toFixed(1)} m at the lowest`);
+// Nor the ridge that stood over and beside the new tunnels south-west of there, 5 m high, with a street over it.
+const ridge = [[-316, -170], [-320, -160], [-321, -148], [-323, -140], [-324, -130]].map(([x, z]) => T.heightAt(x, z));
+check('no ridge there either', Math.max(...ridge) < 2, `${ridge.map((v) => v.toFixed(1)).join(', ')} m`);
 // Nobody gets over the edge of a terrace without a wall, beside Nordostpassagen, however long they push at it, and at whatever angle; down by a path or on a bridge they may.
 // The walker itself, on the real ground; the bike asks the same question.
 let road = null;

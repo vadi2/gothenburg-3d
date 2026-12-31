@@ -737,6 +737,7 @@ def all_patches(data, raw):
     far_cuttings.main(data, raw)
     skate_park.main(data, raw)
     kvarnberget.ground(data)
+    kvarnberget.heap(data)
     sharp_steps.main(data, raw)
 
 
