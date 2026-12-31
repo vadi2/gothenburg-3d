@@ -86,7 +86,7 @@ function gable(p, f, drop, s) {
 
 /** One long side, seen from outside; s = -1 to Parkgatan, 1 to Heden. */
 function side(p, f, drop, s) {
-  const n = [0, s], on = onto(0, s * (Z - 0.1), n), P = (u, d = 0) => { const q = on(u, 0, d); return [q[0], q[2]]; }, g = f.fine, L = E - T, B = -0.22, IN = 6.8, dirs = [Math.sign(on(1, 0)[0])];
+  const n = [0, s], on = onto(0, s * (Z - 0.1), n), P = (u, d = 0) => { const q = on(u, 0, d); return [q[0], q[2]]; }, g = f.fine, L = E - T, B = -0.22, dirs = [Math.sign(on(1, 0)[0])];
   wallTo(f, BRICK, P(-L, B), P(L, B), -drop, EAVES, n); f.block(...P(0, B), ...n, 2 * L, -drop, 0.3, 0.3, FOOT);
   for (const v of [-1, 1]) {
     for (const u of [6.4, 9.92, 13.76, 17.63, 21.48]) { const own = u < 7; f.block(...P(v * u, B), ...n, 0.76, -drop, 5.3, own ? 0.5 : 0.22, BRICK); if (!own) p.disc(0.11, LAMP, ...on(v * u, 5.05, 0), ...n, 0.06); }
@@ -102,7 +102,7 @@ function side(p, f, drop, s) {
     // A turret on each side of the door.
     const t = v * 2.15, o = 0.5; f.block(...P(t, B), ...n, 0.95, -drop, 7.7, 0.22 + o, BRICK); { const q = P(t, -0.45); f.back(...q, ...n, 0.95, EAVES, 7.7, BRICK); for (const e of [-1, 1]) f.quad(BRICK, on(t + e * 0.475, EAVES - 0.2, -0.45), on(t + e * 0.475, EAVES - 0.2, B), on(t + e * 0.475, 7.7, B), on(t + e * 0.475, 7.7, -0.45), [e * dirs[0], 0, 0]); }
     belt(f, [P(t + 0.5, o), P(t - 0.5, o)], STRING - 0.12, STRING, 0.08, ZINC); battlement(f, ...P(0, o), n, t - 0.475, t + 0.475, 7.7, 0.95, 0.42);
-    for (const u of [v * 7, v * (L - 0.15)]) f.drain({ a: P(u - 0.5, B), b: P(u + 0.5, B), n, len: 1 }, 0.5, 0, EAVES - 0.05, { hex: PIPE, out: 0.24 });
+    for (const u of [v * 9.7, v * (L - 0.15)]) f.drain({ a: P(u - 0.5, B), b: P(u + 0.5, B), n, len: 1 }, 0.5, 0, EAVES - 0.05, { hex: PIPE, out: 0.24 });
   }
   for (const v of [-1, 1]) f.block(...P(v * (L + 6.78) / 2, B), ...n, L - 6.78, 5.3, 5.86, 0.24, BRICK); f.block(...P(0, B), ...n, 2 * L, 5.86, EAVES, 0.32, DEEP);
   // The entrance, set forward between the turrets under a gable.

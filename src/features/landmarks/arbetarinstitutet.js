@@ -9,7 +9,7 @@ import { DOWN, belt, skylight, wallTo } from './lilla-torget.js';
 import { between, face } from './wernerska-villan.js';
 
 const BRICK = paint('#b3583c', 'brick'), PALE = paint('#e2dccd', 'ochre'), CUT = paint('#ddd6c6', 'ochre'), DIM = paint('#c4bcab', 'ochre'), FOOT = paint('#8f8a83', 'granite'), SASH = paint('#5d4437', 0), OAK = paint('#4a3a30', 'wood'), SHEET = paint('#a2504b', 'roofing'), GUTTER = paint('#7c403c', 0), STACK = paint('#9c4d37', 'brick'), SOOT = paint('#3a3433', 0), GREY = paint('#8d8a84', 'paving');
-const W = -17.7, E = 20.1, S = 7.75, N = -9.5, C = 1.2, HW = 9.5, HS = 8.75, MW = 5.95, MS = 9.7, BW = 2.65, BN = -10.6, LEDGE = 5.9, EAVES = 10, HIGH = 12.95, MID = 13.6, FLAT = 0.7;
+const W = -17.7, E = 20.1, S = 7.75, N = -9.5, C = 1.2, HW = 9.5, HS = 8.75, MW = 5.95, MS = 9.7, BW = 2.65, BN = -10.6, STEP = 0.9, LEDGE = 5.9, EAVES = 10, HIGH = 12.95, MID = 13.6, FLAT = 0.7;
 const WING = (s) => s < 0 ? [W, C - HW] : [C + HW, E];
 
 /** A pier of cut stone from the ground to the ledge. */
@@ -38,7 +38,7 @@ function tall(f, w, u, wide, y1) {
   for (const s of [-1, 1]) w.fi(u + s * (wide / 2 + 0.24), 0.36, y1 - wide / 2 - 0.2, y1 - wide / 2, 0.22, PALE);
 }
 /** Dentils and brackets under an edge at height `y`, for walls longer than a metre. */
-function brackets(w, y, skip = 0) { for (let i = 0, k = Math.round((w.len - skip) / 0.55); i < k; i++) w.fi(skip + ((w.len - skip) * (i + 0.5)) / k, 0.2, y - 0.52, y - 0.3, 0.5, PALE); for (let i = 0, k = Math.round((w.len - skip) / 0.26); i < k; i++) w.fi(skip + ((w.len - skip) * (i + 0.5)) / k, 0.13, y - 0.74, y - 0.6, 0.13, DIM); }
+function brackets(w, y) { for (let i = 0, k = Math.round(w.len / 0.55); i < k; i++) w.fi((w.len * (i + 0.5)) / k, 0.2, y - 0.52, y - 0.3, 0.5, PALE); for (let i = 0, k = Math.round(w.len / 0.26); i < k; i++) w.line((w.len * (i + 0.5)) / k, 0.13, y - 0.74, y - 0.6, 0.13, DIM); }
 /** Brick below the ledge, pale above it. */
 function dress(f, w, drop, y1 = EAVES, gap = []) {
   wallTo(f, BRICK, w.a, w.b, -drop, LEDGE, w.n); for (const [a, b] of between(w.len, gap)) { w.bl((a + b) / 2, b - a, -drop, 0.55, 0.1, FOOT); w.bl((a + b) / 2, b - a, 0.55, 0.72, 0.16, PALE); }
@@ -49,7 +49,7 @@ function dress(f, w, drop, y1 = EAVES, gap = []) {
 /** An end of the house: three pairs of windows between four piers. */
 function end(f, w, drop) {
   dress(f, w, drop); const L = w.len, us = [3.45, L / 2, L - 3.45];
-  for (const u of [0.8, L - 0.8]) { pier(w, u, 1.6, 0.72, 5.42); for (const k of [-0.45, 0.45]) pier(w, u + k, 0.62, 6.0, 8.5); } for (const u of [(us[0] + us[1]) / 2, (us[1] + us[2]) / 2]) { pier(w, u, 1, 0.72, 5.42); pier(w, u, 0.62, 6.0, 8.5); }
+  for (const s of [-1, 1]) { const at = (d) => s < 0 ? d : L - d; pier(w, at(0.8), 1.6, 0.72, 5.42); for (const d of [0.3, 0.9]) pier(w, at(d), 0.5, 6.0, 8.5); } for (const u of [(us[0] + us[1]) / 2, (us[1] + us[2]) / 2]) { pier(w, u, 1, 0.72, 5.42); pier(w, u, 0.62, 6.0, 8.5); }
   for (const u of us) { for (const k of [-0.98, 0.98]) low(f, w, u + k, 1); twin(f, w, u - 1.13, 0); twin(f, w, u + 1.13, 0); } w.bl(L / 2, L, 8.5, 8.72, 0.1, PALE); brackets(w, EAVES);
 }
 /** The long side of a wing, `s` = 1 to the south; plainer in the north. */
@@ -91,9 +91,9 @@ function hall(p, f, drop) {
 function back(f, drop) {
   for (const s of [-1, 1]) { const w = s < 0 ? face(f, [C - HW, N], [C - BW, N]) : face(f, [C + BW, N], [C + HW, N]); dress(f, w, drop, HIGH); for (const u of [w.len * 0.25, w.len * 0.72]) { low(f, w, u, 1.2); tall(f, w, u, 1.3, 9.9); } w.bl(w.len / 2, w.len, 11.3, 11.5, 0.14, PALE); brackets(w, HIGH); turn(f, [C + s * BW, s < 0 ? N : BN], [C + s * BW, s < 0 ? BN : N], drop, HIGH); }
   const w = face(f, [C - BW, BN], [C + BW, BN]), c = BW; dress(f, w, drop, HIGH, [[c, 0.95]]); for (const s of [-1, 1]) { pier(w, c + s * (c - 0.45), 0.9, 0.72, 5.42); inlaid(w, c + s * (c - 0.4), 0.6, 6, 11.2, 4); } for (const s of [-1, 1]) tall(f, w, c + s * 0.95, 1.2, 10.2); w.bl(c, w.len, 11.3, 11.5, 0.14, PALE); brackets(w, HIGH);
-  f.door(...w.P(c), ...w.n, 4, 1.5, { frame: PALE, bar: OAK, fw: 0.26, out: 0.16, glass: OAK, bars: [1, 1], panes: true, fan: true, depth: 0.4 });
+  f.window(...w.P(c), ...w.n, STEP + 0.03, 1.5, 4 - STEP, { frame: PALE, bar: OAK, fw: 0.26, out: 0.16, glass: OAK, bars: [1, 1], panes: true, fan: true, depth: 0.4 });
 }
-function roofs(p, f) {
+function roofs(f) {
   const eave = (line, y) => { belt(f, line, y - 0.78, y - 0.6, 0.1, PALE); belt(f, line, y - 0.3, y - 0.08, FLAT - 0.08, PALE); belt(f, line, y - 0.08, y, FLAT, GUTTER, SHEET); };
   eave([[C - HW, N], [W, N], [W, S], [C - HW, S]].reverse(), EAVES); eave([[C + HW, S], [E, S], [E, N], [C + HW, N]].reverse(), EAVES);
   eave([[C + MW, HS], [C + HW, HS], [C + HW, N], [C + BW, N], [C + BW, BN], [C - BW, BN], [C - BW, N], [C - HW, N], [C - HW, HS], [C - MW, HS]].reverse(), HIGH); eave([[C + MW, HS - 2], [C + MW, MS], [C - MW, MS], [C - MW, HS - 2]], MID);
@@ -108,11 +108,11 @@ function roofs(p, f) {
   for (const [x, z, d, s] of [[14.4, -5, [0, -1], -k], [-12.6, -5.4, [0, -1], -k], [4.6, -5.2, [0, -1], -g], [-2.6, -5.2, [0, -1], -g]]) skylight(f, x, at(x, z), z, d, s, 0.8, 1.1, GUTTER);
 }
 function institute(p, f, drop) {
-  end(f, face(f, [W, S], [W, N]), drop); end(f, face(f, [E, N], [E, S]), drop); for (const a of [-1, 1]) for (const s of [-1, 1]) long(f, a, s, drop); hall(p, f, drop); back(f, drop); roofs(p, f);
+  end(f, face(f, [W, S], [W, N]), drop); end(f, face(f, [E, N], [E, S]), drop); for (const a of [-1, 1]) for (const s of [-1, 1]) long(f, a, s, drop); hall(p, f, drop); back(f, drop); roofs(f);
   // Steps at the back, where the base map has a stair.
-  for (let i = 0; i < 6; i++) f.block(C, BN, 0, -1, 5.6, -drop, 0.9 - i * 0.12, 1.1 + i * 0.32, GREY);
+  for (let i = 0; i < 3; i++) f.block(C, BN, 0, -1, 5.6, -drop, STEP - i * 0.12, 1.1 + i * 0.32, GREY);
 }
 export default [{
-  name: 'Arbetarinstitutet', at: [-241, 583], origin: [-241, 583], heading: 16.2, sea: 4.9, fine: true, build: institute, also: [[-254, 588]],
-  solids: [[[W, N], [C - BW, N], [C - BW, BN], [C + BW, BN], [C + BW, N], [E, N], [E, S], [C + HW, S], [C + HW, HS], [C + MW, HS], [C + MW, MS], [C - MW, MS], [C - MW, HS], [C - HW, HS], [C - HW, S], [W, S]]],
+  name: 'Arbetarinstitutet', at: [-241, 583], origin: [-241, 583], heading: 16.2, sea: 4.9, fine: true, build: institute, open: true, covers: [[-254, 588]],
+  solids: [[[W, N], [C - BW, N], [C - BW, BN], [C + BW, BN], [C + BW, N], [E, N], [E, S], [C + HW, S], [C + HW, HS], [C + MW, HS], [C + MW, MS], [C - MW, MS], [C - MW, HS], [C - HW, HS], [C - HW, S], [W, S]], [[C - 2.8, BN - 1.8], [C + 2.8, BN - 1.8], [C + 2.8, BN], [C - 2.8, BN]]],
 }];

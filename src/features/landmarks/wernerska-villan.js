@@ -20,7 +20,9 @@ const RING = [[Y0, YZ], [Y0, S], [WS, S], [WS, 3.9], [W, 3.9], [W, -12.7], [W1, 
 export function face(f, a, b) {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], n = [t[1], -t[0]], N3 = [n[0], 0, n[1]];
   const P = (u, d = 0) => [a[0] + t[0] * u + n[0] * d, a[1] + t[1] * u + n[1] * d], at = (u, y, d = 0) => { const q = P(u, d); return [q[0], y, q[1]]; };
-  return { a, b, n, len, P, at, N3, bl: (u, w, y0, y1, d, hex) => f.block(...P(u), ...n, w, y0, y1, d, hex), fi: (u, w, y0, y1, d, hex) => f.fine.block(...P(u), ...n, w, y0, y1, d, hex), out: (u, w, y0, y1, d, d1, hex) => { f.block(...P(u, d), ...n, w, y0, y1, d1 - d, hex); f.back(...P(u, d), ...n, w, y0, y1, hex); } };
+  return { a, b, n, len, P, at, N3, bl: (u, w, y0, y1, d, hex) => f.block(...P(u), ...n, w, y0, y1, d, hex), fi: (u, w, y0, y1, d, hex) => f.fine.block(...P(u), ...n, w, y0, y1, d, hex), out: (u, w, y0, y1, d, d1, hex) => { f.block(...P(u, d), ...n, w, y0, y1, d1 - d, hex); f.back(...P(u, d), ...n, w, y0, y1, hex); },
+    // Only the front of a thin strip, for what stands out by a finger or two.
+    line: (u, w, y0, y1, d, hex) => f.fine.quad(hex, at(u - w / 2, y0, d), at(u + w / 2, y0, d), at(u + w / 2, y1, d), at(u - w / 2, y1, d), N3) };
 }
 /** The parts of 0..len that `holes` ([middle, half width]) leave. */
 export const between = (len, holes) => { const l = [...holes].sort((a, b) => a[0] - b[0]), r = []; let u = 0; for (const [m, h] of l) { if (m - h > u + 0.05) r.push([u, m - h]); u = Math.max(u, m + h); } if (len > u + 0.05) r.push([u, len]); return r; };
@@ -85,8 +87,8 @@ function dress(f, w, drop, { low = [], brick = BRICK, ends = [1, 1], plinth = tr
   wallTo(f, LOW, w.a, w.b, foot || -drop, FLOOR, w.n); wallTo(f, brick, w.a, w.b, FLOOR, ARCHITRAVE, w.n); wallTo(f, WHITE, w.a, w.b, ARCHITRAVE, EAVES, w.n);
   if (!plinth) return;
   const L = w.len; for (const [a, b] of between(L, low.filter((v) => v < 0).map((v) => [-v, 1.45]))) { f.block(...w.P((a + b) / 2), ...w.n, b - a, 0.4, 1.78, 0.08, CUT); w.bl((a + b) / 2, b - a, 1.78, 1.95, 0.17, WHITE); w.bl((a + b) / 2, b - a, -drop, 0.4, 0.14, FOOT); }
-  for (const [a, b] of between(L, low.map((v) => [Math.abs(v), v < 0 ? 1.45 : 0.7]))) w.fi((a + b) / 2, b - a, 0.95, 0.98, 0.1, JOINT);
-  const holes = low.map((v) => [Math.abs(v), v < 0 ? 1.4 : 1.2]); for (let y = 2.35; y < 5.9; y += 0.44) for (const [a, b] of between(L, y > 5.3 ? [] : holes)) w.fi((a + b) / 2, b - a, y, y + 0.025, 0.022, JOINT);
+  for (const [a, b] of between(L, low.map((v) => [Math.abs(v), v < 0 ? 1.45 : 0.7]))) w.line((a + b) / 2, b - a, 0.95, 0.98, 0.1, JOINT);
+  const holes = low.map((v) => [Math.abs(v), v < 0 ? 1.4 : 1.2]); for (let y = 2.35; y < 5.9; y += 0.44) for (const [a, b] of between(L, y > 5.3 ? [] : holes)) w.line((a + b) / 2, b - a, y, y + 0.025, 0.022, JOINT);
   if (ends[0]) quoins(w, 0, 1.95, 5.95, -1); if (ends[1]) quoins(w, L, 1.95, 5.95, 1);
 }
 
@@ -198,7 +200,7 @@ function south(p, f, drop) {
   for (const [a, b, xs] of [[[E2, S], [Y1, S], [16, 13.25, 10.5]], [[Y0, S], [WS, S], [1.2, -1.55, -4.3]]]) {
     const w = face(f, a, b), us = xs.map((x) => a[0] - x); dress(f, w, drop, { low: us }); pair(f, w, 0.6); pair(f, w, w.len - 0.6);
     for (const u of us) { lowWindow(f, w, u, { w: 1.15, h: 2.2, cellar: false }); highWindow(p, f, w, u); f.window(...w.P(u), ...w.n, 11.95, 1.05, 0.55, { frame: WHITE, bar: SASH, fw: 0.1, out: 0.05, bars: [1, 0], thick: 0.04, lit: 0.3, depth: 0.15 }); }
-    for (const [i, k] of between(w.len, [...us.map((u) => [u, 0.85]), [0, 1.4], [w.len, 1.4]]).entries()) panel(f, w, (k[0] + k[1]) / 2, k[1] - k[0] - 0.3 + i * 0);
+    for (const k of between(w.len, [...us.map((u) => [u, 0.85]), [0, 1.4], [w.len, 1.4]])) panel(f, w, (k[0] + k[1]) / 2, k[1] - k[0] - 0.3);
     f.drain(w, a[0] > Y1 ? w.len - 1.5 : 1.5, 0.4, EAVES - 0.3, { hex: PIPE, out: 0.14 });
   }
   const g = face(f, [Y1, S - 0.12], [Y0, S - 0.12]), c = g.len / 2; wallTo(f, LOW, g.a, g.b, -drop, FLOOR, g.n); wallTo(f, LOW, [Y0, S - 0.55], [Y1, S - 0.55], -drop, FLOOR, [0, -1]); f.quad(WHITE, g.at(0, FLOOR), g.at(g.len, FLOOR), g.at(g.len, FLOOR, -0.45), g.at(0, FLOOR, -0.45), UP);
@@ -210,9 +212,9 @@ function south(p, f, drop) {
   f.quad(SETTS, [Y0, 0.62, YZ], [Y1, 0.62, YZ], [Y1, 0.62, S - 0.5], [Y0, 0.62, S - 0.5], UP);
 }
 
-/** The low wings: a stable that is blind to the east, a loggia that looks north into the garden. */
+/** The low wings: a stable to the east, a loggia that looks north into the garden. */
 function wings(p, f, drop) {
-  const wing = (w, top, piers, plain) => { wallTo(f, LOW, w.a, w.b, -drop, top, w.n); w.bl(w.len / 2, w.len, 0.7, 1.78, 0.08, CUT); w.bl(w.len / 2, w.len, 1.78, 1.95, 0.17, WHITE); w.bl(w.len / 2, w.len, -drop, 0.7, 0.14, FOOT); if (piers[0]) quoins(w, 0, 1.95, top - 0.55, -1, { long: 0.95, short: 0.8 }); if (piers[1]) quoins(w, w.len, 1.95, top - 0.55, 1, { long: 0.95, short: 0.8 }); if (plain) for (let y = 2.35; y < top - 0.6; y += 0.44) for (const [a, b] of between(w.len, y < 5.3 ? plain.map((u) => [u, 1.15]) : [])) w.fi((a + b) / 2, b - a, y, y + 0.025, 0.022, JOINT); };
+  const wing = (w, top, piers, plain) => { wallTo(f, LOW, w.a, w.b, -drop, top, w.n); w.bl(w.len / 2, w.len, 0.7, 1.78, 0.08, CUT); w.bl(w.len / 2, w.len, 1.78, 1.95, 0.17, WHITE); w.bl(w.len / 2, w.len, -drop, 0.7, 0.14, FOOT); if (piers[0]) quoins(w, 0, 1.95, top - 0.55, -1, { long: 0.95, short: 0.8 }); if (piers[1]) quoins(w, w.len, 1.95, top - 0.55, 1, { long: 0.95, short: 0.8 }); if (plain) for (let y = 2.35; y < top - 0.6; y += 0.44) for (const [a, b] of between(w.len, y < 5.3 ? plain.map((u) => [u, 1.15]) : [])) w.line((a + b) / 2, b - a, y, y + 0.025, 0.022, JOINT); };
   const cap = (line, top, rail) => { belt(f, line, top - 0.55, top - 0.4, 0.08, DIM); belt(f, line, top - 0.4, top - 0.12, 0.2, WHITE); belt(f, line, top - 0.12, top, 0.4, WHITE, CURB); for (let i = 0; i + 1 < rail.length; i++) f.fine.balustrade(rail[i], rail[i + 1], top, WHITE, 0.65, 0.26); };
   const x1 = 26.85, z0 = -1.7, z1 = 9.2, top = 5.95, n = face(f, [E1, z0], [x1, z0]), e = face(f, [x1, z0], [x1, z1]), s = face(f, [x1, z1], [E2, z1]);
   wing(n, top, [0, 1]); wing(e, top, [1, 1]); wing(s, top, [1, 0], [2.65, 5.55]); for (const u of [2.65, 5.55]) lowWindow(f, s, u, { w: 1.15, h: 2.2, cellar: false });
@@ -231,15 +233,15 @@ function wings(p, f, drop) {
 }
 
 /** Cornice, roof and chimneys. */
-function roof(p, f) {
+function roof(f) {
   belt(f, RING, ARCHITRAVE, 11.36, 0.1, WHITE); belt(f, RING, 11.36, 11.55, 0.24, WHITE); belt(f, RING, 12.95, 13.12, 0.12, WHITE); belt(f, RING, 13.34, 13.5, 0.24, WHITE); belt(f, RING, 13.74, 13.95, 0.86, WHITE); belt(f, RING, 13.95, EAVES, 0.95, WHITE, SHEET);
   for (let i = 0; i + 1 < RING.length; i++) {
-    const w = face(f, RING[i], RING[i + 1]); if (w.len < 1) continue;
+    const w = face(f, RING[i], RING[i + 1]); if (w.len < 1 || i === 0 || (i >= RING.length - 3 && w.len < 8)) continue; // the yard has a plain edge
     for (let k = 0, c = Math.round(w.len / 0.22); k < c; k++) w.fi((w.len * (k + 0.5)) / c, 0.11, 13.15, 13.34, 0.14, DIM);
-    const yard = i === 0 || i >= RING.length - 3 && w.len < 8; if (!yard) for (let k = 0, c = Math.round(w.len / 0.62); k < c; k++) { const u = (w.len * (k + 0.5)) / c; w.fi(u, 0.2, 13.52, 13.74, 0.74, WHITE); }
+    for (let k = 0, c = Math.round(w.len / 0.62); k < c; k++) { const u = (w.len * (k + 0.5)) / c; w.fi(u, 0.2, 13.52, 13.74, 0.74, WHITE); }
   }
   // Flat sheet over the steps in the walls, the slopes from the long lines.
-  const y = EAVES + 0.01, h = (x, z) => [x, y + Math.max(0, Math.min(TOP, SLOPE * Math.min(x - WS, E2 - x, z - N, S - z))), z], flat = (x0, x1, z0, z1, v = y, hex = SHEET) => f.quad(hex, [x0, v, z0], [x1, v, z0], [x1, v, z1], [x0, v, z1], UP);
+  const y = EAVES + 0.01, h = (x, z) => [x, y + Math.max(0, Math.min(TOP, SLOPE * Math.min(x - WS, E2 - x, z - N, S - z, z > YZ ? Math.max(Y0 - x, x - Y1) : 99))), z], flat = (x0, x1, z0, z1, v = y, hex = SHEET) => f.quad(hex, [x0, v, z0], [x1, v, z0], [x1, v, z1], [x0, v, z1], UP);
   flat(W1, WS, N, -12.7); flat(W, WS, -12.7, 3.9); flat(A0, A1, N1, N); flat(E2, E, N, -7.4); flat(E2, E1, -7.4, -0.8);
   const t0 = WS + 8, t1 = E2 - 8, tn = N + 8, ts = 0.6, up = y + TOP, r0 = (WS + Y0) / 2, r1 = (Y1 + E2) / 2, H0 = SLOPE * (Y0 - r0), H1 = SLOPE * (E2 - r1), j0 = YZ - H0 / 1.6, j1 = YZ - H1 / 1.6, e0 = S - (Y0 - r0), e1 = S - (E2 - r1), v = (x, z, q) => [x, y + q, z];
   f.quad(SHEET, v(WS, N, 0), v(E2, N, 0), v(t1, tn, TOP), v(t0, tn, TOP), [0, 1, -SLOPE]);
@@ -254,10 +256,10 @@ function roof(p, f) {
   for (const [x, z, w = 0.75, d = 1] of [[12, -12.8, 1, 1.3], [0.3, -12.6], [-3.2, -11.7], [-3.6, -5], [-4.6, 4.3, 0.9, 1.2], [0.6, 6.6], [10.7, 5.8], [12.3, 3.2], [16.4, -0.7, 0.8, 1.2], [12.6, -0.6], [12.4, -6.6]]) { const b = h(x, z)[1]; f.chimney(x, z, b - 0.4, b + 1.5, w, d, STACK); f.fine.block(x, z + d / 2, 0, 1, w * 0.6, b + 0.2, b + 0.9, 0.05, STACK); }
 }
 
-function villa(p, f, drop) { front(p, f, drop); bow(p, f, drop); east(p, f, drop); west(p, f, drop); south(p, f, drop); wings(p, f, drop); roof(p, f); }
+function villa(p, f, drop) { front(p, f, drop); bow(p, f, drop); east(p, f, drop); west(p, f, drop); south(p, f, drop); wings(p, f, drop); roof(f); }
 
 const MAIN = [...RING.slice(1, 19)];
 export default [{
-  name: 'Wernerska villan', at: [280, 668], also: [[301.5, 659.0], [288.3, 670.4], [274.2, 680.1]], origin: [280, 668], heading: 37.8, sea: 5.8, fine: true, build: villa,
-  solids: [MAIN, [[E, -15], [20.4, -14], [20.7, BOW.z], [20.4, -11.5], [E, -10.5]], [[E1, -1.7], [26.85, -1.7], [26.85, 9.2], [E2, 9.2]], [[-14.5, -0.2], [W, -0.2], [WS, 9.2], [-14.5, 9.2]]],
+  name: 'Wernerska villan', at: [280, 668], open: true, covers: [[301.5, 659.0], [288.3, 670.4], [274.2, 680.1]], origin: [280, 668], heading: 37.8, sea: 5.8, fine: true, build: villa,
+  solids: [MAIN, [[E, -15], [20.4, -14], [20.7, BOW.z], [20.4, -11.5], [E, -10.5]], [[E1, -1.7], [26.85, -1.7], [26.85, 9.2], [E2, 9.2]], [[-14.5, -0.2], [W, -0.2], [WS, 9.2], [-14.5, 9.2]], [[-12.7, -3.6], [-9.8, -3.6], [-9.8, -0.2], [-12.7, -0.2]]],
 }];
