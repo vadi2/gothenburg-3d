@@ -1,6 +1,6 @@
 # The railway tunnel's open building sites, December 2026
 
-Seven large sites in the middle of the city, at places everybody passes: Korsvägen (two pits), Hagakyrkan, Rosenlund, the canal by Residenset, Liseberg's entrance, the bank north of it, and the music school. The game has gravel, lawn or open water there.
+Seven large sites in the middle of the city, at places everybody passes: Korsvägen (two pits), Hagakyrkan, Rosenlund, the canal by Residenset, Liseberg's entrance, the bank north of it, and the music school. The game had gravel, lawn or open water there; what is built since is said under each.
 **(m)** = measured in the city's aerial photo of April 2025, so tall things may be a few metres off; **seen** = in a photo by the Swedish Transport Administration, 2025 or 2026; **(w)** = written by it; (a) = assumed.
 Its photos are reference only (no licence given, photographer named only for some). Compared in Standard only, on e959c73e9, 30 December 2026, 14:00. Hex values are photo pixels.
 

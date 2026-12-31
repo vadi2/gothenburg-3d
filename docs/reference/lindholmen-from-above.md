@@ -60,7 +60,7 @@ Game: -1390,200 from 149 m up, straight down.
 
 | Place | Real | Game |
 |---|---|---|
-| North end of Lindholmstorget (-2120,183) | A **three-cornered place of grey asphalt or fine gravel** (`#8a8a88`), about 30 x 25 m, with a row of trees along the two streets | Lawn with flowers |
+| North end of Lindholmstorget (-2120,183) | A **three-cornered place of grey asphalt or fine gravel** (`#8a8a88`), about 30 x 25 m, with a row of trees along the two streets | Built: dark paving, a strip of lawn west of it (bc27509d8) |
 | L-shaped house on the rock (-1958,158) | **Light grey sheet**, `#bbbcb7` (2021 `#a2a7aa`), hipped in the south, a plain gable in the north-west, a dark boxed part in the corner | Dark grey sheet |
 | Two houses by Förmansgatan (-2062,157) and (-2043,165) | The first pale red **sheet** with a broad cross gable to either side; the second, L-shaped, **orange-red** sheet or tiles, several small chimneys along its ridges | The first bright red tiles on one ridge; the second dark crimson sheet |
 | Allotments (-2187,180) | Plot beside plot, about 75 x 48 m, with one narrow green path from north to south, and a smaller piece in the north; a dense hedge or fence all round, brown and grey, hardly a hut taller than a person (a) | Half of it lawn between the beds, about 20 huts. Full of plots since, seen on 04dcdc4ff |

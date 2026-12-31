@@ -7,6 +7,7 @@ import { lightClass } from '../core/light-rows.js';
 import { miter } from '../core/ribbons.js';
 import { arcOf, cornersOf, inCorner } from '../core/street-corners.js';
 import { dividedPath, highwayLanes, isHighway, isRamp, KERBED, laneCount, linesOf, noPavement, roadWidth, wornLanes } from '../core/road-width.js';
+import { pathJoints, slopedPath } from '../core/path-joints.js';
 import { roadTapers, tapered } from '../core/road-taper.js';
 import { dashFrom, dashStarts } from '../core/dash-run.js';
 import { BIKE_LANE, bikeLanesOn, withBikeLanes } from '../core/bike-lanes.js';
@@ -43,7 +44,7 @@ function* indexStreets(segments, bridges, corners) {
     c.sides.forEach((o, k) => { if (round.has(o.s)) round.get(o.s).push([c, k, o]); else round.set(o.s, [[c, k, o]]); });
   }
   const kerbed = [], bays = [], marked = [], worn = [], tracks = [], paths = [];
-  const onWalk = walkingArea(segments), tapers = roadTapers(segments, bridges?.owns), starts = dashStarts(segments);
+  const onWalk = walkingArea(segments), tapers = roadTapers(segments, bridges?.owns), joints = pathJoints(segments), starts = dashStarts(segments);
   let count = 0;
   for (const s of segments) {
     if (++count % 2000 === 0) yield;
@@ -66,7 +67,7 @@ function* indexStreets(segments, bridges, corners) {
     const runs = deck && !s.sunk ? bridges.onGround(s) : open ?? [flatToXZArray(s.p)], ground = runs.length;
     if (deck && !s.sunk && kind === RAIL) runs.push(...bridges.lowRuns(s)); // on a bank: it too only keeps other things away
     for (let k = 0; k < runs.length; k++) {
-      const taper = tapers.has(s) ? tapered(s, runs[k], tapers.get(s)) : null, xz = taper?.xz ?? runs[k];
+      const taper = tapers.has(s) ? tapered(s, runs[k], tapers.get(s)) : null, joint = joints.has(s) && !deck ? slopedPath(s, runs[k], joints.get(s)) : null, xz = (taper ?? joint)?.xz ?? runs[k];
       const path = s.c === 'cycleway' ? { parts: dividedPath(s), shared: s.f === 1, oneWay: !!s.ow, laid: !!s.s, run: { len: 0 } } : undefined;
       let from = dashFrom(starts.get(s), s, xz); // distance along the whole street, so that dashes run on across bends
       for (let i = 0; i + 3 < xz.length; i += 2) {
@@ -75,7 +76,7 @@ function* indexStreets(segments, bridges, corners) {
         if (len < 0.01) continue;
         if (kind === CYCLE && onWalk((ax + bx) / 2, (az + bz) / 2)) { from += len; continue; } // there it has no asphalt or paint of its own, see roads.js
         const half = taper ? (taper.halves[i / 2] + taper.halves[i / 2 + 1]) / 2 : hw;
-        const p = Object.assign(new Piece(ax, az, bx, bz, len, (bx - ax) / len, (bz - az) / len, half, from), { kind, xz, i, cls: s.c, id: count, ramp, lines: taper?.lines[i / 2] ?? lines, lanes: taper?.lanes[i / 2] ?? lanes, driven: taper && driven ? { at: driven.at.map((d) => d * half / hw), w: driven.w * half / hw } : driven, ow: s.ow ?? 0, setts, stone: !!setts || !!carriagewayRed(s), shared: sharedStreet(s), wide: kind === MAJOR && WIDE.has(s.n) });
+        const p = Object.assign(new Piece(ax, az, bx, bz, len, (bx - ax) / len, (bz - az) / len, half, from), { kind, xz, i, cls: s.c, id: count, ramp, lines: (taper ?? joint)?.lines[i / 2] ?? lines, lanes: taper?.lanes[i / 2] ?? lanes, driven: taper && driven ? { at: driven.at.map((d) => d * half / hw), w: driven.w * half / hw } : driven, ow: s.ow ?? 0, setts, stone: !!setts || !!carriagewayRed(s), shared: sharedStreet(s), wide: kind === MAJOR && WIDE.has(s.n) });
         if (taper) p.flare = [taper.halves[i / 2] - half, taper.halves[i / 2 + 1] - half]; // how much wider than hw it is at both ends, to each side
         if (taper) { const n = (k) => taper.lanes[k]?.lanes ?? p.lanes?.lanes; p.newLanes = n(i / 2 - 1) !== p.lanes?.lanes; p.lastLanes = n(i / 2 + 1) !== p.lanes?.lanes; }
         for (const [c, k, o] of round.get(s) ?? []) if ((taper ? taper.index[o.i] : o.i) === i / 2 + (o.dir > 0 ? 0 : 1)) { // t: the share of it where its straight kerb begins, or ends if atEnd
