@@ -51,7 +51,7 @@ The square lies between the two brick bars; its back wall is the spine's east si
 - Long **sitting walls of rough grey granite**, about 0.5 m high (a), in front of the house on both sides of the porch, with a gap towards the doors.
 - Four or more young trees in black iron supports, two on each side; at least five grey lamp posts with flat round tops, two of them close together on each side of the porch. *Game*: two round trees in the north corner.
 - Cars park in two short rows, x 964 to 969 and 975 to 980, z 191 to 203.
-- **North of the square there is no street**, only a footpath of pale slabs about 3 m wide at x 969 to 972 between the house and the lawn. *Game*: a carriageway with kerbs from 971,132 to 971,196 (`unclassified` in `roads.json`), which ends in a round tip on the square, with a car on it.
+- **North of the square there is no street**, only a footpath of pale slabs about 3 m wide at x 969 to 972 between the house and the lawn. The game has it since 31 December.
 - East of the street by the car park: three **bicycle shelters** with pale ribbed roofs, two from x 984 (11 m long at z 220, 7 m at z 227) and one along x 999, z 215 to 226. *Game*: bare slabs and asphalt.
 
 ## Checked at the same time, from where the book's photos stand

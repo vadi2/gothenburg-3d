@@ -6,8 +6,8 @@ T29, 31 December. Inom Vallgraven, Heden, Burgården and Vasastaden's north, x -
 Colours from the air are hazy: take them as the relation between two surfaces. Northern slopes look black in 2025; where that could mislead, 2021 was looked at.
 Done before and not repeated: [roofs-inner-city.md](roofs-inner-city.md), [vasa-heden-roofs.md](vasa-heden-roofs.md), T77's [middle](from-above/middle.md).
 
-## The district court is a two-storey cream house (944,55; row 310)
-**Built on 31 December** (T40, `src/features/landmarks/district-court.js`; the two houses of Ullevi Park beside it in `ullevi-park.js`; the black glass house west of it, part of the police's, in `police-headquarters.js`). *Game* below is how it was. Guessed: the court's walls to its yard and to the east, how the windows of the south divide; the tower's western side and its ground floor in the south; the black house's long sides. The way past the court's southern door and round the tower was a street with cars in the game; in the photos it is a paved walk 6 to 7 m wide (`pipeline/seen_streets.py`).
+## The district court was a two-storey cream house (944,55)
+**Built on 31 December, looked at on fb5039d15: right** (T40, `src/features/landmarks/district-court.js`; the two houses of Ullevi Park beside it in `ullevi-park.js`; the black glass house west of it, part of the police's, in `police-headquarters.js`). *Game* below is how it was. Guessed: the court's walls to its yard and to the east, how the windows of the south divide; the tower's western side and its ground floor in the south; the black house's long sides. The way past the court's southern door and round the tower was a street with cars in the game; in the photos it is a paved walk 6 to 7 m wide (`pipeline/seen_streets.py`).
 Game: 945,-12 from 1.7 m up facing south; 985,115 from 75 m up facing north, pitch -35; 1060,200 from 75 m up facing yaw 340.
 **This is the house with the most to gain in the centre**: it stands at the city's eastern entrance, across the canal from Stampgatan.
 - *Game*: the map's outline (900 to 988, 31 to 78) at 9.4 m, two floors with small sash windows in cream plaster, one flat grey lid.
