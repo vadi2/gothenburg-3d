@@ -261,7 +261,8 @@ const PHOTOS = ['brick-yellow', 'brick-red', 'plaster-rough', 'plaster-smooth', 
  *   -2..-1          bare metal, -1 - roughness
  *   < -3            photographed: -3 - (place in PHOTOS) - roughness, laid on along the wall or down the slope of a roof;
  *                   until the photos arrive, bricks are drawn and the rest is plain
- * Everything but glass gets wear: soft blotches, streaks down the walls and grime at the foot, duller where it is worn.
+ * Everything but glass gets soft blotches, paint and metal a little duller where they are darker. No streaks, no grime
+ * at the foot (CLAUDE.md, "Wear is the exception").
  */
 const ROOM = /* glsl */`
   // What stands behind an upright pane, traced from the eye: a room 7.8 m wide, 6.5 m deep and one storey high, with lamps in
