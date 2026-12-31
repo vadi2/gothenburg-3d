@@ -1,7 +1,7 @@
 // Esperantoplatsen 7-9: store and office of the Rosenlund spinning mill, 1849-59, all that is left of the factory. Bare yellow brick, green windows, small attic windows under the eaves, a tiled roof with two gables.
 // Outline and height are the city's base map, the roof is read off its aerial photos of 2021, 2023 and 2025, the bays off photographs of the street side, the east end and the yard: good to half a metre or so.
-// Guesses: the long side to the west and the south end, which no photograph shows, have the windows of the yard; the hatches in the two gables, which are seen from the air only. See docs/reference/esperantoplatsen.md.
-// Local frame: x along the street side from west to east, z towards the yard, y = 0 the paving round the house, which rises 0.7 m along it.
+// Guesses: the long side to the west and the south end, which no photograph shows, have the windows of the yard; the yard side of the north wing beyond its first three bays from the corner, with the café's door and how far its frame goes; the hatches in the two gables, which are seen from the air only. See docs/reference/esperantoplatsen.md.
+// Local frame: x along the street side from west to east, z towards the yard, y = 0 the paving at the north-west corner; round the house it lies from 0.5 m lower (south-west) to 0.6 m higher (east).
 import { paint } from '../../core/landmark-kit.js';
 import { along, DOWN, field, ledge, moved, range, UP } from './boards.js';
 import { at, eaves, edges, LIT } from './facade.js';
@@ -43,7 +43,7 @@ function tools(f, e) {
   };
 }
 
-/** Capital of a pilaster: a slab over a splayed block over a thin moulding, from t0 to t1. */
+/** Capital of a pilaster: a slab over a narrower block (splayed on the real one) over a thin moulding, from t0 to t1. */
 function capital(f, P, t0, t1) {
   ledge(f, P, BRICK, t0, t1, 3.0, 3.09, 0.16); ledge(f, P, BRICK, t0 + 0.05, t1 - 0.05, 2.78, 3.0, 0.1); ledge(f, P, BRICK, t0 + 0.02, t1 - 0.02, 2.62, 2.69, 0.07);
 }
