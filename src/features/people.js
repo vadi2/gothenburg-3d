@@ -383,8 +383,9 @@ export default {
       g.clear = !!here && (to >= 3 || !!next);
       const place = placeIn(g, e, dir, here), goal = placeIn(g, then, way, next), most = 0.3 + to * 0.5; // over to the next place in time
       const left = here ? (dir > 0 ? here[0] : -here.at(-1)) : own, right = here ? (dir > 0 ? here.at(-1) : -here[0]) : own;
-      const at = Math.max(left, Math.min(right, Math.max(goal - most, Math.min(goal + most, place)))); // but not before there is room for it
-      if (here) g.spare = at - left;
+      let at = Math.max(goal - most, Math.min(goal + most, place));
+      if (!here || next || to >= 3) at = Math.max(left, Math.min(right, at)); // but not before there is room for it; back to the path itself also past what stands beside it
+      if (here) g.spare = Math.max(0, at - left);
       return at - own;
     }
     const inPlaza = (it, x, z) => pointInRing(x, z, it.rings[0]) && !it.rings.slice(1).some((r) => pointInRing(x, z, r));
@@ -798,8 +799,9 @@ export default {
     /** Back along the path. What they walk round stays on the same side of the street, so on their other side. here: on the side where they are, for now. */
     function turnBack(g, here = false) {
       g.dir = -g.dir; g.aim = -g.aim; g.sway = -g.sway; g.wide = -g.wide; g.side = 1 - g.side; g.next = null;
-      if (here) g.lane = -g.lane;
-      else if (g.e.lanes) g.wide -= 2 * g.lane * g.e.hw; // from where they are over to the other side, little by little
+      const lane = here ? -g.lane : g.lane;
+      if (g.e.lanes) g.wide -= ((g.lane + lane) * g.e.hw - 2 * g.over) * g.shrink; // from where they are over to the other side, little by little
+      g.lane = lane;
     }
 
     /** p, whose place is x,z, on the way towards ux,uz, gives way to a post they touch: like somebody who slides round it, and drifts back into place behind it. Sets p.offx and p.offz. */
