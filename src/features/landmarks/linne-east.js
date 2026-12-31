@@ -1,12 +1,12 @@
 // Linnégatan 42 to 52, the east side between Djupedalsgatan and Majorsgatan: a brick house with a pointed gable, one with its whole front in
-// limestone, a corner house with an onion dome, and one in pale brick with stepped gables.
-// Read off the city museum's black and white photographs: the order of windows, gables, balconies, the tower, the dome. Heights are scaled in them by
-// the widths on the map. Guesses: which outline is which number, all of no. 42 but its brick, every colour of nos. 48, 50 and 52 beyond "limestone"
+// limestone, and one in pale brick with stepped gables. No. 50, the corner house with the onion dome, is in linnegatan-50.js.
+// Read off the city museum's black and white photographs: the order of windows, gables, balconies, the tower. Heights are scaled in them by
+// the widths on the map. Guesses: which outline is which number, all of no. 42 but its brick, every colour of nos. 48 and 52 beyond "limestone"
 // and "pale brick", what trees hide of the lower floors, the shop windows, and all
 // yards. The house door of no. 44 is left out: the map's footpath goes through the house right beside it, and the passage takes its place. Names and signs are left out.
 import { paint } from '../../core/landmark-kit.js';
-import { around, awning, onto } from './corner-turrets.js';
-import { front, spread } from './haga-corners.js';
+import { awning, onto } from './corner-turrets.js';
+import { front } from './haga-corners.js';
 import { bay, curve, edge, gable, ledge, off, plate, rail } from './linne-row.js';
 import { corbels } from './masonry.js';
 import { shrub } from './planters.js';
@@ -17,17 +17,16 @@ const RED = sheet('#8c4f47'), OAK = wood('#5a3a2a'), IRON = flat('#26282a'), DAR
 
 // Every plan starts at the front's north end and runs south along the street, then round the back.
 const P42 = [[0, 0], [3.5, 15.7], [15.8, 13.1], [12.7, -3]], P44 = [[0, 0], [7.2, 31.2], [19.4, 28.5], [12.3, -2.6]], P48 = [[0, 0], [3.4, 15.8], [16.5, 13], [13, -2.8]];
-const P50 = [[0, 0], [5.95, 27.24], [28.9, 22.3], [26.4, 10.8], [15.6, 13.1], [13.1, -2.8]], P52 = [[0.27, 1.78], [4.1, 27.7], [16.6, 25.85], [14.25, 10], [25.2, 7.9], [22.9, -4.6], [1.77, -0.35]];
+const P52 = [[0.27, 1.78], [4.1, 27.7], [16.6, 25.85], [14.25, 10], [25.2, 7.9], [22.9, -4.6], [1.77, -0.35]];
 /** Garden walls in front of a house, `d` out from it: pieces [from, to] along the front. */
 const plot = (ring, d, pieces) => { const e = edge(ring[0], ring[1]); return pieces.map(([a, b]) => ({ a: off(at(e, a), e.n, d), b: off(at(e, b), e.n, d), n: e.n })); };
-const G44 = plot(P44, 3, [[1, 13.3], [18.4, 20.4]]), G48 = plot(P48, 3, [[0.4, 8.6]]), G50 = plot(P50, 3, [[0.4, 8.4], [11, 21]]);
+const G44 = plot(P44, 3, [[1, 13.3], [18.4, 20.4]]), G48 = plot(P48, 3, [[0.4, 8.6]]);
 const solids = (walls) => walls.map(({ a, b, n }) => [a, b, off(b, n, -0.4), off(a, n, -0.4)]);
 
 export default [
   { name: 'Linnégatan 42', at: [-845, 1395], origin: [-853.1, 1389.3], heading: 0, door: [1.7, 7.8], build: no42, fine: true },
   { name: 'Linnégatan 44', at: [-841, 1418], origin: [-849.6, 1405], heading: 0, door: [3.2, 13.84], build: no44, fine: true, solids: solids(G44) },
   { name: 'Linnégatan 48', at: [-835, 1443], origin: [-842.4, 1436.2], heading: 0, door: [2.1, 9.7], build: no48, fine: true, solids: solids(G48) },
-  { name: 'Linnégatan 50', at: [-830, 1465], origin: [-839, 1452], heading: 0, door: [2, 9.5], build: no50, fine: true, solids: solids(G50) },
   { name: 'Linnégatan 52', at: [-820, 1503], origin: [-829.4, 1496.9], heading: 0, door: [2, 13], build: no52, fine: true },
 ];
 
@@ -39,10 +38,10 @@ export function inner(E, d) {
     return [(a * e.n[1] - b * q.n[1]) / c, (q.n[0] * b - e.n[0] * a) / c];
   });
 }
-/** Walls and a roof in steps [inset, height above the eaves], `top` = colour of its flat top; walls numbered in `party` stand against a neighbour and go straight up. */
-export function shell(p, f, plan, y0, eave, steps, { wall, side = wall, foot, footTop = y0, roof, top: cover = roof, party = [], over = 0.45, yard = [] }) {
+/** Walls and a roof in steps [inset, height above the eaves], `top` = colour of its flat top; walls numbered in `party` stand against a neighbour and go straight up, those in `open` you draw yourself. */
+export function shell(p, f, plan, y0, eave, steps, { wall, side = wall, foot, footTop = y0, roof, top: cover = roof, party = [], over = 0.45, yard = [], open = [] }) {
   const E = round(plan), V = ([x, z], y) => [x, y, z], own = (d) => E.map((_, i) => (party.includes(i) ? 0 : d));
-  E.forEach((e, i) => { const h = yard.includes(i) || party.includes(i) ? side : wall, n = [e.n[0], 0, e.n[1]], q = (hex, a, b) => f.quad(hex, V(e.a, a), V(e.b, a), V(e.b, b), V(e.a, b), n); if (foot) q(foot, y0, footTop); q(h, foot ? footTop : y0, eave); });
+  E.forEach((e, i) => { if (open.includes(i)) return; const h = yard.includes(i) || party.includes(i) ? side : wall, n = [e.n[0], 0, e.n[1]], q = (hex, a, b) => f.quad(hex, V(e.a, a), V(e.b, a), V(e.b, b), V(e.a, b), n); if (foot) q(foot, y0, footTop); q(h, foot ? footTop : y0, eave); });
   let low = inner(E, own(-over)), h = 0;
   for (const [d, up] of steps) {
     const top = inner(E, own(d));
@@ -133,42 +132,6 @@ function no48(p, f, drop) {
   for (const t of [8.4, 12.6]) { const [x, z] = off(at(M, t), M.n, 0); f.dormer(x, z, ...M.n, 21.3, 1.5, 1.9, 1.7, SLATE, SLATE, { bar: SASH, frame: SMOOTH, rise: 0.7 }); }
   for (const t of [6.2, 15]) f.chimney(...off(at(M, t), M.n, -6), 25.4, 27.6, 1.4, 0.8, CHIMNEY); for (const t of [6.15, 15.6]) F.drain(t, -drop, 20, PIPE, 0.12);
   garden(p, f, G48, LIME, SMOOTH, 11);
-}
-
-/* ---------- 50: the corner tower with the onion ---------- */
-function no50(p, f, drop) {
-  const WALL = brick('#ab9a80'), TRIM = plaster('#cfc8b6'), FOOT = granite('#8f8980'), SASH = flat('#59463a'), COPPER = sheet('#7f9c8c'), EAVE = 20.6, S = [1, 2, 3, 4, 5].map((k) => 3.45 * k + 0.85);
-  const E = shell(p, f, P50, -drop, EAVE, [[1.3, 3.6], [6.2, 5]], { wall: WALL, foot: FOOT, footTop: 0.9, roof: RED, party: [2, 5], yard: [3, 4] }), M = E[0], K = E[1], F = front(f, M), D = front(f, K), o = { frame: TRIM, bar: SASH, bars: [1, 1], fw: 0.15, out: 0.06, depth: 0.22, lit: 0.42 };
-  const bands = [[3.75, 3.92, 0.12], [3.92, 4.05, 0.22], [17.55, 17.7, 0.12], [EAVE - 0.75, EAVE - 0.6, 0.1], [EAVE - 0.35, EAVE - 0.12, 0.3], [EAVE - 0.12, EAVE + 0.06, 0.5]];
-  for (const e of [M, K]) for (const [a, b, d] of bands) ledge(f, e, a, b, d, TRIM);
-  const win = (H, t, k, w = 1.05) => { const y = S[k]; H.window(t, y, w, 1.95, o); H.block(t, w + 0.5, y - 0.24, y - 0.1, 0.16, TRIM); H.block(t, w + 0.44, y + 2.14, y + 2.3, 0.16, TRIM); if (k < 4) H.block(t, 0.28, y + 2, y + 2.34, 0.13, TRIM); };
-  const out = [8.9, 18.6]; // the two stacks of balconies
-  for (let k = 0; k < 5; k++) {
-    for (const t of [1.1, 2.9, 11.6, 13.8, 16]) win(F, t, k);
-    for (const t of out) { F.window(t, S[k] - 0.45, 1.5, 2.4, { ...o, bars: [2, 2] }); if (k) rail(f, M, t, S[k] - 0.55, 1.5, 1.15); }
-    for (const t of spread(5.2, K.len - 0.4, 8)) win(D, t, k, 0.95);
-  }
-  // Round bay near the north end, with a small storey of its own above the eaves.
-  const [bx, bz] = off(at(M, 6.1), M.n, 0.25), A = around(p, { x: bx, z: bz, n: M.n }, 12), r = 1.75, T = EAVE + 2.6;
-  f.walls(A.ring(r), -drop, 0.9, FOOT); f.walls(A.ring(r), 0.9, T, WALL); for (const [a, b, d] of [...bands, [T - 0.3, T - 0.12, 0.12], [T - 0.12, T + 0.05, 0.26]]) f.band(A.ring(r), a, b, d, TRIM); A.stack([[r + 0.2, T + 0.05], [1.1, T + 0.55], [0.3, T + 0.8], [0.12, T + 1.9]], RED);
-  A.faces(r, 0.4, (e) => { const H = front(f, e), t = e.len / 2; for (const y of S) { H.window(t, y, 0.62, 1.95, { ...o, bars: [0, 1], fw: 0.1 }); H.block(t, 0.86, y - 0.24, y - 0.1, 0.12, TRIM); } H.window(t, EAVE + 0.55, 0.6, 1.5, { ...o, bars: [0, 1], fw: 0.1 }); const y = low(p, e, t, 0.9); H.window(t, y, 0.64, 3.4 - y, { ...o, bars: [0, 1], fw: 0.1 }); });
-  // Square tower on the corner, one floor higher than the eaves, in strips of pale stone.
-  const plan = [[3.1, 22.8], [4.3, 27.6], [9.3, 26.52], [8.1, 21.72]], Q = round(plan), H0 = EAVE + 3.9;
-  f.walls(plan, -drop, 0.9, FOOT); f.walls(plan, 0.9, H0, WALL); for (const [a, b, d] of [...bands.slice(0, 3), [EAVE - 0.3, EAVE, 0.14], [H0 - 0.75, H0 - 0.6, 0.12], [H0 - 0.4, H0 - 0.15, 0.32], [H0 - 0.15, H0, 0.6]]) f.band(plan, a, b, d, TRIM);
-  f.slope(inner(Q, [-0.6, -0.6, -0.6, -0.6]), inner(Q, [1.7, 1.7, 1.7, 1.7]), H0, H0 + 0.75, COPPER); p.prism(inner(Q, [1.65, 1.65, 1.65, 1.65]), H0 + 0.6, H0 + 0.76, COPPER);
-  for (const e of [Q[0], Q[1]]) {
-    const H = front(f, e), c = e.len / 2; H.corners([0.36, e.len - 0.36], 4.2, H0 - 0.9, 0.7, TRIM);
-    for (let k = 0; k < 4; k++) { H.window(c, S[k], 2, 2.05, { ...o, bars: [2, 1] }); H.block(c, 2.6, S[k] - 0.26, S[k] - 0.1, 0.18, TRIM); H.block(c, 2.5, S[k] + 2.24, S[k] + 2.42, 0.18, TRIM); }
-    for (const u of [-0.85, 0.85]) H.window(c + u, S[4], 0.95, 2, o); H.block(c, 3, S[4] - 0.26, S[4] - 0.1, 0.18, TRIM); for (const u of [-1.15, 0, 1.15]) H.window(c + u, EAVE + 0.75, 0.62, 1.9, { ...o, bars: [0, 1], fw: 0.12 });
-  }
-  { const [x, z] = plan.reduce((s, v) => [s[0] + v[0] / 4, s[1] + v[1] / 4], [0, 0]), y = H0 + 0.6; p.lathe([[0.75, 0], [0.72, 0.25], [0.5, 0.4], [0.46, 1], [0.62, 1.12], [1.02, 1.45], [1.3, 1.95], [1.36, 2.4], [1.22, 2.9], [0.86, 3.35], [0.45, 3.7], [0.22, 4], [0.14, 4.35], [0.24, 4.5], [0.2, 4.65], [0.05, 4.85], [0.02, 6.7]], 18, COPPER, x, y, z); p.ball(0.16, COPPER, x, y + 5.6, z); }
-  // Street level: shop windows towards the corner, the house door between bay and balconies.
-  const shop = { ...o, frame: TRIM, fw: 0.2, out: 0.09, lit: 0.85, bars: [1, 0] }, pane = (H, t, w, base = 0.6) => { const y = low(p, H.e, t, base); if (3.35 - y > 1) H.window(t, y, w, 3.35 - y, shop); };
-  for (const t of [1.1, 2.9]) pane(F, t, 1.05, 1); for (const t of [12.6, 15.6, 18.6]) pane(F, t, 1.9); for (const t of spread(5.2, K.len - 0.4, 8)) pane(D, t, 1.3, 0.9); door(p, F, 9.4, 1.5, 3.35, { ...o, glass: OAK, bar: OAK, bars: [1, 2], arch: 0.4, fw: 0.3, out: 0.14 });
-  pane(front(f, Q[0]), Q[0].len / 2, 2.4); door(p, front(f, Q[1]), Q[1].len / 2, 1.8, 3.4, { ...shop, glass: OAK, bar: OAK, bars: [1, 1] });
-  for (const t of [1.6, 11.2, 13.8, 16.4, 19.2]) { const [x, z] = off(at(M, t), M.n, 0); f.dormer(x, z, ...M.n, EAVE + 0.95, 1.35, 1.6, 1.5, RED, RED, { bar: SASH, frame: TRIM, rise: 0.25 }); } for (const t of spread(5.2, K.len - 0.4, 6)) { const [x, z] = off(at(K, t), K.n, 0); f.dormer(x, z, ...K.n, EAVE + 0.95, 1.35, 1.6, 1.5, RED, RED, { bar: SASH, frame: TRIM, rise: 0.25 }); }
-  for (const [t, b] of [[0.8, 6], [12.6, 6]]) f.chimney(...off(at(M, t), M.n, -b), EAVE + 4.8, EAVE + 7, 1.5, 0.8, CHIMNEY); f.chimney(...off(at(K, 17), K.n, -5), EAVE + 4.6, EAVE + 7, 1.5, 0.8, CHIMNEY);
-  back(f, E, [3, 4], [1.4, ...S], { frame: WALL, bar: SASH }); for (const t of [0.25, 10.2]) F.drain(t, -drop, EAVE - 0.5, PIPE, 0.12); D.drain(K.len - 0.25, -drop, EAVE - 0.5, PIPE, 0.12); garden(p, f, G50, FOOT, TRIM, 23);
 }
 
 /* ---------- 52: pale brick with stepped gables ---------- */
