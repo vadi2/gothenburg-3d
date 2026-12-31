@@ -8,12 +8,16 @@ import { at, eaves, edges, LIT } from './facade.js';
 import { rod } from './on-wall.js';
 import { shrub } from './planters.js';
 
-const BRICK = paint('#a3916f', 'brick'), HEAD = paint('#a08a63', 0), STONE = paint('#b7b1a3', 'granite'), TILE = paint('#b5704f', 'tile');
+const BRICK = paint('#a3916f', 'brick'), HEAD = paint('#a08a63', 0), STONE = paint('#b7b1a3', 'granite'), TILE = paint('#b5704f', 'tile'), RED = paint('#9c553f', 'tile'); // the gables are a darker red
 const GREEN = paint('#3c6b52', 0), BOARDS = paint('#23503a', 'wood'), GUTTER = paint('#8fa596', 0), PIPE = paint('#7d8d92', 0), BLACK = paint('#222527', 0), SHEET = paint('#34383a', 0), WHITE = paint('#d8dad6', 0), RAIL = paint('#b9b2a4', 0), GREY = paint('#8d8f8c', 0), PLANKS = paint('#7d7668', 'wood'), SOIL = paint('#3d342b', 0), LAMP = paint('#efe6c8', 'paneLit'), GLASS = paint('#46545c', 'pane');
 const RING = [[0, 0], [28.97, 0], [29.14, 10.5], [7.26, 11.16], [4.92, 12.48], [-7.87, 31.5], [-17.24, 25.3]];
 const [STREET, EAST, NORTH_YARD, CORNER, WEST_YARD, SOUTH, WEST] = edges(RING);
 const EAVE = 8.95, RIDGE = 11.95, IN = 5.5, K = (RIDGE - EAVE) / IN; // m; half the depth of a wing, and how steep the roof is
 const BEND = [3, 5.45], HIP_EAST = [23.5, 5.35], HIP_SOUTH = [-9.45, 23.85]; // the ridge: where it turns, and where it stops
+const CAFE = { t0: NORTH_YARD.len - 14.2, t1: NORTH_YARD.len - 1.9, deep: 3.9, top: 2.75, bays: 4, open: 2 }, post = (i) => CAFE.t0 + ((CAFE.t1 - CAFE.t0) * i) / CAFE.bays; // the frame before the café, and the bay one goes in by
+const PLANTS = [...[2.4, 4.6, 10.9, 13.4].map((t) => [NORTH_YARD, NORTH_YARD.len - t, 4.5]), [CORNER, CORNER.len / 2 - 1.9, 0.5], [WEST_YARD, 2.6, 0.5]]; // boxes: wall, metres along it, metres before it
+/** Ground before wall `e` that one cannot ride over: from t0 to t1, d0 to d1 metres out. */
+const strip = (e, t0, t1, d0, d1) => [at(e, t0, d0), at(e, t1, d0), at(e, t1, d1), at(e, t0, d1)];
 const GROUND = { y: 1.1, w: 1.12, h: 2.2 }, UPPER = { y: 4.85, w: 1.12, h: 2.15 }, ATTIC = { y: 7.8, w: 1.0, h: 0.62 };
 const SASH = { frame: GREEN, fw: 0.06, out: 0.012, sill: 0.05, bars: [1, 2], thick: 0.03, lit: 0.35 };
 
@@ -45,7 +49,7 @@ function capital(f, P, t0, t1) {
 /** A blind arch between two capitals, with two slots over it. `t` = its middle, `side` = -1 or 1: where the corner of the house is. */
 function blindArch(f, W, t, side) {
   const r = 1.2, w = { t, c: t + side * 1.8, i: t - side * 1.75 };
-  W.blind(t, 0.35, r * 2, 2.74 + r, true);
+  W.blind(t, 0.66, r * 2, 2.43 + r, true);
   const c = 3.09, q = (i, k) => W.P(t + Math.cos((i * Math.PI) / 12) * k, c + Math.sin((i * Math.PI) / 12) * k, 0.014);
   for (const i of range(12)) f.quad(HEAD, q(i, r + 0.02), q(i + 1, r + 0.02), q(i + 1, r + 0.36), q(i, r + 0.36), W.P.n);
   capital(f, W.P, Math.min(w.c, w.c - side * 0.55), Math.max(w.c + side * 0.5, w.c)); capital(f, W.P, w.i - 0.5, w.i + 0.5);
@@ -58,7 +62,7 @@ function gable(f, P, t, s0, half, top, hatch) {
   f.tri(BRICK, P(t - half, y(s0), -s0), P(t + half, y(s0), -s0), P(t, top, -s0), P.n);
   for (const s of [-1, 1]) {
     const foot = P(t + s * w1, y(s1), -s1), tip = P(t, top, -s1), n = [u[0] * s * slope[0], slope[1], u[2] * s * slope[0]];
-    f.tri(TILE, foot, tip, P(t, top, -back), n);
+    f.tri(RED, foot, tip, P(t, top, -back), n);
     f.quad(GREEN, foot, tip, P(t, top - 0.17, -s1), P(t + s * (w1 - 0.17), y(s1), -s1), P.n);
     f.tri(GREEN, foot, tip, P(t, top - 0.02, -s0), n.map((v) => -v));
   }
@@ -93,17 +97,17 @@ function roof(p, f) {
 
 /** The café's frame of black steel before the yard side of the north wing: beams, a low grey front, strings of bulbs. */
 function pergola(p, f, ground) {
-  const P = along(NORTH_YARD), L = NORTH_YARD.len, [t0, t1, deep, top] = [L - 14.2, L - 1.9, 3.9, 2.75], n = 4, at4 = (i) => t0 + ((t1 - t0) * i) / n;
+  const P = along(NORTH_YARD), { t0, t1, deep, top, bays: n } = CAFE;
   const low = (t, d) => { const [x, , z] = P(t, 0, d); return ground(x, z); };
   for (const i of range(n + 1)) {
-    ledge(f, P, BLACK, at4(i) - 0.05, at4(i) + 0.05, top - 0.14, top, deep);
-    for (const d of [deep, 0.1]) { const [x, , z] = P(at4(i), 0, d - 0.05), g = low(at4(i), d) - 0.2; p.box(0.1, top - g, 0.1, BLACK, x, (top + g) / 2, z); }
+    ledge(f, P, BLACK, post(i) - 0.05, post(i) + 0.05, top - 0.14, top, deep);
+    for (const d of [deep, 0.1]) { const [x, , z] = P(post(i), 0, d - 0.05), g = low(post(i), d) - 0.2; p.box(0.1, top - g, 0.1, BLACK, x, (top + g) / 2, z); }
   }
   for (const d of [0.12, 1.4, 2.65, deep]) ledge(f, moved(P, d - 0.1), BLACK, t0 - 0.05, t1 + 0.05, top - 0.1, top + 0.03, 0.1);
   const front = moved(P, deep);
-  for (const i of range(n)) { // the way in is at the second bay from the door
-    if (i === n - 2) continue;
-    const g = Math.min(low(at4(i), deep), low(at4(i + 1), deep)); ledge(f, front, GREY, at4(i) + 0.05, at4(i + 1) - 0.05, g - 0.2, g + 0.95, 0, -0.06); f.quad(GREY, front(at4(i), g - 0.2, -0.06), front(at4(i + 1), g - 0.2, -0.06), front(at4(i + 1), g + 0.95, -0.06), front(at4(i), g + 0.95, -0.06), front.n.map((v) => -v));
+  for (const i of range(n)) {
+    if (i === CAFE.open) continue;
+    const g = Math.min(low(post(i), deep), low(post(i + 1), deep)); ledge(f, front, GREY, post(i) + 0.05, post(i + 1) - 0.05, g - 0.2, g + 0.95, 0, -0.06); f.quad(GREY, front(post(i), g - 0.2, -0.06), front(post(i + 1), g - 0.2, -0.06), front(post(i + 1), g + 0.95, -0.06), front(post(i), g + 0.95, -0.06), front.n.map((v) => -v));
   }
   for (const d of [1.4, deep + 0.04]) for (let t = t0 + 0.3, i = 0; t < t1; t += 0.55, i++) { const [x, y, z] = P(t, top - 0.2 - 0.12 * Math.abs(Math.sin(i * 0.45)), d); p.box(0.07, 0.1, 0.07, LAMP, x, y, z); }
 }
@@ -156,8 +160,7 @@ function build(p, f, drop, ground) {
   }
   for (const s of [-1.35, 1.35]) for (const d of [0.12, 1.4]) { const [x, , z] = corner.P(M + s, 0, d), g = ground(x, z) - 0.2; p.box(0.08, 3.2 - g, 0.08, BLACK, x, (3.2 + g) / 2, z); }
 
-  [[B - 2.4, 4.5], [B - 4.6, 4.5], [B - 10.9, 4.5], [B - 13.4, 4.5]].forEach(([t, d], i) => plantBox(f, ground, north.P, t, d, i + 1));
-  plantBox(f, ground, corner.P, M - 1.9, 0.5, 5); plantBox(f, ground, west.P, 2.6, 0.5, 6);
+  PLANTS.forEach(([e, t, d], i) => plantBox(f, ground, along(e), t, d, i + 1));
 
   west.upper(3.9, 6.3, 9.4, ...[7.8, 4.9, 2.1].map((t) => D - t)); west.lower(3.9, 6.3, ...[11.3, 7.8, 4.9, 2.1].map((t) => D - t).filter((t) => Math.abs(t - 9.4) > 2.2));
   f.door(...at(WEST_YARD, 1.55), ...WEST_YARD.n, 3.3, 0.95, { glass: BOARDS, frame: GREEN, fw: 0.05, out: 0.012, bars: [1, 1], panes: true, depth: 0.14 }); west.head(1.55, 0.95, 3.3);
@@ -171,5 +174,6 @@ function build(p, f, drop, ground) {
 }
 
 export default [
-  { name: 'Esperantoplatsen 7-9', at: [-675.8, 532.5], origin: [-680.2, 527.2], heading: 15.6, sea: 3.15, fine: true, build },
+  { name: 'Esperantoplatsen 7-9', at: [-675.8, 532.5], origin: [-680.2, 527.2], heading: 15.6, sea: 3.15, fine: true, build,
+    solids: [...range(CAFE.bays).filter((i) => i !== CAFE.open).map((i) => strip(NORTH_YARD, post(i), post(i + 1), CAFE.deep - 0.1, CAFE.deep + 0.1)), ...PLANTS.map(([e, t, d]) => strip(e, t - 0.34, t + 0.34, d - 0.34, d + 0.34))] },
 ];
