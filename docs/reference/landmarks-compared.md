@@ -66,9 +66,9 @@ Photo [sjomanskyrkan], May 2023; game -1928,874 facing yaw 8. Now used for music
 
 ## Oscar Fredrik's church and Masthuggskyrkan, seen from Skansen Kronan
 Photo [oscar-air], March 2018; game -716,1236 facing yaw 277.
-- **Spire**: **dark grey-green**, `#405050`, nearly the colour of slate; in the game light mint green. It is also slimmer: height to width at the foot about 4.8 to 1, in the game 3.5 to 1. Four thin dark corner spires. The brick is a **darker, browner red** than the game's, with pale stone bands.
+- **Spire**: **dark grey-green**, `#405050`, nearly the colour of slate; in the game light mint green (nearly black since #1031: too dark; this is its shaded side, in sun it is pale grey-green, and the ridge turret has been brown since 2021: [from above](landmarks-from-above.md#oscar-fredriks-church-row-350)). It is also slimmer: height to width at the foot about 4.8 to 1, in the game 3.5 to 1. Four thin dark corner spires. The brick is a **darker, browner red** than the game's, with pale stone bands.
 - What *is* light green, `#8fbab4`: the slim ridge turret, the small gables along the roof and the spires round the choir. The roof itself is dark slate with a pattern.
-- **Masthuggskyrkan** behind it: brown brick tower `#6a625b` in haze, and a **dark green-grey cap like a bullet**, `#45595b`, on a ring of small openings; no light green.
+- **Masthuggskyrkan** behind it: brown brick tower `#6a625b` in haze, and a **green-grey cap like a bullet**, `#45595b` in that haze (green copper: [from above](landmarks-from-above.md#masthuggskyrkan-rows-350-and-352)), on a ring of small openings.
 - Between them long white slabs of four floors with brown tile roofs `#d9c9bb`/`#87634f`, following the hill; to the right white houses of eight floors, flat roofs, glazed balconies. The game has ochre and white houses with old-style roofs there.
 - In front, Linné's roofs: pale green copper `#86b3b3` and dark red sheet, with skylights, dormers and terraces cut in.
 
@@ -95,7 +95,8 @@ So it is in the game since then (`pipeline/seen_ground.py`, `src/yards/thicket.j
 Seen from the tower, the roofs around are bright red tile and green copper with many dormers, not large pale green areas.
 
 ## Masthuggskyrkan close up
-Photo masthugg-winter; game -1500,900 from 45 m up facing yaw 226. The tower is red-brown brick; its top steps in to an eight-sided part with small corner turrets and clocks. **The cap is one tall pointed bullet, nearly black**, in the game two light green steps, much lower. The church's roof is very steep and long. Bare rock right up to the wall.
+Photo masthugg-winter; game -2010,1355 from 45 m up facing yaw 50 (this page first had the wrong side of the hill). The tower is red-brown brick; its top steps in to a part with small corner turrets and clocks. **The cap is one tall pointed bullet of grey-green copper**, the upright walls below it darker and browner.
+This page said "nearly black" until 31 December; the city's aerial photos of four years show pale grey-green in sun. Shape and height are right in the game, the colour is not: [from above and from the river](landmarks-from-above.md#masthuggskyrkan-rows-350-and-352). The church's roof is very steep and long. Bare rock right up to the wall.
 
 ## Saluhallen, the market hall
 Photo saluhallen, December 2019; game 128,462 facing yaw 318.
@@ -155,6 +156,13 @@ Photo balte; game 430,575 from 70 m up facing yaw 312. **A large round paved pla
 - **The walk towards the north-west** is one broad floor of two bands: outside (towards the moat) **pale slabs, 5 m wide**, `#bebcb2`; inside, right beside them, **6.5 m of the same gravel**, `#ad9c95`. A row of trees 7 to 9 m apart and some benches stand on the gravel along the slabs. *Game*: a grey path of 5 m, a strip of lawn, then a gravel path of 2 m.
 - **The gravel path past the little house (282,425)** to Avenyn is about 4.5 m wide, 2 m in the game.
 - Lawn is right between the walk and that path, and on the south-eastern side of the square.
+
+**The seats along Avenyn (row 341)**, read off the same two aerial photos on 31 December. Game: Standard on 4255c2b0d, 290,455 from 179 m up, straight down.
+- Between the row of trees by the roadway and the lawn stand **six tall clipped hedges in a line**, four north-west of the square and two south-east of it, each 7.5 to 11.5 m long and 1.5 to 2 m wide, with gaps of 1.5 to 2.5 m. They are brown in April of both years, so beech or hornbeam that keeps its leaves (a); green in summer (a). Their shadows are long: about
+  1.5 to 2.5 m high (a). From end to end: (249.4,419.4) to (254.8,424.8); (256,427) to (262,435); (263,436) to (269.5,444); (270.5,445.5) to (277.5,454.5); and (299,484) to (306,491.5); (307,493.5) to (313,501).
+- **Along the street side of each hedge a white line about half a metre wide**, broken in places: benches or a row of seats (a).
+- **Across from each, about 3 m nearer the street, a low narrow bed**, 7 to 9 m long and just under 1 m wide, dark earth in April. The floor between is of blue-grey slabs, not the pink-grey stones of the square.
+- *Game*: lawn to the edge of the pavement and a few small single benches in the grass.
 
 ## Jubileumsbadet in Frihamnen
 Photo jubileumsbadet, June 2023; game -520,-1000 from 28 m up facing yaw 318. Mostly right: ring pier, pool and sauna are there. Left: the ring is a **raised white walkway with a railing**; the long piers are pale wood; the **sauna stands on tall concrete legs and is clad in pale grey-green sheet**, in the game rust-brown; the changing houses are grey with pointed roofs, not white; many bathers and young trees.
@@ -259,4 +267,4 @@ Photo [central-roofs], 2022 (a), dusk. The game (houses 19101 to 19105) has the 
 - **Glass is clear and dark**, full height, with **thin pale upright fins about every 1.4 m** (a) and a pale sheet edge on every second floor. It mirrors the sky: one side gold, the other dark. In the game opaque grey fields, some of them beige.
 - **Roofs are used**: low planting (sedum and grass) on most of them; one is a **terrace in pale planks** behind a glass railing, with a box of trees, pink tables and chairs, a pergola of dark steel beams and a hut with planted roof. In the game grey roofing felt with a few hoods.
 - Outside stairs in steel climb from roof to roof; at night they are lit yellow.
-- Läppstiftet's lower wing is banded white and dark, with a **sloping red roof end**; in the game a flat grey roof over yellow bands.
+- Läppstiftet's lower wing is banded white and dark, with a **sloping red roof end**; in the game a flat grey roof over yellow bands. The roof from above: [landmarks from above](landmarks-from-above.md#the-red-and-white-tower-at-lilla-bommen-row-349).

@@ -61,9 +61,9 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   let around = mix(l.rgb * k.r, image.rgb, select(0.0, max(coated, 1.0 - smoothstep(0.33, 0.45, k.a)), image.a > 0.0)); // rough things (from 0.45: trace.wgsl) have no image of their own: what comes from all round will do
   let below = c * (1.0 - k.g) * (l.rgb * k.r + sun / PI + lamps) + own + gloss * (mirrors(f0, k.a, facing) - coated * (1.0 - k.g) * mirrors(vec3f(0.0), k.a, facing)) * around; // under a coat only the coat mirrors, and metal by its colour
   var out = below * (1.0 - coat) + around * coat;
-  if (leaf && !tree) { // as much as it throws back comes through, yellower: sun from behind, and some of what is all round. Hardly any if it faces up, like grass: below is the ground. Less in snow, and without the yellow: rime
+  if (leaf && !tree) { // as much as it throws back comes through, yellower: sun from behind, and a little of what is all round, as behind it are other leaves. Hardly any if it faces up, like grass: below is the ground. Less in snow, and without the yellow: rime
     let through = select(0.0, max(0.0, -dot(n, toSun)), toSun.y >= 0.0);
-    out += c * mix(LEAF, vec3f(0.3), sky_u.snow) * (sunLight(at) * l.a * through / PI + (0.5 - 0.4 * max(0.0, n.y)) * l.rgb * k.r);
+    out += c * mix(LEAF, vec3f(0.3), sky_u.snow) * (sunLight(at) * l.a * through / PI + (0.15 - 0.1 * max(0.0, n.y)) * l.rgb * k.r);
   }
   // The sun and the lamps in what shines a little. Behind closed clouds, of rain or snow, there is no disc to mirror: what they let through comes from everywhere
   let shiny = mix(f0, vec3f(k.b * 0.25), coated);

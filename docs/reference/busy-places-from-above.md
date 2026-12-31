@@ -67,8 +67,8 @@ Game: 650,1250 from 30 m up facing yaw 30; 720,1255 facing yaw 340.
 - The chimney (687,1192) is a low red-brown stub, in the game a tall pipe of yellow brick.
 - **The slope south of it** is a closed thicket of thin trees with brown undergrowth, right up to the lane by the house: x 678 to 711 from z 1210 to 1236, and north of that eastwards to about x 745, but not on the paved parking place x 723 to 738, z 1200 to 1213, at the upper end of the drive from (715,1233) to (735,1208). Open lawn lies on both sides of that drive. In the game lawn everywhere with about eleven single trees until #2758, a closed wood since.
 
-## The marina at Lilla Bommen and the opera's quay (row 184)
-Game: -165,-460 facing yaw 215; -120,-420 from 30 m up facing yaw 300. Piers, ships and the row of trees stand right. The passenger boats: [Lilla Bommen](lilla-bommen-boats.md).
+## The marina at Lilla Bommen and the opera's quay (row 184; the marina is fixed since, the quay is not)
+Game: -165,-460 facing yaw 215; -120,-420 from 30 m up facing yaw 300. Piers, ships and the row of trees stand right. The passenger boats: [Lilla Bommen](lilla-bommen-boats.md). The opera itself, its flagpoles, kiosks, forecourt and pontoon: [Göteborgsoperan](goteborgsoperan.md). Boats, booms, floating houses and grey piers: `src/landmarks/bommen-marina.js`, in the places of 2025; what "in the game" says about them below was before that.
 
 - **At the western piers boats lie square to the pier, between booms.** Pale steel booms about 8 m long, one every 7 m, spread like a Y where they are fixed: on both sides of the three inner piers, on the inner side of the outer one, and on the south side of the last eastern one. Many places are empty in April. Two boats lie along the long walkway by the quay. In the game boats lie along the piers, without booms.
 - **Large white motor yachts** lie along the eastern piers: 22 m (-57,-479), 17 m (-45,-450), 14 m (-61,-468), three of 10 to 11 m. In the game small motor boats and varnished sailing boats, all of two kinds.
