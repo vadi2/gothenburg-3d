@@ -2,7 +2,7 @@
 // Their places, lengths and roofs are the photo's; the kind of each was told from its outline and its shadow, the heights are those of common wagons. See docs/reference/goods-yard.md.
 
 const RUST = ['#664f46', '#5b463e', '#6f574c', '#614b43'], IRON = ['#55524e', '#5f5a53', '#4d4c4b'], YELLOW = ['#c2a243', '#b8983d', '#c8aa52'], PALE = ['#b9b6ab', '#aaa79d'];
-const HOPPERS = ['#d8d4cb', '#c9c5b8', '#a9aeb4', '#c4a49b', '#bd9f97', '#c3c8c6', '#c7aaa2', '#a7a4a0', '#b9a9b0', '#c6cac8', '#b99d97', '#cfc49f', '#cbbf98', '#c4b993', '#c9bd96', '#a9bccb'];
+const HOPPERS = ['#d8d4cb', '#c9c5b8', '#a9aeb4', '#b3a49c', '#ad9d95', '#c3c8c6', '#b7a8a0', '#a7a4a0', '#aea6a8', '#c6cac8', '#aa9b95', '#cfc49f', '#cbbf98', '#c4b993', '#c9bd96', '#a9bccb'];
 const GAP = 1.2; // m from one wagon's body to the next, over their buffers
 
 /** [where the westernmost one ends, x and z, a metre or two beside its track; what stands there, from west to east: [kind, how many, length of a body in m, colours in turn]. */
@@ -15,7 +15,7 @@ export const ROWS = [
   [[100, -1910], [['van', 1, 10.4, ['#8f8c88']], ['van', 1, 10.4, ['#d9dad8']], ['van', 1, 16.6, ['#4a5a6c']]]],
   [[-159, -1790], [['hopper', 16, 15.6, HOPPERS]]],
   [[-36, -1835.5], [['open', 1, 18.3, RUST], ['low', 1, 17, PALE], ['open', 13, 18.3, RUST]]],
-  [[100, -1882.5], [['gondola', 5, 14.4, RUST], ['van', 2, 12.7, ['#b08d80', '#a98a80']], ['van', 4, 12.7, ['#5b9dc0', '#5694b8']], ['van', 2, 12.7, ['#b39a8c', '#a88f84']]]],
+  [[100, -1882.5], [['gondola', 5, 14.4, RUST], ['van', 2, 12.7, ['#9d8b82', '#958980']], ['van', 4, 12.7, ['#5a8aa2', '#54839b']], ['van', 2, 12.7, ['#a09287', '#978a81']]]],
   [[94, -1877], [['stakes', 4, 18.4, ['#6d7f93', '#66788c']]]],
   [[-113, -1779], [['low', 10, 17.4, PALE]]],
   [[80, -1855.5], [['flat', 6, 17, IRON], ['gondola', 1, 14.2, RUST], ['tank', 1, 13.2, ['#d5d6d3']], ['open', 1, 18.3, RUST], ['flat', 2, 17.4, ['#75726c', '#8a867c']]]],

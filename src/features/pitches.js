@@ -100,7 +100,7 @@ const SURFACES = {
   dustyturf: ['#485e49', LAWN, '#ffffff', 0], // on Heden: pipeline/pitch_looks.py
   scrub: ['#77705a', LAWN, '#ffffff', 0], scrubgreen: ['#6a6b46', LAWN, '#ffffff', 0], // beside the railway in Mölndal: river-scrub.js
   yardgrey: ['#84888c', ASPHALT, '#ffffff', 0], yardstone: ['#8c877e', ASPHALT, '#ffffff', 0], // yards/allotment-square.js, masthugg-terrace-yard.js: every path ends at them, see yards/laid-ground.js
-  yardgravel: ['#97928b', GRAVEL, '#ffffff', 0], ironyard: ['#7d726c', GRAVEL, '#ffffff', 0], // yards/steel-yards.js
+  yardgravel: ['#7e7e79', GRAVEL, '#ffffff', 0], yardgrit: ['#686a6a', GRAVEL, '#ffffff', 0], ironyard: ['#686560', GRAVEL, '#ffffff', 0], // yards/steel-yards.js
   storegravel: ['#757574', GRAVEL, '#ffffff', 0], // yards/rail-store.js
   dogwood: ['#4f342f', LAWN, '#ffffff', 0], // yards/lundby-wild.js
   roughgrass: ['#8b8650', LAWN, '#ffffff', 0], // as the meadows beyond the edge of the map: riding-ground.js

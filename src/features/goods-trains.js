@@ -160,6 +160,5 @@ export default {
     for (const [key, list] of kinds) { const [kind, long] = key.split(' '); add(key.replace(' ', '-'), (k) => MAKE[kind](k, Number(long)), list, SEEN); }
     for (const list of bogies.values()) add('bogies', bogie, list, WHEELS_SEEN);
     ctx.scene.add(group);
-    ctx.stats.goodsWagons = all.length;
   },
 };
