@@ -136,7 +136,8 @@ fn lid(dir: vec3f) -> vec3f {
   let fade = smoothstep(0.0, 0.3, y);
   let c = max(0.0, dot(dir, sky_u.sunDir));
   let shape = (1.0 + 1.6 * y) / 2.6;
-  return (sky_u.overcast * (shape * 1.3 + 0.12) + sky_u.nightGlow * 0.9) * (1.0 + heavy * (0.35 + 0.75 * fade)) * (1.0 + 0.18 * c * c);
+  let own = (sky_u.overcast * (shape * 1.3 + 0.12) + sky_u.nightGlow * 0.9) * (1.0 + heavy * (0.35 + 0.75 * fade)) * (1.0 + 0.18 * c * c);
+  return own + sky_u.overcast * sky_BACK * sky_u.snow;
 }
 
 @compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3u) {
