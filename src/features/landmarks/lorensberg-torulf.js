@@ -7,9 +7,9 @@ import { paint } from '../../core/landmark-kit.js';
 import { rect } from './facade.js';
 import { board, DOWN, ledge, range, UP } from './boards.js';
 import { climber } from './climber.js';
-import { CREAM, DARKER, footing, gardenWall, GRANITE, GREEN, HEAD, IRON, lucarne, OAK, PIPE, plinth, roof, sides, stack, STEP, terrace, TILE, WHITE, windows } from './lorensberg.js';
+import { CREAM, DARKER, footing, gardenWall, GRANITE, GREEN, HEAD, IRON, LENGTH, lucarne, OAK, PIPE, plinth, roof, sides, stack, STEP, terrace, TILE, WHITE, windows } from './lorensberg.js';
 
-const LENGTH = (t, y, d) => [t, y, d], BROWN = paint('#6b4a42', 0), FRAME = paint('#4a3f36', 0), PLASTER = paint('#d3c7ab', 'ochre'), SHEET = paint('#7b7f83', 'roofing');
+const BROWN = paint('#6b4a42', 0), FRAME = paint('#4a3f36', 0), PLASTER = paint('#d3c7ab', 'ochre'), SHEET = paint('#7b7f83', 'roofing');
 
 function agrenska(p, f, drop, ground) {
   const DARK = { frame: FRAME, fw: 0.08, out: 0.02, bars: [1, 2], thick: 0.025, lit: 0.4 }, win = windows(f, ground, DARK);
