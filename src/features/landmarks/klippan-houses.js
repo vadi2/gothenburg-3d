@@ -1,6 +1,7 @@
 // The low houses beside Sankta Birgittas kapell in Klippan: a white boarded house under a hipped tile roof with copper hips, a pale grey
 // boarded house with a brick one built on to its south end, and the red cottage with its long shed. Outlines from the map; fronts, roofs,
-// chimneys and colours read off two aerial photos from the east (looked at only), heights scaled from the widths of the outlines.
+// chimneys and colours read off two aerial photos from the east (looked at only), the colour of the tiles off the city's
+// aerial photo of 2025, heights scaled from the widths of the outlines.
 // Guesses: every side that looks west or south, the small shed in the yard. Local frames: x along the ridge, y = 0 at the ground in `door`, for the white house half way up the slope it stands in.
 import { paint } from '../../core/landmark-kit.js';
 import { edges, rect, threshold } from './facade.js';

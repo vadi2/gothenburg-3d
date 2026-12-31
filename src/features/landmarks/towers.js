@@ -4,7 +4,7 @@
 // carries the tower follows from the photographs, the number of window bays and the published floor area. Draken's own outline, the parts of its
 // block and their heights are OpenStreetMap's building parts. Guesses: what no photograph shows, which is Draken's west side, the windows of
 // the lower houses behind it, the wall beside the cinema, the slabs and most entrances. Signs are left out.
-// What lies on the roofs is placed after the city's aerial photo of 2025; how high it stands there is a guess.
+// What lies on the roofs of the three towers and on Gårda Vesta's base is placed after the city's aerial photo of 2025; how high it stands there is a guess.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { edges, lid, rect, wall } from './facade.js';
@@ -52,7 +52,7 @@ function parapet(f, ring, y, h, hex, t = 0.35) {
   }
 }
 /** A box on a roof between x0..x1 and z0..z1. */
-const unit = (p, x0, x1, z0, z1, y, h, hex) => p.box(x1 - x0, h, z1 - z0, hex, (x0 + x1) / 2, y + h / 2, (z0 + z1) / 2);
+const unit = (p, x0, x1, z0, z1, y, h, hex) => p.block(x0, x1, y, y + h, z0, z1, hex);
 
 /** Kineum: six upright faces; the outline's south side, mirrored through the middle, gives the tower, the rest is the low wing. */
 function kineum(p, f, drop) {
@@ -62,12 +62,12 @@ function kineum(p, f, drop) {
   // The roof: a field of solar cells, a paler slope in the east, a sunken yard for the plant and the crane of the window cleaners.
   const roof = (x) => top(x) - 0.3, on = (x, z, up = 0.05) => [x, roof(x) + up, z], UP = [0, 1, 0], SLOPE = paint('#66717b', 'roofing'), CELLS = paint('#2f5078', 0);
   lid(f, lens, [0, 0], roof, SHEET); parapet(f, lens, roof, 0.65, PLANT); f.tri(SLOPE, on(12, -10.8), on(27.3, -0.5), on(26.2, 12.8), UP);
-  const cell = (u, v) => { const along = (a, b) => a.map((q, i) => q + (b[i] - q) * v), [a, b] = [along([-24.5, -9.8], [-11.9, 8]), along([-15.9, -10.2], [-4.7, 5.4])]; return on(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 0.16); };
+  const mix = (a, b, t) => a.map((q, i) => q + (b[i] - q) * t), cell = (u, v) => on(...mix(mix([-24.5, -9.8], [-11.9, 8], v), mix([-15.9, -10.2], [-4.7, 5.4], v), u), 0.16);
   for (let i = 0; i < 3; i++) for (let k = 0; k < 10; k++) f.quad(CELLS, cell(i / 3 + 0.01, k / 10 + 0.005), cell((i + 1) / 3 - 0.01, k / 10 + 0.005), cell((i + 1) / 3 - 0.01, (k + 1) / 10 - 0.005), cell(i / 3 + 0.01, (k + 1) / 10 - 0.005), UP);
   const yard = [[-5, -4.6], [7.6, -4], [7, 4.6], [-4.8, 3.8]], brim = p.grow(yard, 0.35);
-  f.quad(PIT, ...yard.map((v) => on(...v)), UP); parapet(f, brim, roof, 0.5, PLANT); for (const e of edges(brim)) wall(f, e, (x) => roof(x), (x) => roof(x) + 0.5, PLANT);
-  for (const [x0, x1, z0, z1] of [[-4, -1.6, -3.4, -1.6], [-1, 1.4, -3.4, -2], [5, 6.6, -2.6, 1.4]]) unit(p, x0, x1, z0, z1, roof(x0), 0.3, PLANT);
-  p.cyl(0.55, 0.7, 2.4, 12, PLANT, 4, roof(4) + 1.2, -1); p.limb(on(4.8, -9, 2.6), on(2, 6.6, 2.6), 0.22, 0.22, PLANT, 4); p.box(3, 0.5, 1.3, PLANT, 2.8, roof(2.8) + 2.6, 2.4);
+  f.quad(PIT, ...yard.map((v) => on(...v)), UP); parapet(f, brim, roof, 0.5, PLANT); for (const e of edges(brim)) wall(f, e, roof, (x) => roof(x) + 0.5, PLANT);
+  for (const [x0, x1, z0, z1] of [[-4, -1.6, -3.4, -1.6], [-1, 1.4, -3.4, -2], [5, 6.6, -2.6, 1.4]]) unit(p, x0, x1, z0, z1, roof(x1), roof(x0) - roof(x1) + 0.3, PLANT);
+  p.cyl(0.55, 0.7, 2.6, 12, PLANT, 3.4, roof(3.4) + 1.3, -1); p.limb(on(4.8, -9, 2.6), on(2, 6.6, 2.6), 0.22, 0.22, PLANT, 4); p.box(3, 0.5, 1.3, PLANT, 2.8, roof(2.8) + 2.6, 2.4);
   const wing = [[-26.5, -13.1], [-30.3, -18.2], [-10.6, -32.2], [2.3, -23.4], [2.2, -17.9], [12.1, -11.2]], low = (x) => 29 - 0.3 * (x + 10.6 > 0 ? x + 10.6 : (-x - 10.6) * 0.5);
   edges(wing).forEach((e, i) => { if (i === 5) return; wall(f, e, -drop, 0, DARK); net(f, e, Math.max(1, Math.round(e.len / 5.57)), 0, low, ROW, i + 9, o); });
   lid(f, wing, [-10.6, -20], (x) => low(x), FELT);
@@ -104,8 +104,8 @@ function vesta(p, f, drop) {
   const less = Array.from({ length: 7 }, (_, i) => [BASE + i * 3.7, BASE + (i + 1) * 3.7, 2]), y = BASE + 25.9;
   box([[41.9, -60], [41.85, -36.5], [5.9, -36.5], [2.7, -60]], [...less, [y, y + 4.6, 1]], y + 7.6, 21, MOSS);
   // On the lower tower sedum round two paths and a raised middle, on the high one two housings for the plant and two flues; more sedum on the base between them.
-  const green = y + 6.9, grey = 97 - 0.7, low = BASE - 0.7, HOUSE = [23.7, 30.5, -53, -46.2], corners = ([x0, x1, z0, z1]) => rect(x0, x1, z0, z1);
-  sedum(f, [5.6, 41.4, -59.5, -37], green + 0.02, { cell: 1.7, seed: 5, free: [corners(HOUSE)] }); for (const z of [-55, -41.6]) unit(p, 5.8, 41.4, z - 0.45, z + 0.45, green, 0.26, GRAVEL);
+  const green = y + 6.9, grey = 97 - 0.7, low = BASE - 0.7, HOUSE = [23.7, 30.5, -53, -46.2];
+  sedum(f, [6.3, 41.4, -59.5, -37], green + 0.02, { cell: 1.7, seed: 5, free: [rect(...HOUSE)] }); for (const z of [-55, -41.6]) unit(p, 5.8, 41.4, z - 0.45, z + 0.45, green, 0.26, GRAVEL);
   unit(p, ...HOUSE, green, 1.9, PLANT); sedum(f, HOUSE, green + 1.9, { cell: 1.7, seed: 9 }); unit(p, 26.6, 29.6, -48.4, -46.4, green + 1.9, 1.1, WHITE); unit(p, 21.4, 23.2, -49, -47.4, green, 1.3, WHITE); unit(p, 17.4, 18.6, -46.6, -45, green, 1, PLANT);
   unit(p, 22, 27.5, -15.7, -6.7, grey, 2.6, SHEET); unit(p, 17, 21.5, -15.8, -9, grey, 1.7, SHEET); unit(p, 24.8, 27, -10.8, -9.2, grey + 2.6, 0.8, WHITE); unit(p, 18.8, 20.4, -12.9, -11.3, grey + 1.7, 0.7, WHITE); for (const z of [-14.2, -12]) p.cyl(0.7, 0.7, 2.2, 14, PLANT, 29, grey + 1.1, z);
   sedum(f, [28, 41, -36.1, -23], low + 0.02, { cell: 1.7, seed: 13 }); unit(p, 15, 27, -34, -25, low, 0.12, PIT);
@@ -148,16 +148,16 @@ function draken(p, f, drop, ground) {
     const n = Math.round(e.len / 1.54), w = e.len / n, put = (u, wide, y0, y1, d, hex) => f.block(...at(e, u), ...e.n, wide, y0, y1, d, hex);
     for (const [y0, y1] of [[CROWN + 0.8, CROWN + 4.6], [CROWN + 5.2, CROWN + 9]]) for (let i = 0; i < n; i += 2) wall(f, { ...e, a: at(e, i * w), b: at(e, Math.min(n, i + 2) * w) }, y0, y1, hash01(i + s * 5) < 0.75 ? LIT : UNLIT);
     put(e.len / 2, e.len, CROWN, CROWN + 0.8, 0.16, BRONZE); put(e.len / 2, e.len, CROWN + 4.6, CROWN + 5.2, 0.12, FIN); put(e.len / 2, e.len, CROWN + 9, TOP, 0.16, BRONZE);
-    for (let i = 0; i <= n; i++) { put(Math.min(e.len - 0.06, Math.max(0.06, i * w)), 0.1, CROWN + 0.8, CROWN + 9, 0.1, BRONZE); if (i && i < n) put(i * w, 0.12, CROWN + 9, TOP, 0.24, FIN); }
+    for (let i = 0; i <= n; i++) { put(Math.min(e.len - 0.06, Math.max(0.06, i * w)), 0.1, CROWN + 0.8, CROWN + 9, 0.1, BRONZE); if (i && i < n) put(i * w, 0.12, CROWN + 9, TOP - 0.03, 0.24, FIN); }
   });
   soffit(LIGHT, CROWN, X0 - 0.14, IN, Z0 - 0.14, YARD);
   // The roof is white: joints across it, the rail of the window cleaners' crane, plant in the north-east and a sunken yard behind the east side.
-  const PALE_ROOF = paint('#c9cdce', 'roofing'), GREY = paint('#8a9298', 0), deck = TOP - 0.7, block = (x0, x1, z0, z1, h, hex = WHITE) => unit(p, x0, x1, z0, z1, deck, h, hex);
+  const PALE_ROOF = paint('#c9cdce', 'roofing'), GREY = paint('#8a9298', 0), deck = TOP - 0.7, onDeck = (x0, x1, z0, z1, h, hex = WHITE) => unit(p, x0, x1, z0, z1, deck, h, hex);
   lid(f, crown, [1.6, 10], deck, PALE_ROOF); parapet(f, crown, () => deck, 0.7, BRONZE);
-  for (const z of [-5, 6.7, 17.3]) block(X0 + 0.35, 2.2, z - 0.06, z + 0.06, 0.08, GREY); for (const x of [-0.4, 2.2]) block(x - 0.06, x + 0.06, -10.4, 31.4, 0.1, GREY);
-  block(0.2, 1.6, -9, -5.6, 2, GREY); block(0.4, 1.4, -3.6, -1.4, 1.2, GREY); block(4.4, 11.4, -9.6, -6.4, 0.9); block(5.2, 6.8, -8.8, -7.2, 1.7, GREY); block(8.4, 9.8, -8.6, -7.4, 1.6, GREY); block(4.4, 11.4, -2.6, 4.8, 0.7);
-  const yard = rect(4.6, 11.6, 6.4, 16.2); f.quad(PIT, ...yard.map(([x, z]) => [x, deck + 0.04, z]), [0, 1, 0]); block(5.4, 10.6, 6.9, 7.9, 0.3, GREY); block(6, 7.6, 9, 11.4, 0.3, GREY);
-  block(4, 11.5, 19.4, 28.4, 1.2); block(-8.3, -1.6, 26.4, 31.4, 1); block(-7.6, -6.6, 24.6, 25.4, 0.7, GREY); block(-4.4, -3.4, 24.8, 25.6, 0.7, GREY);
+  for (const z of [-5, 6.7, 17.3]) onDeck(X0 + 0.35, 2.2, z - 0.06, z + 0.06, 0.08, GREY); for (const x of [-0.4, 2.2]) onDeck(x - 0.06, x + 0.06, -10.4, 31.4, 0.1, GREY);
+  onDeck(0.2, 1.6, -9, -5.6, 2, GREY); onDeck(0.4, 1.4, -3.6, -1.4, 1.2, GREY); onDeck(4.4, 11.4, -9.6, -6.4, 0.9); onDeck(5.2, 6.8, -8.8, -7.2, 1.7, GREY); onDeck(8.4, 9.8, -8.6, -7.4, 1.6, GREY); onDeck(4.4, 11.4, -2.6, 4.8, 0.7);
+  const yard = rect(4.6, 11.6, 6.4, 16.2); f.quad(PIT, ...yard.map(([x, z]) => [x, deck + 0.04, z]), [0, 1, 0]); onDeck(5.4, 10.6, 6.9, 7.9, 0.3, GREY); onDeck(6, 7.6, 9, 11.4, 0.3, GREY);
+  onDeck(4, 11.5, 19.4, 28.4, 1.2); onDeck(-8.3, -1.6, 26.4, 31.4, 1); onDeck(-7.6, -6.6, 24.6, 25.4, 0.7, GREY); onDeck(-4.4, -3.4, 24.8, 25.6, 0.7, GREY);
   // Under the overhang to the north: three storeys of the same steel set back, flush with the stone below; small lamps in the ceiling.
   soffit(LIGHT, HANG, IN, X1, Z0, BACK);
   for (let i = 0; i < 5; i++) for (const z of [-9.6, -6.6]) p.box(0.22, 0.04, 0.22, SPOT, -2 + i * 3.1, HANG - 0.02, z);
