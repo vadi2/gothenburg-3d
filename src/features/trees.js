@@ -765,9 +765,9 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         vLeaf = vec4(position, aCrown);` : ''}
         ${close && !shadow ? `// Leaves on the far side of the crown are hidden by the near side: skip them.
         mat3 turn = mat3(instanceMatrix);
-        vec3 toEye = (uEye - instanceMatrix[3].xyz) * turn / vec3(dot(turn[0], turn[0]), dot(turn[1], turn[1]), dot(turn[2], turn[2]));
-        vToEye = toEye - position;
-        toEye = normalize(toEye - vec3(0.0, 6.5, 0.0)); // the same for a whole card
+        vec3 scales = vec3(dot(turn[0], turn[0]), dot(turn[1], turn[1]), dot(turn[2], turn[2]));
+        vToEye = (cameraPosition - instanceMatrix[3].xyz) * turn / scales - position; // in the river's mirror: the mirror's camera, not the rider's
+        vec3 toEye = normalize((uEye - instanceMatrix[3].xyz) * turn / scales - vec3(0.0, 6.5, 0.0)); // the same for a whole card
         // From below, the top of a crown is still seen between the boughs and along its edge.
         if (aUv.x >= 0.0 && dot(aOut, toEye) < -0.3 - 1.2 * max(0.0, -toEye.y)) transformed = vec3(0.0);` : ''}
         ${close ? `if (vClose <= 0.0) transformed = vec3(0.0);
@@ -1117,10 +1117,10 @@ const COVERED = (width, anisotropy) => `float covered(float g, vec2 at) {
 
 /**
  * Where on the picture of a spray to read. A card seen at a slant squeezes its picture, and leaves become streaks. So across the squeeze less of the picture is
- * shown, around its middle: the leaves keep their shape. slant: 1 seen straight on, 0 edge-on. It comes from the flat card, before the crown's shape is pushed about:
+ * shown, around its middle: the leaves nearly keep their shape. slant: 1 seen straight on, 0 edge-on. It comes from the flat card, before the crown's shape is pushed about:
  * else the picture would break where the card's two triangles meet. Twigs with needles, in the last third, are streaks anyway.
  * outside(): beyond the outline of the spray, which stays that of the whole picture, read from a level of 16 by 16 squares a spray. With 0.25 a slanted card
- * covers as much of itself as one seen straight on (95 to 110%).
+ * covers as much of itself as one seen straight on (93 to 110%).
  */
 const SLANTED = (width) => `vec2 slanted(vec2 uv, vec3 alongX, vec3 alongY, out float slant) {
   vec2 x = dFdx(uv), y = dFdy(uv);
