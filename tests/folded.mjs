@@ -1,6 +1,7 @@
 // src/core/folded.js and one-copy.js: numbers that wait folded come back as they were. Without a browser.
 import { fold } from '../src/core/folded.js';
 import { oneCopy } from '../src/core/one-copy.js';
+import { joinWhenRead } from '../src/core/tile-split.js';
 
 let failed = false;
 const say = (ok, what) => { failed ||= !ok; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
@@ -58,5 +59,16 @@ for (const Type of [Uint16Array, Uint32Array]) {
   const twice = folded(geometry.index);
   void geometry.index.array;
   say(twice && !once.foldNext() && !folded(geometry.index), 'and then they are folded once more, not for ever');
+  // The list of a mesh that was cut into squares is only put together when somebody asks (tile-split.js)
+  const whole = { attributes: {}, index: attribute(list.slice(), 1) };
+  once.keep(whole);
+  joinWhenRead(whole.index, [{ array: list.slice(0, 15000) }, { array: list.slice(15000) }]);
+  const { get } = Object.getOwnPropertyDescriptor(whole.index, 'array');
+  while (once.foldNext());
+  say(get && Object.getOwnPropertyDescriptor(whole.index, 'array').get === get, 'a list that takes no memory is not asked for');
+  once.again(); // the whole city stands
+  const late = { attributes: {}, index: attribute(list.slice(), 1) };
+  once.keep(late);
+  say(!once.foldNext() && !folded(late.index), 'what comes after that is not folded');
 }
 process.exit(failed ? 1 : 0);

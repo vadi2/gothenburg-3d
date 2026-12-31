@@ -1,5 +1,5 @@
 // Numbers of a shape in less memory while it waits to be drawn: most of the city is never seen in one ride. fold() gives a function that makes the array again, or null where
-// that would not save a quarter. Only the places of corners are rounded, and only where a 32-bit number is finer than FINEST: within 1 km of the middle of the city, by less than 0.1 mm.
+// that would not save a quarter. Only the places of corners are rounded, and only where a 32-bit number is finer than FINEST: within 1 km of the middle of the city, by less than 0.1 mm, and in shapes wider than 256 m by up to 0.25 mm.
 const BITS = 21, MOST = 2 ** BITS - 1;  // of each of x, y and z: three in 64 bits
 const FINEST = [-13, -14, -13];         // a step is this power of two in metres, or a larger one, and counted from 0: a corner that two squares of 250 m share stays one place
 const COARSEST = -11;                   // 0.5 mm: larger shapes stay as they are
