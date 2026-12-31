@@ -9,7 +9,7 @@ import { LOOKS, landshovdingTown, settleSuburbs } from './suburbs.js';
 const HOUSES = new Set(['detached', 'house', 'semidetached_house', 'terrace', 'allotment_house', 'cabin', 'bungalow', 'farm']);
 export const ROWS = new Set(['terrace', 'semidetached_house', 'house']);
 const SHEDS = new Set(['garage', 'garages', 'shed', 'shelter', 'carport', 'hut', 'roof', 'kiosk', 'service', 'toilets', 'boathouse', 'greenhouse']);
-export const TECHNICAL = new Set(['service', 'garage', 'garages']); // from 6 m up these are workshops, substations and halls; lower ones are outbuildings, see isLow()
+export const TECHNICAL = new Set(['service', 'garage', 'garages']); // from 6 m up (a garage also over 100 m2) these are workshops, substations and halls; lower ones are outbuildings, see isLow()
 // Outbuildings. Where nobody measured their height the data guesses 4 to 5 m; real ones are little taller than a door.
 const LOW = new Set(['garage', 'garages', 'shed', 'hut', 'allotment_house', undefined, null]);
 // Cottages: under 60 m2 the data's guess of two full storeys makes a tower. Row houses are narrow and really that tall.
