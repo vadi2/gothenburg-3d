@@ -254,9 +254,8 @@ export function optimiseScene(ctx, warm) {
   function arrive() {
     const piece = nextArrived();
     piece.arrive();
-    for (const c of piece.entries) c.until = 0;
     for (const g of piece.geometries) once.keep(g);
-    lastFog = -1;
+    for (const c of piece.entries) place(c, reach); // only this one: looking through the whole city for every house that comes made the first seconds after a landing stutter
     return !someArrived();
   }
   const cull = () => {
