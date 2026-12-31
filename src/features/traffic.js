@@ -309,7 +309,7 @@ export default {
       }
       // Where a ramp or a second carriageway joins a highway, one after the other: whoever is nearer to the joint is in front of the rest.
       let l = v.lane, d = l.length - v.s;
-      for (let k = 0; l.highway && v.route[k]?.highway && d < TAPER; l = v.route[k++], d += l.length) {
+      for (let k = 0; l.highway && v.route[k]?.highway && d < Math.max(TAPER, joinsFrom(l.to)); l = v.route[k++], d += l.length) {
         const n = v.route[k];
         if (l.to.in.length > 1) for (const { m, root, far } of feeders(l.to)) if (root !== l) {
           const second = l.ramp === root.ramp ? l.xz[0] > root.xz[0] : l.ramp; // of two at the same distance
@@ -331,6 +331,17 @@ export default {
       if (!m) return (l.join = 0);
       const a = pointOnLane(l, l.length - back, 0), b = pointOnLane(m, m.length - back, 0);
       return (l.join = (b.z - a.z) * a.dx - (b.x - a.x) * a.dz > 0 ? -1 : 1);
+    }
+    /** Two ramps may lie side by side, too close for two vehicles, long before they become one. How far before the joint one has to fall in behind the other, m. */
+    function joinsFrom(node) {
+      if (node.joinsFrom !== undefined) return node.joinsFrom;
+      const [l, m] = node.in.filter((o) => o.ramp);
+      let back = 0;
+      if (m) for (const most = Math.min(l.length, m.length, 200); back < most; back += 5) {
+        const a = pointOnLane(l, l.length - back, 0, P0), b = pointOnLane(m, m.length - back, 0, P1);
+        if (back >= TAPER && Math.abs((b.x - a.x) * a.dz - (b.z - a.z) * a.dx) > 2.8) break;
+      }
+      return (node.joinsFrom = back > TAPER ? back + 25 : 0);
     }
     /** The highway lanes m that lead to a joint within TAPER, through its last lane root; far: metres from the start of m to the joint. */
     function feeders(node) {
@@ -1322,8 +1333,11 @@ function bendsOf(lane) {
   const found = [];
   if (!lane.reverse || lane.internal || lane.highway || lane.wide) return found;
   const tight = (half) => (half * 2 < NARROW ? 0.77 : 0.5), most = tight(lane.half);
-  let from = 0; // the middle of the bend, so that it is the same place for both directions
-  for (let s = 5; s <= lane.length - 4; s++) {
+  // The middle of the bend, and the same place for both directions: half a metre between them, and two who are as near to it each wait for the other.
+  const known = lane.reverse.bends?.filter((s) => s < lane.length);
+  if (known) for (const s of known) found.unshift(lane.length - s);
+  let from = 0;
+  if (!known) for (let s = 5; s <= lane.length - 4; s++) {
     const a = pointOnLane(lane, s - 4, 0, P0), b = pointOnLane(lane, Math.min(lane.length, s + 4), 0, P1), sharp = s <= lane.length - 5 && a.dx * b.dx + a.dz * b.dz < most;
     if (sharp) from ||= s; else if (from) { found.push((from + s - 1) / 2); from = 0; }
   }
@@ -1374,7 +1388,7 @@ function wayAlong(lanes, v) {
 }
 /** Do two ways over a crossing merge or come so close that only one vehicle can go at a time? big: one of them is a bus or lorry. */
 function meet(a, b, big) {
-  if (a.to === b.to) return true;
+  if (a.to === b.to || a.lanes.some((l, i) => i && !l.wide && l !== a.to && b.lanes.includes(l))) return true; // the second: both take the same short piece in the middle
   let near = a.meets.get(b);
   if (near === undefined) {
     near = Infinity;
