@@ -57,7 +57,7 @@ const EAVE = 16.4, FOOT = 6.8;
 
 function dragonen(p, f, drop) {
   const q = from(D), low = -drop, inner = q(-386, 1056), A = q(-371.2, 1041.3), B = q(-376.6, 1074.4), bow = arc(A, q(-377.1, 1058.3), B, 14);
-  const NW = q(-389.9, 1032.4), NE = q(-371.1, 1033.2), SW = q(-397.4, 1077.1), SE = q(-379.1, 1081.8);
+  const NW = q(-389.9, 1032.4), NE = q(-373.2, 1032.7), FOLD = q(-373.9, 1038.3), SW = q(-397.4, 1077.1), SE = q(-379.1, 1081.8);
   // The hollow front: fourteen windows a storey, two to every bay of the glass below
   for (let i = 0; i < 14; i++) {
     const e = side(bow[i], bow[i + 1], inner), w = onWall(f, e, 0, 40 + i), L = e.len, first = i % 2 === 0, l = first ? 0.38 : 0, r = first ? L : L - 0.38, door = i === 6 || i === 7;
@@ -69,22 +69,23 @@ function dragonen(p, f, drop) {
     if (i === 4 || i === 10) w.box(PIPE, -0.05, 0.05, 0.1, EAVE - 0.5, 0.02, 0.13);
     if (door) w.box(DARK, 0, L, 2.72, 2.95, 0, 1.7);
   }
-  // The stairs at both ends, in a fold of the wall
-  const north = [NE, q(-371.5, 1038.2), q(-372.7, 1038.2), q(-373.7, 1039.7), A], south = [B, q(-379.5, 1075), q(-379.2, 1077.5), q(-378, 1077.9), SE];
+  // The stairs at both ends, in a fold of the wall. The brick wall from the northern fold to the plaster is lower: sprangkullsgatan-17.js has it, and this house looks over its roof.
+  const north = [FOLD, q(-373.7, 1039.7), A], south = [B, q(-379.5, 1075), q(-379.2, 1077.5), q(-378, 1077.9), SE];
   edges([...north, ...south, SW, NW]).forEach((e, i) => { if (i !== north.length - 1 && i < north.length + south.length - 1) stair(f, e, low, EAVE, 70 + i); });
+  { const w = onWall(f, side(NE, FOLD, inner), 0, 75); w.quad(BRICK, 0, w.len, 11, EAVE); w.box(PALE, 0, w.len, EAVE - 0.45, EAVE, 0, 0.3); }
   // Towards the yards, and both ends
   for (const [a, b, seed] of [[NW, NE, 1], [SW, NW, 2], [SE, SW, 3]]) {
     const e = side(a, b, inner), w = onWall(f, e, 0, seed, seed > 1);
     w.quad(STONE, 0, e.len, low, 0.8);
-    w.grid(BRICK, 0.8, EAVE, w.cols(Math.round(e.len / 3.2), 1.6), [0, 1, 2, 3, 4].map((k) => [1.6 + LIFT * k, 3.05 + LIFT * k]), window2(w));
+    w.grid(BRICK, 0.8, EAVE, seed === 1 ? w.cols(2, 1.6, 0, 5.1) : w.cols(Math.round(e.len / 3.2), 1.6), /* no. 17 stands before the rest of the northern wall */ [0, 1, 2, 3, 4].map((k) => [1.6 + LIFT * k, 3.05 + LIFT * k]), window2(w));
   }
   // Roof: a skirt of sheet, the wall of the attic behind it along the hollow front, and tiles down to the yard
   const plain = [[-0.45, EAVE], [4, 17], [8, 17.9], [null, EAVE]], high = [[-0.45, EAVE], [3.6, 16.9], [3.7, 18.6], [11, 19], [11.1, 17.6], [null, EAVE]];
-  const back = (n, k0, k1) => Array.from({ length: n + 1 }, (_, i) => lerp(NW, SW, k0 + ((k1 - k0) * i) / n)), n = back(1, 0, 0.18), s = back(1, 0.86, 1);
+  const back = (n, k0, k1) => Array.from({ length: n + 1 }, (_, i) => lerp(NW, SW, k0 + ((k1 - k0) * i) / n)), n = back(2, 0, 0.18), s = back(1, 0.86, 1);
   strip(f, bow, back(14, 0.18, 0.86), high, [SHEET, SHEET, SHEET, SHEET, TILES]);
-  strip(f, [NE, A], n, plain, [SHEET, TILES, TILES]); strip(f, [B, SE], s, plain, [SHEET, TILES, TILES]);
+  strip(f, [NE, FOLD, A], n, plain, [SHEET, TILES, TILES]); strip(f, [B, SE], s, plain, [SHEET, TILES, TILES]);
   gable(f, NE, NW, plain, EAVE - 0.1, [0, 0, -1]); gable(f, SE, SW, plain, EAVE - 0.1, [0, 0, 1]);
-  for (const [a, b, z] of [[A, n[1], -1], [B, s[0], 1]]) gable(f, a, b, high.slice(2, 4), 16.4, [0, 0, z]);
+  for (const [a, b, z] of [[A, n[2], -1], [B, s[0], 1]]) gable(f, a, b, high.slice(2, 4), 16.4, [0, 0, z]);
   // Portholes in the attic, three of them
   for (const i of [3, 7, 11]) { const b = back(14, 0.18, 0.86)[i], a = bow[i], l = Math.hypot(a[0] - b[0], a[1] - b[1]), [x, z] = lerp(a, b, 3.6 / l); p.disc(0.42, GLASS_BAR, x, 17.8, z, (a[0] - b[0]) / l, (a[1] - b[1]) / l, 0.1); p.disc(0.32, UNLIT, x, 17.8, z, (a[0] - b[0]) / l, (a[1] - b[1]) / l, 0.14); }
 }
