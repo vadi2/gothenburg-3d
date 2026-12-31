@@ -25,7 +25,7 @@ function seven(p, f, drop) {
   const street = edge(SW, SE), west = edge(NW, SW), east = edge(SE, NE), north = edge(NE, NW), L = street.len, F = front(f, street), P = (t, y, d) => V(at(street, t, d), y);
   const ledge = (y0, y1, d, hex, a = 0, b = L) => F.block((a + b) / 2, b - a, y0, y1, d, hex);
   field(f, street, STONE, 0, L, -drop, 5); for (const [a, b] of [[1.2, 9.2], [12.05, 21.2]]) field(f, street, BRICK, a, b, 5, TOP); for (const [a, b] of [[0, 1.2], [9.2, 12.05], [21.2, L]]) field(f, street, STONE, a, b, 5, TOP);
-  for (const e of [west, east, north]) field(f, e, BARE, 0, e.len, -drop, KNEE);
+  for (const e of [west, east, north]) field(f, e, BARE, 0, e.len, -drop, e === north ? KNEE : TOP - 0.1);
 
   // Ground floor: two wide shop fronts in dark red frames, an arched gateway between them.
   for (const [a, b] of SHOPS) {
@@ -64,7 +64,7 @@ function seven(p, f, drop) {
   // Side walls up to the roof's bend, edged in sheet; the northern one too.
   for (const [e, foot, knee, ridge, far] of [[west, SW, wk, wr, nw], [east, SE, ek, er, ne]]) {
     const wall = (y, q) => [q[0], y, q[2]];
-    f.tri(BARE, V(foot, TOP - 0.1), wall(TOP - 0.1, knee), knee, N(e)); f.quad(BARE, wall(KNEE, knee), wall(KNEE, ridge), ridge, knee, N(e)); f.quad(BARE, wall(KNEE, ridge), wall(KNEE, far), far, ridge, N(e));
+    f.tri(BARE, V(foot, TOP - 0.1), wall(TOP - 0.1, knee), knee, N(e)); f.quad(BARE, wall(TOP - 0.1, knee), wall(TOP - 0.1, ridge), ridge, knee, N(e)); f.quad(BARE, wall(TOP - 0.1, ridge), wall(TOP - 0.1, far), far, ridge, N(e));
     const line = [V(foot, TOP), knee, ridge, far], o = (q, d, y) => [q[0] + e.n[0] * d, q[1] + y, q[2] + e.n[1] * d];
     for (let i = 0; i < 3; i++) { const [a, b] = [line[i], line[i + 1]]; f.quad(RIM, o(a, 0.08, -0.3), o(b, 0.08, -0.3), o(b, 0.08, 0.16), o(a, 0.08, 0.16), N(e)); f.quad(RIM, o(a, 0.08, 0.16), o(b, 0.08, 0.16), o(b, -0.3, 0.16), o(a, -0.3, 0.16), UP); f.quad(RIM, o(a, -0.3, 0.16), o(b, -0.3, 0.16), o(b, -0.3, -0.2), o(a, -0.3, -0.2), back(e)); f.quad(RIM, o(a, 0.08, -0.3), o(b, 0.08, -0.3), o(b, 0, -0.3), o(a, 0, -0.3), DOWN); }
   }
@@ -83,7 +83,7 @@ function seven(p, f, drop) {
     const c = -0.62, ring = (h, y) => [Q(-h, y, c + h), Q(h, y, c + h), Q(h, y, c - h), Q(-h, y, c - h)], steps = mid ? [[0.88, y1], [0.6, y1 + 0.28], [0.2, y1 + 1.75]] : [[0.88, y1], [0.6, y1 + 0.28], [0.03, y1 + 1.6]], sides = [N(street), [street.n[1] * 1, 0, -street.n[0]], back(street), [-street.n[1], 0, street.n[0]]].map((q) => [q[0], 0.4, q[2]]);
     for (let j = 0; j < 2; j++) { const a = ring(...steps[j]), b = ring(...steps[j + 1]); for (let m = 0; m < 4; m++) f.quad(m % 2 ? RIM : SHEET, a[m], a[(m + 1) % 4], b[(m + 1) % 4], b[m], sides[m]); }
     f.quad(RIM, ...ring(0.88, y1), DOWN);
-    const tip = steps[2][1], pole = at(street, t, c); if (mid) { f.block(...at(street, t, c - 0.24), ...street.n, 0.48, tip, tip + 0.14, 0.48, RIM); f.block(...at(street, t, c - 0.02), ...street.n, 0.04, tip, tip + 1.5, 0.04, RIM); }
+    const tip = steps[2][1], pole = at(street, t, c); if (mid) for (const [h, a, b] of [[0.24, tip, tip + 0.14], [0.02, tip + 0.1, tip + 1.5]]) { const q = ring(h, b); f.walls(q.map((v) => [v[0], v[2]]), a, b, RIM); f.quad(RIM, ...q, UP); }
     const y = mid ? tip + 0.5 : tip + 0.12, ball = (r, v) => Array.from({ length: 6 }, (_, j) => [pole[0] + Math.cos((j * Math.PI) / 3) * r, v, pole[1] + Math.sin((j * Math.PI) / 3) * r]);
     const rings = [ball(0.04, y - 0.16), ball(0.12, y), ball(0.04, y + 0.12)]; for (let j = 0; j < 2; j++) for (let m = 0; m < 6; m++) { const a = ((m + 0.5) * Math.PI) / 3; f.quad(RIM, rings[j][m], rings[j][(m + 1) % 6], rings[j + 1][(m + 1) % 6], rings[j + 1][m], [Math.cos(a), j ? 0.8 : -0.8, Math.sin(a)]); }
   });
@@ -130,7 +130,7 @@ function nine(p, f, drop) {
   const k = 6.6, rise = 2.7, s0 = V(at(street, 0, 0.4), EAVE), s1 = V(at(street, L, 0.4), EAVE), r0 = V(at(west, west.len - k), EAVE + rise), r1 = V(at(east, k), EAVE + rise), rear = E.slice(3), y0 = V(NINE[0], EAVE), y1 = V(NINE[3], EAVE);
   f.quad(TILE, s0, s1, r1, r0, UP); f.quad(TILE, r0, r1, y1, V(NINE[4], EAVE), UP); f.tri(TILE, r0, V(NINE[4], EAVE), V(NINE[9], EAVE), UP); f.tri(TILE, r0, V(NINE[9], EAVE), y0, UP);
   for (let i = 5; i < 9; i++) f.tri(TILE, V(NINE[4], EAVE), V(NINE[i], EAVE), V(NINE[i + 1], EAVE), UP);
-  f.tri(YELLOW, y0, V(NINE[1], EAVE), r0, N(west)); f.tri(YELLOW, V(NINE[2], EAVE), y1, r1, N(east));
+  f.tri(YELLOW, y0, s0, r0, N(west)); f.tri(YELLOW, s1, y1, r1, N(east));
   for (const e of rear) f.quad(LIP, V(e.a, EAVE - 0.18), V(e.b, EAVE - 0.18), V(e.b, EAVE + 0.02), V(e.a, EAVE + 0.02), N(e));
   const slope = (t, d, up = 0.06) => V(at(street, t, 0.4 - d), EAVE + (d * rise) / (k + 0.4) + up); // roof lights of the aerial photo
   for (const [x, d] of [[2.2, 2.6], [6.2, 2.6], [11, 2.9], [13.3, 3], [15.7, 2.8], [20.6, 3], [22.5, 2.9]]) { const s = x < 7 ? 0.55 : 0.36; f.quad(LEAD, slope(x - s, d - s), slope(x + s, d - s), slope(x + s, d + s), slope(x - s, d + s), UP); f.quad(GLASS, slope(x - s + 0.08, d - s + 0.08, 0.075), slope(x + s - 0.08, d - s + 0.08, 0.075), slope(x + s - 0.08, d + s - 0.08, 0.075), slope(x - s + 0.08, d + s - 0.08, 0.075), UP); }
