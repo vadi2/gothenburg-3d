@@ -206,7 +206,7 @@ export default {
           (p.d < level.fine ? lists.fine : lists.far).push(p);
           if (p.d < level.loose * (r.kind === 'hedge' ? 1 : WILD) + STEP) lists.loose.push(p);
           if (r.kind !== 'bush' && p.bloom && p.d < level.bloom + STEP) open.push(p);
-          if (p.d < 60 + STEP && r.top === undefined && r.kind !== 'wild') soils.push(p);
+          if (p.d < 60 + STEP && r.top === undefined && r.kind !== 'wild' && !r.bedded) soils.push(p); // bedded: in a bed that has its own soil
         }
       }
       for (const kind in near) {
