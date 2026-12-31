@@ -83,6 +83,7 @@ import { RAMBERG_GROUND } from '../yards/ramberg-yard-ground.js';
 import { JOHANNEBERG_GROUND } from '../yards/johannebergsskolan-yard.js';
 import { RINGON_GROUND } from '../yards/ringon-park.js';
 import { YARD_GROUND as RINGON_YARD_GROUND } from '../yards/ringon-yards.js';
+import { GROUND as OLD_IRON_GROUND } from '../yards/steel-yards.js';
 import { QUAY_GROUND } from '../yards/ringon-quays.js';
 import { YARD_GROUND as GULLBERG_YARD_GROUND } from '../yards/gullberg-concrete.js';
 import { OVERAS_GROUND } from '../yards/overas-grounds.js';
@@ -111,6 +112,7 @@ const SURFACES = {
   scrub: ['#77705a', LAWN, '#ffffff', 0], scrubgreen: ['#6a6b46', LAWN, '#ffffff', 0], // beside the railway in Mölndal: river-scrub.js
   museumgravel: ['#a09084', GRAVEL, '#ffffff', 0], museumwalk: ['#b2ad9f', GRAVEL, '#ffffff', 0], museumslab: ['#a08d84', ASPHALT, '#ffffff', 0], museumlawn: ['#6c7a3f', LAWN, '#ffffff', 0], // yards/museum-forecourt.js: every path ends at them too
   yardgrey: ['#84888c', ASPHALT, '#ffffff', 0], yardstone: ['#8c877e', ASPHALT, '#ffffff', 0], // yards/allotment-square.js, masthugg-terrace-yard.js: every path ends at them, see yards/laid-ground.js
+  yardgravel: ['#7e7e79', GRAVEL, '#ffffff', 0], yardgrit: ['#686a6a', GRAVEL, '#ffffff', 0], ironyard: ['#686560', GRAVEL, '#ffffff', 0], // yards/steel-yards.js
   storegravel: ['#757574', GRAVEL, '#ffffff', 0], // yards/rail-store.js
   dogwood: ['#4f342f', LAWN, '#ffffff', 0], // yards/lundby-wild.js
   roughgrass: ['#8b8650', LAWN, '#ffffff', 0], // as the meadows beyond the edge of the map: riding-ground.js
@@ -179,9 +181,8 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ['blue', [[2636.3, 2559.1], [2641.8, 2564.4], [2646.2, 2566.2], [2644.0, 2573.3], [2642.5, 2581.8], [2633.3, 2577.3]]],
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
-  ...LUNDEN_GROUND, ...GARDEN_PLAY_GROUND, ...KUNGSHOJD_GROUND, ...GOLF_GROUND, ...ROUNDABOUT_GROUND,
-  ...RODA_STEN_GROUND, ...CAFE_GROUND, ...AVENYN_WALK,
-  ...JOHANNEBERG_GROUND, ...RINGON_GROUND, ...RINGON_YARD_GROUND, ...QUAY_GROUND, ...GULLBERG_YARD_GROUND,
+  ...LUNDEN_GROUND,
+  ...JOHANNEBERG_GROUND, ...RINGON_GROUND, ...RINGON_YARD_GROUND, ...OLD_IRON_GROUND, ...QUAY_GROUND, ...GULLBERG_YARD_GROUND,
   ...RAMBERG_GROUND, ...KEILLERS_GROUND, ...DANCE_FLOOR, ...QUAY_PAINT, ...LUNDBY_GROUND, ...WILD_GROUND,
   ...OVERAS_GROUND, ...DELSJO_GROUND, ...WEST_GROUND,
   ...KAGGELED_GROUND, ...MUSEUM_GROUND, ...MASTHUGG_GROUND, ...MASTHUGGET_PLAY_GROUND,
@@ -190,6 +191,8 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ...GRIMMERED_PRESCHOOL_GROUND,
   ...MOSSE_SCHOOL_GROUND, ...KARL_GUSTAV_GROUND, ...KARL_GUSTAV_COURT, ...NORDOST_GROUND, ...SEEN_GROUND, ...HAGA_PLAY_GROUND, ...NURSERY_GROUND,
   ...TOLTORP_WEST_GROUND, ...OLOFSHOJD_GROUND,
+  ...GARDEN_PLAY_GROUND, ...KUNGSHOJD_GROUND, ...GOLF_GROUND, ...ROUNDABOUT_GROUND,
+  ...RODA_STEN_GROUND, ...CAFE_GROUND, ...AVENYN_WALK,
   ...GARDEN_GROUND,
   ...GRIMMERED_GROUND,
   ...BLACK_ROW_GROUND,
