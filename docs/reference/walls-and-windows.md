@@ -34,8 +34,8 @@ letters straight on the plaster. Enamel street sign, dark blue with white letter
 
 ## Järntorget
 Seen [jarntorget-air, jarntorget-trams]: the landmark at (-830,865) is an **orange-pink brick house** (`#a17968`, light `#bb9a8c`; an earlier version of this note
-said pink plaster, that was wrong): five floors and a mansard of blue-grey sheet `#7a7377` with a row of pointed gable dormers, **three round corner bays with
-onion-shaped blue-grey domes** `#687d9b`, stripes and arches in darker brick, iron balconies in columns, small shops in the ground floor. Behind it the roof is pink-red sheet.
+said pink plaster, that was wrong): five floors and a mansard of blue-grey sheet `#7a7377` with a row of pointed gable dormers, **a round bay in the middle and a square turret on each corner, all three under
+onion-shaped blue-grey domes** `#687d9b` (counted again in December: [the brick house](jarntorget-brick.md)), stripes and arches in darker brick, iron balconies in columns, small shops in the ground floor. Behind it the roof is pink-red sheet.
 Beside it across Landsvägsgatan (-786,872) a cream house `#d1c5c1` of four floors with a red roof; on the square's east side (-760,836) an office of seven floors with
 **white bands above and three black floors below**, its roof copper-green. In front stand **two low kiosks** (-838,822 and -805,816) in grey plaster with small arched windows and hipped pale metal roofs.
 In the game that end of the square was low and red when first compared. The tower house (Folkets hus) and a green roof stand beside it.
@@ -99,8 +99,10 @@ The game's block at -1500,1196 was plain red brick; on 68a64dd1 white and yellow
 
 ## Götaplatsen
 Seen [gotaplatsen], against the game at 800,1130:
-- Konserthuset: yellow-brown brick sides, **front in pale grey stone**, eight tall windows between flat stone piers, a long thin dark
-  canopy over the doors with the name on it, and a **dark ribbed upper hall with a rounded roof** behind. In the game since #429.
+- Konserthuset: yellow-brown brick sides, **front in pale grey stone**, nine tall windows between flat stone piers, a long thin dark
+  canopy over the doors with the name on it, and a **dark ribbed upper hall with a rounded roof** behind. In the game since #429,
+  but in cream stone (row 328). Real (summer photo [gotaplatsen], front in shade): **mottled mid grey**, some slabs brownish, about `#575a5e` over the canopy, `#39404d` in the darkest and `#7e7a7a` in the lightest parts; the game's front in shade is `#a69a88`. The upper hall there: sides of ribbed
+  sheet that stand **upright**, only the edge at the top is rounded, then a shallow arch; `#2f343d`. In the game its sides lean in from the foot, like a loaf.
 - Beside it (700,1097) a block of **yellow-brown brick, `#ddc6ab` in full sun, `#635b56` in shade: four rows of windows over the ground floor**, not more. On the side towards the square (north-east) 20 narrow upright windows a row with dark frames,
   so close that each row reads as a band; plain brick for about 3 m at the corner. Towards the side street, from left to right: window, balcony, window, window, balcony, window, all wide with four panes; the balconies have open iron rails,
   one stack above the other. A thin **copper-green gutter** all round, a low hipped roof of grey slates or sheets with a few roof windows and dark metal hoods, no brick chimneys. Ground floor on the side street: a row of brown-red wooden garage
