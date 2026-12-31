@@ -144,7 +144,10 @@ const COMMON = (deep) => /* glsl */`
     Photo p = photoPick(i, at, m * px_, m * py_);
     float on = photoOn * photoReady(i);
     slope = mix(slope, -(m * p.tilt), on); rough = mix(rough, p.roughness, on); nook = mix(1.0, p.occlusion, on);
-    return p.tint${deep ? ' * (1.0 - 0.6 * sunk.down)' : ''}; // dirt down in the joints
+    if (i == 5) { // the photo's own joints lie in deep shade: dry grit has a third of the light of a middling stone (docs/reference/browser-finds.md), and the relief shades them once more
+      p.tint += 0.8 * max(0.0, 0.6 - dot(p.tint, vec3(0.3333))) * vec3(1.08, 1.0, 0.9); nook = mix(1.0, nook, 0.5);
+    }
+    return p.tint${deep ? ' * (1.0 - 0.3 * sunk.down)' : ''}; // dirt down in the joints
   }
   vec3 stones = vec3(0.0); // pale stones that show in worn asphalt, to be added by those who want them
   vec3 asphalt(float street, int made) { // street: 1 for asphalt, 0 for gravel
@@ -308,23 +311,23 @@ const COMMON = (deep) => /* glsl */`
     }
     // Every 7.2 m a row of slabs, 60 cm wide and 1.2 m long. They cut the wandering rows as they come.
     vec2 m = abs(fract(at / 3.0) - 0.5) * 7.2, px = fwidth(vStreet);
-    float soft = 0.5 * (px.x + px.y) + 0.004, across = square ? min(m.x, m.y) : m.y, along = (square && m.x < m.y ? at.y : at.x) * 2.0;
+    float soft = 0.5 * (px.x + px.y) + 0.004, across = square ? min(m.x, m.y) : m.y;
     float wide = 0.3;
     if (broken) { // narrower bands with gaps, so that they make open rectangles and corners instead of a grid
       wide = 0.2;
       vec2 band = floor(at / 3.0), piece = floor(at / 3.0 + 0.5);
       if (fract(sin(dot(vec2(band.x, piece.y), vec2(12.99, 78.23))) * 437.58) < 0.42) m.x = 9.0;
       if (fract(sin(dot(vec2(piece.x, band.y), vec2(39.35, 11.13))) * 437.58) < 0.42) m.y = 9.0;
-      across = min(m.x, m.y); along = (m.x < m.y ? at.y : at.x) * 2.0;
+      across = min(m.x, m.y);
     }
     float slab = 1.0 - smoothstep(wide - soft, wide + soft, across);
     if (slab > 0.0 && !dark) { // streets of setts have none
       colour = mix(colour, slabs, slab);
-      float joint = min(0.6 * (1.0 - abs(2.0 * fract(along) - 1.0)), abs(across - wide));
-      float face = (0.72 + 0.3 * texture2D(pattern, at * 1.7).r) * (0.9 + 0.2 * fract(floor(along) * 0.618));
-      tone = mix(tone, vec3(face * mix(min(0.85, 0.4 + 6.0 * soft), 1.0, smoothstep(0.004, 0.012 + soft, joint))), slab);
-      slope *= 1.0 - slab; nook = mix(nook, 1.0, slab);
-      rough = mix(rough, 0.7, slab);
+      bool turned = square && m.x < m.y && m.y > wide; // a band the other way: the same seen from a quarter turn. Where two cross, one runs through
+      vec2 on = turned ? vec2(at.y, -at.x) : at, tilt = slope; float shine = rough, shade = nook;
+      on = vec2(on.x * 2.4, (fract(on.y / 3.0) - 0.5) * 7.2 + wide * (1.0 + 2.0 * floor(on.y / 3.0)));
+      tone = mix(tone, slabRows(slabs, on, turned ? vec2(dir.y, -dir.x) : dir, 0.87, vec2(1.2, 2.0 * wide)), slab);
+      slope = mix(tilt, slope, slab); rough = mix(shine, rough, slab); nook = mix(shade, nook, slab);
     }
     return tone * (0.66 + 0.35 * blotch.x + 0.35 * blotch.y);
   }
