@@ -96,6 +96,9 @@ const MAP = {
   professional_service: ['kontor', 0.2],
 };
 
+/** Where all shops within `r` metres have the same awnings on photos: the lots that a shop draws in shops.js and awnings.js, by name (`a` low: it has one, `aw` high: plain, `s` 0: green, `ro` high: out). */
+export const SAME_CLOTH = [{ at: [-1946.8, 891], r: 13, lots: { a: 0, aw: 1, s: 0, ro: 1 } }]; // beside the cinema on Stigbergstorget
+
 /** Where something hangs before the wall at the height of a name that src/buildings/overhangs.js does not see: no shop within 3 m. [x, z] */
 export const HUNG = [[1469, -398], [82.4, 13], [136.9, -248], [-418.9, 984.5]];
 
@@ -131,6 +134,7 @@ export const SHOPPING_STREETS = {
   'Doktor Fries torg': [1, SQUARE], 'Chapmans Torg': [1, SQUARE], 'Guldhedstorget': [1, SQUARE],
   'Kungsportsplatsen, inside': [1, CITY],
   'Kyrkbytorget, inside': [1, SQUARE], // the street of that name also runs behind the houses, where there are none
+  'Stigbergstorget, inside': [1, ['musik', 'second', 'restaurang', 'bok', 'kafe']],
   'Kaggeledstorget': [1, ['snabbmat', 'halsa', 'djur', 'kafe', 'livs', 'frisor']],
 };
 /** Squares with shops all round, as lines down their middle: a street in the data has its name, a paved square has none. */
@@ -141,4 +145,5 @@ export const SHOPPING_SQUARES = [
   { t: 'road', n: 'Kyrkbytorget, inside', p: [-35195, 4470, -35085, 4985, -34900, 5225, -34700, 5170] }, // the east side and the corner north of it
   { t: 'road', n: 'Kaggeledstorget', p: [40510, 17660, 40660, 17440], open: 1 }, // `open`: no street or path in the data lies on it. New ones below it, so that every other shop keeps its number
   { t: 'road', n: 'Kungsportsplatsen, inside', p: [1565, -2960, 2230, -2765, 2330, -2760, 2430, -2680, 2440, -2520, 2400, -2400] }, // Centrumhuset, the long front, the bow and the end
+  { t: 'road', n: 'Stigbergstorget, inside', p: [-19628, -8994, -19324, -8894] }, // the yellow block on its north side, from where the slope of the street lets shops begin
 ];
