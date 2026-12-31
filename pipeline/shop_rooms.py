@@ -3,11 +3,9 @@
 Writes public/shops/rooms.webp (Standard) and public/cinematic/shops/rooms.webp. Each room's cell is the half of a panorama
 that lies behind the glass: 180 degrees wide, from 72 degrees down to 45 degrees up, evenly spaced in the sine of the angle: the
 middle, where people look, gets the most pixels. src/features/shops/rooms.js has the same order.
-The alpha of a room's cell says how far away things are, see room_depth.py: 128 for NEAREST to 255 for the walls
-(never low: where a picture is nearly transparent its colours suffer).
 The last cells (STANDS) are what stands in front of the rooms, from pipeline/shop_stands.mjs.
 The people who stand about in the shops have a sheet of their own, people.webp beside rooms.webp: `shop_rooms.py people` makes only that.
-Usage: node pipeline/shop_stands.mjs, then python3 pipeline/shop_rooms.py   (needs pillow, numpy and onnxruntime; downloads go to data-raw/)
+Usage: node pipeline/shop_stands.mjs, then python3 pipeline/shop_rooms.py   (needs pillow and numpy; downloads go to data-raw/)
 """
 import pathlib
 import sys
@@ -16,8 +14,6 @@ import urllib.request
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
-
-import room_depth
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / 'data-raw' / 'rooms'
@@ -33,7 +29,6 @@ ROOMS = [
     ('bikes', 'workshop', 0.30), ('clothes', 'photo_studio_01', 0.17), ('shoes', 'brown_photostudio_02', 0.21), ('salon', 'yoga_room', 0.13),
     ('parlour', 'photo_studio_loft_hall', 0.18), ('bistro', 'bush_restaurant', 0.20), ('cabin', 'studio_country_hall', 0.04), ('lounge', 'wooden_lounge', 0.17),
 ]
-SPACES = room_depth.spaces()
 STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 'toys', 'screens', 'pharmacy', 'glasses', 'tools', 'music', 'pets', 'tables', 'desks', 'waiting', 'guests', 'company', 'interior', 'footwear']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
 
 
@@ -101,12 +96,6 @@ SUN = {'booths': [(0.785, 0.605, 0.915, 0.650, 42), (0.080, 0.515, 0.115, 0.605,
 DIM = {'kitchen': [(0.449, 0.288, 0.548, 0.525, 0.3), (0.757, 0.255, 0.788, 0.545, 0.35), (0.897, 0.187, 0.957, 0.570, 0.35)], 'bikes': [(0.206, 0.312, 0.277, 0.560, 0.3)],
        'parlour': [(0.930, 0.100, 1, 0.590, 0.3)], 'bistro': [(0.472, 0.285, 0.525, 0.435, 0.4), (0.525, 0.265, 0.580, 0.435, 0.4), (0.638, 0.215, 0.770, 0.440, 0.4), (0.770, 0.180, 0.900, 0.440, 0.4), (0.955, 0.140, 1, 0.600, 0.4)], 'cabin': [(0.883, 0.190, 0.903, 0.560, 0.35), (0.963, 0.190, 1, 0.600, 0.3)],
        'lounge': [(0.303, 0.330, 0.357, 0.475, 0.4), (0.753, 0.322, 0.815, 0.482, 0.4), (0.955, 0.355, 0.978, 0.465, 0.4)]}
-
-# What lies on the walls, however near it is: left, top, right, bottom. A lattice right beside the lens, seen between its bars, would tear the room
-# to shreds, and so would a counter with a dark top on white, a frame of beams hung with wire, or the edge of a mirror; slats get ragged edges.
-FLAT = {'gallery': [(0.600, 0.190, 1, 0.920)]}
-# Rooms where all of it does: also because chairs, a bar or a bench stand so near that the floor behind them, which the camera did not see, would be streaks.
-WHOLE = {'shoes', 'lobby', 'dining', 'bistro', 'parlour', 'taps', 'bikes'}
 
 
 def panorama(name):
@@ -220,65 +209,6 @@ def cell(room, name, middle, w, h):
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 
-def without_thin(r, wide):
-    """The distances `r` without what is narrower than `wide` pixels, unless it is part of something broader (an ear, a leg). Rays would
-    catch only pieces of a pole: better to leave it on the wall."""
-    def spread(a, size, kind):  # nothing stands outside the picture
-        return np.asarray(Image.fromarray(np.pad(a, size, constant_values=255)).filter(kind(size)))[size:-size, size:-size]
-    broad = spread(spread(r, wide, ImageFilter.MaxFilter), wide, ImageFilter.MinFilter)
-    for _ in range(2 * wide):
-        broad = np.maximum(spread(broad, 3, ImageFilter.MinFilter), r)
-    return broad
-
-
-def by_colour(r, picture, reach):
-    """The distances `r` with their outlines where those of the photo are: near a jump each pixel goes to the side whose pixels around it look most like it."""
-    h, w = r.shape
-    colours = np.asarray(picture.convert('RGB')).astype(np.float32)
-    around = np.pad(colours, ((reach, reach), (reach, reach), (0, 0)), 'edge')
-    for _ in range(3):
-        seen = Image.fromarray((r * 255).round().astype(np.uint8))
-        near, far = (np.asarray(seen.filter(f(2 * reach + 1))) / 255 for f in (ImageFilter.MinFilter, ImageFilter.MaxFilter))
-        padded = np.pad(r, reach, 'edge')
-        weight, total = np.zeros((2, h, w)), np.zeros((2, h, w))  # of the near side and the far side
-        for dy in range(2 * reach + 1):
-            for dx in range(2 * reach + 1):
-                there = padded[dy:dy + h, dx:dx + w]
-                alike = np.exp(-((around[dy:dy + h, dx:dx + w] - colours) ** 2).sum(-1) / 650 - ((dx - reach) ** 2 + (dy - reach) ** 2) / (0.9 * reach ** 2))
-                for side, on in enumerate((there < (near + far) / 2, there >= (near + far) / 2)):
-                    weight[side] += alike * on
-                    total[side] += alike * on * there
-        r = np.where(far - near < 0.16, r, np.where(weight[0] >= weight[1], *(total / np.maximum(weight, 1e-9))))
-    return r
-
-
-def depth(room, name, middle, w, h, picture):
-    """The alpha of a cell. In 64 steps: finer ones would cost more bytes and not show."""
-    if room in WHOLE:
-        return Image.new('L', (w, h), 255)
-    W, H = 3840, 1920
-    pano = panorama(name).resize((W, H), Image.LANCZOS, reducing_gap=3)
-    a = np.roll(np.asarray(pano), W // 2 - round(middle * W), axis=1)  # as in cell()
-    x, y = np.meshgrid(2 * (np.arange(w) + 0.5) / w - 1, HIGH + (LOW - HIGH) * (np.arange(h) + 0.5) / h)
-    c = np.sqrt(1 - y * y)
-    r = room_depth.ratios(a, SPACES[room], np.stack([x * c, y, np.sqrt(1 - x * x) * c], -1))
-    # The net draws outlines as a slope of a few pixels, where there is a jump: each pixel there goes to one side, the nearer one if in doubt, so no
-    # rim of a thing is left on the wall. Its outlines are also a few pixels off, so then colour decides. Last a pixel of blur, or they would be stairs.
-    seen = Image.fromarray(without_thin((r * 255).round().astype(np.uint8), 2 * round(w / 200) + 1))
-    r = np.asarray(seen) / 255
-    near, far = (np.asarray(seen.filter(f(5))) / 255 for f in (ImageFilter.MinFilter, ImageFilter.MaxFilter))
-    r = np.where(far - near < 0.16, r, np.where(r - near < 0.7 * (far - near), near, far))
-    r = by_colour(r, picture, round(w / 160))
-    for box in FLAT.get(room, []):
-        left, top, right, bottom = pixels(box, w, h)
-        r[top:bottom, left:right] = 1
-    k = np.exp(-0.5 * (np.arange(-3, 4) / (w / 640)) ** 2)
-    k /= k.sum()
-    for axis in (0, 1):
-        r = np.apply_along_axis(lambda line: np.convolve(np.pad(line, 3, 'edge'), k, 'valid'), axis, r)
-    return Image.fromarray((128 + np.round((r - room_depth.NEAREST) / (1 - room_depth.NEAREST) * 63) * 127 / 63).round().astype(np.uint8))
-
-
 def stand(name, w, h):
     seen = Image.open(RAW / f'{name}.png').convert('RGBa').resize((w, h), Image.LANCZOS)
     soft = np.asarray(seen.filter(ImageFilter.GaussianBlur(w / 80))).astype(float)
@@ -292,9 +222,7 @@ def pack(w, h, path, quality):
     rows = -(-(len(ROOMS) + len(STANDS)) // COLUMNS)
     sheet = Image.new('RGBA', (w * COLUMNS, h * rows), (0, 0, 0, 0))  # unused cells: nothing stands there
     for i, (room, name, middle) in enumerate(ROOMS):
-        picture = cell(room, name, middle, w, h).convert('RGBA')
-        picture.putalpha(depth(room, name, middle, w, h, picture))
-        sheet.paste(picture, (i % COLUMNS * w, i // COLUMNS * h))
+        sheet.paste(cell(room, name, middle, w, h), (i % COLUMNS * w, i // COLUMNS * h))
     for i, name in enumerate(STANDS, len(ROOMS)):
         sheet.paste(stand(name, w, h), (i % COLUMNS * w, i // COLUMNS * h))
     path.parent.mkdir(parents=True, exist_ok=True)

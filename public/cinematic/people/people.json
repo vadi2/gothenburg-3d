@@ -295,7 +295,7 @@
    "sex": "f",
    "child": false,
    "tall": 1.751,
-   "leg": 0.8601,
+   "leg": 0.8335,
    "fine": true
   },
   {
@@ -307,7 +307,7 @@
    "sex": "m",
    "child": false,
    "tall": 1.762,
-   "leg": 0.8891,
+   "leg": 0.8536,
    "fine": true
   },
   {
@@ -319,7 +319,7 @@
    "sex": "m",
    "child": false,
    "tall": 1.876,
-   "leg": 0.9538,
+   "leg": 0.9164,
    "fine": true
   },
   {
@@ -331,7 +331,7 @@
    "sex": "f",
    "child": false,
    "tall": 1.584,
-   "leg": 0.7668,
+   "leg": 0.7443,
    "fine": true
   },
   {
@@ -343,7 +343,7 @@
    "sex": "m",
    "child": false,
    "tall": 1.726,
-   "leg": 0.8661,
+   "leg": 0.8311,
    "fine": true
   },
   {
@@ -355,7 +355,7 @@
    "sex": "f",
    "child": false,
    "tall": 1.665,
-   "leg": 0.8044,
+   "leg": 0.7852,
    "fine": true
   },
   {
@@ -367,7 +367,7 @@
    "sex": "f",
    "child": false,
    "tall": 1.774,
-   "leg": 0.8721,
+   "leg": 0.8468,
    "fine": true,
    "bare": true
   },
@@ -380,7 +380,7 @@
    "sex": "f",
    "child": false,
    "tall": 1.601,
-   "leg": 0.7597,
+   "leg": 0.7464,
    "fine": true,
    "bare": true
   },
@@ -393,7 +393,7 @@
    "sex": "f",
    "child": false,
    "tall": 1.575,
-   "leg": 0.7686,
+   "leg": 0.7455,
    "fine": true,
    "bare": true
   },
@@ -406,7 +406,7 @@
    "sex": "m",
    "child": false,
    "tall": 1.892,
-   "leg": 0.9665,
+   "leg": 0.9278,
    "fine": true,
    "bare": true
   },
@@ -419,7 +419,7 @@
    "sex": "m",
    "child": false,
    "tall": 1.74,
-   "leg": 0.8684,
+   "leg": 0.8337,
    "fine": true,
    "bare": true
   },
@@ -432,7 +432,7 @@
    "sex": "m",
    "child": false,
    "tall": 1.736,
-   "leg": 0.8746,
+   "leg": 0.8401,
    "fine": true
   }
  ],

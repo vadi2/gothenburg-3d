@@ -80,6 +80,8 @@ export const TRACED = {
   },
   // The yellow-green shrubs on the forecourt of the large school at (-4082, -178) (T66), about 5 m wide and as high as a person: how high is a guess
   'Biskopsgården, school forecourt': { ...none, look: { h: 1.1 }, area: [-41190, 1450, -41110, 1450, -41110, 1610, -41190, 1610], hedge: [[-41157, 1573, -41166, 1530, -41161, 1486], [-41149, 1572, -41148, 1530, -41144, 1482], [-41141, 1566, -41130, 1530, -41127, 1488]] },
+  // The low fence of upright boards on Haga Nygata, between no. 9 and no. 5, seen in a photo of the street. Its line, straight from corner to corner, is a guess.
+  'Haga Nygata, between nos. 5 and 9': { ...none, look: { tall: 0.8, luck: 0.2 }, area: [-7260, -9420, -7010, -9420, -7010, -9520, -7260, -9520], fence: [[-7036, -9496, -7240, -9446]] },
   // The clipped hedge on the lawn at the planted end of the courtyard at (499, 946), off the photo; its height is a guess
   'Vasastaden, courtyard': { ...none, look: { h: 0.7 }, area: [4860, -9240, 4930, -9240, 4930, -9330, 4860, -9330], hedge: [[4881, -9262, 4912, -9303]] },
   // The clipped hedge along the south side of the lawn at (-770, 1660) in Linnéstaden, off the photo; its height is a guess
