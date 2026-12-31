@@ -46,6 +46,7 @@ import { SUGAR_WORKS } from '../landmarks/sugar-works.js';
 import { FRIHAMNEN } from '../landmarks/frihamnen.js';
 import { ROSENLUND_CANAL } from '../landmarks/rosenlund-canal.js';
 import { CANAL_DAM } from '../landmarks/canal-dam.js';
+import { FRAME, lionSteps } from '../landmarks/lion-steps.js';
 import { stenpiren } from '../landmarks/stenpiren.js';
 import { heatPlantModel } from '../landmarks/heat-plant.js';
 import { eriksbergCrane } from '../landmarks/eriksberg-crane.js';
@@ -96,6 +97,7 @@ export default {
       ERIKSBERG_SHIPS, PONTOONS, BREAKWATER, BASIN_STEPS, PIER_BOATS, STAGE, ...SHIP_PROPELLERS,
       ROSENLUND_CANAL,
       CANAL_DAM(tips),
+      { name: 'Lejontrappan', e: FRAME[0] + 9, n: FRAME[1], build: lionSteps, afloat: true },
       MOAT_BOAT,
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
       ...ERIKSBERG_HALLS,

@@ -27,12 +27,20 @@ for (const [name, x, z] of [['E6 at Gårda', 1692, 930], ['Oscarsleden at Jaeger
 for (const [x, z] of [[-3692, 2330], [-1736, 4040]]) check(`The grass between the slip roads at ${x}, ${z} stays, as on the photo`, !field(x, z), 'road-asphalt.json');
 for (const [x, z] of [[762.5, 830], [766.5, 826], [750, 829], [758.5, 837]]) check(`No hole in the junction of Engelbrektsgatan and Södra Vägen at ${x}, ${z}`, chink(x, z), 'chinks');
 
+for (const [x, z] of [[453, 722], [454.2, 724], [447, 713.8]]) check(`Nor between the tram tracks of Avenyn and Vasagatan at ${x}, ${z}`, chink(x, z), 'chinks');
 const { segments } = readLayer('roads');
 const lanes = [[472.6, 516], [499.2, 487.1]].map(([x, z]) => segments.filter((s) => s.c === 'service' && s.s && s.p.some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, -s.p[i + 1] / 10 - z) < 1)).length);
 check('The lanes of Heden\'s bus station are asphalt', !lanes[0] && !lanes[1], 'roads.json');
 
+// A bus shelter has no floor: where it stands on a yard of asphalt, that goes on below it (pipeline/shelter_floors.py).
+const { buildings } = readLayer('buildings'), yards = readLayer('landuse').landuse.filter((l) => l.c === 'asphalt').map((l) => l.r);
+const yard = shapes(yards), hole = shapes(yards.flatMap((r) => r.slice(1).map((h) => [h]))), shelters = buildings.filter((b) => b.c === 'shelter');
+const middle = ({ r: [ring] }) => { const { minx, minz, maxx, maxz } = ringBounds(flatToXZArray(ring)); return [(minx + maxx) / 2, (minz + maxz) / 2]; };
+const lawn = shelters.map(middle).filter(([x, z]) => hole(x, z) && !yard(x, z));
+check('No shelter stands in a hole of its yard', !lawn.length && shelters.length > 300, `${lawn.length} of ${shelters.length}${lawn.length ? `, at ${lawn.slice(0, 5).map((q) => q.map(Math.round)).join('; ')}` : ''}`);
+
 // Points a metre apart in every shape, against houses, water and carriageways of setts.
-const house = shapes(readLayer('buildings').buildings.map((b) => b.r)), wet = shapes(readLayer('water').water.filter((w) => w.r).map((w) => w.r));
+const house = shapes(buildings.map((b) => b.r)), wet = shapes(readLayer('water').water.filter((w) => w.r).map((w) => w.r));
 const stone = new Grid(30);
 for (const s of segments) if (s.t === 'road' && s.s === 2 && !s.br && !s.tu && ['residential', 'tertiary', 'secondary', 'living_street', 'unclassified'].includes(s.c)) {
   const l = flatToXZArray(s.p), h = roadWidth(s) / 2 - 0.6;

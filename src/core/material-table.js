@@ -44,7 +44,8 @@ export const MATERIALS = {
   soil: { source: 'brown_mud_dry', size: [1.3, 1.3], break: 'turn', flat: 0.8 },
   lawn: { source: 'grass_ground', size: [2.5, 2.5], break: 'turn', flat: 0.8 },
   'forest-floor': { source: 'forest_leaves_02', size: [3, 3], break: 'turn', flat: 0.8, near: true },
-  rock: { source: 'mossy_rock', size: [3, 3], break: 'turn', flat: 0.8, near: true },
+  rock: { source: 'mossy_rock', size: [3, 3], break: 'turn', flat: 0.8, near: true }, // worn round by the ice, with lichen
+  'rock-face': { source: 'ambientcg.com/Rock023', size: [4, 4], break: 'along', flat: 0.8, near: true, standard: false }, // steep: grey gneiss in layers. On the ground they keep one direction through the whole city, as real ones do
   bark: { source: 'bark_willow_02', size: [1.6, 1.6], break: 'along', flat: 0.8 },
   denim: { source: 'denmin_fabric_02', size: [0.2, 0.2], break: 'turn', flat: 0.7, standard: false },
   leather: { source: 'brown_leather', size: [0.3, 0.3], break: 'turn', flat: 0.8, standard: false },
