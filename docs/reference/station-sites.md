@@ -39,7 +39,7 @@ Photos: [haga-sites-2026]; [rosenlund-cranes-2026], 5 March 2026, at sunrise, fa
 - **Machines rule the skyline**: in October 2026 one very tall **yellow lattice crane** on crawlers, at least three yellow drilling rigs and two or three smaller cranes, a blue and yellow mobile crane by the street. In March seven or eight booms at once, and in the tallest crane hung a tower-high cage of steel bars, for walls about 30 m deep (w).
 - **Blue cabins `#32407d` two high stand on a scaffold above the street's edge** at about -445,792 (seen and m), 25 to 30 m long (a).
 - **The canal is narrowed** to about 9 m between steel sheet piles from about -390,763 to -325,745 (m); along them railings with yellow mesh (seen).
-- **The road bridge at about -350,750 is gone**: taken down in 2019, to be put up again at the end of the works (w). A temporary foot bridge stands east of it, -315,725 to -307,752, as in the game.
+- **The road bridge at about -350,750 is gone**: taken down in 2019, to be put up again at the end of the works (w). A temporary foot bridge stands east of it, -315,725 to -307,752, as in the game, where the road bridge is gone too since 31 December.
 - A **street on a low bridge** along the front of the office house, from -430,697 to -330,705 (m).
 - A **white tent** 12 × 10 m at -411,705, a yellow and a white tank, blue, white and orange cabins at the western edge (m, 2025).
 - **Outside Haga konserthall** a site of its own behind a hoarding of planks, with drilling rigs, yellow containers and a concrete lorry (seen, 3 June 2026); its shaft is dug since the end of October (w). Place not worked out.

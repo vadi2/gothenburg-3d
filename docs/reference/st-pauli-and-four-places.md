@@ -27,7 +27,7 @@ Game: 2175,-795 from 110 m up, straight down.
 - **A round place let into the slope**, middle (2149.3,-822.3), 13.5 m across, floor of pinkish stone or concrete `#a49497` with pale rings round the middle. In the game lawn; a thin line of its edge is there.
 - **A low curved wall** holds the slope on the north-east side, a second one the south side; on the book's photo it is pale with a long bench along it. The place opens to the path in the north-west.
 - **In the middle a dark sculpture** some 2.5 m across: "Elementens kamp" by Anders Jönsson, about 1930, once on the old Olskrokstorget (w). A shape of our own, not a copy.
-- **The ground before the west front is one grey surface** `#8f9092` (asphalt or fine gravel, a), from the front some 18 m to the west, rounded, and on along the south side. In the game a narrow loop of road round a lawn.
+- **The ground before the west front is one grey surface** `#8f9092` (asphalt or fine gravel, a), from the front some 18 m to the west, rounded, and on along the south side. In the game since 31 December.
 - In the photo of 2017 lawn slopes up to the church, with lamps: white globes on grey-green poles.
 
 ## Chapmans torg (row 253)
@@ -36,7 +36,7 @@ Game: -2830,1540 from 150 m up, straight down.
 - **The north-eastern slab (-2780,1526) has a roof of dark grey felt** `#6d7c83`, also on its three lift houses; only their south slopes are pale sheet. In the game all pale mint. The other slab and the point houses have copper, `#add3c4`: stronger green than the game's.
 - **The low house behind it (-2773,1547) is a roof terrace**, not a copper roof: dark slabs or asphalt `#818382` inside a white parapet, two low copper roofs of about 11 x 4 m at the south-west and north-east ends, and between them a brown field with some twenty round white discs, 1.2 m across, in slanting rows (roof lights, a); planters along the house.
 - **The yard behind the point houses (-2843,1562) is asphalt with two rows of parked cars**, some 25 in both years. In the game loops of road round lawns.
-- **The square** is, from above, one even grey-beige floor from house to house, `#aaa39d`; from the street it is grey setts, with benches and globe lamps ([Post-war buildings](post-war-buildings.md)). It has one large tree group in a round bed of about 10 m at (-2806,1512). In the game a road runs round a field of slabs.
+- **The square** is, from above, one even grey-beige floor from house to house, `#aaa39d`; from the street it is grey setts, with benches and globe lamps ([Post-war buildings](post-war-buildings.md)). It has one large tree group in a round bed of about 10 m at (-2806,1512). In the game one street of grey setts crosses the square, with kerbs.
 - **Along the south-western slab's back** small gardens: lawns inside clipped hedges, beds, winding slab paths.
 
 ## The playground by Näckrosdammen (row 254)
