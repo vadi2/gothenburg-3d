@@ -59,10 +59,10 @@ function no50(p, f, drop) {
   const bands = (e, holes, list, hex = DARK, d = 0.012) => { const gaps = free(holes, e.len); for (const [a, b] of list) for (const [s, t] of gaps) patch(g, e, hex, s, t, a + Y, b + Y, d); };
   const LOW = [[0.75, 0.9], [2.35, 2.5], [3.2, 3.32], [3.5, 3.58], [4.4, 4.52], [4.7, 4.78], [5.4, 5.52], [5.72, 5.94]], HIGH = [[6.5, 6.66], [9.28, 9.5], [12.86, 13.02], [14.02, 14.16], [16.54, 16.7], [18.36, 18.46], [20.3, 20.4]];
   /** Strings and the cornice along a wall; `a`, `b` = how far they go on past its ends. */
-  const strings = (e, a = 0, b = 0, eave = EAVE) => {
-    const s = (y0, y1, d, hex = WHITE, into = f) => into.block(...at(e, (e.len + b - a) / 2), ...e.n, e.len + a + b, y0, y1, d, hex);
+  const strings = (e, a = 0, b = 0, cornice = true) => {
+    const s = (y0, y1, d) => f.block(...at(e, (e.len + b - a) / 2), ...e.n, e.len + a + b, y0, y1, d, WHITE);
     s(H1, H1 + 0.16, 0.13); s(H2 - 0.05, H2 + 0.12, 0.13); s(H3, H3 + 0.09, 0.1);
-    s(eave - 0.62, eave - 0.45, 0.12); s(eave - 0.45, eave - 0.2, 0.28); s(eave - 0.2, eave, 0.46);
+    if (cornice) for (const [y0, y1, d] of [[0.62, 0.45, 0.12], [0.45, 0.2, 0.28], [0.2, 0, 0.46]]) s(EAVE - y0, EAVE - y1, d);
     const n = Math.max(1, Math.round(e.len / 0.4)); for (let i = 0; i < n; i++) patch(g, e, DARK, (e.len * (i + 0.25)) / n, (e.len * (i + 0.75)) / n, H3 - 0.17, H3, 0.02);
   };
   /** What fills the wall between two windows over each other: a dark field with a diamond, between white strips under the second string. */
@@ -118,7 +118,7 @@ function no50(p, f, drop) {
   f.walls(ring, -drop, 0.4, STONE); f.walls(ring, 0.4, TOP, BROWN);
   const block = [C(4.93, 0), C(0.55, 0), C(0.55, -2.4), C(4.93, -2.4)]; f.walls(block, EAVE - 0.3, TOP - 0.05, RED); f.band(block, TOP - 0.4, TOP - 0.05, 0.3, RED);
   const w0 = west.len / 2, s0 = 1.1, slim = { fw: 0.03 };
-  for (const [e, a, b] of [[north, 0, 0], [west, 0, 0], [south, 0, 0]]) { const h = e === west ? [[w0, 1.6]] : e === south ? [[s0, 0.5]] : []; bands(e, h, LOW); bands(e, h, [...HIGH, [7.4, 7.5], [8.4, 8.5], [11.2, 11.3], [12.1, 12.2], [15, 15.1], [18.9, 19], [21.4, 21.5]]); strings(e, a, b, EAVE + 20); }
+  for (const e of [north, west, south]) { const h = e === west ? [[w0, 1.6]] : e === south ? [[s0, 0.5]] : []; bands(e, h, LOW); bands(e, h, [...HIGH, [7.4, 7.5], [8.4, 8.5], [11.2, 11.3], [12.1, 12.2], [15, 15.1], [18.9, 19], [21.4, 21.5]]); strings(e, 0, 0, false); }
   f.band(ring, TOP - 0.62, TOP - 0.45, 0.12, WHITE); f.band(ring, TOP - 0.45, TOP - 0.2, 0.3, WHITE); f.band(ring, TOP - 0.2, TOP, 0.5, WHITE);
   { const all = [C(4.93, 1.83), C(0.55, 1.83), C(0.55, -2.4), C(4.93, -2.4)], lip = p.grow(all, 0.5), top = p.grow(all, -1); f.slope(lip, top, TOP, TOP + 0.35, RED); p.prism(top, TOP + 0.29, TOP + 0.35, RED);
     const [x, z] = C(2.74, 0.3), y = TOP + 0.12; p.lathe([[0.72, 0], [0.96, 0.32], [1.1, 0.75], [1.13, 1.1], [1.05, 1.5], [0.82, 1.85], [0.45, 2.1], [0.3, 2.2], [0.36, 2.4], [0.37, 2.55], [0.27, 2.75], [0.06, 2.88], [0.04, 3.75], [0.18, 3.88], [0.19, 4], [0.05, 4.2], [0.01, 4.4]], 18, RED, x, y, z); }

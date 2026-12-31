@@ -1,8 +1,8 @@
 // Linnégatan 42 to 52, the east side between Djupedalsgatan and Majorsgatan: a brick house with a pointed gable, one with its whole front in
 // limestone, and one in pale brick with stepped gables. No. 50, the corner house with the onion dome, is in linnegatan-50.js.
 // Read off the city museum's black and white photographs: the order of windows, gables, balconies, the tower. Heights are scaled in them by
-// the widths on the map. Guesses: which outline is which number, all of no. 42 but its brick, every colour of nos. 48 and 52 beyond "limestone"
-// and "pale brick", what trees hide of the lower floors, the shop windows, and all
+// the widths on the map. Guesses: which outline is which number, all of no. 42 but its brick, every colour of no. 48 beyond "limestone"
+// (no. 52 has its own from photographs of 2024), what trees hide of the lower floors, the shop windows, and all
 // yards. The house door of no. 44 is left out: the map's footpath goes through the house right beside it, and the passage takes its place. Names and signs are left out.
 import { paint } from '../../core/landmark-kit.js';
 import { awning, onto } from './corner-turrets.js';
@@ -134,10 +134,23 @@ function no48(p, f, drop) {
   garden(p, f, G48, LIME, SMOOTH, 11);
 }
 
-/* ---------- 52: pale brick with stepped gables ---------- */
+/* ---------- 52: buff brick with stepped gables; its colours and the portal as in photographs of 2024 ---------- */
+/** White portal: a round arch in a steep gable with shoulders and a ball, a dark green shield over the arch. */
+function porch(p, f, H, t) {
+  const HEX = plaster('#e0ddd2'), e = H.e, n = e.n, P = onto(...at(e, t), n), N = [n[0], 0, n[1]], d = 0.32, y0 = p.ground(...at(e, t)) - 0.6;
+  const line = [[1.55, y0], [1.55, 4.45], [1.1, 4.45], [1.1, 4.3], [0.16, 6.1], [0, 6.1]]; // half widths going up
+  for (let i = 0; i + 1 < line.length; i++) {
+    const [[a, ya], [b, yb]] = [line[i], line[i + 1]]; if (yb > ya) f.quad(HEX, P(-a, ya, d), P(a, ya, d), P(b, yb, d), P(-b, yb, d), N);
+    for (const s of [-1, 1]) f.quad(HEX, P(s * a, ya, 0), P(s * b, yb, 0), P(s * b, yb, d), P(s * a, ya, d), [n[1] * s * Math.abs(yb - ya), a - b, -n[0] * s * Math.abs(yb - ya)]);
+  }
+  for (const s of [-1, 1]) f.quad(HEX, P(s * 1.24, 4.3, d + 0.08), P(s * 1.0, 4.3, d + 0.08), P(s * 0.1, 6.05, d + 0.08), P(s * 0.3, 6.05, d + 0.08), N);
+  p.ball(0.3, HEX, ...P(0, 6.32, d / 2)); f.block(...at(e, t), ...n, 0.5, 4.25, 4.9, d + 0.07, flat('#2f4a3a'));
+  const y = p.ground(...off(at(e, t), n, 0.9)) + 0.12; H.window(t, y, 1.6, 3.35 - y, { frame: HEX, glass: OAK, bar: OAK, door: true, panes: true, bars: [1, 2], arch: true, fw: 0.36, out: 0.08, proud: d, depth: 0.25 }); H.block(t, 2.4, y - 0.9, y - 0.005, 1.2, granite('#8b8680'));
+}
+
 const STEPS = [[0, 2.55], [1.1, 2.55], [1.1, 2.12], [2, 2.12], [2, 1.69], [2.9, 1.69], [2.9, 1.26], [3.8, 1.26], [3.8, 0.83], [4.7, 0.83], [4.7, 0.42], [5.7, 0.42], [5.7, 0]];
 function no52(p, f, drop) {
-  const WALL = brick('#d3cdc0'), RUST = plaster('#b7ae9c'), JOINT = flat('#8e8678'), LINE = brick('#8d6f5f'), TRIM = plaster('#cdc6b6'), SASH = flat('#3f3a36'), ROOF = RED, CLOTH = flat('#33302f'), EAVE = 21.4, S = [1, 2, 3, 4, 5].map((k) => 3.5 * k + 1.25);
+  const WALL = brick('#cbb896'), RUST = plaster('#d5d1c4'), JOINT = flat('#a8a498'), LINE = brick('#ab9470'), TRIM = brick('#c0ab87'), SASH = flat('#2f2b28'), ROOF = RED, CLOTH = flat('#33302f'), EAVE = 21.4, S = [1, 2, 3, 4, 5].map((k) => 3.5 * k + 1.25);
   const E = shell(p, f, P52, -drop, EAVE, [[2.6, 4], [6.1, 5.4]], { wall: WALL, foot: RUST, footTop: 3.9, roof: ROOF, party: [1, 4], yard: [2, 3] }), M = E[0], K = E[5], F = front(f, M), D = front(f, K), L = K.len, o = { frame: WALL, bar: SASH, bars: [1, 1], fw: 0.1, out: 0.04, depth: 0.26, lit: 0.42 };
   const edgeOf = (e, y, w) => { const q = front(f, e); q.block(e.len / 2, e.len, y, y + 0.12, w, LINE); };
   for (const e of [M, K]) { ledge(f, e, 3.9, 4.12, 0.14, TRIM); ledge(f, e, EAVE - 0.5, EAVE - 0.3, 0.12, TRIM); ledge(f, e, EAVE - 0.3, EAVE - 0.02, 0.34, TRIM); corbels(f, e, EAVE - 0.5, WALL, { pitch: 0.55, w: 0.22, h: 0.4, d: 0.14 }); }
@@ -166,7 +179,8 @@ function no52(p, f, drop) {
   for (let k = 0; k < 5; k++) { for (const t of [23, 24.6]) one(F, t, k, 0.8); for (const t of [1.6, 3.1, 11, 12.4, 14.7]) one(D, t, k, 0.8); } F.keep(0, 5.2, 0, 99); F.keep(10.2, 18, 0, 99); D.keep(L - 5.2, L, 0, 99); for (const H of [F, D, G]) lines(H);
   // Rusticated ground floor with shop windows, an awning along the corner.
   const shop = { ...o, frame: RUST, fw: 0.12, lit: 0.88, bars: [1, 0], arch: 0.3 }, pane = (H, t, w) => { const y = low(p, H.e, t, 0.65); if (3.3 - y > 0.9) H.window(t, y, w, 3.3 - y, shop); };
-  const [T1, T2] = sides.map((e) => front(f, e)); pane(T1, T1.e.len / 2, 3.4); pane(T2, T2.e.len / 2, 1.7); for (const t of [6.6, 9]) pane(F, t, 1.7); for (const s of [-1.95, 1.95]) pane(G, g + s, 2.3); pane(F, 23.8, 2); for (const t of [1.6, 3.6, 7.4, 11.6, 14.7]) pane(D, t, 1.2); door(p, F, 19.8, 1.6, 3.4, { ...o, frame: TRIM, glass: OAK, bar: OAK, bars: [1, 2], arch: true, fw: 0.3, out: 0.14 });
+  const [T1, T2] = sides.map((e) => front(f, e)); pane(T1, T1.e.len / 2, 3.4); pane(T2, T2.e.len / 2, 1.7); for (const t of [6.6, 9]) pane(F, t, 1.7); for (const s of [-2.6, 2.6]) pane(G, g + s, 1.5); pane(F, 19.8, 1.5); pane(F, 23.8, 2); for (const t of [1.6, 3.6, 7.4, 11.6, 14.7]) pane(D, t, 1.2);
+  porch(p, f, G, g);
   for (const H of [F, D, G, T1, T2, front(f, B[5])]) H.lines(Array.from({ length: 8 }, (_, i) => 0.55 + i * 0.42), 0.035, JOINT); awning(f, at(sides[0], sides[0].len / 2), M.n, 5, 2.75, 3.6, 1.7, CLOTH); awning(f, at(M, 7.8), M.n, 4.6, 2.75, 3.6, 1.7, CLOTH);
   for (const t of [6.4, 9, 19.8, 23.8]) { const [x, z] = off(at(M, t), M.n, -0.1); f.dormer(x, z, ...M.n, EAVE + 0.7, 1.5, 1.7, 1.6, ROOF, ROOF, { bar: SASH, frame: TRIM, arch: true, rise: 0.45 }); } for (const t of [2.4, 7.4, 11.6, 14.6]) { const [x, z] = off(at(K, t), K.n, -0.1); f.dormer(x, z, ...K.n, EAVE + 0.7, 1.5, 1.7, 1.6, ROOF, ROOF, { bar: SASH, frame: TRIM, arch: true, rise: 0.45 }); }
   for (const [e, t] of [[M, 20.6], [M, 25.4], [K, 5]]) f.chimney(...off(at(e, t), e.n, -6), EAVE + 5, EAVE + 7.4, 1.5, 0.8, CHIMNEY); back(f, E, [2, 3], [1.4, ...S], { frame: WALL, bar: SASH }); for (const [H, t] of [[F, 5.35], [F, 18.2], [F, 26], [D, 0.25], [D, L - 5.4]]) H.drain(t, -drop, EAVE - 0.4, PIPE, 0.12);
