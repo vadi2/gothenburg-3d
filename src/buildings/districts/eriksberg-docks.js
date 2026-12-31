@@ -148,6 +148,6 @@ const seats = HOUSES.flatMap(([x, y, look, ...height]) => {
 export function settle(buildings) {
   const found = settlePostwar(buildings, seats);
   for (const b of buildings) if (ROW_LOOKS[b.look]) b.rs = 'flat'; // four of the rows are tagged as gabled; the city's photos show pale sheet with terraces in it
-  keepDecks(buildings, LOOKS, /^riverRedLink$/); // the photo has two of the links in shade, nearly black
+  keepDecks(buildings, LOOKS, /^(riverRedLink|plateauWhiteRoof)$/); // the photo has two of the links in shade, nearly black, and the white roof greyer than it is
   return found;
 }

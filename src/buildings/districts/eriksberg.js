@@ -131,7 +131,7 @@ const HOUSES = [
 /** Sets look and height of the houses above. Returns how many were found. */
 export const settle = (buildings) => {
   const n = settlePostwar(buildings, HOUSES);
-  keepDecks(buildings, LOOKS, /^(mill(Long|Short)|ridge(West|Middle|East)|shipOffice|yardSchool(Arm|Curve)|greenLong|pointWing|quayBay|arms(House|Terrace|Low)|grey(Tower|Step|Low)|hallsHigh)$/); // the photo of 2025 shows them better than the colours in `roofs`
+  keepDecks(buildings, LOOKS, /^(mill(Long|Short)|ridge(West|Middle|East)|shipOffice|yardSchool(Arm|Curve)|greenLong|pointWing|quayBay|arms(House|Terrace|Low)|grey(Tower|Step|Low)|hallsHigh|point(North|South|East)(West)?)$/); // the photo of 2025 shows them better than the colours in `roofs`
   for (const b of buildings) if (b.look === 'greenRow') b.tops = ROW_TOPS;
   return n;
 };
