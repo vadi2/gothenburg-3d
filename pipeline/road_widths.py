@@ -28,7 +28,7 @@ LANES = {3: 12.0, 4: 16.0, 5: 18.5}  # m of asphalt, from the city's photo of 20
 SLIMMEST = 3.0          # m: a lane, where there is no room for more
 # Where three lanes have less: x0, z0, x1, z1 in m, z to the south, only the carriageway that leads east (or None: both), and m of asphalt
 SLIM = [((2380, 2880, 2800, 4150), None, 11.0),    # through Mölndal, between the guard rails (photo of 2021)
-        ((2050, -1680, 2330, -1350), True, 10.5)]  # by Svangatan, between the barrier and the fence against the noise (photo of 2025)
+        ((2050, -1695, 2360, -1350), True, 10.5)]  # by Svangatan and over Ånäsvägen, between the barrier and the fence against the noise (photo of 2025)
 STEP, REACH, CELL = 10.0, 30.0, 30.0
 ON_WAY = 1.5           # m: a ramp of ours and a way of OpenStreetMap so near to each other are the same
 

@@ -429,6 +429,9 @@ SEEN = [
     {"ends": [(1003.1, 207.2), (990.5, 100.6)], "c": "footway", "sc": None, "s": 1, "w": 43, "line": [(1003.1, 207.2), (1003.1, 202.5), (1002.0, 195.5), (1001.9, 180.0), (1001.2, 169.5), (999.2, 162.5), (997.3, 156.0), (996.2, 145.1),
         (995.8, 119.3), (995.9, 107.8), (994.0, 104.9), (990.5, 100.6)]},
     # the path behind the fence beside the motorway's third lane
+    # The mouth of the ramp's tunnel under Marieholmsleden, at the outer edge of the motorway with its three lanes (photo of 2025).
+    {"ends": [(1579.0, -1370.7), (1574.7, -1409.7)], "at": {(1574.7, -1409.7): (1573.1, -1412.0)}},
+    {"ends": [(1574.7, -1409.7), (1483.1, -1426.2)], "at": {(1573.1, -1412.0): (1571.9, -1413.5)}},
     {"ends": [(2517.2, -1819.5), (2580.7, -1837.6)], "at": {(2523.0, -1822.5): (2523.5, -1821.0), (2561.0, -1835.3): (2561.5, -1833.8), (2564.8, -1836.6): (2565.3, -1835.1), (2579.2, -1841.0): (2579.7, -1839.5)}},
     # Below Hisingsbron's ramp: a painted island with three posts, 6 m across, in the middle of a ring. Two lanes come from the south on either side of a long island, one goes on north, and the buses come down west of it.
     # Which way each goes is as in OpenStreetMap of December 2026. The bike path runs east of it all, over the way into the bus station.

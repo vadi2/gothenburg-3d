@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/highway_lanes.py public/data/roads.json data-raw/osm_
 
 "ln" comes from OpenStreetMap (extract_layout.py); road_widths.py makes the width of it. A carriageway is cut in two where its lanes change.
 The map draws both lines so close together that the wider carriageways would lie on each other: there each moves out, as on the city's photo
-of 2025, until a barrier fits between them, and the ramps that begin on it come along. Tunnels and long bridges are built as models: they keep their two lanes.
+of 2025, until a barrier fits between them or it reaches a path or a street beside it, and the ramps that begin on it come along. Tunnels and long bridges are built as models: they keep their two lanes.
 Run it before road_widths.py, and again after beyond_edge_streets.py.
 """
 import collections, json, math, pathlib, sys
@@ -23,6 +23,7 @@ SHORTEST = 80.0         # m: lanes that change for less are left out, and nothin
 LONG_BRIDGE = 120.0     # m
 REACH = 25.0            # m to the other carriageway
 FARTHEST = 3.0          # m that a line moves
+FREE = 20.0             # m along it over which no path or street beside it may be reached
 SMOOTH = 60.0           # m along the road over which it moves alike
 FADE = 70.0             # m of a ramp that come along less and less
 
@@ -132,9 +133,12 @@ def room(segs, some):
     """Moves carriageways apart where one of `some` does not fit beside the other direction. Returns how many streets it moves."""
     big, some = carriageways(segs), {id(s) for s in some}
     shapes = [line_of(s) for s in big]
-    tree, wants = STRtree(shapes), {}
+    tree, wants, clear = STRtree(shapes), {}, {}
+    others = [s for s in segs if s["t"] == "road" and "w" in s and not s.get("tu") and id(s) not in {id(o) for o in big}]
+    beside = [line_of(s) for s in others]
+    near_by = STRtree(beside)
     for k, (s, line) in enumerate(zip(big, shapes)):
-        n, found = max(1, round(line.length / STEP)), []
+        n, found, free = max(1, round(line.length / STEP)), [], []
         for j in range(n):
             d = (j + 0.5) * line.length / n
             p, q = line.interpolate(d), line.interpolate(min(d + 1, line.length))
@@ -153,7 +157,14 @@ def room(segs, some):
                 if along < -0.9 * a.distance(b) and left > 0:  # comes the other way, on the left
                     short = max(short, (road_widths.wide(s) + road_widths.wide(o)) / 2 + road_widths.BARRIER - left)
             found.append(short / 2)
-        wants[k] = found
+            rest = FARTHEST
+            for i in near_by.query(p.buffer(REACH)) if short else ():
+                o, c = others[i], beside[i].interpolate(beside[i].project(p))
+                ahead, right = (c.x - p.x) * ux + (c.y - p.y) * uy, (c.x - p.x) * uy - (c.y - p.y) * ux
+                if o.get("lv", 0) == s.get("lv", 0) and right > abs(ahead) and not {tuple(s["p"][:2]), tuple(s["p"][-2:])} & {tuple(o["p"][:2]), tuple(o["p"][-2:])}:
+                    rest = min(rest, right - (road_widths.wide(s) + o["w"] / 10) / 2)
+            free.append(max(0, rest))
+        wants[k], clear[k] = found, free
     move = {}
     for k, s in enumerate(big):
         pts = list(zip(s["p"][::2], s["p"][1::2]))
@@ -161,7 +172,7 @@ def room(segs, some):
             here = shapes[k].project(LineString([(p[0] / 10, p[1] / 10), (p[0] / 10 + 1e-6, p[1] / 10)]).centroid)
             each = shapes[k].length / len(wants[k])
             near = [w for j, w in enumerate(wants[k]) if abs((j + 0.5) * each - here) < max(SMOOTH, each)]
-            by = min(FARTHEST, max(near))
+            by = min(max(near), *(w for j, w in enumerate(clear[k]) if abs((j + 0.5) * each - here) < max(FREE, each)))
             a, b = pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)]
             l = math.dist(a, b) or 1
             move.setdefault(p, []).append((by * (b[1] - a[1]) / l, -by * (b[0] - a[0]) / l))  # to the right

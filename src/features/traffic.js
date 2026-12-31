@@ -204,13 +204,13 @@ export default {
     function changeLane(v, dt) {
       const l = v.lane;
       if (l.lanes) {
-        let to = l.lanes === 2 && v.side === 0 ? (v.looks < 0.5 ? 1 : -1) : l.lanes === 3 && v.side < 0 && v.looks < 0.6 ? 0 : v.side;
+        let to = l.lanes === 2 && v.side === 0 ? (v.looks < 0.5 ? 1 : -1) : l.lanes > 2 && v.side < 0 && v.looks < 0.6 ? 0 : v.side;
         let d = l.length - v.s, from = l;
         for (const n of v.route) {
           if (d > EXIT) break;
           const fork = forkSide(n);
           if (fork) {
-            if (v.side === -fork && l.lanes === 3) to = 0; else to = n.ramp || v.side === -fork ? fork : v.side;
+            if (v.side === -fork && l.lanes > 2) to = 0; else to = n.ramp || v.side === -fork ? fork : v.side;
             if (n.ramp && v.side !== fork && d > 0 && d < LAST_CHANCE && taken(v, to)) { missExit(v, n); to = v.side; }
             break;
           }
@@ -1746,7 +1746,7 @@ function laneOffset(v) {
     if (!n?.highway || l.length - v.s >= TAPER) return 0;
     return n.lanes ? n.offset - l.offset + n.laneGap * rampSide(l) : Math.min(0, n.offset - l.offset);
   }
-  return l.laneGap * v.side;
+  return v.side ? l.laneGap * v.side : l.mid ?? 0;
 }
 /** Where vehicles drive on l, m to the right of its middle. */
 const placesOn = (l) => (!l.wide ? [0] : l.mid === null ? [-l.laneGap, l.laneGap] : [-l.laneGap, l.mid, l.laneGap]);

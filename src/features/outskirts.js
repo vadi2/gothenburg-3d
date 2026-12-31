@@ -674,7 +674,8 @@ export function cityEnds(segments, out) {
       const dx = x - e.x, dz = z - e.z;
       if (Math.abs(dx) > REACH || Math.abs(dz) > REACH) continue; // first: there are thousands of streets
       const on = dx * e.ux + dz * e.uz, d = Math.hypot(dx, dz);
-      if (d < least && on > -1 && Math.abs(dx * e.uz - dz * e.ux) < 2 && ux * e.ux + uz * e.uz > 0.8 && Math.abs(e.half - half) < 3) { best = e; least = d; }
+      if (d < least && on > -1 && Math.abs(dx * e.uz - dz * e.ux) < 2 && ux * e.ux + uz * e.uz > 0.8 && Math.abs(e.half - half) < Math.max(3, 0.55 * e.half)) { // out there a motorway has two lanes, whatever it has in here
+        best = e; least = d; }
     }
     return best;
   };

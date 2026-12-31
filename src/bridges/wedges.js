@@ -43,7 +43,8 @@ export function openBends(decks, deckAt, goesOn) {
       if (Math.abs(turn) > MOST || wide < LEAST || (bz * ax - bx * az) * side <= 0) continue;
       const at = (t) => [p.x + (ax + bx) / 2 * t, p.z + (az + bz) / 2 * t], past = BEYOND.map((m) => at(1 + m / Math.hypot((ax + bx) / 2, (az + bz) / 2)));
       if (deckAt(...at(0.8), p.y + 0.5)?.drawn) continue;
-      const empty = (x, z) => !deckAt(x, z, p.y + 1)?.drawn && !goesOn(x, z, p.y), before = (c, way, s) => [c[0] - way[0] + way[1] * BEYOND[0] * s, c[2] - way[1] - way[0] * BEYOND[0] * s]; // 1 m back from corner c, beside the edge
+      const motorway = (deck) => paving(d.s) === 'cycle' && /^(motorway|trunk)$/.test(deck?.piece.d.s.c); // nobody rides on from a cycle path onto one: there the railing stays
+      const empty = (x, z) => { const deck = deckAt(x, z, p.y + 1); return motorway(deck) || (!deck?.drawn && !goesOn(x, z, p.y)); }, before = (c, way, s) => [c[0] - way[0] + way[1] * BEYOND[0] * s, c[2] - way[1] - way[0] * BEYOND[0] * s]; // 1 m back from corner c, beside the edge
       const open = Math.min(p.h, q.h, o.p.h, o.q.h) > 0.6 && wide > 0.2 && past.every((c) => empty(...c)) && empty(...before(a, on, side)) && empty(...before(b, o.on, -side));
       out.push({ tip: [p.x, p.y, p.z], ...(side > 0 ? { a, b } : { a: b, b: a }), colour: paving(d.s), open });
     }

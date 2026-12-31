@@ -17,6 +17,7 @@ const STEP = 4;           // m between samples
 const SHOULDER = 0.6;     // m between the asphalt and the wall
 const TOUCH = 0.2;        // m that two roads overlap where they count as one: from there no wall stands between them
 const SLOPE = 30;         // m along the road for every metre that half its width changes
+const JOINING = 15;       // the same where a ramp joins: its lanes make the road wider, which has no room of its own beside it before
 const EVEN = 0.25;        // m that one of two roads which run together may lie deeper than the other
 const EASY = 0.08, HARD = 0.12; // slope of a ramp below a stretch that it shares with another road: if there is room, at most
 
@@ -176,7 +177,7 @@ export function findTrenches(segments, { ground, owns = () => false, stop = () =
     a.was = { nx: a.q.nx, nz: a.q.nz };
     a.next = { nx: nx / n, nz: nz / n, hw: b.on === a ? Math.max(a.r.hw, b.r.hw) : a.r.hw }; // a ramp that joins there stays as narrow as it is
   }
-  for (const l of joints.values()) for (const { q, r, next } of l) { if (next) { Object.assign(q, next); widen(r, q); } else if (r.tube && l.length === 1 && q.d < 0) q.end = true; }
+  for (const l of joints.values()) for (const { q, r, next } of l) { if (next) { Object.assign(q, next); widen(r, q, l.length > 2 ? JOINING : SLOPE); } else if (r.tube && l.length === 1 && q.d < 0) q.end = true; }
 
   // ---------- Which road is at a place?
   const flat = levelRoads(segments, runs);
@@ -257,12 +258,12 @@ function beside(ax, az, bx, bz, x, z) {
 }
 
 /** The narrower road grows wide towards the end q where it goes on as a wider one, along a slope and not in one step. */
-function widen({ pts, hw }, q) {
+function widen({ pts, hw }, q, slope) {
   const more = q.hw - hw, list = pts[0] === q ? pts : [...pts].reverse();
   if (more <= 0) return;
   let m = 0, all = 0;
   for (let i = 1; i < list.length; i++) all += Math.hypot(list[i].x - list[i - 1].x, list[i].z - list[i - 1].z);
-  const length = Math.min(more * SLOPE, all); // a short one has its own width again at its other end
+  const length = Math.min(more * slope, all); // a short one has its own width again at its other end
   for (let i = 1; i < list.length - 1; i++) {
     m += Math.hypot(list[i].x - list[i - 1].x, list[i].z - list[i - 1].z);
     if (m >= length) return;
