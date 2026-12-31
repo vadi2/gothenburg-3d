@@ -64,11 +64,13 @@ const HOUSES = [
   [-317, 1290, 'anTiled'],
 ];
 
+/** [x, z, ground floor in m]: the terrace behind this house lies about 10 m above the street. With five floors over a storey of stone, one begins just above the terrace, and the
+ * windows of the one below end in the slope. That there are five is a guess; the eaves are the city's base map's. */
+export const FLOORS = [[-484.1, 1335.65, 13.4]];
+
 /** Sets look and height of the houses above. Returns how many were found. */
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS), dark = buildings.find((b) => b.look === 'skDark');
-  // The terrace behind it lies 11 m above the street: with five floors over a storey of stone one begins just above it, and the windows of the one below end in the slope.
-  // `floor` in m, with the eaves as in the city's base map; that there are five is a guess.
-  if (dark) Object.assign(dark, { floor: 13.4, exact: 1, e: dark.h, f: 5 });
+  if (dark) Object.assign(dark, { floor: FLOORS[0][2], exact: 1, e: dark.h, f: 5 });
   return found;
 }

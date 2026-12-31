@@ -12,6 +12,7 @@ import FLOORS_WEST from '../src/buildings/districts/floors-grimmered-west.js';
 import { FLOORS as FLOORS_HISINGEN, HEIGHTS } from '../src/buildings/districts/hisingen-floors.js';
 import { FLOORS as FLOORS_HARASGATAN } from '../src/buildings/districts/harasgatan.js';
 import { FLOORS as FLOORS_KUNGSHOJD } from '../src/buildings/districts/kungshojd.js';
+import { FLOORS as FLOORS_SKANSTORGET } from '../src/buildings/districts/skanstorget.js';
 import { FLOORS as FLOORS_OTTERHALLAN } from '../src/buildings/districts/otterhallan.js';
 import { FLOORS as FLOORS_SOLVADERSBYN } from '../src/buildings/districts/svarte-mosse.js';
 import { FLOORS as FLOORS_MORS_BACKE } from '../src/buildings/districts/mors-backe.js';
@@ -177,6 +178,7 @@ FLOORS.push(...FLOORS_BRUNNEHAGEN); // the parking deck at Gubbe-Lars Väg (T73)
 FLOORS.push(...VARVADER_FLOORS); // the shops round Vårväderstorget (T66)
 FLOORS.push(...FLOORS_HOGSBO_ROOFS); // two works in Högsbo (T61)
 FLOORS.push(...FLOORS_KUNGSHOJD, ...FLOORS_OTTERHALLAN); // Kungshöjd and Otterhällan (T40)
+FLOORS.push(...FLOORS_SKANSTORGET); // the brick house by Nilssonsberg (T47)
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
 buildings.push(...JSON.parse(readFileSync('public/data/far-houses.json', 'utf8')).buildings.filter((b) => b.r[0][1] > 34000 || houseAt(TYNNERED, b.r[0]))); // Backa's lie, and most of Tynnered's beyond the height grid
 settleHeights({ stats: {} }, buildings); // with all that the districts set
