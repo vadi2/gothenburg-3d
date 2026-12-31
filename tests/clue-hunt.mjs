@@ -505,7 +505,12 @@ async function first() { // Somebody who has never seen it
   check('first a word about what it is, and no clue yet', /How well do you know Gothenburg\?[^]*Press “This is it”\.[^]*Give me a clue[^]*Just explore/.test(await card(page)) && await placeOf(page) === null && await saved(page, 'g3d-hunt-met') === null, await card(page));
   await page.keyboard.press('KeyX');
   same('its key does nothing yet', await placeOf(page), null);
-  await click(page, 'Give me a clue');
+  const at = () => page.evaluate(() => document.activeElement.innerText.split('\n')[0]);
+  same('with a mouse its first line is a title, not a button', await page.evaluate(() => { const line = document.querySelector('#clue-hunt .fold'); line.focus(); return document.activeElement === line; }), false);
+  await page.focus('#clue-hunt .acts button');
+  await page.keyboard.press('Enter');
+  same('who presses its button with the keyboard stays on the card', await at(), 'This is it');
+  same('its count is read out, too', await page.getAttribute('#clue-hunt .count', 'aria-label'), `0 of ${clues.length}. Open the album (J)`);
   check('then the first clue', !!await placeOf(page) && (await card(page)).includes('This is it') && !(await card(page)).includes('How well'), await card(page));
   await open('&hunt', false);
   check('only once', !!await placeOf(page), await card(page));

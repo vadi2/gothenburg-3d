@@ -46,6 +46,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
   root.hidden = true;
   root.setAttribute('aria-label', t('Clue hunt'));
   say.setAttribute('role', 'status');
+  texts.setAttribute('aria-live', 'polite'); // a new clue, a hint and a find are read out
   const fold = button('fold', '', '', () => { unfolded = root.classList.contains('folded'); shut = !unfolded; }); // on a phone only: see update()
   fold.append(title);
   head.append(fold, count);
@@ -82,9 +83,11 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
   new ResizeObserver(() => requestAnimationFrame(room)).observe(texts); // shown again after a story lay over it, or an answer of three lines
   const link = (text, run) => button('link', text, '', run);
   function draw() {
+    const keys = root.querySelector(':focus-visible'); // somebody who uses the keyboard: the button they pressed is about to go
     pad = !!ctx.pad;
     const [found, all] = progress(known, album);
     count.textContent = t('{found} of {all}', { found, all });
+    count.ariaLabel = `${count.textContent}. ${t('Open the album (J)')}`;
     count.hidden = greeting;
     root.classList.toggle('found', !!won);
     if (greeting) {
@@ -106,6 +109,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
       acts.replaceChildren(act(t('Look at the album'), 'J', '☰', () => page.open(), true));
       more.replaceChildren(link(t('Just explore'), leave));
     }
+    if (keys && !keys.isConnected) acts.querySelector('button').focus();
     room();
   }
   const left = () => known.filter(({ id }) => !album.has(id)).length;
@@ -114,7 +118,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
     const n = album.hints(clue.id);
     title.textContent = t('Clue');
     texts.replaceChildren(...clue[lang].slice(0, n).map((words, i) => el('p', i ? 'hint' : '', words)));
-    if (n > 1) texts.append(el('p', 'where'));
+    if (n > 1) texts.append(Object.assign(el('p', 'where'), { ariaLive: 'off' })); // it changes all the time
     acts.replaceChildren(act(t('This is it'), 'X', 'LB', guess, true));
     if (n < HINTS) acts.append(act(t('Hint'), 'I', 'RS', hint));
     more.replaceChildren(...others(), link(t('Just explore'), leave));
@@ -335,6 +339,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
       const hidden = !riding();
       if (root.hidden !== hidden) { root.hidden = hidden; room(); }
       if (hidden) { stood = 0; return; }
+      fold.disabled = !document.documentElement.classList.contains('touch'); // there it is only a title
       if (greeting && !from) { from = player.position.clone(); draw(); }
       if (answered > 0 && (answered -= dt) <= 0) { tell(''); room(); }
       if (!greeting && !clue && !won && !offer && (!from || !known.every(({ id }) => album.has(id)))) { from = player.position.clone(); next(); }
