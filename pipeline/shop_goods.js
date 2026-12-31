@@ -1,4 +1,4 @@
-// What greengrocers, bakeries, bookshops, florists, toy shops, electronics shops, pharmacies, opticians, hardware, music, pet, furniture and shoe shops have in the window, for pipeline/shop_stands.mjs: three places of 1.3 m each, and the tables of restaurants and cafés: two of 1.95 m,
+// What greengrocers, bakeries, bookshops, florists, toy shops, electronics shops, pharmacies, opticians, hardware, music, pet, furniture and shoe shops, laundries and gyms have in the window, for pipeline/shop_stands.mjs: three places of 1.3 m each, and the tables of restaurants and cafés, desks and receptions: two of 1.95 m,
 // on stands and shelves made here. The goods are CC0 models from Poly Haven, scans of Google Research (SCANS), or made here too (books, cartons, screens, bottles, most glasses, paint tins, instruments, handbags, all for pets, most of what is on the tables). Every function returns the things to photograph; x = 0 is the middle.
 export const MODELS = ['croissant', 'hamburger_buns', 'carrot_cake', 'strawberry_chocolate_cake', 'food_apple_01', 'food_avocado_01', 'food_kiwi_01', 'food_lime_01',
   'food_pears_asian_01', 'food_pomegranate_01', 'lemon', 'bananas', 'sweet_potato', 'yellow_onion', 'wicker_basket_01', 'book_encyclopedia_set_01',
@@ -116,6 +116,13 @@ export function createGoods(THREE, models, timber) {
     return spans.map(([a, b], i) => { things[i].position.x = u - a; things[i].position.z = z; u += b - a + gap; return things[i]; });
   }
   const turned = (thing, y, x = 0) => { const g = group(thing); g.rotation.set(x, y, 0); const box = new THREE.Box3().setFromObject(g, true); g.position.y = -box.min.y; return group(g); };
+  /** A block with round edges of `r` metres, placed by its foot. */
+  function slab(w, h, d, r, material) {
+    const e = Math.min(r, w / 2 - 1e-3, h / 2 - 1e-3, d / 2 - 1e-3), a = w / 2 - e, b = h / 2 - e, c = Math.min(e, a, b) * 0.9, s = new THREE.Shape(); // the outline's own corners are round too
+    [[a, -b, -1], [a, b, 0], [-a, b, 1], [-a, -b, 2]].forEach(([x, y, k]) => s.absarc(x - Math.sign(x) * c, y - Math.sign(y) * c, c, k * Math.PI / 2, (k + 1) * Math.PI / 2));
+    return group(at(new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: d - 2 * e, bevelThickness: e, bevelSize: e, bevelSegments: 6, curveSegments: 6 }), material), 0, h / 2, e - d / 2));
+  }
+  const front = (thing) => thing.rotateX(Math.PI / 2); // what stood upright now points to the street
   /** A carton: bands of colour for the picture and the name. */
   function carton(w, h, d, material, band, picture = band) {
     const g = block(w, h, d, material), front = (bw, bh, y, m) => at(new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.001), m), 0, y - h / 2, d / 2 + 0.0005);
@@ -592,6 +599,115 @@ export function createGoods(THREE, models, timber) {
         [pair('chukka', -0.4, '#8a7a70', 0.13), pair('brogue', 0.4, '#4c4a4e', 0.12), pair('chukka', -0.45, '', 0.13)]][i].map((g, k) => at(g, (k - 1) * 0.375, 0.012, 0))),
         ...[[-0.34, 1.42, '#ffffff'], [0, 1.62, '#6f6a66'], [0.34, 1.42, '#a9793f']].map(([x, high, tint], k) => at(group(cylinder(0.075, 0.012, 32, steel), at(cylinder(0.008, high, 16, steel), 0, high / 2, 0), at(new THREE.Mesh(new THREE.SphereGeometry(0.075, 32, 16), pale), 0, high, 0), at(turn(thing('hat', '', 0.92, tint), 0.4 * (k - 1)), 0, high - 0.03, 0)), x, 0, -0.36)));
       return [ladies, rack, gentlemen].map((make, i) => at(make(), (i - 1) * PLACE, 0, 0));
+    },
+    /** Dry cleaners, tailors and launderettes: a washing machine under a dryer, pressed shirts on a rail, and a sewing machine under a shelf of thread. */
+    laundry() {
+      const white = paint('#e4e5e3', 0.3), steel = paint('#b9bdc0', 0.25, 0.9), black = paint('#1b1d1f', 0.35), glass = paint('#20282d', 0.08, 0.3), INKS = ['#f0efea', '#b9cbdc', '#e9dccb', '#f2f2ef', '#3d4d63', '#cfd8d2'];
+      const ring = (r, thick, m) => new THREE.Mesh(new THREE.TorusGeometry(r, thick, 16, 64), m);
+      const folded = (n, w = 0.27, d = 0.3) => group(...Array.from({ length: n }, (_, k) => at(slab(w - between(0, 0.012), 0.042, d, 0.018, paint(INKS[(k * 5 + n) % INKS.length], 0.95)), between(-0.004, 0.004), k * 0.045, 0)));
+      const machine = (shows) => group(at(slab(0.6, 0.85, 0.6, 0.012, white), 0, 0, 0), at(solid(0.56, 0.1, 0.004, black), 0, 0.735, 0.301), at(front(cylinder(0.028, 0.03, 40, steel)), 0.02, 0.785, 0.315), at(solid(0.12, 0.04, 0.002, new THREE.MeshBasicMaterial({ color: '#5fb6a8' })), 0.16, 0.765, 0.304),
+        ...[0.225, 0.25].map((x) => at(front(cylinder(0.007, 0.006, 20, steel)), x, 0.785, 0.306)), at(solid(0.17, 0.07, 0.006, white), -0.19, 0.75, 0.304), at(ring(0.185, 0.026, steel), 0, 0.4, 0.302), at(ring(0.155, 0.012, black), 0, 0.4, 0.312),
+        at(front(cylinder(0.155, 0.004, 64, glass)), 0, 0.4, 0.3), ...shows.map(([x, y, r, color]) => at(new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16).scale(1.3, 0.75, 0.1), paint(color, 0.95)), x, 0.4 + y, 0.302)), at(solid(0.03, 0.11, 0.03, steel), 0.205, 0.345, 0.315), at(solid(0.56, 0.05, 0.002, steel), 0, 0.02, 0.302));
+      const washing = () => {
+        const basket = thing('wicker_basket_01'), size = basket.userData.size, k = 0.42 / size.x, bottle = (x, color, high) => at(group(lathe([[0, 0], [0.045, 0], [0.048, 0.02], [0.048, high * 0.7], [0.02, high * 0.88], [0.02, high]], 40, paint(color, 0.35)), at(cylinder(0.024, 0.035, 32, white), 0, high, 0), at(cylinder(0.0485, high * 0.35, 40, white, true), 0, high * 0.4, 0)), x, 0, 0);
+        return group(at(machine([[-0.04, -0.07, 0.07, '#d9dfe4'], [0.05, -0.05, 0.06, '#8fa8bd'], [0.01, -0.02, 0.05, '#f0efea']]), -0.27, 0, 0), at(machine([[0, -0.08, 0.07, '#e9dccb'], [-0.06, -0.06, 0.05, '#c98f86']]), -0.27, 0.87, 0),
+          ...[0.5, 1.05].map((y) => board(0.5, 0.024, 0.42, pale, 0.32, y, 0)), ...[-1, 1].flatMap((s) => [-1, 1].map((e) => at(cylinder(0.011, 1.07, 16, steel), 0.32 + s * 0.235, 0.535, e * 0.19))),
+          at(thing('wicker_basket_01', '', k), 0.32, 0, 0), at(folded(3), 0.32, size.y * k * 0.62, 0), at(folded(7), 0.2, 0.512, 0.02).rotateY(0.05), at(folded(5, 0.2), 0.45, 0.512, 0.02), at(group(bottle(-0.14, '#3f6f86', 0.27), bottle(0, '#c7603c', 0.24), bottle(0.13, '#6f8a52', 0.27)), 0.32, 1.062, 0));
+      };
+      /** A pressed shirt on a hanger, its hook at 0 and all of it below: the front of the cloth bulges and falls in soft folds. */
+      const shirt = (color, tie = '') => {
+        const m = paint(color, 0.9), edge = paint(new THREE.Color(color).multiplyScalar(0.82), 0.9); m.side = THREE.DoubleSide;
+        const geo = new THREE.BoxGeometry(2, 1, 2, 48, 48, 6), p = geo.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          const u = p.getX(i), v = 0.5 - p.getY(i), s = p.getZ(i), slope = 0.075 * Math.abs(u) ** 1.3 * (1 - v), half = 0.225 - 0.02 * Math.sin(Math.PI * Math.min(1, v * 1.3)) + 0.008 * v; // v: from the shoulders down
+          p.setXYZ(i, u * half, -0.115 - v * 0.72 - slope - 0.02 * v * (1 - u * u), s * (0.02 + 0.04 * Math.sin(Math.PI * Math.min(1, 0.12 + v))) * Math.sqrt(Math.max(0.05, 1 - u ** 4)) + (s > 0 ? 0.006 * v * Math.sin(u * 13 + 1) : 0));
+        }
+        geo.computeVertexNormals();
+        const sleeve = (e) => { const path = new THREE.CatmullRomCurve3([[0.19, -0.19, 0], [0.245, -0.27, 0], [0.27, -0.48, 0.01], [0.272, -0.72, 0.02]].map(([x, y, z]) => new THREE.Vector3(e * x, y, z))), t = new THREE.TubeGeometry(path, 40, 0.056, 20), q = t.attributes.position;
+          for (let i = 0; i < q.count; i++) { const c = path.getPoint(Math.floor(i / 21) / 40), k = 1 - 0.3 * Math.floor(i / 21) / 40; q.setXYZ(i, c.x + (q.getX(i) - c.x) * k, q.getY(i), c.z + (q.getZ(i) - c.z) * 0.6 * k); }
+          t.computeVertexNormals(); return group(new THREE.Mesh(t, m), at(solid(0.084, 0.06, 0.05, m), e * 0.272, -0.775, 0.02)); };
+        const flap = (e) => { const c = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape().moveTo(0, 0).lineTo(e * 0.062, 0.05).lineTo(e * 0.075, 0.008).lineTo(e * 0.042, -0.055), { depth: 0.004, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2 }), m); return at(c, 0, -0.142, 0.036); };
+        const hook = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0025, 8, 32, Math.PI * 1.25), steel);
+        return group(at(hook, 0, -0.022, 0).rotateZ(-0.4), at(cylinder(0.0025, 0.07, 8, steel), 0, -0.075, 0), new THREE.Mesh(geo, m), sleeve(1), sleeve(-1), flap(1), flap(-1), at(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.066, 0.045, 32, 1, true), m), 0, -0.108, 0),
+          at(solid(0.03, 0.6, 0.004, m), 0, -0.8, 0.063), ...[0.24, 0.34, 0.44, 0.54, 0.64, 0.74].map((y) => at(front(cylinder(0.0055, 0.004, 16, edge)), 0, -y, 0.069)),
+          ...(tie ? [at(new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape().moveTo(-0.018, 0).lineTo(0.018, 0).lineTo(0.012, -0.035).lineTo(0.036, -0.45).lineTo(0, -0.49).lineTo(-0.036, -0.45).lineTo(-0.012, -0.035), { depth: 0.006, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2 }), paint(tie, 0.6)), 0, -0.15, 0.072)] : []));
+      };
+      const pressed = () => {
+        const HIGH = 1.9, tube = (h) => cylinder(0.014, h, 20, steel);
+        return group(at(tube(1.16).rotateZ(Math.PI / 2), 0, HIGH, 0), ...[-1, 1].flatMap((s) => [at(tube(HIGH - 0.05), s * 0.57, HIGH / 2 + 0.025, 0), at(solid(0.03, 0.03, 0.5, steel), s * 0.57, 0.03, 0)]), board(1.12, 0.022, 0.4, pale, 0, 0.24, 0),
+          ...[['#f0efea', '#5b2f36'], ['#b9cbdc'], ['#f2f2ef'], ['#3d4d63', '#b48a4c'], ['#e9dccb']].map(([color, tie], i) => { const s = shirt(color, tie); s.rotation.y = 0.75; return at(s, (i - 2) * 0.185 - 0.02, HIGH + 0.012, 0); }),
+          at(folded(4), -0.35, 0.251, 0), at(folded(6), 0, 0.251, 0), at(folded(3), 0.35, 0.251, 0));
+      };
+      const sewing = () => {
+        const top = 0.76, cream = paint('#dfe0da', 0.3), spool = (color) => group(cylinder(0.02, 0.05, 24, paint(color, 0.8)), ...[-0.029, 0.029].map((y) => at(cylinder(0.023, 0.006, 24, white), 0, y, 0))), HUES = ['#8e2f33', '#c46a35', '#d9b14c', '#6d8450', '#2f5d58', '#34567c', '#5a4470', '#b4677f', '#efece4', '#8a8378', '#4a3528', '#17181a'];
+        const sews = group(at(slab(0.42, 0.07, 0.19, 0.02, cream), 0, 0, 0), at(slab(0.1, 0.25, 0.13, 0.03, cream), 0.15, 0.06, 0), at(slab(0.4, 0.1, 0.12, 0.035, cream), 0.0, 0.215, 0), at(slab(0.085, 0.13, 0.11, 0.025, cream), -0.155, 0.15, 0), at(cylinder(0.004, 0.09, 10, steel), -0.155, 0.115, 0.01), at(solid(0.03, 0.006, 0.04, steel), -0.155, 0.074, 0.01),
+          at(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.025, 40).rotateZ(Math.PI / 2), black), 0.215, 0.24, 0), at(front(cylinder(0.022, 0.012, 32, black)), 0.15, 0.17, 0.069), at(front(cylinder(0.014, 0.012, 32, black)), 0.05, 0.265, 0.064), at(spool('#34567c'), 0.06, 0.345, 0));
+        const cloth = new THREE.PlaneGeometry(0.46, 0.5, 40, 40), p = cloth.attributes.position; // on the table under the needle, and over its front edge
+        for (let i = 0; i < p.count; i++) { const x = p.getX(i), v = 0.25 - p.getY(i), over = Math.max(0, v - 0.24); p.setXYZ(i, x * (1 + 0.15 * over), 0.092 - 0.06 * Math.min(1, Math.max(0, v / 0.24 - 0.35) / 0.65) ** 2 - over + 0.004 * Math.sin(x * 40), 0.02 + Math.min(v, 0.24) + (over ? 0.012 * Math.sin(x * 32) * Math.min(1, over * 8) : 0) + 0.012); }
+        cloth.computeVertexNormals(); const linen = paint('#34567c', 0.95); linen.side = THREE.DoubleSide;
+        const lamp = thing('desk_lamp_arm_01', '', 0.62); lamp.rotation.y = 2.6;
+        const reels = (y, n, off) => [board(1.0, 0.018, 0.09, pale, 0, y, -0.2), ...Array.from({ length: n }, (_, i) => at(spool(HUES[(i + off) % 12]), (i - (n - 1) / 2) * 0.066, y + 0.041, -0.19))];
+        return group(board(1.14, 0.03, 0.56, pale, 0, top - 0.015, 0), ...[-1, 1].flatMap((s) => [-1, 1].map((e) => at(solid(0.04, top - 0.03, 0.04, black), s * 0.53, 0, e * 0.24))), at(solid(1.04, 0.05, 0.03, black), 0, top - 0.09, -0.24),
+          at(group(sews, at(new THREE.Mesh(cloth, linen), -0.13, 0, 0.0)), 0.0, top, -0.02), at(folded(4, 0.24, 0.26), -0.42, top, 0), at(lamp, 0.42, top, -0.12), board(1.06, 0.74, 0.016, dark, 0, 1.6, -0.255), ...reels(1.34, 14, 0), ...reels(1.54, 14, 5), ...reels(1.74, 14, 9), ...[-1, 1].map((s) => at(solid(0.03, 1.97, 0.03, black), s * 0.53, 0, -0.27)));
+      };
+      return [washing, pressed, sewing].map((make, i) => at(make(), (i - 1) * PLACE, 0, 0));
+    },
+    /** Gyms: a rack of dumbbells, an exercise bike, and discs, kettlebells and a ball. */
+    weights() {
+      const black = paint('#1a1b1d', 0.6), rubber = paint('#26282b', 0.8), steel = paint('#c3c7ca', 0.25, 0.9), frame = paint('#3b4046', 0.4, 0.5), accent = paint('#c8612f', 0.45), SPOTS = ['#c8612f', '#d9b14c', '#3f7a8c', '#7d8f4e'];
+      const rod = (from, to, r, m) => { const a = new THREE.Vector3(...from), b = new THREE.Vector3(...to), c = cylinder(r, a.distanceTo(b), 24, m); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); c.position.copy(a.add(b).multiplyScalar(0.5)); return c; };
+      const rounded = (r, d, m, off = 0.014) => front(lathe([[0, -d / 2], [r - off, -d / 2], [r - off * 0.3, -d / 2 + off * 0.3], [r, off - d / 2], [r, d / 2 - off], [r - off * 0.3, d / 2 - off * 0.3], [r - off, d / 2], [0, d / 2]], 64, m));
+      const bell = (r, color) => group(...[-1, 1].map((s) => at(rounded(r, 0.075, rubber), 0, 0, s * 0.105)), front(cylinder(0.016, 0.16, 24, steel)), at(front(cylinder(r * 0.5, 0.004, 40, steel)), 0, 0, 0.143), at(front(cylinder(r * 0.36, 0.006, 40, paint(color, 0.5))), 0, 0, 0.143));
+      const rack = () => group(...[-1, 1].flatMap((s) => [rod([s * 0.54, 0.03, 0.3], [s * 0.54, 1.2, -0.24], 0.024, frame), at(solid(0.06, 0.05, 0.66, frame), s * 0.54, 0, 0)]), ...[[0.24, 0.2, 0.088, 5, 0], [0.62, 0.03, 0.076, 6, 1], [1.0, -0.15, 0.062, 7, 2]].flatMap(([y, z, r, n, hue]) => [
+        ...[-0.105, 0.105].map((e) => at(solid(1.08, 0.02, 0.09, frame), 0, y, z + e)), at(solid(1.08, 0.055, 0.012, accent), 0, y - 0.02, z + 0.155), ...Array.from({ length: n }, (_, i) => at(bell(r, SPOTS[hue]), (i - (n - 1) / 2) * 1.02 / n, y + 0.02 + r, z))]),
+        ...[[-0.3, '#3f7a8c'], [0, '#7d8f4e'], [0.3, '#8c5a7a']].map(([x, color]) => at(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.28, 40).rotateZ(Math.PI / 2), paint(color, 0.85)), x, 1.27, -0.24)), at(solid(1.08, 0.02, 0.16, frame), 0, 1.19, -0.24));
+      const cycle = () => {
+        const wheel = group(rounded(0.235, 0.03, steel, 0.008), at(rounded(0.19, 0.034, black, 0.006), 0, 0, 0), at(rounded(0.05, 0.06, steel), 0, 0, 0)), crank = [-0.03, 0.4, 0.07], post = (x, high, lean) => rod([x, 0.42, 0], [x + lean, high, 0], 0.024, frame);
+        const pedal = (e, x, y) => [rod([crank[0], crank[1], e * 0.075], [crank[0] + x, crank[1] + y, e * 0.085], 0.011, steel), at(solid(0.1, 0.022, 0.07, black), crank[0] + x, crank[1] + y - 0.011, e * 0.13)];
+        const saddle = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape().moveTo(-0.14, 0.075).quadraticCurveTo(-0.15, 0, -0.14, -0.075).quadraticCurveTo(-0.04, -0.07, 0.02, -0.025).quadraticCurveTo(0.12, -0.028, 0.13, 0).quadraticCurveTo(0.12, 0.028, 0.02, 0.025).quadraticCurveTo(-0.04, 0.07, -0.14, 0.075), { depth: 0.03, bevelThickness: 0.015, bevelSize: 0.012, bevelSegments: 4, curveSegments: 16 }).rotateX(-Math.PI / 2), black);
+        const g = group(at(wheel, 0.36, 0.33, 0), ...[-0.42, 0.52].map((x) => at(solid(0.07, 0.05, 0.5, frame), x, 0.02, 0)), ...[-0.42, 0.52].flatMap((x) => [-0.24, 0.24].map((z) => at(cylinder(0.03, 0.02, 24, black), x, 0.01, z))),
+          rod([-0.42, 0.07, 0], [0.02, 0.4, 0], 0.03, accent), rod([0.02, 0.4, 0], [0.3, 0.64, 0], 0.032, accent), rod([-0.42, 0.07, 0], [0.52, 0.07, 0], 0.024, frame), ...[-1, 1].map((e) => rod([0.27, 0.62, e * 0.045], [0.52, 0.07, e * 0.045], 0.02, accent)), rod([-0.02, 0.4, 0], [-0.17, 0.74, 0], 0.03, accent),
+          post(-0.03, 0.96, -0.24), post(0.2, 1.08, 0.13), at(saddle, -0.27, 0.965, 0), at(rounded(0.095, 0.02, black, 0.006), crank[0], crank[1], 0.05), ...pedal(1, 0.12, -0.12), ...pedal(-1, -0.12, 0.12), at(slab(0.3, 0.15, 0.07, 0.03, black), 0.17, 0.33, 0.0),
+          rod([0.33, 1.08, -0.2], [0.33, 1.08, 0.2], 0.014, black), ...[-1, 1].flatMap((e) => [rod([0.33, 1.08, e * 0.2], [0.5, 1.12, e * 0.18], 0.016, black), rod([0.33, 1.08, e * 0.09], [0.52, 1.14, e * 0.06], 0.014, black)]));
+        const screen = group(at(slab(0.2, 0.14, 0.02, 0.012, black), 0, 0, 0), at(solid(0.17, 0.1, 0.002, new THREE.MeshBasicMaterial({ color: '#7fb3ad' })), 0, 0.02, 0.011)); screen.rotation.y = -0.6; g.add(at(screen, 0.42, 1.14, 0));
+        g.rotation.y = -0.38; return group(at(solid(1.16, 0.012, 0.75, rubber), 0, 0, 0), at(g, -0.04, 0.012, 0));
+      };
+      const discs = () => {
+        const disc = (r, color) => group(rounded(r, 0.05, paint(color, 0.6), 0.01), at(new THREE.Mesh(new THREE.TorusGeometry(r * 0.72, 0.006, 10, 72), rubber), 0, 0, 0.025), at(rounded(r * 0.32, 0.056, steel, 0.004), 0, 0, 0), at(front(cylinder(0.026, 0.06, 32, black)), 0, 0, 0)), peg = (x, y, ...list) => [at(front(cylinder(0.024, 0.34, 32, steel)), x, y, -0.02), ...list.map(([r, color], i) => at(disc(r, color), x, y, -0.13 + i * 0.056))];
+        const kettle = (r, color) => { const loop = new THREE.CatmullRomCurve3([[-r * 0.62, r * 1.55, 0], [-r * 0.78, r * 2.25, 0], [-r * 0.45, r * 2.75, 0], [r * 0.45, r * 2.75, 0], [r * 0.78, r * 2.25, 0], [r * 0.62, r * 1.55, 0]].map((q) => new THREE.Vector3(...q))); return group(at(new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), rubber), 0, r * 0.94, 0), at(cylinder(r * 0.62, 0.012, 40, rubber), 0, 0.006, 0), new THREE.Mesh(new THREE.TubeGeometry(loop, 60, r * 0.17, 16), steel), ...[-1, 1].map((s) => at(front(cylinder(r * 0.5, 0.01, 40, paint(color, 0.55))), 0, r * 0.98, s * r * 0.94))); };
+        return group(...[-0.36, 0.36].flatMap((x) => [at(solid(0.07, 1.62, 0.07, frame), x, 0, -0.24), at(solid(0.07, 0.05, 0.5, frame), x, 0, -0.05)]), ...[0.72, 1.36].map((y) => at(solid(0.79, 0.07, 0.06, frame), 0, y - 0.035, -0.24)), board(1.1, 0.03, 0.36, dark, 0, 0.3, 0.02),
+          ...peg(-0.24, 1.36, [0.225, '#23405c'], [0.2, '#8c2f2b']), ...peg(0.24, 1.36, [0.225, '#23405c'], [0.17, '#c79a3a']), ...peg(-0.24, 0.8, [0.225, '#2c2e31'], [0.225, '#8c2f2b']), ...peg(0.24, 0.8, [0.225, '#c79a3a'], [0.17, '#3f6a4c']),
+          ...[[-0.4, 0.085, '#c8612f'], [-0.14, 0.078, '#d9b14c'], [0.11, 0.07, '#3f7a8c'], [0.34, 0.062, '#7d8f4e']].map(([x, r, color]) => at(kettle(r, color), x, 0.0, 0.33)), ...[[-0.36, 0.1, '#3f7a8c'], [-0.1, 0.1, '#33363a'], [0.16, 0.1, '#c8612f'], [0.4, 0.09, '#7d8f4e']].map(([x, r, color]) => at(new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), paint(color, 0.85)), x, 0.315 + r, 0.02)));
+      };
+      return [rack, cycle, discs].map((make, i) => at(make(), (i - 1) * PLACE, 0, 0));
+    },
+    /** Hotels, two places of 1.95 m: the desk with a board of keys behind it, and a brass trolley of suitcases beside an armchair. */
+    reception() {
+      const brass = paint('#c09a52', 0.25, 0.95), black = paint('#1a1a1c', 0.4), stone = paint('#e3ded3', 0.25), paper = paint('#efeee9', 0.9), felt = paint('#5c2a2e', 0.95), rail = (points, r = 0.013) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), false, 'catmullrom', 0.3), 120, r, 16), brass);
+      const lamp = (high) => group(lathe([[0, 0], [0.07, 0], [0.072, 0.014], [0.02, 0.03], [0.012, 0.06], [0.022, high * 0.45], [0.01, high * 0.6], [0.01, high]], 48, brass), at(new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.14, 0.17, 48, 1, true), new THREE.MeshStandardMaterial({ color: '#f1e3c4', roughness: 0.9, side: THREE.DoubleSide, emissive: '#ffcf8a', emissiveIntensity: 0.4 })), 0, high, 0));
+      const desk = () => {
+        const W = 1.62, D = 0.6, top = 1.08, panels = [-1, 0, 1].flatMap((k) => [at(solid(0.46, 0.66, 0.012, dark), k * 0.51, 0.24, D / 2 - 0.005), at(solid(0.36, 0.56, 0.012, felt), k * 0.51, 0.29, D / 2 + 0.003)]);
+        const key = () => { const g = group(at(new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.0025, 8, 24), brass), 0, -0.014, 0), at(solid(0.005, 0.035, 0.003, brass), 0, -0.06, 0), at(lathe([[0, 0], [0.012, 0.004], [0.016, 0.03], [0.008, 0.055], [0, 0.056]], 24, felt), 0.012, -0.085, 0.006)); g.rotation.z = between(-0.08, 0.08); return g; };
+        const COLS = 8, ROWS = 4, holes = [], X = (i) => (i - (COLS - 1) / 2) * 0.165, Y = (j) => 1.38 + j * 0.165; // pigeonholes for keys and post
+        for (let i = 0; i <= COLS; i++) holes.push(board(0.012, ROWS * 0.165, 0.15, pale, X(i) - 0.0825, 1.38 + ROWS * 0.0825, -0.62));
+        for (let j = 0; j <= ROWS; j++) holes.push(board(COLS * 0.165, 0.012, 0.15, pale, 0, Y(j), -0.62));
+        for (let i = 0; i < COLS; i++) for (let j = 0; j < ROWS; j++) { if (random() < 0.7) holes.push(at(key(), X(i) - 0.035, Y(j) + 0.142, -0.54)); if (random() < 0.4) { const post = solid(0.07, 0.11, 0.003, paper); post.rotation.z = 0.2; holes.push(at(post, X(i) + 0.03, Y(j) + 0.008, -0.6)); } }
+        const bell = group(cylinder(0.05, 0.014, 40, black), at(lathe([[0.046, 0], [0.043, 0.02], [0.028, 0.037], [0, 0.042]], 48, brass), 0, 0.01, 0), at(cylinder(0.006, 0.014, 16, brass), 0, 0.058, 0));
+        const book = group(at(solid(0.42, 0.012, 0.29, felt), 0, 0, 0), ...[-1, 1].map((s) => { const p = solid(0.2, 0.014, 0.27, paper); p.rotation.z = -s * 0.04; return at(p, s * 0.1, 0.014, 0); })), screen = group(at(solid(0.2, 0.012, 0.15, black), 0, 0, 0), at(solid(0.04, 0.16, 0.02, black), 0, 0.01, 0), at(slab(0.5, 0.31, 0.02, 0.008, black), 0, 0.08, 0)); book.rotation.x = 0.2; screen.rotation.y = 0.25;
+        return group(at(solid(W - 0.04, top - 0.14, D - 0.02, pale), 0, 0.1, 0), at(solid(W - 0.08, 0.1, D - 0.08, black), 0, 0, 0), ...panels, at(slab(W + 0.06, 0.045, D + 0.08, 0.012, stone), 0, top - 0.045, 0), at(solid(W - 0.02, 0.018, 0.014, brass), 0, top - 0.09, D / 2), at(solid(W - 0.02, 0.03, 0.014, brass), 0, 0.1, D / 2),
+          at(group(at(lamp(0.27), -0.66, 0, 0), at(book, -0.2, 0.03, 0.08), at(bell, 0.14, 0, 0.16), at(screen, 0.52, 0, -0.06), at(solid(0.12, 0.05, 0.05, black), 0.3, 0, 0.18)), 0, top, 0), board(1.44, 2.1, 0.02, dark, 0, 1.05, -0.7), ...holes);
+      };
+      const luggage = () => {
+        const bag = (w, h, d, color, turn, handle) => { const m = paint(color, 0.45), shade = paint(new THREE.Color(color).multiplyScalar(0.6), 0.5), grip = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.008, 12, 32, Math.PI), black);
+          const g = group(at(slab(w, h, d, 0.035, m), 0, 0.03, 0), ...Array.from({ length: 7 }, (_, i) => at(slab(0.006, h - 0.1, 0.004, 0.001, shade), (i - 3) * (w - 0.1) / 7, 0.08, d / 2)), ...(handle ? [at(grip, 0, h + 0.03, 0)] : []), ...[-1, 1].map((s) => at(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.03, 24).rotateZ(Math.PI / 2), black), s * (w / 2 - 0.06), 0.025, d / 2 - 0.05))); g.rotation.y = turn; return g; };
+        const old = group(at(slab(0.56, 0.36, 0.17, 0.025, paint('#8a5a34', 0.55)), 0, 0, 0), ...[-0.17, 0.17].map((x) => at(slab(0.035, 0.364, 0.176, 0.004, paint('#4c2f1c', 0.5)), x, -0.002, 0)), ...[-0.17, 0.17].map((x) => at(solid(0.03, 0.03, 0.006, brass), x, 0.23, 0.09)), at(new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.009, 12, 32, Math.PI), paint('#4c2f1c', 0.5)), 0, 0.36, 0));
+        const H = 1.72, w = 0.47, arch = (z) => rail([[-w, 0.24, z], [-w, 1.3, z], [-w * 0.86, 1.56, z * 0.9], [-w * 0.45, H - 0.02, z * 0.5], [0, H, 0], [w * 0.45, H - 0.02, z * 0.5], [w * 0.86, 1.56, z * 0.9], [w, 1.3, z], [w, 0.24, z]]);
+        const cart = group(arch(0.24), arch(-0.24), at(slab(1.02, 0.05, 0.56, 0.02, brass), 0, 0.19, 0), at(solid(0.94, 0.006, 0.5, felt), 0, 0.24, 0), ...[-0.4, 0.4].flatMap((x) => [-0.2, 0.2].flatMap((z) => [at(front(cylinder(0.075, 0.03, 40, black)), x, 0.075, z), at(front(cylinder(0.03, 0.034, 32, brass)), x, 0.075, z), at(cylinder(0.014, 0.1, 16, brass), x, 0.15, z)])), at(cylinder(0.011, 0.72, 16, brass).rotateZ(Math.PI / 2), 0, 1.6, 0),
+          at(bag(0.36, 0.62, 0.25, '#2f5560', 0.08, true), -0.27, 0.246, -0.02), at(bag(0.34, 0.48, 0.22, '#a8482f', -0.06, false), 0.2, 0.246, 0.04), at(old, 0.2, 0.757, 0.03).rotateY(-0.1));
+        const chair = thing('modern_arm_chair_01', '', 0.92), pot = lathe([[0, 0], [0.15, 0], [0.19, 0.34], [0.175, 0.34], [0.165, 0.29], [0, 0.29]], 48, stone), plant = thing('pachira_aquatica_01', '_d', 1); chair.rotation.y = -0.3;
+        return group(at(cart, -0.44, 0, 0), at(chair, 0.5, 0, 0.05), at(group(pot, at(plant, 0, 0.27, 0)), 0.4, 0, -0.5));
+      };
+      return [desk, luggage].map((make, i) => at(make(), (i - 0.5) * 1.95, 0, 0));
     },
   };
 }

@@ -75,11 +75,11 @@ export const EDGE = 20; // px of the board to each side of a name
 /** Sets the typeface of a sign, smaller where the name would be too long for `most` px, and says how wide the name is with its edges. */
 function setName(c, most, name, face) {
   const { size, caps, space = 0 } = FACES[face], text = caps ? name.toUpperCase() : name;
-  if ('letterSpacing' in c) c.letterSpacing = `${space}px`; // not in every browser
-  c.font = typeface(face, size);
+  const set = (k) => { c.font = typeface(face, size * k); if ('letterSpacing' in c) c.letterSpacing = `${space * k}px`; }; // not in every browser
+  set(1);
   const wide = c.measureText(text).width, k = Math.min(1, (most - 2 * EDGE) / wide);
-  if (k < 1) c.font = typeface(face, size * k);
-  return { text, space, full: k === 1, wide: Math.min(most, Math.ceil(wide * k) + 2 * EDGE) };
+  if (k < 1) set(k);
+  return { text, space: space * k, full: k === 1, wide: Math.min(most, Math.ceil(wide * k) + 2 * EDGE) };
 }
 /**
  * Where a name on a board `h` px high stands: { foot, parts }, the height of its foot, and the first word and the rest, or all of it if it is one word or had to be made smaller.

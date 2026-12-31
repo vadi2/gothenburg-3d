@@ -64,7 +64,7 @@ export const TYPES = {
     names: 'Tandläkare Molaren|Tandvård Gaddarna|Mottagningen Plåstret|Klinik Stetoskopet|Tandläkare|Naprapat Raka Ryggen|Tandläkare Visdomen|Tandvård Tandborsten|Mottagningen Väntrummet|Klinik Gasbindan|Naprapat Knäskålen|Tandvård Plomben' },
   resa: { front: 'office', awning: 0.2, board: ['Sista|minuten'], tables: 0,
     names: 'Resebyrå Kompassnålen|Resebyrå Badbyxan|Resebyrå Utsikten|Resebyrå Solstolen|Resebyrå Kofferten|Resebyrå Vykortet' },
-  tvatt: { front: 'clothes', awning: 0.2, board: ['Skjortor|5 för 4'], tables: 0,
+  tvatt: { front: 'laundry', awning: 0.2, board: ['Skjortor|5 för 4'], tables: 0,
     names: 'Kemtvätt Såpbubblan|Skrädderi Nålsögat|Kvarterstvätten Löddret|Kemtvätt|Skrädderi Fingerborgen|Kemtvätt Galgen|Skrädderi Måttbandet|Kemtvätt Strykjärnet' },
   musik: { front: 'music', awning: 0.1, board: ['Strängar|& stråkar'], tables: 0,
     names: 'Musikhandel Plektrumet|Pianomagasinet Tangenten|Gitarrverkstan Strängen|Musikhandel Stämgaffeln|Gitarrverkstan Plektret' },

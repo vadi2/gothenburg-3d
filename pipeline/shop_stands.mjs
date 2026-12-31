@@ -7,8 +7,9 @@
 //   shoppers0.png, shoppers1.png   eight places of 0.8 m, 2 m high: people of Microsoft Rocketbox standing about, eight beside each other
 //   desks.png    two places of 1.95 m: a desk with screens and a swivel chair, and binders on a shelf with a plant beside it
 //   waiting.png two places of 1.95 m: a reception desk, and two armchairs with magazines and a plant
+//   reception.png two places of 1.95 m: a hotel's desk with a board of keys, and a trolley of suitcases beside an armchair
 //   chairs.png   three places of 1.3 m: Poly Haven's "Barber Shop Chair 01" (CC0), from three sides
-//   fruit, bread, books, flowers, toys, screens, pharmacy, glasses, tools, music, pets, interior and footwear.png   three places of 1.3 m each, see shop_goods.js
+//   fruit, bread, books, flowers, toys, screens, pharmacy, glasses, tools, music, pets, interior, footwear, laundry and weights.png   three places of 1.3 m each, see shop_goods.js
 // Usage: node pipeline/shop_stands.mjs [name ...]   (all of them without a name; writes to data-raw/rooms/, downloads go to data-raw/models/)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -240,7 +241,7 @@ try {
       clothes: async () => picture(await clothes(), middles(6), 0.3),
       chairs: async () => { const seats = await chairs(); return picture(seats, seats.map((s) => s.position.x), 0.5); },
       fruit: goods('fruit'), bread: goods('bread'), books: goods('books'), flowers: goods('flowers'),
-      toys: goods('toys'), screens: goods('screens'), pharmacy: goods('pharmacy'), glasses: goods('glasses'), tools: goods('tools'), music: goods('music'), pets: goods('pets'), footwear: goods('footwear'), tables: goods('tables', 2), guests: goods('tables', 2, guests(GUESTS)), company: goods('tables', 2, guests(COMPANY)), desks: goods('desks', 2), waiting: goods('waiting', 2), interior: goods('interior'),
+      toys: goods('toys'), screens: goods('screens'), pharmacy: goods('pharmacy'), glasses: goods('glasses'), tools: goods('tools'), music: goods('music'), pets: goods('pets'), footwear: goods('footwear'), tables: goods('tables', 2), guests: goods('tables', 2, guests(GUESTS)), company: goods('tables', 2, guests(COMPANY)), desks: goods('desks', 2), waiting: goods('waiting', 2), interior: goods('interior'), laundry: goods('laundry'), weights: goods('weights'), reception: goods('reception', 2),
     };
     const made = {};
     for (const name of only.length ? only : Object.keys(makers)) made[name] = await makers[name]();

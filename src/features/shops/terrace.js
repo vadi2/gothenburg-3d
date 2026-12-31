@@ -28,6 +28,7 @@ const PLANKS = [['#7d6b57', '#71604d'], ['#8a8378', '#7e776d'], ['#6a5442', '#5f
 const DARK_ROOFS = ['#26302b', '#2b302e', '#34383a'], DARK_METALS = METALS.slice(0, 3);
 const SHADES = ['#232426', '#232426', '#77777a', '#d5cfc1'];
 const SEATS = ['#26282a', '#6b4a2e', '#a67c48', '#d8d2c4', '#54585a'];
+const LEAVES = ['#4d6b36', '#5d7d40', '#3f5a2f', '#6b7f45'];      // as on the bushes in tubs, table-fields.js
 
 /** Gives each place to eat on one of STREETS a `terrace`, where the pavement has room for it. `mapped`: trees.json, trees that are planted later. */
 export function* planTerraces(ctx, shops, mapped) {
@@ -239,14 +240,20 @@ export function buildTerrace(t, glass, inside, s, { T, late, door }) {
     for (let i = 0; i < 3; i++) t.board(p, q, y + 0.16 * i, y + 0.16 * i + 0.155, d0, d1, c, hash01('box' + i + a.toFixed(1) + s.seed), true);
     shrub(p, q, d0, d1, y + 0.46);
   }
+  /** Pointed leaves all round a dark heart, lit as one bush: each shines the way it lies out from the middle. */
   function shrub(p, q, d0, d1, y0) {
-    const n = Math.round((q - p) * 120), greens = ['#3a4d2c', '#475c33', '#566a3c', '#314127'];
+    const n = Math.round((q - p) * 150), mid = (d0 + d1) / 2, deep = (d1 - d0) / 2;
+    inside.box(p + 0.12, q - 0.12, y0, y0 + 0.15, mid - deep * 0.4, mid + deep * 0.4, '#26331d', true);
     for (let i = 0; i < n; i++) {
-      const r = (k) => hash01(k + i + ',' + p.toFixed(2) + s.seed), u = p + (q - p) * r('u'), d = d0 + (d1 - d0) * r('v'), top = 0.42 * Math.sqrt(r('y')) * (0.75 + 0.25 * Math.sin(u * 7));
-      const a = r('a') * 6.28, w = 0.028 + 0.02 * r('w'), cu = Math.cos(a) * w, cd = Math.sin(a) * w, tip = 0.035 + 0.035 * r('t'), Y = y0 + top;
-      const leaf = [[u - cu, Y, d + cd], [u + cu, Y, d - cd], [u + cu * 0.7 + cd * 0.6, Y + tip, d - cd * 0.7 + cu * 0.6], [u - cu * 0.7 + cd * 0.6, Y + tip, d + cd * 0.7 + cu * 0.6]];
-      const shade = '#' + t.c.set(greens[i % 4]).multiplyScalar(0.55 + 1.1 * top / 0.42 * 0.5).getHexString();
-      inside.quad(leaf, shade); inside.quad([leaf[1], leaf[0], leaf[3], leaf[2]], shade);
+      const r = (k) => hash01(k + i + ',' + p.toFixed(2) + s.seed), u = p + (q - p) * r('u'), a = Math.PI * r('a'), high = 0.34 + 0.07 * Math.sin(u * 7);
+      const out = Math.cos(a), up = Math.sin(a), k = 0.75 + 0.3 * r('k'), n0 = [0.5 * (r('n') - 0.5), 0.35 + 0.65 * up, 0.8 * out]; // round the bush, from its back over the top to its front
+      const c = [u, y0 + 0.02 + high * up * k, mid + deep * out * k], turn = 6.28 * r('t'), long = 0.045 + 0.03 * r('l'), wide = long * 0.5;
+      const A = [Math.cos(turn), 0.55 * Math.sin(turn), -0.8 * Math.sin(turn) * up], B = [-Math.sin(turn), 0.55 * Math.cos(turn), -0.8 * Math.cos(turn) * up]; // along the leaf and across it
+      const at = (x, y) => c.map((v, j) => v + x * long * A[j] + y * wide * B[j] + (1 - x) * 0.012 * n0[j]);
+      const leaf = [at(-1, 0), at(0.1, -1), at(1, 0), at(0.1, 1)], shade = '#' + t.c.set(LEAVES[i % 4]).multiplyScalar(0.5 + 0.6 * up * k).getHexString();
+      inside.soft = [n0, n0, n0, n0];
+      inside.quad(leaf, shade); inside.quad(leaf.reverse(), shade);
+      inside.soft = null;
     }
   }
   t.lit = 0;
