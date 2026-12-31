@@ -4,28 +4,10 @@
 // Guesses: every side the photographs do not show, how steep the roofs are, the doors except those of no. 22 and Hvilla Medici.
 // Local frames: x to the north-east, z to the south-east (no. 22: x away from its street to the north, z along it to the east). y = 0 lies 34, 38, 41, 40 and 40 m over the sea.
 import { rect } from './facade.js';
-import { board, DOWN, ledge, range, UP } from './boards.js';
-import { bay, BRICK, CREAM, DARKER, door, footing, gardenWall, GRANITE, GREEN, HEAD, IRON, lucarne, PIPE, plinth, roof, SASH, sides, stack, STEP, terrace, TILE, windows } from './lorensberg.js';
+import { board, ledge, range, UP } from './boards.js';
+import { bay, BRICK, CREAM, CROSS, DARKER, door, FLUSH, footing, gardenWall, GRANITE, GREEN, IRON, LENGTH, lucarne, PIPE, plinth, roof, SASH, sides, skirt, stack, STEP, terrace, TILE, windows } from './lorensberg.js';
 
-const LENGTH = (t, y, d) => [t, y, d], CROSS = (t, y, d) => [d, y, t];
 
-const FLUSH = { depth: 0.07, sill: 0.4 }; // dormers of a roof so steep that a deep window would lie behind its tiles
-
-/** The steep lower part of a broken roof over a rectangle, `ix` and `iz` = how far it leans in from the sides and from the fronts (0 = upright, a gable), from `y0` up to `y1`, with a low wall of `rise` on it. Returns the rectangle for the upper roof. */
-function skirt(f, [x0, x1, z0, z1], y0, y1, ix, iz, { over = 0.5, rise = 0.4, hex = BRICK } = {}) {
-  const kx = ix ? (y1 - y0) / ix : 0, kz = (y1 - y0) / iz, ex = ix ? over : 0.18, low = y0 - over * kz, a = rect(x0 - ex, x1 + ex, z0 - over, z1 + over), b = rect(x0 + ix - (ix ? 0 : ex), x1 - ix + (ix ? 0 : ex), z0 + iz, z1 - iz), inner = [x0 + ix, x1 - ix, z0 + iz, z1 - iz];
-  const n = [[0, -1], [1, 0], [0, 1], [-1, 0]], w = rect(x0, x1, z0, z1);
-  for (const i of range(4)) {
-    const j = (i + 1) % 4, at = (v, y) => [v[0], y, v[1]];
-    if (i % 2 && !ix) { f.quad(hex, at(w[i], y0 - 1.2), at(w[j], y0 - 1.2), at(w[j], y0), at(w[i], y0), [n[i][0], 0, 0]); const g = i === 1 ? x1 : x0; f.quad(hex, [g, y0, z0], [g, y0, z1], [g, y1, z1 - iz], [g, y1, z0 + iz], [n[i][0], 0, 0]); continue; }
-    f.quad(TILE, at(a[i], low), at(a[j], low), at(b[j], y1), at(b[i], y1), [n[i][0] * kx, 1, n[i][1] * kz]);
-    if (!ix) for (const x of [x0, x1]) f.tri(CREAM, [x, low - 0.13, a[i][1]], [x, low - 0.13, w[i][1]], [x, y0, w[i][1]], [x - (x0 + x1) / 2, 0, 0]); // the end of the eaves
-    f.quad(PIPE, at(a[i], low - 0.13), at(a[j], low - 0.13), at(a[j], low + 0.02), at(a[i], low + 0.02), [n[i][0], 0, n[i][1]]); f.quad(CREAM, at(a[i], low - 0.13), at(a[j], low - 0.13), at(w[j], low - 0.13), at(w[i], low - 0.13), [0, -1, 0]);
-    if (!ix) for (const s of [0, 1]) { const [u, v] = s ? [a[j], b[j]] : [a[i], b[i]]; f.quad(TILE, [u[0], low - 0.13, u[1]], [v[0], y1 - 0.14, v[1]], [v[0], y1, v[1]], [u[0], low, u[1]], [Math.sign(u[0] - (x0 + x1) / 2), 0, 0]); const g = u[0] < (x0 + x1) / 2 ? x0 : x1; f.quad(HEAD, [u[0], low - 0.13, u[1]], [v[0], y1 - 0.14, v[1]], [g, y1 - 0.14, v[1]], [g, low - 0.13, u[1]], DOWN); }
-  }
-  f.walls(rect(...inner), y1 - 0.05, y1 + rise, hex);
-  return inner;
-}
 
 function smedmark(p, f, drop, ground) {
   const X0 = -9.4, X1 = 10.4, Z0 = -6.5, Z1 = 5.6, EAVE = 6, KNEE = 11, M = sides(X0, X1, Z0, Z1), win = windows(f, ground), ring = rect(X0, X1, Z0, Z1), mid = (Z0 + Z1) / 2;

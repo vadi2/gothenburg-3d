@@ -4,11 +4,10 @@
 // Local frame: x along the row from Skyttegatan to the south, z to the gardens on Dicksonsgatan. y = 0 lies 33 m over the sea, about the level of the gardens; the lane is 4 m lower.
 import { rect } from './facade.js';
 import { DOWN, field, ledge } from './boards.js';
-import { bay, BRICK, CREAM, door, footing, gardenWall, GREEN, HEAD, lucarne, OAK, PIPE, plinth, roof, sides, stack, TILE, windows } from './lorensberg.js';
+import { bay, BRICK, CREAM, CROSS, door, footing, gardenWall, GREEN, HEAD, LENGTH, lucarne, OAK, PIPE, plinth, roof, sides, stack, TILE, windows } from './lorensberg.js';
 
 const HEADHOUSE = rect(-3, 8.3, 0.5, 14.7), ROW = rect(8.3, 50.5, 0.3, 13.7), END = rect(50.5, 70, 0.3, 14.4);
 const G = sides(-3, 8.3, 0.5, 14.7), R = sides(8.3, 50.5, 0.3, 13.7), L = sides(50.5, 70, 0.3, 14.4);
-const LENGTH = (t, y, d) => [t, y, d], CROSS = (t, y, d) => [d, y, t]; // the ridge along the row, and across it
 const WALL = 25.9, PARTY = [20.6, 33.4, 44];
 const BAYS = [[18.3, 22.4, 1.7, 7], [26, 31, 1.6, 3], [35.9, 39.5, 1.6, 7], [46.4, 50, 1.2, 3]];
 

@@ -1,6 +1,6 @@
 // Lays the ground layers onto the hills once they are built: parks, water, streets, paths, rails.
 // The fitting itself is in core/drape.js.
-import { drape } from '../core/drape.js';
+import { PAVED_FACE, drape } from '../core/drape.js';
 import { heightField, onGrid } from '../core/height-field.js';
 import { laidLawn } from '../core/laid-lawn.js';
 import { Cutter, SUNK_BY, lowWater } from '../core/low-water.js';
@@ -10,7 +10,7 @@ import { groundSurface } from './terrain.js';
 
 // Streets come from roads.js as centre lines, and become triangles here. Rails lie only 4 cm above the asphalt; a bit
 // more lift keeps them visible where the two bend differently.
-const STREETS = { roads: { lift: 0 }, paths: { lift: 0 }, rails: { lift: 0.06 } };
+const STREETS = { roads: { lift: 0, steepest: PAVED_FACE }, paths: { lift: 0, steepest: PAVED_FACE }, rails: { lift: 0.06 } };
 const STREET_TOL = 0.05;  // m a triangle may miss the ground by
 // Stream centre lines share the water's height; put them under it where a river polygon covers them.
 const UNDER_WATER = -0.03;
@@ -32,7 +32,7 @@ export default {
     ctx.scene.traverse((o) => {
       if (!o.isMesh || o.isInstancedMesh || !o.visible) return;
       const street = STREETS[o.name] || STREETS[o.parent?.name];
-      if (street) jobs.push([o, street.lift, STREET_TOL]);
+      if (street) jobs.push([o, street.lift, STREET_TOL, street.steepest]);
       else if (o.parent === ctx.scene && o.name !== 'ground' && isFlatLayer(o)) jobs.push([o, o.name === 'landuse' ? SHEET.lift : o === ctx.water?.mesh ? 0 : UNDER_WATER, SHEET.tol]);
     });
     ctx.stats.drapedLayers = jobs.length;
@@ -47,8 +47,8 @@ export default {
       ctx.stats.drapedTriangles += arrays.position.length / 9;
     };
     const large = [];
-    for (const [mesh, lift, tol] of jobs) {
-      const job = { ...corners(mesh.geometry), lawns: mesh.name === 'landuse', lift, tol };
+    for (const [mesh, lift, tol, steepest] of jobs) {
+      const job = { ...corners(mesh.geometry), lawns: mesh.name === 'landuse', lift, tol, steepest };
       if (mesh.name === 'landuse') job.cut = terrain.water;
       else if (!job.ribbons && !street(mesh) && mesh !== ctx.water?.mesh) Object.assign(job, aboveLow(job, terrain.water));
       if (triangles(job) < SMALL) {

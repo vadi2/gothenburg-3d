@@ -8,7 +8,6 @@ import * as anggardenWest from './anggarden-west.js';
 import * as anggardenVillas from './anggarden-villas.js';
 import * as anggardenGarages from './anggarden-garages.js';
 import * as avenyn from './avenyn.js';
-import * as ekmansgatan from './ekmansgatan.js';
 import * as bagaregarden from './bagaregarden.js';
 import * as backaRiver from './backa-river.js';
 import * as backaWorks from './backa-works.js';
@@ -498,7 +497,7 @@ const DISTRICTS = [
   anggardenWest,
   anggardenFelt, // before the list for all of Änggården
   anggarden,
-  avenyn, ekmansgatan,
+  avenyn,
   bagaregarden,
   stampen,
   quayTops, stationTops, // only what stands on the roofs

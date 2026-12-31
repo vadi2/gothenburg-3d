@@ -1,10 +1,12 @@
 // Where a wall holds the ground back, the step lies behind it, not on the pavement in front (pipeline/sharp_steps.py): with the real heights, at places where the pavement used to climb the wall.
 // Needs no browser.
-// run-all: 3 s
+// run-all: 6 s
 import { readFileSync } from 'node:fs';
 import { onSharp } from '../src/core/height-field.js';
-import { drape } from '../src/core/drape.js';
+import { PAVED_FACE, drape } from '../src/core/drape.js';
+import { footpathColor, packRibbons } from '../src/core/ribbons.js';
 import * as THREE from 'three';
+import { createServer } from 'vite';
 import drops from '../src/features/terrain-drops.js';
 import ledges from '../src/features/terrain-ledges.js';
 import { INTO_ROCK } from '../src/features/plot-edges.js';
@@ -140,4 +142,70 @@ for (let i = 0; i < p.length; i += 9) {
   }
 }
 check('streets and paths follow them', whole > 5e4 && under < 0.0005 * whole, `${under.toFixed(1)} of ${whole.toFixed(0)} m² under the ground that is drawn`);
+// But no paving stands up along the face of a wall or a rock, where it was a row of pale spikes, as beside Nordhemsgatan. What goes over such a step stays whole, and so do the treads of a stair.
+const ways = JSON.parse(readFileSync(new URL('roads.json', data))).segments.filter((s) => !s.br && !s.tu && s.t !== 'rail').map((s) => ({ s, xz: Float64Array.from(s.p, (v, i) => (i % 2 ? -v : v) / 10), width: roadWidth(s) }))
+  .filter(({ xz, width }) => { for (let i = 0; i + 3 < xz.length; i += 2) for (let k = 0, n = Math.ceil(Math.hypot(xz[i + 2] - xz[i], xz[i + 3] - xz[i + 1]) / 2); k <= n; k++) if ([-1, 0, 1].some((a) => [-1, 0, 1].some((b) => onSharp(T, xz[i] + (xz[i + 2] - xz[i]) * k / n + a * width / 2, xz[i + 1] + (xz[i + 3] - xz[i + 1]) * k / n + b * width / 2)))) return true; return false; });
+const laid = ({ xz, width }, kind, steepest) => {
+  const colors = Array.from({ length: xz.length / 2 - 1 }, (_, i) => footpathColor(...xz.subarray(2 * i, 2 * i + 4), width, kind));
+  return drape({ ribbons: packRibbons([{ xz, width, colors, y: 0.06 }]), lift: 0, tol: 0.05, steepest }, T).position;
+};
+/** m² seen from above of the triangles that rise more than PAVED_FACE on such a step. */
+const steep = (p) => {
+  let sum = 0;
+  for (let i = 0; i < p.length; i += 9) {
+    const [ux, uy, uz, vx, vy, vz] = [3, 4, 5, 6, 7, 8].map((k) => p[i + k] - p[i + (k % 3)]), flat = Math.abs(ux * vz - uz * vx);
+    if (Math.hypot(uy * vz - vy * uz, vy * ux - uy * vx) > PAVED_FACE * flat && onSharp(T, (p[i] + p[i + 3] + p[i + 6]) / 3, (p[i + 2] + p[i + 5] + p[i + 8]) / 3)) sum += flat / 2;
+  }
+  return sum;
+};
+/** Places that no triangle of p covers: in the middle of the way, and at both its sides where its middle climbs over a step. */
+const holes = ({ xz, width }, p) => {
+  const cells = new Map(), key = (x, z) => `${Math.floor(x / 4)},${Math.floor(z / 4)}`, out = [];
+  for (let i = 0; i < p.length; i += 9) {
+    const xs = [p[i], p[i + 3], p[i + 6]], zs = [p[i + 2], p[i + 5], p[i + 8]];
+    for (let x = Math.floor(Math.min(...xs) / 4); x <= Math.max(...xs) / 4; x++) for (let z = Math.floor(Math.min(...zs) / 4); z <= Math.max(...zs) / 4; z++) { const k = `${x},${z}`; if (cells.has(k)) cells.get(k).push(i); else cells.set(k, [i]); }
+  }
+  for (let i = 0; i + 3 < xz.length; i += 2) for (let k = 0, n = Math.ceil(Math.hypot(xz[i + 2] - xz[i], xz[i + 3] - xz[i + 1]) / 0.3); k < n; k++) {
+    const x = xz[i] + (xz[i + 2] - xz[i]) * (k + 0.5) / n, z = xz[i + 1] + (xz[i + 3] - xz[i + 1]) * (k + 0.5) / n;
+    const l = Math.hypot(xz[i + 2] - xz[i], xz[i + 3] - xz[i + 1]), dx = (xz[i + 2] - xz[i]) / l, dz = (xz[i + 3] - xz[i + 1]) / l, over = onSharp(T, x, z) && Math.abs(T.heightAt(x + dx * 0.7, z + dz * 0.7) - T.heightAt(x - dx * 0.7, z - dz * 0.7)) > 1.2;
+    for (const o of over ? [0, -0.4, 0.4] : [0]) if (!covered(x - dz * o * width, z + dx * o * width)) out.push(`${x.toFixed(0)},${z.toFixed(0)}${o ? ' at the side' : ''}`);
+  }
+  return out;
+  function covered(x, z) {
+    return (cells.get(key(x, z)) ?? []).some((q) => {
+      const [a, b, c] = [[0, 3], [3, 6], [6, 0]].map(([u, v]) => (p[q + v] - p[q + u]) * (z - p[q + u + 2]) - (p[q + v + 2] - p[q + u + 2]) * (x - p[q + u]));
+      return Math.min(a, b, c) > -1e-3 || Math.max(a, b, c) < 1e-3;
+    });
+  }
+};
+let climbing = 0, left = 0, treads = 0;
+const cut = [], nordhem = ways.find(({ s }) => s.c === 'footway' && s.p[0] === -9600 && s.p[1] === -13782);
+for (const way of ways) {
+  const p = laid(way, 1, PAVED_FACE), before = steep(laid(way, 1));
+  climbing += before; left += steep(p); 
+  const whole = new Set(holes(way, laid(way, 1))); // a sharp bend has one in any case
+  cut.push(...holes(way, p).filter((at) => !whole.has(at)));
+  if (before) treads = Math.max(treads, Math.abs(steep(laid(way, 2, PAVED_FACE)) - before));
+}
+const [spikes, now] = nordhem ? [steep(laid(nordhem, 1)), steep(laid(nordhem, 1, PAVED_FACE))] : [0, 0];
+check('no paving climbs the wall beside Nordhemsgatan', spikes > 25 && now < 0.3 * spikes, `${now.toFixed(1)} m² of it, ${spikes.toFixed(1)} if all were laid`);
+check('and much less in the whole city', climbing > 500 && left < 0.7 * climbing, `${left.toFixed(0)} m², where ways go over a step and in their middle, ${climbing.toFixed(0)} if all were laid, on ${ways.length} ways`);
+const aside = cut.filter((at) => at.endsWith('side'));
+check('no way is cut in two by that', cut.length === aside.length, `${cut.length - aside.length} holes in the middle of one${cut.length ? `; ${cut.slice(0, 5).join(', ')}` : ''}`);
+check('or made narrow where it goes over a step', aside.length < 15, `${aside.length} holes at a side, beside bends; there were 810 when it was not asked whether a way runs along the step or over it`);
+check('a stair keeps all of its treads', treads < 1e-6, `${treads.toFixed(1)} m² missing at most`);
+// And the game asks for that, for streets and paths, not for rails (features/terrain-drape.js).
+{
+  const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }), feature = (await vite.ssrLoadModule('/src/features/terrain-drape.js')).default;
+  const made = {}, { xz, width } = nordhem ?? ways[0];
+  for (const name of ['roads', 'paths', 'rails']) {
+    const mesh = new THREE.Mesh(new THREE.BufferGeometry()), scene = new THREE.Scene();
+    mesh.name = name; mesh.geometry.userData.ribbons = packRibbons([{ xz, width, color: { r: 0.07, g: 0.07, b: 0.08 }, y: 0.06 }]);
+    scene.add(mesh);
+    await feature.init({ THREE, terrain: T, scene, stats: {} });
+    made[name] = steep(mesh.geometry.attributes.position.array);
+  }
+  await vite.close();
+  check('streets and paths are laid that way in the game, rails are not', made.roads < 0.3 * made.rails && made.paths === made.roads, Object.entries(made).map(([name, v]) => `${name} ${v.toFixed(1)} m²`).join(', '));
+}
 process.exit(failed ? 1 : 0);

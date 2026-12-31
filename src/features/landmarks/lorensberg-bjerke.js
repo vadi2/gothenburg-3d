@@ -6,9 +6,9 @@
 import { paint } from '../../core/landmark-kit.js';
 import { rect } from './facade.js';
 import { board, field, ledge, range, UP } from './boards.js';
-import { bay, BRICK, CREAM, door, footing, gardenWall, GRANITE, GREEN, HEAD, IRON, lucarne, OAK, plinth, roof, SASH, sides, stack, STEP, terrace, TILE, WHITE, windows } from './lorensberg.js';
+import { bay, BRICK, CREAM, CROSS, door, footing, gardenWall, GRANITE, GREEN, HEAD, IRON, LENGTH, lucarne, OAK, plinth, roof, SASH, sides, stack, STEP, terrace, TILE, WHITE, windows } from './lorensberg.js';
 
-const LENGTH = (t, y, d) => [t, y, d], CROSS = (t, y, d) => [d, y, t], FELT = paint('#6d6a68', 'roofing'), BROWN = paint('#6b4a42', 'copper');
+const FELT = paint('#6d6a68', 'roofing'), BROWN = paint('#6b4a42', 'copper');
 const LEAD = { bars: [3, 4], thick: 0.018 }, PLAIN = { bars: [1, 0], thick: 0.04 }; // leaded panes; the panes without bars of the two houses on Lyckans väg
 const flat = (f, [x0, x1, z0, z1], foot, top, hex = BRICK, lid = FELT) => { const r = rect(x0, x1, z0, z1); f.walls(r, foot, top, hex); f.band(r, top - 0.22, top + 0.06, 0.12, CREAM); f.quad(lid, ...r.map(([x, z]) => [x, top + 0.06, z]), UP); };
 
