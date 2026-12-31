@@ -19,7 +19,7 @@ Game: -3190,1440 from 4 m up facing yaw 325; -3215,1335 from 298 m up, straight 
 - Orange lifeboats hang along the sides towards the stern, two or three together.
 - **(a)** the height, about 30 m from the water to the top of the bridge; the rows of windows; white sides. No name, no company's colours or letters on it.
 
-## The block east of Spanjoletten (-3312,2291; row 294)
+## The block east of Spanjoletten (-3312,2291; was row 294)
 Game: -3345,2235 from 14 m up facing yaw 145; -3311,2290 from 149 m up, straight down.
 - *Game*: right since the PR of T39 on 30 December: seven parts with heights of their own, tiles, dormers and roof windows. The yard is paved, with beds, lawn, a sand pit and the glass house; what lay in shadow on the photo is guessed.
 - **Real, 2025: bright orange tiles on three sides, brown on the fourth.** In 2021 it was a building pit. Across Bruksgatan, which runs along its south-western side, stand Spanjoletten (at the western corner) and Sannaparken.
@@ -29,7 +29,7 @@ Game: -3345,2235 from 14 m up facing yaw 145; -3311,2290 from 149 m up, straight
 - **Yard**: about 35 m from corner to corner of the open floor, paved pale grey, with planting beds, a small lawn of about 4 x 4 m in the north, and a glass house of about 5 x 3.5 m at (-3307,2289). Walls to the yard are pale blue and white with rows of balconies.
 - **Seen from the air only, at a slant**: the outer wall in the south-east has pale bays or balconies one above the other between red-brown strips.
 
-## The long house on Karl Johansgatan by the tram depot (-3336,2007; row 295)
+## The long house on Karl Johansgatan by the tram depot (-3336,2007; was row 295)
 Game: -3275,1990 from 5 m up facing yaw 290; -3325,2010 from 149 m up, straight down.
 - *Game*: right since the PR of T39 on 30 December, but for the wall towards the motorway: by the city's survey its eaves lie at 22 m above the sea, 2.4 m higher than those at the south-western gable; the game draws both sides alike.
 - **Real, in both years**:

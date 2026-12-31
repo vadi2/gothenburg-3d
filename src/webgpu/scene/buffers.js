@@ -8,7 +8,8 @@ const WIDER = { 1: 4, 2: 4, 3: 4, 4: 4 };
 
 const NAMES = new Map([[Uint8Array, 'unorm8'], [Uint8ClampedArray, 'unorm8'], [Int8Array, 'snorm8'], [Uint16Array, 'unorm16'], [Int16Array, 'snorm16']]);
 /** How one attribute lies in its buffer: { format, items: numbers per corner, step: bytes per corner, plain: the array can be sent as it is, Array } */
-function formOf(array, size, normalized) {
+function formOf(array, size, normalized, stride) {
+  if (array instanceof Uint32Array && size === 3 && stride === 1) return { format: 'unorm10-10-10-2', items: 1, step: 4, plain: true, Array: Uint32Array }; // a whole colour in one number, see core/pack-geometry.js
   if (array instanceof Float32Array) return { format: size === 1 ? 'float32' : `float32x${size}`, items: size, step: 4 * size, plain: true, Array: Float32Array };
   const name = normalized && NAMES.get(array.constructor);
   if (name) {
@@ -132,7 +133,7 @@ export function createBuffers(device) {
           continue;
         }
         const own = a.isInterleavedBufferAttribute ? a.data : a, each = own.isInstancedBufferAttribute || own.isInstancedInterleavedBuffer ? 'instance' : 'vertex';
-        const form = formOf(a.array, a.itemSize, a.normalized), entry = { a, form, location, each };
+        const form = formOf(a.array, a.itemSize, a.normalized, a.data?.stride), entry = { a, form, location, each };
         if (a.isInterleavedBufferAttribute) {
           const wide = a.array.BYTES_PER_ELEMENT, step = own.stride * wide, offset = a.offset * wide;
           // Four numbers of 8 or 16 bits may be read where there are three, if there is room in the step.
