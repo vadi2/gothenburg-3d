@@ -7,7 +7,7 @@ import { LETTERS } from './eriksberg-crane.js';
 export const SIGNS = [[-570.5, 90], [-555, 94.6], [-537.6, 99.3], [-521, 104], [-503.1, 109.2], [-484.3, 114], [-468, 118.5]];
 const POLES = [[-582.8, 75.5], [-577.2, 76.7], [-571.2, 78.6]], PILLAR = [-525, 118], MAST = [-595, 82.3];
 /** The pier's edge towards the west dock, x, z from its western corner. Its face carries on the bands of the floor above, whose formula is in core/pier-paving.js. */
-const DOCK = [[-613, 91.8], [-582.3, 100.3]], BAND = 0.4, OUT = 0.12, dice = (x, y) => { const v = Math.sin((((x % 289) + 289) % 289) * 12.99 + y * 78.23) * 437.58; return v - Math.floor(v); };
+const DOCK = [[-613, 91.8], [-582.3, 100.3]], BAND = 0.4, OUT = 0.15, dice = (x, y) => { const v = Math.sin((((x % 289) + 289) % 289) * 12.99 + y * 78.23) * 437.58; return v - Math.floor(v); };
 
 /** Surface in lamplight: glows a little after dark without mirroring the sky. */
 const warm = (hex, glow) => ({ hex, g: 0.001, glow });
