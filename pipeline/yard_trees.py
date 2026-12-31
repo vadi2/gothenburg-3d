@@ -26,8 +26,8 @@ YARDS = {
     # by the shadows of trees in a photo of the square (docs/reference/police-headquarters.md) two young ones on each side of the porch; the southern two mirror the northern
     "the square before the police": ([(949, 190), (968, 190), (968, 224), (949, 224)], {"any": [(957.6, 196), (963.2, 200), (957.6, 218.8), (963.2, 214.8)]}),
     "the garden behind the long house in Olskroken": ([(1994, -1062), (2000, -1080), (2009, -1086), (2016, -1068), (2023, -1052), (2022, -1014), (2011, -1026)], {}),
-    "the yard of the eastern closed block on Douglasgatan": ([(-3068, -249), (-3046.5, -249), (-3034, -187.4), (-3067, -187.4)], {  # what stands in its south lay in the house's shadow
-        "needle": [(-3056.4, -217.6)], "broad": [(-3053.2, -203.6), (-3046.4, -215.2)], "any": [(-3064, -212.4)]}),
+    "the yard of the eastern closed block on Douglasgatan": ([(-3070.8, -251.8), (-3045.2, -252), (-3031.4, -183.6), (-3070, -183.2)], {  # what stands in its south lay in the house's shadow
+        "needle": [(-3057.3, -217.6)], "broad": [(-3054.1, -203.6), (-3047.3, -215.2)], "any": [(-3064.9, -212.4)]}),
     "the strip on the edge of Heden": ([(545.1, 586.7), (550.6, 586.7), (572.6, 615.7), (565.6, 616.7), (541.5, 602.5), (541.5, 599)], {
         "birch": [(546.8, 588.8), (548.8, 590.7), (546.8, 593.1), (545.2, 596.7), (546.8, 599.9), (553.6, 604.7), (555.2, 607.1), (557.2, 604.7), (559.6, 606.3), (558, 609.9), (561.2, 608.7), (560.8, 611.9), (563.2, 611.5), (564.8, 614.3)]}),
     "the birches between the railway's store and the street in Gamlestaden": ([(2848, -2028), (2888, -2028), (2888, -2020.5), (2848, -2020.5)], {
