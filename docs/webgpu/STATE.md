@@ -1,5 +1,5 @@
 # The WebGPU renderer (T103): state
-Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 30 December (up to 591b012ad). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull requests #2332 to #2685); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
+Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 30 December (up to 591b012ad). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull requests #2332 to #2750); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
 
 ## Decisions (26 December)
 1. **What one sees first is rasterised, the light on it is traced.** Not a path tracer for everything, as T27's. Tracing the first hit too would need every surface of the game again as
@@ -186,6 +186,9 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **Potted trees** (30 December, Kungsgatan) were nearly black: not known as leaves, and denser for the rays than a tree's crown (`potted-leaves` in `glsl/kinds.js`, `AIRY` in `casters/kinds.js`). Twice the light in them now, 0.02 to 0.04; the linden beside them has 0.04 to 0.06.
 - **The far city** (30 December, from the air over the Garden Society's park): beyond the reach of the game's fog there was a dark flat sea with white houses on it. The game puts a coarse ground with a map of the city and plain houses there
   (`sky-ridges.js`, `sky-far-city.js`); the ground was not drawn at all, and both threw every pixel away, as their shaders do without three's fog. Now both are drawn, from the same distance on (`fogFar`), with our light and air (`glsl/kinds.js`), the houses in rain too: three.js hides them there, but our rain lets one see further. Water on that map is a mirror like the river (from Masthugget's hill in rain it broke off along a line 1 km away).
+- **Leaves without streaks** (31 December, Götaplatsen, Liseberg, Avenyn at 1280 x 720): a card of leaves seen at a flat angle drew its leaves out up to five times as long, like strokes of a brush. The game drops it below 11 degrees; here it
+  thins out from 33 degrees on, leaf by leaf (`glsl/kinds.js`).
+- **Dry streets had one roughness everywhere** in the built game since the start: that change went by a comment in the feature's shader, and the build takes comments out. Now it goes by a line of code, and `tests/webgpu-patches.mjs` looks up every such line in the build.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
