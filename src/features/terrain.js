@@ -325,13 +325,14 @@ const PAVING = /* glsl */`
 float pHash(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
 /** 1 on a line of half-width w (m) at distance d, no thinner than a pixel but fainter instead. */
 float pLine(float d, float w, float pixel) { float r = max(w, pixel * 0.7); return (1.0 - smoothstep(r * 0.6, r * 1.4, d)) * min(w / r, 1.0); }
-/** Ringön, the island of workshops: between the railway, the road to Hisingsbron and the river (T43, docs/reference/ringon-park.md). */
-bool onRingon(vec2 at) { return at.x > -260.0 && at.x < 950.0 && at.y > -2080.0 && at.y < min(-1100.0, -932.0 - 0.59 * at.x); }
+/** How many m inside Ringön this is, below 0 outside: the island of workshops, between the railway, the road to Hisingsbron and the river (T43, docs/reference/ringon-park.md). */
+float intoRingon(vec2 at) { return min(min(min(at.x + 260.0, 950.0 - at.x), at.y + 2080.0), min(-1100.0 - at.y, 0.861 * (-932.0 - 0.59 * at.x - at.y))); }
 /** 0 to 1: does the ground look worn at this place? Chosen by slow waves, for some 60 m at a time: about half of it at workshops, a tenth elsewhere, and none within
- * KNOWN m of Gustaf Adolfs torg, as with the houses (tests/wear.mjs). */
+ * KNOWN m of Gustaf Adolfs torg, as with the houses (tests/wear.mjs). It fades in over some metres everywhere. */
 float wornGround(vec2 at) {
   float chance = sin(at.x * 0.023 + 2.0 * sin(at.y * 0.011) + 1.7) * sin(at.y * 0.019 + 2.0 * sin(at.x * 0.013));
-  return onRingon(at) ? smoothstep(-0.05, 0.05, chance) : smoothstep(0.66, 0.76, chance) * step(${KNOWN}.0, length(at));
+  float works = smoothstep(0.0, 15.0, intoRingon(at)), least = mix(0.71, 0.0, works);
+  return smoothstep(least - 0.05, least + 0.05, chance) * max(works, smoothstep(${KNOWN}.0, ${KNOWN + 25}.0, length(at)));
 }
 // Land without houses: gravel with wheel ruts, hollows and weeds, and here and there an old car park.
 vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float pixel, float paved, float worn) {
@@ -384,7 +385,7 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float ope
   // Fields of 26 x 19 m, every other row shifted.
   vec2 f = q / vec2(26.0, 19.0); f.x += floor(f.y) * 0.37;
   float field = pHash(floor(f));
-  if (onRingon(vGround.xz)) field = 0.45 + 0.55 * field; // nobody has laid slabs there: all asphalt
+  if (intoRingon(vGround.xz) > 0.0) field = 0.45 + 0.55 * field; // nobody has laid slabs there: all asphalt
   float stain = worn * smoothstep(0.08, 0.4, mid.g + near.g * 0.35);
   // Where people walk on worn slabs, some 3 m wide and winding: rubbed pale and clean, with chewing gum trodden in.
   float walked = worn * (1.0 - smoothstep(0.1, 0.45, abs(sin(q.x * 0.09 + 1.6 * sin(q.y * 0.061)) + mid.r * 0.5)));
