@@ -510,7 +510,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Linnégatan 40 | -893,1338 | Built since #1889: pale yellow-orange brick over two floors of striped plaster, corner turret under a black dome and spire; the front garden is left out | linnegatan |
 | Bäckebron from the square | -868,1824 | Built as a model since 26 December (T47): corner front, raised wall, bays, balconies | linnegatan |
 | Väderkvarnsgatan, Kvilleskolan | -1101,-1177; -1050,-1192 | Both built since; whether the hedge and the row of limes along the path are there was not settled | vaderkvarnsgatan-kvilleskolan |
-| Head of Eriksberg's dock, the old slipway | -3440,800; -3330,1480, 260 m up | The tower right since #1774, the slipway built since ([its page](eriksberg-slipway.md)); the river too green from the air (row 41) | krokangsparken-varvindsgatan |
+| Head of Eriksberg's dock, the old slipway | -3440,800; -3330,1480, 260 m up | The tower right since #1774, the slipway built since ([its page](eriksberg-slipway.md)); the river too green from the air (nearly black now, as in the photo) | krokangsparken-varvindsgatan |
 | Gråberget: Seglaregatan, Kabelgatan | -2855,1850; -2553,1795; -2718,1543 | Built since from these photos (T39) | graberget |
 | Klippan: the manor house and the yard | -3328,1868; -3400,1935 | The manor is built since (T23); the gravel yard too (T42); office, flats and the quarter behind them built from photos (T39) | klippan-manor |
 | Eriksberg's slope from the south | -3043,1002, 432 m up | Place and heights right; balconies, mill tower and curved office right since #1547 | eriksberg |
