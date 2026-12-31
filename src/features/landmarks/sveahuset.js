@@ -88,7 +88,7 @@ function portal(p, f, x, z, n) {
 function palace(p, f, drop) {
   const all = edges(RING), [front, corner, south, back, party] = all, street = [front, corner, south];
   f.walls(RING, -drop, STRING, DEEP); f.walls(RING, STRING, CORNICE + 0.3, WALL);
-  for (const e of street) f.block(...at(e, e.len / 2), ...e.n, e.len + 0.3, -drop, 0.55, 0.18, BLOCK);
+  for (const [i, e] of street.entries()) for (const [a, b] of i ? [[-0.15, e.len + 0.15]] : [[-0.15, N / 2 - 1.5], [N / 2 + 1.5, N + 0.15]]) f.block(...at(e, (a + b) / 2), ...e.n, b - a, -drop, 0.55, 0.18, BLOCK); // open at the doorway
   for (const [i, e] of street.entries()) {
     const n = i === 1 ? 1 : Math.round(e.len / BAY), step = e.len / n, mids = Array.from({ length: n }, (_, k) => step * (k + 0.5));
     const w = i === 1 ? 2 : 2.35, top = 4.9;

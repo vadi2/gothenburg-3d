@@ -4,7 +4,7 @@
 // Guesses: the pitch of the roofs, the windows to the yards, the glass over the small yard's exact height, Magasinsgatan's last three openings below.
 // Local frame, the same for the whole block: x along the square from the corner of Magasinsgatan to the east, z = 0 the fronts, +z away from the square; y = 0 lies 5 m over the sea.
 import { paint } from '../../core/landmark-kit.js';
-import { at, edges, rect } from './facade.js';
+import { at, edges } from './facade.js';
 import { onto } from './corner-turrets.js';
 import { corbels } from './masonry.js';
 import { dome } from './sveahuset.js';
@@ -41,7 +41,8 @@ function fan(f, S, w, y, top, n, hex, bow = () => 0, d = 0.05) {
   }
 }
 const local = (x, z, n) => { const S = onto(x, z, n); return [S, (u) => { const q = S(u, 0, 0); return [q[0], q[2]]; }]; };
-const wallTo = (f, hex, a, b, y0, y1, n) => f.quad(hex, [a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], [n[0], 0, n[1]]);
+/** Upright wall from `a` to `b` that looks along `n`. */
+export const wallTo = (f, hex, a, b, y0, y1, n) => f.quad(hex, [a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], [n[0], 0, n[1]]);
 /** Roof light lying on a slope that rises along `d` (a unit vector) by `s` a metre. */
 export function skylight(f, x, y, z, d, s, w = 0.8, h = 1.2, frame = DEEP) {
   const q = (u, t, o) => [x - d[1] * u + d[0] * t, y + s * t + o, z + d[0] * u + d[1] * t], up = [-d[0] * s, 1, -d[1] * s];
@@ -73,7 +74,7 @@ function porch3(p, f, x, z, n) {
     f.block(...P(s * 1.24), ...n, 0.5, -0.4, 0.95, 0.26, FOOT); f.block(...P(s * 1.24), ...n, 0.44, 0.95, 1.15, 0.24, TRIM); f.block(...P(s * 1.24), ...n, 0.34, 1.15, 3.72, 0.17, TRIM);
     f.block(...P(s * 1.24), ...n, 0.5, 3.72, 3.86, 0.24, TRIM); f.block(...P(s * 1.24), ...n, 0.58, 4.02, 4.12, 0.3, TRIM); f.block(...P(s * 1.24), ...n, 0.42, 3.86, 4.02, 0.22, TRIM);
     for (const k of [-1, 1]) p.disc(0.13, SHADE, ...S(s * 1.24 + k * 0.2, 3.93, 0.16), n[0], n[1], 0.1);
-    for (const y of [2.1]) { const q = S(s * 1.78, y, 0.14); g.block(...P(s * 1.78), ...n, 0.1, y - 0.05, y + 0.35, 0.05, IRON); p.cyl(0.09, 0.07, 0.32, 6, IRON, q[0], y + 0.12, q[2]); } // a lamp each side
+    const q = S(s * 1.78, 2.22, 0.14); g.block(...P(s * 1.78), ...n, 0.1, 2.05, 2.45, 0.05, IRON); p.cyl(0.09, 0.07, 0.32, 6, IRON, ...q); // a lamp each side
   }
   f.door(x, z, ...n, 3.72, 1.7, { frame: TRIM, fw: 0.1, out: 0.05, glass: LEAF, panes: true, fan: true, bars: [1, 1], depth: 0.5 });
   f.block(x, z, ...n, 3.1, 4.12, 4.5, 0.2, TRIM); g.block(x, z, ...n, 2.1, 4.2, 4.42, 0.23, SHADE); f.block(x, z, ...n, 3.3, 4.5, 5.2, 0.42, TRIM);
@@ -81,7 +82,7 @@ function porch3(p, f, x, z, n) {
   f.block(x, z, ...n, 2, -1.2, y - 0.03, 0.34, FOOT); f.block(x, z, ...n, 2, -1.2, y - 0.17, 0.68, FOOT);
 }
 /** Dormer with a round lid of sheet, glazed in front. */
-function round3(p, f, x, z, y) {
+function round3(f, x, z, y) {
   const w = 2.5, h = 1.05, r = 0.72, K = 8, back = 3.4, P = (i, d) => { const a = (Math.PI * i) / K; return [x - Math.cos(a) * (w / 2 + 0.07), y + h + Math.sin(a) * r, z + d]; };
   wallTo(f, DEEP, [x - w / 2, z], [x + w / 2, z], y, y + h, [0, -1]); for (const s of [-1, 1]) wallTo(f, DEEP, [x + (s * w) / 2, z], [x + (s * w) / 2, z + back], y, y + h, [s, 0]);
   for (let i = 0; i < K; i++) { const a = (Math.PI * (i + 0.5)) / K; f.quad(DEEP, P(i, -0.12), P(i + 1, -0.12), P(i + 1, back), P(i, back), [-Math.cos(a), Math.sin(a), 0]); f.tri(DEEP, [x, y + h - 0.02, z], P(i, 0), P(i + 1, 0), [0, 0, -1]); }
@@ -89,7 +90,7 @@ function round3(p, f, x, z, y) {
 }
 
 function number3(p, f, drop) {
-  const west = edges([CORNER[0], CORNER[1], CORNER[2], [PARTY, BACK]])[0], north = edges([CORNER[0], CORNER[1], CORNER[2], [PARTY, BACK]])[1], g = f.fine;
+  const [west, north] = edges([...CORNER, [PARTY, BACK]]), g = f.fine;
   for (const [e, n] of [[west, 10], [north, 5]]) {
     wallTo(f, WHITE, e.a, e.b, -drop, STRING3[1], e.n); wallTo(f, YELLOW, e.a, e.b, STRING3[1], EAVES, e.n);
     const step = e.len / n;
@@ -117,12 +118,14 @@ function number3(p, f, drop) {
   sheet(f, SHEET, [[wu, wy, hip], [6.9, ye, val], [6.9, ye, BACK], [wu, wy, BACK]], [0.5, 1, 0]);
   const ru = 22.4, ry = ye + 3.6 * PITCH, rx = 6.9 - 3.6;
   sheet(f, SHEET, [[6.9, ye, 18.8], [PARTY, ye, 18.8], [PARTY, ry, ru], [rx, ry, ru]], [0, 1, -0.5]); sheet(f, SHEET, [[rx, ry, ru], [PARTY, ry, ru], [PARTY, ye, 26], [6.9, ye, 26]], [0, 1, 0.5]);
+  sheet(f, YARD, [[PARTY, 11.1, 10.1], [PARTY, 11.1, 11.6], top(PARTY, 11.6), top(PARTY, 10.1)], [1, 0, 0]);
   sheet(f, YARD, [[PARTY, ye, 18.8], [PARTY, ry, ru], [PARTY, ye, 26]], [1, 0, 0]);
-  const yard = rect(6.8, 12.5, 11.5, 18.9), low = 4.3; f.walls(yard, low, 12.2, YELLOW, true);
+  const low = 4.3; // each wall of the yard ends at the roof it carries
+  wallTo(f, YELLOW, [6.8, 11.5], [6.8, 18.9], low, ye + 0.04, [1, 0]); wallTo(f, YELLOW, [12.5, 11.5], [12.5, 18.9], low, 12.11, [-1, 0]); wallTo(f, YELLOW, [6.8, 11.5], [12.5, 11.5], low, top(0, 11.5)[1], [0, 1]); wallTo(f, YELLOW, [6.8, 18.9], [12.5, 18.9], low, ye + 0.04, [0, -1]);
   for (const y of [5.6, 9.1]) { for (const z of [13.4, 17]) f.window(6.8, z, 1, 0, y, 1, 1.7, { frame: GREEN, fw: 0.05, out: 0.03, bars: [1, 2], depth: 0.12 }); for (const x of [8.2, 11]) { f.window(x, 11.5, 0, 1, y, 1, 1.7, { frame: GREEN, fw: 0.05, out: 0.03, bars: [1, 2], depth: 0.12 }); f.window(x, 18.9, 0, -1, y, 1, 1.7, { frame: GREEN, fw: 0.05, out: 0.03, bars: [1, 2], depth: 0.12 }); } }
   for (const [x, k] of [[6.8, -1], [12.5, 1]]) f.quad(GLASS, [x, low + 0.1, 11.5], [x, low + 0.1, 18.9], [9.65, low + 1.1, 18.9], [9.65, low + 1.1, 11.5], [k * 0.3, 1, 0]); // glass over the yard
   for (let z = 11.7; z < 18.9; z += 0.9) for (const x of [6.8, 12.5]) p.limb([x, low + 0.12, z], [9.65, low + 1.14, z], 0.03, 0.03, PIPE, 4);
-  round3(p, f, 4.35, 0.35, 12.6); round3(p, f, 9.4, 0.35, 12.6);
+  round3(f, 4.35, 0.35, 12.6); round3(f, 9.4, 0.35, 12.6);
   f.chimney(6.4, 1.9, 13, 15, 0.7, 0.6, DEEP); f.chimney(7.8, 1.9, 13, 15, 0.7, 0.6, DEEP); f.chimney(5, 14, 12.6, 15.1, 0.8, 1.2, YELLOW); f.chimney(10, 22.4, 13.4, 15.4, 1.1, 0.7, YELLOW);
   p.limb([7.1, 13.4, 1.4], [7.1, 19, 1.4], 0.04, 0.025, WHITE, 6);
   for (const z of [6.5, 10.5, 14.5, 18.5, 22.5]) skylight(f, 1.2, EAVES + (1.2 + o) * PITCH, z, [1, 0], PITCH);
@@ -138,7 +141,7 @@ function high4(f, x) {
   for (const [sill, h, shelf] of [[5.2, 2.1, 7.72], [8.85, 1.75, 10.92]]) {
     f.window(x, 0, ...N, sill, 1.1, h, { frame: GREY, bar: GREY, fw: 0.05, out: 0.04, bars: [1, 2], thick: 0.04, depth: 0.16, lit: 0.45 });
     for (const s of [-1, 1]) { f.block(...P(s * 0.72), ...N, 0.2, sill, shelf - 0.32, 0.07, TRIM); g.block(...P(s * 0.72), ...N, 0.2, shelf - 0.36, shelf, 0.24, SHADE); g.block(...P(s * 0.72), ...N, 0.15, shelf - 0.58, shelf - 0.36, 0.15, TRIM); g.block(...P(s * 0.62), ...N, 0.15, sill - 0.42, sill - 0.13, 0.12, SHADE); }
-    f.block(x, 0, ...N, 1.24, shelf - 0.3, shelf, 0.06, TRIM); f.block(x, 0, ...N, 1.8, shelf, shelf + 0.16, 0.32, TRIM); f.block(x, 0, ...N, 1.72, sill - 0.13, sill, 0.2, TRIM);
+    f.block(x, 0, ...N, 1.24, shelf - 0.3, shelf, 0.06, TRIM); f.block(x, 0, ...N, 1.8, shelf, shelf + 0.16, 0.32, TRIM); f.block(x, 0, ...N, 1.72, sill - 0.13, sill - 0.02, 0.2, TRIM);
     if (sill < 8) g.block(x, 0, ...N, 1.05, 4.62, sill - 0.2, 0.05, TRIM);
   }
 }

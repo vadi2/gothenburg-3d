@@ -4,8 +4,8 @@
 // Guesses: Västra Hamngatan (here as the square), the granite doorway on the cut corner beyond "granite, with doors of bronze", the walls away from the streets.
 // Local frame: that of lilla-torget.js.
 import { paint } from '../../core/landmark-kit.js';
-import { at, edges } from './facade.js';
-import { BLOCK, DOWN, UP, belt, sheet, skylight } from './lilla-torget.js';
+import { at } from './facade.js';
+import { BLOCK, UP, belt, sheet, skylight, wallTo } from './lilla-torget.js';
 import { archivolt } from './sveahuset.js';
 
 const WALL = paint('#d9d2bf', 'ochre'), LOW = paint('#d3ccba', 'ochre'), TRIM = paint('#e6e0d0', 'ochre'), SIDE = paint('#e4e1d6', 'ochre'), FOOT = paint('#8a8782', 'granite'), STONE = paint('#8f8b86', 'granite');
@@ -45,16 +45,15 @@ function dormer(f, x, z, n) {
 
 function bank(p, f, drop) {
   const fronts = [[STREET[0], STREET[1]], [STREET[2], STREET[3]], [STREET[3], STREET[4]], [STREET[4], STREET[5]]].map(([a, b]) => { const len = Math.hypot(b[0] - a[0], b[1] - a[1]); return { a, b, len, n: [(b[1] - a[1]) / len, -(b[0] - a[0]) / len] }; });
-  const wall = (hex, a, b, y0, y1, n) => f.quad(hex, [a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], [n[0], 0, n[1]]);
   const mids = [AXES.slice(0, 4).map((x) => x - X0), AXES.slice(4).map((x) => x - 45.5), [fronts[2].len / 2], SIDES];
   for (const [i, e] of fronts.entries()) {
-    wall(LOW, e.a, e.b, -drop, STRING, e.n); wall(WALL, e.a, e.b, STRING, EAVES, e.n);
+    wallTo(f, LOW, e.a, e.b, -drop, STRING, e.n); wallTo(f, WALL, e.a, e.b, STRING, EAVES, e.n);
     for (const [k, t] of mids[i].entries()) bay(f, ...at(e, t), e.n, i === 2 ? 'corner' : i === 0 && k === 0 ? 'house' : null);
     courses(f, e, mids[i]);
     let a = 0; for (const [t, h] of [...(i === 0 ? [[mids[0][0], 1.14]] : i === 2 ? [[mids[2][0], 1.14]] : []), [e.len, 0]]) { if (t - h > a) f.block(...at(e, (a + t - h) / 2), ...e.n, t - h - a, -drop, -0.5, 0.12, FOOT); a = t + h; }
     if (i !== 2) for (const t of mids[i].slice(i ? 0 : 1)) dormer(f, ...at(e, t, -0.55), e.n);
   }
-  wall(WALL, STREET[1], STREET[2], -drop, EAVES, [-1, 0]);
+  wallTo(f, WALL, STREET[1], STREET[2], -drop, EAVES, [-1, 0]);
   { const e = fronts[2], [x, z] = at(e, e.len / 2); for (const s of [-1, 1]) f.block(x + e.n[1] * s * 1.36, z - e.n[0] * s * 1.36, ...e.n, 0.62, -drop, 3.9, 0.24, STONE); f.block(x, z, ...e.n, 3.5, 3.9, 4.5, 0.34, STONE); } // the corner's doorway of granite
   belt(f, STREET, STRING, STRING + 0.16, 0.12, TRIM); belt(f, STREET, STRING + 0.16, STRING + 0.32, 0.28, TRIM);
   belt(f, STREET, 16.55, 16.7, 0.08, TRIM); belt(f, STREET, 17.15, 17.35, 0.2, TRIM); belt(f, STREET, 17.35, 17.55, 0.42, TRIM); belt(f, STREET, 17.55, EAVES, 0.52, SHEET);

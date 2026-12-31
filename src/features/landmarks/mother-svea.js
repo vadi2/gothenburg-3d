@@ -24,7 +24,7 @@ export function motherSvea(p, x, y, z, n) {
   limb([0.2, 2.3, -0.4], [0.5, 0.5, -0.8], 0.35, 0.7, SHADE);
   // The shield leans on her, and wreaths and arms lie beyond it.
   limb([1.25, 0.35, 0.42], [1.25, 0.35, 0.3], 0.5, 0.5, SHADE, 12); limb([1.12, 1.45, 0.42], [1.12, 1.45, 0.26], 0.78, 0.78, STONE, 14); limb([1.12, 1.45, 0.5], [1.12, 1.45, 0.4], 0.6, 0.6, SHADE, 14);
-  p.disc(0.6, SHADE, ...P(1.12, 1.45, 0.5), ...n, 0.005); p.disc(0.78, STONE, ...P(1.12, 1.45, 0.42), ...n, 0.005); for (const [u, v] of [[1.12, 1.72], [0.9, 1.3], [1.34, 1.3]]) ball(0.13, u, v, 0.48);
+  for (const [u, v] of [[1.12, 1.72], [0.9, 1.3], [1.34, 1.3]]) ball(0.13, u, v, 0.48);
   for (const [u, v, r] of [[1.9, 0.5, 0.34], [1.75, 0.95, 0.24], [2.1, 0.75, 0.2]]) ball(r, u, v, 0.05, SHADE); limb([1.55, 0.5, -0.1], [2.15, 1.5, -0.1], 0.06, 0.04, STONE, 5);
   // The lion lies behind her, its head and paws towards the street.
   limb([-0.9, 0.75, -0.9], [-1.25, 0.85, 0.3], 0.45, 0.5); ball(0.46, -0.9, 0.72, -0.9); ball(0.62, -1.3, 1.12, 0.35, SHADE); ball(0.5, -1.3, 0.85, 0.5, SHADE); ball(0.36, -1.32, 1.25, 0.72);
