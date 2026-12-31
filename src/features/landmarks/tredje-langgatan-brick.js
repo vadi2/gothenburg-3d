@@ -9,9 +9,9 @@ import { front } from './haga-corners.js';
 import { edge } from './linne-row.js';
 import { arch, field, teeth } from './two-bricks.js';
 
-const RED = paint('#9a5a47', 'brick'), PIER = paint('#a4614c', 'brick'), HEADS = paint('#ad7560', 'brick'), BLACK = paint('#48403f', 'brick'), PINK = paint('#a5736a', 'brick'), YARD = paint('#8f5344', 'brick');
-const STONE = paint('#a99c85', 'step'), FOOT = paint('#847c72', 'granite'), SASH = paint('#a59c89', 0), GREEN = paint('#2f4a45', 'wood'), OAK = paint('#8a5d3a', 'wood'), PIPE = paint('#7d4a35', 0);
-const SHOP = paint('#26282a', 0), LINTEL = paint('#45443f', 0), LINE = paint('#c9c4ba', 0), NARROW = paint('#3a3d3f', 0), SHEET = paint('#a5514a', 'copper'), RIM = paint('#7e403a', 'copper'), CELLS = paint('#27313d', 0);
+const RED = paint('#8f6552', 'brick'), PIER = paint('#966c58', 'brick'), HEADS = paint('#a6816c', 'brick'), BLACK = paint('#48403f', 'brick'), PINK = paint('#9e7f75', 'brick'), YARD = paint('#80594d', 'brick');
+const STONE = paint('#a09482', 'step'), FOOT = paint('#847c72', 'granite'), SASH = paint('#a59c89', 0), GREEN = paint('#2f4a45', 'wood'), OAK = paint('#8a5d3a', 'wood'), PIPE = paint('#7d4a35', 0);
+const SHOP = paint('#26282a', 0), LINTEL = paint('#45443f', 0), LINE = paint('#c9c4ba', 0), NARROW = paint('#3a3d3f', 0), SHEET = paint('#9b5b54', 'copper'), RIM = paint('#7e403a', 'copper'), CELLS = paint('#3f4c58', 0);
 const UP = [0, 1, 0], DOWN = [0, -1, 0];
 
 const O = [-971.3, 940.2], RING = [[-973, 930.8], O, [-919.8, 931.4], [-921.9, 921.7]].map(([x, z]) => [x - O[0], z - O[1]]);
@@ -28,7 +28,7 @@ function build(p, f, drop) {
 
   // The banded house. Ground floor: narrow round-topped windows under arches with a keystone of stone.
   const w = 0.85, sash = { frame: SASH, bar: SASH, fw: 0.06, out: 0.01, depth: 0.3 };
-  const keyed = (t, spring, wide, rise) => { arch(f, street, t, spring, wide + 0.1, rise, 0.36, HEADS); F.block(t, 0.24, spring + rise - 0.04, spring + rise + 0.62, 0.09, STONE); for (const s of [-1, 1]) F.block(t + s * (wide / 2 + 0.2), 0.3, spring - 0.3, spring, 0.05, STONE); F.keep(t - wide / 2 - 0.42, t + wide / 2 + 0.42, spring - 0.32, spring + rise + 0.4); };
+  const keyed = (t, spring, wide, rise) => { arch(f, street, t, spring, wide + 0.1, rise, 0.36, HEADS); F.block(t, 0.2, spring + rise - 0.04, spring + rise + 0.5, 0.09, STONE); for (const s of [-1, 1]) F.block(t + s * (wide / 2 + 0.2), 0.3, spring - 0.3, spring, 0.05, STONE); F.keep(t - wide / 2 - 0.42, t + wide / 2 + 0.42, spring - 0.32, spring + rise + 0.4); };
   for (const t of [...ARCHED, ...WIDE]) {
     if (t === WAY_IN) { F.door(t, 3.75, 1.5, { ...sash, frame: OAK, glass: OAK, bar: OAK, bars: [1, 2], door: true, panes: true, arch: 0.45 }); keyed(t, 3.3, 1.5, 0.45); continue; }
     F.window(t, 1.3, w, 2.45, { ...sash, arch: true, bars: [1, 2], lit: 0.6 }); keyed(t, 1.3 + 2.45 - w / 2, w, w / 2); F.block(t, w + 0.5, 1.08, 1.26, 0.14, STONE);
@@ -43,15 +43,15 @@ function build(p, f, drop) {
     if (head) keyed(t, y + h - w / 2, w, w / 2); else F.block(t, wide + 0.3, y + h + 0.05, y + h + 0.3, 0.05, HEADS);
   }
   const axes = [...ARCHED, ...WIDE, GATE], half = (t) => (ARCHED.includes(t) ? 0.75 : 0.95), piers = [[SPLIT, axes[0] - half(axes[0])], ...axes.map((t, i) => [t + half(t), axes[i + 1] === undefined ? L : axes[i + 1] - half(axes[i + 1])])].filter(([a, b]) => b - a > 0.15);
-  for (const [a, b] of piers) for (const [y0, y1, hex] of [[5.8, 6.2, PIER], [6.2, 6.42, BLACK], [6.42, 9.98, PIER], [9.98, 10.2, BLACK], [10.2, 13.8, PIER]]) F.block((a + b) / 2, b - a, y0, y1, 0.1, hex);
+  for (const [a, b] of piers) for (const [y0, y1, hex] of [[5.8, 6.2, PIER], [6.2, 6.42, BLACK], [6.42, 13.8, PIER]]) F.block((a + b) / 2, b - a, y0, y1, 0.1, hex);
   ledge(13.8, 14.1, 0.1, RED); teeth(f, street, PIER, SPLIT, L, 14.1, 14.35, 0.16); ledge(14.35, 14.55, 0.16, PIER); ledge(14.55, 14.72, 0.24, PIER);
   for (const t of PIPES) { F.drain(t, 5.8, EAVE - 0.1, PIPE, 0.12); F.drain(t, -drop, 5.8, PIPE, 0.2); }
   ledge(-drop, 0.5, 0.08, FOOT, SPLIT, GATE - 1.05); ledge(-drop, 0.5, 0.08, FOOT, GATE + 1.05, L);
 
   // The plain house: upright windows in pairs of three over a dark band, a black front of glass below.
-  ledge(-drop, 0.45, 0.1, SHOP, 0, SPLIT); ledge(4.4, 5.75, 0.06, LINTEL, 0, SPLIT); ledge(4.2, 4.4, 0.12, SHOP, 0, SPLIT);
+  field(f, street, SHOP, 0, SPLIT, 0.4, 4.4, 0.02); ledge(-drop, 0.45, 0.1, SHOP, 0, SPLIT); ledge(4.4, 5.75, 0.06, LINTEL, 0, SPLIT); ledge(4.2, 4.4, 0.12, SHOP, 0, SPLIT);
   SHOP_BAYS.forEach((t, i) => {
-    if (i === 3) F.door(t, 3.9, 1.6, { frame: SHOP, bar: SHOP, fw: 0.1, out: 0.02, bars: [1, 1], lit: 1, door: true, panes: true }); else F.window(t, 0.5, 2.35, 3.6, { frame: SHOP, bar: SHOP, fw: 0.1, out: 0.02, bars: [2, 1], lit: 1, shop: true });
+    if (i === 3) F.door(t, 3.9, 1.6, { frame: SHOP, bar: SHOP, glass: SHOP, fw: 0.1, out: 0.02, bars: [1, 1], lit: 1, door: true, panes: true }); else F.window(t, 0.5, 2.35, 3.6, { frame: SHOP, bar: SHOP, fw: 0.1, out: 0.02, bars: [2, 1], lit: 1, shop: true });
     for (const [y, h] of [[5.85, 2.6], [10.1, 2.35]]) { F.window(t, y, 1.15, h, { frame: NARROW, bar: NARROW, fw: 0.05, out: 0.01, bars: [1, 0], depth: 0.16 }); F.block(t, 1.3, y - 0.12, y - 0.04, 0.06, LINE); if (y > 6) F.block(t, 1.3, y + h + 0.06, y + h + 0.13, 0.05, LINE); }
   });
   for (let i = 0; i <= 6; i++) F.block(i === 0 ? 0.6 : i === 6 ? SPLIT - 0.4 : (SHOP_BAYS[i - 1] + SHOP_BAYS[i]) / 2, i === 0 ? 1.2 : i === 6 ? 0.8 : 0.35, 0.45, 4.2, 0.04, SHOP);
@@ -69,7 +69,7 @@ function build(p, f, drop) {
   for (const [e, r] of [[west, tips[0]], [east, tips[1]]]) f.tri(YARD, V(e.a, EAVE - 0.02), V(e.b, EAVE - 0.02), r, N(e));
   /** A point on the southern slope, `t` along the street and `d` metres in from its edge, `up` over the sheet. */
   const on = (t, d, up = 0) => V(at(street, t, OUT - d), EAVE + d * k + up);
-  for (const [a, b] of [[0.6, 15.6], [17, 25.8], [28, 39.4], [41.4, 51.2]]) for (let j = 0; j < 3; j++) { const d = 0.75 + j * 1.2; f.quad(CELLS, on(a, d, 0.1), on(b, d, 0.1), on(b, d + 1.1, 0.1), on(a, d + 1.1, 0.1), UP); }
+  for (const [a, b] of [[0.6, 15.6], [17, 25.8], [28, 39.4], [41.4, 51.2]]) for (let j = 0, n = Math.round((b - a) / 1.7), w = (b - a) / n; j < 3 * n; j++) { const d = 0.75 + Math.floor(j / n) * 1.2, u = a + (j % n) * w, v = u + w - 0.05; f.quad(CELLS, on(u, d, 0.1), on(v, d, 0.1), on(v, d + 1.1, 0.1), on(u, d + 1.1, 0.1), UP); }
   for (const t of [16.2, 27]) { const m = west.len / 2 + OUT; for (const s of [-1, 1]) f.quad(RIM, on(t + s * 0.14, 0.1), on(t + s * 0.14, m), on(t + s * 0.14, m, 0.25), on(t + s * 0.14, 0.1, 0.25), [street.n[1] * s, 0, -street.n[0] * s]); f.quad(RIM, on(t - 0.14, 0.1, 0.25), on(t + 0.14, 0.1, 0.25), on(t + 0.14, m, 0.25), on(t - 0.14, m, 0.25), UP); }
   // Raised edges: a low one all along the plain house, one with a pale top between the drainpipes.
   for (const [a, b, y, hex, lid] of [[0, SPLIT, EAVE + 0.45, PINK, RIM], [PIPES[0], PIPES[1], EAVE + 0.55, PIER, LINE]]) {
