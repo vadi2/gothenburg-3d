@@ -12,7 +12,7 @@ import { at, rect } from './facade.js';
 import { front, spread } from './haga-corners.js';
 import { counter } from './haga-dragonen.js';
 
-const WALL = paint('#ece5d6', 'ochre'), TRIM = paint('#f1e9d8', 0), GROOVE = paint('#cdc2aa', 0), SASH = paint('#5b2f27', 0), DOOR = paint('#54302a', 'wood'), SLATE = paint('#646c72', 'slate'), GREY = paint('#7d8588', 0), RED = paint('#a16b58', 'roofing');
+const WALL = paint('#ece5d6', 'ochre'), TRIM = paint('#f1e9d8', 0), GROOVE = paint('#cdc2aa', 0), SASH = paint('#5b2f27', 0), DOOR = paint('#54302a', 'wood'), SLATE = paint('#646c72', 'slate'), GREY = paint('#7d8588', 0), RED = paint('#87483f', 'copper');
 const GREEN = paint('#3c4a43', 0), PALE = paint('#c9cfca', 'roofing'), BEIGE = paint('#d9cbb0', 0), BLACK = paint('#262626', 0), DECK = paint('#8f8d88', 'roofing'), PLANT = paint('#a9adad', 0), PIPE = paint('#4a4340', 0), GLAZED = paint('#b8c4c8', 'pane');
 
 const L = 63.3, D = 26.5, A = 17.9, B = 45.9, AN = 15.5, BN = 48.1, JUT = 0.6; // the middle parts in the south (A to B) and the north stand out by JUT
