@@ -6,6 +6,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at } from './facade.js';
 import { front } from './haga-corners.js';
+import { counter } from './haga-dragonen.js';
 import { edge } from './linne-row.js';
 import { arch, field, teeth } from './two-bricks.js';
 
@@ -19,7 +20,8 @@ const EAVE = 14.8, RISE = 1.9, OUT = 0.3, SPLIT = 19.5; // SPLIT: where the two 
 const PIPES = [28.1, 42.6], ARCHED = [21.1, 23.8, 26.4], WIDE = [31.6, 35.9, 40.1, 44.7, 48], GATE = 50.75, WAY_IN = 35.9;
 const SHOP_BAYS = [3.1, 6, 8.7, 11.5, 14.4, 17.2], BANDS = [1.2, 1.87, 2.54, 3.2, 3.88];
 
-export default [{ name: 'Tredje Långgatan, brick house with black bands', at: [-946.4, 931], also: [[-911, 932.5]], origin: O, heading: 0, door: [36.4, -5], build }];
+export default [{ name: 'Tredje Långgatan, brick house with black bands', at: [-946.4, 931], also: [[-911, 932.5]], origin: O, heading: 0, door: [36.4, -5], build,
+  shops: [counter(edge(RING[1], RING[2]), [31.6, 40.1], WAY_IN, 3.75, EAVE, true, { y: 4.5, out: 0.06 }), counter(edge(RING[1], RING[2]), [6, 8.7, 14.4, 17.2], 11.5, 4.1, EAVE, false, { y: 5.05, out: 0.1 })] }];
 
 function build(p, f, drop) {
   const [west, street, east, yard] = RING.map((a, i) => edge(a, RING[(i + 1) % 4])), L = street.len, F = front(f, street), N = (e) => [e.n[0], 0, e.n[1]];
