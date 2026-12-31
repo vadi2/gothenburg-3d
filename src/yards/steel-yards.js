@@ -2,8 +2,12 @@
 // Places, lengths and colours are the photo's; heights were told from the shadows (a stack throws one two thirds as long as the shed beside it). Drawn by features/steel-yards.js, the
 // containers by features/terrain-yards.js. No names, no marks. See docs/reference/goods-yard.md.
 
+import * as CRANE from './crane-yard.js';
+
+// WORKS, GROUND, VANS and GOODS here also hold those of crane-yard.js, so that both go to the shared lists (terrain-yards.js, parked.js, inner-depots.js, pitches.js) by one name.
 /** Nothing is invented in these yards: features/terrain-yards.js, traffic/parked.js. [x, z] in m, laid flat. */
 export const WORKS = [
+  ...CRANE.WORKS,
   [[598, -2034], [636, -2034], [704, -2055], [712, -2046], [752, -2032], [749, -1996], [738, -1980], [700, -1988], [684, -1992], [664, -2016], [600, -2010]],
   [[646, -2014], [668, -2016], [682, -1994], [660, -1990], [646, -1996]],
   [[691, -1778], [735, -1761], [752, -1738], [744, -1728], [715, -1712], [702, -1700], [680, -1700], [668, -1734], [680, -1757]],
@@ -11,6 +15,7 @@ export const WORKS = [
 
 /** What lies underfoot, as BESIDE of features/pitches.js: pale grey gravel pressed flat by lorries, and the brown grit among the old iron. */
 export const GROUND = [
+  ...CRANE.GROUND,
   ['yardgravel', [[598, -2032], [620, -2034.6], [641, -2034], [662, -2041.6], [684, -2048.8], [703.5, -2054.4], [710.5, -2054.4], [712.4, -2046], [734, -2040], [750, -2034.6], [753.6, -2028], [749, -1995], [738, -1981], [706, -1986], [684, -1991], [664, -1989.4], [646, -1994], [646, -2009], [620, -2008], [600, -2012]]],
   ['yardgrit', [[670, -2012.6], [686, -2009.4], [702, -2009.6], [707, -2004], [699, -1998], [690, -1996.6], [685.6, -1994.6], [677.6, -2003]], null, 0.36], // it is greyer here, away from the lorries' lanes
   ['yardgrit', [[731.6, -2037], [744, -2034.8], [750.6, -2031.6], [752, -2024.6], [745, -2023.6], [736, -2024.4], [728.4, -2027.4], [727.6, -2031]], null, 0.36],
@@ -48,11 +53,12 @@ export const MACHINES = [['excavator', 719.6, -1756.4, 200, '#5d6f7c'], ['loader
 const TEAL = '#2f6b78', BED = '#b9b2a2';
 export const LORRIES = [[666.5, -2012.3, 651.5, -2003.6, TEAL, BED], [668, -2008.7, 654.2, -2000.8, TEAL, BED], [670, -2005, 655.4, -1997.5, TEAL, BED]]; // rear end, cab, their colours
 /** As INNER_CARS and INNER_VANS of traffic/inner-depots.js: the way they were driven in, the middle of each. */
-export const VANS = [[[0.42, -0.91], [[703.3, -1744.2], [711.4, -1762.6]]], [[0.98, -0.18], [[713.6, -1749.3]]]];
+export const VANS = [...CRANE.VANS, [[0.42, -0.91], [[703.3, -1744.2], [711.4, -1762.6]]], [[0.98, -0.18], [[713.6, -1749.3]]]];
 export const CARS = [[[0.93, -0.37], [[742.7, -1735]]], [[0.5, 0.87], [[744.4, -1742.4], [719.4, -1716.3]]]];
 
 /** As GOODS in brunnsbo-works.js. */
 export const GOODS = [
+  ...CRANE.GOODS,
   ['container', 1.74, ['orange'], 1, [1, 1, 0.88], [637.3, -2026.6]],
   ['container', 0.06, ['blue'], 1, [1.1, 1, 0.66], [731.6, -1984.2], [735.2, -1983.6]],
   ['container', 0.52, ['rust', 'rust'], 1, null, [728.6, -1722], [731.4, -1723.6]],

@@ -1,5 +1,5 @@
 """Leads a way through the yard of Kvillepiren round the houses instead of through them (T08), lays the new paths at Högsbo kyrka (T24),
-and takes the drives on top of two parking decks in Majorna off the ground (T39).
+takes the drives on top of two parking decks in Majorna off the ground (T39) and a loop out of a crane firm's yard (T36).
 
 Usage: python3 -I pipeline/yard_ways.py [DATA_DIR]   (default: public/data)
 The map draws it as one straight line, through a shed and two houses; people walk round them. Middle of the gaps
@@ -24,6 +24,9 @@ WAYS = {
         [-28144, -17279, -28077, -17330, -28015, -17364, -27947, -17376, -27895, -17360, -27844, -17318],  # Seglaregatan: up to the wall
     (-27799, -12385, -27614, -12229, -27308, -12025):
         None,  # by Oscarsleden: all of it lies on the deck
+    # A loop through the crane firm's yard by Minelundsvägen, of which the aerial photo of 2025 shows nothing (T36: src/yards/crane-yard.js).
+    (-7789, 24646, -7715, 24649, -7632, 24625, -7560, 24574, -7530, 24500, -7517, 24401, -7522, 24305, -7552, 24243, -7582, 24208, -7655, 24186, -7974, 24105): None,
+    (-7974, 24105, -7940, 24426, -7934, 24536, -7904, 24595, -7862, 24624, -7789, 24646): None,
 }
 SLABS = 2  # "s" of path_surfaces.py
 # The paths at the church: line, width in decimetres. The others are laid only where the first is.
