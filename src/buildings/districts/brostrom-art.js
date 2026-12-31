@@ -20,7 +20,7 @@ function parts(p) {
   const ring = (u, y, r, R, out, n = 10) => {
     const spot = (k, q) => [u - q * Math.cos((k / n) * Math.PI), y + q * Math.sin((k / n) * Math.PI)];
     for (let k = 0; k < n; k++) {
-      quad([spot(k, r), spot(k + 1, r), spot(k + 1, R), spot(k, R)].reverse(), out);
+      quad([spot(k, r), spot(k + 1, r), spot(k + 1, R), spot(k, R)], out);
       const m = ((k + 0.5) / n) * Math.PI, c = -Math.cos(m), s = Math.sin(m);
       for (const [q, sign] of [[R, 1], [r, -1]]) {
         const [a, b] = sign > 0 ? [spot(k, q), spot(k + 1, q)] : [spot(k + 1, q), spot(k, q)];
