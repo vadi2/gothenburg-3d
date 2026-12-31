@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/extract_overture.py data-raw land land_cover land_use
        python3 -I pipeline/build_trees.py data-raw public/data
 
 Writes trees.json and its packed twin trees.bin:
-  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple", "poplar" (by hand: HORNBEAMS, MAPLES, POPLARS) | "pollard", "low", "gean", "lime", "avenue" (ROWS) | "old" (ANCIENT) | "willow" (WILLOWS) | "alder" (at the very edge of water: alders(), RIVERSIDE) | "quay" (QUAY) | "any" (not mapped)
+  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple", "poplar" (by hand: HORNBEAMS, MAPLES, POPLARS) | "pollard", "low", "gean", "lime", "avenue" (ROWS) | "old" (ANCIENT) | "willow" (WILLOWS) | "alder" (at the very edge of water: alders(), RIVERSIDE) | "quay" (QUAY) | "bank" (KINDS in small_parks.py) | "any" (not mapped)
   woods: [{r: rings}]               forest and wood, which are only partly mapped tree by tree. After the mapped ones come
                                     those that only satellites have seen (ESA WorldCover 2021, 10 m), see seen_from_space()
 Mapped tree rows become single trees where nobody has drawn those one by one.

@@ -12,7 +12,7 @@ const ACROSS = 20, SQUARES = ACROSS * 8;
 const MOST_ROWS = Math.floor((4096 - SQUARES / ACROSS * SQ) / SIGN_H); // of names: some phones take no sheet higher than 4096 px (Cinematic: 8192)
 export const STRIPES = ['#8a3a34', '#3b5a49', '#3a4c66', '#a98340', '#3b3c40'];
 export const FRONTS = ['bread', 'cafe', 'dining', 'bottles', 'clothes', 'salon', 'grocery', 'flowers', 'books', 'bikes', 'home', 'screens', 'pharmacy', 'gallery', 'office', 'lobby',
-  'booths', 'kitchen', 'counter', 'shoes', 'taps', 'barber', 'gym', 'waiting', 'toys', 'pets', 'glasses', 'music', 'interior'];
+  'booths', 'kitchen', 'counter', 'shoes', 'taps', 'barber', 'gym', 'waiting', 'toys', 'pets', 'glasses', 'music', 'interior', 'footwear'];
 export const ROWS = Math.ceil(FRONTS.length / 4); // of rooms, four across
 export const SIGN_ASPECT = SIGN_W / SIGN_H; // of a board; the sheet has only the middle of it, with the name
 const PAD = 3; // px a drawing is pulled in, so that mipmaps don't bleed between cells
@@ -128,7 +128,7 @@ const poly = (c, ...p) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2;
 
 // Wall colours, top and foot.
 const WALLS = { bread: ['#e8d9b8', '#b79a6c'], cafe: ['#8fa08c', '#56665a'], counter: ['#dcb7a0', '#a4745c'], dining: ['#7a5130', '#3a2417'], booths: ['#4a5a50', '#26302a'], bottles: ['#7a5130', '#3a2417'],
-  taps: ['#6d3a2a', '#331a12'], clothes: ['#e4ded2', '#aea290'], shoes: ['#c7cfd0', '#8b9698'], salon: ['#e6cfcb', '#b08f8c'], grocery: ['#e9e4d0', '#aaa283'], flowers: ['#c4d0b8', '#7f9078'],
+  taps: ['#6d3a2a', '#331a12'], clothes: ['#e4ded2', '#aea290'], shoes: ['#c7cfd0', '#8b9698'], footwear: ['#d6cfc2', '#968b7c'], salon: ['#e6cfcb', '#b08f8c'], grocery: ['#e9e4d0', '#aaa283'], flowers: ['#c4d0b8', '#7f9078'],
   books: ['#5d6f66', '#35423c'], bikes: ['#d3d5d2', '#94989a'], home: ['#d9c6a4', '#a08660'], interior: ['#cdc6b8', '#8d8474'], toys: ['#cfdadb', '#93a3a6'], pets: ['#d5dcc6', '#98a288'], glasses: ['#e6e4de', '#b3b1aa'], music: ['#6e4038', '#3a201c'], kitchen: ['#d5cdb9', '#a89f8a'], barber: ['#d3d6cf', '#5f6f6e'], lobby: ['#c9a878', '#7d5a3a'] };
 
 /**
@@ -382,6 +382,7 @@ function drawRoom(wall, mid, kind, rand, people = true) {
       c.strokeStyle = '#a57b48'; c.lineWidth = 5; line(c, 176, SILL, 196, 76, 216, SILL); c.lineWidth = 4; for (let y = 100; y < 200; y += 21) line(c, 196 - (y - 76) * 0.15, y, 196 + (y - 76) * 0.15, y);
       c.fillStyle = '#8e3a30'; c.fillRect(244, 178, 60, 30); c.fillStyle = '#6d2a23'; c.fillRect(242, 172, 64, 9); c.strokeStyle = '#2b2b2b'; c.lineWidth = 4; line(c, 262, 172, 262, 163, 288, 163, 288, 172); c.fillStyle = '#c9ccc8'; for (const x of [252, 290]) c.fillRect(x, 178, 7, 6);
       c.fillStyle = '#56707a'; c.fillRect(326, 172, 32, 36); c.strokeStyle = '#56707a'; c.lineWidth = 4; line(c, 326, 196, 306, 168); c.beginPath(); c.arc(342, 172, 13, Math.PI, 0); c.stroke(); c.fillStyle = '#6d8791'; circle(c, 306, 168, 5); },
+    footwear() { draw.shoes(); },
     interior() { // a hung rug, a mirror and shelves with vases; an armchair, a sideboard with a lamp, and rolled rugs in the window
       const WOOL = ['#9c4a34', '#33475a', '#6d7a5c', '#b9793a', '#d9cdb4'], woven = (x, y, w, h, ground) => { c.fillStyle = ground; c.fillRect(x, y, w, h); for (let k = y + 5; k < y + h - 3; k += 11) { c.fillStyle = pick(WOOL); c.fillRect(x, k, w, R(2, 6)); } };
       woven(20, 50, 84, 128, WOOL[0]);
