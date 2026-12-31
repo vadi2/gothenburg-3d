@@ -21,6 +21,7 @@ Game: 2045,-2075 from 4 m up facing yaw 60; 2060,-2110 from 149 m up, straight d
 - No street photo of them found, in two searches.
 
 ## Tracks in concrete trenches at the engine sheds (3190,-2030 and three more; row 288)
+Fixed by #2786: on 799b759cc the tracks at (3190,-2030) and (3646,-2132) run flat, and no track in this yard is marked as a tunnel any more.
 Game: 3205,-2020 from 9 m up facing yaw 280; 3560,-2085 and 3645,-2130 from 149 m up, straight down.
 - *Game*: before the sheds of the railway yard the tracks sink **between white concrete walls into a trench**, several metres deep, and run into a dark hole under the shed. East of the round engine shed there are two, about 60 to 70 m long; at the large halls (3560,-2085) at both ends; at the brick shed (3646,-2132) two more, and one long one south of it.
 - **Real: all of it is flat.** The tracks run at the height of the yard straight in through the sheds' doors. Between them lie strips of pale concrete, 1.5 to 2 m wide and up to 100 m long, for walking beside the trains, and reddish grey gravel.
