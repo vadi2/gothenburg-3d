@@ -28,7 +28,7 @@ export const LOOKS = {
   olMixDark: brick(['#a98a5f', '#9a6652'], { sheet: DARK }),
   olMixGrey: plaster({ sheet: GREY }),
   olPlaster: plaster(), olPlasterBrown: plaster({ sheet: GREY_BROWN }),
-  olYard: plaster({ plain: 1, style: LAMELLA }), olYardBrown: plaster({ plain: 1, style: LAMELLA, sheet: GREY_BROWN }),
+  olYard: plaster({ plain: 1, style: LAMELLA }), olYardBrown: plaster({ plain: 1, style: LAMELLA, sheet: GREY_BROWN }), olYardGrey: plaster({ plain: 1, style: LAMELLA, sheet: GREY }),
   ol1985: later('#bba983', { sheet: '#a5604a' }),
   ol1970: later('#96705a'), ol1970Brown: later('#96705a', { sheet: GREY_BROWN }),
   ol1956: later('#a98a5f'),
@@ -59,7 +59,7 @@ const HOUSES = [
   // Block 3, Hejderidaren: Prinsgatan 1909, pale yellow brick; Nordhemsgatan and Övre Djupedalsgatan, 1901 to 1911, brick and plaster in turn; the yard houses.
   [-1010, 1227, 'olPrinsgatan'], [-1043, 1234, 'olPrinsgatan'], [-978, 1260, 'olMixDark'], [-974, 1282, 'olPlaster'], [-970, 1303, 'olBrick'], [-967, 1326, 'olMixGrey'],
   [-963, 1351, 'olPlaster'], [-977, 1357, 'olBrick'], [-991, 1350, 'olPaleRoof'], [-1010, 1356, 'olPlaster'], [-1039, 1352, 'olBrick'], [-1014, 1246, 'olYardBrown'],
-  [-1008, 1266, 'olYard'], [-994, 1291, 'olYard'], [-986, 1321, 'olYard'], [-1045, 1327, 'olYard'], [-1014, 1330, 'olYard'],
+  [-1008, 1266, 'olYard'], [-994, 1291, 'olYard'], [-993, 1313.7, 'olYard'], [-984.5, 1326.3, 'olYardGrey'], [-1045, 1327, 'olYard'], [-1014, 1330, 'olYard'],
   // The slab of the 1960s along Vegagatan; Nordhemsskolan beside it is a model, landmarks/nordhemsskolan.js.
   [-1077, 1277, 'olSlab'], [-1082, 1430, 'olSlab'],
 ];

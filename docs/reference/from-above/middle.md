@@ -83,17 +83,12 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 ## T10: trams (1)
 - (-1390, 3090) 45 x 100 m: tram depot: in the game about ten tracks in brown ballast that fan out to the full width; in the photo the tracks lie sunk in a reddish paved yard and are hardly seen, and only the two running tracks have ballast. The steel portals over the yard are bigger in the photo.
 
-## T36: Nordstan, by Hisingsbron, Kvillebäcken (10)
-- **(335, -1420)** 25 x 110 m: in the game a bare quay; in the photo about 60 parked cars, boats on land and a dozen boats at stern moorings along the west side.
+## T36: Nordstan, by Hisingsbron, Kvillebäcken (5)
 - (-790, -2455) 100 x 90 m: in the game scrub on bare ground with a loop of road in it; in the photo an asphalt yard packed with bright green lifting machines, without the loop.
 - (-955, -2321) 45 x 40 m: in the game a nearly empty yard; in the photo three rows of blue containers 35 to 45 m long.
 - (-369, -2354) 100 m patches: in the game bright green lawns with lobed, map-like edges lie on waste ground; in the photo rough grass or gravel without such edges. The same at (-725,-1201), (-560,-2090) and (-10,-2110).
 - (-250, -1705) tram depot yard: in the game patches of lawn between the tracks; in the photo asphalt all over, and a brown gravel strip of 100 m on the north side.
 - (-160, -1479) 45 x 65 m: in the game paving with four leaf-shaped scraps of green; in the photo a fenced field of grass.
-- (35, -1370) 80 x 90 m: in the game slabs with odd wheel tracks and a few containers; in the photo a hire yard with rows of diggers, trailers, containers and small machines.
-- (185, -1210) 90 x 90 m: in the game slabs with a few containers; in the photo a stone yard with heaps, pallets, containers and white vans.
-- (330, -1545) 70 x 15 m: in the game a slab yard with a loop of road; in the photo a row of about 20 laid-up boats stands along the water, and stacked frames in the plot across the street.
-- (520, -1360) 50 x 60 m: in the game the yard at the root of the floating docks is nearly bare; in the photo it is packed with steel, machinery, pontoons and containers.
 
 ## T39: Majorna, Masthugget (2)
 - (-1440, 990) 15 x 12 m: in the game the part of a roof that lies in shadow is pure black, like a hole: the terrace roof here is black from the shadow line on; in the photo shaded roofs stay grey-blue and readable. Same at (-1584,1095), (-1405,960).
@@ -202,8 +197,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(58, -2196)** 3 m gap: in the game the road is cut across by a strip of grass and the two pieces are slightly out of line; in the photo it runs on.
 - **(1070, -1865)** 40 x 35 m: in the game the tunnel mouth is two narrow slots in a lawn; in the photo a wide portal with a grey ribbed roof (40 x 25 m) right beside the street.
 - **(1745, -2065)** 70 x 50 m: in the game two separate narrow trenches with a brown patch between them; in the photo one wide asphalt tunnel mouth with four to five lanes, curved walls and an orange rim.
-- **(2060, -2080)** 85 x 12 m: in the game the road bridge is a flat slab with pavements; in the photo it hangs between two white steel arches with a lattice above the road.
-- **(2090, -2095)** 120 x 20 m: in the game the railway crosses the river on two plain slabs; in the photo it runs through two long steel lattice bridges, one white and one green (the lifting bridge), the tallest things here.
 - **(1375, -1430)** 35 x 30 m: in the game two narrow trenches end in the lawn as the tunnel mouth; in the photo one wide portal under a black ribbed roof on steel beams, right at the street.
 - **(1400, -1390)** 60 x 100 m: in the game the tunnel approach is two 8 m wide strips with lawn between and beside; in the photo about 45 m of continuous asphalt with seven lanes, plus the access lanes on both sides.
 - **(1578, -1377)** 90 m long: in the game a curved bridge ramp simply ends in the air over the lawn, beside the motorway; in the photo it goes on under the motorway to the other side.
@@ -215,7 +208,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-353, -2205) 45 m across: in the game a small teardrop junction at (-331,-2212) and a separate T-junction; in the photo one roundabout 45 m across.
 - (-181, -2292) 75 x 14 m: in the game the car park is broken into eight separate patches with lawn between them, one car; in the photo it is one continuous strip of asphalt with about 25 marked bays along its south side.
 - (1950, -2185) 120 x 25 m: in the game two carriageways with pale pavements and islands between them, 25 m of stripes; in the photo one asphalt road of about 14 m with white hatching.
-- (2095, -2160) 30 x 20 m: in the game the railway runs over the river bank on a plain slab; in the photo the green steel truss towers of the lifting bridge begin here.
 - (-209, -1306) 140 m: in the game brown rails lie in the carriageway of the main road; in the photo the carriageway has no rails.
 - (565, -1640) 110 x 5 m: in the game an unused railway track lies through the car park and crosses the street; in the photo a strip of asphalt with parked cars, no rails to be seen.
 - (1365, -1290) 12 x 5 m: in the game an oblong hole with black walls in the motorway deck, between lanes; in the photo the deck is closed, with hatching painted on it. Two more at 1385,-1282 and 1500,-1300.

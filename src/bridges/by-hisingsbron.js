@@ -2,6 +2,7 @@
 // round islands of concrete in line with them, two old breakwaters of timber with barges behind them, five short piers. Read off the city's aerial photo
 // of 2025 (docs/reference/hisingsbron-water.md); all heights come from the length of the shadows and are rough. No three.js or ctx here.
 import { DROP } from '../core/low-water.js';
+import { BASIN_AFLOAT, BASIN_BOOMS, BASIN_PIERS } from './ringon-basin.js';
 
 /** As HARBOUR_MOUTH (harbour-mouth.js). up: m higher than other piers. free: no way leads there. */
 export const BY_HISINGSBRON = [
@@ -15,6 +16,7 @@ export const BY_HISINGSBRON = [
   { colour: 'concrete', p: [2284, 11587, 2302, 11589, 2390, 11484, 2370, 11470, 2284, 11587] },
   { colour: 'concrete', p: [2280, 11617, 2384, 11684, 2404, 11650, 2468, 11554, 2450, 11539, 2390, 11640, 2302, 11582, 2280, 11617] },
   { colour: 'concrete', p: [2440, 11732, 2456, 11736, 2536, 11626, 2518, 11612, 2440, 11732] },
+  ...BASIN_PIERS,
 ].map((q) => ({ c: 'pier', colour: 'concrete', ...q }));
 
 /** Middle of the islands, east and north, and the way to the fairway, where their round side is. */
@@ -42,8 +44,9 @@ export const AFLOAT_THERE = [
   { ring: [[530.6, 1304.5], [543.6, 1283.1], [549.3, 1286.6], [535.9, 1307.7]], high: 1.2, deck: 'rusty', side: 'old-rust' },
   { ring: [[471.2, 1218.4], [471.9, 1216.9], [489, 1228.1], [487.6, 1230.4]], high: 0.35, deck: 'wood', side: 'pile' },
   { ring: [[124, 1118.2], [126.2, 1115.8], [144.8, 1131.5], [143, 1133.8]], high: 0.5, deck: 'plank', side: 'pier' }, // the jetty with arms
+  ...BASIN_AFLOAT,
 ];
-const ARMS = [[[128, 1121.5], [120, 1130.3]], [[130.2, 1118.5], [137.7, 1109.5]], [[135.5, 1127.5], [127.2, 1136.5]], [[137.5, 1124.8], [145.3, 1115.8]], [[142.2, 1133.2], [134.8, 1142.5]], [[144.5, 1131], [152.7, 1122]]];
+const ARMS = [[[128, 1121.5], [120, 1130.3]], [[130.2, 1118.5], [137.7, 1109.5]], [[135.5, 1127.5], [127.2, 1136.5]], [[137.5, 1124.8], [145.3, 1115.8]], [[142.2, 1133.2], [134.8, 1142.5]], [[144.5, 1131], [152.7, 1122]], ...BASIN_BOOMS];
 /** Two frames of white beams by the hotel ship: the corners of each, long sides first to second and third to fourth. */
 const FRAMES = [[[298.6, 979.4], [302.3, 965.9], [299, 965.3], [295.6, 978.8]], [[402.6, 1047.9], [412, 1038.2], [409.3, 1036.5], [400.2, 1046.3]]];
 
