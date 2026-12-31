@@ -131,7 +131,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
     // Above the leaves: the rest of the outline, from the transom up.
     const clip = line.map(([u, v]) => [Math.max(-hw, Math.min(hw, u)), Math.max(top, v)]), d = g + 0.02;
     for (let i = 1; i + 1 < clip.length; i++) if (clip[i][1] > top || clip[i + 1][1] > top) f.tri(fan ? LIT : wood, at(...clip[0], d), at(...clip[i], d), at(...clip[i + 1], d), N);
-    if (fan && panes && (g < 0 || !(point || crown))) tell(-hw, hw, top + 0.1, h, d, g < 0 || !arch ? undefined : rise - top - 0.1);
+    if (fan && panes && (g < 0 || !(point || crown))) tell(-hw, hw, top + 0.1, h, d, g >= 0 && arch ? rise - top - 0.1 : undefined);
     raised(planks ? wood : oak, -hw, hw, top - 0.05, top + 0.1, g + 0.1);
     const spoke = (u0, v0, u1, v1, r = 0.028) => { const l = Math.hypot(u1 - u0, v1 - v0), a = (-(v1 - v0) / l) * r, b = ((u1 - u0) / l) * r; f.quad(planks ? IRONWORK : bar === wood ? oak : bar, at(u0 - a, v0 - b, d + 0.03), at(u0 + a, v0 + b, d + 0.03), at(u1 + a, v1 + b, d + 0.03), at(u1 - a, v1 - b, d + 0.03), N); };
     const edge = (u) => (point ? rise + Math.sqrt(Math.max(0, w * w - (Math.abs(u) + hw) ** 2)) : arch ? rise + (h - rise) * Math.sqrt(1 - (u / hw) ** 2) : h);
@@ -221,7 +221,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       // The hole is a little larger than the opening: its edge hides behind the frame.
       openings.push({ x, y, z, nx, nz, depth, line: crown ? hull(line(fw * 0.4)) : line(fw * 0.4), set: (g) => { // g = where the glass stands: 0.02 = flat
       // A shop window: `shop`, or always lit, wide, and near the pavement. shops.js puts a room behind it, as wide as the glass: the wall before it hides the corners of an arched one, and without a wall `spring` says from what height it is round.
-      if (f.panes && !door && (g < 0 || !(crown || o.point)) && (o.shop ?? ((o.lit >= 0.8 || [KIND.paneLit, KIND.paneHall].includes(kindOf(glass))) && w >= 1.1 && h >= 1.5 && y < p.ground(x + nx * 0.6, z + nz * 0.6) + 1.35))) f.panes.push({ x: x + nx * g, y, z: z + nz * g, nx, nz, w, h, spring: g < 0 || !arch ? undefined : rise });
+      if (f.panes && !door && (g < 0 || !(crown || o.point)) && (o.shop ?? ((o.lit >= 0.8 || [KIND.paneLit, KIND.paneHall].includes(kindOf(glass))) && w >= 1.1 && h >= 1.5 && y < p.ground(x + nx * 0.6, z + nz * 0.6) + 1.35))) f.panes.push({ x: x + nx * g, y, z: z + nz * g, nx, nz, w, h, spring: g >= 0 && arch ? rise : undefined });
       if (!door) for (let i = 1; i + 1 < inn.length; i++) f.tri(glass, pt(inn[0], g), pt(inn[i], g), pt(inn[i + 1], g), N);
       if (g < 0 && sash) sash.forEach((a, i) => { const k = (i + 1) % sash.length; f.quad(joiner, pt(a, g + 0.04), pt(sash[k], g + 0.04), pt(inn[k], g + 0.04), pt(inn[i], g + 0.04), N); });
       if (fw) {

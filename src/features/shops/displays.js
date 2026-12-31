@@ -112,7 +112,7 @@ export function addDisplay(t, s, cell, { late, night, light }, group) {
     const head = p.y + p.h, spring = p.y + (p.spring ?? p.h), arc = head - spring;
     const half = (y) => (y > spring ? Math.sqrt(Math.max(0, 1 - ((y - spring) / arc) ** 2)) : 1) * p.w / 2; // an arch, round or flattened, over the straight part
     // Level strips, one for each bend in drawn(): below the floor, up to SEEN, and over it. And those of the arch.
-    const cuts = [...new Set([p.y, ...[0, SEEN, ...(p.spring === undefined ? [] : ARC.map((a) => spring + arc * a))].filter((y) => y > p.y && y < head).sort((a, b) => a - b), head])];
+    const cuts = [...new Set([p.y, 0, SEEN, ...ARC.map((a) => spring + arc * a), head])].filter((y) => y >= p.y && y <= head).sort((a, b) => a - b);
     for (let i = 1; i < cuts.length; i++) {
       const y0 = cuts[i - 1], y1 = cuts[i], w0 = half(y0), w1 = half(y1), l0 = p.u - w0, r0 = p.u + w0, l1 = p.u - w1, r1 = p.u + w1;
       t.quad([[l0, y0, p.out], [r0, y0, p.out], [r1, y1, p.out], [l1, y1, p.out]], light, [...uv(l0, y0), ...uv(r0, y0), ...uv(r1, y1), ...uv(l1, y1)], night || 0.8 * late, roomNumber(s, flip, group));
