@@ -42,6 +42,7 @@ Photo [haga-24], daylight; game: -428,992 facing yaw 52, pitch 32. The most rich
 - *Not seen*: the ground floor, the front on Husargatan, everything east of the third column of windows.
 
 ## The cut corner of Löjtnanten, Haga Nygata and Kaponjärgatan (row 326)
+Built by #2803, looked at on 0f4400227: wide windows. What follows about the game is from before.
 **Built (T47)**: the corner has its wide windows.
 
 Photo [haga-banners]; game: -613,968, 4 m up, facing yaw 282. The model (`landmarks/haga-dickson.js`) is a good likeness: zigzag band, plaster fields, red sheet, fence, the grey boarded house opposite with its green awning. **One thing gives it away: the cut corner has a slit 0.4 m wide on each floor.**
