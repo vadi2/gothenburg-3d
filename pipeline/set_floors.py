@@ -37,6 +37,8 @@ BY_HAND = [[-35075, 2929, None], [-35002, 3499, None], [-34933, 4046, None], [-3
            # four white houses at Eriksberg (blocks/eriksberg_homes.py): seven counted on the map, one less in the lower wings
            [-27091, -4516, 7], [-26999, -4474, 6], [-27179, -4905, 7], [-27083, -4867, 6],
            [-27485, -4906, 7], [-27389, -4867, 6], [-27405, -4512, 7], [-27308, -4468, 6],
+           # the white tower and the long white house (blocks/sannegarden_high.py): the map counts sixteen floors, and five without the one that stands back
+           [-30203, -5115, 16], [-30146, -5136, 14], [-30260, -5093, 14], [-27089, -1098, 6], [-27117, -1162, 5],
            [-30004, -6452, 5],  # the western of two like houses on Eriksberg's quay: the houses round it would give it one more than its twin
            # south of the central station (blocks/station_south.py): seven counted on the map; the hotel, whose rooms are 3 m high and not 4 as in the offices round it
            [8493, 1812, 7], [6972, 1263, 7],
