@@ -1,0 +1,3 @@
+const {cityPage}=await import(process.cwd()+'/tests/lib/city-page.mjs'); const c=await cityPage();
+console.log(await c.page.evaluate(async()=>{const {ctx,land}=window.__game,out=[];for(let i=0;i<1500;i++){ctx._update(.05);if(i%20==0)await new Promise(q=>setTimeout(q,0))}
+for(const [x,z] of [[-60,-1010],[390,900]]){land(x,z);for(let i=0;i<400;i++){ctx._update(.05);if(i%20==0)await new Promise(q=>setTimeout(q,0))} const t=performance.now();for(let i=0;i<1500;i++)ctx._update(1/60);out.push(((performance.now()-t)/1500).toFixed(2)+' ms, cyclists '+ctx.stats.cyclists)} return out})); await c.close(); process.exit(0)
