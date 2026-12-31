@@ -11,6 +11,7 @@ arms, beds, hedge, benches, curved edges, slabs and the car park east of the hou
 - **Two tall flagpoles** with blue flags in the green strip by the street, feet at about (-2056,955) and (-2060,951), the second less certain; by the shadows, 20 to 25 m long across the lawn, well over 10 m high (a). Young trees between stakes in the bed behind the benches.
 
 ## Kungsportsplatsen's paving (row 177)
+**Built since 31 December** (T16, `src/core/square-nets.js`): the fields as slabs, the bands as setts, which is still a guess. What follows describes the game before that.
 Game: 141,321 from 30 m up facing yaw 45. Row and photo of the long grey house: [Kungsportsplatsen](curiosa-artilleriet-old-library.md).
 
 **Real: pale fields in a net of darker bands. In the game it is the other way round: brown setts with thin pale lines, in squares of 8.5 m turned about 8° from the real net (59° and 149°).**

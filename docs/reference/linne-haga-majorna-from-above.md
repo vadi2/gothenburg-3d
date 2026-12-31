@@ -40,6 +40,7 @@ Game: -620,900 from 224 m up, straight down; -637,947 from 45 m up facing yaw 0,
 - Both of Kaptenen's yards are lawn with a small square roof of glass or cloth in each in 2021.
 
 ## Linnéplatsen's roundabout (-811,1889; row 226)
+**Paved since 31 December** (T16, `pipeline/seen_ground.py`).
 Game: -790,1930 from 30 m up facing yaw 325; -851,1880 from 224 m up, straight down.
 
 - **The island is paved all over**: a disc about 24 m across, grey-pink `#a8a8a8` to `#9c9794`, with a pale ring round it. The way for buses straight through it from north to south differs only by its white lines. Four tall lamps, no grass.

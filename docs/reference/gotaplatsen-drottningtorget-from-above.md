@@ -5,6 +5,7 @@ Read off the city's aerial photos of April 2025 and of 2021 (Ortofoto, CC0, no l
 The same for ten other places: [Six busy places](busy-places-from-above.md), [Ground of four well-known places](squares-and-gardens-from-above.md).
 
 ## Götaplatsen (row 186)
+**The floor, its grey fields, the dark field of 29 m and the blocks and boxes on its edge are built since 31 December** (T16, `src/core/square-nets.js`). Basin, roof and terrace are left.
 Game: 735,1080 from 30 m up facing yaw 130; 745,1090 facing yaw 130. The fountain and the museum's stairs stand in the right place.
 
 **Real: one level floor of pale slabs from the street to the museum's stairs. In the game: asphalt lanes with kerbs on three sides of the fountain, and between them panels of brown-pink setts with pale bands.**
@@ -16,6 +17,7 @@ Game: 735,1080 from 30 m up facing yaw 130; 745,1090 facing yaw 130. The fountai
 - **The terrace north-east of the museum's stairs**, x 803 to 838, z 1104 to 1148, is a garden: beds of shrubs and perennials round a small glass house (a) at (811.5,1132.5), rows of small bushes south-east of it; then a court about 15 x 14 m, middle (828,1125), with rows of small dark things (tables, a) and in 2021 a white awning over all of it, between two rows of clipped trees. The half-round roof by the museum (830.5,1143) is nearly white. In the game bare slabs with four small trees, one of the two rows, and a grey half-round roof.
 
 ## Drottningtorget (row 187)
+**The floor with its lines and the bicycles, both fields, are built since 31 December** (T16, `src/core/square-nets.js`, `ROWS` in `src/features/street-bikes.js`). Planted strips, the four pale lines, platforms and roofs are left.
 Game: 400,-60 from 25 m up facing yaw 20; 430,-80 facing yaw 350. The round roof, the two huts and the figures on masts stand in the right places.
 
 - **A field of bicycle stands takes up the square's east side**: about 53 x 18 m in 2025, corners (403,-118.5), (420,-124.5), (431,-71), (417.5,-67.5), with about fifteen rows right across, 3 to 4 m apart, 14 to 17 m long each. The bicycles stand along the field's long side. Partly full on that day: some 150 to 300 bicycles (a). The two huts take up its north-west corner, the three masts with figures stand among the bicycles. In 2021 it was smaller: seven rows, x 410 to 426, z -118 to -96, and five short ones, x 417 to 425, z -84 to -67. **In the game empty paving with benches.**

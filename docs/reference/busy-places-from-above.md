@@ -75,7 +75,7 @@ Game: -165,-460 facing yaw 215; -120,-420 from 30 m up facing yaw 300. Piers, sh
 - **Four long floating houses or covered boats with plain white roofs** at the south-western pier: 10.5 x 4 m (-104,-421) and (-99,-421), 15 x 5 m (-94,-423), 10 x 5 m (-84,-438).
 - **Nothing is moored on the river side** of the outer pier or of the opera's quay. So as far as the picture goes, x -216. The game has eight boats there.
 - **The piers** are plain grey `#8f8f8d`, about 3 m wide, without gaps to be seen. In the game brown planks.
-- **The opera's quay** is one floor of pinkish setts `#afa198` with a few thin dark lines that fan out from the opera. In the game a net of broad pale bands. Along the trees a pale walk about 9 m wide, `#a7a29e`, from (-180,-503) to (-135,-440), with a row of low bollards on its west side.
+- **The opera's quay** is one floor of pinkish setts `#afa198` with a few thin dark lines that fan out from the opera. Built so since 31 December (T16), but for the fan. Along the trees a pale walk about 9 m wide, `#a7a29e`, from (-180,-503) to (-135,-440), with a row of low bollards on its west side.
 - **Along the river a separate strip 7 m wide**, higher or lower than the square (a: lower), behind a wall with benches; a flight of steps 11 m long leads to it at (-186,-500). A tall post on a round foot stands at (-183,-486), by its shadow about 10 m high (a). In the game the square runs flat to the edge.
 
 ## The way into Slottsskogen at Linnéplatsen (row 185, fixed since)
