@@ -56,13 +56,21 @@ const HOUSES = [
   [-524, 1203, 'skDeck', 30],
   // Övre Husargatan and Sprängkullsgatan, from the north: the bank, then eight houses in a row.
   [-363, 1223, 'skCopper'], [-417, 1245, 'skTan'], [-428, 1259, 'skTanPale'],
-  [-440, 1272, 'skTanYellow'], [-444, 1290, 'skGable'], [-451, 1299, 'skMansard'], [-463, 1313, 'skBrick'],
-  [-470, 1320, 'skBrick'], [-484, 1336, 'skDark'],
+  [-440, 1272, 'skTanYellow', 188, 1], [-444, 1290, 'skGable'], [-451, 1299, 'skMansard'], [-463, 1313, 'skBrick'],
+  [-470, 1320, 'skBrick'], [-484, 1336, 'skDark', 182, 1],
   // Annedal, 1970s.
   [-422, 1364, 'anSlab', 256, 1], [-381, 1371, 'anBrown'], [-504.8, 1397.7, 'anYellow'], [-341, 1375, 'anTan'],
   // Föreningsgatan.
   [-317, 1290, 'anTiled'],
 ];
 
+/** [x, z, ground floor in m]: the terrace behind this house lies about 10 m above the street. With five floors over a storey of stone, one begins just above the terrace, and the
+ * windows of the one below end in the slope. That there are five is a guess; the eaves are the city's base map's. */
+export const FLOORS = [[-484.1, 1335.65, 13.4]];
+
 /** Sets look and height of the houses above. Returns how many were found. */
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS), dark = buildings.find((b) => b.look === 'skDark');
+  if (dark) Object.assign(dark, { floor: FLOORS[0][2], exact: 1, e: dark.h, f: 5 });
+  return found;
+}

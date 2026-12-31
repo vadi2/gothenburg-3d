@@ -245,13 +245,13 @@ export function think(r, movers, cars, post, light = () => null) {
     far = Math.min(d, Math.hypot(ends[0] - r.x, ends[1] - r.z));
     return red(...ends, ux / l, uz / l) || red(at.x, at.z, px, pz); // on the crossing behind the corner r is sooner than the path is
   };
-  let jam = false;
+  let jam = false, stop = false; // a car stands in the way; the light is red
   for (let d = 0.8; d < 4 + r.v * 2.2; d += 1.2) {
     spot(d, r.shift);
     const red = stopsAt(d), car = red ? null : covers(d);
     if (!red && (!car || car === flee)) continue;
     if (d < 1.5 && (red ? (r.v * r.v) / 7 > d : r.v > 1 && !blocked(r.shift, d, d + 1.3, 0.4, parked))) break; // too late to stop, or better out of the way of a car, unless it stands right there
-    jam = !!car && parked(car);
+    jam = !!car && parked(car); stop = red;
     r.held = HELD;
     if (!red) far = d;
     r.limit = Math.min(r.limit, far < 2.2 ? 0 : Math.sqrt(3.4 * (far - 2)));
@@ -265,9 +265,14 @@ export function think(r, movers, cars, post, light = () => null) {
   const walking = r.jam >= JAM && [0, r.shift].some((w) => blocked(w, -1.2, 7, 0, parked));
   if (!walking && Math.abs(r.to - r.shift) > 0.05 && through(r.to, AIR)) r.to = r.shift; // the car that r walked round sets off: not back before it has gone
   // A car stands in the way for good: round it, on foot, where nothing else is and no light is red. Until r is past it, not only until it is no longer in front.
-  if (!walking) { r.jam = r.jam < JAM && jam && r.v < 0.3 ? r.jam + 1 : 0; return; }
-  let red = false;
-  for (let d = 0.8; d < 7 && !red; d += 1.2) { spot(d, r.shift); red = stopsAt(d); }
+  if (!walking) { r.jam = r.v > 0.3 ? 0 : jam && r.jam < JAM ? r.jam + 1 : stop ? r.jam : 0; return; } // a red light in between: the time before it counts
+  let red = false, phase; // of the crossing that r gets to in time: it need not stay green until r is across
+  for (let d = 0.8; d < 7 && !red; d += 1.2) {
+    spot(d, r.shift);
+    const lamp = light(at.x, at.z, at[2], at[3], 0);
+    if (lamp && lamp.phase === phase) continue;
+    red = stopsAt(d); phase = lamp?.phase;
+  }
   const edge = (shift) => shift <= left + BESIDE && shift >= e.base - e.mid - e.half + 0.35 - BESIDE;
   const between = (shift) => { // on the way from this line to that one: a rail, a car, or somebody beside r
     if (Math.abs(shift - r.shift) < 0.05) return false;
