@@ -4,7 +4,8 @@ The owner winds Team A down to T22, T23 and T25 until the weekly reset on 5 Janu
 
 ## Done
 Everything up to #2829 is merged. Round 95, Kvarnberget, Sankt Eriksgatan and the north end of Östra Hamngatan (28 houses, `src/buildings/districts/kvarnberget.js`, `sankt-eriksgatan.js`), is on the branch `claude/t07-kvarnberget`.
-On 31 December, 10:35 UTC, its last full test run was going (the one before failed only at `grey-roofs`, repaired since). If no PR of that branch exists, run `node tests/run-all.mjs` there and open it with `b95.md`.
+It is finished, reviewed twice and pushed, but has no PR yet. Its last full run (d3fdbec3f, 31 December, 10:50 UTC) passed 215 of 216. The one that failed, `parked-cars`, crashes in the same way on plain `main` (c42c74ed4): `import.meta.glob is not a function` in `src/yards/near.js`. That is not repaired there.
+To land it: wait until `parked-cars` passes on `main`; merge `origin/main` (conflicts in lists only: `districts/index.js`, the `BARE` list in `src/features/shops.js`, `docs/found/t120.md`: keep both sides); run `node tests/run-all.mjs`; open the PR with `pause-t07/b95.md` (put the pictures of `ph95.txt` for PHOTOS and the line of the run for TESTSLINE).
 
 ## Next
 1. Kvarnberget, details still missing: two corner balconies at Kvarnbergsgatan 6, the colonnade under the eaves at Östra Hamngatan 19, the round dormers at Kronhusgatan 14.
