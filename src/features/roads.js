@@ -4,6 +4,7 @@ import { flatToXZArray, pooled, buildRibbons, distSqToSegment, pointInRing, ring
 import { isSlab } from '../bridges/park-brook-plan.js';
 import { CYCLE_PAINT } from '../core/asphalt-look.js';
 import { miter, packRibbons } from '../core/ribbons.js';
+import { pathJoints, slopedPath } from '../core/path-joints.js';
 import { pathRise } from '../core/path-rise.js';
 import { COLORS } from '../core/landuse-mesh.js';
 import { KERBED, ROAD_WIDTH, dividedPath, isHighway, isRamp, roadWidth } from '../core/road-width.js';
@@ -54,7 +55,18 @@ export default {
 
     const acrossBikes = bikeCrossings(segments), onWalk = walkingArea(segments), tapers = roadTapers(segments, ctx.bridges?.owns), rise = pathRise(segments, ctx.bridges?.owns, ctx.bridges?.onGround, ctx.inChink);
     ctx.laidAt = (x, z) => laidAt(x, z) || slipwayFloor(x, z) || shoreFloor(x, z) || waterPlayFloor(x, z) || onStrip(x, z); // or bike and people sink in as deep as bare ground is drawn
-    const strips = new Grid(10); // between a kerb and a cycle path
+    const strips = new Grid(10), joints = pathJoints(segments); // between a kerb and a cycle path, and where one widens
+    const wedgesOf = (s, line) => {
+      const wedges = joints.has(s) ? slopedPath(s, line, joints.get(s)).wedges : [], a = [0, 0, 0, 0];
+      return wedges.map((wedge) => {
+        const { xz, halves } = wedge, lifts = halves.flatMap((h, k) => {
+          const i = Math.min(k, halves.length - 2), [nx, nz] = miter(xz, k);
+          a.splice(0, 4, ...xz.subarray(2 * i, 2 * i + 4));
+          return [-h, h].map((o) => rise.at(xz[2 * k] + nx * o, xz[2 * k + 1] + nz * o, ...a, h));
+        });
+        return { ...wedge, lifts };
+      });
+    };
     const onStrip = (x, z) => {
       for (const s of strips.at(x, z)) if (distSqToSegment(x, z, s.ax, s.az, s.bx, s.bz) < s.half * s.half) return s.y;
       return 0;
@@ -105,7 +117,7 @@ export default {
                 roads.push({ ...partOf(xz, lifts, slants, w, parts.ride), y: top, color });
                 paths.push({ ...beside, y: top, colors: pieces(beside, kind) });
               }
-              if (climbs) for (const strip of rise.strips(run.xz, w)) {
+              if (climbs) for (const strip of [...rise.strips(run.xz, w), ...(run.xz.length === line.length ? wedgesOf(s, line) : [])]) {
                 const y = top - 0.004, p = strip.xz;
                 const walked = parts && strip.side === Math.sign(parts.walk.off);
                 roads.push({ ...strip, y: walked ? y - UNDER_BIKES : y, color });
