@@ -40,7 +40,7 @@ export function surfaceOf(o, material) {
 }
 
 // Each: a mark that tells the shader, and changes [find, replace, may be missing]; [from, to, replace, 'span'] replaces all from one to the other.
-const PATCHES = [
+export const PATCHES = [
   // People, prams, lamps, signs and cars dissolve before the lens: another grain in every picture (chunks.js, gTurn).
   ...['vLens < 1.0 && ', 'vGlow.w > 0.005 && ', 'vGone > 0.005 && ', 'uLensBand && '].map((when) => [`${when}fract(`, [[`${when}fract(`, `${when}fract(gTurn() + `]]]),
   ['vScan.y > 0.005 && grain < vScan.y', [['vScan.y > 0.005 && grain < vScan.y', 'vScan.y > 0.005 && fract(grain + gTurn()) < vScan.y']]],
@@ -53,6 +53,8 @@ const PATCHES = [
   { vec3 w_ = (cardSun.rgb - 0.5) * 3.2; normal = normalize(mat3(viewMatrix) * (vec3(vTurn.x * w_.x - vTurn.y * w_.z, w_.y + 0.2, vTurn.y * w_.x + vTurn.x * w_.z) + 1e-4)); }`, 'span']]],
   // The leaves of trees near by are painted darker the further inside the crown they are, down to a fifth. Here that shade is traced: only a little of the paint stays (vertex shader of the close-up model; in the near one `color` is the hue).
   ['if (aUv.x >= 0.0 && dot(aOut, toEye)', [['if (abs(iKind.x - 0.4) < 0.05) vColor.rgb', 'vColor.rgb *= mix(1.0, (0.7 + 0.3 * color.r) / max(color.r, 0.1), max(vLeaf.w, 0.0));\nif (abs(iKind.x - 0.4) < 0.05) vColor.rgb']]],
+  // A card of leaves seen at a flat angle draws its leaves out into streaks. The game drops it when it is nearly edge-on; here it thins out before, leaf by leaf.
+  ['if (covered(leaf.a) < 0.5) discard;', [['normalize(vViewPosition))) < 0.2) discard;', 'normalize(vViewPosition))) < 0.2 + 0.35 * piece(vLeaf.xyz)) discard;']]],
   // Houses: buildings/facade-shader.js. A pane is dark inside, lit at night, and mirrors by itself; frames and walls do not.
   ['vec3 fMirror(vec3 back', [
     // (the painting stays, uncalled: a return inside it would leave code that WGSL warns about)
@@ -130,7 +132,7 @@ fRound += (viewMatrix[1].xyz * tilt + right * (fract(id * 17.0) - 0.5)) * 0.025 
   ]],
   // Shop fronts: gloss paint and brushed metal
   ['vec3 shopSurface(', [
-    ['totalEmissiveRadiance += shopSky * (vKind > 3.5 ? diffuseColor.rgb * (0.4 + 1.2 * slant * slant) : vec3(0.22 * slant * slant * slant * slant));', 'gRough = vKind > 3.5 ? 0.34 : 0.45; if (vKind > 3.5) gMetal = 0.8;'],
+    ['totalEmissiveRadiance += shopSky * (vKind > 3.85 ? diffuseColor.rgb * (0.4 + 1.2 * slant * slant) : vec3(0.22 * slant * slant * slant * slant));', 'gRough = vKind > 3.85 ? 0.34 : 0.45; if (vKind > 3.85) gMetal = 0.8;'],
   ]],
   // features/landmarks-river.js
   ['mirror * mix(vec3(1.0), diffuseColor.rgb, metal), f)', [
@@ -186,7 +188,7 @@ gStraight = 0.02; gMirror = 1.0; gRough = clamp(0.03 + smoothstep(30.0, 600.0, f
 if (isOrthographic) plain_ = vec3(0.05, 0.05, 0.1); // the ground seen from above: no grass grows on blue`, 'span'],
   ]],
   // Dry streets (features/street-surfaces.js): the roughness their photos and stones have, also in Lambert; the trams' rails are polished steel.
-  ['float rough = 0.95; // used in Cinematic only', [
+  ['varying vec2 vStreet; uniform sampler2D pattern, bumps, noise;', [
     ['reflectedLight.indirectDiffuse *= nook;', 'reflectedLight.indirectDiffuse *= nook; gRough = rough;'],
     ['rough = mix(0.95, 0.4, smoothstep(0.12, 0.35, vColor.g));', 'rough = mix(0.95, 0.4, smoothstep(0.12, 0.35, vColor.g));\ngMetal = 0.8 * smoothstep(0.12, 0.35, vColor.g);', true],
   ]],

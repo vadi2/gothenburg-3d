@@ -54,9 +54,11 @@ import { PARKING } from './parking-art.js';
 import { DRAGSPEL } from './dragspelsgatan-art.js';
 import { FROLUNDA } from './frolunda-art.js';
 import { GOTABERG } from './gotabergsgatan-art.js';
+import { CHECKS } from './kungsportsplatsen-art.js';
 import { KAGGELED } from './kaggeledstorget-art.js';
 import { VARVADER } from './varvaderstorget-art.js';
 import { KORTEDALA } from './kortedala-art.js';
+import { STIGBERG } from './stigbergstorget-art.js';
 import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 import { glassbow, french, front, loggia } from './tower-fronts.js';
@@ -129,8 +131,8 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
 const BLOOMS = [['#6b4a9c', '#8d6fc0', '#3f2f6e'], ['#3f62a8', '#6f93cf', '#29417a'], ['#e9e6ee', '#cfcbe0', '#8a7fb0'], ['#9a5fae', '#c08fd0', '#5f3578']], LEAF = ['#4a6b4f', '#34563f', '#6d8a5c'];
 
 const KINDS = {
-  ...JATTESTEN, ...KAGGELED, ...KORTEDALA, ...VARVADER, ...KARL_GUSTAV, ...SODRA_VIKTORIAGATAN, ...DRAGSPEL, ...FROLUNDA,
-  ...AVENYN, ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...EVEN, ...VIOLET, ...HEDEN_SIDE, ...GOTABERG, ...SKANE, ...TOLTORP_SCHOOL, ...BOSGARDEN, ...LORENS, ...STURE, ...HAMNKANAL, ...KRON, ...FAIR, ...BRUNNSPARKEN, ...SODRA, ...KUNGSHOJD, ...TORPA_SCHOOL, ...BIFROST, ...WORKS, ...GULDHEDEN, ...RYA,
+  ...JATTESTEN, ...KAGGELED, ...KORTEDALA, ...STIGBERG, ...VARVADER, ...KARL_GUSTAV, ...SODRA_VIKTORIAGATAN, ...DRAGSPEL, ...FROLUNDA,
+  ...AVENYN, ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...EVEN, ...VIOLET, ...HEDEN_SIDE, ...GOTABERG, ...CHECKS, ...SKANE, ...TOLTORP_SCHOOL, ...BOSGARDEN, ...LORENS, ...STURE, ...HAMNKANAL, ...KRON, ...FAIR, ...BRUNNSPARKEN, ...SODRA, ...KUNGSHOJD, ...TORPA_SCHOOL, ...BIFROST, ...WORKS, ...GULDHEDEN, ...RYA,
   /** The whole wall in plaster, and from 2 m up a round field full of flowers. */
   flowers({ paint, plaster, quad, flat }, { wall, seed }, { L, eaves }) {
     const y0 = 2, y1 = eaves - 0.35, cy = (y0 + y1) / 2, ry = (y1 - y0) / 2, cx = L / 2, rx = Math.min(L / 2 - 0.4, ry * 1.25), H = (k) => hash01(seed * 97 + k);

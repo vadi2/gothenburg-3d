@@ -15,6 +15,7 @@ from shapely import STRtree
 from shapely.geometry import LineString
 
 import pack
+import seen_streets
 from cycle_paths import line_of
 from no_pavements import BEYOND, LEFT, PAVED, RIGHT, Survey, plots, said_before
 from street_setts import heading
@@ -60,6 +61,7 @@ def fix(segs, kerbs, walls):
         for w in s.get("pv", ()):
             if w:
                 found[round(w / 5) / 2] = found.get(round(w / 5) / 2, 0) + line_of(s["p"], 0.1).length
+    seen_streets.pavements(segs, "pv")
     return found
 
 

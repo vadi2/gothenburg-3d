@@ -96,6 +96,9 @@ const MAP = {
   professional_service: ['kontor', 0.2],
 };
 
+/** Where all shops within `r` metres have the same awnings on photos: the lots that a shop draws in shops.js and awnings.js, by name (`a` low: it has one, `aw` high: plain, `s` 0: green, `ro` high: out). */
+export const SAME_CLOTH = [{ at: [-1946.8, 891], r: 13, lots: { a: 0, aw: 1, s: 0, ro: 1 } }]; // beside the cinema on Stigbergstorget
+
 /** Where something hangs before the wall at the height of a name that src/buildings/overhangs.js does not see: no shop within 3 m. [x, z] */
 export const HUNG = [[1469, -398], [82.4, 13], [136.9, -248], [-418.9, 984.5]];
 
