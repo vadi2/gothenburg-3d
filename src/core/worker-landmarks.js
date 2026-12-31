@@ -18,9 +18,9 @@ self.onmessage = async ({ data: { jobs, grid, quality, keep } }) => {
 self.postMessage({ list });
 
 async function keepHouse({ i, x, z, rot, level }, { house, details, bays, panes }) {
-  const shapes = [house, details].filter(Boolean).map(({ attributes, index = null }) => ({ attributes, index })), far = coarsen(shapes);
+  const models = [house, details].filter(Boolean), shapes = models.map(({ attributes, index = null }) => ({ attributes, index })), far = coarsen(shapes);
   for (const f of far) if (f) f.attributes.position.steps = 64; // 8 mm off at most: nobody sees it from nearer than some hundred metres
-  const parts = [house, details].filter(Boolean).map(({ attributes, index, ...rest }, k) => ({ ...rest, far: far[k], whole: far[k] ? null : shapes[k], triangles: (index ?? attributes.position.array).length / (index ? 3 : 9) }));
+  const parts = models.map(({ attributes, index, ...rest }, k) => ({ ...rest, far: far[k], whole: far[k] ? null : shapes[k], triangles: index ? index.length / 3 : attributes.position.array.length / 9 }));
   const zip = async (data) => new Uint8Array(await new Response(new Blob([encode(data)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
   return { file: far.some(Boolean) ? await zip(shapes.map((s, k) => (far[k] ? s : null))) : null, about: await zip({ i, x, z, rot, level, parts, bays, panes }) };
 }

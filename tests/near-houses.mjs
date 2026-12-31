@@ -4,7 +4,7 @@
 import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { keepPieces } from '../scripts/keep-baked.mjs';
+import { keepHouses, keepPieces, keptHouses } from '../scripts/keep-baked.mjs';
 import { gameReady } from './lib/frames.mjs';
 import { check, finish, open } from './lib/loading-page.mjs';
 
@@ -26,14 +26,10 @@ const houses = (page) => page.evaluate(() => {
 // ---------- Modelled here, and kept as scripts/bake.mjs does it.
 let count, modelled;
 {
-  const { page, errors } = await open(QUERY, (p) => p.addInitScript(() => { const kept = window.__houses = []; window.__keepHouse = (house) => kept.push(house); }));
+  const { page, errors } = await open(QUERY, keepHouses);
   await gameReady(page);
   modelled = await houses(page);
-  const kept = [];
-  while (kept.length < await page.evaluate(() => window.__houses.length)) {
-    const some = await page.evaluate((from) => window.__houses.slice(from, from + 50).map((h) => [h.file, h.about].map((b) => b && Array.from(b, (v) => String.fromCharCode(v)).join(''))), kept.length);
-    kept.push(...some.map(([file, about]) => ({ file: file && Buffer.from(file, 'latin1'), about: Buffer.from(about, 'latin1') })));
-  }
+  const kept = await keptHouses(page);
   count = kept.length;
   copyFileSync('dist/index.html', join(site, 'index.html'));
   keepPieces(site, 'standard', kept);
@@ -72,6 +68,7 @@ const names = (list) => list.slice(0, 5).map((p) => `${p.name} ${Math.round(p.aw
   check('and it is the same city', now.counts === modelled.counts, `${now.counts}, modelled ${modelled.counts}`);
   check('the fine shapes are those that are modelled', sizes.length > 50 && !wrong.length, `${sizes.length} compared, ${wrong.slice(0, 5).map(([n]) => n).join(', ')}`);
   const close = all.filter((p) => p.away < p.reach), far = all.filter((p) => p.away > p.reach + 700);
+  check('every house has somebody who has it fetched', all.length > 300 && all.every((p) => p.reach), `${all.filter((p) => !p.reach).length} of ${all.length} do not`);
   check('at the start every near house is fine', close.length > 50 && close.every((p) => p.here && p.fine && !p.coarse), names(close.filter((p) => !p.fine)));
   check('and those far away are not in memory', far.length > 50 && far.every((p) => p.stub && !p.fine), names(far.filter((p) => !p.stub)));
   check('nor were they fetched', new Set(asked).size === asked.length && asked.length < all.length - far.length + 1, `${asked.length} files, ${all.length} houses`);

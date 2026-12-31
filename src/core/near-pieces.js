@@ -70,6 +70,7 @@ export function createPiece(file, parts, remake) {
   const far = parts.map((p) => (p.far ? geometryOf({ ...p.far, sphere: p.sphere }) : null));
   const stubs = parts.map((p) => (p.far ? stub(p.far) : null));
   let coming = false;
+  const put = (shapes) => stubs.forEach((s, k) => { if (s) fill(piece.geometries[k], shapes[k]); });
   const piece = {
     far, here: false, shapes: null,
     geometries: parts.map((p, k) => geometryOf({ ...(stubs[k] ?? p.whole), sphere: p.sphere })),
@@ -85,11 +86,11 @@ export function createPiece(file, parts, remake) {
     drop() {
       if (!piece.here) return;
       piece.here = false;
-      stubs.forEach((s, k) => { if (s) fill(piece.geometries[k], s); });
+      put(stubs);
     },
     /** Puts what has arrived into the geometries. */
     arrive() {
-      piece.shapes.forEach((shape, k) => { if (stubs[k]) fill(piece.geometries[k], shape); });
+      put(piece.shapes);
       piece.shapes = null; piece.here = true; coming = false;
     },
   };
