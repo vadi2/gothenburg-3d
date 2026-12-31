@@ -52,7 +52,7 @@ Game: straight down from 149 m up over the points given.
 
 ## Boats in Lindholmen's harbour basin (-1400,190; row 285)
 Game: -1390,200 from 149 m up, straight down.
-- *Game*: motor boats of 6 to 7 m and wooden ones of about 10 m, lying **along** brown plank jetties.
+- **Built on 31 December** (T08, `src/landmarks/lindholmen-yachts.js`), after the photo of April 2025: 33 boats and 38 booms, the jetties grey. Before: motor boats of 6 to 7 m and wooden ones of about 10 m, lying **along** brown plank jetties.
 - **Real, 2021 and 2025: white sailing yachts and motor cruisers, mostly 10 to 16 m**, lying **across** the jetty, one or two between every two thin booms, which stand out from it about 10 m, 8 to 9 m apart; many berths are empty. The jetties are grey. In the pier's eastern side the boats have the whole length from z 130 to 260.
 - Different from Sannegårdshamnen, where small motor boats are right.
 
