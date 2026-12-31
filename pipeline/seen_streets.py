@@ -342,9 +342,10 @@ SEEN = [
     {"ends": [(400.8, -3450.0), (356.4, -3131.4)], "np": [0, 3]},
     {"ends": [(358.3, -3130.7), (367.6, -3103.8)], "np": [0, 3]},
     {"ends": [(367.6, -3103.8), (398.3, -3021.4)], "np": [0, 3]},
-    # Hjalmar Brantingsgatan: past the island by the motorway as wide as in the photo of 2021 (in 2025 there were works), and east of the bridge between the barrier and the edge
+    # Hjalmar Brantingsgatan: past the island by the motorway as wide as in the photo of 2021 (in 2025 there were works), and east of the bridge between the barrier and the edge.
+    # There only the barrier stands between it and the slip road
     {"ends": [(-651.1, -1447.2), (-604.3, -1446.5)], "w": 90},
-    {"ends": [(-456.0, -1455.0), (-201.1, -1256.0)], "line": [(-456.0, -1455.0), (-447.0, -1454.5), (-436.6, -1453.6), (-427.6, -1452.4), (-401.7, -1447.0), (-388.9, -1443.9),
+    {"ends": [(-456.0, -1455.0), (-201.1, -1256.0)], "np": [0, 1, 915, 3, 1901, 1], "line": [(-456.0, -1455.0), (-447.0, -1454.5), (-436.6, -1453.6), (-427.6, -1452.4), (-401.7, -1447.0), (-388.9, -1443.9),
         (-369.6, -1439.4), (-366.2, -1438.4), (-341.1, -1429.8), (-320.9, -1420.9), (-305.0, -1412.4), (-293.1, -1405.0), (-278.1, -1395.2), (-267.6, -1387.7), (-262.5, -1383.0), (-258.1, -1379.1),
         (-244.5, -1364.1), (-233.2, -1349.0), (-227.7, -1340.0), (-222.5, -1329.5), (-216.9, -1316.0), (-212.7, -1301.5), (-204.5, -1269.5), (-201.1, -1256.0)]},
     # the road between the platform at Gamlestaden and the trams: clear of the western track
