@@ -85,7 +85,7 @@ try {
   check('no car is parked on a closed street', r.cars.length > 500 && !amid.length, amid.slice(0, 30).join('; '));
   // The survey's walls, fences and hedges make way for what stands on them: a car across one leaves a hole in it. Those at a kerb are drawn behind the pavement.
   const bodies = r.bodies.filter((c) => !c.kerb), cells = new Grid(8), across = new Set();
-  for (const c of bodies) cells.insert(c, c.x - 4, c.z - 4, c.x + 4, c.z + 4);
+  for (const c of bodies) { const h = c.type.length / 2; cells.insert(c, c.x - h, c.z - h, c.x + h, c.z + h); }
   for (const district of Object.values({ ...readLayer('plot-edges'), ...TRACED })) for (const kind of ['wall', 'blocks', 'fence', 'hedge', 'steel', 'railing']) for (const row of district[kind] ?? []) {
     const p = flatToXZArray(kind === 'wall' || kind === 'blocks' ? row.slice(1) : row); // those begin with the height
     for (let i = 0; i + 3 < p.length; i += 2) for (let k = 0, m = Math.ceil(Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 0.2); k <= m; k++) {
