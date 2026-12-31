@@ -202,6 +202,9 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
+- **Paused by the owner on 31 December until 5 January.** Snow, the specks under cars and the horizon are finished, reviewed and in this branch, but not on `main`. All tests ran on 7bedde502: 215 of 216 passed. `parked-cars` failed, on `main`
+  too since #2852 and #2853 met: `tests/parked-cars.mjs` imports `yards/traced-fences.js` directly, which now reaches `import.meta.glob` in `yards/near.js`; `gameModule` (`tests/lib/game-module.mjs`) loads such files. T22's to repair.
+  Then: merge `main`, take `next-pr.md` out, types, build, ride, all tests, open the pull request with that text, auto-merge.
 The owner lets this session go to 98 % of the weekly limit (27 December). The page's own drawing further: only what has changed looked at in every picture, as with the materials (`STILL`, `LOOK`). After that the light from all round, still two thirds of the rays; then memory.
 
 ## Next
