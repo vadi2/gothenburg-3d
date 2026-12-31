@@ -453,8 +453,8 @@ vec4 rockBlock(vec2 p, float pixel, vec3 n, vec3 m) {
   q.x += floor(q.y) * 0.37;
   vec2 cell = floor(q), off = min(q - cell, 1.0 - q + cell) * vec2(3.4, 2.5); // metres to the nearest joint
   vec3 own = fract(sin(vec3(dot(cell, vec2(12.99, 78.23)), dot(cell, vec2(39.35, 11.14)), dot(cell, vec2(73.16, 52.24)))) * 437.58);
-  float wide = 0.05 + 0.1 * own.z;
-  return vec4(own.xy - 0.5, own.z, (1.0 - smoothstep(wide * 0.3, wide + pixel, min(off.x, off.y))) * wide / (wide + pixel));
+  float wide = 0.05 + 0.1 * own.z, seen = 1.0 - smoothstep(0.4, 1.6, pixel); // from afar all blocks are alike, or they would sparkle
+  return vec4((own.xy - 0.5) * seen, mix(0.5, own.z, seen), (1.0 - smoothstep(wide * 0.3, wide + pixel, min(off.x, off.y))) * wide / (wide + pixel));
 }
 /** Colour of the rock; tilt = its slope along x and z, for the light. */
 vec3 rock(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, out vec2 tilt) {
