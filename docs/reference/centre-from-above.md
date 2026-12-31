@@ -42,6 +42,7 @@ Built in `src/buildings/districts/tradgardsgatan.js`; the outlines were cut in `
 - **(308,238)**, whose walls are in `stora-nygatan.js`: clay-coloured sheet that rises from the eaves at Stora Nygatan (16.1) to the yard (19.4), a red slope to the lane in the north, and two round stair tops by the yard, about 7 and 4 m across.
 
 ## Blocks under one lid (row 313)
+**Built** in `src/buildings/districts/kungsgatan-roofs.js`, all but Lilla Torget, which has models. *Guesses*: how high each level stands over the eaves, read only off the shadows. On this aerial photo roofs of 11 m lean about 2.5 m to the north; the pieces are shifted back by that.
 Game: each from 149 m up, straight down.
 
 | Block | Real | Game |
@@ -54,6 +55,7 @@ Game: each from 149 m up, straight down.
 | **Lilla Torget to Magasinsgatan (-268,220)** | Green, with **three yards**, at (-296,219), (-285,220) and (-263,228), a **curved glass roof** about 25 x 7 m at (-260,215) and a sunk one of about 24 x 6 m at (-257,231) | Right since the models of T23, 31 December: [lilla-torget.md](lilla-torget.md) |
 
 ## A black slate house at Vallgatan (-212,409; row 314)
+**Built** in the same file, with the pyramid and the slope of glass. Not built: the machines by the yard at (-203,389). Heights over the eaves are guesses.
 Game: -212,409 from 149 m up, straight down.
 - *Game*: a light blue-grey mass, `#6B7C83` in the data, with one short yard and a flat pale piece at the north-eastern corner.
 - **Real: nearly black slate or sheet**, in several houses with ridges of their own. A **yard about 30 x 8 m** lies along the middle of it (-209,409), a small square one at (-232,415). Along Vallgatan a row of about ten **dormers with round tops**; at the corner to Västra Hamngatan a steep roof like a tower's.
@@ -65,18 +67,21 @@ Game: -152,61 from 149 m up, straight down.
 - **Real**: green copper only about 15 m deep, **round a yard that is open to the church**, with sheds and machines in it. (The point above lies in that yard, on a shed the map has as a house of its own; the big house is at (-165,60).) The front to the canal has mauve-grey sheet and a flat top.
 
 ## Ullevi's tennis hall has three long roofs (830,221; row 316)
+**Built** in `src/buildings/districts/heden-roofs.js`; the ridges, 4.4 m and 2 m over the eaves, are a guess.
 Game: 760,300 from 40 m up facing yaw 45, pitch -22; 830,221 from 149 m up, straight down.
 - *Game*: one flat sheet of 67 x 90 m, blue-grey with paler clouds, 3.7 m high.
 - **Real: three shallow roofs side by side, ridges running east and west**, each with a pale line along the ridge: the northern one z about 181 to 216, a narrower and lower one 216 to 232 with a few small hatches on its ridge, the southern one 232 to 266. Dark green-grey in 2021 (sun `#5f6c6b`), blue-grey in 2025; even, no clouds.
 - How high the ridges stand can't be read off. A hall for tennis needs more than 3.7 m under its ridge (a); that figure is probably the eaves (a).
 
 ## The cinema by Burgården has a lawn on its roof (1188,540; row 317)
+**Built** in the same file, flat: how the lawn slopes is not known. The walls are as before.
 Game: 1185,630 from 55 m up facing north, pitch -30; 1200,540 from 149 m up, straight down.
 - *Game*: one flat lid of ribbed olive sheet with a dozen boxes, on brick walls with rows of windows.
 - **Real**: the large middle part is a **roof of living grass that people walk and sit on** (seen in 2025), like a slope of the park; where one gets up was not made out. On the wing at the street a **round dark cap about 21 m across** with six skylights, in a field of brown sedum, along its curve an edge of glass or metal; in the east strips of brown sedum in steps; two pale hatches in the south.
 - Walls were not looked at.
 
 ## The design school's hall has a pyramid ringed with glass (426,857; row 318)
+**Built** in the same file: the pyramid 2.8 m high (a guess). The old house in front is as before.
 Game: 435,855 from 149 m up, straight down. That it is the design school's is from memory (a).
 - *Game*: one flat pale beige lid with two boxes behind a pale grey roof with small roof windows.
 - **Real**: pale grey sheet, and on it at about (432,847) a **low pyramid of about 24 m with a round knob on top and a band of roof windows all round its foot**; a lower grey roof in the north-east.
@@ -100,6 +105,7 @@ Game: 540,1092 from 60 m up, straight down. The walls are on [Arkivgatan's page]
 - **Real, both years**: along the whole row, x 482 to 561, **small lawns behind low hedges**, 5 to 6 m deep, with a paved way to each door between them; at the eastern end a terrace, under a white tent in 2021.
 
 ## Smaller ones (row 322)
+Built since: Parkgatan's church house (its flat roof red-brown in a red rim; the copper is the cladding of its top floor) and Burgårdens gymnasium, cut into its two wings and the hall behind them in `pipeline/blocks/burgardens_gymnasium.py`.
 
 | Place | Real | Game |
 |---|---|---|
