@@ -4,10 +4,11 @@
 // The mill, the three white houses in a row, the tower of two parts and the school: an old photo of the mill, a slope photo of 2016, and the aerial photos of 2015 to 2025.
 import { LAMELLA, MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
-import { keepDecks } from './settle.js';
+import { houseAt, keepDecks } from './settle.js';
 import { ARMS_ROOF, ARMS_TERRACE, HALLS_ROOF, LONG_ROOF, POINT_ROOF, QUAY_ROOFS, SHAFT_ROOF, SHIP_ROOF, TOWER_LOW, TOWER_TOP, patch, rowRoof, south } from './eriksberg-roofs.js';
 import { CURVE_ROOF } from './eriksberg-row.js';
 import { CURVE, POINTS, ROW_TOPS } from './eriksberg-solar.js';
+import { QUAY_TOPS, UMBER_ROOF } from './eriksberg-quay-tops.js';
 
 const WHITE_RAIL = { cols: ['#e2e4e2'], every: 2, min: 12 }, PALE = ['#9fa098', '#a8a9a2'], COPPER = '#8ea896';
 
@@ -78,7 +79,7 @@ export const LOOKS = {
   ...Object.fromEntries(Object.entries(QUAY_ROOFS).map(([name, works]) => [name, { ...QUAY, roof: 'gabled', sheet: '#4b5359', hipAt: [-2960, -900], works, balcony: { ...QUAY.balcony, every: 1, at: [0.3, 0.5, 0.7] } }])),
   quayRustEnd: { ...QUAY, balcony: [QUAY.balcony, { cols: ['#e2e4e2'], every: 1, wide: 1, from: 0, min: 14, to: [0.39, -0.92] }] },
   quayBay: { style: MODERN, seed: 160, walls: ['#4a5b68'], roof: 'flat', cap: '#c9cdcb', deck: ['#a9a59b'], noPlant: 1 },
-  quayUmber: { style: MODERN, walls: ['#7d6050'], brick: 1, seed: 160, roof: 'flat', cap: '#5d6163', deck: ['#5f6567'] },
+  quayUmber: { style: MODERN, walls: ['#7d6050'], brick: 1, seed: 160, roof: 'flat', cap: '#5d6163', deck: ['#5f6567'], noPlant: 1, works: UMBER_ROOF },
   shaftOffice: { style: MODERN, walls: ['#99705a'], brick: 1, seed: 140, roof: 'hipped', pitch: 0.12, sheet: ['#4d555a'], works: SHAFT_ROOF,
     tower: { ring: [-3060.4, -635.1, -3053.4, -633.3, -3055.4, -625.5, -3062.4, -627.3], h: 23, wall: '#99705a', brick: 1, cap: '#4d555a', noPlant: 1, tent: { rise: 1.4, sheet: '#4d555a', over: 0.45 } } },
   // White houses in the green: four under low dark pyramids, their wings a storey lower with a terrace on top; five under white flat roofs on a foot of brick.
@@ -99,8 +100,8 @@ export const LOOKS = {
   hallsHigh: { ...hallsPale, cap: '#a9b1b6', deck: ['#4c5a66'], set: [3, 1.8, '#a9b5bd'], works: HALLS_ROOF, balcony: { cols: ['#d5d8d6'], every: 3, min: 20, to: [-0.34, -0.94] } },
   hallsLow: { ...hallsPale, plain: 1, cap: '#c9cfd2', deck: ['#c3cacd'], noPlant: 1 },
   hallsTerrace: { ...hallsPale, plain: 1, cap: '#b9b4a8', deck: ['#a08f77'], planted: 1, noPlant: 1 },
-  // A brick house of the old yard: a steep dark roof, three white boxes on its north side.
-  boxedOffice: { style: LAMELLA, plain: 1, walls: ['#87604f'], brick: 1, roof: 'gabled', pitch: 0.75, sheet: '#4c5355', boxes: { col: '#dcddd9', sill: 0.7, at: [0.12, 0.32, 0.5], wide: 2, to: [0.26, 0.97] } },
+  // A brick house of the old yard: a steep dark roof; what stands on it: eriksberg-quay-tops.js.
+  boxedOffice: { style: LAMELLA, plain: 1, walls: ['#87604f'], brick: 1, roof: 'gabled', pitch: 0.75, sheet: '#4c5355' },
   // By Sannegården's park: a white tower and a long white house with balconies from end to end to the south, and four rows of homes with red gables under grey sheet.
   greenTower: { style: LAMELLA, fresh: 1, walls: ['#e2e0d9'], roof: 'flat', cap: '#e6e4de', balcony: { cols: ['#e8e6de'], every: 1, wide: 1, from: 0, min: 20, to: [0.25, -0.97] } },
   greenLong: { style: LAMELLA, fresh: 1, walls: ['#dedcd5'], roof: 'flat', cap: '#dedcd5', deck: ['#565c57'], noPlant: 1, works: LONG_ROOF, balcony: { cols: ['#e4e2da'], every: 1, wide: 1, from: 0, min: 20, to: [0.25, -0.97] } },
@@ -133,5 +134,6 @@ export const settle = (buildings) => {
   const n = settlePostwar(buildings, HOUSES);
   keepDecks(buildings, LOOKS, /^(mill(Long|Short)|ridge(West|Middle|East)|shipOffice|yardSchool(Arm|Curve)|greenLong|pointWing|quayBay|arms(House|Terrace|Low)|grey(Tower|Step|Low)|hallsHigh|point(North|South|East)(West)?)$/); // the photo of 2025 shows them better than the colours in `roofs`
   for (const b of buildings) if (b.look === 'greenRow') b.tops = ROW_TOPS;
+    else if (b.look === 'quayRust' || b.look === 'boxedOffice') b.tops = houseAt(QUAY_TOPS, b.r[0])?.[2];
   return n;
 };
