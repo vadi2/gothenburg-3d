@@ -61,7 +61,7 @@ copper with its dormers on -28,1300 is right**: earlier notes called it a fault.
 - The pavement at the school: a strip of slabs three wide with small setts on both sides; cars parked at right angles. The lamps are bells on wires over the middle.
 
 *Game*: the northern house on the east side (83,1236) is smooth cream plaster, the next one (88,1253) red brick over grey stone, both without ornament. The south corner (118,1296) is right in colour and has its cut corner, but **wide modern windows in groups, no pediments, and a pale flat-looking roof** instead of the red one with dormers.
-At Föreningsgatan, 137,1277 is yellow brick over grey granite. At Engelbrektsgatan, 81,1174 is plain white plaster under a red mansard roof, and the house opposite plain white plaster over arches, with no dome.
+At Föreningsgatan, 137,1277 is yellow brick over grey granite. At Engelbrektsgatan, 81,1174 is red-brown brick over a high pale ground floor, under a red mansard roof ([gotabergsgatan.md](gotabergsgatan.md)); the house opposite was plain white plaster over arches, with no dome, when this was written.
 Right are the bell lamp on its wire, the strips of slabs with setts, and the dark brown blocks with white strips at 112,1356 and 152,1334 (T59).
 
 ## For Team B: the red villa (9,1358)
