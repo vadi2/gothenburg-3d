@@ -1,6 +1,6 @@
 // Shares the light between neighbours on the same surface: five rounds, each looking twice as far (after Dammertz et al. 2010 and Schied et al. 2017).
 // rgb: light from all round, a: how far the sun reaches it.
-@group(1) @binding(0) var surface: texture_2d<f32>;  // xy: normal, z: metres ahead, a: how many pictures the light from all round has
+@group(1) @binding(0) var surface: texture_2d<f32>;  // xy: normal, z: metres ahead, a: how many pictures the light from all round has, LONG when it can have no more
 @group(1) @binding(1) var around: texture_2d<f32>;   // round 0: a = pictures; later: a = sun
 @group(1) @binding(2) var sunny: texture_2d<f32>;
 @group(1) @binding(3) var out_: texture_storage_2d<rgba16float, write>;
