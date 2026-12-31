@@ -29,7 +29,7 @@ export const CHECKS = {
       // The balcony: a thin floor on brackets, bars that swell out at the foot, a rail.
       const a = m - 1.75, b = m + 1.75, O = 0.85, bars = 24; paint(iron); box(a, b, y + 0.12, y + 0.24, O); for (const u of [a + 0.25, m, b - 0.25]) { box(u - 0.05, u + 0.05, y - 0.25, y + 0.12, 0.6); box(u - 0.04, u + 0.04, y - 0.55, y - 0.25, 0.3); }
       box(a, b, y + 1.12, y + 1.18, O, O - 0.06); for (const [u0, u1] of [[a, a + 0.05], [b - 0.05, b]]) box(u0, u1, y + 1.12, y + 1.18, O); flat(a, b, y + 0.92, y + 0.95, O - 0.01);
-      for (let i = 0; i <= bars; i++) { const u = a + ((b - a) * i) / bars; flat(u - 0.018, u + 0.018, y + 0.62, y + 1.12, O - 0.01); flat(u - 0.018, u + 0.018, y + 0.24, y + 0.62, O + 0.1); if (i % 4 === 2) for (let q = 0; q < 8; q++) { const P = (r, j) => [u + Math.cos((Math.PI * j) / 4) * r, y + 0.77 + Math.sin((Math.PI * j) / 4) * r]; quad([P(0.1, q), P(0.1, q + 1), P(0.13, q + 1), P(0.13, q)], O); } }
+      for (let i = 0; i <= bars; i++) { const u = a + ((b - a) * i) / bars; flat(u - 0.018, u + 0.018, y + 0.62, y + 1.12, O - 0.01); flat(u - 0.018, u + 0.018, y + 0.24, y + 0.62, O + 0.1); if (i % 4 === 2) for (let q = 0; q < 8; q++) { const P = (r, j) => [u + Math.cos((Math.PI * j) / 4) * r, y + 0.77 + Math.sin((Math.PI * j) / 4) * r]; quad([P(0.13, q), P(0.13, q + 1), P(0.1, q + 1), P(0.1, q)], O); } }
       for (const u of [a, b]) for (let q = 1; q < 6; q++) box(u - 0.015, u + 0.015, y + 0.24, y + 1.12, (O * q) / 6 + 0.02, (O * q) / 6 - 0.015);
     }
   },

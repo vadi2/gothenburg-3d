@@ -28,7 +28,7 @@ Photo [moat-boat], from the path about 25 m further back than filed before: 185,
 | Middle, towards the moat (148.4,406) | White plaster; over the shops **a row of tall windows under small hoods, above it a row of small square ones** close under the eaves; a **low** roof of bright orange tile with one long ridge, about 8 m wide (o) | White; two rows of the same height; a **steep hipped roof as high as two floors**, with chimneys |
 | Towards Kungsportsplatsen (146.2,374.2) | **Cream-yellow** walls, `#fae4c8`, **one** row of windows over the shops; a steep lower slope in **small checks of purple-brown and white** (`#846c70`) with round-topped dormers; over it a high **black** slope with a roof sign. Wings round a narrow yard (o) | White; a second, low row of windows; the lower slope blue-grey sheet with square dormers |
 
-**Built on 31 December** (T40, `src/buildings/districts/seen-from-above.js` and `kungsportsplatsen-art.js`); the column *Game* is how it was. Guessed: how many windows the white house has; its two short walls. Left out: the canvas blinds, the grooves at the corner, the roof sign.
+**Built on 31 December** (T40, `src/buildings/districts/seen-from-above.js` and `kungsportsplatsen-art.js`); the column *Game* is how it was. Guessed: how many windows the white house has; its short wall in the north. Left out: the canvas blinds, the grooves at the corner, the roof sign.
 The points are the middles of the three outlines' bounding boxes in the game's data on 39cc13fd9.
 
 ## The gate of Trädgårdsföreningen at Södra Vägen (row 334)

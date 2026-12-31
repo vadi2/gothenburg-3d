@@ -104,9 +104,9 @@ function glazed(w, len, foot, top, pitch, frame, edge) {
 }
 const VEIL = paint('#4a5a63', 'enamel'), VEIL_LINE = paint('#5d6d75', 0), VEIL_PANE = paint('#26323a', 'enamel'), VEIL_FRAME = paint('#7f9096', 0), FOOT = paint('#22282c', 'enamel');
 /** The long house in the north: a skin of blue-grey glass before dark walls, so that floors and windows only shine through, over a black foot two floors high; a dark top floor under a thin pale slab. The northern end
- * is read off a photo of 2010 (docs/reference/centre-from-above.md): between blank edges two windows, three, two. The same groups along the sides are a guess. */
+ * is read off a photo of 2010 (docs/reference/centre-from-above.md): between blank edges two windows, three, two. The same groups along the sides are a guess; a piece too short for a group has none. */
 function veiled(w, len, foot, top) {
-  const low = Math.max(foot, top - 21.4), n = 5, s = (top - 2.9 - low - 0.5) / n, group = 11, m = Math.max(1, Math.round(len / 19)), part = len / m;
+  const low = Math.max(foot, top - 21.4), high = top - 2.9 - low - 0.5, n = Math.max(1, Math.round(high / 3.6)), s = high / n, group = 11, m = len < group + 1 ? 0 : Math.max(1, Math.round(len / 19)), part = len / m;
   w.quad(FOOT, 0, len, foot, low); w.quad(VEIL, 0, len, low + 0.35, top - 2.9); w.quad(FOOT, 0, len, top - 2.9, top - 0.3); w.box(VEIL_FRAME, 0, len, low, low + 0.35, 0, 0.16); w.box(PALE, 0, len, top - 0.3, top + 0.1, 0, 0.5);
   for (const k of range(n + 1)) { const y = low + 0.5 + s * k; if (k < n) for (const i of range(m)) { const c = part * (i + 0.5); for (const [a, q] of [[c - group / 2, 2], [c - 1.5, 3], [c + group / 2 - 1.9, 2]]) for (const j of range(q)) { const t = a + j * 1; w.quad(VEIL_FRAME, t - 0.06, t + 0.96, y + 0.9, y + 2.4, 0.02); w.quad(VEIL_PANE, t + 0.02, t + 0.88, y + 0.98, y + 2.32, 0.035); } } w.quad(VEIL_LINE, 0, len, y - 0.1, y + 0.1, 0.03); }
   const posts = Math.max(1, Math.round(len / 2.95)); for (const i of range(posts + 1)) { const t = (len * i) / posts; w.quad(VEIL_LINE, Math.max(0, t - 0.025), Math.min(len, t + 0.025), low + 0.35, top - 0.3, 0.045); }

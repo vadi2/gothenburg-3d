@@ -63,10 +63,10 @@ function street(w, step = 5.5) {
 
 /** A floor of the tower that opens to the east: the wall stands back, with a railing at the edge. */
 function balcony(f, k, seed) {
-  const y0 = GROUND + FLOOR * (k - 1) + (k === 15 ? 0.6 : SILL - 0.4), y1 = k === 15 ? HIGH - 0.35 : GROUND + FLOOR * (k - 1) + HEAD, in0 = [T.ne[0] - BACK, T.ne[1]], in1 = [T.se[0] - BACK, T.se[1]];
+  const y0 = GROUND + FLOOR * (k - 1) + (k === 15 ? 0.6 : SILL - 0.4), y1 = k === 15 ? HIGH - 0.02 : GROUND + FLOOR * (k - 1) + HEAD, in0 = [T.ne[0] - BACK, T.ne[1]], in1 = [T.se[0] - BACK, T.se[1]];
   const w = wallTo(f, in0, in1, [10, 8], seed); w.pane(0, w.len, y0, y1, { n: 16, frame: DARK, depth: 0.02, lit: 0.35, blinds: 0.1, bar: 0.08 });
-  for (const [y, dir, hex] of [[y0, UP, DECK], [y1, DOWN, SHEET]]) if (k < 15 || dir === UP) f.quad(hex, [in0[0], y, in0[1]], [T.ne[0], y, T.ne[1]], [T.se[0], y, T.se[1]], [in1[0], y, in1[1]], dir);
-  if (k < 15) f.quad(GREY, [in1[0], y0, in1[1]], [T.se[0], y0, T.se[1]], [T.se[0], y1, T.se[1]], [in1[0], y1, in1[1]], [0, 0, -1]); // the inner side of the southern wall
+  for (const [y, dir, hex] of [[y0, UP, DECK], [y1, DOWN, SHEET]]) f.quad(hex, [in0[0], y, in0[1]], [T.ne[0], y, T.ne[1]], [T.se[0], y, T.se[1]], [in1[0], y, in1[1]], dir);
+  f.quad(GREY, [in1[0], y0, in1[1]], [T.se[0], y0, T.se[1]], [T.se[0], y1, T.se[1]], [in1[0], y1, in1[1]], [0, 0, -1]); // the inner side of the southern wall
   const e = wallTo(f, T.ne, T.se, [10, 8], seed); if (k < 15) f.quad(GREY, e.P(0, y0, -0.12), e.P(e.len, y0, -0.12), e.P(e.len, y0 + 0.4, -0.12), e.P(0, y0 + 0.4, -0.12), e.N.map((v) => -v));
   const rail = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(l / 1.6), y = y0 + 1.05; rod(f, [a[0], y, a[1]], [b[0], y, b[1]], 0.03, DARK); for (const i of range(n + 1)) { const q = [a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n]; rod(f, [q[0], y0, q[1]], [q[0], y, q[1]], 0.02, DARK); } };
   rail([T.ne[0] - 0.1, T.ne[1] + 0.12], [T.se[0] - 0.1, T.se[1] - 0.12]); rail([in0[0], in0[1] + 0.12], [T.ne[0] - 0.1, T.ne[1] + 0.12]);

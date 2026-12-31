@@ -11,7 +11,7 @@ import { onWall, rod, wallOf } from './on-wall.js';
 
 const SEA = 4, deep = -1.6, UP = [0, 1, 0], DOWN = [0, -1, 0];
 const TILE = paint('#eff0ee', 'smooth'), GRANITE = paint('#625f62', 'granite'), DARK = paint('#33383b', 0), GREEN = paint('#72888a', 'enamel'), FIELD = paint('#556a6c', 'enamel'), PALE = paint('#c9cdcf', 0), YELLOW = paint('#f3dc2c', 'enamel'), CLEAR = paint('#b9c9b4', 'enamel');
-const SEDUM = paint('#55544a', 0), GRAVEL = paint('#75777a', 'roofing'), SLAB = paint('#626e77', 'smooth'), RIM = paint('#e6e8e7', 0), UNDER = paint('#4d5254', 0), DECK = paint('#8d8a83', 0), PIT = paint('#2c3033', 0), POT = paint('#8a8589', 'granite'), BLACK = paint('#26282a', 0);
+const SEDUM = paint('#5e5738', 0), GRAVEL = paint('#75777a', 'roofing'), SLAB = paint('#626e77', 'smooth'), RIM = paint('#e6e8e7', 0), UNDER = paint('#4d5254', 0), DECK = paint('#8d8a83', 0), PIT = paint('#2c3033', 0), POT = paint('#8a8589', 'granite'), BLACK = paint('#26282a', 0);
 const LEAF = ['#4c6b35', '#62803f', '#3f5a30'].map((h) => paint(h, 0)), BLOOM = paint('#c2517d', 0);
 
 const FOOT = 9.38, FLOOR = 3.87, TERRACE = FOOT + 4 * FLOOR, SOFFIT = 29.05, TOP = 29.4;
@@ -20,7 +20,7 @@ const WINGS = [{ x0: -28.1, x1: -11.4, n0: -23.7, n1: -21.3, back: -14, hole: [-
 const S = 23.6, YARD = 16.3, N = -3.8, W = -42.3, E = 43.9;
 const OUTLINE = [[W, S], [W, N], [WINGS[0].x0, N], [WINGS[0].x0, WINGS[0].n0], [WINGS[0].x1, WINGS[0].n1], [WINGS[0].x1, N], [WINGS[1].x0, N], [WINGS[1].x0, WINGS[1].n0], [WINGS[1].x1, WINGS[1].n1], [WINGS[1].x1, N], [E, N], [E, S]];
 const INSIDE = [[-35, 10], [-35, 0], [-20, -10], [-20, -10], [-20, -10], [0, 5], [20, -8], [20, -8], [20, -8], [35, 0], [35, 10], [0, 10]]; // a point behind each of these walls
-const PORCH = [-6.1, 5, S, S + 2.4, 3.85], HUT = [-6.2, -0.8, -11, N, 3.6], TUBS = [-5.4, -2.1, 2.3, 6.6];
+const PORCH = [-6.1, 5, S, S + 1.8, 3.85], HUT = [-6.2, -0.8, -11, N, 3.6], TUBS = [-5.4, -2.1, 2.3, 6.6];
 const wallTo = (f, a, b, inside, seed) => onWall(f, wallOf(a, b, inside), 0, seed);
 
 /** The foot from t0 to t1: two floors of glass between dark uprights, greenish panels at the floors, then granite with a strip of windows. */
@@ -58,10 +58,10 @@ function door(p, f, ground) {
   for (const [a, b] of [[0, 1.1], [len - 1.1, len]]) w.quad(GRANITE, a, b, deep, top);
   w.quad(GRANITE, 1.1, len - 1.1, 3.35, top); w.quad(PALE, 1.1, len - 1.1, deep, 0.05, -0.2);
   w.pane(1.1, len - 1.1, 0.05, 3.35, { depth: 0.2, reveal: GRANITE, widths: [1.3, 1.5, 0.7, 0.9, 1.5, 1.5, 1.5], rails: [2.45], frame: PALE, lit: 0.8, blinds: 0, bar: 0.11 });
-  for (const y of [0.55, 1.1, 1.65, 2.2, 2.75, 3.3]) for (const [a, b] of [[0, 1.1], [len - 1.1, len]]) f.fine?.quad(DARK, w.P(a, y, 0.012), w.P(b, y, 0.012), w.P(b, y + 0.015, 0.012), w.P(a, y + 0.015, 0.012), w.N);
+  for (const y of [0.55, 1.1, 1.65, 2.2, 2.75, 3.3]) for (const [a, b] of [[0, 1.1], [len - 1.1, len]]) w.quad(DARK, a, b, y, y + 0.015, 0.012);
   for (const x of [x0, x1]) { const s = wallTo(f, [x, z0], [x, z1], c, 61); s.quad(GRANITE, 0, z1 - z0, deep, top); }
   f.quad(GRAVEL, [x0, top, z0], [x1, top, z0], [x1, top, z1], [x0, top, z1], UP);
-  for (const [i, x] of TUBS.entries()) { const z = z1 + 1.5, g = ground(x, z); p.box(0.72, 1, 0.72, POT, x, g + 0.2, z); p.cyl(0.3, 0.24, 0.42, 10, BLACK, x, g + 0.9, z); tuft(f, [x, g + 1.2, z], [0.42, 0.26, 0.42], 190, i + 3); tuft(f, [x, g + 0.85, z], [0.45, 0.3, 0.45], 80, i + 13); }
+  for (const [i, x] of TUBS.entries()) { const z = z1 + 0.7, g = ground(x, z); p.box(0.72, 1, 0.72, POT, x, g + 0.2, z); p.cyl(0.3, 0.24, 0.42, 10, BLACK, x, g + 0.9, z); tuft(f, [x, g + 1.2, z], [0.42, 0.26, 0.42], 190, i + 3); tuft(f, [x, g + 0.85, z], [0.45, 0.3, 0.45], 80, i + 13); }
 }
 
 /** The flat roof in pieces round its holes: its top, its dark underside, and pale edges at every free end. */
@@ -107,7 +107,7 @@ function build(p, f, drop, ground) {
     end.ledge(TILE, 0, end.len, rim, -0.25, 0); f.quad(TILE, end.P(0, TERRACE, -0.25), end.P(end.len, TERRACE, -0.25), end.P(end.len, rim, -0.25), end.P(0, rim, -0.25), end.N.map((v) => -v));
     // The terrace, the glass behind it, and the posts under the roof.
     f.quad(DECK, [x0, TERRACE + 0.02, n0], [x1, TERRACE + 0.02, n1], [x1, TERRACE + 0.02, back], [x0, TERRACE + 0.02, back], UP);
-    const g = wallTo(f, [x0, back], [x1, back], c, 34 + i); g.quad(TILE, 0, 0.8, TERRACE, SOFFIT); g.quad(TILE, g.len - 0.8, g.len, TERRACE, SOFFIT); g.pane(0.8, g.len - 0.8, TERRACE + 0.05, SOFFIT, { n: 10, frame: DARK, depth: 0.1, reveal: TILE, lit: 0.4, blinds: 0.1, rails: [TERRACE + 2.6], bar: 0.07 });
+    const g = wallTo(f, [x0, back], [x1, back], c, 34 + i); g.quad(TILE, 0, 0.8, TERRACE, SOFFIT); g.quad(TILE, g.len - 0.8, g.len, TERRACE, SOFFIT); g.pane(0.8, g.len - 0.8, TERRACE + 0.05, SOFFIT - 0.02, { n: 10, frame: DARK, depth: 0.1, reveal: TILE, lit: 0.4, blinds: 0.1, rails: [TERRACE + 2.6], bar: 0.07 });
     for (const x of [x0 + 0.6, x1 - 0.6]) for (const k of [0.9, (back - n0) / 2]) rod(f, [x, TERRACE, z(x < c[0] ? x0 : x1) + k], [x, SOFFIT, z(x < c[0] ? x0 : x1) + k], 0.07, DARK);
     const h = WINGS[i].hole; p.box(2.4, 0.7, 1.5, PALE, (h[0] + h[1]) / 2, TOP + 0.35, h[3] + 1.1);
   }
@@ -129,5 +129,5 @@ function build(p, f, drop, ground) {
 
 export default [{
   name: 'The district court on Ullevigatan', at: [910, 60], origin: [944, 55], heading: 0, sea: SEA, door: [0, PORCH[3] + 0.5],
-  solids: [rect(PORCH[0], PORCH[1], PORCH[2], PORCH[3]), rect(HUT[0], HUT[1], HUT[2], HUT[3])], fences: TUBS.map((x) => rect(x - 0.36, x + 0.36, PORCH[3] + 1.14, PORCH[3] + 1.86)), build,
+  open: true, solids: [OUTLINE, rect(PORCH[0], PORCH[1], PORCH[2], PORCH[3]), rect(HUT[0], HUT[1], HUT[2], HUT[3])], fences: TUBS.map((x) => rect(x - 0.36, x + 0.36, PORCH[3] + 0.34, PORCH[3] + 1.06)), build,
 }];

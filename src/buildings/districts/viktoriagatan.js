@@ -81,7 +81,7 @@ export const LOOKS = {
   vikCastleSide: brick('#8b5f50', 5, '#8f5348', { seed: PLAIN, ...foot('#7c5446', 1), art: [{ kind: 'stonearches', to: N, min: 10, wall: '#7c5446', dark: '#64443a', frame: '#4a3a34', every: 3.3 }] }),
   vikCastleWing: brick('#a56f5e', 5, '#8f5348', { seed: PLAIN, ...foot('#7c5446', 1), art: [stepped(S, 16, 9.2, 9, '#b07a68', '#a56f5e', 7.5)] }),
   vikCastleEast: brick('#967d6b', 5, '#8f5348', { seed: PLAIN, ...foot('#7c5446', 1), towers: [[34, -825.4, 2, 'dome', 1, 1, GREEN]], art: [{ kind: 'stonearches', to: N, min: 10, wall: '#7c5446', dark: '#64443a', frame: '#4a3a34', every: 3.3 },
-    { kind: 'paired', to: N, min: 10, ...PAIRED, pairs: [0, 3] }, { kind: 'paired', to: E, min: 14, ...PAIRED, pairs: [0, 2, 4] }] }),
+    { kind: 'paired', to: N, min: 10, ...PAIRED, pairs: [0, 3] }, { kind: 'paired', to: E, min: 14, max: 16, ...PAIRED, pairs: [2, 4] }, { kind: 'paired', to: E, min: 16, ...PAIRED, pairs: [0, 2, 4] }] }),
 };
 
 // A point inside each house (metres east and north), its look, its height to the eaves in metres; 2: sure.
