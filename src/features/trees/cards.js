@@ -97,7 +97,7 @@ export const CARD_BARK = `
   float barked = photoOn * smoothstep(0.08, 0.03, max(length(barkX), length(barkY))) * smoothstep(1.0, 0.6, abs(vMetres.x)) * smoothstep(1.0, 1.06, tone.r / max(tone.g, 1e-3)); // bark has more red than green
   if (barked > 0.0 && (vKind < 0.5 || vKind > 1.5)) { // not the white of a birch
     Photo b = bark(vMetres.xy + vMetres.z, barkX, barkY);
-    diffuseColor.rgb *= max(vec3(0.2), 1.0 + 1.5 * barked * (b.tint * b.occlusion - 1.0)); // more than on the full model, whose cracks have light and shade of their own
+    diffuseColor.rgb *= mix(vec3(1.0), b.tint * b.occlusion, barked);
   }`;
 
 /** The sun as the picture has it, in the place of what the normal gave. Against the sun, leaves glow yellower. */
