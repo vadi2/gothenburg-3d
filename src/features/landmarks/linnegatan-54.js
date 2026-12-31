@@ -2,7 +2,7 @@
 // corner house to Nordenskiöldsgatan, of a yellower brick with black windows, two columns of small round balconies and shops behind large panes.
 // Measured in photographs from the street of 2024 and 2025 (cameras fitted to the corners and roof edges on the base map): storeys, windows, balconies,
 // arches, strings, the colours of the windows; the roofs, their colours and the terraces cut into them are seen on the city's aerial photo of 2025.
-// Guesses: the yard, the north half of the corner house's ground floor (hidden by trees; built as the mirror of the southern one), its side to
+// Footways go through the second and the fourth house and through the corner house, as on the map. Guesses: the yard, the north half of the corner house's ground floor (hidden by trees; built as the mirror of the southern one), its side to
 // Nordenskiöldsgatan from the fourth axis on. `y` is counted from 10 m in the game, 12 m over the sea; the pavement lies at 0.3 to 0.9.
 import { paint } from '../../core/landmark-kit.js';
 import { awning } from './corner-turrets.js';
@@ -36,8 +36,8 @@ const ts = (e) => spread(0, e.len, 4), gateAt = (h) => h.gate && h.gate - O[1] -
 const C = { wall: brick('#c0ac72'), roof: sheet('#8a5a4e'), back: sheet('#b9694c'), sill: 6.6, pitch: 3.25, tall: 1.75, string: 6.35, shop: 4.95, eave: 23.5, yeave: 23.5, ridge: 27.9 };
 const FRONT = edge(W[4], W[5]), SE = L([-786.7, 1614.8]), NE = L([-786.4, 1601.6]), SIDE = edge(W[5], SE), EAST = edge(SE, NE), NORTH = edge(NE, Y[5]), INNER = edge(Y[5], Y[4]);
 const MID = FRONT.len / 2, AXES = [-9.6, -6.45, -3.2, 0, 3.2, 6.45, 9.6].map((u) => MID + u), ROUND = [1, 5], SHOPS = [-9.6, -6.4, -3.1, 3.1, 6.4, 9.6].map((u) => MID + u);
-/** To Nordenskiöldsgatan: windows, balconies, the part that stands forward [from, to, out] with its broad windows, shops [middle, width]. */
-const SOUTH = [2.1, 5.25, 13.1, 19.7, 23, 29.6, 32.4], ROUND_S = [16.4, 26.3], BOX = [7, 12.2, 0.7], SHOPS_S = [[3.85, 4.9], [14.6, 2.6], [18, 2.6], [23, 2.6], [30.8, 3.4]], GATE_S = 26.7;
+/** To Nordenskiöldsgatan: windows, balconies, the part that stands forward [from, to, out] with its broad windows, shops [middle, width], the footway through it to the yard. */
+const SOUTH = [2.1, 5.25, 13.1, 19.7, 23, 29.6, 32.4], ROUND_S = [16.4, 26.3], BOX = [7, 12.2, 0.7], SHOPS_S = [[3.85, 4.9], [14.6, 2.6], [18, 2.6], [23, 2.6], [31.9, 2.6]], GATE_S = 28.85;
 const STAIRS = [[-804.6, 1598], [-801.6, 1598], [-801.6, 1594.1], [-804.6, 1594.1]].map(L);
 
 const shopOf = (h, i) => counter(h.e, [ts(h.e)[i], ts(h.e)[i + 1]], ts(h.e)[i], 4.4, EAVE + h.up);
@@ -54,7 +54,7 @@ function slope(f, hex, e, r, y0, y1, pits = [], over = 0.42) {
   for (const [t0, t1, s0, s1] of pits) {
     cell(from, t0, 0, 1); cell(t0, t1, 0, s0); cell(t0, t1, s1, 1); from = t1;
     const y = h(s0) - 0.1, q = [P(t0, s0), P(t1, s0), P(t1, s1), P(t0, s1)];
-    f.quad(DECK, ...q.map((c) => V(c, y)), [0, 1, 0]); f.quad(WHITE, V(q[3], y), V(q[2], y), V(q[2], h(s1)), V(q[3], h(s1)), N(e));
+    f.quad(DECK, ...q.map((c) => V(c, y)), [0, 1, 0]); f.quad(WHITE, V(q[3], y), V(q[2], y), V(q[2], h(s1)), V(q[3], h(s1)), N(e)); f.quad(hex, V(q[0], y), V(q[1], y), V(q[1], h(s0)), V(q[0], h(s0)), N(e).map((v) => -v));
     for (const [i, j, d] of [[0, 3, D], [1, 2, D.map((v) => -v)]]) f.quad(hex, V(q[i], y), V(q[j], y), V(q[j], h(s1)), V(q[i], h(s0)), d);
     const back = edge(q[3], q[2]), n = Math.max(1, Math.round(back.len / 1.8)), top = Math.min(2, h(s1) - y - 0.35); if (top > 0.9) for (const t of spread(0, back.len, n)) f.window(...at(back, t), ...e.n, y + 0.1, 1.3, top, { frame: WHITE, bar: WHITE, fw: 0.05, out: 0.02, bars: [1, 0], depth: 0, lit: 0.3 });
   }
@@ -66,7 +66,7 @@ function build(p, f, drop) {
   const string = (e, y0, y1, d, hex, a = 0, b = 0) => f.block(...at(e, (e.len + b - a) / 2), ...e.n, e.len + a + b, y0, y1, d, hex);
   const ground = (e, t) => p.ground(...at(e, t, 0.5));
   /** Plain windows on a wall to the yard. */
-  const rear = (e, sills, sash) => { for (const t of spread(0, e.len, Math.max(1, Math.round(e.len / 3.4)))) for (const y of sills) if (y > ground(e, t) + 0.7) f.window(...at(e, t), ...e.n, y, 1.5, 1.6, { ...pane(sash), depth: 0, bars: [1, 1] }); };
+  const rear = (e, sills, sash, along = spread(0, e.len, Math.max(1, Math.round(e.len / 3.4)))) => { for (const t of along) for (const y of sills) if (y > ground(e, t) + 0.7) f.window(...at(e, t), ...e.n, y, 1.5, 1.6, { ...pane(sash), depth: 0, bars: [1, 1] }); };
   const chimney = ([x, z], w, d, y, h) => { p.prism([[x - w / 2, z + d / 2], [x + w / 2, z + d / 2], [x + w / 2, z - d / 2], [x - w / 2, z - d / 2]], y - 1.4, y + h, CHIMNEY); };
 
   const ridgeOf = (a, d, s = 0.58) => [a[0] + (d[0] - a[0]) * s, a[1] + (d[1] - a[1]) * s];
@@ -101,7 +101,8 @@ function build(p, f, drop) {
   function corner() {
     const { wall: BRICK, sill, pitch, tall, eave, yeave, ridge, shop } = C, o = { ...pane(BLACK), bars: [1, 0] }, top = sill + 4 * pitch + tall;
     const rows = [0, 1, 2, 3, 4].map((k) => sill + k * pitch), F = front(f, FRONT), S = front(f, SIDE);
-    for (const e of [FRONT, SIDE]) { wall(e, PLINTH, -drop, 1.35); wall(e, BRICK, 1.35, eave); }
+    wall(FRONT, PLINTH, -drop, 1.35); wall(FRONT, BRICK, 1.35, eave);
+    for (let k = 0; k < 4; k++) { const a = SIDE.len * k / 4, b = SIDE.len * (k + 1) / 4, foot = Math.max(1.35, ground(SIDE, b) + 0.4); field(f, SIDE, PLINTH, a, b, -drop, foot); field(f, SIDE, BRICK, a, b, foot, eave); } // the pavement rises
     for (const [e, a, b] of [[FRONT, 0, 0.26], [SIDE, 0, 0]]) { string(e, C.string - 0.14, C.string + 0.08, 0.26, BLACK, a, b); string(e, C.string - 0.3, C.string - 0.14, 0.12, BRICK, a, a ? b : 0); string(e, top + 0.95, top + 1.07, 0.06, BRICK); string(e, top + 1.2, top + 1.32, 0.1, BRICK); string(e, eave - 0.14, eave, 0.5, BLACK, 0, e === FRONT ? 0.5 : 0); }
     const column = (H, t, w = 1.2) => { for (const y of rows) H.window(t, y, w, tall, o); H.window(t, top + 1.42, 0.85, 0.48, { ...o, bars: [0, 0], fw: 0.05 }); };
     /** A column of glass doors, each with a small balcony that bows out behind an iron railing; the lowest is a window. */
@@ -110,7 +111,7 @@ function build(p, f, drop) {
       rows.forEach((y, k) => {
         if (!k) { H.window(t, y, 1.1, tall, o); return; }
         const y0 = y - 0.82; H.window(t, y0 + 0.08, 1.1, y + tall - y0 - 0.08, o);
-        p.prism([...ring], y0 - 0.2, y0, BLACK); f.quad(BLACK, V(ring[0], y0 - 0.2), V(ring[2], y0 - 0.2), V(ring[6], y0 - 0.2), V(ring[8], y0 - 0.2), [0, -1, 0]); f.quad(BLACK, V(ring[2], y0 - 0.2), V(ring[3], y0 - 0.2), V(ring[5], y0 - 0.2), V(ring[6], y0 - 0.2), [0, -1, 0]);
+        p.prism([...ring], y0 - 0.2, y0, BLACK);
         for (let i = 0; i < 8; i++) {
           const q = edge(ring[i], ring[i + 1]), n = [q.n[0], 0, q.n[1]], a = V(q.a, 0), b = V(q.b, 0), Q = (v, h) => [v[0], y0 + h, v[2]];
           for (const s of [1, -1]) { f.quad(IRON, Q(a, 0), Q(b, 0), Q(b, 0.5), Q(a, 0.5), n.map((v) => v * s)); f.quad(IRON, Q(a, 0.97), Q(b, 0.97), Q(b, 1.02), Q(a, 1.02), n.map((v) => v * s)); f.quad(IRON, Q(a, 0.72), Q(b, 0.72), Q(b, 0.745), Q(a, 0.745), n.map((v) => v * s)); }
@@ -126,25 +127,25 @@ function build(p, f, drop) {
     // the entrance: a stepped frame of stone round an oak door
     for (const [k, w] of [[0, 2.5], [1, 2.15], [2, 1.85]]) { for (const s of [-1, 1]) F.block(MID + s * (w / 2 - 0.12), 0.24, -0.4, shop - k * 0.2, 0.16 - k * 0.05, STONE); F.block(MID, w, shop - 0.24 - k * 0.2, shop - k * 0.2, 0.16 - k * 0.05, STONE); }
     door(p, F, MID, 1.34, shop - 0.66, { frame: OAK, glass: OAK, bar: OAK, fw: 0.05 });
-    F.drain(MID + 1.75, -drop, eave - 0.4, PIPE, 0.12);
+    F.drain(MID + 1.5, -drop, eave - 0.4, PIPE, 0.12);
 
     for (const t of SOUTH) column(S, t); for (const t of ROUND_S) balconies(S, t);
     for (const [t, w] of SHOPS_S) pane1(S, t, w, w > 3 ? 3 : 1);
-    door(p, S, GATE_S, 1.45, shop - 0.5, { frame: OAK, glass: OAK, bar: OAK, fw: 0.1 });
+    gateway(S, GATE_S);
     S.drain(0.95, -drop, eave - 0.4, PIPE, 0.12); S.drain(BOX[0] - 0.25, -drop, eave - 0.4, PIPE, 0.12);
     { // the part that stands forward over the pavement from the first floor up, on a corbel in two steps
       const [t0, t1, d] = BOX, m = (t0 + t1) / 2, foot = C.string - 1.05, head = top + 0.95, B = edge(at(SIDE, t0, d), at(SIDE, t1, d)), H = front(f, B);
       const ring = (k) => [at(SIDE, t0 - k, 0), at(SIDE, t0 - k, d + k), at(SIDE, t1 + k, d + k), at(SIDE, t1 + k, 0)].reverse();
-      p.prism(ring(0), foot, head, BRICK); f.quad(BRICK, ...ring(0).map((q) => V(q, foot)), [0, -1, 0]); p.prism(ring(0.08), head, head + 0.1, BLACK); p.prism(ring(0.06), C.string - 0.14, C.string + 0.08, BLACK); f.quad(BLACK, ...ring(0.06).map((q) => V(q, C.string - 0.14)), [0, -1, 0]);
+      p.prism(ring(0), foot, head, BRICK); p.prism(ring(0.08), head, head + 0.1, BLACK); p.prism(ring(0.06), C.string - 0.14, C.string + 0.08, BLACK);
       S.block(m, t1 - t0 - 0.5, foot - 0.4, foot, 0.4, STONE);
       for (const y of rows) H.window(m - t0, y, 3.1, tall - 0.1, { ...o, bars: [5, 0] });
-      S.window(m, 1.3, 3, foot - 0.5 - 1.3, { ...o, bars: [1, 0], depth: 0.3, lit: 0.9, shop: true });
+      const y = Math.max(ground(SIDE, m - 1.5), ground(SIDE, m + 1.5)) + 0.35; S.window(m, y, 3, foot - 0.5 - y, { ...o, bars: [1, 0], depth: 0.3, lit: 0.9, shop: true });
     }
 
     // the yard
-    for (const e of [INNER, NORTH]) { wall(e, YARD, -drop, yeave); rear(e, [3.2, ...rows], BLACK); string(e, yeave - 0.12, yeave, 0.35, C.back); }
+    for (const e of [INNER, NORTH]) { wall(e, YARD, -drop, yeave); rear(e, [3.2, ...rows], BLACK, e === INNER ? [1.6, 9.9] : undefined); string(e, yeave - 0.12, yeave, 0.35, C.back); }
     wall(EAST, BRICK, -drop, eave);
-    p.prism([...STAIRS], -drop, eave - 0.6, YARD, C.roof);
+    p.prism([...STAIRS], -drop, eave - 0.6, YARD, C.roof); { const e = edge(STAIRS[1], STAIRS[2]); for (const y of rows) f.window(...at(e, e.len / 2), ...e.n, y - pitch / 2, 1.1, 1.3, { ...o, depth: 0 }); }
 
     // two wings under one ridge, which turns with the house; hipped at the street corner
     const r = ridgeOf(W[4], Y[4], 0.52), K = [r[0], NORTH.a[1] + 5.9], X = [SE[0], K[1]], turn = K[1] - W[4][1];
