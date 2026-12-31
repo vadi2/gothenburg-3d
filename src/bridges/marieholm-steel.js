@@ -43,14 +43,17 @@ export function drawMarieholmSteel(structure, deckY, ground) {
 function drawBox({ wide, colour, ...ends }, structure, deckY, ground) {
   const f = spanOf(ends), field = (f.length - 2 * END) / FIELDS, half = wide / 2;
   const [y0, y1] = [0, f.length].map((s) => { const [x, , z] = at(f, s, 0, 0); return deckY(x, z, true); });
+  // The sides are straight; the floor follows the track, which does not climb as evenly.
   const p = (s, o, up) => at(f, s, o, y0 + (y1 - y0) * s / f.length + up);
+  const q = (s, o, up) => { const [x, , z] = at(f, s, o, 0), [x0, , z0] = at(f, s, 0, 0); return [x, deckY(x0, z0, true) + up, z]; };
   const nodes = Array.from({ length: FIELDS + 1 }, (_, i) => END + i * field), bar = (a, b, w, c = colour) => structure.beam(a, b, w, w, c);
   for (const o of [-half, half]) {
     bar(p(0, o, LOW), p(f.length, o, LOW), CHORD);
     bar(p(END, o, HIGH), p(f.length - END, o, HIGH), CHORD);
     bar(p(0, o, LOW), p(END, o, HIGH), CHORD); bar(p(f.length, o, LOW), p(f.length - END, o, HIGH), CHORD);
     nodes.forEach((s, i) => {
-      bar(p(s, o, LOW), p(s, o, HIGH), UPRIGHT);
+      const side = p(s, o, LOW), beam = q(s, o, LOW);
+      bar(side[1] < beam[1] ? side : beam, p(s, o, HIGH), UPRIGHT);
       if (i < FIELDS) { const down = i < FIELDS / 2; bar(p(s, o, down ? HIGH : LOW), p(s + field, o, down ? LOW : HIGH), SLANT); } // down towards the middle
     });
   }
@@ -58,8 +61,8 @@ function drawBox({ wide, colour, ...ends }, structure, deckY, ground) {
     bar(p(s, -half, HIGH), p(s, half, HIGH), i % FIELDS ? UPRIGHT * 0.7 : CHORD);
     if (i < FIELDS) for (const o of [-half, half]) bar(p(s, o, HIGH), p(s + field, -o, HIGH), THIN);
   });
-  // The floor: beams across at every upright, and the plates to walk on beside the track. It follows the track, which does not climb as evenly as the sides do.
-  const floor = [0.3, ...nodes, f.length - 0.3], q = (s, o, up) => { const [x, , z] = at(f, s, o, 0), [x0, , z0] = at(f, s, 0, 0); return [x, deckY(x0, z0, true) + up, z]; };
+  // The floor: beams across at every upright, and the plates to walk on beside the track.
+  const floor = [0.3, ...nodes, f.length - 0.3];
   for (const s of floor) bar(q(s, -half, LOW), q(s, half, LOW), 0.22, 'girder');
   for (const o of [-2.2, 2.2]) for (const [up, turn] of [[-0.12, 1], [-0.16, -1]]) for (let i = 1; i < floor.length; i++) { const [a, b] = [floor[i - 1], floor[i]]; structure.quad(...q(a, o - 0.55 * turn, up), ...q(a, o + 0.55 * turn, up), ...q(b, o + 0.55 * turn, up), ...q(b, o - 0.55 * turn, up), 'girder'); }
   return [0, f.length].map((s) => {
