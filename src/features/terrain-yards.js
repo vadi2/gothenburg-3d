@@ -13,6 +13,7 @@ import { indexGreen } from './terrain-tree-beds.js';
 import { layersOf } from '../core/spare-time.js';
 import { DEPOTS } from '../yards/goods-rows.js';
 import { far, YARD } from '../yards/far.js';
+import { near } from '../yards/near.js';
 import { GOODS as BRUNNSBO_GOODS, PAINTS, WORKS as BRUNNSBO_WORKS } from '../yards/brunnsbo-works.js';
 import { GOODS as KROKSLATT_GOODS, WORKS as KROKSLATT_WORKS } from '../yards/krokslatt-yards.js';
 import { GOODS as OLD_RIVER_GOODS, WORKS as OLD_RIVER_WORKS } from '../yards/old-river-yards.js';
@@ -33,7 +34,8 @@ import { WORKS as GULLBERG_WORKS } from '../yards/gullberg-concrete.js';
 import { SANDARNA_GOODS, SANDARNA_WORKS } from '../yards/sandarna-yards.js';
 import { GOODS as TUVEVAGEN_GOODS, WORKS as TUVEVAGEN_WORKS } from '../yards/tuvevagen-works-yard.js';
 
-const GOODS = [...BRUNNSBO_GOODS, ...SANDARNA_GOODS, ...FERRY_GOODS, ...FREIGHT_GOODS, ...SLATTA_GOODS, ...LAST_GOODS, ...TUVE_GOODS, ...TUVEVAGEN_GOODS, ...RAILWAY_GOODS, ...NORTH_RAILWAY_GOODS, ...OLD_RIVER_GOODS, ...KROKSLATT_GOODS, ...RINGON_GOODS, ...RINGON_YARD_GOODS, ...OLD_IRON_GOODS, ...QUAY_GOODS, ...STATION_GOODS, ...STORE_GOODS], WORKS = [...STORE_WORKS, ...STATION_WORKS, ...BRUNNSBO_WORKS, ...SANDARNA_WORKS, FERRY_WORKS, ...FREIGHT_WORKS, ...SLATTA_WORKS, ...LAST_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...RAILWAY_WORKS, ...NORTH_RAILWAY_WORKS, ...OLD_RIVER_WORKS, ...KROKSLATT_WORKS, ...RINGON_WORKS, ...RINGON_YARD_WORKS, ...OLD_IRON_WORKS, ...QUAY_WORKS, ...GULLBERG_WORKS]; // where a photo says what stands there
+// A new place is a file in yards/near/, not a name here: yards/near.js.
+const GOODS = [...BRUNNSBO_GOODS, ...SANDARNA_GOODS, ...FERRY_GOODS, ...FREIGHT_GOODS, ...SLATTA_GOODS, ...LAST_GOODS, ...TUVE_GOODS, ...TUVEVAGEN_GOODS, ...RAILWAY_GOODS, ...NORTH_RAILWAY_GOODS, ...OLD_RIVER_GOODS, ...KROKSLATT_GOODS, ...RINGON_GOODS, ...RINGON_YARD_GOODS, ...OLD_IRON_GOODS, ...QUAY_GOODS, ...STATION_GOODS, ...STORE_GOODS, ...near('GOODS')], WORKS = [...STORE_WORKS, ...STATION_WORKS, ...BRUNNSBO_WORKS, ...SANDARNA_WORKS, FERRY_WORKS, ...FREIGHT_WORKS, ...SLATTA_WORKS, ...LAST_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...RAILWAY_WORKS, ...NORTH_RAILWAY_WORKS, ...OLD_RIVER_WORKS, ...KROKSLATT_WORKS, ...RINGON_WORKS, ...RINGON_YARD_WORKS, ...OLD_IRON_WORKS, ...QUAY_WORKS, ...GULLBERG_WORKS, ...near('WORKS')]; // where a photo says what stands there
 const LEVELS = { standard: { large: 230, small: 100 }, cinematic: { large: 420, small: 190 } }; // m to which they are drawn
 const ROOM = 220;       // at most this many of each kind, or its own `room`
 const STEP = 6;         // m the camera may move before the nearest are chosen again

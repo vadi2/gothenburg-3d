@@ -8,12 +8,14 @@ import { fillHogsboDeck } from '../traffic/hogsbo-deck.js';
 import { fillKungstorget, onKungstorget } from '../traffic/kungstorget.js';
 import { fillQuay, onQuay, quayGround } from '../traffic/quay-row.js';
 import { fillSkanstorget, onSkanstorget } from '../traffic/skanstorget.js';
+import { ASIDE, surveyLines } from '../traffic/survey-lines.js';
 import { KERBED } from '../core/road-width.js';
 import { nearKerb } from '../core/near-kerb.js';
 
 const NO_CARS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']);
 const BESIDE = 2.7, NEAR = 4;    // m from the carriageway to the bays: up to this they lie right at it, along streets with a pavement and along others
 const OUT = 1.6;                 // m: as far as a row moves back where the street of the game is wider than the real one
+const SHORTER = 1, NARROWER = 0.25; // m that bays lose at most between a wall and the street, side by side and end to end: there are cars that fit
 const NOSE = 0.2; // m that a row moved off the street stays behind its edge: a long car sticks out of its bay a little
 const SIDES = Array.from({ length: 16 }, (_, i) => i / 7.5 - 1).flatMap((b) => [[0.9, b * 0.97], [-0.9, b * 0.97]]); // points along a car's sides, in halves of its width and length, closer together than a parapet is thick (0.3 m): its corners can lie beyond one
 const TRACK = 1.7;               // m from the middle of a track: a tram is 2.65 m wide
@@ -39,7 +41,7 @@ export default {
       }
       if (!data) return;
       job ??= arrange(ctx, data, tracks);
-      ctx.spare(() => { const { done, value } = job.next(); if (done) { ctx.bays = value; ctx.baysComing = false; } return done; });
+      ctx.spare(() => { const { done, value } = job.next(); if (done) { ctx.bays = value; ctx.baysComing = false; } return done || value === 'wait'; });
     });
     ctx.parking.push(function* (cars, pick, found) { if (ctx.bays) yield* fill(ctx, cars, pick, found); });
   },
@@ -48,21 +50,31 @@ export default {
 /** Generator: every row with its front, and ctx.bays: { rows, mouth(x, z): no kerb and no pavement here, on(x, z): the asphalt of a row, bare(x, z): a kerb but no pavement }. */
 function* arrange(ctx, data, tracks) {
   const rows = [], mouths = new Grid(20), laid = new Grid(20), within = (grid) => (x, z) => grid.at(x, z).some((q) => pointInRing(x, z, q));
+  const survey = yield* surveyLines(ctx);
   let count = 0;
   for (const [x0, y0, x1, y1, n, long10, wide10, turn] of data) {
     if (++count % 20 === 0) yield;
-    const a = (turn * Math.PI) / 180, lx = Math.cos(a), lz = -Math.sin(a), long = long10 / 10, wide = wide10 / 10; // l: along the bays
+    const a = (turn * Math.PI) / 180, lx = Math.cos(a), lz = -Math.sin(a); // l: along the bays
+    let long = long10 / 10, wide = wide10 / 10;
     let dx = (x1 - x0) / 10, dz = -(y1 - y0) / 10;
     const span = Math.hypot(dx, dz), step = n > 1 ? span / (n - 1) : wide;
     if (n > 1) { dx /= span; dz /= span; } else { dx = -lz; dz = lx; }
     const lined = Math.abs(dx * lx + dz * lz) > 0.75; // end to end along the street, or side by side
     let nx = -dz, nz = dx; // from the front to the back
-    const across = Math.abs(nx * lx + nz * lz), half = lined ? wide / 2 : (long * across + wide * Math.sqrt(Math.max(0, 1 - across * across))) / 2;
+    const across = Math.abs(nx * lx + nz * lz);
+    let half = lined ? wide / 2 : (long * across + wide * Math.sqrt(Math.max(0, 1 - across * across))) / 2;
     const cx = (x0 + x1) / 20, cz = -(y0 + y1) / 20;
     if (onQuay(cx, cz) || onSkanstorget(cx, cz) || onKungstorget(cx, cz)) continue; // quay-row.js, skanstorget.js and kungstorget.js have them
     const edge = (x, z) => { const r = nearKerb(ctx, x, z, 14, drivable); return r ? { gap: r.dist - (r.seg.width || 4) / 2, seg: r.seg } : null; };
     const one = edge(cx - nx * half, cz - nz * half), two = edge(cx + nx * half, cz + nz * half);
     if (two && (!one || two.gap < one.gap)) { nx = -nx; nz = -nz; }
+    // The survey's walls, fences and hedges. pushed: m that a bay moves away from one behind it, which is `side` 1, or before it, -1.
+    const pushed = (x, z, side = 1) => {
+      const turned = lx * nx + lz * nz < 0 ? -side : side, [bx, bz, deep, broad] = lined ? [nx * side, nz * side, wide, long] : [lx * turned, lz * turned, long, wide]; // b: from the front of a bay to its back
+      return survey.pushed(x - (bx * deep) / 2, z - (bz * deep) / 2, bx, bz, deep, broad) * (bx * nx + bz * nz) * side;
+    };
+    const cut = (side) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * step).filter((e) => pushed(cx + dx * e, cz + dz * e, side) === Infinity).length;
+    if (cut(1) > n / 2 && cut(-1) < cut(1)) { nx = -nx; nz = -nz; } // it stands between them and that street: nobody drives in from there
     // Bay by bay: many rows follow a bend.
     const bays = [];
     let into = 0;
@@ -74,8 +86,15 @@ function* arrange(ctx, data, tracks) {
     }
     if (into > OUT) continue; // the street of the game covers them
     if (into > 0) into += NOSE;
-    for (const b of bays) { b.x += nx * into; b.z += nz * into; if (b.gap !== null) b.gap += into; }
-    for (const b of bays) b.free = clear(ctx, tracks, b, lx, lz, long, wide);
+    // The row moves away from a wall right behind it, as far as there is room in front. Is that too little, as the street of the game is wider, the bays get shorter, if it is so for a third of them. One with a wall further in is left out.
+    const room = Math.max(0, Math.min(ASIDE, ...bays.map((b) => (b.gap === null ? ASIDE : b.gap + into - NOSE))));
+    const needs = bays.map((b) => pushed(b.x + nx * into, b.z + nz * into)), tight = needs.filter((by) => by > room && by <= room + (lined ? NARROWER : SHORTER));
+    const by = Math.max(0, ...needs.filter((by) => by <= room), ...(tight.length >= n / 3 ? tight : [])), less = Math.max(0, by - room);
+    into -= by - less / 2; // the front of shorter ones stays where it is
+    if (lined) wide -= less; else long -= less / across;
+    half -= less / 2;
+    for (const b of bays) { b.x += nx * into; b.z += nz * into; if (b.gap !== null) b.gap += into + less / 2; }
+    for (const b of bays) b.free = !pushed(b.x, b.z) && clear(ctx, tracks, b, lx, lz, long, wide);
     const row = { key: fillKey([x0, y0, x1, y1]), bays, dx, dz, nx, nz, lx, lz, long, wide, step, half, lined };
     rows.push(row);
     for (const q of split(row).flatMap(quadsOf)) {

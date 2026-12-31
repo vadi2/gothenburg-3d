@@ -5,8 +5,10 @@
 // Usage: node tests/bike-routes.mjs [outDir] [--list]     Every place found goes to <outDir>/bike-routes.json.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
+import { flatToXZArray } from '../src/core/geo.js';
+import { pathJoints, slopedPath } from '../src/core/path-joints.js';
 import { pathRise } from '../src/core/path-rise.js';
-import { dividedPath, KERBED, linesOf } from '../src/core/road-width.js';
+import { dividedPath, KERBED, linesOf, roadWidth } from '../src/core/road-width.js';
 import { near } from './lib/near.mjs';
 import { underStreets } from './lib/under-streets.mjs';
 
@@ -228,4 +230,19 @@ for (const [what, got, want] of [
   if (!ok) bad++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} a cycle path ${what}${ok ? '' : `: ${got.join(' ') || 'nothing'}, expected ${want || 'nothing'}`}`);
 }
+// Where a path goes on wider, or with its line further to one side, edges and lines run over along a slope: they arrive where the next path has them.
+const gaps = [];
+for (const [s, ends] of pathJoints(segments)) {
+  const { xz, lines, wedges } = slopedPath(s, flatToXZArray(s.p), ends);
+  ends.forEach((next, end) => {
+    if (!next) return;
+    const x = xz.at(end ? -2 : 0), z = xz.at(end ? -1 : 1), wide = roadWidth(next.o) / 2;
+    const reach = Math.max(roadWidth(s) / 2, ...wedges.flatMap((w) => { const i = end ? w.halves.length - 1 : 0, far = Math.hypot(w.xz[2 * i] - x, w.xz[2 * i + 1] - z); return far < wide + 1 ? [far + w.halves[i] * Math.hypot(1, w.slants[i])] : []; }));
+    const theirs = linesOf(next.o), off = Math.max(0, ...lines.at(end ? -1 : 0).map((l) => { const o = theirs.find((q) => !q.gap === !l.gap); return o && dividedPath(s) && dividedPath(next.o) && !s.s && !next.o.s ? Math.abs(Math.abs(end ? l.to : l.off) - Math.abs(o.off)) : 0; }));
+    if (wide - reach > 0.16 || off > 0.16) gaps.push(`${x.toFixed(0)},${z.toFixed(0)}`);
+  });
+}
+const widthsOk = !gaps.length && pathJoints(segments).size > 150; // 211 on 31 December
+if (!widthsOk) bad++;
+console.log(`${widthsOk ? 'ok  ' : 'FAIL'} ${pathJoints(segments).size} cycle paths slope to the width or the line of the next (more than 150), ${gaps.length} of them short of it ${gaps.slice(0, 8).join(' ')}`);
 process.exit(bad ? 1 : 0);

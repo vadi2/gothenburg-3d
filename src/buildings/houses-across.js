@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-let across = null; // one for the houses and the shops
+let across = null; // one for the houses, the shops and the landmarks
 
 /**
  * The street fronts that window panes mirror: three photographed houses side by side, see pipeline/build_houses_across.py.
