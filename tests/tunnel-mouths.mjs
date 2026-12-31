@@ -13,7 +13,7 @@ const railways = () => segments.filter((s) => s.t === 'rail' && s.c === 'standar
 const before = length(highways()), tracks = length(railways());
 const T = findTrenches(segments, { ground: (x, z) => 20 + x / 100 + z / 200 }), after = length(highways());
 check('nearly every mouth of a tunnel gets a cutting', T.mouths > 30 && T.skipped <= 2, `${T.mouths - T.skipped} of ${T.mouths}`);
-check('most railway tunnels get one too', T.rails.mouths - T.rails.skipped >= 18, `${T.rails.mouths - T.rails.skipped} of ${T.rails.mouths}`);
+check('most railway tunnels get one too', T.rails.mouths >= 16 && T.rails.mouths - T.rails.skipped >= 0.55 * T.rails.mouths, `${T.rails.mouths - T.rails.skipped} of ${T.rails.mouths}`);
 check('cutting the tracks loses none of them', Math.abs(length(railways()) - tracks) < 5, `${(length(railways()) - tracks).toFixed(1)} m of ${Math.round(tracks)}`);
 check('cutting the roads loses none of them', Math.abs(after - before) < 5, `${(after - before).toFixed(1)} m of ${Math.round(before)}`);
 

@@ -4,7 +4,7 @@ import { C, KIND, paint } from '../../core/landmark-kit.js';
 
 const BRICK = paint('#b0a683', KIND.yellow + 64), STONE = paint('#b1aba0', KIND.granite + 96), SHAFT = '#918d86', VEINED = paint('#a6a29c', KIND.granite + 64), DARK = paint('#262328', 'enamel');
 const PANE = paint('#35414b', 'paneLit'), FOYER = paint('#3a4148', 'paneRoom'), OAK = '#8a4f22', SASH = '#d9d5c8', GILT = '#a8823a';
-const ROOF = paint('#565447', 'copper'), EDGE = paint('#6f8a7c', 'copper'), SHEET = paint('#3f4540', 'copper');
+const ROOF = paint('#64796d', 'copper'), PALE_ROOF = paint('#8fb3a2', 'copper'), LANTERN = paint('#9cc5b1', 'copper'), EDGE = paint('#6f8a7c', 'copper'), SHEET = paint('#3f4540', 'copper');
 const LIT = paint('#efeee8', KIND.rim + 32), CASE = paint('#2c3036', KIND.rim + 32), SOFFIT = paint('#c9a45c', KIND.brick + 32); // The pillars' stone is lit from its foot after dark; light lines, poster cases (dark glass by day) and the gilded ceiling over the doors
 const PALE = paint('#b4b0a8', KIND.granite + 64), GREYER = paint('#96928c', KIND.granite + 64); // veins in the marble
 const FIGURE = paint('#a59a84', 'ochre'), STEEL = paint('#a9adae', KIND.gold + 32), HANDLE = '#a8281e', JOINT = '#4a4642', BRASS = paint('#8a6a34', KIND.brick + 32), SPRUCE = '#2f4a30', TWIG = '#3f5f3a';
@@ -29,6 +29,8 @@ export function buildTheatre(THREE, p, drop, ring, { face, letters, lights }) {
   const wing = ring.filter(([, z]) => z < 88).map(([x, z]) => [Math.min(x, z > 48 && x > -50 ? BACK : x), Math.min(z, 87.5)]).filter(([x, z], i, all) => { const q = all[(i + 1) % all.length]; return Math.hypot(q[0] - x, q[1] - z) > 0.3; });
   p.prism(p.grow(wing, 0.12), -drop, 0.7, C.graniteDark, C.graniteDark);
   p.prism(wing, 0.7, REST, BRICK, ROOF); p.prism(p.grow(wing, 0.28), REST - 0.12, REST + 0.12, EDGE, ROOF);
+  const FELT = paint('#35373a', 'roofing'), felt = (r) => p.prism(r, REST + 0.1, REST + 0.18, FELT, FELT); // black and flat: the low east wing, and a strip beside the tower
+  felt([[-97, 40.2], [-123.9, 40.2], [-125.4, 29.8], [-78, 23.6], [-78, 34.5], [-97, 34.5]]); felt([[-82, 53.5], [-82, 34.5], [-75, 34.5], [-75, 53.5]]);
   const mid = wing.reduce(([a, b], [x, z]) => [a + x / wing.length, b + z / wing.length], [0, 0]);
   wing.forEach((a, i) => {
     const b = wing[(i + 1) % wing.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor(l / 3.7);
@@ -45,12 +47,13 @@ export function buildTheatre(THREE, p, drop, ring, { face, letters, lights }) {
 
   // The house, and the tower over the stage with its row of green roof lights.
   block(-88, -53, REST, 17.8, 54, 84, BRICK); block(-88.3, -52.7, 17.8, 18.05, 53.7, 84.3, EDGE); block(-88.1, -52.9, 18.05, 18.15, 53.9, 84.1, ROOF);
-  block(-94, -76, REST, 26, 55, 84, BRICK); block(-94.3, -75.7, 26, 26.25, 54.7, 84.3, EDGE); block(-94.1, -75.9, 26.25, 26.35, 54.9, 84.1, ROOF);
+  block(-94, -76, REST, 26, 55, 84, BRICK); block(-94.3, -75.7, 26, 26.25, 54.7, 84.3, EDGE); block(-94.1, -75.9, 26.25, 26.35, 54.9, 84.1, PALE_ROOF);
   for (const z of [59, 65.7, 73.3, 80]) sash(-76, z, 1, 0, 20.6, 1.3, 1.7);
   for (const x of [-90, -85, -80]) { sash(x, 84, 0, 1, 20.6, 1.1, 1.6); sash(x, 55, 0, -1, 20.6, 1.1, 1.6); }
-  block(-90, -80, 26.3, 28.1, 60, 79, PANE); block(-90.4, -79.6, 28.1, 28.4, 59.6, 79.4, EDGE);
-  for (let i = 0; i <= 14; i++) for (const x of [-90, -80]) box(0.16, 1.8, 0.14, EDGE, x, 27.2, 60 + (19 * i) / 14);
-  for (let i = 0; i <= 7; i++) for (const z of [60, 79]) box(0.14, 1.8, 0.16, EDGE, -90 + (10 * i) / 7, 27.2, z);
+  // Along its front edge a long narrow lantern, as in the city's aerial photo of 2025; how high it stands is a guess.
+  block(-82.4, -77.6, 26.3, 28.1, 59, 81, PANE); block(-82.8, -77.2, 28.1, 28.4, 58.6, 81.4, LANTERN);
+  for (let i = 0; i <= 16; i++) for (const x of [-82.4, -77.6]) box(0.16, 1.8, 0.14, EDGE, x, 27.2, 59 + (22 * i) / 16);
+  for (let i = 0; i <= 3; i++) for (const z of [59, 81]) box(0.14, 1.8, 0.16, EDGE, -82.4 + (4.8 * i) / 3, 27.2, z);
   for (const [x, z] of [[-59, 60], [-59, 70], [-59, 79], [-70, 62], [-70, 76]]) { box(1.5, 0.5, 1.5, SHEET, x, 18.3, z); cyl(0.5, 0.9, 0.22, 4, C.white, x, 18.65, z); }
 
   // The front house: veined stone below, an open row of pillars and columns with the foyer's glass behind them, brick above.
@@ -62,6 +65,10 @@ export function buildTheatre(THREE, p, drop, ring, { face, letters, lights }) {
   block(BACK - 0.2, FRONT + 0.4, TOP, TOP + 0.24, Z0 - 0.4, Z1 + 0.4, EDGE);
   { const y = TOP + 0.24, t = 17.3, [a, b, c, d] = [BACK - 0.1, FRONT + 0.32, Z0 - 0.32, Z1 + 0.32], m = (a + b) / 2, e = c + 8.6, g = d - 8.6;
     p.tris([b, y, d, b, y, c, m, t, e, b, y, d, m, t, e, m, t, g, a, y, c, a, y, d, m, t, g, a, y, c, m, t, g, m, t, e, a, y, d, b, y, d, m, t, g, b, y, c, a, y, c, m, t, e], ROOF); }
+  { // On its back a square house of copper under a low pointed roof, the palest of all from above.
+    const [a, b, c, d] = [-51, -42.4, 62, 78.6], y = 19.2, m = (a + b) / 2, t = 20.5;
+    block(a, b, REST, y, c, d, LANTERN); p.tris([b, y, d, b, y, c, m, t, c + 4.3, b, y, d, m, t, c + 4.3, m, t, d - 4.3, a, y, c, a, y, d, m, t, d - 4.3, a, y, c, m, t, d - 4.3, m, t, c + 4.3, a, y, d, b, y, d, m, t, d - 4.3, b, y, c, a, y, c, m, t, c + 4.3], LANTERN);
+  }
   block(BACK - 0.4, BACK + 2, 0, 17.2, 87, Z1 + 0.35, BRICK); block(BACK - 0.5, BACK + 2.1, 17.2, 17.4, 86.9, Z1 + 0.45, EDGE); // chimney where the two houses meet
 
   const pillar = (x, z) => block(x - 0.42, x + 0.42, FOOT, HEAD, z - 0.42, z + 0.42, STONE);

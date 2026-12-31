@@ -3,6 +3,7 @@
 // No browser or build needed: node tests/by-hisingsbron.mjs
 import { readFileSync } from 'node:fs';
 import { BY_HISINGSBRON, drawByHisingsbron } from '../src/bridges/by-hisingsbron.js';
+import { inBasin } from '../src/bridges/ringon-basin.js'; // the boats there are not drawn: tests/ringon-basin.mjs
 import { liftTowers } from '../src/bridges/great.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { flatToXZArray, pointInRing } from '../src/core/geo.js';
@@ -44,6 +45,6 @@ const rings = BY_HISINGSBRON.map(({ p }) => [...flatToXZArray(p)]), spots = [...
 const hits = (x, z, r) => rings.some((ring) => pointInRing(x, z, ring)) || spots.some((p) => Math.hypot(p[0] - x, p[2] - z) < r);
 const { moored } = JSON.parse(readFileSync(new URL('../src/features/boats.data.json', import.meta.url))), LONG = [4.2, 7, 10, 18], kind = (t) => t & 3; // as kindOf in features/boats.js
 const lying = [];
-for (let i = 0; i < moored.length; i += 4) for (const t of [-0.5, -0.25, 0, 0.25, 0.5]) { const h = moored[i + 3] / 100, l = LONG[kind(moored[i])] * t, x = moored[i + 1] / 10 + Math.sin(h) * l, z = -moored[i + 2] / 10 - Math.cos(h) * l; if (hits(x, z, 1.5)) lying.push(place([x, 0, z])); }
+for (let i = 0; i < moored.length; i += 4) if (!inBasin(moored[i + 1] / 10, -moored[i + 2] / 10)) for (const t of [-0.5, -0.25, 0, 0.25, 0.5]) { const h = moored[i + 3] / 100, l = LONG[kind(moored[i])] * t, x = moored[i + 1] / 10 + Math.sin(h) * l, z = -moored[i + 2] / 10 - Math.cos(h) * l; if (hits(x, z, 1.5)) lying.push(place([x, 0, z])); }
 check('No moored boat lies in it', lying, `${moored.length / 4} boats`);
 process.exit(failed ? 1 : 0);
