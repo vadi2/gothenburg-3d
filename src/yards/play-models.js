@@ -3,6 +3,7 @@
 import { model, box, cyl } from '../features/street-models.js';
 import { grain, BARE, PAINTED } from '../core/board-look.js';
 import { PLIKTA_SORTS, BOARDS } from './plikta-models.js';
+import { GARDEN_SORTS } from './garden-play-models.js';
 
 const DEEP = 0.55;
 const STEEL = '#8d9498', CHAIN = '#6f777c', RUBBER = '#1d1f20', SAND = '#b9a57c', ROPE = '#33393f', SHEET = '#b4babd', WORN = '#7c705a';
@@ -180,7 +181,7 @@ export const SORTS = {
   pyramid: { make: pyramid, body: 2.15, room: 2.8, uneven: 0.4, bars: [[0, 0, 0, 0, 0.9]] },
   logs: { make: logs, body: 2.05, room: 2.3, uneven: 0.25, bars: [[-1.7, -0.5, -0.5, 0.45, 0.1], [-0.5, 0.45, 0.75, -0.35, 0.1], [0.75, -0.35, 1.7, 0.35, 0.1], [-0.9, 1.15, 0.34, 1.15, 0.16]] },
   bar: { make: bar, body: 1.05, room: 1.6, uneven: 0.25, bars: [[-1, 0, 1, 0, 0.07]] },
-  ...PLIKTA_SORTS,
+  ...PLIKTA_SORTS, ...GARDEN_SORTS,
 };
 
 /** Low timbers along lines [[x, y, z], [x, y, z]], half sunk into the ground, their top `up` m over it. */

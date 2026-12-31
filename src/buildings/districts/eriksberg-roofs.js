@@ -17,12 +17,17 @@ const roundHead = ([x, z], way) => {
   return [part('white', -2.9, 1.4, -half, half, 1.1), nose('white', half, end, 1.1), part('zinc', -2.6, 1.4, -half + 0.3, half - 0.3, 1.16), nose('zinc', half - 0.3, end - 0.3, 1.16)];
 };
 
-// The long white house by Sannegården's park: heads of the stairs in white, a terrace along the south side a step below them, the round end under blue-grey sheet.
+// The long white house by Sannegården's park: heads of the stairs in white, the round end under blue-grey sheet, half a metre higher than the rest. Before its top floor the terrace, with a screen between every two or three homes.
 const long = on([-2753, 114.9], [0.966, 0.257]);
 export const LONG_ROOF = [
   ...[14.9, 36, 56.1, 77].map((u) => long('white', u - 1.3, u + 1.3, -5.6, -1.2, 1.5)), long('white', 45, 46.4, -4.4, -1.6, 0.9),
-  long('concrete', 0.6, 79.5, -13.4, -10, 0.07), long('white', 0.4, 79.5, -10, -9.75, 0.8),
   { at: [-2674.8, 94.8, -2667.9, 96.1, -2665.2, 102.4, -2670.9, 105.6], skin: 'zinc', walls: 0.5 },
+];
+export const LONG_TERRACE = [10.2, 22, 39.9, 61.4].map((u) => long('white', u - 0.06, u + 0.06, -13.2, -10, 1.7));
+/** The tower beside it: `tops` for ../slope-works.js, two white hoods and a black one. */
+export const PARK_TOWER_TOPS = [
+  { kind: 'stack', w: 1.4, d: 1.4, up: 0.9, col: '#dfe1de', at: [-2787, 135.5, -2786.3, 138] },
+  { kind: 'stack', w: 1.6, d: 1.6, up: 0.6, col: '#2f3436', at: [-2792.4, 136.3] },
 ];
 
 /** The rows by the park, western wall at x, from z0 south to z1: over every home a square of dark glass by the western eaves. */
