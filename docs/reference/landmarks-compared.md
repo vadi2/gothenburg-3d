@@ -162,7 +162,7 @@ Photo balte; game 430,575 from 70 m up facing yaw 312. **A large round paved pla
   1.5 to 2.5 m high (a). From end to end: (249.4,419.4) to (254.8,424.8); (256,427) to (262,435); (263,436) to (269.5,444); (270.5,445.5) to (277.5,454.5); and (299,484) to (306,491.5); (307,493.5) to (313,501).
 - **Along the street side of each hedge a white line about half a metre wide**, broken in places: benches or a row of seats (a).
 - **Across from each, about 3 m nearer the street, a low narrow bed**, 7 to 9 m long and just under 1 m wide, dark earth in April. The floor between is of blue-grey slabs, not the pink-grey stones of the square.
-- *Game*: lawn to the edge of the pavement and a few small single benches in the grass.
+- *Game* since 31 December: the same (`src/features/landmarks-city/baltespannarna.js`, `src/yards/avenyn-walk.js`): hedges 2 m high, two long white benches before each, low flowers in the beds. What grows in the beds and the shape of the benches are guesses.
 
 ## Jubileumsbadet in Frihamnen
 Photo jubileumsbadet, June 2023; game -520,-1000 from 28 m up facing yaw 318. Mostly right: ring pier, pool and sauna are there. Left: the ring is a **raised white walkway with a railing**; the long piers are pale wood; the **sauna stands on tall concrete legs and is clad in pale grey-green sheet**, in the game rust-brown; the changing houses are grey with pointed roofs, not white; many bathers and young trees.
@@ -239,7 +239,7 @@ Photo [klippan-boats], July 2025. The red boarded house at the water and the whi
 Photo [roda-sten-hall], summer. One of the closest matches in the game: brick over a black foot, tall windows, black box over the door, the black annex, the bridge behind. Left:
 - **Built anew from photos of all four sides [roda-sten-sides]**: 15.6 m to the roof, annex 13.0 m and 4.6 x 6.2 m, tower 17.7 m (city's base map); mottled brown brick. The graffiti is made up.
 - **Two or three cars** stand at the left end; in the game none. (The terrace, its guests and the bicycles are there now.)
-- The ground is **plain grey-brown asphalt**, in the game pale setts. (From the bridge, 2025: pink-red ground west of the hall and graffiti over its lower half, see [bridges](bridges-and-highways.md).)
+- The ground is **plain grey-brown asphalt**, in the game too since 31 December. (From the bridge, 2025: pink-red ground west of the hall and graffiti over its lower half, see [bridges](bridges-and-highways.md).)
 - The annex stands in the middle of the west end; the pale patch near its top, where the plaster is gone, is one large field on the front, in the game several small ones.
 - The bridge tower is brown-grey `#6f5a4c`, a little darker than in the game.
 
