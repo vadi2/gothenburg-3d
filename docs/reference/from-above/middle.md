@@ -83,13 +83,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 ## T10: trams (1)
 - (-1390, 3090) 45 x 100 m: tram depot: in the game about ten tracks in brown ballast that fan out to the full width; in the photo the tracks lie sunk in a reddish paved yard and are hardly seen, and only the two running tracks have ballast. The steel portals over the yard are bigger in the photo.
 
-## T36: Nordstan, by Hisingsbron, Kvillebäcken (5)
-- (-790, -2455) 100 x 90 m: in the game scrub on bare ground with a loop of road in it; in the photo an asphalt yard packed with bright green lifting machines, without the loop.
-- (-955, -2321) 45 x 40 m: in the game a nearly empty yard; in the photo three rows of blue containers 35 to 45 m long.
-- (-369, -2354) 100 m patches: in the game bright green lawns with lobed, map-like edges lie on waste ground; in the photo rough grass or gravel without such edges. The same at (-725,-1201), (-560,-2090) and (-10,-2110).
-- (-250, -1705) tram depot yard: in the game patches of lawn between the tracks; in the photo asphalt all over, and a brown gravel strip of 100 m on the north side.
-- (-160, -1479) 45 x 65 m: in the game paving with four leaf-shaped scraps of green; in the photo a fenced field of grass.
-
 ## T39: Majorna, Masthugget (2)
 - (-1440, 990) 15 x 12 m: in the game the part of a roof that lies in shadow is pure black, like a hole: the terrace roof here is black from the shadow line on; in the photo shaded roofs stay grey-blue and readable. Same at (-1584,1095), (-1405,960).
 - (-2015, 1710) 90 x 90 m: top of the hill: in the game a flat green and red-brown meadow; in the photo grey bare rock and heather with scattered trees.
