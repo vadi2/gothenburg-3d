@@ -65,7 +65,7 @@ function* build(ctx) {
     pts.forEach((p, i) => { if (i) m += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z); if (p.d <= 0) { from = Math.min(from, m); to = m; } });
     if (to - from > 1) covered.set(s, [from < 1 ? -1 : from, to + 1]);
   }
-  /** How many metres of a main-line track, from its first point, lie in a shed: no wire goes in there. */
+  /** How many metres of a main-line track, from its first point, lie in a shed or a station hall: no wire goes in there. */
   const indoors = (xz) => {
     let m = 0;
     for (let i = 0; i + 3 < xz.length; i += 2) {
@@ -85,14 +85,13 @@ function* build(ctx) {
     const xz = flatToXZArray(s.p), cum = [0];
     const hole = (s.lv < 0 && tunnelIn(xz)) || covered.get(s);
     const [shed0, shed1] = s.c === 'standard_gauge' ? [indoors(xz), indoors(backwards(xz))] : [0, 0];
-    let whole = 0;
-    for (let i = 0; i + 3 < xz.length; i += 2) whole += Math.hypot(xz[i + 2] - xz[i], xz[i + 3] - xz[i + 1]);
-    const tr = { xz, cum, cls: s.c, len: 0, sup: [], inTunnel: (d) => (!!hole && d > hole[0] && d < hole[1]) || d < shed0 || d > whole - shed1 };
+    for (let i = 0; i + 3 < xz.length; i += 2) cum.push(cum.at(-1) + Math.hypot(xz[i + 2] - xz[i], xz[i + 3] - xz[i + 1]));
+    const len = cum.at(-1);
+    const tr = { xz, cum, cls: s.c, len, sup: [], inTunnel: (d) => (!!hole && d > hole[0] && d < hole[1]) || d < shed0 || d > len - shed1 };
     for (let i = 0; i + 3 < xz.length; i += 2) {
       const ax = xz[i], az = xz[i + 1], bx = xz[i + 2], bz = xz[i + 3];
-      const l = Math.hypot(bx - ax, bz - az);
-      if (!tr.inTunnel(tr.len + l / 2)) trackGrid.insert({ tr, ax, az, bx, bz, l, s0: tr.len }, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
-      cum.push(tr.len += l);
+      const s0 = cum[i / 2], l = cum[i / 2 + 1] - s0;
+      if (!tr.inTunnel(s0 + l / 2)) trackGrid.insert({ tr, ax, az, bx, bz, l, s0 }, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
     }
     if (tracks.push(tr) % 100 === 0) yield;
   }

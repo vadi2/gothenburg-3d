@@ -12,7 +12,7 @@ POINTS = {  # from, to, dm: where the bridge begins and ends
     (20497, 20980): (20490, 20976), (20867, 20358): (20858, 20357),  # the street
     (20441, 20947): (20430, 20941),                                  # the path
 }
-APPROACH = [20304, 21092]  # where the path from the roundabout begins; it is 4 m wide between its railings, not 6
+APPROACH = [20304, 21092, 20327, 21073]  # how the path from the roundabout to the bridge begins; it is 4 m wide between its railings, not 6
 WIDE = 40
 
 
@@ -26,7 +26,7 @@ def main(data):
             if to := POINTS.get((p[i], p[i + 1])):
                 p[i:i + 2] = to
                 moved += 1
-        if p[:2] == APPROACH and s.get("w") != WIDE:
+        if p[:4] == APPROACH and s.get("w") != WIDE:
             s["w"] = WIDE
             moved += 1
     if moved:

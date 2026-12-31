@@ -1,16 +1,31 @@
-// The steel over the bridges at Marieholm: the railway runs inside its two boxes, and neither their piers nor the arches stand in a street or on a path. The tracks into the yard's
+// The steel over the bridges at Marieholm: the railway runs inside its two boxes, its floor stays below the track, and neither their piers nor the arches stand in a street or on a path. The tracks into the yard's
 // sheds lie on the ground. Needs no browser: node tests/marieholm-steel.mjs
 import { readFileSync } from 'node:fs';
-import { drawMarieholmSteel, inSteelBox } from '../src/bridges/marieholm-steel.js';
+import { drawMarieholmSteel, inSteelBox, steelDecks } from '../src/bridges/marieholm-steel.js';
+import { openPlan, packPlan } from '../src/bridges/plan.js';
+import { buildShore } from '../src/bridges/shore.js';
 import { distSqToSegment } from '../src/core/geo.js';
 import { roadWidth } from '../src/core/road-width.js';
+import { terrainField } from '../src/core/terrain-mesh.js';
+import { inflate } from '../src/core/unpack.js';
 
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
-const { segments } = JSON.parse(readFileSync(new URL('../public/data/roads.json', import.meta.url)));
+const data = new URL('../public/data/', import.meta.url), json = (name) => JSON.parse(readFileSync(new URL(name, data)));
+const packed = (name) => { const b = readFileSync(new URL(name, data)); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const { segments } = json('roads.json'), { heightAt } = terrainField(json('terrain.json'), await packed('terrain.bin'), await packed('terrain-fine.bin'));
+const { decks } = openPlan(packPlan({ segments, shore: buildShore(json('water.json').water, json('meta.json').extent_m, heightAt), ground: heightAt, tracks: json('beyond-rails.json').tracks }), segments);
 const lines = (s) => Array.from({ length: s.p.length / 2 - 1 }, (_, i) => [s.p[2 * i] / 10, -s.p[2 * i + 1] / 10, s.p[2 * i + 2] / 10, -s.p[2 * i + 3] / 10]);
-const nothing = () => {}, solid = drawMarieholmSteel({ beam: nothing, quad: nothing }, () => 0, () => 0);
-check('four piers, four feet and a kerb stop a rider', solid.filter((s) => s.below !== undefined).length === 4 && solid.length === 9, `${solid.length} in all`);
+const deckY = steelDecks(decks);
+let highest = -Infinity, floors = 0; // of what lies across or beside the track, over it
+const over = (tops) => { for (const [x, y, z] of tops) { floors++; highest = Math.max(highest, y - deckY(x, z, true)); } };
+const mid = (a, b) => a.map((v, i) => (v + b[i]) / 2);
+const solid = drawMarieholmSteel({
+  beam: (a, b, w, h, colour) => { if (colour === 'girder') over([mid(a, b)].map(([x, y, z]) => [x, y + h, z])); },
+  quad: (...q) => { if (q[12] === 'girder') over([mid(q.slice(0, 3), q.slice(9, 12)), mid(q.slice(0, 3), q.slice(6, 9))]); },
+}, deckY, heightAt);
+check('four piers, four feet and a kerb stop a rider', solid.filter((s) => s.kind === 'railing' && s.y < 2).length === 4 && solid.length === 9, `${solid.length} in all`);
+check('the floor of the boxes lies below the track', floors > 100 && highest < 0, `${highest.toFixed(2)} m over it at most, ${floors} places`);
 
 let room = Infinity, where = '';
 for (const s of segments) if (s.t === 'road') for (const [ax, az, bx, bz] of lines(s)) for (const { ring } of solid) for (let i = 0; i < 8; i += 2) for (let k = 0; k < 8; k++) {

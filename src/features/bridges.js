@@ -64,7 +64,7 @@ import { addLamps, balusterGeometry, clearLamps, drawStone, isStone } from '../b
 import { drawIron, isIron, railGeometries } from '../bridges/iron.js';
 import { drawLattice } from '../bridges/lattice.js';
 import { isLattice } from '../bridges/lattice-place.js';
-import { drawMarieholmSteel, inSteelBox } from '../bridges/marieholm-steel.js';
+import { drawMarieholmSteel, inSteelBox, steelDecks } from '../bridges/marieholm-steel.js';
 import { addKampe, drawKampe, isKampe, kampeBaluster } from '../bridges/kampe.js';
 import { addVasa, drawVasa, isVasa, stoneTop, vasaGeometries } from '../bridges/vasa.js';
 import { byShed } from '../landmarks/moat-boat.js';
@@ -193,15 +193,7 @@ export default {
       points.street_lamp.push(...iron.lamps.map((v) => Math.round(v * 10)));
     }
     drawLattice(latticeSides, structure, bars);
-    const deckY = (x, z, rail) => { // on the nearest piece of such a deck
-      let y = 0, best = Infinity;
-      for (const d of decks) if (!d.land && !!d.rail === rail && !PATHS.has(d.s.c) && d.s.c !== 'cycleway' && d.s.c !== 'motorway') for (let i = 1; i < d.pts.length; i++) {
-        const a = d.pts[i - 1], b = d.pts[i], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))), e = Math.hypot(a.x + dx * t - x, a.z + dz * t - z);
-        if (e < best) { best = e; y = a.y + (b.y - a.y) * t; }
-      }
-      return y;
-    };
-    for (const { ring, below } of drawMarieholmSteel(structure, deckY, ground)) ctx.addCollider(Float64Array.from(ring), below === undefined ? 'landmark' : 'railing', below);
+    for (const { ring, kind, y } of drawMarieholmSteel(structure, steelDecks(decks), ground)) ctx.addCollider(Float64Array.from(ring), kind, y);
     const kampe = drawKampe(kampeSides, structure);
     const vasa = drawVasa(vasaSides, structure), masts = vasa.places.filter((p) => p.mast);
     for (const ring of vasa.walls) ctx.addCollider(ring, 'landmark');

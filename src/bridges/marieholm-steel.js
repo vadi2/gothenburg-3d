@@ -24,7 +24,18 @@ export const inSteelBox = (x, z, past = -INNER) => BOXES.some((box) => {
   return s > -past && s < f.length + past && Math.abs(o) < box.wide / 2;
 });
 
-/** deckY(x, z, rail): how high the railway or the street lies there. Returns what stops a rider: the feet of the arches, the kerb between them and the piers of the boxes, as rings of x, z. `below`: how high a pier's foot lies, for whoever is not on the railway above it. */
+/** How high the railway or the street lies at x, z: on the nearest piece of such a deck over the water. */
+export const steelDecks = (decks) => (x, z, rail) => {
+  let y = 0, best = Infinity;
+  for (const d of decks) if (!d.land && (rail ? d.rail : d.s.c === 'unclassified')) for (let i = 1; i < d.pts.length; i++) {
+    const a = d.pts[i - 1], b = d.pts[i], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))), e = Math.hypot(a.x + dx * t - x, a.z + dz * t - z);
+    if (e < best) { best = e; y = a.y + (b.y - a.y) * t; }
+  }
+  return y;
+};
+
+/** deckY: see steelDecks. Returns what stops a rider, as rings of x, z with the kind of collider: the feet of the arches, the low kerb between them (the camera sees over it), and the
+ *  piers of the boxes, with `y`, how high their feet lie: whoever is on the railway above passes. */
 export function drawMarieholmSteel(structure, deckY, ground) {
   return [...BOXES.flatMap((box) => drawBox(box, structure, deckY, ground)), ...drawArches(structure, deckY)];
 }
@@ -47,15 +58,16 @@ function drawBox({ wide, colour, ...ends }, structure, deckY, ground) {
     bar(p(s, -half, HIGH), p(s, half, HIGH), i % FIELDS ? UPRIGHT * 0.7 : CHORD);
     if (i < FIELDS) for (const o of [-half, half]) bar(p(s, o, HIGH), p(s + field, -o, HIGH), THIN);
   });
-  // The floor: beams across at every upright, and the plates to walk on beside the track.
-  for (const s of [0.3, ...nodes, f.length - 0.3]) bar(p(s, -half, LOW), p(s, half, LOW), 0.22, 'girder');
-  for (const o of [-2.2, 2.2]) for (const [up, turn] of [[-0.12, 1], [-0.16, -1]]) structure.quad(...p(0, o - 0.55 * turn, up), ...p(0, o + 0.55 * turn, up), ...p(f.length, o + 0.55 * turn, up), ...p(f.length, o - 0.55 * turn, up), 'girder');
+  // The floor: beams across at every upright, and the plates to walk on beside the track. It follows the track, which does not climb as evenly as the sides do.
+  const floor = [0.3, ...nodes, f.length - 0.3], q = (s, o, up) => { const [x, , z] = at(f, s, o, 0), [x0, , z0] = at(f, s, 0, 0); return [x, deckY(x0, z0, true) + up, z]; };
+  for (const s of floor) bar(q(s, -half, LOW), q(s, half, LOW), 0.22, 'girder');
+  for (const o of [-2.2, 2.2]) for (const [up, turn] of [[-0.12, 1], [-0.16, -1]]) for (let i = 1; i < floor.length; i++) { const [a, b] = [floor[i - 1], floor[i]]; structure.quad(...q(a, o - 0.55 * turn, up), ...q(a, o + 0.55 * turn, up), ...q(b, o + 0.55 * turn, up), ...q(b, o - 0.55 * turn, up), 'girder'); }
   return [0, f.length].map((s) => {
     const w = half + PIER[1], corner = (l, o, y) => { const [x, , z] = at(f, s + l, o, 0); return [x, y, z]; };
     const [x, , z] = at(f, s, 0, 0), foot = ground(x, z) - 1.5, top = p(s, 0, LOW - CHORD)[1], ring = [[-PIER[0], -w], [-PIER[0], w], [PIER[0], w], [PIER[0], -w]];
     ring.forEach(([l, o], i) => { const [m, q] = ring[(i + 1) % 4]; structure.quad(...corner(l, o, foot), ...corner(m, q, foot), ...corner(m, q, top), ...corner(l, o, top), 'concrete'); });
     structure.quad(...ring.flatMap(([l, o]) => corner(l, o, top)), 'concrete');
-    return { below: foot + 1.5, ring: ring.flatMap(([l, o]) => { const [x1, , z1] = corner(l, o, 0); return [x1, z1]; }) };
+    return { kind: 'railing', y: foot + 1.5, ring: ring.flatMap(([l, o]) => { const [x1, , z1] = corner(l, o, 0); return [x1, z1]; }) };
   });
 }
 
@@ -75,10 +87,10 @@ function drawArches(structure, deckY) {
       structure.quad(...ring.flatMap(([x, , z]) => [x, y, z]), 'concrete');
       // As far as the arch is lower than a rider's head.
       const in1 = s ? -1 : 1, from = s - in1 * BASE[0], to = s + in1 * 3;
-      feet.push({ ring: [[from, -TUBE], [from, TUBE], [to, TUBE], [to, -TUBE]].flatMap(([l, w]) => { const [x, , z] = at(f, l, o + w, 0); return [x, z]; }) });
+      feet.push({ kind: 'landmark', ring: [[from, -TUBE], [from, TUBE], [to, TUBE], [to, -TUBE]].flatMap(([l, w]) => { const [x, , z] = at(f, l, o + w, 0); return [x, z]; }) });
     }
   }
-  feet.push({ ring: [[BASE[0], -0.2], [BASE[0], 0.2], [f.length - BASE[0], 0.2], [f.length - BASE[0], -0.2]].flatMap(([l, w]) => { const [x, , z] = at(f, l, sides[1] + w, 0); return [x, z]; }) });
+  feet.push({ kind: 'sunk', ring: [[BASE[0], -0.2], [BASE[0], 0.2], [f.length - BASE[0], 0.2], [f.length - BASE[0], -0.2]].flatMap(([l, w]) => { const [x, , z] = at(f, l, sides[1] + w, 0); return [x, z]; }) });
   for (let i = 1; i < HANGERS; i++) {
     const t = i / HANGERS, next = (i + 1) / HANGERS, [a, b] = sides;
     bar(on(t, a), on(t, b), 0.11);
