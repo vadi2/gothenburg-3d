@@ -12,11 +12,11 @@ const joints = (from, to, step, hex) => Array.from({ length: Math.floor((to - fr
 // The bank: a pale middle of five windows between two fronts of rough stone with a railing of stone on top.
 const NORTH = [-0.29, 0.96], ROUGH = '#aaa294', SASH = '#4a4440', WING = 0.205;
 const wing = (part, low) => [
-  wall(NORTH, 29.8, { wall: ROUGH, frame: SASH, rows: [low, { y: 5.4, w: 1.6, h: 2.2, at: [3.05], sill: '#bdb6a8' }, { y: 8.7, w: 1.6, h: 1.9, at: [3.05], sill: '#bdb6a8' }, { y: 11.2, w: 1.6, h: 1.3, at: [3.05], arch: 1, trim: ['#bdb6a8', 0.2] }],
-    ledges: [...joints(0.5, 12.8, 0.5, '#8d8678'), [3.6, 0.3, 0.2, '#bdb6a8'], [12.95, 0.45, 0.45, '#bdb6a8']] }, part),
+  wall(NORTH, 29.8, { wall: ROUGH, frame: SASH, rows: [low, { y: 5.2, w: 1.6, h: 2, at: [3.05], sill: '#bdb6a8' }, { y: 8.2, w: 1.6, h: 1.7, at: [3.05], sill: '#bdb6a8' }, { y: 10.7, w: 1.5, h: 1.1, at: [3.05], arch: 1, trim: ['#bdb6a8', 0.2] }],
+    ledges: [...joints(0.5, 11.9, 0.5, '#8d8678'), [3.6, 0.3, 0.2, '#bdb6a8'], [12.15, 0.35, 0.45, '#bdb6a8']] }, part),
   { kind: 'toprail', to: NORTH, min: 28, max: 31, part, hex: '#bdb6a8', h: 0.9 }];
 const bank = [...wing([0, WING], { y: 1.9, w: 1.6, h: 1.7, at: [3.05] }), ...wing([1 - WING, 1], { y: 1.4, w: 2, h: 2.7, at: [3.05], cross: 3, down: 1 }),
-  wall(NORTH, 29.8, { wall: '#d4d0c6', foot: 3.6, frame: SASH, rows: [[5.4, 2.2], [8.7, 1.8], [11.6, 1.7]].map(([y, h], i) => ({ y, w: 1.35, h, at: even(17.6, 5), sill: '#bdb6a8', head: i ? 0 : 1 })), ledges: [[3.6, 0.3, 0.16, '#bdb6a8'], [12.95, 0.45, 0.35, '#c9c4b8']] }, [WING, 1 - WING]),
+  wall(NORTH, 29.8, { wall: '#d4d0c6', foot: 3.6, frame: SASH, rows: [[5.2, 2.1], [8.2, 1.7], [10.9, 1.6]].map(([y, h], i) => ({ y, w: 1.35, h, at: even(17.6, 5), sill: '#bdb6a8', head: i ? 0 : 1 })), ledges: [[3.6, 0.3, 0.16, '#bdb6a8'], [12.15, 0.35, 0.35, '#c9c4b8']] }, [WING, 1 - WING]),
   wall(NORTH, 29.8, { wall: ROUGH, top: 3.6, frame: SASH, rows: [{ y: 1.9, w: 1.7, h: 1.7, at: even(17.6, 5) }], ledges: joints(0.5, 3.3, 0.5, '#8d8678') }, [WING, 1 - WING])];
 
 // Two merchants' houses of the early 1800s, rebuilt: the southern one flame red again, both with a band of windows under the roof.
@@ -41,6 +41,6 @@ export const LOOKS = {
 };
 
 /** [x east, y north, look, height in metres, 2 to use it even so] */
-const HOUSES = [[-109, -150, 'ifBank'], [112, -280, 'ifPair', 14.2, 2], [246, -262, 'ifCorner']];
+const HOUSES = [[-109, -150, 'ifBank'], [112, -280, 'ifPair', 14.2, 2], [252, -276, 'ifCorner']];
 
 export const settle = (buildings) => settlePostwar(buildings, HOUSES);
