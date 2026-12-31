@@ -277,7 +277,11 @@ function musicHallYard(p, f, drop, { BRICK, TILE, RED, SASH, DARK }) {
     const z = -5.9 - i * 3.65, d = out(FOOT_Y), P = (w, y, u) => [m + s * u, y, z + w], N = [s, 0, 0], pane = d + 0.03;
     f.tri(DARK, P(-W, FOOT_Y, d), P(W, FOOT_Y, d), P(0, TOP, d), N);
     f.tri((i * 5 + s) % 4 ? GLASS : LIT, P(-W * 0.66, FOOT_Y + 0.17, pane), P(W * 0.66, FOOT_Y + 0.17, pane), P(0, TOP - 0.32, pane), N);
-    for (const q of [-1, 1]) f.quad(TILE, P(q * (W + 0.14), FOOT_Y - 0.1, d + 0.14), P(0, TOP + 0.1, d + 0.14), P(0, TOP + 0.1, out(TOP + 0.1)), P(q * (W + 0.14), FOOT_Y - 0.1, out(FOOT_Y - 0.1)), [0, 1, q]);
+    for (const q of [-1, 1]) {
+      const foot = [q * (W + 0.14), FOOT_Y - 0.1], top = [0, TOP + 0.1], lip = d + 0.14;
+      f.quad(TILE, P(...foot, lip), P(...top, lip), P(...top, out(top[1])), P(...foot, out(foot[1])), [0, 1, q]);
+      f.quad(DARK, P(...foot, lip), P(...top, lip), P(...top, d), P(...foot, d), [0, -1, -q]); // under the overhang
+    }
   }
   const back = [[-10.5, z0], [-10.6, -32.6], [-9, -34.3], [0.5, -34.4], [2.4, -32.5], [2.4, z0]], low = 2.9, peak = [m, 5.3, -28.2];
   const lip = [[-10.75, z0], [-10.85, -32.7], [-9.1, -34.55], [0.6, -34.65], [2.65, -32.6], [2.65, z0]].map(([x, z]) => [x, low, z]);
