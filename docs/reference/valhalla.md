@@ -1,6 +1,6 @@
 # Valhalla: the bath, the training halls and the sports ground
 
-Between Ullevi and Scandinavium, along Valhallagatan and the river Mölndalsån. **Real: yellow brick with white concrete posts, a tall glass front with a sun balcony, a rusty chimney, a green football pitch with a stand, and a full car park. Since #713 the bath, the training halls and the ice rink are right in the game; the football ground followed in #737, its pitch and the car park in T16's round 24.**
+Between Ullevi and Scandinavium, along Valhallagatan and the river Mölndalsån. **Real: yellow brick with white concrete posts, a tall glass front with a sun balcony, a rusty chimney, a green football pitch with a stand, and a full car park. Since #713 the bath, the training halls and the ice rink are right in the game; the football ground followed in #737, its pitch and the car park in T16's round 24.** Seen from above, the roofs and the pitch south of the bath still differ: [row 358](flat-roofs-and-kungstorget.md#valhalla-a-gravel-pitch-not-a-lawn-and-other-roofs-1420900-row-358).
 
 **State on e7b0a16 (Standard):** built: yellow brick, glass front with its balcony, boiler house, rusty chimney, halls under pale sheet, rink. Since #737 also the stands, the masts and the white houses, and since T16's round 24 the pitch's lines and goals, the car park's asphalt. The gravel that round laid across it is gone again: on the city's aerial photo of 2025 the car park, and the ground between it and the pitch, is asphalt. Where the text below says "in the game" about the bath and the halls, it is the older state.
 **Seen** = in a photo, (w) = written in the source, (p) = measured on the report's plan or elevations against the map's outlines, (a) = assumed. Photo names: [photos.md](photos.md): [valhalla], [event], [scandinavium-2024].
@@ -33,7 +33,7 @@ The bath in the game is a good model (#355), but squeezed into the northern half
 - **East gable of the pool hall**: bare brick with no windows above the basement. A galvanised stair with a teak door at the top.
 - **Boiler house**: gables without windows but for one small **round** one; the river side has white posts, a ground floor of glass in thin steel bars, and small square windows scattered over it.
 - **Chimney**: one slim pipe of rusty steel, `#5b302b`, about 1 m thick. The other two are gone (w).
-- **Round it**: asphalt and parked cars on the east side, black bar fence, some containers and a white hut; south of the glass front a worn lawn, bare earth in winter; big birches and alders by the river; a **sloping grass bank** down to a low timber or stone edge, no parapet. The game's bank is right.
+- **Round it**: asphalt and parked cars on the east side, black bar fence, some containers and a white hut; south of the glass front a bare gravel pitch of about 34 x 32 m ([from above](flat-roofs-and-kungstorget.md#valhalla-a-gravel-pitch-not-a-lawn-and-other-roofs-1420900-row-358); this page called it a worn lawn); big birches and alders by the river; a **sloping grass bank** down to a low timber or stone edge, no parapet. The game's bank is right.
 
 ## The training halls of 1966
 On the map part of 1372,878: x **1293 to 1370**, z 799 to 853. In the game red brick, 10 m, with a row of small windows; there was a café with an awning in the wall (1290,810 facing yaw 130), which is not there either.

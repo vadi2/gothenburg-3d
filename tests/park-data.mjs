@@ -10,6 +10,9 @@ import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../src/
 import { footpathColor, PER_METRE } from '../src/core/ribbons.js';
 import { roadWidth } from '../src/core/road-width.js';
 import { PERGOLAS, pergolaFeet } from '../src/features/garden-pergolas.js';
+import { GARDEN_PLAY_GROUND, GARDEN_PLAY_SHRUBS, GARDEN_PLAY_THINGS } from '../src/yards/garden-play.js';
+import { KUNGSHOJD_GROUND, KUNGSHOJD_THINGS } from '../src/yards/kungshojd-play.js';
+import { GOLF_GROUND } from '../src/yards/nya-allen-golf.js';
 import { AVENYN_BEDS } from '../src/yards/thickets.js';
 import { gardenPath } from '../src/core/garden.js';
 import { BEDS } from '../src/yards/park.js';
@@ -204,6 +207,14 @@ check('Its path runs along the foot of the meadow', ways.some(([x, y]) => Math.h
 const roomAt = ([x, z]) => paths.reduce((least, s) => { const q = flatToXZArray(s.p); for (let k = 0; k + 3 < q.length; k += 2) least = Math.min(least, Math.sqrt(distSqToSegment(x, z, q[k], q[k + 1], q[k + 2], q[k + 3])) - roadWidth(s) / 2); return least; }, 99);
 const beside = Math.min(...[...PERGOLAS.flatMap((p) => pergolaFeet(p).flat()), ...AVENYN_BEDS.flat()].map(roomAt));
 check('No foot of a pergola and no bed by Avenyn is on a path', beside > 0.35, `the nearest is ${beside.toFixed(2)} m from the edge of one`);
+const inTheWay = [...[...GARDEN_PLAY_THINGS, ...KUNGSHOJD_THINGS].map(([sort, x, z]) => [sort, x, z, 0.45]), ...GARDEN_PLAY_SHRUBS.map(({ x, z, wide }) => ['bush', x, z, wide * 0.4])].filter(([, x, z, r]) => roomAt([x, z]) < r);
+check('No plaything and no bush of the playgrounds in Trädgårdsföreningen and on Kungshöjd is on a path', !inTheWay.length, inTheWay.map((v) => v.join(' ')).join('; ') || 'garden-play.js, kungshojd-play.js');
+const side = ([ax, az], [bx, bz], [x, z]) => Math.sign((bx - ax) * (z - az) - (bz - az) * (x - ax));
+const knotted = [...GARDEN_PLAY_GROUND, ...KUNGSHOJD_GROUND, ...GOLF_GROUND].filter(([, ring]) => ring.some((a, i) => ring.some((c, j) => {
+  const b = ring[(i + 1) % ring.length], d = ring[(j + 1) % ring.length];
+  return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+})));
+check('No floor drawn by hand crosses its own edge', !knotted.length, knotted.map(([floor, [[x, z]]]) => `${floor} at ${x}, ${z}`).join('; ') || 'three places');
 const tall = (x, z) => readLayer('canopy').rows[Math.floor((z + 3000) / 10)].h[Math.floor((x + 4200) / 10)] !== '0';
 for (const [name, x, z] of [['by Eklandagatan', 1145, 1555], ['in Sanna', -3930, 2660], ['above Radiomotet', -3155, 3365]]) check(`There is a wood ${name}, with trees`, forest.woods.some((w) => on(10 * x, -10 * z, w)) && tall(x, z), 'trees.json, canopy.json');
 // Trees behind the outlines of the woods, and a grove beside a building site that is not one itself (wood_edges.py).

@@ -43,9 +43,9 @@ export const MOAT = {
     const n = Math.round(L / every);
     for (let i = first; i < n - last; i++) if (!skip.includes(i)) { const m = ((i + 0.5) * L) / n, y0 = eaves + y; paint(hex); box(m - w / 2, m + w / 2, y0, y0 + h, -back, -back - deep); if (arch) for (let k = 0; k < 4; k++) { const r = (w / 2 + 0.1) * Math.sqrt(1 - ((k + 0.5) / 4) ** 2); box(m - r, m + r, y0 + h + (arch * k) / 4, y0 + h + (arch * (k + 1)) / 4, -back + 0.12, -back - deep - 0.2); } else box(m - w / 2 - 0.1, m + w / 2 + 0.1, y0 + h, y0 + h + 0.1, -back + 0.12, -back - deep - 0.2); pane(m - w / 2 + 0.16, m + w / 2 - 0.16, y0 + 0.3, y0 + h - 0.16, -back + 0.015); }
   },
-  /** A row of small brackets under a dark cornice. */
-  brackets({ paint, box }, { hex, dark, every, h }, { L, eaves }) {
-    const n = Math.round(L / every);
+  /** A row of small brackets under a dark cornice, below the eaves or `top` metres up. */
+  brackets({ paint, box }, { hex, dark, every, h, top }, { L, eaves: under }) {
+    const n = Math.round(L / every), eaves = top ?? under;
     paint(hex); for (let i = 0; i < n; i++) { const u = ((i + 0.5) * L) / n; box(u - 0.11, u + 0.11, eaves - 0.3 - h, eaves - 0.3, 0.3); }
     paint(dark); box(0, L, eaves - 0.3, eaves, 0.45);
   },
