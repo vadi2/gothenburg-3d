@@ -201,7 +201,7 @@ export default {
         const s = ((t / lap + i / nTours + data.loop.phase) % 1) * loop.length;
         pose(loop, s, TOUR_LEN, list[i]);
         if (!inView(list[i], SEE.tour)) continue;
-        place(tours, shownTours++, list[i], w++, TOUR_LEN, TOUR.beam); // low enough for every bridge on its way: tests/tour-boat.mjs
+        place(tours, shownTours++, list[i], w++, TOUR_LEN, TOUR.beam); // it passes under the bridges, whose openings its course runs through: ARCHES in pipeline/build_boats.py
       }
       ferries.forEach((f, i) => {
         const b = list[nTours + i], half = data.period / 2, u = (t + f.offset) % data.period;

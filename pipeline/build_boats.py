@@ -133,6 +133,28 @@ def through_trough(loop):
     return LineString(out)
 
 
+ARCHES = [  # where the course needs a particular opening: its middle under the bridge (m, east and north), the way it runs (degrees from east), how far on either side the course bends
+    (-232.6, -142.8, 13.1, 45),  # Kämpebron, one arch
+    (217.3, -408.8, 36.8, 45),   # Kungsportsbron, the south-eastern of two
+    (-64.0, -592.2, 65.0, 45),   # Vasabron, the north-western of two
+]
+
+
+def through_arches(loop):
+    """Moves the course sideways into the openings of ARCHES: straight through the middle for 14 m on either side, then back to where it was."""
+    ease = lambda t: (lambda k: k * k * (3 - 2 * k))(min(max(t, 0), 1))
+    out = []
+    for x, y in loop.coords:
+        for e, n, turn, reach in ARCHES:
+            c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+            u, v = (x - e) * c + (y - n) * s, (y - n) * c - (x - e) * s
+            if abs(u) < reach and abs(v) < 25:
+                v *= 1 - ease((reach - abs(u)) / (reach - 14))
+                x, y = e + u * c - v * s, n + u * s + v * c
+        out.append((x, y))
+    return LineString(out)
+
+
 def ferry_at(f, t):
     """Metres along the line at time t: there and back within PERIOD, easing in and out of the piers."""
     t = (t + f.get("offset", 0)) % PERIOD
@@ -188,17 +210,16 @@ def main(data):
     decked = unary_union(jetties)
     shapely.prepare(wet)
     blds = [p for p in (poly(b["r"]) for b in load("buildings")["buildings"]) if wet.intersects(p)]
-    piers = []
+    bridges, piers = [], []
     for s in segs:
         if s["t"] == "water" or s.get("tu") or len(s["p"]) < 4 or (s["t"] == "rail" and not s.get("br")):
             continue  # (untagged rail across the river is the Västlänken tunnel)
         l = LineString(ring(s["p"]))
         if not wet.intersects(l):
             continue
-        if l.distance(Point(-600, -128)) >= 20:
-            continue  # the gangways of the Stenpiren ferry berths are obstacles; everything else is passed under
         w = 3.0 if s["t"] == "rail" else {"primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5}.get(s["c"], 5)
-        piers.append(l.buffer(w / 2, cap_style="flat"))
+        # The gangways of the Stenpiren ferry berths are obstacles; everything else is passed under.
+        (piers if l.distance(Point(-600, -128)) < 20 else bridges).append(l.buffer(w / 2, cap_style="flat"))
     solid = unary_union(blds + piers)
     water = wet.difference(solid.buffer(.5))
     water = biggest(water)
@@ -227,7 +248,7 @@ def main(data):
     m = FERRY[0] * .35
     berths = unary_union([hull(*pose(f["line"], e, FERRY[0]), FERRY).buffer(8)
                           for f in ferries for e in (m, f["line"].length - m)])
-    loop = through_trough(make_loop(biggest(water.difference(berths))))
+    loop = through_arches(through_trough(make_loop(biggest(water.difference(berths)))))
     for s in np.arange(0, loop.length, 1.0):
         assert water.contains(hull(*pose(loop, s, TOUR[0], True), TOUR)), f"tour boat aground at {loop.interpolate(s)}"
     print(f"loop {loop.length:.0f} m, speed {loop.length / PERIOD / LOOP_PERIODS:.2f} m/s")
@@ -241,6 +262,7 @@ def main(data):
 
     # ---------------- moored boats alongside the quays
     rnd = random.Random(12)
+    decks = unary_union(bridges)
     free = water.buffer(-.1).difference(unary_union(
         [loop.buffer(TOUR[1] / 2 + 1.5), decks.buffer(3)] + [f["line"].buffer(FERRY[0] / 2) for f in ferries] + [berths]))
     free = free.intersection(water.buffer(-4).buffer(4.2))  # no berths in slits a boat could not leave
