@@ -514,4 +514,9 @@ ROWS = [
     # the yard at Chapmans torg (T42)
     (-28407, -15552, -28520, -15704, 8, 48, 25, 142.3),
     (-28361, -15583, -28463, -15719, 8, 48, 24, 142.3),
+    # the car park on the square south of Vasagatan (T42): its eastern pair 0.8 m further east than real and each row a bay shorter, clear of the lanes round it, which the map has a little beside theirs
+    (570, -10193, 675, -10558, 16, 48, 25, 16.1),
+    (618, -10179, 723, -10544, 16, 48, 25, 16.1),
+    (729, -10141, 852, -10563, 19, 48, 24, 16.3),
+    (777, -10127, 900, -10549, 19, 48, 24, 16.3),
 ]
