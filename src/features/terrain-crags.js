@@ -34,9 +34,9 @@ export default {
   name: 'terrain-crags',
   order: 6,
   async init(ctx) {
-    const { THREE, scene, camera } = ctx, ground = ctx.heightAt, levels = LEVELS[ctx.quality] ?? LEVELS.standard;
+    const { THREE, scene, camera } = ctx, ground = ctx.heightAt, levels = LEVELS[ctx.quality] ?? LEVELS.standard, photo = ctx.quality === 'cinematic' ? 'rock-face' : 'rock';
     const { cliffs } = await ctx.load('cliffs');
-    const material = ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true }), 'rock', { relief: 1.3 });
+    const material = ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true }), photo, { relief: 1.3 });
     material.name = 'crag';
     ctx.prepare(likeMesh(material));
     ctx.sky?.onChange?.((sky) => material.color.setScalar(sky.rain ? 0.7 : 1));
@@ -53,7 +53,7 @@ export default {
         pieces.insert({ line, from, to, x: m[0], z: m[1], ends: [a, m, b], made: [] }, m[0], m[1], m[0], m[1]);
       }
     }
-    ctx.materials.near('rock', (x, z) => pieces.near(x, z, 160).some((p) => Math.hypot(p.x - x, p.z - z) < 160));
+    ctx.materials.near(photo, (x, z) => pieces.near(x, z, 160).some((p) => Math.hypot(p.x - x, p.z - z) < 160));
 
     let wanted = [], live = new Set(), atX = Infinity, atY = 0, atZ = 0;
     const decide = () => {
