@@ -5,10 +5,10 @@ import { wireMaterial } from '../catenary.js';
 const STREET = 'Haga Nygata', ENDS = ['HAGA GÖTEBORG', 'SINCE 1648'];
 const FLAGS = [...ENDS, ...'HAGA', ...ENDS], PRINTS = [...new Set(FLAGS)];
 const APART = 28, STEP = 2;                 // m between lines, m between the places tried
-const SIDE = 7, LOW = 70, FRONT = 1.2;      // m from the middle of the street to a house; dm, lower houses do not hold a wire; m of wall on both sides of a hook
-const HOOK = 6.5, SAG = 0.25;               // m: height of the ends of a wire, and how far its middle hangs below them
+const SIDE = 7, LOW = 62, FRONT = 1.2;      // m from the middle of the street to a house; dm, lower houses do not hold a wire; m of wall on both sides of a hook
+const HOOK = 6.5, EAVES = 0.3, SAG = 0.25;  // m: height of the ends of a wire, or how far below the eaves of a lower house, and how far its middle hangs below them
 const WIDE = 0.72, HIGH = 1, ROWS = 4, COLS = 4;
-const PITCH = [0.8, 1.2];                   // m from flag to flag, so that a line reaches from wall to wall: where the street is narrower, or wider because a house stands back, none hangs
+const PITCH = [0.76, 1.2];                  // m from flag to flag, so that a line reaches from wall to wall: where the street is narrower, or wider because a house stands back, none hangs
 const CLOTH = '#252422', INK = '#d9d7d0', VIEW = 260;
 
 /** Hangs them all up as one mesh for the cloth and one for the wires. */
@@ -48,19 +48,22 @@ export function hangFlags(ctx, segments) {
 
 /** The wire over x,z along the unit vector n, from wall to wall; null where a house is missing or too low, or the width is wrong. */
 function across(ctx, x, z, nx, nz) {
+  let hook = HOOK;
   const ends = [1, -1].map((k) => {
     const house = (d, along = 0) => { const c = ctx.blockedAt(x + nx * k * d - nz * along, z + nz * k * d + nx * along); return c?.kind === 'building' ? c : null; };
     let d = 0.5;
     while (d <= SIDE && !house(d)) d += 0.5;
-    if (!(house(d)?.data?.h >= LOW)) return 0;
+    const high = house(d)?.data?.h;
+    if (!(high >= LOW)) return 0;
+    hook = Math.min(hook, high / 10 - EAVES);
     let lo = d - 0.5;
     for (let i = 0; i < 5; i++) { const m = (lo + d) / 2; if (house(m)) d = m; else lo = m; }
     return [FRONT, -FRONT].every((u) => house(d + 0.4, u) && !house(d - 0.4, u)) ? d : 0; // not in a gap between two houses
   });
   if (!ends[0] || !ends[1]) return null;
   const m = (ends[0] - ends[1]) / 2, cx = x + nx * m, cz = z + nz * m;
-  const half = (ends[0] + ends[1]) / 2, pitch = (2 * half - WIDE - 0.6) / (FLAGS.length - 1);
-  return pitch < PITCH[0] || pitch > PITCH[1] ? null : { x: cx, z: cz, y: ctx.heightAt(cx, cz) + HOOK, nx, nz, half, pitch };
+  const half = (ends[0] + ends[1]) / 2, pitch = (2 * half - WIDE - 0.4) / (FLAGS.length - 1);
+  return pitch < PITCH[0] || pitch > PITCH[1] ? null : { x: cx, z: cz, y: ctx.heightAt(cx, cz) + hook, nx, nz, half, pitch };
 }
 const hang = (l, u) => l.y - SAG * (1 - (u / l.half) ** 2); // height of the wire u metres from its middle
 
