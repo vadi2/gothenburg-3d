@@ -7,6 +7,7 @@ import { drape } from '../src/core/drape.js';
 import * as THREE from 'three';
 import drops from '../src/features/terrain-drops.js';
 import ledges from '../src/features/terrain-ledges.js';
+import { INTO_ROCK } from '../src/features/plot-edges.js';
 import { roadWidth } from '../src/core/road-width.js';
 import { ONTO_ROCK } from '../src/yards/surveyed-edges.js';
 import { groundSink, terrainField } from '../src/core/terrain-mesh.js';
@@ -70,7 +71,7 @@ for (const [name, x, z, dx, dz, step] of [
 {
   const { wall } = JSON.parse(readFileSync(new URL('plot-edges.json', data))).Lindholmen, line = wall.find((w) => w[0] === 16 && Math.hypot(w[1] / 10 + 2006.3, w[2] / 10 + 295.2) < 1).slice(1, 9).map((v, i) => (i % 2 ? -v : v) / 10), gaps = [];
   for (let i = 0; i < 6; i += 2) for (let k = 0; k < 40; k++) { const [x, z] = [0, 1].map((c) => line[i + c] + ((line[i + 2 + c] - line[i + c]) * k) / 40); gaps.push(T.heightAt(x - ONTO_ROCK - 2.2, z) - T.heightAt(x - ONTO_ROCK, z)); }
-  check('the wall over Kunskapsgatan stands on the rock', Math.max(...gaps) < 1.4, `at most ${Math.max(...gaps).toFixed(1)} m of air under its brim, ${gaps.length} places`); // INTO_ROCK in plot-edges.js: how deep it goes down
+  check('the wall over Kunskapsgatan stands on the rock', Math.max(...gaps) < INTO_ROCK, `at most ${Math.max(...gaps).toFixed(2)} m of air under its brim, which goes ${INTO_ROCK} m down, ${gaps.length} places`);
 }
 // The scan is of 2022, when the railway's pit was open at the foot of Kvarnberget: its edge must not come into the game.
 const pit = Math.min(...Array.from({ length: 12 }, (_, n) => T.heightAt(-184 + 1.5 * n, -276.5)));

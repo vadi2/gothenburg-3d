@@ -124,9 +124,6 @@ function fineFit({ h, cols, fine }, i) {
   return fits[p] = { n: N, twisted, down: 0.1 + miss };
 }
 
-/** Is square a, b of cell i, which has steps of 1 m, folded from its top left to its bottom right corner? */
-const foldsSquare = ({ fine }, i, a, b, n) => foldsDown(fine, startOf(fine, fine.at[i] - 1) + b * (n + 1) + a);
-
 /** Returns (x, z): how far below heightAt() the bare ground is drawn there, m. */
 export function groundSink(T) {
   const { cols, rows, cell, x0, z0, heightAt } = T;
@@ -145,7 +142,7 @@ export function groundSink(T) {
     const n = twisted >> square & 1 ? 2 * N : N;
     const a = Math.min(fu * n | 0, n - 1), b = Math.min(fv * n | 0, n - 1), p = fu * n - a, q = fv * n - b;
     const at = (i, j) => high(r, c, (a + i) / n, (b + j) / n), one = at(1, 0), two = at(0, 1);
-    const other = sharp && foldsSquare(T, r * cols + c, a, b, n); // cut the other way, as in terrainTiles()
+    const other = sharp && foldsDown(T, r * cols + c, a, b); // cut the other way, as in terrainTiles()
     const flat = other ? (p > q ? at(0, 0) * (1 - p) + one * (p - q) + at(1, 1) * q : at(0, 0) * (1 - q) + two * (q - p) + at(1, 1) * p)
       : p + q < 1 ? at(0, 0) * (1 - p - q) + one * p + two * q : at(1, 1) * (p + q - 1) + one * (1 - q) + two * (1 - p);
     return high(r, c, fu, fv) - flat + down;
@@ -284,7 +281,7 @@ export function terrainTiles(T, low, high, water = []) {
         point(a, b);
         if (a === n || b === n) continue;
         const m = first + b * (n + 1) + a;
-        if (sharp && foldsSquare(T, i, a, b, n)) four(m + n + 1, m, m + n + 2, m + 1);
+        if (sharp && foldsDown(T, i, a, b)) four(m + n + 1, m, m + n + 2, m + 1);
         else if (!isTwisted(r, c, a, b, n)) quad(m, n + 1);
       }
       if (!twisted[i]) continue;
