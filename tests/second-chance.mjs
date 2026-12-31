@@ -16,6 +16,7 @@ check('none if git does not say what changed', repeats(failed('cyclists'), null)
 check('not one that has run again already', repeats([{ test: 'map', name: 'map', ok: false, again: 'alone' }]), []);
 check('not one that ran out of memory, or into its time limit', repeats([{ test: 'map', name: 'map', ok: false, memory: true }, { test: 'smoke', name: 'smoke', ok: false, late: true }]), []);
 check('it says why', why('  3s ok   all calm\n 21s FAIL nobody stands still longest 69 s, at most 60\n 21s ok   no errors 0'), 'FAIL nobody stands still longest 69 s, at most 60');
+check('not with a line that is ok', why('239s ok   and is reported, once Error: on purpose\n240s  2.1s ok   Timeout\n343s FAIL what fails late is reported terrain'), 'FAIL what fails late is reported terrain');
 check('also if it was stopped', why('  3s ok   all calm\n\nStopped after 10 minutes.\n'), 'Stopped after 10 minutes.');
 check('or says nothing special', why('  3s ok   all calm\n  4s 2 failed\n'), '2 failed');
 console.log(bad ? `${bad} failed` : 'all passed');

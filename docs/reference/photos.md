@@ -474,6 +474,10 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | konserthallen-site-2026 | same page (`..rosenlund_260603`) | Swedish Transport Administration, © | 3 Jun 2026 (in the file) | Drilling rigs outside Haga konserthall, from above | not solved |
 | canal-dam-2026 | same page (`..hamnkanaeln_260921`) | Kasper Dudzik, © | 21 Sep 2026 (in the file) | Stora Hamnkanalen dug up by Residenset, from the air | round -395,96 |
 | canal-aqueduct-2026 | same page (`..akvedukt_260810`) | Swedish Transport Administration, © | 10 Aug 2026 (in the file) | The trough and its deck from the water's level | near -440,95 (a) |
+| court-snow | [Göteborgs-Posten, "Skrämmande arkitektur"](https://www.gp.se/kultur/skrammande-arkitektur.240f2ca1-222e-44e4-a394-3c43dba82f41) | not stated, © | published 7 Feb 2010, snow, overcast | The district court's two wings, the canal bank | 870,-55 / 145 (a) |
+| court-door | [The district court on its houses](https://www.domstol.se/goteborgs-tingsratt/goteborgs-tingsratt-400-ar/historia/domstolens-byggnader/) | not stated, © | not stated, summer (a) | The southern entrance: dark stone, yellow glass, tubs | not solved |
+| ullevi-park | [Alecta, Ullevi Park](https://www.alectafastigheter.se/fastigheter/goteborg/ullevi-park), the picture of the terrace | not stated, © | not stated, early summer, sun | The tower's panels and yellow roof from the lower house's terrace | 1003,55 / 150 (a) |
+| ullevi-park-night | [Byggkontakt, 16 April 2013](https://www.byggkontakt.nu/artikel/nu-invigs-nccs-klimatsmarta-hus-vid-ullevi/) | Lars-Magnus Olsson/WSP, © | winter night, 2012 or 2013 (a) | The tower lit green, the red line round its roof | from the crossing on Skånegatan (a) |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)
