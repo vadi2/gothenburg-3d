@@ -3,7 +3,8 @@
 Until the station of Västlänken was dug the street lay on a bank 4 to 5 m up, and went down to the south-west: the city's aerial photo of 2015 shows its wall and the grass below,
 and the scan of 2022 still has the rim of the pit at that height. Between them the scan has the pit itself, which real_ground.py fills to the level of the low land: the street came
 to lie at 0.9 m, at the foot of a cliff on which no stair fits. In terrain-fine.bin this raises the street and what lies between it and the rock, and cuts the rock back below the stair.
-In roads.json it gives the stair its real line and width (src/landmarks/kvarnberget-stair-plan.js). A second run changes nothing. level_streets.py runs ground() before its last step.
+South-west of there the scan has a ridge of the building site, 5 m high and 60 m long, over and beside the new tunnels: heap() takes it away.
+In roads.json it gives the stair its real line and width (src/landmarks/kvarnberget-stair-plan.js). A second run changes nothing. level_streets.py runs ground() and heap() before its last step.
 
 Usage: python3 -I pipeline/kvarnberget.py public/data
 """
@@ -29,6 +30,9 @@ DOWN, WIDE = 0.055, 2.5  # where the bank ends in the east the path goes down to
 CORNER = [-2397, 2357]  # dm, x and north
 UNDER, ENDS, CLEAR = 0.4, 2.0, 2.4  # m that the ground lies below the steps; m at both ends along which that begins; m beside the stair to where the rock may rise again, 1 m for each metre, as it does right from the top of the stair on
 LAST = 1.5  # m beyond the top that stay as high as the last step: with less the grid of 3.2 m lifts the rock through it
+
+# Round the foot of the ridge, x, z: inside, the ground runs evenly from edge to edge, as high as it lies there on both sides
+HEAP = [(-320, -187), (-308, -181), (-307, -166), (-312, -152), (-313, -136), (-317, -127), (-319, -117), (-327, -112), (-337, -120), (-338, -130), (-333, -142), (-329, -149), (-326, -160), (-324, -174)]
 
 
 def ground(data):
@@ -88,6 +92,34 @@ def ground(data):
     print(f"Kvarnberget: raised by {(new - old).max():.1f} m at most, cut by {(old - new).max():.1f} m")
 
 
+def heap(data):
+    head, below = heights(data)
+    size, cols, fine = head["cell"], head["cols"], head["cell"] / N
+    patches, _ = read(data / "terrain-fine.bin")
+    sharp, m = read(data / "terrain-fine.bin", sharp=True)
+    c0, c1 = (int((f(x for x, _ in HEAP) - head["x0"]) // size) for f in (min, max))
+    r0, r1 = (int((f(z for _, z in HEAP) - head["z0"]) // size) for f in (min, max))
+    X, Z = np.meshgrid(head["x0"] + c0 * size + np.arange((c1 - c0 + 1) * N + 1) * fine, head["z0"] + r0 * size + np.arange((r1 - r0 + 1) * N + 1) * fine)
+    big = below(np.stack([X.ravel(), -Z.ravel()], axis=1)).reshape(X.shape)
+    old = big.copy()
+    cells = [(r * cols + c, np.s_[(r - r0) * N:(r - r0 + 1) * N + 1, (c - c0) * N:(c - c0 + 1) * N + 1]) for r in range(r0, r1 + 1) for c in range(c0, c1 + 1)]
+    for cell, at in cells:
+        if cell in patches:
+            old[at] = big[at] + patches[cell] / 100
+    inside, even = shapely.contains_xy(shapely.Polygon(HEAP), X, Z), old.copy()
+    assert not inside[[0, -1]].any() and not inside[:, [0, -1]].any()  # every node inside has its four neighbours
+    for _ in range(2000):  # each node the mean of its neighbours, until nothing moves
+        even[1:-1, 1:-1] = np.where(inside[1:-1, 1:-1], (even[:-2, 1:-1] + even[2:, 1:-1] + even[1:-1, :-2] + even[1:-1, 2:]) / 4, even[1:-1, 1:-1])
+    new = np.where(old - even > 0.03, even, old)
+    for cell, at in cells:
+        if (new[at] == old[at]).all():
+            continue
+        assert cell not in sharp, "a patch with steps of 1 m: take the ridge out of that, too"
+        patches[cell] = np.round((new[at] - big[at]) * 100).astype(int)
+    write(data / "terrain-fine.bin", patches, N, sharp, m)
+    print(f"Kvarnberget: the heap cut by {(old - new).max():.1f} m at most")
+
+
 def roads(data):
     return json.loads((data / "roads.json").read_text(encoding="utf-8"))
 
@@ -122,5 +154,6 @@ def yard(data):
 if __name__ == "__main__":
     folder = pathlib.Path(sys.argv[1])
     ground(folder)
+    heap(folder)
     way(folder)
     yard(folder)
