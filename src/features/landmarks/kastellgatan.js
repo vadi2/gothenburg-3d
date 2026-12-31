@@ -9,6 +9,7 @@ import { pointInRing } from '../../core/geo.js';
 import { paint } from '../../core/landmark-kit.js';
 import { bow } from './barken-west.js';
 import { onto } from './corner-turrets.js';
+import { eaves } from './facade.js';
 import { front, spread } from './haga-corners.js';
 import { counter } from './haga-dragonen.js';
 import { foot } from './haga-kanonen.js';
@@ -109,10 +110,10 @@ function yard(f, E, list, sills, others, bar = BOX) {
   }
 }
 /** What stands in the yard behind the houses `fronts`. */
-function wings(p, f, drop, list, eaves, roof, open, fronts = [], steps = [1.6, 0.7]) {
+function wings(p, f, drop, list, tops, roof, open, fronts = [], steps = [1.6, 0.7]) {
   const rings = list.map(ringOf);
   rings.forEach((ring, i) => {
-    const top = eaves[i], E = shell(p, f, ring, -drop, top, [steps], { wall: YARD, roof, over: 0.25 });
+    const top = tops[i], E = shell(p, f, ring, -drop, top, [steps], { wall: YARD, roof, over: 0.25 });
     if (open) yard(f, E, open[i] ?? [], [1.4, 4.4, 7.4, 10.4, 13.4, 16.4].filter((y) => y + 1.9 < top), [...fronts, ...rings.filter((other) => other !== ring)]);
   });
 }
@@ -120,7 +121,7 @@ function wings(p, f, drop, list, eaves, roof, open, fronts = [], steps = [1.6, 0
 function roundBay(p, f, drop, [middle, r], top, S, others) {
   const [x, z] = place(middle), ring = Array.from({ length: 10 }, (_, i) => [x + r * Math.cos(-i * Math.PI / 5), z + r * Math.sin(-i * Math.PI / 5)]), E = round(ring);
   f.walls(ring, -drop, top, YARD); f.band(ring, top - 0.25, top - 0.05, 0.1, YARD);
-  for (const e of round(p.grow(ring, 0.25))) f.tri(S.roof, V(e.a, top), V(e.b, top), [x, top + 0.45, z], [e.n[0] * 0.2, 1, e.n[1] * 0.2]);
+  for (const e of round(eaves(p, f, ring, top, 0.25, S.roof))) f.tri(S.roof, V(e.a, top + 0.02), V(e.b, top + 0.02), [x, top + 0.45, z], [e.n[0] * 0.2, 1, e.n[1] * 0.2]);
   E.forEach((e, i) => { if (i % 2 === 0 && !others.some((o) => pointInRing(...off(at(e, e.len / 2), e.n, 0.3), o.flat()))) for (const y of rows(S)) f.row(e, 1, y, 0.7, 1.65, { frame: YARD, bar: BOX, fw: 0.06, out: 0.02, bars: [1, 1], lit: 0.4, depth: 0 }); });
 }
 /** Small gabled roofs across the edge `e` of a low wing, their middles at `ts`. */

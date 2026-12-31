@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { front } from './haga-corners.js';
 import { meet } from './haga-dragonen.js';
-import { edge, ledge, off } from './linne-row.js';
+import { edge, off } from './linne-row.js';
 import { at } from './school-jarntorget.js';
 
 const flat = (h) => paint(h, 0);
@@ -17,6 +17,12 @@ const RING = [[-703.2, 950.2], [-705.2, 958.9], [-704.6, 959], [-704.2, 957.1], 
 const FOOT = 1.35, STRIP = 7.35, EAVE = 8.35, TOP = 11.3, SILLS = [2.2, 5.2], OUT = 0.6, STEP = 2.05;
 
 export default [{ name: 'Haga Nygata 9', at: [-698, 955], origin: O, heading: 0, door: place([-702.5, 949.7]), build: nine, fine: true }];
+
+/** Height of the plane through three points over [x, z]. */
+function plane([ax, ay, az], [bx, by, bz], [cx, cy, cz]) {
+  const d = (bx - ax) * (cz - az) - (cx - ax) * (bz - az), gx = ((by - ay) * (cz - az) - (cy - ay) * (bz - az)) / d, gz = ((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)) / d;
+  return ([x, z]) => ay + gx * (x - ax) + gz * (z - az);
+}
 
 function nine(p, f, drop) {
   const E = RING.map((a, i) => edge(a, RING[(i + 1) % RING.length])), [west, , , , , east, cut, north] = E;
@@ -46,19 +52,20 @@ function nine(p, f, drop) {
   }
   f.drain(north, north.len - 0.12, -drop, EAVE - 0.25, { out: 0.1, hex: TRIM });
 
-  // The roof: its ridge lies on the wall behind, level, as far as the middle of the house next door; the slopes meet on the hips over the corner.
+  // The roof: its ridge lies over the wall behind, level, as far as the middle of the house next door; the slopes meet on the hips over the corner.
   const pts = [off(east.a, east.n, OUT), meet(east, cut, OUT), meet(cut, north, OUT), off(north.b, north.n, OUT)], tip = V([0, 1].map((k) => (RING[4][k] + RING[5][k]) / 2), TOP), far = V(off(RING[1], west.n, 0.25), TOP), y = EAVE + 0.02, gutter = V(off(pts[3], west.n, 0.25), y), UP = [0, 1, 0], DOWN = [0, -1, 0];
   const lip = [V(pts[0], y), V(pts[1], y), V(pts[2], y), gutter];
   for (let i = 0; i < 3; i++) {
     const [a, b] = [lip[i], lip[i + 1]], e = [east, cut, north][i], under = (q) => [q[0], q[1] - 0.17, q[2]], wall = (v) => V(v, y - 0.17); f.tri(RED, a, b, tip, UP);
     f.quad(RIM, under(a), under(b), b, a, [e.n[0], 0, e.n[1]]); f.quad(TRIM, under(a), under(b), wall(e.b), wall(e.a), DOWN);
   }
-  f.tri(RED, gutter, far, tip, UP);
+  // Behind, the slope ends at the wall, which steps in towards the yard: H is its height over a corner.
+  const H = plane(gutter, far, tip), back = [far, ...[2, 3, 4].map((i) => V(RING[i], H(RING[i]))), tip];
+  for (let i = 0; i < 4; i++) f.tri(RED, gutter, back[i], back[i + 1], UP);
   const k = (TOP - EAVE) / west.len; // the end of the slope, over a gable of upright boards
   f.tri(UPRIGHT, V(west.a, EAVE), V(west.b, EAVE), V(west.b, TOP - 0.1), [west.n[0], 0, west.n[1]]);
   { const low = (q) => [q[0], q[1] - 0.2, q[2]]; f.quad(TRIM, low(gutter), low(far), far, gutter, [west.n[0], 0, west.n[1]]); f.quad(TRIM, low(gutter), low(far), V(west.b, TOP - 0.2), V(west.a, EAVE - 0.18), DOWN); }
   // The wall under the ridge, towards the yard and over the roof of the house next door.
-  for (const i of [1, 2, 3, 4]) { const e = E[i], b = i === 4 ? [tip[0], tip[2]] : e.b, h = i === 4 ? TOP : TOP - 0.04; f.quad(UPRIGHT, V(e.a, EAVE), V(b, EAVE), V(b, h), V(e.a, h), [e.n[0], 0, e.n[1]]); f.quad(UPRIGHT, V(e.a, EAVE), V(b, EAVE), V(b, h), V(e.a, h), [-e.n[0], 0, -e.n[1]]); }
-  ledge(f, E[3], TOP - 0.12, TOP, 0.12, TRIM);
+  for (const i of [1, 2, 3, 4]) { const e = E[i], b = i === 4 ? [tip[0], tip[2]] : e.b, top = (q) => V(q, H(q) - 0.02); for (const s of [1, -1]) f.quad(UPRIGHT, V(e.a, EAVE), V(b, EAVE), top(b), top(e.a), [e.n[0] * s, 0, e.n[1] * s]); if (i > 1) { const low = (q) => V(off(q, e.n, 0.03), H(q) - 0.14), high = (q) => V(off(q, e.n, 0.03), H(q)); f.quad(TRIM, low(e.a), low(b), high(b), high(e.a), [e.n[0], 0, e.n[1]]); } }
   for (const [x, z] of [[-701.6, 955.6], [-697.4, 956.7]]) f.chimney(...place([x, z]), EAVE + k * 4, TOP + 0.9, 0.7, 0.9, CHIM);
 }

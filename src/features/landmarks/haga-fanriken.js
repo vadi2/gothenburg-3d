@@ -15,7 +15,7 @@ const UP = [0, 1, 0], DOWN = [0, -1, 0];
 const FOOT = 1.2, EAVE = 8.05, RISE = 3.5, SILLS = [2.1, 5.25], TALL = 1.95, PROUD = 0.1, BAND = 1.2; // BAND: the yellow brick between the teeth and the roof, measured upright
 const TOOTH = 0.26, HEAD = EAVE - 0.45, OUT = 0.35, TOP = EAVE + RISE;
 
-// Corners from the north-west round by the south, `doors` as in the base map, [x, z]. A long house has its raised middle to the street alone.
+// Corners in turn, against the clock on the map, from the north-west or, for the long houses, from the south-west, `doors` as in the base map, [x, z]. A long house has its raised middle to the street alone.
 const HOUSES = [
   { name: 'west', ring: [[-745.8, 932.1], [-733.7, 934.8], [-720.8, 878.7], [-732.8, 875.9]], n: 20, middle: [3], doors: [[-730.6, 921.2], [-726.3, 902.6], [-723, 888.6]] },
   { name: 'east', ring: [[-700.3, 942.8], [-688.3, 945.7], [-674.9, 889.8], [-686.8, 886.9]], n: 20, middle: [1], doors: [[-698.4, 934.9], [-693.8, 915.5], [-689.2, 896.2]] },
@@ -100,7 +100,7 @@ function house(p, f, drop, R, { n, middle, doors, blank }) {
       f.tri(YELLOW, P(t, EAVE - 0.3, PROUD), P(t, Y, PROUD), P(t, Y, into(Y)), along(e, -s)); f.tri(YELLOW, P(t, EAVE - 0.3, PROUD), P(t, Y, into(Y)), P(t, EAVE - 0.3, 0), along(e, -s));
       const o = t + s * 0.25, y = roof(o) + 0.08, H = T + 0.08, lip = 0.4;
       f.quad(SHEET, P(o, y, lip), P(c, H, lip), P(c, H, into(H)), P(o, y, into(y)), UP); f.quad(RIM, P(o, y - 0.14, lip), P(c, H - 0.14, lip), P(c, H, lip), P(o, y, lip), N(e)); f.quad(RIM, P(o, y - 0.14, lip), P(o, y - 0.14, into(y)), P(o, y, into(y)), P(o, y, lip), along(e, -s));
-      f.quad(RIM, P(o, y - 0.14, lip), P(c, H - 0.14, lip), P(c, H - 0.14, 0), P(o, y - 0.14, 0), DOWN);
+      f.quad(RIM, P(o, y - 0.14, lip), P(c, H - 0.14, lip), P(c, H - 0.14, 0), P(o, y - 0.14, 0), DOWN); f.quad(RIM, P(t, y - 0.14, 0), P(o, y - 0.14, 0), P(o, y - 0.14, into(y)), P(t, y - 0.14, into(y)), DOWN);
       for (const [y0, y1, d] of [[0.42, 0.2, 0.17], [0.24, 0, 0.26]]) { f.quad(SLOPE, P(t, roof(t) - y0, d), P(c, T - y0, d), P(c, T - y1, d), P(t, roof(t) - y1, d), N(e)); f.quad(SLOPE, P(t, roof(t) - y0, d), P(c, T - y0, d), P(c, T - y0, 0), P(t, roof(t) - y0, 0), DOWN); }
     }
   }
