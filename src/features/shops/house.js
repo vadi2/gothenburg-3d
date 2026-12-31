@@ -21,7 +21,7 @@ const CAP = 0.075; // m: how high the cap over a window is
 export const CANVAS = ['#24382d', '#4f1f22', '#1f2022', '#5a5347', '#2b3440']; // plain awnings, faded dark cloth
 // Fronts of upright boards with battens, and the paint of their frames.
 const BOARDED = [['#938c85', '#5e2622'], ['#938c85', '#5e2622'], ['#6d7a72', '#d8d2c3'], ['#7c8a93', '#dedbd2'], ['#4f5a50', '#cfc6b2']];
-const CLOTH = 1, PAINT = 2, BOARD = 3, METAL = 4, SOCKLE = 5, STEP = 6; // surfaces, as in shops.js
+const CLOTH = 1, BOARDS = 2, METAL = 4, SOCKLE = 5, STEP = 6, PAINT = 7; // surfaces, as in shops.js
 
 /** The height of the ground floor of house `b` on a street between `lo` and `hi`, as in extrude.js. */
 export const floorOf = (b, lo, hi) => b.exact ? b.floor : Math.max(lo + (hi - lo < 2 ? hi - lo : Math.min(Math.max(2, (hi - lo) * 0.6), 5)), b.floor ?? -Infinity);
@@ -201,7 +201,7 @@ export function signFace(t, s, atlas, T, c, y, sw, sh, out, glow) {
 /** The name on a board as wide as `wide` to each side of `c`, at the height `y`, `out` from the wall; the lettering is `sw` wide to each side. */
 function nameBoard(t, s, atlas, T, c, y, sw, wide, out, late, night) {
   const sh = sw / SIGN_ASPECT;
-  t.k = BOARD;
+  t.k = PAINT;
   t.box(c - wide, c + wide, y - sh - 0.02, y + sh + 0.02, 0, out, T.bg, false, late);
   signFace(t, s, atlas, T, c, y, sw, sh, out + 0.005, night || late);
   t.k = 0;
@@ -239,9 +239,7 @@ export function houseFront(t, panes, s, o) {
   // Over windows and doors in a wooden wall: a moulded cap, for the rain.
   const cap = (c, e) => {
     if (!capped) return;
-    t.k = BOARD;
     bar(c - e - 0.03, c + e + 0.03, head + w, head + w + 0.035, 0.13, trim); bar(c - e - 0.07, c + e + 0.07, head + w + 0.035, head + w + CAP, 0.18, trim);
-    t.k = PAINT;
   };
   for (let i = 0; i < n; i++) {
     const c = cx(i);
@@ -252,17 +250,15 @@ export function houseFront(t, panes, s, o) {
       bar(c - R - w, c - R, sill, SPRING, 0.09, trim); bar(c + R, c + R + w, sill, SPRING, 0.09, trim);
       bar(c - R, c + R, SPRING - 0.03, SPRING + 0.03, 0.065, trim);
       if (cross) bar(c - 0.025, c + 0.025, sill, SPRING + R, 0.065, trim);
-      t.k = BOARD; bar(c - R - w - 0.03, c + R + w + 0.03, sill - 0.09, sill, 0.17, '#8f897e');
+      bar(c - R - w - 0.03, c + R + w + 0.03, sill - 0.09, sill, 0.17, '#8f897e');
       if (awn) awning(t, atlas, c, 0.7, rise + SPRING + 0.5, look, rolled, shuts); // inside the arch
       continue;
     }
     if (i !== door) {
       glass(c - half, c + half, sill, head);
       bar(c - half - w, c - half, sill, head + w, 0.09, trim); bar(c + half, c + half + w, sill, head + w, 0.09, trim);
-      t.k = BOARD;
       bar(c - half, c + half, head, head + w, 0.09, trim);
       bar(c - half - w - 0.03, c + half + w + 0.03, sill - 0.09, sill, 0.17, stone ? '#8f897e' : trim);
-      t.k = PAINT;
       if (cross) bar(c - 0.025, c + 0.025, sill, head, 0.065, trim);
       bar(c - half, c + half, head - 0.52, head - 0.47, 0.065, trim);
       if (awn) awning(t, atlas, c, half + w + 0.04, rise + head, look, rolled, shuts);
@@ -272,18 +268,17 @@ export function houseFront(t, panes, s, o) {
     const d = 0.52, side = stone ? half : d;
     glass(c - side, c + side, 0.05, head);
     if (stone) for (const q of [-1, 1]) {
-      const p = c + q * d, e = c + q * side;
-      bar(Math.min(p, e), Math.max(p, e), 0, 0.72, 0.075, dark);
+      const p = c + q * d, e = c + q * side, lo = Math.min(p, e), hi = Math.max(p, e);
+      bar(lo, hi, 0, 0.72, 0.075, dark);
+      t.panel(lo + 0.09, hi - 0.09, rise + 0.14, rise + 0.6, 0.075, dark);
       bar(p - 0.04, p + 0.04, 0, head, 0.09, trim);
     }
     const e = stone ? w : 0.15; // covers the frame drawn on the wall
     bar(c - side - e, c - side, 0, head + w, 0.09, trim); bar(c + side, c + side + e, 0, head + w, 0.09, trim);
-    t.k = BOARD;
     bar(c - side, c + side, head, head + w, 0.09, trim);
     bar(c - side, c + side, 2.12, 2.19, 0.09, trim);
-    t.k = PAINT;
     bar(c - d, c + d, 0, 0.72, 0.06, leaf);
-    bar(c - d + 0.14, c + d - 0.14, 0.14, 0.6, 0.068, '#' + t.c.set(leaf).multiplyScalar(0.8).getHexString());
+    t.panel(c - d + 0.12, c + d - 0.12, rise + 0.14, rise + 0.6, 0.06, leaf);
     bar(c - d, c - d + 0.1, 0.72, 2.12, 0.06, leaf); bar(c + d - 0.1, c + d, 0.72, 2.12, 0.06, leaf);
     bar(c - d + 0.1, c + d - 0.1, 2.02, 2.12, 0.06, leaf);
     const grip = c + (plain ? -1 : 1) * (d - 0.05);
@@ -321,12 +316,12 @@ function boardedWall(t, s, [color, trim], openings, head, top) {
   const hw = s.w / 2, foot = s.house.rise + 0.3, shade = '#' + t.c.set(color).multiplyScalar(0.45).getHexString(), wide = (at) => openings.find(([c, e]) => Math.abs(at - c) < e);
   let from = -hw;
   for (const [c, e, sill] of [...openings, [hw + 1, 1, 0]]) {
-    t.k = PAINT; t.bar(from, c - e, foot, head, 0, 0.045, color);
+    t.k = BOARDS; t.bar(from, c - e, foot, head, 0, 0.045, color);
     if (sill) t.bar(c - e, c + e, foot, sill, 0, 0.045, color);
     t.k = SOCKLE; t.bar(from, sill ? c + e : c - e, -s.drop - 0.3, foot, 0, 0.075, '#8a857c');
     from = c + e;
   }
-  t.k = PAINT;
+  t.k = BOARDS;
   t.bar(-hw, hw, head, top, 0, 0.045, color);
   for (let i = 1, k = Math.round(s.w / 0.2); i < k; i++) {
     const u = -hw + (s.w * i) / k, over = wide(u), up = (y0, y1) => {

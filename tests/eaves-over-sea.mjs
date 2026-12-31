@@ -18,6 +18,7 @@ const EAVES = [[-2870, -973, 35.8, 'a brick hall at Lundby'], [-2913, -791, 39.8
   [-4426, -532, 40.1, 'the shops at Vårväderstorget'], [-4161, -3419, 78.3, 'Länsmansgården'], [-4264, -1255, 59.9, 'Biskopsgården'], [-3847, -2246, 36.7, 'a parking deck by Långströmsgatan'],
   [-2909, -2385, 23.2, 'the school huts'], [-4402, -2076, 64, 'a school in Biskopsgården'], [-3024, -1720, 32.8, 'a villa'], [-2703, -1846, 51.8, 'a villa on the slope'], [-3375, 1049, 22.4, 'the rust-red house by the dock'],
   [-3356, 732, 23.2, 'a house by the dock with terraces a floor lower along its west side'], [-3292, 860, 22.4, 'and one behind it'],
+  [-3361.7, 724, 20.2, 'its first terrace'], [-3356.2, 777, 19.5, 'a terrace at the northern end of the next one'], [-3290.8, 870.3, 18.9, 'the terrace along the south end of another'], [-3282.1, 907.9, 18.9, 'and of the last'], [-3307.6, 739.2, 19.7, 'a terrace of the long bent one'],
   // The ends of the bent slabs in Länsmansgården, step by step from the top
   ...[[-4158, -3427, 72.8], [-4157, -3432, 70], [-4155, -3437, 67.2], [-4102, -3542, 74.7], [-4101, -3550, 69.4], [-4100, -3555, 66.7], [-4099, -3560, 63.9],
     [-4127, -3447, 72.2], [-4128, -3442, 69.4], [-4130, -3437, 66.7], [-4131, -3433, 63.9]].map((place) => [...place, 'a step of a slab'])];

@@ -95,15 +95,16 @@ PAINT = {
 # Things on a plain wall, filled with what is left and right of them, or over and under them (True): the top of the coat stand with a birdcage lamp, two more such lamps, a photograph, a picture, a green sign.
 FILL = {'cafe': [(0.002, 0.270, 0.096, 0.500, True), (0.440, 0.250, 0.630, 0.505), (0.908, 0.325, 0.950, 0.450)], 'lounge': [(0.483, 0.250, 0.618, 0.530)], 'parlour': [(0.755, 0.340, 0.815, 0.490)], 'bistro': [(0.072, 0.275, 0.096, 0.310)]}
 # Patches of sunlight, which would shine at night too: left, top, right, bottom, and the brightness (0 to 255) nothing there exceeds. They take the colour of what lies in the shade there.
-SUN = {'parlour': [(0.0, 0.450, 0.200, 1, 72), (0.600, 0.620, 0.700, 0.780, 95), (0.720, 0.780, 0.870, 0.900, 62), (0.770, 0.560, 0.840, 0.610, 70)]}
+SUN = {'booths': [(0.785, 0.605, 0.915, 0.650, 42), (0.080, 0.515, 0.115, 0.605, 55)], 'parlour': [(0.0, 0.450, 0.200, 1, 72), (0.600, 0.620, 0.700, 0.780, 95), (0.720, 0.780, 0.870, 0.900, 62), (0.770, 0.560, 0.840, 0.610, 70)]}
 
 # Windows and doors with a sunny garden behind them, in shops that are lit at night too: left, top, right, bottom, and how much of the light stays.
 DIM = {'kitchen': [(0.449, 0.288, 0.548, 0.525, 0.3), (0.757, 0.255, 0.788, 0.545, 0.35), (0.897, 0.187, 0.957, 0.570, 0.35)], 'bikes': [(0.206, 0.312, 0.277, 0.560, 0.3)],
        'parlour': [(0.930, 0.100, 1, 0.590, 0.3)], 'bistro': [(0.472, 0.285, 0.525, 0.435, 0.4), (0.525, 0.265, 0.580, 0.435, 0.4), (0.638, 0.215, 0.770, 0.440, 0.4), (0.770, 0.180, 0.900, 0.440, 0.4), (0.955, 0.140, 1, 0.600, 0.4)], 'cabin': [(0.883, 0.190, 0.903, 0.560, 0.35), (0.963, 0.190, 1, 0.600, 0.3)],
        'lounge': [(0.303, 0.330, 0.357, 0.475, 0.4), (0.753, 0.322, 0.815, 0.482, 0.4), (0.955, 0.355, 0.978, 0.465, 0.4)]}
 
-# What lies on the walls, however near it is: left, top, right, bottom. A lattice right beside the lens, seen between its bars, would tear the room to shreds, and slats and a screen would get ragged edges.
-FLAT = {'shoes': [(0.870, 0, 1, 1), (0.105, 0.100, 0.335, 0.440)]}
+# What lies on the walls, however near it is: left, top, right, bottom. A lattice right beside the lens, seen between its bars, would tear the room
+# to shreds, and so would a counter with a dark top on white, a frame of beams hung with wire, or the edge of a mirror; slats get ragged edges.
+FLAT = {'shoes': [(0, 0, 1, 1)], 'gallery': [(0.600, 0.190, 1, 0.920)], 'lobby': [(0, 0, 0.170, 1), (0.170, 0.640, 0.212, 1)]}
 
 
 def panorama(name):
