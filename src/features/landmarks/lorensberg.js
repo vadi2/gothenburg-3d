@@ -8,6 +8,17 @@ export const BRICK = paint('#86645a', 'brick'), DARKER = paint('#665753', 'brick
 export const WHITE = paint('#d8d3c6', 0), CREAM = paint('#d2c9b4', 0), GREEN = paint('#7fa593', 'copper'), PIPE = paint('#5a4a42', 0), OAK = paint('#5b3d2a', 'wood'), IRON = paint('#26282a', 0);
 export const SASH = { frame: WHITE, fw: 0.08, out: 0.02, bars: [2, 3], thick: 0.022, lit: 0.4 };
 
+/** Which way a roof runs: its ridge along x, or along z. For `roof` and `lucarne`. */
+export const LENGTH = (t, y, d) => [t, y, d], CROSS = (t, y, d) => [d, y, t];
+/** A hipped end of a roof as a roof of its own, for dormers: `at` = the wall, s = which way it looks, k = how steep. */
+export const end = (eave, at, s, k) => ({ y: (d) => eave + (at - d) * s * k, k: () => k });
+/** Dormers of a roof so steep that a deep window would lie behind its tiles. */
+export const FLUSH = { depth: 0.07, sill: 0.4 };
+/** A garden wall of rough granite under flat stones. */
+export const RUBBLE = { thick: 0.5, hex: GRANITE, cap: STEP, step: 5 };
+/** A flat top over a ring without hollows. */
+export const lid = (f, hex, ring, y) => { for (const i of range(ring.length - 2)) f.tri(hex, [ring[0][0], y, ring[0][1]], [ring[i + 1][0], y, ring[i + 1][1]], [ring[i + 2][0], y, ring[i + 2][1]], UP); };
+
 /** The four walls of a rectangle as boards. `t` is x on the walls to z (south, north), and z on the others. */
 export const sides = (x0, x1, z0, z1) => ({ S: board([0, z1], [1, 0], [0, 1]), N: board([0, z0], [1, 0], [0, -1]), E: board([x1, 0], [0, 1], [1, 0]), W: board([x0, 0], [0, 1], [-1, 0]) });
 
@@ -22,7 +33,7 @@ export function windows(f, ground, base = SASH) {
       if (o.arch === true) {
         const r = w / 2 + 0.08, c = y + h - w / 2, q = (i, k) => P(t + Math.cos((i * Math.PI) / 10) * k, c + Math.sin((i * Math.PI) / 10) * k, 0.012);
         for (const i of range(10)) f.quad(hex, q(i, r), q(i + 1, r), q(i + 1, r + 0.24), q(i, r + 0.24), P.n);
-      } else field(f, P, hex, t - w / 2 - 0.14, t + w / 2 + 0.14, y + h + 0.08, y + h + 0.31, 0.012);
+      } else field(f, P, hex, t - w / 2 - 0.14, t + w / 2 + 0.14, y + h + Math.max(0.08, o.fw ?? base.fw), y + h + 0.31, 0.012);
     }
   };
 }
@@ -62,7 +73,7 @@ export function lucarne(f, R, P, t, d, n, w, h, hex, lid, o = {}) {
   f.dormer(x, z, ...n, y - 0.1, w, h, (h - 0.1) / R.k(d) + 0.3, hex, lid, { ...SASH, fw: 0.06, trim: 0.26, sill: 0.28, bars: [1, 1], rise, ...o });
   if (o.round) for (const i of range(8)) { // a round hood of sheet
     const q = (j, m) => { const a = (j / 8) * Math.PI, u = Math.cos(a) * (w / 2 + 0.1), v = y - 0.1 + h - 0.04 + Math.sin(a) * o.round; return [x + n[1] * u - n[0] * m, v, z - n[0] * u - n[1] * m]; }, back = (h + o.round) / R.k(d) + 0.4;
-    f.quad(lid, q(i, -0.14), q(i + 1, -0.14), q(i + 1, back), q(i, back), [n[1] * Math.cos(((i + 0.5) / 8) * Math.PI), Math.sin(((i + 0.5) / 8) * Math.PI), -n[0] * Math.cos(((i + 0.5) / 8) * Math.PI)]);
+    const m = ((i + 0.5) / 8) * Math.PI, N = [n[1] * Math.cos(m), Math.sin(m), -n[0] * Math.cos(m)]; f.quad(lid, q(i, -0.14), q(i + 1, -0.14), q(i + 1, back), q(i, back), N); f.quad(hex, q(i, -0.14), q(i + 1, -0.14), q(i + 1, 0), q(i, 0), N.map((v) => -v));
     const c = [x + n[0] * 0.02, y + h - 0.16, z + n[1] * 0.02], a = q(i, -0.02), b = q(i + 1, -0.02); f.tri(hex, a, b, c, [n[0], 0, n[1]]);
   }
 }

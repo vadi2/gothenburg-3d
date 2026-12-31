@@ -5,11 +5,10 @@
 // Local frames: no. 5: x to the north-east, its street, z to the south-east; no. 7: x to the north, its street, z to the east; no. 20: x to the east, z to the south. y = 0 lies 32, 30 and 41 m over the sea.
 import { paint } from '../../core/landmark-kit.js';
 import { rect } from './facade.js';
-import { board, field, ledge, range } from './boards.js';
-import { balcony, CREAM, door, footing, gardenWall, GRANITE, GREEN, HEAD, IRON, lucarne, PIPE, plinth, roof, SASH, sides, skirt, stack, STEP, terrace, TILE, WHITE, windows } from './lorensberg.js';
+import { board, field, ledge } from './boards.js';
+import { balcony, CROSS, door, FLUSH, footing, gardenWall, GRANITE, GREEN, HEAD, IRON, LENGTH, lucarne, PIPE, plinth, roof, SASH, sides, skirt, stack, STEP, terrace, WHITE, windows } from './lorensberg.js';
 
-const LENGTH = (t, y, d) => [t, y, d], CROSS = (t, y, d) => [d, y, t], NO = { head: null };
-const FLUSH = { depth: 0.07, sill: 0.4 }; // dormers of a roof so steep that a deep window would lie behind its tiles
+const NO = { head: null };
 
 const BOARDS = paint('#4b372f', 'wood'), STRIP = paint('#3a2a25', 0), PLASTER = paint('#d9d5ca', 'ochre'), DUSK = paint('#6a5550', 'tile');
 function mellgren(p, f, drop, ground) {
@@ -28,7 +27,7 @@ function mellgren(p, f, drop, ground) {
   win(M.E, [-5.9, 1.2, 5.3], 0.75, 1.25, 1.45, NO); win(M.E, 3.3, 1.1, 0.6, 0.6, NO); door(f, M.E, -2.7, 1.15, 1.9);
   for (const P of [M.S, M.N]) win(P, [mid - 3.4, mid, mid + 3.4], 0.75, 1.2, 1.45, NO); win(M.W, [2.4, 5.8], 0.75, 1.2, 1.45, NO);
   // The narrow bay at the back under a roof of its own.
-  const B = rect(-6.35, X0, -6.4, 0.2), V = sides(-6.35, X0, -6.4, 0.2); f.walls(B, footing(ground, B), FLOOR, PLASTER); f.walls(B, FLOOR, EAVE, BOARDS); win(V.W, [-4.8, -1.4], 3.95, 1.3, 1.5, NO); win(V.W, [-4.8, -1.4], 0.75, 1.3, 1.45, NO);
+  const B = rect(-6.35, X0, -6.4, 0.2), V = sides(-6.35, X0, -6.4, 0.2); f.walls(B, footing(ground, B), FLOOR, PLASTER); f.walls(B, FLOOR, EAVE, BOARDS); f.band(B, FLOOR - 0.12, FLOOR + 0.06, 0.1, STRIP); upper(V.W, -6.4, 0.2, [[-4.8, 3.95, 1.3, 1.5], [-1.4, 3.95, 1.3, 1.5]], eave); for (const P of [V.S, V.N]) upper(P, -6.35, X0, [], eave); win(V.W, [-4.8, -1.4], 0.75, 1.3, 1.45, NO);
   roof(f, LENGTH, { t0: -6.35, t1: mid, d0: -6.4, d1: 0.2, y0: EAVE, ridge: [-3.1, 9.7], over: 0.4, tile: DUSK, wall: BOARDS });
   lucarne(f, R, CROSS, 2.6, 6.6, [1, 0], 1.3, 1.2, WHITE, PIPE, { rise: 0.3 }); stack(f, mid, 4, 10.8, 13.7, 1, 0.8); stack(f, mid + 0.4, -4.2, 10.8, 13.7, 1, 0.8);
   for (const [P, a, b] of [[M.S, X0, X1], [M.N, X0, X1], [M.E, Z0, Z1], [M.W, 0.2, Z1], [V.W, -6.4, 0.2]]) plinth(f, ground, P, a, b, 0.4);
@@ -78,7 +77,7 @@ function beyer(p, f, drop, ground) {
 }
 
 export default [
-  { name: 'Bengt Lidnersgatan 5', at: [773.4, 1252.6], origin: [773.4, 1252.6], heading: 36.3, sea: 32, open: true, solids: [rect(-5.45, 8.1, -7.7, 8.2), rect(-6.35, -5.45, -6.4, 0.2), rect(12.15, 12.65, -8.5, 9)], build: mellgren },
+  { name: 'Bengt Lidnersgatan 5', at: [773.4, 1252.6], origin: [773.4, 1252.6], heading: 36.3, sea: 32, open: true, solids: [rect(-5.45, 8.1, -7.7, 8.2), rect(-6.35, -5.45, -6.4, 0.2), rect(12.15, 12.65, -8.5, -3.4), rect(12.15, 12.65, -2, 9), rect(9.05, 9.25, -4.5, -4.3), rect(9.05, 9.25, -1.1, -0.9)], build: mellgren },
   { name: 'Ekmansgatan 7', at: [746.6, 1255.3], origin: [746.6, 1255.3], heading: 100.3, sea: 30, open: true, solids: [rect(-9.8, 10, -7.7, 8.05)], build: ekman },
   { name: 'Viktor Rydbergsgatan 20', at: [732.8, 1288.5], origin: [732.8, 1288.5], heading: 18.4, sea: 41, open: true, solids: [rect(-9.4, 9.35, -7.45, 7.05), rect(-9, 8.95, 7.05, 11.4)], build: beyer },
 ];

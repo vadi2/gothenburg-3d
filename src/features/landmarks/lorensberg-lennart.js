@@ -6,14 +6,9 @@
 import { paint } from '../../core/landmark-kit.js';
 import { rect } from './facade.js';
 import { board, DOWN, field, ledge, range, UP } from './boards.js';
-import { balcony, bay, BRICK, CREAM, DARKER, door, footing, gardenWall, GRANITE, GREEN, IRON, lucarne, PIPE, plinth, roof, SASH, sides, stack, STEP, terrace, TILE, WHITE, windows } from './lorensberg.js';
+import { balcony, bay, BRICK, CREAM, CROSS, DARKER, door, end, footing, gardenWall, GREEN, IRON, LENGTH, lucarne, PIPE, plinth, roof, RUBBLE, SASH, sides, stack, STEP, terrace, TILE, WHITE, windows } from './lorensberg.js';
 
-const LENGTH = (t, y, d) => [t, y, d], CROSS = (t, y, d) => [d, y, t];
 const DULL = paint('#93705f', 'tile'), WARM = paint('#b9764f', 'tile'), SHEET = paint('#8d4a43', 0);
-const RUBBLE = { thick: 0.5, hex: GRANITE, cap: STEP, step: 5 };
-
-/** The hipped ends of a roof as roofs of their own, for dormers: `at` = the wall, s = which way it looks, k = how steep. */
-const end = (eave, at, s, k) => ({ y: (d) => eave + (at - d) * s * k, k: () => k });
 
 function arlen(p, f, drop, ground) {
   const X0 = -9.25, X1 = 3.55, Z0 = -10.1, Z1 = 9.5, LOW = 4.6, EAVE = 7.2, IN = 1.25, M = sides(X0, X1, Z0, Z1), ring = rect(X0, X1, Z0, Z1), win = windows(f, ground, { ...SASH, bars: [0, 0], fw: 0.1 }), GW = 5.2, WX = X0 - 0.35; // GW = half the gable
@@ -55,7 +50,7 @@ function arlen(p, f, drop, ground) {
   // To the yard a gable with a round glass room, a low wing in the north; small rooms at both ends.
   const E = board([X1, 0], [0, 1], [1, 0]); f.walls(rect(B - 1, X1, -3.2, 2.8), LOW - 0.1, EAVE + 0.2, BRICK); roof(f, LENGTH, { t0: mid, t1: X1, d0: -3.2, d1: 2.8, y0: EAVE + 0.2, ridge: [-0.2, 10.2], over: 0.35 }); win(E, [-1.7, 1.3], 5.4, 1.1, 1.5);
   bay(f, E, -2.7, 2.3, 1.75, 8, footing(ground, [[4, -2.6], [5.6, 0], [4, 2.3]]), 4.3, [[1, 2.5]], { lid: GREEN, slim: 0.15 });
-  const wing = rect(X1, 8.05, -10.05, -6), W = sides(X1, 8.05, -10.05, -6); f.walls(wing, footing(ground, wing), 3, BRICK); roof(f, LENGTH, { t0: X1 - 0.6, t1: 8.05, d0: -10.05, d1: -6, y0: 3, ridge: [-8, 4.5], hips: [0, 1.9], over: 0.3, wall: null }); win(W.S, [5.8], 0.5, 1.3, 1.5); win(W.N, [5.8], 0.5, 1.3, 1.5); win(W.E, -8, 0.5, 1.3, 1.5);
+  const wing = rect(X1, 8.05, -10.05, -6), W = sides(X1, 8.05, -10.05, -6); f.walls(wing, footing(ground, wing), 3, BRICK); roof(f, LENGTH, { t0: X1, t1: 8.05, d0: -10.05, d1: -6, y0: 3, ridge: [-8, 4.5], hips: [0, 1.9], over: 0.3, verge: 0, wall: null }); win(W.S, [5.8], 0.5, 1.3, 1.5); win(W.N, [5.8], 0.5, 1.3, 1.5);
   for (const [r, s] of [[rect(-4.5, 0.5, Z1, 11.15), 1], [rect(-4.85, -0.95, -11.65, Z0), -1]]) { const [x0, x1, z] = [r[0][0], r[1][0], s > 0 ? 11.15 : -11.65], Q = board([0, z], [1, 0], [0, s]); f.walls(r, footing(ground, r), 3.6, BRICK); f.band(r, 3.45, 3.65, 0.1, CREAM); f.quad(GREEN, [x0 - 0.1, 3.65, z + s * 0.1], [x1 + 0.1, 3.65, z + s * 0.1], [x1 + 0.1, 4.05, s > 0 ? Z1 : Z0], [x0 - 0.1, 4.05, s > 0 ? Z1 : Z0], [0, 4, s]); for (const [x, n] of [[x0 - 0.1, -1], [x1 + 0.1, 1]]) f.tri(CREAM, [x, 3.65, z + s * 0.1], [x, 3.65, s > 0 ? Z1 : Z0], [x, 4.05, s > 0 ? Z1 : Z0], [n, 0, 0]); win(Q, [x0 + 1.2, x1 - 1.2], 1, 1.1, 1.8); }
   for (const [P, a, b] of [[G, -GW, -3.2], [G, 3.2, GW], [M.W, Z0, -GW], [M.W, GW, Z1], [M.S, X0, -4.5], [M.S, 0.5, X1], [M.N, X0, -4.85], [M.N, -0.95, X1], [M.E, Z0, Z1]]) plinth(f, ground, P, a, b, 0.4);
   gardenWall(f, ground, [-13.6, -13], [-13.6, 13], { ...RUBBLE, high: 1.1, gates: [[13, 1.8, 'iron']] });
@@ -72,11 +67,11 @@ function sten(p, f, drop, ground) {
   }
   for (const z of [-3.4, 3.3]) lucarne(f, end(EAVE, X1, 1, 6.9 / 7.2), CROSS, z, X1 - 1, [1, 0], 1.9, 1.35, GREEN, GREEN, { rise: 0.6, bars: [2, 0] });
   const all = [-12.6, -9.6, -6.3, -3, 1.3, 4.6, 7.9, 11, 13.6];
-  for (const P of [M.S, M.N]) { win(P, all, 5.2, 1.35, 1.5, {}); win(P, all.filter((t) => P === M.N || t !== 1.3), 2, 1.35, 1.5, {}); } win(M.N, all, -1, 1.2, 1.1); door(f, M.S, 1.3, 1.4, 2.2);
+  for (const P of [M.S, M.N]) { win(P, all, 5.2, 1.35, 1.5, {}); win(P, all.filter((t) => P === M.N || t !== 1.3), 2, 1.35, 1.5, {}); } win(M.N, all.filter((t) => t < X0 + 5 || t > 9), -1, 1.2, 1.1); door(f, M.S, 1.3, 1.4, 2.2);
   for (const y of [5.2, 2]) win(M.E, [-4.6, 0, 4.5], y, 1.35, 1.5); win(M.E, [-4.6, 0], -1, 1.2, 1.1); stack(f, 6.8, mid, 14, 16.9, 1.6, 0.9); stack(f, -6.6, mid, 14, 16.7, 1.1, 0.9);
   // The lower wing in the north-west, with a bay of two floors at its end.
   const W = rect(-17.15, X0, -5.05, 4.3), V = sides(-17.15, X0, -5.05, 4.3); f.walls(W, footing(ground, W), EAVE - 0.35, BRICK); roof(f, LENGTH, { t0: -17.15, t1: -10.5, d0: -5.05, d1: 4.3, y0: EAVE - 0.35, ridge: [-0.4, 11.9], hips: [4.2, 0], over: 0.55, tile: WARM, wall: null });
-  bay(f, V.W, -2.6, 1.8, 1.1, 3, footing(ground, [[-17.2, -3], [-18.4, -0.4], [-17.2, 2]]), 7.2, [[4.9, 1.6], [1.7, 1.8]], { lid: GREEN, sash: { ...SASH, bars: [1, 0] } });
+  bay(f, V.W, -2.6, 1.8, 1.1, 3, footing(ground, [[-17.2, -3], [-18.4, -0.4], [-17.2, 2]]), 6.9, [[4.9, 1.6], [1.7, 1.8]], { lid: GREEN, sash: { ...SASH, bars: [1, 0] } });
   for (const P of [V.S, V.N]) win(P, -15.8, 5, 1.2, 1.5), win(P, -15.8, 1.8, 1.2, 1.5);
   // The garages along the back.
   const G = rect(-7.65, 8.2, -10.75, Z0), Q = board([0, -10.75], [1, 0], [0, -1]); f.walls(G, footing(ground, G), 0.85, BRICK); f.quad(STEP, ...G.map(([x, z]) => [x, 0.85, z]), UP); f.band(G, 0.7, 0.92, 0.08, STEP); for (const t of [-5.6, -2.4, 0.8, 4, 6.9]) { const [x, , z] = Q(t, 0, 0.4), y = ground(x, z); f.window(t, -10.75, 0, -1, y + 0.05, 2.4, Math.min(2.1, 0.5 - y), { glass: PIPE, frame: WHITE, fw: 0.08, out: 0.02, bars: [0, 2], lit: 0 }); }
@@ -92,10 +87,11 @@ function zetterstrom(p, f, drop, ground) {
   balcony(f, M.S, B - 2.2, B + 2.2, 3.25, 1.7); for (const t of [B - 2, B + 2]) { const [x, , z] = M.S(t, 0, 1.45); f.walls(rect(x - 0.14, x + 0.14, z - 0.14, z + 0.14), ground(x, z) - 0.4, 3.08, STEP); } door(f, M.S, 3.4, 1.15, 2.1);
   win(M.N, [-9.6, -5.8, -2, 1.8, 5.6, 9.4], 3.95, 1.15, 1.6); win(M.N, [-9.6, -5.8, -2, 1.8, 5.6, 9.4], 0.65, 1.2, 1.75); for (const P of [M.W, M.E]) win(P, [-3.4, 3], 3.95, 1.1, 1.6), win(P, [-3.4, 3], 0.65, 1.1, 1.75);
   // The ground behind the house lies on a wall of granite.
-  terrace(f, ground, [[13.6, Z0], [13.6, -10.35], [-11.6, -10.35], [-11.6, Z0]], -0.9, { rail: IRON }); for (const [P, a, b] of [[M.S, X0, X1], [M.W, Z0, Z1], [M.E, Z0, Z1]]) plinth(f, ground, P, a, b, 0.5);
+  terrace(f, ground, [[X1, Z0], [13.6, Z0], [13.6, -10.35], [-11.6, -10.35], [-11.6, Z0]], -0.9, { rail: IRON }); for (const [P, a, b] of [[M.S, X0, X1], [M.W, Z0, Z1], [M.E, Z0, Z1]]) plinth(f, ground, P, a, b, 0.5);
   gardenWall(f, ground, [-13.5, 14], [12.5, 13.6], { ...RUBBLE, high: 0.8, gates: [[16.6, 1.6, 'iron']] });
 }
 
+const LINK = [[11.65, -7.2], [13.1, -7.2], [15.3, 2.1], [11.65, 2.1]]; // up to the neighbour's wall
 function bengtsson(p, f, drop, ground) {
   const X0 = -10.2, X1 = 11.65, Z0 = -7.35, Z1 = 7.95, EAVE = 9.35, M = sides(X0, X1, Z0, Z1), ring = rect(X0, X1, Z0, Z1), mid = (Z0 + Z1) / 2, cx = (X0 + X1) / 2, win = windows(f, ground, { ...SASH, bars: [1, 2] }), k = 5.9 / 7.65;
   f.walls(ring, footing(ground, ring), EAVE - 0.05, DARKER); f.band(ring, EAVE - 0.5, EAVE - 0.22, 0.14, CREAM);
@@ -110,10 +106,10 @@ function bengtsson(p, f, drop, ground) {
   win(M.S, outer, 6.2, 1.15, 1.9); win(M.S, inner, 6.2, 0.9, 1.9); win(M.S, outer, 2.45, 1.15, 1.75); for (const t of inner) f.window(t, Z1, 0, 1, 1.95, 1.15, 3, { ...SASH, bars: [2, 4], arch: true });
   ledge(f, M.S, STEP, cx - 3, cx + 3, 0.6, 1.85, 1.5); ledge(f, M.S, STEP, cx - 3, cx + 3, 0.6, 1.62, 1.85);
   win(M.N, outer, 6.2, 1.15, 1.9); win(M.N, inner, 6.2, 0.9, 1.9); win(M.N, outer, 2.3, 1.15, 1.9); win(M.N, outer, -0.5, 1, 1.2); win(M.W, [-4.6, mid, 5.2], 6.2, 1.15, 1.9); win(M.W, [-4.6, 5.2], 2.3, 1.15, 1.9); door(f, M.W, mid, 1.3, 2.4); win(M.E, [4.4, 6.6], 2.45, 1.1, 1.75); win(M.E, [-4.6, mid, 5.2], 6.65, 1.15, 1.5);
-  bay(f, M.N, cx - 3.3, cx + 2.5, 1.35, 8, footing(ground, [[-2.6, -7.4], [0.5, -8.8], [3.2, -7.4]]), 6.1, [[2.3, 2.4], [-0.5, 1.3]], { wall: DARKER, slim: 0.15 });
+  bay(f, M.N, cx - 3.3, cx + 2.5, 1.35, 8, footing(ground, [[-2.6, -7.4], [0.5, -8.8], [3.2, -7.4]]), 5.82, [[2.3, 2.4], [-0.5, 1.3]], { wall: DARKER, slim: 0.15 });
   // The link of 1992 to the house in the east.
-  const L = rect(X1, 15.4, -7.2, 2.1), Q = sides(X1, 15.4, -7.2, 2.1); f.walls(L, footing(ground, L), 6.2, DARKER); f.band(L, 6, 6.25, 0.1, SHEET); f.quad(SHEET, ...L.map(([x, z]) => [x, 6.25, z]), UP); win(Q.S, 13.5, 2.45, 1.8, 2.2); win(Q.N, 13.5, 2.45, 1.8, 2.2); win(Q.E, -2.5, 2.45, 1.8, 2.2);
-  for (const [P, a, b] of [[M.S, X0, cx - 3], [M.S, cx + 3, X1], [M.W, Z0, Z1], [M.E, 2.1, Z1], [M.N, X0, cx - 3.3], [M.N, cx + 2.5, X1], [Q.S, X1, 15.4], [Q.N, X1, 15.4]]) plinth(f, ground, P, a, b, 0.5);
+  const L = LINK, Q = sides(X1, 15.4, -7.2, 2.1); f.walls(L, footing(ground, L), 6.2, DARKER); f.band(L, 6, 6.25, 0.1, SHEET); f.quad(SHEET, ...L.map(([x, z]) => [x, 6.25, z]), UP); win(Q.S, 13.5, 2.45, 1.8, 2.2); win(Q.N, 12.4, 2.45, 0.9, 2.2);
+  for (const [P, a, b] of [[M.S, X0, cx - 3], [M.S, cx + 3, X1], [M.W, Z0, Z1], [M.E, 2.1, Z1], [M.N, X0, cx - 3.3], [M.N, cx + 2.5, X1], [Q.S, X1, 15.3], [Q.N, X1, 13.1]]) plinth(f, ground, P, a, b, 0.5);
   gardenWall(f, ground, [-12.5, 12], [11.2, 11.6], { ...RUBBLE, high: 1.25, gates: [[13.2, 1.8, 'iron']] });
 }
 
@@ -122,6 +118,6 @@ export default [
   { name: 'Lennart Torstenssonsgatan 1', at: [780.8, 1474.6], origin: [780.8, 1474.6], heading: -11.1, sea: 47, open: true,
     solids: [rect(-9.35, 3.55, -10.1, 9.5), round(-9.35, -2.5, 2.5, -1.6), round(3.55, -2.7, 2.3, 1.75), rect(3.55, 8.05, -10.05, -6), rect(-4.5, 0.5, 9.5, 11.15), rect(-4.85, -0.95, -11.65, -10.1), rect(-13.85, -13.35, -13, -0.9), rect(-13.85, -13.35, 0.9, 13)], build: arlen },
   { name: 'Lennart Torstenssonsgatan 2', at: [818.2, 1439.6], origin: [818.2, 1439.6], heading: -46.7, sea: 40, open: true, solids: [rect(-14.4, 15.5, -7.6, 7.45), rect(-17.15, -14.4, -5.05, 4.3), rect(-18.2, -17.15, -2.4, 1.6), rect(-7.65, 8.2, -10.75, -7.6)], build: sten },
-  { name: 'Lennart Torstenssonsgatan 4', at: [855, 1461.8], origin: [855, 1461.8], heading: -20.7, sea: 40, open: true, solids: [rect(-11.75, 11.8, -6.65, 6.25), rect(-11.6, 13.6, -10.35, -6.65), [[-13.5, 13.75], [2.2, 13.5], [2.2, 14], [-13.5, 14.25]], [[4, 13.45], [12.5, 13.35], [12.5, 13.85], [4, 13.95]]], build: zetterstrom },
-  { name: 'Lennart Torstenssonsgatan 6', at: [889, 1468], origin: [889, 1468], heading: -3.1, sea: 38, open: true, solids: [rect(-10.2, 11.65, -7.35, 7.95), rect(11.65, 15.4, -7.2, 2.1), rect(-2.3, 3, -8.6, -7.35), [[-12.5, 11.75], [-0.2, 11.55], [-0.2, 12.05], [-12.5, 12.25]], [[1.6, 11.5], [11.2, 11.35], [11.2, 11.85], [1.6, 12]]], build: bengtsson },
+  { name: 'Lennart Torstenssonsgatan 4', at: [855, 1461.8], origin: [855, 1461.8], heading: -20.7, sea: 40, open: true, solids: [rect(-11.75, 11.8, -6.65, 6.25), rect(-11.6, 13.6, -10.35, -6.65), rect(-3.55, -3.25, 7.55, 7.85), rect(0.45, 0.75, 7.55, 7.85), [[-13.5, 13.75], [2.2, 13.5], [2.2, 14], [-13.5, 14.25]], [[4, 13.45], [12.5, 13.35], [12.5, 13.85], [4, 13.95]]], build: zetterstrom },
+  { name: 'Lennart Torstenssonsgatan 6', at: [889, 1468], origin: [889, 1468], heading: -3.1, sea: 38, open: true, solids: [rect(-10.2, 11.65, -7.35, 7.95), LINK, rect(-2.28, 3.73, 7.95, 9.8), rect(-2.3, 3, -8.6, -7.35), [[-12.5, 11.75], [-0.2, 11.55], [-0.2, 12.05], [-12.5, 12.25]], [[1.6, 11.5], [11.2, 11.35], [11.2, 11.85], [1.6, 12]]], build: bengtsson },
 ];

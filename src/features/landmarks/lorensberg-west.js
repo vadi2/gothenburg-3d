@@ -5,15 +5,10 @@
 // Local frames: x along the street or to the east, z towards the street or the south. y = 0 lies 32, 38, 36 and 36 m over the sea.
 import { paint } from '../../core/landmark-kit.js';
 import { rect } from './facade.js';
-import { board, field, ledge, range, UP } from './boards.js';
-import { bay, BRICK, DARKER, door, footing, gardenWall, GRANITE, GREEN, HEAD, IRON, lucarne, OAK, PIPE, plinth, roof, SASH, sides, stack, STEP, TILE, WHITE, windows } from './lorensberg.js';
+import { board, field, ledge, range } from './boards.js';
+import { bay, BRICK, CROSS, DARKER, door, end, footing, gardenWall, GRANITE, GREEN, HEAD, IRON, LENGTH, lid, lucarne, OAK, PIPE, plinth, roof, RUBBLE, SASH, sides, stack, STEP, TILE, WHITE, windows } from './lorensberg.js';
 
-const LENGTH = (t, y, d) => [t, y, d], CROSS = (t, y, d) => [d, y, t];
 const SHEET = paint('#94584c', 0), WARM = paint('#b9764f', 'tile'), LAMP = paint('#e9e2cf', 'smooth'), POOL = paint('#4d666b', 0);
-const RUBBLE = { thick: 0.5, hex: GRANITE, cap: STEP, step: 5 };
-/** The hipped ends of a roof as roofs of their own, for dormers. */
-const end = (eave, at, s, k) => ({ y: (d) => eave + (at - d) * s * k, k: () => k });
-const lid = (f, hex, ring, y) => { for (const i of range(ring.length - 2)) f.tri(hex, [ring[0][0], y, ring[0][1]], [ring[i + 1][0], y, ring[i + 1][1]], [ring[i + 2][0], y, ring[i + 2][1]], UP); };
 
 const TURRET = [[11.9, 0.8], [12.95, 0.8], [13.5, 1.45], [13.5, 3.85], [12.95, 4.5], [11.9, 4.5]];
 function crone(p, f, drop, ground) {
@@ -32,13 +27,13 @@ function crone(p, f, drop, ground) {
   const T = rect(X2, 13.5, -4.5, 4.5), E = board([13.5, 0], [0, 1], [1, 0]), N = board([X2, -4.5], [1, 0], [0, -1]), foot = footing(ground, T);
   f.walls(T, foot, DECK, BRICK); lid(f, STEP, T, DECK); f.band(T, DECK - 0.3, DECK - 0.12, 0.1, HEAD); f.band(T, DECK - 0.12, DECK + 0.08, 0.2, TILE);
   win(Q.E, [-3.6, -2, -0.4], DECK + 0.15, 1, 2.2, { arch: true, bars: [1, 3] }); win(Q.E, -0.2, 10.1, 2.6, 0.95, { bars: [3, 0] });
-  const y = ground(13.9, -1); f.window(13.5, -1, 1, 0, y + 0.05, 2.7, 3.7, { glass: DARKER, frame: HEAD, fw: 0.22, out: 0.03, arch: true, depth: 0.55, lit: 0 }); field(f, E, OAK, -1.6, -0.45, y + 0.1, y + 2.4, -0.5); win(E, 2.7, 1.4, 1.1, 1.7, { arch: true }); win(E, 2.7, -1, 0.9, 0.9);
+  const y = ground(13.9, -1); f.window(13.5, -1, 1, 0, y + 0.05, 2.7, 3.7, { glass: OAK, frame: HEAD, fw: 0.22, out: 0.03, arch: true, depth: 0.55, lit: 0 }); win(E, 2.7, 1.4, 1.1, 1.7, { arch: true }); win(E, 2.7, -1, 0.9, 0.9);
   for (const [P, a, b] of [[E, -4.45, 0.7], [N, 0.05, 1.55]]) { ledge(f, P, IRON, a, b, DECK + 0.95, DECK + 1, -0.1, -0.15); const n = Math.round((b - a) / 0.16); for (const i of range(n)) ledge(f, P, IRON, a + 0.05 + i * 0.16, a + 0.075 + i * 0.16, DECK, DECK + 0.95, -0.11, -0.135); }
   f.walls(TURRET, DECK - 0.1, 8.3, BRICK); f.band(TURRET, 8.1, 8.32, 0.16, HEAD);
   for (const [x, z, a, b, w] of [[13.5, 2.65, 1, 0, 1.1], [13.225, 1.125, 0.763, -0.646, 0.55], [13.225, 4.175, 0.763, 0.646, 0.55]]) f.window(x, z, a, b, DECK + 0.65, w, 1.75, { ...SASH, bars: [w > 1 ? 1 : 0, 2], arch: true });
   const cap = (k, h) => TURRET.map(([x, z]) => [12.6 + (x - 12.6) * k, h, 2.65 + (z - 2.65) * k]); for (const [a, b] of [[cap(1.2, 8.32), cap(0.85, 8.72)], [cap(0.85, 8.72), cap(0.72, 9)], [cap(0.72, 9), cap(0.08, 9.45)]]) for (const i of range(6)) { const j = (i + 1) % 6; f.quad(GREEN, a[i], a[j], b[j], b[i], [(a[i][0] + a[j][0]) / 2 - 12.6, 1.2, (a[i][2] + a[j][2]) / 2 - 2.65]); } lid(f, GREEN, TURRET.map(([x, z]) => [12.6 + (x - 12.6) * 0.09, 2.65 + (z - 2.65) * 0.09]), 9.45);
   // The garden side: a round glass room under a gable; and the west.
-  roof(f, CROSS, { t0: 1.2, t1: Z1, d0: -3, d1: 3.2, y0: 8, ridge: [0.1, 11.6], over: 0.2 }); const C = board([0, Z1 + 0.02], [1, 0], [0, 1]); field(f, C, BRICK, -3, 3.2, EAVE - 0.6, 8.02); win(C, 0.1, 8.15, 1.7, 1.35, { bars: [3, 2] }); win(M.S, 0.4, 5.75, 2.6, 1.2, { bars: [3, 1] });
+  roof(f, CROSS, { t0: 1.2, t1: Z1, d0: -3, d1: 3.2, y0: 8, ridge: [0.1, 11.6], over: 0.2 }); const C = board([0, Z1 + 0.02], [1, 0], [0, 1]); field(f, C, BRICK, -3, 3.2, EAVE - 0.4, 8.02); win(C, 0.1, 8.15, 1.7, 1.35, { bars: [3, 2] }); win(M.S, 0.4, 5.75, 2.6, 1.2, { bars: [3, 1] });
   bay(f, M.S, -2.7, 3.6, 2.3, 8, footing(ground, [[-2.7, 7.2], [0.4, 9.4], [3.6, 7.2]]), 5.3, [[0.9, 3.4]], { slim: 0.18 });
   win(M.S, [-5.6, 5.8], 4.5, 1.2, 1.7); win(M.S, [-5.6, 5.8], 0.9, 1.2, 1.8); win(Q.S, 9.9, 5, 1.1, 1.7); win(Q.S, 9.9, 1, 1.1, 1.7);
   win(M.W, [-4.4, 0, 4.4], 4.5, 1.2, 1.7); win(M.W, [-4.4, 0, 4.4], 0.9, 1.2, 1.8); win(M.W, [-1.6, 1.6], 8.8, 1.1, 1.3);
@@ -59,7 +54,7 @@ function linto(p, f, drop, ground) {
   f.quad(TILE, [A0 - 0.35, at(A0 - 0.35), 2.65], [A0 - 0.35, at(A0 - 0.35), Z1 + 0.18], [X0 - 0.3, at(X0 - 0.3) + 0.02, Z1 + 0.18], [X0 - 0.3, at(X0 - 0.3) + 0.02, 2.65], [-k, 1, 0]); f.quad(PIPE, [A0 - 0.35, at(A0 - 0.35) - 0.14, 2.65], [A0 - 0.35, at(A0 - 0.35) - 0.14, Z1 + 0.18], [A0 - 0.35, at(A0 - 0.35) + 0.02, Z1 + 0.18], [A0 - 0.35, at(A0 - 0.35) + 0.02, 2.65], [-1, 0, 0]);
   for (const [z, n] of [[2.8, -1], [Z1, 1]]) f.tri(BRICK, [A0, at(A0) - 0.09, z + n * 0.02], [X0, at(A0) - 0.09, z + n * 0.02], [X0 + 0.05, EAVE + 0.02, z + n * 0.02], [0, 0, n]), f.quad(GREEN, [A0 - 0.35, at(A0 - 0.35) - 0.16, z + n * 0.2], [X0 - 0.4, at(X0 - 0.4) - 0.16, z + n * 0.2], [X0 - 0.4, at(X0 - 0.4) + 0.03, z + n * 0.2], [A0 - 0.35, at(A0 - 0.35) + 0.03, z + n * 0.2], [0, 0, n]);
   win(V.W, [3.7, 5, 6.2, 7.3], 4, 0.85, 1.25, { bars: [0, 0], head: null }); win(V.S, -8.45, 4, 1.1, 1.25, { head: null }); win(V.S, -8.45, 1.3, 1.2, 1.6); door(f, V.W, 5.4, 1.2, 2.1);
-  ledge(f, V.W, TILE, 3.3, 7.6, 3.55, 3.7, 1.15); f.quad(TILE, [A0 - 1.15, 3.7, 3.3], [A0 - 1.15, 3.7, 7.6], [A0, 3.95, 7.6], [A0, 3.95, 3.3], [-0.2, 1, 0]);
+  ledge(f, V.W, TILE, 3.3, 7.6, 3.55, 3.7, 1.15); f.quad(TILE, [A0 - 1.15, 3.7, 3.3], [A0 - 1.15, 3.7, 7.6], [A0, 3.95, 7.6], [A0, 3.95, 3.3], [-0.2, 1, 0]); for (const [z, n] of [[3.3, -1], [7.6, 1]]) f.tri(TILE, [A0, 3.7, z], [A0 - 1.15, 3.7, z], [A0, 3.95, z], [0, 0, n]);
   for (const [P, a, b] of [[M.N, X0, X1], [M.E, Z0, Z1], [M.S, X0, X1], [M.W, Z0, 2.8], [V.S, A0, X0]]) plinth(f, ground, P, a, b, 0.5);
   // Granite along the street, with an arched door of its own beside the way in.
   gardenWall(f, ground, [-5.6, 14.4], [10.6, 14.4], { ...RUBBLE, high: 1.35 }); const y = ground(-10.6, 14.9), B = rect(-12.4, -9, 14.05, 14.75); f.walls(B, y - 0.6, y + 2.5, GRANITE); f.walls(rect(-12.5, -8.9, 13.95, 14.85), y + 2.5, y + 2.65, STEP); lid(f, STEP, rect(-12.5, -8.9, 13.95, 14.85), y + 2.65);
@@ -97,7 +92,7 @@ function solbu(p, f, drop, ground) {
   const R = roof(f, CROSS, { t0: Z0, t1: Z1, d0: X0, d1: X1, y0: 8.2, y1: EAVE, ridge: [RX, RY], over: 0.4, tile: WARM }), Q = roof(f, LENGTH, { t0: X1, t1: X2, d0: Z0, d1: Z1, y0: EAVE, ridge: [0, TOP], over: 0.45, tile: WARM });
   const back = X1 - (TOP - EAVE) / R.k(0); for (const z of [Z0, Z1]) f.tri(WARM, [X1, EAVE, z], [back, TOP, 0], [X1, TOP, 0], [0, 1, Math.sign(z) * 0.6]); // up to the other roof
   for (const P of [M.S, M.N]) field(f, P, BRICK, X1 - 0.1, X1 + 0.5, 6.1, EAVE - 0.1, 0.015);
-  for (const x of [4.6, 6.8, 9]) lucarne(f, Q, LENGTH, x, Z1 - 2.4, [0, 1], 1, 0.55, PIPE, WARM, { round: 0.42, sill: 0.12, trim: 0.2, bars: [1, 0] }); lucarne(f, Q, LENGTH, 4.4, Z0 + 3, [0, -1], 1.6, 1.3, GREEN, GREEN, { rise: 0.3 }); lucarne(f, R, CROSS, -1.4, X0 + 1.7, [-1, 0], 0.9, 0.8, PIPE, WARM);
+  for (const x of [4.6, 6.8, 9]) lucarne(f, Q, LENGTH, x, Z1 - 2.4, [0, 1], 1, 0.8, PIPE, WARM, { round: 0.42, sill: 0.17, depth: 0.07, trim: 0.2, bars: [1, 0] }); lucarne(f, Q, LENGTH, 4.4, Z0 + 3, [0, -1], 1.6, 1.3, GREEN, GREEN, { rise: 0.3 }); lucarne(f, R, CROSS, -1.4, X0 + 1.7, [-1, 0], 0.9, 0.8, PIPE, WARM);
   stack(f, 5.6, -0.4, 10.8, 14.2, 1.1, 0.9); stack(f, 1.7, -0.8, 9.5, 12.9, 0.8, 0.8);
   // The street: a band of glass and one window in the gable, large windows below.
   win(M.S, -6.9, 8.1, 2.7, 1.25, { bars: [5, 1] }); win(M.S, -2.1, 8.2, 0.9, 1.1); win(M.S, [-9.4, -6.6, -3.6, -0.6], 5.2, 1.15, 1.35); win(M.S, [-9.4, -6.6, -3.6, -0.6], 2.55, 1.25, 1.75); win(M.S, [4.6, 6.9, 9.4], 5.1, 1.1, 1.25); win(M.S, [6.9, 9.4], 2.5, 1.15, 1.7); door(f, M.S, 4.2, 1.2, 2.1);

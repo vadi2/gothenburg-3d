@@ -5,14 +5,10 @@
 // Local frames: no. 12: x to the south-east, z towards the street in the south-west; no. 10: x to the north-east, its front looks to -z; no. 8: x along Ekmansgatan to the east, z towards the yard. y = 0 lies 31, 26 and 26 m over the sea.
 import { paint } from '../../core/landmark-kit.js';
 import { rect } from './facade.js';
-import { board, ledge, range, UP } from './boards.js';
-import { balcony, BRICK, CREAM, DARKER, door, footing, gardenWall, GREEN, lucarne, OAK, PIPE, plinth, roof, SASH, sides, stack, STEP, WHITE, windows } from './lorensberg.js';
+import { board, ledge, range } from './boards.js';
+import { balcony, BRICK, CREAM, CROSS, DARKER, door, end, footing, gardenWall, GREEN, LENGTH, lid, lucarne, OAK, PIPE, plinth, roof, SASH, sides, stack, STEP, WHITE, windows } from './lorensberg.js';
 
-const LENGTH = (t, y, d) => [t, y, d], CROSS = (t, y, d) => [d, y, t];
 const YELLOW = paint('#bda981', 'brick'), SOLDIER = paint('#a8926b', 0), DARK = { frame: paint('#5c5044', 0) }, UMBER = { ...SASH, ...DARK }, PLASTER = paint('#c9c3b4', 'ochre'), SHEET = paint('#7f8a8d', 0), DULL = paint('#a06c59', 'tile');
-/** The hipped ends of a roof as roofs of their own, for dormers. */
-const end = (eave, at, s, k) => ({ y: (d) => eave + (at - d) * s * k, k: () => k });
-const lid = (f, hex, ring, y) => { for (const i of range(ring.length - 2)) f.tri(hex, [ring[0][0], y, ring[0][1]], [ring[i + 1][0], y, ring[i + 1][1]], [ring[i + 2][0], y, ring[i + 2][1]], UP); };
 
 const BACK = [[-10.2, -1.3], [-16, -1.2], [-19.4, -6.6], [-12.7, -10.7], [-11.1, -8.1], [-5.1, -8.1], [-5.1, -1.3]];
 function hylander(p, f, drop, ground) {
@@ -53,6 +49,7 @@ function olsson(p, f, drop, ground) {
   for (const [P, a, b] of [[M.N, X0, CX - 2.2], [M.N, CX + 2.2, X1], [M.W, Z0, Z1], [M.E, Z0, Z1], [V.S, -7.6, 7.5]]) plinth(f, ground, P, a, b, 0.4);
 }
 
+const WING = [[17.6, -14.7], [25, -16.7], [25, 2.6], [17.6, 2.6]];
 function hertz(p, f, drop, ground) {
   const X0 = -10.2, X1 = 10.35, Z0 = -7.85, Z1 = 7.85, EAVE = 8.8, RISE = 5.7, H = 6.4, M = sides(X0, X1, Z0, Z1), ring = rect(X0, X1, Z0, Z1), win = windows(f, ground, { ...SASH, bars: [1, 2] }), ts = [-8.2, -5.2, -2, 1.4, 4.8, 7.9];
   f.walls(ring, footing(ground, ring), EAVE - 0.05, DARKER); const R = roof(f, LENGTH, { t0: X0, t1: X1, d0: Z0, d1: Z1, y0: EAVE, ridge: [0, EAVE + RISE], hips: [H, H], over: 0.6 });
@@ -63,16 +60,16 @@ function hertz(p, f, drop, ground) {
   win(M.W, [-4.8, 0, 4.8], 6, 1.2, 1.75); win(M.W, [-4.8, 0, 4.8], 2.5, 1.2, 2.05); win(M.W, [-4.8, 4.8], 0.3, 1, 0.75, { bars: [1, 0] }); win(M.E, [-7, 5.1], 6, 1, 1.75); win(M.E, 5.1, 2.5, 1.2, 2.05);
   win(M.N, [-8, -5], 6, 1.2, 1.75); win(M.N, [-8, -5], 2.5, 1.2, 1.9); win(M.N, 7.4, 6, 1.2, 1.75); win(M.N, 7.4, 2.5, 1.2, 1.9); win(M.N, [-0.6, 1, 2.6], 6, 1, 1.75); const y = door(f, M.N, 1, 1.4, 2.5); ledge(f, M.N, STEP, -2.2, 4.1, 5.3, 5.6, 0.85); balcony(f, M.N, -2.2, 4.1, 5.6, 0.85); win(M.N, [-1.3, 3.3], y + 0.7, 0.8, 1.6);
   // The offices of 1958: a glazed link under sheet, then a wing across it with a long dormer.
-  const L = rect(X1, 17.6, -6.25, 2.4), K = sides(X1, 17.6, -6.25, 2.4), W = rect(17.6, 25, -15.8, 2.6), V = sides(17.6, 25, -15.8, 2.6), NEW = { frame: WHITE, bars: [1, 0], head: null };
-  f.walls(L, footing(ground, L), 6.95, DARKER); f.band(L, 6.75, 7, 0.12, SHEET); lid(f, SHEET, rect(X1, 17.6, -6.35, 2.5), 7); for (const P of [K.N, K.S]) for (const y of [4.1, 0.9]) win(P, [11.75, 14, 16.2], y, 1.9, 2.2, NEW);
-  f.walls(W, footing(ground, W), 7.05, BRICK); const Q = roof(f, CROSS, { t0: -15.8, t1: 2.6, d0: 17.6, d1: 25, y0: 7.1, ridge: [21.3, 10.6], hips: [3.6, 3.6], over: 0.45 });
+  const L = rect(X1, 17.6, -6.25, 2.4), K = sides(X1, 17.6, -6.25, 2.4), V = sides(17.6, 25, -14.7, 2.6), O = board(WING[0], [0.965, -0.261], [-0.261, -0.965]), NEW = { frame: WHITE, bars: [1, 0], head: null };
+  f.walls(L, footing(ground, L), 6.95, DARKER); f.band(L, 6.75, 7, 0.12, SHEET); lid(f, SHEET, rect(X1, 17.6, -6.35, 2.5), 7); for (const P of [K.N, K.S]) for (const y of [4.1, 0.9]) win(P, P === K.N && y < 1 ? [11.75, 16.2] : [11.75, 14, 16.2], y, 1.9, 2.2, NEW); f.window(14, -6.25, 0, -1, f.threshold(14, -6.25, 0, -1, 2) + 0.05, 1.9, 2.5, { ...SASH, ...NEW, bars: [1, 1] });
+  f.walls(WING, footing(ground, WING), 7.05, BRICK); const Q = roof(f, (t, y, d) => [d, y, t < -11.2 ? t - (d - 21.3) * 0.27 : t], { t0: -15.7, t1: 2.6, d0: 17.6, d1: 25, y0: 7.1, ridge: [21.3, 10.6], hips: [3.6, 3.6], over: 0.45 });
   lucarne(f, Q, CROSS, -7, 18.8, [-1, 0], 8, 1.35, PIPE, SHEET, { rise: 0.1, bars: [7, 0] }); lucarne(f, Q, CROSS, -1.4, 23.6, [1, 0], 1.3, 1.1, PIPE, SHEET, { rise: 0.2 });
-  for (const y of [4.3, 1]) { win(V.E, range(7).map((i) => -14.2 + i * 2.5), y, 1.5, 1.6, NEW); win(V.S, [19.4, 23.2], y, 1.5, 1.6, NEW); win(V.N, [19.4, 23.2], y, 1.5, 1.6, NEW); win(V.W, [-14.2, -11.7, -9.2], y, 1.5, 1.6, NEW); }
-  for (const [P, a, b] of [[M.S, X0, X1], [M.W, Z0, Z1], [M.N, X0, 0], [M.N, 2, X1], [V.E, -15.8, 2.6], [V.S, 17.6, 25], [V.N, 17.6, 25]]) plinth(f, ground, P, a, b, 0.4);
+  for (const y of [4.3, 1]) { win(V.E, range(7).map((i) => -14.2 + i * 2.5), y, 1.5, 1.6, NEW); win(V.S, [19.4, 23.2], y, 1.5, 1.6, NEW); win(O, [1.9, 5.7], y, 1.5, 1.6, NEW); win(V.W, [-13.4, -11, -8.6], y, 1.5, 1.6, NEW); }
+  for (const [P, a, b] of [[M.S, X0, X1], [M.W, Z0, Z1], [M.N, X0, 0], [M.N, 2, X1], [V.E, -16.7, 2.6], [V.S, 17.6, 25], [O, 0, 7.66]]) plinth(f, ground, P, a, b, 0.4);
 }
 
 export default [
   { name: 'Viktor Rydbergsgatan 12', at: [612.6, 1345], origin: [612.6, 1345], heading: -60.7, sea: 31, open: true, solids: [rect(-10.2, 10.2, -6.7, 6.6), BACK, rect(-11.35, -10.2, -1.25, 3.8), rect(-10.3, 5.3, 12.75, 13.25), rect(7.1, 13.9, 12.75, 13.25), rect(13.4, 13.8, -5, 12.7)], build: hylander },
   { name: 'Viktor Rydbergsgatan 10', at: [620.5, 1297.2], origin: [620.5, 1297.2], heading: 60, sea: 26, open: true, solids: [rect(-12.2, 12.3, -6.3, 6.3), rect(-7.6, 7.5, 6.3, 7.2)], build: olsson },
-  { name: 'Viktor Rydbergsgatan 8', at: [635.1, 1255.7], covers: [[647.9, 1262.4], [656.7, 1261.2]], origin: [635.1, 1255.7], heading: -29.8, sea: 26, open: true, solids: [rect(-10.2, 10.35, -7.85, 7.85), rect(10.35, 17.6, -6.25, 2.4), rect(17.6, 25, -15.8, 2.6)], build: hertz },
+  { name: 'Viktor Rydbergsgatan 8', at: [635.1, 1255.7], covers: [[647.9, 1262.4], [656.7, 1261.2]], origin: [635.1, 1255.7], heading: -29.8, sea: 26, open: true, solids: [rect(-10.2, 10.35, -7.85, 7.85), rect(10.35, 17.6, -6.25, 2.4), WING], build: hertz },
 ];

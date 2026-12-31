@@ -5,11 +5,9 @@
 // Local frames: x to the north-east, z to the south-east (no. 22: x away from its street to the north, z along it to the east). y = 0 lies 34, 38, 41, 40 and 40 m over the sea.
 import { rect } from './facade.js';
 import { board, ledge, range, UP } from './boards.js';
-import { bay, BRICK, CREAM, DARKER, door, footing, gardenWall, GRANITE, GREEN, IRON, lucarne, PIPE, plinth, roof, SASH, sides, skirt, stack, STEP, terrace, TILE, windows } from './lorensberg.js';
+import { bay, BRICK, CREAM, CROSS, DARKER, door, FLUSH, footing, gardenWall, GRANITE, GREEN, IRON, LENGTH, lucarne, PIPE, plinth, roof, SASH, sides, skirt, stack, STEP, terrace, TILE, windows } from './lorensberg.js';
 
-const LENGTH = (t, y, d) => [t, y, d], CROSS = (t, y, d) => [d, y, t];
 
-const FLUSH = { depth: 0.07, sill: 0.4 }; // dormers of a roof so steep that a deep window would lie behind its tiles
 
 function smedmark(p, f, drop, ground) {
   const X0 = -9.4, X1 = 10.4, Z0 = -6.5, Z1 = 5.6, EAVE = 6, KNEE = 11, M = sides(X0, X1, Z0, Z1), win = windows(f, ground), ring = rect(X0, X1, Z0, Z1), mid = (Z0 + Z1) / 2;
