@@ -8,6 +8,7 @@ import { toAttribute } from './pack-geometry.js';
 export const AHEAD = 200;   // m before a fine shape is to be seen: it is fetched
 export const BEHIND = 600;  // m after it was last to be seen: it is let go of. The browser still has the file
 const AGAIN = 3000;         // ms until a file that did not come is asked for once more
+const AT_ONCE = 12;         // houses that are fetched at a time: a landing wants over a hundred in the same frame
 
 const query = typeof location === 'undefined' ? null : new URLSearchParams(location.search);
 const flat = query?.has('only') && !query.get('only').split(',').includes('terrain'); // then the houses stand elsewhere
@@ -31,6 +32,14 @@ async function read(file) {
     worker.onerror = (err) => { worker = null; for (const { reject } of asked.values()) reject(new Error(err.message || 'the worker did not start')); asked.clear(); }; // the next one tries again
   }
   return new Promise((resolve, reject) => { asked.set(++ids, { file, resolve, reject }); worker.postMessage({ id: ids, bytes }, [bytes]); });
+}
+
+let busy = 0;
+const queue = []; // starts of those that wait for their turn
+/** read() for a house, when it is its turn. */
+async function readInTurn(file) {
+  if (busy < AT_ONCE) busy++; else await new Promise((start) => { queue.push(start); }); // who ends hands on the place
+  try { return await read(file); } finally { if (queue.length) queue.shift()(); else busy--; }
 }
 
 /** Starts to fetch the file about all houses, if there is one for this quality. */
@@ -77,7 +86,7 @@ export function createPiece(file, parts, remake) {
     want() {
       if (piece.here || coming) return;
       coming = true;
-      const got = read(file).catch(() => new Promise((r) => { setTimeout(r, AGAIN); }).then(() => read(file)))
+      const got = readInTurn(file).catch(() => new Promise((r) => { setTimeout(r, AGAIN); }).then(() => readInTurn(file)))
         .catch((err) => { console.warn(`[baked] modelling a house here: ${err.message}`); return remake(); })
         .then((shapes) => { piece.shapes = shapes; arrived.push(piece); },
           (err) => console.warn(`[baked] a house stays coarse: ${err.message}`)); // and `coming`: nobody asks again

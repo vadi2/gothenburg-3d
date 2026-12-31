@@ -256,7 +256,7 @@ export function optimiseScene(ctx, warm) {
     piece.arrive();
     for (const g of piece.geometries) once.keep(g);
     for (const c of piece.entries) place(c, reach); // only this one: looking through the whole city for every house that comes made the first seconds after a landing stutter
-    return !someArrived();
+    return !ctx.loading.active || !someArrived(); // one a frame, as the graphics card gets all of it in the next picture; behind the loading screen as many as there is time for
   }
   const cull = () => {
     const fog = fogLimit(scene.fog), way = camera.position.distanceTo(last), moved = way >= 5;
