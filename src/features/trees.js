@@ -22,7 +22,7 @@ import { groundSink } from '../core/terrain-mesh.js';
 import { lighten } from '../core/light-rows.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
-import { BIRCH, BIRCHES, LIMB, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, IS_STEMLESS, LEAF, NAMES, OVAL, PINE, PINE_STEM, shapeOf, SPECIES, STEMLESS, WOODLAND, WOODLAND_STEM } from './trees/close-up.js';
+import { BIRCH, BIRCHES, LIMB, LINDEN, SPRUCE, TOP, CARD_MIDDLE, closeGeometry, FORKED, FULL, growWood, IS_STEMLESS, LEAF, NAMES, OVAL, PINE, shapeOf, SHAPE_OF, SPECIES, STEM_LINE, STEMLESS, WOODLAND } from './trees/close-up.js';
 import { singleTrees } from './trees/singles.js';
 import { plantVerges } from './trees/verges.js';
 import { onPaddock } from '../yards/karralund-paddocks.js';
@@ -741,7 +741,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         uniform float uReady, uPart;
         ${far ? 'attribute vec3 position1, position2, color1, color2;\nattribute float aCrown;\nvarying vec4 vLeaf;' : 'varying vec4 vLeaf;\nvarying float vClose;'}
         ${near ? 'attribute float aSpecies, aCrown;' : card ? `uniform float ${above ? `uShown, uBoxes[${BOXES.length}]` : `uOutline[${SPECIES.length * ROWS.length}]`};\n${above ? `varying vec2 vLevels;\nvarying float vPart;\n${ABOVE_SHADE_PARS}` : ''}\nvarying vec2 vCard;\nvarying vec3 vViews, vTurn;\nvarying float vKind;${away ? '' : '\nvarying vec3 vMetres;'}` : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
-        ${close && shadow ? 'varying vec3 vRay;' : ''}
+        ${close ? `varying vec3 ${shadow ? 'vRay' : 'vToEye'};` : ''}
         ${(near || close) && !shadow ? 'varying float vTree;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         ${far ? `transformed = ${pick('position', 'position1', 'position2')};
@@ -759,21 +759,26 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         vLeaf = vec4(transformed, 1.0);
         if (vClose >= 1.0 || ${part} <= 0.0${away ? ' || size.y <= 0.0' : ''}) transformed = vec3(0.0);` : ''}
         ${far || card ? '' : `// No two crowns alike: push the leaves and limbs about, more towards the edge.
-        vec3 lump = sin(position.yzx * vec3(0.9, 1.3, 1.1) + iKind.y * vec3(40.0, 71.0, 23.0));
-        transformed += lump * vec3(0.32, 0.22, 0.32) * smoothstep(0.2, 2.0, length(position.xz));`}
+        vec3 moved = position;
+        ${close ? `// A leaf card goes as one piece with its twig: were each corner pushed by itself, it would be bent and its leaves drawn out.
+        float stemOf = ${SHAPE_OF}; ${CARD_MIDDLE}
+        if (aUv.x >= 0.0 && abs(stemOf - ${SPRUCE}.0) > 0.5) moved = twig;` : ''}
+        vec3 lump = sin(moved.yzx * vec3(0.9, 1.3, 1.1) + iKind.y * vec3(40.0, 71.0, 23.0));
+        transformed += lump * vec3(0.32, 0.22, 0.32) * smoothstep(0.2, 2.0, length(moved.xz));`}
         ${(near || close) && !shadow ? 'vTree = iKind.y;' : ''}
         ${near ? `if (abs(aSpecies - iKind.x) > 0.5 || vClose >= 1.0) transformed = vec3(0.0);
         vLeaf = vec4(position, aCrown);` : ''}
         ${close && !shadow ? `// Leaves on the far side of the crown are hidden by the near side: skip them.
         mat3 turn = mat3(instanceMatrix);
-        vec3 toEye = (uEye - instanceMatrix[3].xyz) * turn / vec3(dot(turn[0], turn[0]), dot(turn[1], turn[1]), dot(turn[2], turn[2])) - vec3(0.0, 6.5, 0.0); // the same for a whole card
-        toEye = normalize(toEye);
+        vec3 scales = vec3(dot(turn[0], turn[0]), dot(turn[1], turn[1]), dot(turn[2], turn[2]));
+        vToEye = (cameraPosition - instanceMatrix[3].xyz) * turn / scales - transformed; // in the river's mirror: the mirror's camera, not the rider's
+        vec3 toEye = normalize((uEye - instanceMatrix[3].xyz) * turn / scales - vec3(0.0, 6.5, 0.0)); // the same for a whole card
         // From below, the top of a crown is still seen between the boughs and along its edge.
-        if (aUv.x >= 0.0 && dot(aOut, toEye) < -0.3 - 1.2 * max(0.0, -toEye.y)) transformed = vec3(0.0);` : ''}
+        if (aUv.x >= 0.0 && dot(aOut, toEye) < length(aOut) * (-0.3 - 1.2 * max(0.0, -toEye.y))) transformed = vec3(0.0);` : ''}
         ${close ? `if (vClose <= 0.0) transformed = vec3(0.0);
         vLeaf = vec4(position, step(0.0, aUv.x)); vCard = aUv; vKind = iKind.x;${shadow ? '' : `
-        if (abs(iKind.x - 0.4) < 0.05) vLeaf.xz -= (1.0 - vLeaf.w) * ${PINE_STEM};
-        if (iKind.x < -0.42) vLeaf.xz -= (1.0 - vLeaf.w) * ${WOODLAND_STEM}; // the bark goes round the stem, not round the tree's axis`}` : ''}
+        ${STEM_LINE}
+        vLeaf.xz -= (1.0 - vLeaf.w) * stemLine; // the bark goes round the stem, not round the tree's axis`}` : ''}
         ${close && shadow ? `// Where in the crown's shadow this lands: the same for all leaves along a ray of sun, and no matter where the camera is.
         vec3 sun = normalize(vec3(viewMatrix[0].z, viewMatrix[1].z, viewMatrix[2].z)), across = normalize(vec3(sun.z, 0.0, -sun.x) + 1e-4);
         vec3 spot = mat3(instanceMatrix) * transformed;
@@ -834,16 +839,19 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         uniform sampler2D uLeaves;
         varying vec2 vCard;
         varying float vKind;
-        ${shadow ? 'varying vec3 vRay;' : ''}
-        ${COVERED(leafWidth, anisotropy)}`)
+        varying vec3 ${shadow ? 'vRay' : 'vToEye'};
+        ${COVERED(leafWidth, anisotropy)}
+        ${shadow ? '' : SLANTED(leafWidth)}`)
       .replace('#include <color_fragment>', `
         ${shadow ? '' : `${BARK_STEPS}
-        bool onLimb = vCard.x < ${(LIMB + 1).toFixed(1)}; limbAt = vec2(${LIMB.toFixed(1)} - vCard.x, vCard.y); limbX = dFdx(vec2(-vCard.x, vCard.y)); limbY = dFdy(vec2(-vCard.x, vCard.y));`}
+        bool onLimb = vCard.x < ${(LIMB + 1).toFixed(1)}; limbAt = vec2(${LIMB.toFixed(1)} - vCard.x, vCard.y); limbX = dFdx(vec2(-vCard.x, vCard.y)); limbY = dFdy(vec2(-vCard.x, vCard.y));
+        float slant; leafAt = slanted(vCard, alongX, alongY, slant);`}
         if (vClose < 1.0 && (vLeaf.w > 0.5 ? piece(vLeaf.xyz) : 0.5) >= vClose) discard;
         ${shadow ? '' : PART('vLeaf.w > 0.5 || length(vLeaf.xz) > 0.5', `(vLeaf.w > 0.5 ? 1.0 : ${BOUGH})`)}
         if (vLeaf.w > 0.5) {
-          vec4 leaf = texture2D(uLeaves, vCard);
+          vec4 leaf = texture2D(uLeaves, leafAt);
           if (covered(leaf.a) < 0.5) discard;
+          if (outside(vCard, slant)) discard;
           // A card seen edge-on would be a spike.
           if (abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), normalize(vViewPosition))) < 0.2) discard;
           diffuseColor.rgb = vColor.rgb * (vKind < 0.5 ? ${glsl(LEAF[LINDEN])} : vKind < 1.5 ? ${glsl(LEAF[BIRCH])} : ${glsl(LEAF[SPRUCE])}) * leaf.rgb * 2.5; // the mean of the texture is 0.4
@@ -856,6 +864,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
       .replace('#include <lights_fragment_end>', sunThrough('0.2', 'vLeaf.w * (vKind > 1.5 ? 0.6 : 1.0)', true))
       .replace('#include <alphatest_fragment>', !shadow ? '' : `
         if (vLeaf.w > 0.5) {
+          leafAt = vCard;
           if (covered(texture2D(uLeaves, vCard).a) < 0.5) discard;
           // Sun flecks: many layers of cards would close every gap, so these go through all of them.
           if (vKind < 1.5 && clump(vRay * vec3(1.5, 1.5, 1.0)) + 0.6 * clump(vRay.yxz * vec3(3.1, 3.1, 1.0)) < -0.8) discard;
@@ -1107,10 +1116,36 @@ float piece(vec3 p) {
   return fract((h.x + h.y) * h.z);
 }`;
 
-/** Coverage of a leaf card at vCard, corrected for what smaller mip levels average away. */
-const COVERED = (width, anisotropy) => `float covered(float g) {
-  vec2 px = fwidth(vCard) * vec2(${3 * width}.0, ${width}.0);
+/** Coverage of a leaf card at leafAt, corrected for what smaller mip levels average away. */
+const COVERED = (width, anisotropy) => `vec2 leafAt; // where on the picture it is read, set in main()
+float covered(float g) {
+  vec2 px = fwidth(leafAt) * vec2(${3 * width}.0, ${width}.0);
   return g * (1.0 + 0.25 * max(0.0, log2(max(min(px.x, px.y), max(px.x, px.y) / ${anisotropy}.0)))); // the level that the filter reads
+}`;
+
+/**
+ * Where on the picture of a spray to read. A card seen at a slant squeezes its picture, and leaves become streaks. So across the squeeze less of the picture is
+ * shown, around its middle: the leaves keep their shape. slant: 1 seen straight on, 0 edge-on; the card is flat, so both its triangles say the same.
+ * Twigs with needles, in the last third, are streaks anyway.
+ * outside(): beyond the outline of the spray, which stays that of the whole picture, read from a level of 16 by 16 squares a spray. With 0.25 a slanted card
+ * covers as much of itself as one seen straight on (93 to 110%).
+ */
+const SLANTED = (width) => `vec2 slanted(vec2 uv, vec3 alongX, vec3 alongY, out float slant) {
+  vec2 x = dFdx(uv), y = dFdy(uv);
+  slant = 1.0;
+  if (vKind > 1.5 || abs(vKind - 0.4) < 0.05) return uv;
+  float area = x.x * y.y - x.y * y.x;
+  area = abs(area) < 1e-20 ? 1e-20 : area;
+  vec3 across = (alongX * y.y - alongY * x.y) / area, up = (alongY * x.x - alongX * y.x) / area, eye = normalize(vToEye); // metres for one whole picture
+  vec3 face = normalize(cross(across, up));
+  slant = min(1.0, abs(dot(face, eye)));
+  vec3 squeezed = eye - face * dot(face, eye);
+  squeezed /= max(length(squeezed), 1e-5);
+  vec2 d = uv - vec2(vKind > 0.5 ? 0.5 : 0.16667, 0.5); // from the middle of the spray
+  return uv - vec2(dot(squeezed, across) / dot(across, across), dot(squeezed, up) / dot(up, up)) * dot(squeezed, across * d.x + up * d.y) * (1.0 - slant);
+}
+bool outside(vec2 uv, float slant) {
+  return textureLod(uLeaves, uv, ${(Math.log2(width) - 4).toFixed(1)}).a < 0.25 * smoothstep(0.0, 0.3, 1.0 - slant);
 }`;
 
 /** Photographed bark (T26's library) over the drawn one. The photo goes once around the stem, so it has no seam; on limbs it runs along them. */

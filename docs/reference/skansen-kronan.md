@@ -10,7 +10,11 @@ Compared in Standard on 0ec170b from -583,1095, 58 m up, yaw 215 (`t=18.5`) and 
 - The road up is **dark asphalt about 5 m wide in two long hairpins**, through a short tunnel mouth into the yard.
 - Single large trees, 10 to 20 m apart, on open slope; rock shows only on the steep side towards Linnégatan.
 - At the foot a small **pavilion with a pale hipped sheet roof and a round lantern on top**, by the road.
-- **Vaktstugan (-783,1184)**, the red house on the road up, from the air (aerial photos of 2021 and 2025): hipped roof, dark to pale green on the north slopes, grey-violet on the south ones, **all edges in pale green**, and over the round bay at its south corner **a small pale green dome**. *Game* on 39cc13fd9: dark grey slate all over, the bay under a flat slope. Small; T47.
+- **Vaktstugan (-785,1185)** on the road up. **Built (T47, 31 December, `src/features/landmarks/vaktstugan.js`)**; the game had a red wooden house under dark slate. Read off the owner's photo from the south ([Higab](https://www.higab.se/vara-hus/skansen-kronan-vaktmastarbostaden/), ©), the base map and the aerial photo of 2025:
+  - **Rock-faced red-brown granite** in courses of about 0.21 m, 6.8 m to the eaves; lintels, sills and a band above the foot in pale stone; windows, porch posts and doors dark green; pipes and the sheet on the porches maroon.
+  - An **eight-sided tower** on the south corner, eaves 8.1 m, under a green copper dome with a ball at 11.7 m; the cellar's green double door in its south-west side; a porch with steps on each side of it.
+  - Hipped sheet roof, ridge 10.7 m: green on the north slopes, grey-violet on the south ones, all edges pale green.
+  - Guesses: the walls towards north-west and north-east, and the doors inside the porches. The real ground there is about 1 m higher than the game's.
 
 ## The tower (-681,1246)
 | Part | Real | In the game |
@@ -31,7 +35,7 @@ Compared in Standard on 0ec170b from -583,1095, 58 m up, yaw 215 (`t=18.5`) and 
 - **The road** (Leijonsparres Väg) comes up through the grass in an S, light brown, about 4 m wide, and goes through a **short stone tunnel**: a round arch about 3 m wide in a low wall of rubble, under the yard's edge, at (-709,1201) (aerial photos). The game has the road, not the arch.
 - In the game the side towards Haga is a wood of broad-leaved trees too, with no conifer in sight; it is more open than the real one: rock and ground show between the crowns, and the cliff at the tower's left foot is smooth and streaked, with bare grass on top.
 - **On top, north of the tower** (about -690,1205, a): a yard of **brown gravel** `#74635b`, some 30 x 40 m, with a large low round dish of dark metal in it; benches along the edge.
-  *Game on aa21b8201* (straight down from 100 m over -690,1205): the gravel, dish, benches, both rows of cannons and the flagpole are there. **A strip of grey asphalt about 4 m wide crosses the gravel**, 18 m from the tunnel (-708,1204) to (-695,1217), and ends there (row 327). Real, in both aerial photos: the asphalt ends at the tunnel's lower mouth, beyond it all is one brown gravel up to the tower; gravel too are the strips under the two rows of cannons, each about 14 m long and 4 to 5 m wide, grass in the game.
+  *Game on aa21b8201* (straight down from 100 m over -690,1205): the gravel, dish, benches, both rows of cannons and the flagpole are there; the strip of asphalt from the tunnel is gone since 31 December. Real, in both aerial photos: the asphalt ends at the tunnel's lower mouth, beyond it all is one brown gravel up to the tower; gravel too are the strips under the two rows of cannons, each about 14 m long and 4 to 5 m wide, grass in the game.
 - Beside it grass banks with **six or so old cannons** in rows, a small stone hut, a white **flagpole** about as high as the tower's eaves on the grass bank north-east of the yard (a), a blue container and, by the road below the tunnel, a rust-brown one.
 - **Lamps**: white globes on dark posts of 4 m along the paths. The game has old-style lanterns.
 - Paths wind down through the wood, grey-brown gravel, 2 to 3 m wide.

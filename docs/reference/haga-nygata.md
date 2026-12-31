@@ -30,7 +30,9 @@ Same photo, left side. No. 9 is (-710,970), wood on a cellar storey of yellow br
 - **Behind the tree, set back, (-716,956)**: upright boards in pale grey-brown, narrow windows with thin frames. *Game*: mint.
 - **Then (-739,949)**, out at the street again: upright boards in **dark grey-green** (`#3e3f34`), a gable without windows towards the tree, signs and strings of bulbs at the doors. *Game*: white.
 
-## Haga Nygata 24, corner of Husargatan (-408,976), 1892 (row 325)
+## Haga Nygata 24, corner of Husargatan (-408,976), 1892 (row 325, built since)
+**Built since #2821 (T47), looked at on 4860d0f87: right**, the round bay with its thin spire and the curved gables with it. Below, "the game" is the state before.
+
 Photo [haga-24], daylight; game: -428,992 facing yaw 52, pitch 32. The most richly decorated front in the street that we have a photo of. The game has the brick, the striped arches and a spire; the shape of the front is missing.
 
 - **A round bay on the corner**, from the first floor to the eaves, on a stepped, rounded foot of plaster; narrow arched windows, a plaster band with relief at each floor. On it a small slate-coloured cone with a thin tip, not more than half as wide as the bay (a). *Game*: the corner is cut straight and flat, the cone on it is about twice as wide.
@@ -40,6 +42,9 @@ Photo [haga-24], daylight; game: -428,992 facing yaw 52, pitch 32. The most rich
 - The stripes in the arches are dark red-brown and yellow. The arches on the first floor are nearly flat, on the second slightly bent, on the top floor half round in the gable. Window frames red-brown.
 - Straight grey downpipes in front of it all.
 - *Not seen*: the ground floor, the front on Husargatan, everything east of the third column of windows.
+
+**Built (T47, 31 December):** a model, `src/features/landmarks/haga-nygata-24.js`: the bay with its thin spire, the gable, the striped arches, the half-round fields with vases, the leaves under the top floor. The aerial photo of 2025 shows a second gable at the eastern end, so it has one too.
+Still guesses: how many single windows stand between the gables (six), the front on Husargatan, the ground floor, the yard.
 
 ## The cut corner of Löjtnanten, Haga Nygata and Kaponjärgatan (row 326)
 Built by #2803, looked at on 0f4400227: wide windows. What follows about the game is from before.
@@ -52,4 +57,4 @@ Photo [haga-banners]; game: -613,968, 4 m up, facing yaw 282. The model (`landma
 - The model's wide windows have the band of small panes already, so this corner gets it with the window.
 
 ## The flags across the street
-In the three photos of September 2023 every line of flags says **HAGA**, with two small-lettered ones at each end, and reaches from wall to wall. The game's lines also say HANTVERK, LOPPIS and other words, and hang close together in the middle.
+**Built (T15)**: `src/features/shops/street-flags.js`. In the three photos of September 2023 every line has the same eight flags of dark grey cloth, evenly from wall to wall at the height of the upper windows: HAGA GÖTEBORG, SINCE 1648, the four letters H A G A, then the first two again; one wire along the top and one along the foot. The first three lines hang about 25 to 35 m apart.

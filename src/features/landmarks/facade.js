@@ -92,7 +92,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
   /** Door leaves in an opening: framed timber with sunk panels, a dark seam between them, handles and a kick plate. Above
    * the transom a fanlight (`fan`), or more timber. `panes` = the upper panels are glass;
    * `planks` = boards on iron straps, for medieval-looking and storehouse doors. */
-  const leaves = ({ w, h, rise, g, at, N, wood, bar, line, arch, point, panes = false, planks = Boolean(point), fan = !planks && litGlass === ROOM, many }) => {
+  const leaves = ({ w, h, rise, g, at, N, wood, bar, line, arch, crown, point, panes = false, planks = Boolean(point), fan = !planks && litGlass === ROOM, many }) => {
     const hw = w / 2, lintel = rise > 2.75 || (rise === h && h > 2.6 && h - 2.3 > 0.35) ? Math.max(2.3, Math.min(rise, 2.75)) : rise;
     const top = h - lintel > 0.3 ? lintel : h, face = g + 0.07, n = w < 1.3 ? 1 : many && w > 2.4 ? 4 : 2, lw = w / n;
     const flat = (hex, u0, u1, v0, v1, d) => f.quad(hex, at(u0, v0, d), at(u1, v0, d), at(u1, v1, d), at(u0, v1, d), N);
@@ -103,7 +103,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
     const raised = (hex, u0, u1, v0, v1, d, d0 = g) => { flat(hex, u0, u1, v0, v1, d); slope(hex, [u0, u1, v0, v1], d, [u0 - 0.004, u1 + 0.004, v0 - 0.004, v1 + 0.004], d0); };
     const oak = joinery(wood), foot = at(0, 0, 0.6), street = f.panes && foot[1] < p.ground(foot[0], foot[2]) + 1.35;
     // The glass of a door to the street, told like a shop window's, with the door it belongs to ([metres from its middle, its width]): shops.js puts a room or a hall behind it.
-    const tell = (u0, u1, v0, v1, d) => { if (street) { const [x, y, z] = at((u0 + u1) / 2, v0, d); f.panes.push({ x, y, z, nx: N[0], nz: N[2], w: u1 - u0, h: v1 - v0, door: [(u0 + u1) / 2, w] }); } };
+    const tell = (u0, u1, v0, v1, d, spring) => { if (street) { const [x, y, z] = at((u0 + u1) / 2, v0, d); f.panes.push({ x, y, z, nx: N[0], nz: N[2], w: u1 - u0, h: v1 - v0, spring, door: [(u0 + u1) / 2, w] }); } };
     flat(SEAM, -hw, hw, 0, top, g);
     for (let k = 0; k < n; k++) {
       const u0 = -hw + k * lw + 0.012, u1 = u0 + lw - 0.024, m = Math.min(0.13, lw * 0.16), rails = [0.24, 1.0, top - m]; // tops of: bottom rail, lock rail; underside of the top rail
@@ -131,7 +131,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
     // Above the leaves: the rest of the outline, from the transom up.
     const clip = line.map(([u, v]) => [Math.max(-hw, Math.min(hw, u)), Math.max(top, v)]), d = g + 0.02;
     for (let i = 1; i + 1 < clip.length; i++) if (clip[i][1] > top || clip[i + 1][1] > top) f.tri(fan ? LIT : wood, at(...clip[0], d), at(...clip[i], d), at(...clip[i + 1], d), N);
-    if (fan && panes && (g < 0 || !(arch || point))) tell(-hw, hw, top + 0.1, h, d);
+    if (fan && panes && (g < 0 || !(point || crown))) tell(-hw, hw, top + 0.1, h, d, g >= 0 && arch ? rise - top - 0.1 : undefined);
     raised(planks ? wood : oak, -hw, hw, top - 0.05, top + 0.1, g + 0.1);
     const spoke = (u0, v0, u1, v1, r = 0.028) => { const l = Math.hypot(u1 - u0, v1 - v0), a = (-(v1 - v0) / l) * r, b = ((u1 - u0) / l) * r; f.quad(planks ? IRONWORK : bar === wood ? oak : bar, at(u0 - a, v0 - b, d + 0.03), at(u0 + a, v0 + b, d + 0.03), at(u1 + a, v1 + b, d + 0.03), at(u1 - a, v1 - b, d + 0.03), N); };
     const edge = (u) => (point ? rise + Math.sqrt(Math.max(0, w * w - (Math.abs(u) + hw) ** 2)) : arch ? rise + (h - rise) * Math.sqrt(1 - (u / hw) ** 2) : h);
@@ -220,8 +220,8 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       const depth = o.depth ?? (typeof o.glass === 'string' && !bars[0] ? 0.32 : 0.2);
       // The hole is a little larger than the opening: its edge hides behind the frame.
       openings.push({ x, y, z, nx, nz, depth, line: crown ? hull(line(fw * 0.4)) : line(fw * 0.4), set: (g) => { // g = where the glass stands: 0.02 = flat
-      // A shop window: `shop`, or always lit, wide, and near the pavement. shops.js puts a room behind it, as wide as the glass: the wall before it hides the corners of an arched one.
-      if (f.panes && !door && (g < 0 || !(arch || o.point)) && (o.shop ?? ((o.lit >= 0.8 || [KIND.paneLit, KIND.paneHall].includes(kindOf(glass))) && w >= 1.1 && h >= 1.5 && y < p.ground(x + nx * 0.6, z + nz * 0.6) + 1.35))) f.panes.push({ x: x + nx * g, y, z: z + nz * g, nx, nz, w, h });
+      // A shop window: `shop`, or always lit, wide, and near the pavement. shops.js puts a room behind it, as wide as the glass: the wall before it hides the corners of an arched one, and without a wall `spring` says from what height it is round.
+      if (f.panes && !door && (g < 0 || !(crown || o.point)) && (o.shop ?? ((o.lit >= 0.8 || [KIND.paneLit, KIND.paneHall].includes(kindOf(glass))) && w >= 1.1 && h >= 1.5 && y < p.ground(x + nx * 0.6, z + nz * 0.6) + 1.35))) f.panes.push({ x: x + nx * g, y, z: z + nz * g, nx, nz, w, h, spring: g >= 0 && arch ? rise : undefined });
       if (!door) for (let i = 1; i + 1 < inn.length; i++) f.tri(glass, pt(inn[0], g), pt(inn[i], g), pt(inn[i + 1], g), N);
       if (g < 0 && sash) sash.forEach((a, i) => { const k = (i + 1) % sash.length; f.quad(joiner, pt(a, g + 0.04), pt(sash[k], g + 0.04), pt(inn[k], g + 0.04), pt(inn[i], g + 0.04), N); });
       if (fw) {
@@ -235,7 +235,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
         }
       }
       const bar = (u0, u1, v0, v1) => f.quad(joiner, at(u0, v0, g + 0.03), at(u1, v0, g + 0.03), at(u1, v1, g + 0.03), at(u0, v1, g + 0.03), N);
-      if (door) { leaves({ w, h, rise, g, at, N, wood: o.glass, bar: o.bar ?? o.glass, line: line(0), arch, point: o.point, panes: o.panes, fan: o.fan, planks: o.planks, many: bars[0] > 2 }); return; }
+      if (door) { leaves({ w, h, rise, g, at, N, wood: o.glass, bar: o.bar ?? o.glass, line: line(0), arch, crown, point: o.point, panes: o.panes, fan: o.fan, planks: o.planks, many: bars[0] > 2 }); return; }
       for (let i = 1; i <= bars[0]; i++) { const u = -hw + (w * i) / (bars[0] + 1); bar(u - (o.thick ?? 0.035), u + (o.thick ?? 0.035), 0, o.point ? spring + Math.sqrt(w * w - (Math.abs(u) + hw) ** 2) : arch ? rise + (h - rise) * (crown ? crown(Math.abs(u / hw)) : Math.sqrt(1 - (u / hw) ** 2)) : h); }
       for (let i = 1; i <= bars[1]; i++) { const v = (rise * i) / (bars[1] + (arch || o.point ? 0 : 1)); bar(-hw, hw, v - (o.thick ?? 0.03), v + (o.thick ?? 0.03)); }
       } });
