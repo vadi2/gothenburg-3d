@@ -118,15 +118,15 @@ function workBoat(m) {
   const a = house(m, -L * 0.75, -L * 0.15, B * 0.6, y, 1.7, SEA, CREAM, { step: 1.8 }); house(m, L * 0.12, L * 0.45, B * 0.55, y, 2.2, CREAM, WHITE, { step: 1 });
   hatch(s, -L * 0.12, L * 0.08, B * 0.5, y, NAVY); mast(s, L * 0.2, y + 2.2, y + 6.5, CREAM, 0.08); funnel(s, -L * 0.3, a, 1.5, 0.35, DARK);
 }
-/** A sailing boat laid up under a tarpaulin over a ridge. */
-export function covered({ s, L, side, rail }, cloth = TARP) {
-  const at = (t, o, y) => [t * L, o * side(t * L), rail(t * L) + y], T = [-0.97, -0.6, -0.2, 0.2, 0.6, 0.97];
+/** A sailing boat laid up under a tarpaulin over a ridge, from the stern (-1) forward over the parts `T` of its length. */
+export function covered({ s, L, side, rail }, cloth = TARP, T = [-0.97, -0.6, -0.2, 0.2, 0.6, 0.97]) {
+  const at = (t, o, y) => [t * L, o * side(t * L), rail(t * L) + y];
   const up = (t) => 1.5 * (1 - 0.5 * t * t);
   for (let i = 0; i < T.length - 1; i++) {
     const [a, b] = [T[i], T[i + 1]];
     s.quad(at(a, -1.02, -0.15), at(b, -1.02, -0.15), at(b, 0, up(b)), at(a, 0, up(a)), cloth); s.quad(at(a, 0, up(a)), at(b, 0, up(b)), at(b, 1.02, -0.15), at(a, 1.02, -0.15), cloth);
   }
-  for (const [t, d] of [[-0.97, -1], [0.97, 1]]) { const p = [at(t, -d * 1.02, -0.15), at(t, d * 1.02, -0.15), at(t, 0, up(t))]; s.poly(p, cloth); }
+  for (const [t, d] of [[T[0], -1], [T.at(-1), 1]]) { const p = [at(t, -d * 1.02, -0.15), at(t, d * 1.02, -0.15), at(t, 0, up(t))]; s.poly(p, cloth); }
 }
 /** Green decks, a dark green house amidships, a pale awning over the stern. */
 function tender(m) {

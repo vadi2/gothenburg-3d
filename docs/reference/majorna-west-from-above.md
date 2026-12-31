@@ -37,11 +37,13 @@ Game: -3275,1990 from 5 m up facing yaw 290; -3325,2010 from 149 m up, straight 
   - **The north-eastern end is a corner house of its own** at about (-3307,1977): hipped, in red sheet instead of orange tiles, with a cross wing.
 - **Ground**: the hedge and the lawn before the house are in the game (hedges are not drawn from above 60 to 70 m). Real as well: paved ways in to the doors, which divide the lawn into three. Behind the house a gravel yard with two low sheds, about 14 x 5 m, pale sheet roofs, at (-3341,1992) and (-3365,2019).
 
-## Klippan's marina is full of old sailing boats (-3480,1705; row 296)
+## Klippan's marina is full of old sailing boats (-3480,1705; row 296, fixed since)
 Game: -3435,1650 from 8 m up facing yaw 235; -3480,1705 from 149 m up, straight down.
 - *Game*: thirteen boats on this part of the jetties, all alongside: seven tugs of 18 m of one kind, with a funnel and a brown deck, four sailing boats and two small motor boats.
 - **Real, in both years:** boats lie close together **square to the long jetty on its inner side, one end to the jetty**, nine (2025) or eight (2021) in one row from about (-3478,1700) to (-3458,1730), smaller towards the land; in 2025 also three longer ones, 12 to 18 m, north of the cross jetty. In the row mostly old wooden or white sailing boats, 7 to 11 m long, one to two metres apart, with masts; one or two under a tarpaulin (teal, in 2021 blue).
 - **Alongside** lie only the large ones: a green and wood-coloured cutter of about 18 m at the outer corner (-3517,1674), a pale green one of about 17 m on the outer side (-3472,1732), and six or so along the cross jetty and the northern arm.
+- Built after the photo of April 2025 in `src/landmarks/klippan-marina.js`, with all boats 2.3 m further south than there, because the map's jetties lie that much further south.
+- **Not built:** the narrow stage from (-3482,1739) to (-3460,1756) just outside the long jetty, with a screen as high as a person or more along its south-western side (its shadow falls on the deck, with openings), a gangway from land at its south-eastern end, and two or three boats at its inner side. The map does not have it.
 - The jetties are weathered grey, 3 to 4 m wide. Outside the long jetty there is only that one large boat until close to land.
 
 ## The cemeteries' ground and rows (-3265,2790 and -2550,1580; row 297, fixed since)
