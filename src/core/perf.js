@@ -230,7 +230,7 @@ export function optimiseScene(ctx, warm) {
     const now = away >= from && away < to ? mask : 0;
     if (object.layers.mask === now) return;
     object.layers.mask = now;
-    if (now && standing) near.add(object);
+    if (now && standing && ctx.mode !== 'fly') near.add(object); // from the air far more comes into reach than is ever drawn
     hidden.touch(object);
   }
   function unfoldNext() {
@@ -298,7 +298,7 @@ export function optimiseScene(ctx, warm) {
     nearPlane(ctx);
     cull();
     if (once) {
-      const { active } = ctx.loading, landed = !standing && !active && ctx.mode === 'ride'; // from the air too much is in reach
+      const { active } = ctx.loading, landed = !standing && !active && ctx.mode === 'ride';
       if (landed || (standing && active && !preparing)) for (const { object } of culled) if (object.layers.mask) near.add(object); // also what was in reach before, but behind you
       if (!standing && !active) { standing = true; once.enough(); } // also if a download was given up: then whenBuilt() never comes
       preparing = standing && active;
