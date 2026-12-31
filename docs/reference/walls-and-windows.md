@@ -116,7 +116,7 @@ half of the height; no windows between; a flat cornice; a low terrace with grani
 
 ## Göteborgsoperan
 Seen [opera-dusk], against the game at -200,-640: the real building is largely **red and orange**: a round dark red drum (`#72373f` at dusk),
-red brick-coloured walls to the west, with pale grey wing-shaped roofs and glass below. The game's was white and glass only until #406; from across the river it now has the drum and the red walls.
+red brick-coloured walls to the west, with pale grey wing-shaped roofs and glass below. The game's was white and glass only until #406; from across the river it now has the drum and the red walls. In detail, with a photo from close by: [Göteborgsoperan](goteborgsoperan.md).
 
 ## Lindholmen
 Seen [lindholmen, lindholmen-air]:
