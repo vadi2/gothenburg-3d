@@ -284,13 +284,13 @@ export function withKit(THREE, body, shape, at, { child, detail, helmet }) {
   }
 
   // ---------- The straps of a helmet: one from before the ears round under the jaw, taut; one from behind each ear down to it.
-  if (helmet && detail && !child) {
+  const WIDTH = 0.013, chin = () => {
     const head = at('Bip01_Head')[0], T = shape.index.array, on = Array.from({ length: shape.position.count }, (_, i) => {
       let much = 0;
       for (let e = 0; e < 4; e++) if (shape.joint.array[i * 4 + e] === head) much += shape.weight.getComponent(i, e);
       return much > 0.5 && U.getX(i) > 0.6667 && U.getY(i) < 0.5; // the skin of the head: no collar, no hair
     });
-    const from = V(0, helmet.y + 0.006, helmet.z + 0.03), down = V(0, helmet.y - 0.165, helmet.z + 0.064).sub(from).normalize(), ahead = V(0, -down.z, down.y).negate(), WIDTH = 0.013;
+    const from = V(0, helmet.y + 0.006, helmet.z + 0.03), down = V(0, helmet.y - 0.165, helmet.z + 0.064).sub(from).normalize(), ahead = V(0, -down.z, down.y).negate();
     /** Where the head is cut by the plane that lies `off` ahead of the strap: its outline, as [x, m below from]. */
     const cut = (off) => {
       const pts = [], far = (i) => (P[i * 3 + 1] - from.y) * ahead.y + (P[i * 3 + 2] - from.z) * ahead.z - off, low = (i) => (P[i * 3 + 1] - from.y) * down.y + (P[i * 3 + 2] - from.z) * down.z;
@@ -312,16 +312,20 @@ export function withKit(THREE, body, shape, at, { child, detail, helmet }) {
       const o = V().subVectors(loop[Math.min(STEPS, i + 1)][0], loop[Math.max(0, i - 1)][0]).cross(across).normalize();
       return [p, o.dot(p.clone().sub(from).addScaledVector(down, -centre[1])) < 0 ? o.negate() : o];
     });
-    band(path, WIDTH, 0.0018, CHIN, WEBBING, rigid('Bip01_Head'));
-    for (const s of [1, -1]) {
+    const rear = [1, -1].map((s) => {
       const [end, out_] = path.reduce((best, q) => (q[0].x * s > 0 && Math.abs(q[0].y - helmet.y + 0.078) < Math.abs(best[0].y - helmet.y + 0.078) ? q : best), [V(0, 9, 0)]);
       let wide = 0;
       const y = helmet.y - 0.01, z = helmet.z - 0.045;
       for (let i = 0; i < on.length; i++) if (on[i] && Math.abs(P[i * 3 + 1] - y) < 0.012 && Math.abs(P[i * 3 + 2] - z) < 0.012) wide = Math.max(wide, P[i * 3] * s);
       const top = V(s * (wide + 0.002), y + 0.012, z);
-      band(Array.from({ length: 7 }, (_, i) => [top.clone().lerp(end, i / 6), V(s, 0, 0).lerp(out_, i / 6).normalize()]), WIDTH, 0.0018, CHIN, WEBBING, rigid('Bip01_Head'));
-      if (detail === 2) box(end.clone().addScaledVector(out_, 0.002), out_, V(0, 1, 0), [0.019, 0.016, 0.006], CHIN, GLASS, rigid('Bip01_Head'), 0.5);
-    }
+      return Array.from({ length: 7 }, (_, i) => [top.clone().lerp(end, i / 6), V(s, 0, 0).lerp(out_, i / 6).normalize()]);
+    });
+    return { path, rear };
+  };
+  if (helmet && detail && !child) {
+    const { path, rear } = shape.chin ??= chin(), bind = rigid('Bip01_Head'); // the same for every level of a person
+    for (const points of [path, ...rear]) band(points, WIDTH, 0.0018, CHIN, WEBBING, bind);
+    if (detail === 2) for (const points of rear) { const [end, out_] = points[6]; box(end.clone().addScaledVector(out_, 0.002), out_, V(0, 1, 0), [0.019, 0.016, 0.006], CHIN, GLASS, bind, 0.5); }
   }
 
   // ---------- Hanging from a hand or standing in it: measured from the grip, always upright (see kitPlace).

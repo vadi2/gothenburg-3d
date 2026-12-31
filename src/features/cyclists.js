@@ -14,6 +14,7 @@ import { Grid } from '../core/spatial.js';
 
 const RADIUS = 190, KEEP = 50, UNSEEN = 120; // m: where they ride, how much further before they are dropped, and from where on nobody notices one arrive
 const MOST = 60, HIDE_ABOVE = 450;
+const ALOFT = 30; // m of the camera above them: from there on shadows of the photographed people are not drawn in every frame (core/sun-shadow.js), but those of these bodies and the bikes are
 const DETAIL = { standard: [9, 32], cinematic: [22, 70] }; // m: finest and middle body
 // Riders per metre of path and direction at the busiest hour. The city counted 5,130 a day on Vasagatan (2006, a weekday in summer); a tenth of
 // a day in its busiest hour, at 5 m/s, is one every 35 m, both directions together. How it falls off further out: between the counts of 2018 on main paths and what
@@ -185,7 +186,7 @@ export default {
       matrix.makeBasis(aside.multiplyScalar(s), up.multiplyScalar(s), ahead.multiplyScalar(s)).setPosition(r.x, r.height, r.z);
       matrix.toArray(seen.instanceMatrix.array, seen.count++ * 16);
       bikes[d < NEAR ? 0 : 1].put(matrix, r.wheel, r.crank, r.has, gone, r.dye, r.lx - r.x, r.lz - r.z);
-      if (scanned?.ride(r, matrix, d)) return;
+      if (ctx.camera.position.y - r.height < ALOFT && scanned?.ride(r, matrix, d)) return;
       const b = bodies[d < CLOSE ? 0 : d < NEAR ? 1 : 2], q = b.n++ * 4;
       matrix.toArray(b.mesh.instanceMatrix.array, q * 4);
       b.anim.array.set([r.crank, r.stand, 3 + 0.89 * r.sport, r.seed], q);

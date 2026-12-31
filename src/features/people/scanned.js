@@ -11,7 +11,7 @@ import { HAND } from './luggage.js';
 import { withKit, KIT_VERTEX, KIT_FRAGMENT, PHONE, PACK, BAG, TOTE, UMBRELLA, DOWN } from './kit.js';
 import { DRINK_TALL } from './tableware.js';
 import { FACE_TEXELS, FACE_VERTEX, createFace, faceAt, lookFrom, moveFace } from './face.js';
-import { HELMET, HELMET_VERTEX, createHelmets, helmetPlace } from './helmets.js';
+import { HELMET, HELMET_VERTEX, RIDES, createHelmets, helmetPlace } from './helmets.js';
 import { BIKE } from '../../cyclists/pose.js';
 import { overLamplight } from '../../core/over-lamplight.js';
 
@@ -751,7 +751,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   }
 
   // On a bike (cyclists.js): hips on the saddle, feet on the pedals, hands on the grips, in the measures the bike is built in.
-  const ROOT = [0], PEDAL = 0.02, BALL = 0.13, HIPS = [BIKE.saddle.y + 0.085, BIKE.saddle.z - 0.04], soles = [V(), V()].map((ankle) => ({ ankle, turn: new THREE.Quaternion() })); // m: half a pedal; from the ankle to the ball of the foot; the hip joints, up and ahead
+  const PEDAL = 0.02, BALL = 0.13, HIPS = [BIKE.saddle.y + 0.085, BIKE.saddle.z - 0.04], soles = [V(), V()].map((ankle) => ({ ankle, turn: new THREE.Quaternion() })); // m: half a pedal; from the ankle to the ball of the foot; the hip joints, up and ahead
   function riding(q, h, r, e) {
     const { offset } = e, k = e.tall / 1.75, { stand, sport } = r, lerp = THREE.MathUtils.lerp, lean = lerp(0.19 + 0.3 * sport, 0.22, stand);
     for (const j of LEGS) locate(j, q, h, offset);
@@ -891,7 +891,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         const step = s.wait, t = seconds.value + r.seed * 7; s.wait = 0; s.clip = 'ride';
         sample(clips[`${e.sex}_idle1`], t, A, ha, e.leg);
         riding(A, ha, r, e);
-        s.carry = (s.bag ? 1 << (s.bag - 1) : 0) | (r.helmet ? HELMET : 0);
+        s.carry = (s.bag ? 1 << (s.bag - 1) : 0) | (r.helmet ? HELMET : 0) | RIDES;
         if (d < NOTICE + 6) heed(s, step, riderSeen(r.x, r.z, r.h), 0);
         bend(A, ha, e, 1, Y, s.turn + 0.4 * Math.sin((t + r.seed) * 0.4) * Math.sin((t + r.seed) * 0.17)); // round them now and then
         write(s.row, A, ha, e); moved = true;
@@ -900,10 +900,10 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       const i = level.n++, k = s.scale / r.size, m = level.mesh.instanceMatrix.array, o = i * 16;
       for (let c = 0; c < 16; c++) m[o + c] = matrix.elements[c] * (c < 12 ? k : 1);
       clothe(level, i, s, 1 - r.shown, r.lx - r.x, r.lz - r.z);
-      if (r.helmet && r.shown > 0.5) {
+      if (r.helmet) {
         const b = s.row * WIDE * 4 + HEAD * 12;
         onHead.set(...data.subarray(b, b + 12), 0, 0, 0, 1);
-        helmets.put(helmetAt.fromArray(m, o).multiply(onHead).multiply(onHead.makeTranslation(e.helmet)), r.seed, r.lx - r.x, r.lz - r.z);
+        helmets.put(helmetAt.fromArray(m, o).multiply(onHead).multiply(onHead.makeTranslation(e.helmet)), r.seed, matrix.elements, 1 - r.shown, r.lx - r.x, r.lz - r.z);
       }
       return true;
     },

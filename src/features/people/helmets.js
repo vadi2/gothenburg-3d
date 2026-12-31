@@ -21,30 +21,35 @@ export function helmetPlace(THREE, position, tall) {
 export const HELMET_VERTEX = /* glsl */`
 uniform vec3 uHelmet;
 vec3 underHelmet(vec3 p) {
-  if (aDye.z < 511.5 || aKit.x > 0.5) return p;
+  if (((int(aDye.z + 0.5) >> 9) & 1) == 0 || aKit.x > 0.5) return p;
   vec3 r = vec3(${INSIDE}), q = (p - uHelmet) / r;
   return mix(p, uHelmet + r * q / max(1.0, length(q)), smoothstep(-0.25, 0.1, q.y));
 }`;
 /** In aDye.z of whoever wears one, above the bits of what is carried (kit.js) and the seed of the umbrella. */
 export const HELMET = 1 << (CHIN - 1);
+/** The same for everybody on a bike: tells the mirrors of src/webgpu how they sit. */
+export const RIDES = 1024;
 
 export async function createHelmets(ctx, tools, { most, night, clearLens }) {
   const { THREE } = ctx, { scene } = await tools.model('models/helmet.glb'), from = scene.getObjectByName('helmet');
   const lamp = new THREE.InstancedBufferAttribute(new Float32Array(most * 2), 2).setUsage(THREE.DynamicDrawUsage), geo = from.geometry.clone();
-  geo.setAttribute('aLamp', lamp);
+  const under = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4).setUsage(THREE.DynamicDrawUsage); // where the bike is, and how much of its rider is not there: the helmet goes with them
+  geo.setAttribute('aLamp', lamp); geo.setAttribute('aUnder', under);
   const mat = from.material.clone(); // the player wears it too, with a rain of its own (photo-rider.js)
   mat.name = 'cyclists-helmets';
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = night;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aLamp; varying float vLamp;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aLamp; attribute vec4 aUnder; varying float vLamp, vGone;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vGone = aUnder.w;
         float away = min(1.0, dot(aLamp, aLamp) / 72.0); // the nearest street lamp, as on the people
         vLamp = (0.12 + 0.88 * max(0.0, dot(normalize(mat3(instanceMatrix) * objectNormal), normalize(vec3(aLamp.x, 4.2, aLamp.y))))) * (1.0 - away) * (1.0 - away) * 0.9;`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLamp; uniform float uNight;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLamp, vGone; uniform float uNight;')
+      .replace('#include <map_fragment>', '#include <map_fragment>\nif (vGone > 0.005 && fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))) < vGone) discard;')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.70, 0.38) * vLamp * uNight;');
   };
   mat.customProgramCacheKey = () => 'cyclists-helmets';
-  clearLens(mat);
+  clearLens(mat, { foot: 'aUnder.xyz' });
   const mesh = new THREE.InstancedMesh(geo, mat, most);
   mesh.name = 'cyclists-helmets'; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -54,14 +59,15 @@ export async function createHelmets(ctx, tools, { most, night, clearLens }) {
   let n = 0;
   return {
     mesh,
-    put(matrix, seed, x, z) {
+    /** bike: its matrix; gone: 0 to 1; x, z: to the nearest lamp. */
+    put(matrix, seed, bike, gone, x, z) {
       if (n === most) return;
       mesh.setMatrixAt(n, matrix); mesh.setColorAt(n, paints[Math.floor(((seed * 19.3) % 1) * paints.length)]);
-      lamp.setXY(n++, x, z);
+      under.setXYZW(n, bike[12], bike[13], bike[14], gone); lamp.setXY(n++, x, z);
     },
     end() {
       mesh.count = n;
-      for (const a of [mesh.instanceMatrix, mesh.instanceColor, lamp]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = n > 0; }
+      for (const a of [mesh.instanceMatrix, mesh.instanceColor, lamp, under]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = n > 0; }
       n = 0;
     },
   };
