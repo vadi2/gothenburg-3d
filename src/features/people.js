@@ -366,6 +366,8 @@ export default {
       const edge = g.members.length > 1 && free.length > 3 ? 1 : 0;
       return dir * free[edge + Math.round((dir > 0 ? g.side : 1 - g.side) * (free.length - 1 - 2 * edge))];
     }
+    /** Is there a free lane where somebody walks who goes towards dir, v m to the right? */
+    const among = (free, dir, v) => !!free && free.some((lane) => Math.abs(lane - dir * v) < 0.3);
     /** How far to the right of their place on the path itself those of g walk, on a wide pavement. Sets g.clear: nothing stands in their way here, and g.spare: m to their left where they may overtake. */
     function besides(g) {
       const { e, dir } = g, { lanes, len } = e;
@@ -386,6 +388,11 @@ export default {
       let at = Math.max(goal - most, Math.min(goal + most, place));
       if (!here || next || to >= 3) at = Math.max(left, Math.min(right, at)); // but not before there is room for it; back to the path itself also past what stands beside it
       if (here) g.spare = Math.max(0, at - left);
+      const held = own + g.wide;
+      if (g.yields && among(here, dir, held) && (among(next, way, held) || Math.abs(goal - held) <= most)) { // who gives way to a visitor does not drift back into it, while there is time to change lanes later
+        g.spare = Math.max(0, held - left);
+        return g.wide;
+      }
       return at - own;
     }
     const inPlaza = (it, x, z) => pointInRing(x, z, it.rings[0]) && !it.rings.slice(1).some((r) => pointInRing(x, z, r));
@@ -444,7 +451,7 @@ export default {
       for (const g of groups) embody(g);
     }, { standard: true });
     // Every field any mode uses, so that all groups have one shape: many shapes made the step below clearly slower.
-    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, hemmed: u, it: u, side: u, wide: u, behind: 0, clear: u, spare: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, lawn: u, deck: u, pram: u, cases: u,
+    const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, hemmed: u, it: u, side: u, wide: u, behind: 0, clear: u, spare: u, yields: false, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, lawn: u, deck: u, pram: u, cases: u,
       place: u, waiting: u, idle: u, asked: u, lead: u, way: u, k: u, arrive: u, faces: u, ended: u, pace: u, car: u, rise: u, deckY: u, next: u, lit: u, kerb: u, looks: u, bold: u, boldTo: u, hurry: u, aim: u, sway: u, stood: u };
     /** Some of those who walk push a pram. Not a matter of rand(), whose order decides where everybody is. */
     function maybePram(g) {
@@ -800,7 +807,7 @@ export default {
     function turnBack(g, here = false) {
       g.dir = -g.dir; g.aim = -g.aim; g.sway = -g.sway; g.wide = -g.wide; g.side = 1 - g.side; g.next = null;
       const lane = here ? -g.lane : g.lane;
-      if (g.e.lanes) g.wide -= ((g.lane + lane) * g.e.hw - 2 * g.over) * g.shrink; // from where they are over to the other side, little by little
+      if (g.e?.lanes) g.wide -= ((g.lane + lane) * g.e.hw - 2 * g.over) * g.shrink; // from where they are over to the other side, little by little
       g.lane = lane;
     }
 
@@ -1048,6 +1055,7 @@ export default {
       } else { tx = g.x - g.px; tz = g.z - g.pz; }
 
       // Step aside for the bike.
+      g.yields = false;
       let flee = false, wx = g.ax, wz = g.az, quick = 2.5;
       if (bike.on && !g.table && !g.rise) { // a table is solid: the bike cannot get at them
         const rx = g.x - bike.x, rz = g.z - bike.z, onFoot = ctx.player.walking;
@@ -1062,19 +1070,19 @@ export default {
           if (Math.abs(right) < room) {
             const sign = right < 0 ? -1 : 1, base = (tx - bike.x) * -fz + (tz - bike.z) * fx;
             // The side they are on, else the other. Past somebody on foot also closer where it is narrow, and in the last two metres they stay on their side.
-            const level = meets && ahead < 2;
+            const level = ahead < 2 && (meets || (onFoot && g.members.length < 2 && g.v > 0.3 && Math.abs(right) > 0.4));
             let push = null, wall = true;
             // Beside a kerb they rather take the side of the houses, and rather squeeze past than step into the road.
             const pass = (to) => [bike.x - fz * sign * to, bike.z + fx * sign * to], road = (to) => +inLane(...pass(to));
             const kerb = meets && !inLane(bike.x, bike.z) && road(room);
-            const sides = !meets ? (onFoot ? [room, -room, 0.65, -0.65] : [room, -room]) : level ? [room, 0.65] : kerb && !road(-room) ? [-room, 0.65, -0.65, room] : [room, 0.65, -room, -0.65];
+            const sides = level ? [room, 0.65] : !meets ? (onFoot ? [room, -room, 0.65, -0.65] : [room, -room]) : kerb && !road(-room) ? [-room, 0.65, -0.65, room] : [room, 0.65, -room, -0.65];
             for (const to of kerb ? sides.sort((a, b) => road(a) - road(b)) : sides) {
               const by = sign * to - base;
               if (meets && inWay(...pass(to), -fx, -fz)) continue; // there is a wall where they would pass
               wall = false;
               if (!tight(g, tx, tz, -fz * by, fx * by, meets ? 0.3 : undefined)) { push = by; break; }
             }
-            flee = true; quick = meets ? 2 : 5;
+            flee = g.yields = true; quick = meets ? 2 : 5;
             if (push !== null) { wx = -fz * push; wz = fx * push; } else if (onFoot && ahead < 2) { wx = g.px; wz = g.pz; } else wx = wz = 0; // at the water's edge: rather stand still
             if (push === null && meets && ahead > 0.6 && ahead < 1.6 && (wall || Math.abs(right) < 0.6) && g.balk <= 0 && g.mode !== 'led') { g.balk = 3; turnBack(g, true); g.tx = g.x; g.tz = g.z; } // no way past: back
           }
