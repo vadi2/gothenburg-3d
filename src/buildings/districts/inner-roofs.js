@@ -86,6 +86,14 @@ const CHAPEL = [
   { at: [547.7, 1126.2, 549, 1127.8, 547.9, 1128.7, 546.6, 1127.1], skin: 'stone', walls: LOW + 4.4 },
 ];
 
+// The nursery school by Näckrosdammen: module buildings under dark felt, thin pale joints between the strips.
+const strips = (rows, ...at) => ({ at, skin: 'gullSlate', walls: LOW + 0.06, rows, fill: 0.92 });
+const NURSERY = [
+  strips(9, 1010.7, 1300.8, 1013.9, 1308.5, 1038.5, 1298.3, 1035.3, 1290.5), strips(5, 1014.1, 1309, 1022.3, 1305.6, 1027.4, 1317.8, 1019.2, 1321.2),
+  strips(9, 1019.4, 1321.6, 1023, 1320.1, 1032.6, 1342.9, 1029, 1344.3), strips(9, 1023.8, 1319.8, 1027.5, 1318.3, 1036.8, 1341.1, 1033.3, 1342.6),
+  strips(2, 1032.6, 1320.9, 1035.8, 1328.9, 1041.3, 1326.6, 1038, 1318.7), strips(1, 1030.3, 1324.9, 1033.4, 1323.6, 1035.6, 1329, 1032.5, 1330.2),
+];
+
 const hole = (f, [u0, u1], [v0, v1]) => f.quad(u0, v0, u1, v0, u1, v1, u0, v1);
 const flat = (works, rc, ...open) => ({ works, rc, rs: 'flat', open });
 // Two sides of the corner of Götabergsgatan and Kristinelundsgatan, `v` from the street.
@@ -109,6 +117,7 @@ const ROOFS = [
   [454.5, 1169.3, flat(STUDENTS_WEST, '#7b8381')],
   [470.3, 1156.4, flat(STUDENTS, '#7b8381')],
   [549.3, 1130.2, flat(CHAPEL, '#88a48a')],
+  [1026, 1317.4, flat(NURSERY, '#a3aeb2')],
   [1145.4, -116.05, { tops: STAMP }],
   [346.4, 887, { rc: '#bb7465', clay: [0.68, 0.8], tops: [], works: [gotaberg.along('link', 5, [-21, -1.2], [3.4, 9.2], { rise: 0.4 })] }], // a long box under pale sheet on red
   [360.55, 904.9, { tops: [{ kind: 'solar', at: gotaberg.at(14, 11.2), w: 9.6, d: 2.4 }, { kind: 'solar', at: [363.4, 893.4], w: 8, d: 1.7 }, { kind: 'pane', at: gotaberg.at(7.2, 11.2), w: 3, d: 2.4, col: '#cfcac0' }] }],

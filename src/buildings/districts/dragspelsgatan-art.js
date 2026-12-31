@@ -93,7 +93,7 @@ export const DRAGSPEL = {
     brick(hex); flat(0, L, fh - 0.2, eaves, 0.02);
     let from = 0; for (const [a, b] of [...holes, [L, L]]) { if (a > from) flat(from, a, FOOT, fh - 0.2, 0.02); from = b; }
     const n = Math.max(1, Math.round(L / UNIT)), step = L / n, k = step / UNIT;
-    const low = lowDoors.map((s) => [s * L - 0.95, s * L + 0.95, lowDoorTop(Math.max(...[-0.8, 0, 0.8].map((d) => ground(s + d / L))) + 0.1, fh)]); // the doors down at the ground, with their frames
+    const low = lowDoors.map((s) => [s * L - 0.95, s * L + 0.95, lowDoorTop(Math.max(...[-0.8, 0, 0.8].map((d) => ground(s + d / L))) + 0.1, fh - 0.2)]); // the doors down at the ground, with their frames
     /** Is the wall there above the ground, and no entrance? */
     const free = (a, b, y) => y > Math.max(ground(a / L), ground(b / L)) + 0.05 && (y > fh || !holes.some(([p, q]) => b > p && a < q)) && !low.some(([p, q, head]) => b > p && a < q && y < head);
     const put = (m, wide, y0, y1) => { const a = m - wide / 2, b = m + wide / 2; if (!free(a, b, y0)) return false; window(a, b, y0, y1); return true; };
