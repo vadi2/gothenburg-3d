@@ -7,7 +7,7 @@ import { inside, orient, signedArea, toSegment } from '../../buildings/shapes.js
 import { LOOKS } from '../../buildings/suburbs.js';
 import { AVENYN, AVENYN_WIDTH, footAt, SEEN } from '../../buildings/colours.js';
 import { bayWarp, doorsOnWall, EVEN, yields } from '../../buildings/mapped-doors.js';
-import { BAY, baysOf, LAMELLA, LANDSHOVDING, MODERN, STONE, TIGHT_BAY, WOOD } from '../../buildings/styles.js';
+import { BAY, baysOf, LAMELLA, LANDSHOVDING, MODERN, STONE, tightBay, WOOD } from '../../buildings/styles.js';
 import { SIGN_ASPECT, STRIPES } from './atlas.js';
 import { letterGlass } from './lettering.js';
 import { roomNumber } from './rooms.js';
@@ -113,7 +113,7 @@ export function claddingOf(ctx, b) {
 /** About how far apart the windows on the walls of a house are, or 0 for offices and halls without a grid; extrude.js fits a whole number of them to each wall. */
 export function bayOf(b) {
   const look = LOOKS[b.look];
-  return look?.tight ? TIGHT_BAY : BAY[styleOf(b, b.r.map((r, i) => orient(r, i === 0)))] ?? 0;
+  return look?.tight ? tightBay(look.seed) : BAY[styleOf(b, b.r.map((r, i) => orient(r, i === 0)))] ?? 0;
 }
 
 /**
