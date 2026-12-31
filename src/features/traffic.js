@@ -1403,7 +1403,7 @@ function wayAlong(lanes, v) {
   const p = {}, pts = [], at = []; // at: metres along the way
   let from0 = Math.min(6, from.length) - from.length;
   lanes.forEach((lane, i) => {
-    const w = { lane, prev: lanes[i - 1], route: lanes.slice(i + 1), side: v.side, sideBefore: v.side, looks: v.looks, slide: 0, off: lane.laneGap * v.side };
+    const w = { lane, prev: lanes[i - 1], route: lanes.slice(i + 1), side: v.side, sideBefore: v.side, looks: v.looks, slide: 0, off: v.side ? lane.laneGap * v.side : lane.mid ?? 0 };
     const start = i ? 0 : Math.max(0, lane.length - 6), end = lane === to ? Math.min(6, lane.length) : lane.length;
     for (let s = start; s < end; s += 1.5) { pathPoint(w, s, p); pts.push(p.x, p.z); at.push(from0 + s); }
     from0 += lane.length;

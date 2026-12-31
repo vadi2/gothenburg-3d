@@ -25,6 +25,7 @@ REACH = 25.0            # m to the other carriageway
 FARTHEST = 3.0          # m that a line moves
 FREE = 20.0             # m along it over which no path or street beside it may be reached
 SMOOTH = 60.0           # m along the road over which it moves alike
+USUAL = {"tertiary": 8, "residential": 6.5, "unclassified": 6, "living_street": 5, "service": 4}  # m: a street beside it without a width, as in src/core/road-width.js
 FADE = 70.0             # m of a ramp that come along less and less
 
 
@@ -134,7 +135,7 @@ def room(segs, some):
     big, some = carriageways(segs), {id(s) for s in some}
     shapes = [line_of(s) for s in big]
     tree, wants, clear = STRtree(shapes), {}, {}
-    others = [s for s in segs if s["t"] == "road" and "w" in s and not s.get("tu") and id(s) not in {id(o) for o in big}]
+    others = [s for s in segs if s["t"] == "road" and ("w" in s or s["c"] in USUAL) and not s.get("tu") and id(s) not in {id(o) for o in big}]
     beside = [line_of(s) for s in others]
     near_by = STRtree(beside)
     for k, (s, line) in enumerate(zip(big, shapes)):
@@ -158,11 +159,11 @@ def room(segs, some):
                     short = max(short, (road_widths.wide(s) + road_widths.wide(o)) / 2 + road_widths.BARRIER - left)
             found.append(short / 2)
             rest = FARTHEST
-            for i in near_by.query(p.buffer(REACH)) if short else ():
+            for i in near_by.query(p.buffer(REACH)):
                 o, c = others[i], beside[i].interpolate(beside[i].project(p))
                 ahead, right = (c.x - p.x) * ux + (c.y - p.y) * uy, (c.x - p.x) * uy - (c.y - p.y) * ux
                 if o.get("lv", 0) == s.get("lv", 0) and right > abs(ahead) and not {tuple(s["p"][:2]), tuple(s["p"][-2:])} & {tuple(o["p"][:2]), tuple(o["p"][-2:])}:
-                    rest = min(rest, right - (road_widths.wide(s) + o["w"] / 10) / 2)
+                    rest = min(rest, right - (road_widths.wide(s) + (o["w"] / 10 if "w" in o else USUAL[o["c"]])) / 2)
             free.append(max(0, rest))
         wants[k], clear[k] = found, free
     move = {}
