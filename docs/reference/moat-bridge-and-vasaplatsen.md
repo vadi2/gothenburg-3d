@@ -30,6 +30,7 @@ Photo [moat-boat], from the path about 25 m further back than filed before: 185,
 | Middle, towards the moat (148.4,406) | White plaster; over the shops **a row of tall windows under small hoods, above it a row of small square ones** close under the eaves; a **low** roof of bright orange tile with one long ridge, about 8 m wide (o) | White; two rows of the same height; a **steep hipped roof as high as two floors**, with chimneys |
 | Towards Kungsportsplatsen (146.2,374.2) | **Cream-yellow** walls, `#fae4c8`, **one** row of windows over the shops; a steep lower slope in **small checks of purple-brown and white** (`#846c70`) with round-topped dormers; over it a high **black** slope with a roof sign. Wings round a narrow yard (o) | White; a second, low row of windows; the lower slope blue-grey sheet with square dormers |
 
+**Built on 31 December** (T40, `src/buildings/districts/seen-from-above.js` and `kungsportsplatsen-art.js`); the column *Game* is how it was. Guessed: how many windows the white house has; its short wall in the north. Left out: the canvas blinds, the grooves at the corner, the roof sign.
 The points are the middles of the three outlines' bounding boxes in the game's data on 39cc13fd9.
 
 ## The gate of Trädgårdsföreningen at Södra Vägen (row 334)
@@ -54,6 +55,7 @@ The right edge of the same photo shows its north-eastern corner, one floor whole
 - **Mixed brick**, yellow-brown, red-brown and dark stones side by side, `#967d6b` on average. *Game*: one even dark red.
 - **Windows in pairs with round tops and dark bluish-green frames** with small panes (about `#426054`), each pair under one **large brick arch in several steps**; in the field over the windows a **chequered pattern of pale and dark stones** with a round pale stone in it. *Game*: plain rectangular windows in white frames.
 - A **black wrought-iron balcony** across the pair, with bulging bars, on brackets like lace; a brown downpipe beside the corner.
+- **Built on 31 December** (T40, look `vikCastleEast`, pieces `paired` in `kungsportsplatsen-art.js`): pairs under an arch on one floor, along both streets. That the pattern goes on beyond the corner is a guess.
 - Not in the photo: the top, the lower floors and the other bays. Roofs and corner turrets agree with the aerial photos, roughly (o).
 
 ## Looked at and right
