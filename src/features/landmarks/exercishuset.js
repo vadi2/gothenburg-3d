@@ -1,5 +1,5 @@
 // Exercishuset on Heden, the drill hall and gymnasium of 1867 by Architect Heilborn: one long hall of red brick between two gables with battlemented towers under grey sheet.
-// After docs/reference/exercishuset.md: the city's base map for the plan, every pilaster and the eaves (5.9 m over the ground), photographs of 2017 for the western gable, the wall to Parkgatan and
+// After docs/reference/three-city-houses.md: the city's base map for the plan, every pilaster and the eaves (5.9 m over the ground), photographs of 2017 for the western gable, the wall to Parkgatan and
 // its entrance. Guesses: the eastern gable (taken as the western one), the wall to Heden (taken as the one to Parkgatan, with the two turrets the air photo shows), the doors on the long sides.
 // Local frame: x along the hall to the north-east, -z Parkgatan, z Heden. y = 0 lies 4 m over the sea, on the ground.
 import { paint } from '../../core/landmark-kit.js';
@@ -74,7 +74,7 @@ function gable(p, f, drop, s) {
     for (const [u, h] of [[3.05, 1.72], [3.85, 1.4], [4.6, 1.0]]) for (const e of [-0.28, 0.28]) g.block(...P(v * (u + e), d), ...n, 0.07, STRING, STRING + h, 0.05, DEEP);
     // The corner tower with a blind half circle.
     const c = v * ((SIDE + Z) / 2 - 0.05), a = v * SIDE, b = v * (Z - 0.1);
-    wallTo(f, BRICK, P(a), P(b), STRING, LOW, n); wallTo(f, BRICK, P(b), P(b, -T), -drop, LOW, [0, onto(0, 0, n)(v, 0)[2]]); wallTo(f, BRICK, P(a), P(a, -T), STRING, LOW, [0, -onto(0, 0, n)(v, 0)[2]]); wallTo(f, BRICK, P(a, -T), P(b, -T), STRING - 0.5, LOW, [-s, 0]);
+    wallTo(f, BRICK, P(a), P(b), STRING, LOW, n); wallTo(f, BRICK, P(b), P(b, -T), -drop, LOW, [0, onto(0, 0, n)(v, 0)[2]]); wallTo(f, BRICK, P(a), P(a, -T), STRING, LOW, [0, -onto(0, 0, n)(v, 0)[2]]); wallTo(f, BRICK, P(a, -T), P(b, -T), STRING - 0.5, LOW, [-s, 0]); wallTo(f, BRICK, P(b, -T), P(v * (Z - 0.32), -T), -drop, STRING - 0.5, [-s, 0]);
     battlement(f, X, 0, n, Math.min(a, b), Math.max(a, b), LOW, T);
     f.window(...P(c), ...n, STRING + 0.05, 1.86, 0.95, { arch: true, door: false, glass: BLIND, frame: RING, fw: 0.05, out: 0.02, bars: [0, 0], depth: 0.2 }); arch(f, RING, [...P(c), ...n], STRING + 0.07, 0.98, 0.28, 0.05, 12);
     wallTo(f, BRICK, P(v * MID), P(v * MID, -T), STRING, TOP, [0, onto(0, 0, n)(v, 0)[2]]);
@@ -104,7 +104,7 @@ function side(p, f, drop, s) {
     belt(f, [P(t + 0.5, o), P(t - 0.5, o)], STRING - 0.12, STRING, 0.08, ZINC); battlement(f, ...P(0, o), n, t - 0.475, t + 0.475, 7.7, 0.95, 0.42);
     for (const u of [v * 7, v * (L - 0.15)]) f.drain({ a: P(u - 0.5, B), b: P(u + 0.5, B), n, len: 1 }, 0.5, 0, EAVES - 0.05, { hex: PIPE, out: 0.24 });
   }
-  for (const v of [-1, 1]) f.block(...P(v * (L + 6.78) / 2, B), ...n, L - 6.78, 5.3, 5.86, 0.24, BRICK); f.block(...P(0, B), ...n, 2 * L, 5.86, EAVES, 0.3, DEEP);
+  for (const v of [-1, 1]) f.block(...P(v * (L + 6.78) / 2, B), ...n, L - 6.78, 5.3, 5.86, 0.24, BRICK); f.block(...P(0, B), ...n, 2 * L, 5.86, EAVES, 0.32, DEEP);
   // The entrance, set forward between the turrets under a gable.
   const F = 0.3, y = 6.35; wallTo(f, BRICK, P(-1.7, F), P(1.7, F), -drop, y, n); f.tri(BRICK, on(-1.7, y, F), on(1.7, y, F), on(0, y + 1, F), [0, 0, s]);
   for (const e of [-1, 1]) { f.quad(ZINC, on(e * 1.72, y, F + 0.16), on(0, y + 1.03, F + 0.16), on(0, y + 1.03, -2.9), on(e * 1.72, y, -1.2), UP); f.quad(ZINC, on(e * 1.72, y - 0.14, F + 0.16), on(0, y + 0.89, F + 0.16), on(0, y + 1.03, F + 0.16), on(e * 1.72, y, F + 0.16), [0, 0, s]); }

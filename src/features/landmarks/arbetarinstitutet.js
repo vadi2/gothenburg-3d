@@ -1,11 +1,11 @@
 // Arbetarinstitutet by Rosenlundskanalen: built 1879 to 1881 as Göteborgs handelsinstitut, a school of commerce by Adrian Peterson. Red brick between pale plaster, two low wings, and a tall middle
 // with three arched windows under a gable. Red sheet on the roofs.
-// After docs/reference/arbetarinstitutet.md: one photograph from the south-west, the edges of the roofs and their heights from the city's base map, the air photo of 2025.
+// After docs/reference/three-city-houses.md: one photograph from the south-west, the edges of the roofs and their heights from the city's base map, the air photo of 2025.
 // Guesses: the north side (taken as a plainer version of the wings), the east side (taken as the west side), how steep the roofs are. The faint words over the arched windows are left out.
 // Local frame: x along the house to the east, z to the front in the south; the middle axis at x = 1.2. y = 0 lies 4.9 m over the sea.
 import { paint } from '../../core/landmark-kit.js';
 import { arch } from './facade.js';
-import { DOWN, UP, belt, skylight, wallTo } from './lilla-torget.js';
+import { DOWN, belt, skylight, wallTo } from './lilla-torget.js';
 import { between, face } from './wernerska-villan.js';
 
 const BRICK = paint('#b3583c', 'brick'), PALE = paint('#e2dccd', 'ochre'), CUT = paint('#ddd6c6', 'ochre'), DIM = paint('#c4bcab', 'ochre'), FOOT = paint('#8f8a83', 'granite'), SASH = paint('#5d4437', 0), OAK = paint('#4a3a30', 'wood'), SHEET = paint('#a2504b', 'roofing'), GUTTER = paint('#7c403c', 0), STACK = paint('#9c4d37', 'brick'), SOOT = paint('#3a3433', 0), GREY = paint('#8d8a84', 'paving');
@@ -113,6 +113,6 @@ function institute(p, f, drop) {
   for (let i = 0; i < 6; i++) f.block(C, BN, 0, -1, 5.6, -drop, 0.9 - i * 0.12, 1.1 + i * 0.32, GREY);
 }
 export default [{
-  name: 'Arbetarinstitutet', at: [-241, 583], origin: [-241, 583], heading: 16.2, sea: 4.9, fine: true, build: institute, also: [[-254, 588], [-226, 577]],
+  name: 'Arbetarinstitutet', at: [-241, 583], origin: [-241, 583], heading: 16.2, sea: 4.9, fine: true, build: institute, also: [[-254, 588]],
   solids: [[[W, N], [C - BW, N], [C - BW, BN], [C + BW, BN], [C + BW, N], [E, N], [E, S], [C + HW, S], [C + HW, HS], [C + MW, HS], [C + MW, MS], [C - MW, MS], [C - MW, HS], [C - HW, HS], [C - HW, S], [W, S]]],
 }];

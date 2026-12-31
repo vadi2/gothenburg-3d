@@ -1,6 +1,6 @@
 // Wernerska villan, Parkgatan 25: the Italian palace that Adrian Peterson drew for Carl Wijk and Emma Röhss, built 1885 to 1889. Pale cut plaster below, golden brick from Frankfurt above, a middle with three
 // arched windows between polished columns of red granite, and reliefs and four caryatids by Edvard Brambeck. Two low wings, a small yard behind a gate on Storgatan.
-// After docs/reference/wernerska-villan.md: photographs of all four sides, the edges and heights of the roofs from the city's base map, the chimneys and the shape of the roof from the air photo of 2025.
+// After docs/reference/three-city-houses.md: photographs of all four sides, the edges and heights of the roofs from the city's base map, the chimneys and the shape of the roof from the air photo of 2025.
 // Guesses: how steep the roof is, the walls of the yard, the west side of the western wing, the wall over that wing.
 // Local frame: x along Parkgatan to the east, z to Storgatan in the south. y = 0 lies 5.8 m over the sea, the pavement on Parkgatan. The base map has the house 1 m nearer to Parkgatan than the outline of our map.
 import { paint } from '../../core/landmark-kit.js';
@@ -125,8 +125,8 @@ function front(p, f, drop) {
   const yc = y + 0.16 + 1.2 - r, a0 = Math.asin((r - 1.2) / r), K = 14, q = (k, a, d) => m.at(c + Math.cos(a) * k, yc + Math.sin(a) * k, d);
   for (let i = 0; i < K; i++) {
     const a = a0 + ((Math.PI - 2 * a0) * i) / K, b = a0 + ((Math.PI - 2 * a0) * (i + 1)) / K, mid = [Math.cos((a + b) / 2) * m.n[1] * -1, Math.sin((a + b) / 2), 0], O = m.at(c, y + 0.16, base + 0.2), B = m.at(c, y + 0.16, base - 0.5);
-    f.quad(CURB, q(r, a, base + 0.62), q(r, b, base + 0.62), q(r, b, base - 0.5), q(r, a, base - 0.5), [-mid[0], mid[1], 0]); f.quad(WHITE, q(r - 0.24, a, base + 0.62), q(r - 0.24, b, base + 0.62), q(r, b, base + 0.62), q(r, a, base + 0.62), m.N3);
-    f.quad(WHITE, q(r - 0.24, a, base + 0.62), q(r - 0.24, b, base + 0.62), q(r - 0.24, b, base + 0.2), q(r - 0.24, a, base + 0.2), [mid[0], -mid[1], 0]); f.tri(WHITE, O, q(r - 0.2, a, base + 0.2), q(r - 0.2, b, base + 0.2), m.N3); f.tri(WHITE, B, q(r, a, base - 0.5), q(r, b, base - 0.5), [0, 0, -m.n[1]]);
+    f.quad(CURB, q(r, a, base + 0.62), q(r, b, base + 0.62), q(r, b, base - 0.5), q(r, a, base - 0.5), [mid[0], mid[1], 0]); f.quad(WHITE, q(r - 0.24, a, base + 0.62), q(r - 0.24, b, base + 0.62), q(r, b, base + 0.62), q(r, a, base + 0.62), m.N3);
+    f.quad(WHITE, q(r - 0.24, a, base + 0.62), q(r - 0.24, b, base + 0.62), q(r - 0.24, b, base + 0.2), q(r - 0.24, a, base + 0.2), [-mid[0], -mid[1], 0]); f.tri(WHITE, O, q(r - 0.2, a, base + 0.2), q(r - 0.2, b, base + 0.2), m.N3); f.tri(WHITE, B, q(r, a, base - 0.5), q(r, b, base - 0.5), [0, 0, -m.n[1]]);
   }
   for (let i = -3; i <= 3; i++) p.disc(0.2 - Math.abs(i) * 0.025, DIM, ...m.at(c + i * 0.42, y + 0.5 - Math.abs(i) * 0.04, base + 0.2), ...m.n, 0.05); p.disc(0.17, DIM, ...m.at(c, y + 0.86, base + 0.2), ...m.n, 0.05);
 }
@@ -204,7 +204,7 @@ function south(p, f, drop) {
   const g = face(f, [Y1, S - 0.12], [Y0, S - 0.12]), c = g.len / 2; wallTo(f, LOW, g.a, g.b, -drop, FLOOR, g.n); wallTo(f, LOW, [Y0, S - 0.55], [Y1, S - 0.55], -drop, FLOOR, [0, -1]); f.quad(WHITE, g.at(0, FLOOR), g.at(g.len, FLOOR), g.at(g.len, FLOOR, -0.45), g.at(0, FLOOR, -0.45), UP);
   f.door(...g.P(c), ...g.n, 3.75, 2.3, { frame: CUT, bar: GATE, fw: 0.1, out: 0.04, glass: GATE, bars: [1, 1], depth: 0.3 }); for (let i = -3; i <= 3; i++) { const t = i * 0.36; f.quad(CUT, g.at(c + t - 0.16, 3.88, 0.09), g.at(c + t + 0.16, 3.88, 0.09), g.at(c + t * 1.35 + 0.2, 4.55, 0.09), g.at(c + t * 1.35 - 0.2, 4.55, 0.09), g.N3); } f.fine.balustrade(g.P(0.2, -0.2), g.P(g.len - 0.2, -0.2), FLOOR + 0.05, WHITE, 0.72, 0.26);
   // The yard: smooth below, brick and windows above.
-  const I = [face(f, [Y0, YZ], [Y0, S - 0.55]), face(f, [Y1, YZ], [Y0, YZ]), face(f, [Y1, S - 0.55], [Y1, YZ])]; for (const w of I) dress(f, w, drop, { plinth: false });
+  const I = [face(f, [Y0, YZ], [Y0, S - 0.55]), face(f, [Y1, YZ], [Y0, YZ]), face(f, [Y1, S - 0.55], [Y1, YZ])]; for (const w of I) dress(f, w, drop, { plinth: false }); for (const [x, n] of [[Y0, 1], [Y1, -1]]) { wallTo(f, BRICK, [x, S - 0.55], [x, S], FLOOR, ARCHITRAVE, [n, 0]); wallTo(f, WHITE, [x, S - 0.55], [x, S], ARCHITRAVE, EAVES, [n, 0]); wallTo(f, LOW, [x, S - 0.12], [x, S], -drop, FLOOR, [n, 0]); }
   for (const u of [0.85, 2.25]) for (const [y, h] of [[2.3, 2], [7.4, 2], [11.95, 0.55]]) f.window(...I[1].P(u), ...I[1].n, y, 0.95, h, { frame: WHITE, bar: SASH, fw: 0.08, out: 0.04, bars: [1, 0], lit: 0.4, depth: 0.15 });
   for (const w of [I[0], I[2]]) for (const u of [2, 4.6]) for (const y of [2.3, 7.4]) f.window(...w.P(u), ...w.n, y, 0.95, 2, { frame: WHITE, bar: SASH, fw: 0.08, out: 0.04, bars: [1, 0], lit: 0.4, depth: 0.15 });
   f.quad(SETTS, [Y0, 0.62, YZ], [Y1, 0.62, YZ], [Y1, 0.62, S - 0.5], [Y0, 0.62, S - 0.5], UP);
@@ -258,6 +258,6 @@ function villa(p, f, drop) { front(p, f, drop); bow(p, f, drop); east(p, f, drop
 
 const MAIN = [...RING.slice(1, 19)];
 export default [{
-  name: 'Wernerska villan', at: [280, 668], origin: [280, 668], heading: 37.8, sea: 5.8, fine: true, build: villa,
+  name: 'Wernerska villan', at: [280, 668], also: [[301.5, 659.0], [288.3, 670.4], [274.2, 680.1]], origin: [280, 668], heading: 37.8, sea: 5.8, fine: true, build: villa,
   solids: [MAIN, [[E, -15], [20.4, -14], [20.7, BOW.z], [20.4, -11.5], [E, -10.5]], [[E1, -1.7], [26.85, -1.7], [26.85, 9.2], [E2, 9.2]], [[-14.5, -0.2], [W, -0.2], [WS, 9.2], [-14.5, 9.2]]],
 }];
