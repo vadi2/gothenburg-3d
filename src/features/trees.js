@@ -845,12 +845,13 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
       .replace('#include <color_fragment>', `
         ${shadow ? '' : `${BARK_STEPS}
         bool onLimb = vCard.x < ${(LIMB + 1).toFixed(1)}; limbAt = vec2(${LIMB.toFixed(1)} - vCard.x, vCard.y); limbX = dFdx(vec2(-vCard.x, vCard.y)); limbY = dFdy(vec2(-vCard.x, vCard.y));
-        float slant; vec2 leafAt = slanted(vCard, alongX, alongY, slant);`}
+        float slant; leafAt = slanted(vCard, alongX, alongY, slant);`}
         if (vClose < 1.0 && (vLeaf.w > 0.5 ? piece(vLeaf.xyz) : 0.5) >= vClose) discard;
         ${shadow ? '' : PART('vLeaf.w > 0.5 || length(vLeaf.xz) > 0.5', `(vLeaf.w > 0.5 ? 1.0 : ${BOUGH})`)}
         if (vLeaf.w > 0.5) {
           vec4 leaf = texture2D(uLeaves, leafAt);
-          if (covered(leaf.a, leafAt) < 0.5 || outside(vCard, slant)) discard;
+          if (covered(leaf.a) < 0.5) discard;
+          if (outside(vCard, slant)) discard;
           // A card seen edge-on would be a spike.
           if (abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), normalize(vViewPosition))) < 0.2) discard;
           diffuseColor.rgb = vColor.rgb * (vKind < 0.5 ? ${glsl(LEAF[LINDEN])} : vKind < 1.5 ? ${glsl(LEAF[BIRCH])} : ${glsl(LEAF[SPRUCE])}) * leaf.rgb * 2.5; // the mean of the texture is 0.4
@@ -863,7 +864,8 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
       .replace('#include <lights_fragment_end>', sunThrough('0.2', 'vLeaf.w * (vKind > 1.5 ? 0.6 : 1.0)', true))
       .replace('#include <alphatest_fragment>', !shadow ? '' : `
         if (vLeaf.w > 0.5) {
-          if (covered(texture2D(uLeaves, vCard).a, vCard) < 0.5) discard;
+          leafAt = vCard;
+          if (covered(texture2D(uLeaves, vCard).a) < 0.5) discard;
           // Sun flecks: many layers of cards would close every gap, so these go through all of them.
           if (vKind < 1.5 && clump(vRay * vec3(1.5, 1.5, 1.0)) + 0.6 * clump(vRay.yxz * vec3(3.1, 3.1, 1.0)) < -0.8) discard;
         }`);
@@ -1114,9 +1116,10 @@ float piece(vec3 p) {
   return fract((h.x + h.y) * h.z);
 }`;
 
-/** Coverage of a leaf card at the place at on the picture, corrected for what smaller mip levels average away. */
-const COVERED = (width, anisotropy) => `float covered(float g, vec2 at) {
-  vec2 px = fwidth(at) * vec2(${3 * width}.0, ${width}.0);
+/** Coverage of a leaf card at leafAt, corrected for what smaller mip levels average away. */
+const COVERED = (width, anisotropy) => `vec2 leafAt; // where on the picture it is read, set in main()
+float covered(float g) {
+  vec2 px = fwidth(leafAt) * vec2(${3 * width}.0, ${width}.0);
   return g * (1.0 + 0.25 * max(0.0, log2(max(min(px.x, px.y), max(px.x, px.y) / ${anisotropy}.0)))); // the level that the filter reads
 }`;
 
