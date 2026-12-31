@@ -4,6 +4,7 @@ T29, 30 December. Annedal and the edge of Linnéstaden x -740 to -20, z 1320 to 
 No street photo was looked at for this page: walls are only here where another page is named. What T77 has for the same ground ([the middle](from-above/middle.md), [the west](from-above/west-east.md)) is not repeated, except the tunnel's western mouth, which gets its sizes here.
 
 ## The long red house on Övre Husargatan has an attic full of dormers (-584,1578; row 299)
+Built by #2803, looked at on 0f4400227: right. What follows about the game is from before.
 **Built (T47)**: the thirty dormers, each at its place, and the chimneys on the ridge (`src/buildings/districts/annedalSlabs.js`). The strip along the eastern eaves is not.
 
 Game: -584,1565 from 149 m up, straight down; -660,1500 from 70 m up facing yaw 125, pitch -32.
@@ -14,6 +15,7 @@ Game: -584,1565 from 149 m up, straight down; -660,1500 from 70 m up facing yaw 
 - The roof steps back by about 2 m where the two halves of the house meet, at about (-570,1555). This is right in the game.
 
 ## The yard of the block at Kastellgatan and Risåsgatan (-610,1395; row 300)
+Built by #2803, looked at on 0f4400227: bays, wing, low gabled row and chimneys are there. Left: the dark dormers along Kastellgatan. What follows about the game is from before.
 **Built (T47)**: the three round bays, the long narrow wing with the hipped one south of it and the low row with gables north of it, chimneys along Kastellgatan (`src/features/landmarks/kastellgatan.js`); the dark dormers are not.
 
 Game: -610,1395 from 93 m up, straight down; -590,1330 from 75 m up facing yaw 195, pitch -38. The fronts to the street are a model and right ([Kastellgatan](kastellgatan-haga-streets.md)); its yards are declared guesses, so this is what the photos show.
