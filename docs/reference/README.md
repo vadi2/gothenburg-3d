@@ -230,6 +230,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [viktoriagatan.md](viktoriagatan.md) | West of Viktoriagatan, house by house after the national register of buildings: yellow and red brick or plaster, stepped gables, corner towers, the church house, and the brick castle at Parkgatan 9-11 |
 | [vasaplatsen.md](vasaplatsen.md) | Vasaplatsen, both sides, and the blocks west of it: the banded brick palace no. 2, no. 4 with its onion dome, dark grey no. 6, yellow brick with bays opposite, light plaster behind |
 | [lilla-torget.md](lilla-torget.md) | The block between Lilla Torget and Drottninggatan, house by house: the two protected houses of 1811, the bank of 1888, the orange brick of Drottninggatan 6, Sveahuset's doorway and statue |
+| [skandiahuset.md](skandiahuset.md) | Skandiahuset of 1911 with its strong rooms next door, and the houses of a merchant opposite: Västra Hamngatan 5, Drottninggatan 3 and 5 |
 | [otterhallan.md](otterhallan.md) | Otterhällan, Kaserntorget, Magasinsgatan's west side and the English church: the telegraph house, the oval block, Hästkvarnen, Sidenvävaren, and what is still a guess |
 | [schillerska.md](schillerska.md) | Vasagatan at the old school: Schillerska, Betlehemskyrkan and the blocks on both sides of the square, and what is still a guess |
 | [gotabergsgatan.md](gotabergsgatan.md) | Götabergsgatan 24 to 30 opposite the park and the fronts of Engelbrektsgatan, house by house: brick, stone ground floors, arcades, and what is still a guess |
@@ -324,7 +325,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [masthugget-riverfront.md](masthugget-riverfront.md) | The ferry terminal, two open parking decks, the office house beside Amerikahuset and the roof of Sjöfartsmuseet, from the air |
 | [kvillepiren.md](kvillepiren.md) | The wooden homes on the pier: six blocks and their colours, which house is which, floors and storey heights |
 | [bridges-and-highways.md](bridges-and-highways.md) | Cuttings and green gantries; brown-grey and white bridge towers, not green and thin |
-| [langgatorna.md](langgatorna.md) | The four Långgatorna: landmarks built on 23 December; left are the banded brick on Tredje Långgatan and a green box before Linnégatan 3 (row 338) |
+| [langgatorna.md](langgatorna.md) | The four Långgatorna: landmarks built on 23 December; left are the banded brick on Tredje Långgatan and a green box before Linnégatan 3 (row 338), and on Andra Långgatan a brick house and a mansard with seven pointed dormers (row 340) |
 | [landmarks-compared.md](landmarks-compared.md) | Gamla Ullevi is open under a blue-grey roof on white claws; Vasaplatsen is brick; Stora Teatern has seven bays, its gable set back; Sjömanskyrkan; dark church spires; the cathedral's brick tower and dark copper top; Saluhallen, Kronhuset, a granite water tower; the maritime museum in yellow brick, Klippan's chapel, the post hotel, glass offices |
 | [skansen-kronan.md](skansen-kronan.md) | Rubble tower with a pale grey roof and red shutters; dense wood towards Haga, open grass on the other side |
 | [masthuggskajen-offices.md](masthuggskajen-offices.md) | Stuveriet, 16 floors in blue-green sheet with its low white house, and Habitat in dark timber with glass gables; the restaurant terrace at Skansberget |
@@ -401,7 +402,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | The cathedral | -182,300 | Brick tower, dark green clock storey and dome right since #830; the brick a little smooth; the gravel path has dense bushes on both sides since #958 | landmarks-compared |
 | Saluhallen, Kronhuset | 128,462; -150,-15 | Both houses right since #852; Kronhuset's yard has its setts, cobbles and lanterns since T16's round 30 | landmarks-compared |
 | The lookout tower in Slottsskogen | -1369,1612 | Right since #809 | landmarks-compared |
-| The park hotel on Avenyn, Bältespännarparken | 660,1003; 430,575, 70 m up | The hotel's two bodies are there since T40 rebuilt it; its top floor, roof, rows of windows and awnings follow the photos since 30 December; the fountain is right, the paving and gravel north-east of it are lawn (row 266) | landmarks-compared |
+| The park hotel on Avenyn, Bältespännarparken | 660,1003; 430,575, 70 m up | The hotel's two bodies are there since T40 rebuilt it; its top floor, roof, rows of windows and awnings follow the photos since 30 December; the fountain is right, the paving and gravel north-east of it are lawn (row 266), the six hedges with seats along Avenyn are missing (row 341) | landmarks-compared |
 | Slakthuset | 1985,-2440 | Right since #794 and #827 | slakthuset |
 | Stenpiren and the view across the river | -604,112 | Cranes and red sheds right since #587; the Delaware monument is missing (row 218), and the northern half of the pier has setts, not slabs (row 219) | harbour, stenpiren |
 | Skeppsbron | -603,215 | Otterhall and the blue chimney are right since #586 and #607, the houses beside them since #694 | harbour |
