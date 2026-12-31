@@ -7,6 +7,7 @@ import { settlePostwar } from '../postwar.js';
 import { keepDecks } from './settle.js';
 import { ARMS_ROOF, ARMS_TERRACE, HALLS_ROOF, LONG_ROOF, POINT_ROOF, QUAY_ROOFS, SHAFT_ROOF, SHIP_ROOF, TOWER_LOW, TOWER_TOP, patch, rowRoof, south } from './eriksberg-roofs.js';
 import { CURVE_ROOF } from './eriksberg-row.js';
+import { CURVE, POINTS, ROW_TOPS } from './eriksberg-solar.js';
 
 const WHITE_RAIL = { cols: ['#e2e4e2'], every: 2, min: 12 }, PALE = ['#9fa098', '#a8a9a2'], COPPER = '#8ea896';
 
@@ -46,6 +47,8 @@ const POINT = { style: LAMELLA, fresh: 1, plain: 1, walls: ['#dcdcd8'] }, POINT_
 /** The narrow wing on the west side of each, which the map leaves out: a storey lower, with a terrace on top. From x0 to x1 and y0 to y1, x1 inside the wall of the house. */
 const westWing = (x0, x1, y0, y1, h) => ({ ring: [x0, y0, x1, y0, x1, y1, x0, y1], h, ground: 1, solid: 1, wall: POINT.walls[0], cap: '#dcdcd8', deck: '#a58f78', noPlant: 1 });
 const WEST_WINGS = [westWing(-2718.2, -2715.4, -450.4, -444.6, 17.4), westWing(-2727.3, -2724.6, -489.5, -483.7, 17.4), westWing(-2758.1, -2755.4, -489.9, -484, 17.2), westWing(-2750, -2747.3, -450.3, -444.5, 17.1)];
+const CURVED = { style: LAMELLA, fresh: 1, walls: ['#d9dad6'], roof: 'flat', cap: '#d9dad6', deck: PALE, glazed: 1, balcony: WHITE_RAIL, gable: '#8f6d60' };
+const PARK_POINT = { style: LAMELLA, fresh: 1, walls: ['#dfdfdb'], foot: [3, '#a0745c', 1], roof: 'flat', cap: '#d9dad6', deck: ['#d2d4d2'], balcony: { cols: ['#c9ccca'], every: 4, min: 13 } }; // its top floor and its panels: eriksberg-solar.js
 export const LOOKS = {
   millLong: mill([-3057.1, -495.8], 32, { top: 30.8, more: [
     copper(34.2, 40.7, 8.4, 14.9, 35.1), copper(35.4, 39.8, 9.2, 14.2, 38.9), // the copper tower, flush with the wall to the yard
@@ -66,7 +69,7 @@ export const LOOKS = {
   headOffice: { style: LAMELLA, plain: 1, walls: ['#7d6250'], brick: 1, roof: 'flat', cap: COPPER, board: 0.7, deck: ['#5d6060'] }, // the shipyard's head office
   // White on a foot of red brick, the top floor stands back and is clad in grey sheet.
   ridgeHouse: { style: LAMELLA, fresh: 1, walls: ['#dddcd6'], foot: [3, '#8a675a', 1], set: [3, 1.6, '#626f80'], roof: 'flat', cap: '#c9cac6', deck: ['#77828e'], balcony: { cols: ['#3c4044'], every: 3, min: 9 } },
-  glazedCurve: { style: LAMELLA, fresh: 1, walls: ['#d9dad6'], roof: 'flat', cap: '#d9dad6', deck: PALE, glazed: 1, balcony: WHITE_RAIL, gable: '#8f6d60' },
+  glazedCurve: CURVED, solarCurve: { ...CURVED, ...CURVE },
   redLong: { style: LAMELLA, fresh: 1, walls: ['#735850'], brick: 1, roof: 'flat', cap: '#8f9596', deck: PALE, balcony: WHITE_RAIL, set: [2.9, 1.8, '#9aa8ae'], works: CURVE_ROOF },
   quayBrick: { style: LAMELLA, fresh: 1, walls: ['#9a7363'], brick: 1, roof: 'hipped', sheet: ['#8c5b52'], balcony: { cols: ['#d9d9d3'], every: 4, min: 14 } },
   // East of the villa: orange-red brick, white balconies.
@@ -85,7 +88,7 @@ export const LOOKS = {
   armsHouse: { ...POINT, roof: 'flat', cap: '#e2e2de', deck: ['#62686c'], noPlant: 1, works: ARMS_ROOF, overlook: 1, balcony: { cols: ['#e4e4e0'], every: 1, wide: 1, min: 30, to: [-0.94, 0.35] } },
   armsTerrace: { ...POINT, roof: 'flat', cap: '#e2e2de', deck: ['#b3a08a'], noPlant: 1, works: ARMS_TERRACE, balcony: { cols: ['#e4e4e0'], every: 1, wide: 1, from: 0, min: 9, to: [0.37, -0.93] } },
   armsLow: { ...POINT, roof: 'flat', cap: '#d9d9d4', deck: ['#8f938c'], noPlant: 1 },
-  pointFoot: { style: LAMELLA, fresh: 1, walls: ['#dfdfdb'], foot: [3, '#a0745c', 1], set: [3, 2, '#dfdfdb'], roof: 'flat', cap: '#d9dad6', deck: ['#d2d4d2'], balcony: { cols: ['#c9ccca'], every: 4, min: 13 } },
+  ...Object.fromEntries(Object.entries(POINTS).map(([name, own]) => [name, { ...PARK_POINT, ...own }])),
   hallsTower: { style: LAMELLA, fresh: 1, walls: ['#d9dad6'], roof: 'flat', cap: '#9aa0a2', deck: PALE, glazed: 1, balcony: { cols: ['#dfe4e2'], every: 4, min: 13 } },
   greyTower: { style: LAMELLA, fresh: 1, walls: ['#a9a8a2'], brick: 1, roof: 'flat', cap: '#77736b', deck: ['#cbc7ba'], balcony: { cols: ['#6f6a62'], every: 3, min: 12 }, set: [11.7, 3, '#8fa3ab'], works: TOWER_TOP },
   greyStep: TOWER_PART, greyLow: { ...TOWER_PART, works: TOWER_LOW }, // the parts beside it with terraces on top
@@ -110,7 +113,7 @@ const HOUSES = [
   [-2850, -416, 'shipOffice'], [-2893, -480, 'yardSchoolCurve'], [-2874, -490, 'yardSchoolLink'], [-2858, -470, 'yardSchoolArm'], [-2931, -442, 'headOffice'], [-2914, -433, 'headOffice'],
   [-3004, -386, 'ridgeHouse'], [-3019, -405, 'ridgeHouse'], [-2988, -350, 'ridgeHouse'], [-3040, -430, 'ridgeHouse'],
   [-2970, -518, 'ridgeWest'], [-2945, -505, 'ridgeMiddle'], [-2940, -481, 'ridgeEast'], [-2911, -515, 'towerSlab'], [-2914, -529, 'towerGarden'],
-  [-2778, -396, 'glazedCurve'], [-2818, -331, 'glazedCurve'],
+  [-2778, -396, 'solarCurve'], [-2818, -331, 'glazedCurve'],
   [-2771, -450, 'redLong'],
   [-2962, -415, 'greyTower'], [-2973.5, -415, 'greyStep'], [-2952, -415, 'greyStep'], [-2946, -415, 'greyLow'],
   [-2930, -580, 'quayRustEnd'], [-2965, -627, 'quayMiddle'], [-2937, -617, 'quayRustEnd'], [-3006, -602, 'quayRust'], [-3000, -645, 'quayWest'],
@@ -119,7 +122,7 @@ const HOUSES = [
   [-2709, -452, 'pointGrey0'], [-2718, -490, 'pointGrey1'], [-2748, -491, 'pointGrey2'], [-2740, -451, 'pointGrey3'],
   ...[[-2700, -447], [-2708, -487], [-2739, -487], [-2731, -447]].map(([x, y]) => [x, y, 'pointWing']),
   [-2985, -535, 'armsHouse'], [-2984, -550, 'armsTerrace'], [-2987, -558, 'armsLow'],
-  [-2739, -416, 'pointFoot'], [-2700, -416, 'pointFoot'], [-2671, -387, 'pointFoot'], [-2706, -370, 'pointFoot'], [-2743, -369, 'pointFoot'],
+  [-2739, -416, 'pointSouthWest'], [-2700, -416, 'pointSouth'], [-2671, -387, 'pointEast'], [-2706, -370, 'pointNorth'], [-2743, -369, 'pointNorthWest'],
   [-3020, -511, 'hallsTower'], [-3032, -480, 'hallsRed'], [-3012, -458, 'hallsRed'], [-3001, -470, 'hallsTerrace'],
   [-2789, -142, 'greenTower'], [-2709, -111, 'greenLong'], [-2750, -177, 'greenRowNorth', 8], [-2751, -242, 'greenRowMiddle', 8], [-2751, -307, 'greenRowSouth', 8], [-2779, -313, 'greenRow'],
   [-3129, -512, 'crownTower'], [-3098, -537, 'boxedOffice'], [-3088, -443, 'hallsHigh'], [-3110, -472, 'hallsLow'], [-3115, -486, 'hallsTerrace'], [-3060, -523, 'millLong'], [-3041, -545, 'millShort'],
@@ -128,6 +131,7 @@ const HOUSES = [
 /** Sets look and height of the houses above. Returns how many were found. */
 export const settle = (buildings) => {
   const n = settlePostwar(buildings, HOUSES);
-  keepDecks(buildings, LOOKS, /^(mill(Long|Short)|ridge(West|Middle|East)|shipOffice|yardSchool(Arm|Curve)|greenLong|pointWing|quayBay|arms(House|Terrace|Low)|grey(Tower|Step|Low)|hallsHigh)$/); // the photo of 2025 shows them better than the colours in `roofs`
+  keepDecks(buildings, LOOKS, /^(mill(Long|Short)|ridge(West|Middle|East)|shipOffice|yardSchool(Arm|Curve)|greenLong|pointWing|quayBay|arms(House|Terrace|Low)|grey(Tower|Step|Low)|hallsHigh|point(North|South|East)(West)?)$/); // the photo of 2025 shows them better than the colours in `roofs`
+  for (const b of buildings) if (b.look === 'greenRow') b.tops = ROW_TOPS;
   return n;
 };
