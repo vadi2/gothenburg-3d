@@ -318,7 +318,7 @@ vec4 across(vec3 r, vec3 n) {
   hit += (vec2(sNoise(vSurf * 2.1 + vPane * 7.0), sNoise(vSurf * 1.7 + vPane * 3.0 + 30.0)) - 0.5) * 0.4; // old glass is never flat
   float px = max(fwidth(vSurf.x), fwidth(vSurf.y)) * 2.0;
   vec4 house = fAcross(hit, 0.37, px + 0.02);
-  if (hit.y < 2.2) house.rgb = fStreet(house.rgb, vSurf, hit, max(vSurf.y, 0.1), 0.37, px);
+  if (px < 2.6 && hit.y < 2.2) house.rgb = fStreet(house.rgb, vSurf, hit, max(vSurf.y, 0.1), 0.37, px);
   return house;
 }
 // What a pane high up mirrors when you look down at it: not the sky but the city at its foot, as patches of trees, roofs and streets that
