@@ -4,6 +4,7 @@ import { settlePostwar } from '../postwar.js';
 import { balconies, brick, dormers, foot, gable, mansard, plaster, wide } from './viktoriagatan.js';
 
 const STREET = [-0.79, -0.61], PARK = [0.61, -0.79]; // the fronts of Götabergsgatan, and of its last house towards Engelbrektsgatan
+const AVENUE = [-0.61, 0.79]; // Vasagatan's south side
 const N = [-0.28, 0.96], S = [0.28, -0.96], E = [0.96, 0.29];
 const RUST = '#84543f', OCHRE = '#a87a4c', YELLOW = '#bb9c72', DARK = '#6f4636', STONE = '#a9a294', PALE = '#cfc4ab', COPPER = '#8fb7a3', SHEET = '#a8564d', RED = '#93453f';
 /** The ground floor in the stone `hex`, with the round windows of the seeds below; `foot` of viktoriagatan.js makes it a storey of its own, with straight ones. */
@@ -29,19 +30,19 @@ export const LOOKS = {
   gotaOchrePale: brick('#b48f62', 5, SHEET, { seed: 153, ...round(PALE), art: [...balconies(STREET, 20, 3, 2.6, [1, 2, 3, 4], { hex: IRON }), ...balconies(STREET, 20, 8, 2.6, [1, 2, 3, 4], { hex: IRON })] }),
   gotaOchreCorner: brick('#b08a5c', 5, SHEET, { seed: 171, ...round(PALE), art: balconies(STREET, 14, 3, 2.6, [1, 2, 3, 4], { hex: IRON }) }),
   // Vasagatan between Götabergsgatan and the park: beige brick under a steep green roof with a cut corner full of balconies, and paler brick with a red roof and a row of dormers.
-  orebroGreen: brick('#a8946f', 6, '#c3cdb8', { seed: PLAIN, ...round('#b5a888'), ...mansard('#5c7a73', '#c3cdb8', 3.4), art: [
-    { kind: 'course', to: PARK, min: 20, hex: PALE, at: [[7.6, 0.3]] }, ...balconies(PARK, 20, 7, 3.2, [1, 2, 3, 4], { hex: IRON }), ...balconies([0.1, 0.99], 3, 0, 2.6, [1, 2, 3, 4, 5], { hex: IRON }),
-    dormers(PARK, '#5c7a73', 3.2, { w: 1.1, h: 1.4, ...UPRIGHT }), dormers([0.78, 0.63], '#5c7a73', 3.2, { w: 1.1, h: 1.4, ...UPRIGHT })] }),
-  orebroRose: brick('#c0a883', 6, RED, { seed: ARCHES, ...round('#c2b79c'), ...mansard(RED, RED, 2.6), art: [
-    { kind: 'course', to: PARK, min: 20, hex: PALE, at: [[7.6, 0.3]] }, ...wide(PARK, 20, 7.5, [4.1], { hex: IRON }), ...balconies(PARK, 20, 5, 2.8, [2, 3], { hex: IRON }),
-    dormers(PARK, RED, 3), dormers([-0.79, -0.61], RED, 3)] }),
+  orebroGreen: brick('#a39577', 6, '#c3cdb8', { seed: PLAIN, ...round('#b5a888'), ...mansard('#5c7a73', '#c3cdb8', 3.4), art: [
+    { kind: 'course', to: AVENUE, min: 20, hex: PALE, at: [[7.6, 0.3]] }, ...balconies(AVENUE, 20, 7, 3.2, [1, 2, 3, 4], { hex: IRON }), ...balconies([0.1, 0.99], 3, 0, 2.6, [1, 2, 3, 4, 5], { hex: IRON }),
+    dormers(AVENUE, '#5c7a73', 3.2, { w: 1.1, h: 1.4, ...UPRIGHT }), dormers([0.78, 0.63], '#5c7a73', 3.2, { w: 1.1, h: 1.4, ...UPRIGHT })] }),
+  orebroRose: brick('#bba68a', 6, RED, { seed: ARCHES, ...round('#c2b79c'), ...mansard(RED, RED, 2.6), art: [
+    { kind: 'course', to: AVENUE, min: 20, hex: PALE, at: [[7.6, 0.3]] }, ...wide(AVENUE, 20, 7.5, [4.1], { hex: IRON }), ...balconies(AVENUE, 20, 5, 2.8, [2, 3], { hex: IRON }),
+    dormers(AVENUE, RED, 3), dormers([-0.79, -0.61], RED, 3)] }),
 
   // Engelbrektsgatan, the south side from the west.
   engelBrown: brick('#9b8a74', 5, '#a3abb0', { street: 1, seed: 153, ...round('#cbbf9f'), yard: '#d9d4c6', art: [...wide(N, 12, 2.8, [7.9, 11.8, 15.6], { front: '#d3ccba' })] }),
   engelBrownGreen: brick('#a08c70', 5, '#a3b8ac', { street: 1, seed: 171, ...round('#cbbf9f'), yard: '#d9d4c6', art: [...wide(N, 12, 2.8, [7.9, 11.8, 15.6], { front: '#d3ccba' })] }),
   engelSpires: brick('#a8845c', 6, RED, { street: 1, seed: ARCHES, ...round('#a39e92', 7.7), yard: '#d9d4c6', towers: [[134, -1147.2, 1.9, 'cone', 1.6, 2, RED]], art: [
     ...[4.6, 14].map((m) => gable(N, 16, m, 3.4, '#a8845c', { laid: 1, sheet: RED, trim: '#a39e92', up: 0.8, rise: 2.9, eye: [0.7, 1.1] })), ...balconies(N, 16, 4, 2.6, [2, 3], { hex: IRON })] }),
-  engelSalmon: plaster('#c98d72', 6, '#9a5a44', { street: 1, seed: 24, ...foot('#c08468'), yard: '#d9d4c6', art: [{ kind: 'stonearches', to: N, min: 20, wall: '#c98d72', dark: '#8a6a58', frame: '#5f473c', every: 3.2, rise: 0.95 }] }),
+  engelSalmon: plaster('#c69a84', 6, '#9a5a44', { street: 1, seed: 24, ...foot('#bb917a'), yard: '#d9d4c6', art: [{ kind: 'stonearches', to: N, min: 20, wall: '#c69a84', dark: '#8a6a58', frame: '#5f473c', every: 3.2, rise: 0.95 }] }),
   engelNational: brick(DARK, 6, RED, { street: 1, seed: 85, ...foot('#8f8c84'), roof: 'flat', joined: undefined, yard: '#d6d2c8', art: [ // what lies on it: inner-roofs.js
     { kind: 'stonearches', to: N, min: 20, wall: '#8f8c84', dark: '#76736c', frame: '#4b2f27', every: 3.1, rise: 0.9 }, { kind: 'stonearches', to: E, min: 20, wall: '#8f8c84', dark: '#76736c', frame: '#4b2f27', every: 3.3, rise: 0.9 },
     gable(N, 20, 11, 4.4, DARK, { laid: 1, sheet: '#5b4a44', trim: '#5b3a2e', up: 0.6, rise: 2.4, eye: [0.9, 1.1, 1] }), ...balconies(E, 20, 7, 2.6, [2, 3, 4], { hex: IRON, front: '#3b3d3c' })] }),

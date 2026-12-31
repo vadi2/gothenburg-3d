@@ -17,7 +17,7 @@ export const LOOKS = {
   schYellowDark: light(YELLOW, 5, SLATE),
   schYellowViolet: light('#c9b68c', 5, VIOLET),
   // The same block towards Aschebergsgatan and Vasaplatsen.
-  schCorner: light('#cfb277', 5, GREEN, { ...foot('#c6b083'), ...mansard(GREEN, GREEN, 2.6), yard: '#d3c493', towers: [[160.5, -972.4, 2.5, 'dome', 0.6, 1, GREEN]] }),
+  schCorner: light('#cfb277', 5, GREEN, { ...foot('#c6b083'), ...mansard(GREEN, GREEN, 2.6), yard: '#d3c493', towers: [[160.5, -972.4, 2.5, 'dome', 0.6, 1, GREEN]], art: balconies([0.77, 0.64], 2, 0, 2.2, [2, 3], { hex: '#5a564e' }) }),
   schPeach: light('#c9b79c', 5, '#b98a72'),
   schRedLofts: light(WHITE, 5, RED, { art: [dormers(E, RED, 3.4)] }),
   schBrownEast: light(CREAM, 5, '#736a6d', { yard: '#d8c98e' }),
@@ -33,7 +33,7 @@ export const LOOKS = {
   schRedWest: light(CREAM, 5, RED),
   schGreyWest: light(CREAM, 5, '#8f9397'),
   schBrownWest: light(CREAM, 5, BROWN),
-  schRedCorner: light('#cdbf9c', 5, RED, { art: balconies(N, 13, 2, 2.6, [1, 2, 3, 4], { hex: '#4f6b58' }) }),
+  schRedCorner: light('#cdbf9c', 5, RED, { ...foot('#c9bb99'), art: balconies(S, 13, 2, 2.8, [2, 3, 4], { hex: '#4f6b58' }) }),
   // North of Vasagatan, west of the church: a rich front of yellow stone over a grey cellar, then pink and white towards the park.
   schYellowStone: brick('#b3a077', 4, PALE, { seed: 101, ...foot('#9b9990'), yard: YARD, ...mansard(PALE, PALE, 2.6), art: [dormers(E, PALE, 3.6), dormers(S, PALE, 3.6)] }),
   schPinkRed: light('#cdb3a2', 4, RED),

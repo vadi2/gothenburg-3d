@@ -87,7 +87,7 @@ const CHAPEL = [
 ];
 
 // The nursery school by Näckrosdammen: module buildings under dark felt, thin pale joints between the strips.
-const strips = (rows, ...at) => ({ at, skin: 'zinc', walls: LOW + 0.06, rows, fill: 0.92 });
+const strips = (rows, ...at) => ({ at, skin: 'gullSlate', walls: LOW + 0.06, rows, fill: 0.92 });
 const NURSERY = [
   strips(9, 1010.7, 1300.8, 1013.9, 1308.5, 1038.5, 1298.3, 1035.3, 1290.5), strips(5, 1014.1, 1309, 1022.3, 1305.6, 1027.4, 1317.8, 1019.2, 1321.2),
   strips(9, 1019.4, 1321.6, 1023, 1320.1, 1032.6, 1342.9, 1029, 1344.3), strips(9, 1023.8, 1319.8, 1027.5, 1318.3, 1036.8, 1341.1, 1033.3, 1342.6),
