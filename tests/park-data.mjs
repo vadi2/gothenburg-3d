@@ -13,6 +13,9 @@ import { PERGOLAS, pergolaFeet } from '../src/features/garden-pergolas.js';
 import { GARDEN_PLAY_GROUND, GARDEN_PLAY_SHRUBS, GARDEN_PLAY_THINGS } from '../src/yards/garden-play.js';
 import { KUNGSHOJD_GROUND, KUNGSHOJD_THINGS } from '../src/yards/kungshojd-play.js';
 import { GOLF_GROUND } from '../src/yards/nya-allen-golf.js';
+import { AVENYN_KERB, AVENYN_WALK } from '../src/yards/avenyn-walk.js';
+import { CAFE_GROUND, FLOWER_BOXES, GATE_CAFE, TENTS } from '../src/yards/garden-cafe.js';
+import { BOULDERS, CONTAINERS, RAMPS, RODA_STEN_GROUND, WALL } from '../src/yards/roda-sten-park.js';
 import { AVENYN_BEDS } from '../src/yards/thickets.js';
 import { gardenPath } from '../src/core/garden.js';
 import { BEDS } from '../src/yards/park.js';
@@ -188,6 +191,12 @@ const birches = forest.trees.birch.filter((v, i, l) => i % 2 === 0 && Math.hypot
 check('Birches stand round its basin', birches >= 12, `${birches} of them`);
 const top = (x, z) => { const here = landuse.filter((l) => !['flowerbed', 'dog_park'].includes(l.c) && on(10 * x, -10 * z, l)); return (here.findLast((l) => l.new) ?? here.at(-1))?.c; }; // what is new goes on top (pack.py); a dog park has no ground of its own
 for (const [name, x, z, c] of [['The triangle at Slottsskogsvallen', -1610, 3070, 'gravel'], ['The basin in it', -1650, 3091, 'grass'], ['The pitch beyond the eastern edge', 4304, -290, 'gravel']]) check(`${name}: ${c}`, top(x, z) === c, `${top(x, z)}`);
+// Yards and grounds that were one lawn in the game and are hard in the city's aerial photo of 2025 (pipeline/seen_ground.py).
+for (const [name, x, z, c] of [["The yard of Kyrkbyn's school", -3585, 262, 'asphalt'], ['The drive to it', -3556, 300, 'asphalt'], ['The trees beside the drive', -3572, 291, undefined], ["The preschool's sand in Kyrkbyn", -3540, 140, 'sand'],
+  ["The yard of Eriksberg's school", -3868, 950, 'plaza'], ['The green court in it', -3890, 955, undefined], ['The car park on Ramberget', -1975, -797, 'asphalt'], ["The yard of Lunden's old school", 2550, -40, 'asphalt'],
+  ["The dogs' ground in Olskroken", 1945, -1115, 'gravel'], ["The dogs' ground in Annedal", -675, 1326, 'gravel']]) check(`${name}: ${c ?? 'lawn'}`, top(x, z) === c || (!c && ['school', 'grass'].includes(top(x, z))), `${top(x, z)}`);
+const upRamberget = readLayer('roads').segments.filter((s) => s.n === 'Panoramavägen');
+check('Panoramavägen has no pavement', upRamberget.length >= 6 && upRamberget.every((s) => s.np?.join() === '0,7'), `${upRamberget.length} pieces`);
 // Fjärdingsparken's meadow and beds, with the path between them and not through them (small_parks.py).
 const beds = landuse.filter((l) => l.c === 'flowerbed'), [meadow] = landuse.filter((l) => l.c === 'meadow' && on(-14200, 18980, l));
 check('Fjärdingsparken has its meadow with three islands of plants', !!meadow && [[-14300, 18890], [-14155, 18900], [-14070, 18880]].every(([x, y]) => beds.some((b) => on(x, y, b))), 'landuse.json');
@@ -204,11 +213,11 @@ check('No foot of a pergola and no bed by Avenyn is on a path', beside > 0.35, `
 const inTheWay = [...[...GARDEN_PLAY_THINGS, ...KUNGSHOJD_THINGS].map(([sort, x, z]) => [sort, x, z, 0.45]), ...GARDEN_PLAY_SHRUBS.map(({ x, z, wide }) => ['bush', x, z, wide * 0.4])].filter(([, x, z, r]) => roomAt([x, z]) < r);
 check('No plaything and no bush of the playgrounds in Trädgårdsföreningen and on Kungshöjd is on a path', !inTheWay.length, inTheWay.map((v) => v.join(' ')).join('; ') || 'garden-play.js, kungshojd-play.js');
 const side = ([ax, az], [bx, bz], [x, z]) => Math.sign((bx - ax) * (z - az) - (bz - az) * (x - ax));
-const knotted = [...GARDEN_PLAY_GROUND, ...KUNGSHOJD_GROUND, ...GOLF_GROUND].filter(([, ring]) => ring.some((a, i) => ring.some((c, j) => {
+const knotted = [...GARDEN_PLAY_GROUND, ...KUNGSHOJD_GROUND, ...GOLF_GROUND, ...RODA_STEN_GROUND, ...CAFE_GROUND, ...AVENYN_KERB, ...AVENYN_WALK].filter(([, ring]) => ring.some((a, i) => ring.some((c, j) => {
   const b = ring[(i + 1) % ring.length], d = ring[(j + 1) % ring.length];
   return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
 })));
-check('No floor drawn by hand crosses its own edge', !knotted.length, knotted.map(([floor, [[x, z]]]) => `${floor} at ${x}, ${z}`).join('; ') || 'three places');
+check('No floor drawn by hand crosses its own edge', !knotted.length, knotted.map(([floor, [[x, z]]]) => `${floor} at ${x}, ${z}`).join('; ') || 'all closed');
 const tall = (x, z) => readLayer('canopy').rows[Math.floor((z + 3000) / 10)].h[Math.floor((x + 4200) / 10)] !== '0';
 for (const [name, x, z] of [['by Eklandagatan', 1145, 1555], ['in Sanna', -3930, 2660], ['above Radiomotet', -3155, 3365]]) check(`There is a wood ${name}, with trees`, forest.woods.some((w) => on(10 * x, -10 * z, w)) && tall(x, z), 'trees.json, canopy.json');
 // Trees behind the outlines of the woods, and a grove beside a building site that is not one itself (wood_edges.py).
@@ -270,4 +279,16 @@ check('The beds of the rose garden lie between its paths (garden_yard.py runs af
 const { stageBoards, STAGE_GROUND: [[, , , gravel]] } = await import('../src/yards/teatern-stage.js');
 const clear = stageBoards(heights).flatMap(({ p, q, top }) => [0, 0.25, 0.5, 0.75, 1].map((t) => top[0] + (top[1] - top[0]) * t - gravel / 10 - heights(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)));
 check('The boards west of Stora Teatern lie 3 to 8 cm above the gravel', clear.length > 1000 && Math.min(...clear) > 0.03 && Math.max(...clear) < 0.08, `${Math.min(...clear).toFixed(3)} to ${Math.max(...clear).toFixed(3)} m`);
+// Round Röda Sten's art hall one can get past everything: at least a metre between the hall, the painted wall, the containers, the ramps (which stand side by side) and the boulders.
+const sides = (x, z, rot, long, wide) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const u = (i * long) / 2, v = (j * wide) / 2, c = Math.cos(rot), n = Math.sin(rot); return [x + u * c + v * n, z - u * n + v * c]; });
+const hall = readLayer('buildings').buildings.find(({ n }) => n === 'Röda Sten Konsthall').r[0], ringOf = (flat) => { const xz = flatToXZArray(flat); return Array.from({ length: xz.length / 2 }, (_, i) => [xz[2 * i], xz[2 * i + 1]]); };
+const outlines = [[ringOf(hall)], ...CONTAINERS.map((b) => [sides(...b)]), RAMPS.map((b) => sides(...b))].map((rings) => rings.flatMap((ring) => ring.flatMap((a, i) => { const b = ring[(i + 1) % ring.length]; return Array.from({ length: 40 }, (_, k) => [a[0] + ((b[0] - a[0]) * k) / 40, a[1] + ((b[1] - a[1]) * k) / 40]); })));
+const wallPoints = WALL.slice(1).flatMap((b, i) => Array.from({ length: 20 }, (_, k) => [WALL[i][0] + ((b[0] - WALL[i][0]) * k) / 20, WALL[i][1] + ((b[1] - WALL[i][1]) * k) / 20]));
+const groups = [...outlines, wallPoints, BOULDERS], tight = groups.flatMap((a, i) => groups.slice(i + 1).map((b) => Math.min(...a.flatMap((p) => b.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1]))))));
+check("What stands round Röda Sten's art hall leaves room to get past", BOULDERS.length === 53 && Math.min(...tight) > 1, `${groups.length} things, ${Math.min(...tight).toFixed(1)} m at the least`);
+// The café at Trädgårdsföreningen's gate: guests get past the ends of the tables, and no pole and no trunk stands in one.
+const benches = GATE_CAFE.long.map(([u, v]) => { const s = Math.sin(GATE_CAFE.along), c = Math.cos(GATE_CAFE.along); return { x: GATE_CAFE.at[0] - c * u + s * v, z: GATE_CAFE.at[1] + s * u + c * v, c, s }; });
+const toBench = ([x, z]) => Math.min(...benches.map((b) => { const dx = x - b.x, dz = z - b.z; return Math.hypot(Math.max(0, Math.abs(dx * b.c - dz * b.s) - 1.05), Math.max(0, Math.abs(dx * b.s + dz * b.c) - 0.8)); }));
+const [boxes, tentPoles, nearTrunk] = [FLOWER_BOXES, TENTS.flat(), stems].map((list) => list.reduce((least, p) => Math.min(least, toBench(p)), 99));
+check("The tables at Trädgårdsföreningen's gate stand clear of boxes, tents and trees", boxes > 0.8 && tentPoles > 0.2 && nearTrunk > 0.4, `${boxes.toFixed(1)}, ${tentPoles.toFixed(1)} and ${nearTrunk.toFixed(1)} m`);
 process.exit(failed ? 1 : 0);

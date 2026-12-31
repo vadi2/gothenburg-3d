@@ -96,7 +96,7 @@ Seen from the tower, the roofs around are bright red tile and green copper with 
 
 ## Masthuggskyrkan close up
 Photo masthugg-winter; game -2010,1355 from 45 m up facing yaw 50 (this page first had the wrong side of the hill). The tower is red-brown brick; its top steps in to a part with small corner turrets and clocks. **The cap is one tall pointed bullet of grey-green copper**, the upright walls below it darker and browner.
-This page said "nearly black" until 31 December; the city's aerial photos of four years show pale grey-green in sun. Shape and height are right in the game, the colour is not: [from above and from the river](landmarks-from-above.md#masthuggskyrkan-rows-350-and-352). The church's roof is very steep and long. Bare rock right up to the wall.
+This page said "nearly black" until 31 December; the city's aerial photos of four years show pale grey-green in sun. Shape and height were right in the game, the colour has been since 31 December: [from above and from the river](landmarks-from-above.md#masthuggskyrkan-rows-350-and-352). The church's roof is very steep and long. Bare rock right up to the wall.
 
 ## Saluhallen, the market hall
 Photo saluhallen, December 2019; game 128,462 facing yaw 318.
@@ -162,7 +162,7 @@ Photo balte; game 430,575 from 70 m up facing yaw 312. **A large round paved pla
   1.5 to 2.5 m high (a). From end to end: (249.4,419.4) to (254.8,424.8); (256,427) to (262,435); (263,436) to (269.5,444); (270.5,445.5) to (277.5,454.5); and (299,484) to (306,491.5); (307,493.5) to (313,501).
 - **Along the street side of each hedge a white line about half a metre wide**, broken in places: benches or a row of seats (a).
 - **Across from each, about 3 m nearer the street, a low narrow bed**, 7 to 9 m long and just under 1 m wide, dark earth in April. The floor between is of blue-grey slabs, not the pink-grey stones of the square.
-- *Game*: lawn from the hedges to the edge of the pavement, no floor of slabs and no line of white seats.
+- *Game* since 31 December: the same (`src/features/landmarks-city/baltespannarna.js`, `src/yards/avenyn-walk.js`): hedges 2 m high, two long white benches before each, low flowers in the beds. What grows in the beds and the shape of the benches are guesses.
 
 ## Jubileumsbadet in Frihamnen
 Photo jubileumsbadet, June 2023; game -520,-1000 from 28 m up facing yaw 318. Mostly right: ring pier, pool and sauna are there. Left: the ring is a **raised white walkway with a railing**; the long piers are pale wood; the **sauna stands on tall concrete legs and is clad in pale grey-green sheet**, in the game rust-brown; the changing houses are grey with pointed roofs, not white; many bathers and young trees.
@@ -239,7 +239,7 @@ Photo [klippan-boats], July 2025. The red boarded house at the water and the whi
 Photo [roda-sten-hall], summer. One of the closest matches in the game: brick over a black foot, tall windows, black box over the door, the black annex, the bridge behind. Left:
 - **Built anew from photos of all four sides [roda-sten-sides]**: 15.6 m to the roof, annex 13.0 m and 4.6 x 6.2 m, tower 17.7 m (city's base map); mottled brown brick. The graffiti is made up.
 - **Two or three cars** stand at the left end; in the game none. (The terrace, its guests and the bicycles are there now.)
-- The ground is **plain grey-brown asphalt**, in the game pale setts. (From the bridge, 2025: pink-red ground west of the hall and graffiti over its lower half, see [bridges](bridges-and-highways.md).)
+- The ground is **plain grey-brown asphalt**, in the game too since 31 December. (From the bridge, 2025: pink-red ground west of the hall and graffiti over its lower half, see [bridges](bridges-and-highways.md).)
 - The annex stands in the middle of the west end; the pale patch near its top, where the plaster is gone, is one large field on the front, in the game several small ones.
 - The bridge tower is brown-grey `#6f5a4c`, a little darker than in the game.
 
@@ -257,7 +257,7 @@ Photo [klippan-ferry], dusk, May to September (a); game -3290,1690 from 15 m up 
 
 ## The post hotel at Drottningtorget, 515,-99
 Photo [posthotel], December 2022 (a), dusk and thin snow; game 395,-62 facing yaw 78 (fdd8836). The house is right from the street: roof, dormers, columns, clock, canopy. Its yard and second tower: [post hotel and fair from above](post-hotel-and-fair-from-above.md). Left:
-- **By day the game is right** (two photos in sun, [posthotel-2009] and [posthotel-day], beside 7997a383a): brick `#b09e79` in sun, the model has `#b59a75`; the tower behind is grey panels in several tones. It is nearly black only at dusk, so an earlier note here that asked for black panels was wrong.
+- **By day the game is right** (two photos in sun, [posthotel-2009] and [posthotel-day], beside 7997a383a): brick `#b09e79` in sun, the model has `#b59a75`; the tower behind is patinated copper in grey-green and grey-brown strips to the south, dark slate to the north ([why](post-hotel-and-fair-from-above.md)). It is nearly black only at dusk, so an earlier note here that asked for black panels was wrong.
 - What differs by day: the real brick is **mottled, single yellow and brown stones show from 50 m away**; in the game it runs together into smooth ochre. The eight great columns are the wall's own yellow-brown; in the game a little pink.
 - On the square: **tall grey lamp posts with four curved arms** and bell-shaped lamps; three thin white poles with a figure glowing white on top; rows of bicycles along a low fence; cars parked at the terrace's foot. In the game single modern lamps and benches in red and green; real all in one light brown wood (2012).
 - Winter: warm lights along the whole cornice and round the columns, fir trees with lights on the terrace. Christmas decorations are up from late November to early January (a).
