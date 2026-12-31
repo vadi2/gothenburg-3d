@@ -24,7 +24,7 @@ const BEDS = [DOOR_BED, WALK_BED, BENCH_BED, ISLAND, SEAT_BED, HEDGE_END];
 export const MUSEUM_GROUND = [
   ['museumlawn', MUSEUM_GARDEN], ['museumgravel', FUNNEL], ['museumgravel', ARMS], ['museumwalk', WALK], ['museumwalk', HALF_ROUND], ['museumslab', SLABS], ['cobbles', SETTS],
   ...BEDS.map((ring) => ['trodden', ring]),
-  ['yardgrey', [[-2043, 866], [-2036, 860], [-2027.6, 857], [-2019.4, 870], [-2019.2, 875], [-2025, 877.5], [-2025, 888.6], [-2034, 893]]], // where the staff park, east of the house
+  ['yardstone', [[-2043, 866], [-2036, 860], [-2027.6, 857], [-2019.4, 870], [-2019.2, 875], [-2025, 877.5], [-2025, 888.6], [-2034, 893]]], // where the staff park, east of the house
 ];
 
 /** Two low curved edges on the eastern lawn, and the seat round the place by the door: lines, how wide and how high. How high is a guess. */
