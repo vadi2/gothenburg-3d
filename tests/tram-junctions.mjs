@@ -1,12 +1,12 @@
 // Trams that come to a junction from everywhere at once, two in a row where the line has them, all get through: none waits for one that waits for it, and no two are in each other.
 // Every place where the ways of two lines meet belongs to such a junction.
-// Build first (npm run build). Usage: node tests/tram-junctions.mjs [file with junctions, for a version of the game that does not know them: written with "write <file>"]
+// Build first (npm run build). Usage: node tests/tram-junctions.mjs [--write=<file> | --read=<file>]: the junctions, for the same test on a version of the game that does not know them
 // run-all: 60 s
 import { readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 
 const LONGEST = 600, STEP = 0.2; // s of game time in which everybody has to be through, stops included; s per step
-const [how, file] = process.argv[2] === 'write' ? process.argv.slice(2) : ['read', process.argv[2]];
+const [read, write] = ['--read=', '--write='].map((o) => process.argv.find((a) => a.startsWith(o))?.slice(o.length));
 let failed = false;
 const check = (what, ok, seen) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what} (${seen})`); failed ||= !ok; };
 
@@ -138,8 +138,8 @@ try {
     ctx._update(0.001);
     ctx._idle = idle; ctx.crowd = crowd;
     return { places, stuck, into: [...into], most, longest, trams, meets: meets.length, missed: [...new Set(missed)], abreast, together, lacking, taken: (ctx.trams.restarts ?? 0) - restarts };
-  }, { given: how === 'read' && file ? JSON.parse(readFileSync(file, 'utf8')) : null, LONGEST, STEP });
-  if (how === 'write') writeFileSync(file, JSON.stringify(r.places));
+  }, { given: read ? JSON.parse(readFileSync(read, 'utf8')) : null, LONGEST, STEP });
+  if (write) writeFileSync(write, JSON.stringify(r.places));
   const say = (l) => `${l.length}: ${l.slice(0, 8).join('; ') || 'none'}`;
   check('there are junctions to look at', r.places.length > 50 && r.trams > 200, `${r.places.length} junctions, ${r.trams} trams, up to ${r.most} at a time`);
   check('every place where lines meet is in a junction', r.meets > 100 && !r.missed.length, `${r.meets} places; missed: ${say(r.missed)}`);
