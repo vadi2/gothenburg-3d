@@ -19,7 +19,7 @@ from shaded_yards import BLIND, SIDE, tile
 SHADE = 0.22           # brightness, 0 to 1, up to which the sun does not reach the ground
 GREEN = 0.06, 0.1      # (2 green - red - blue) / brightness in the sun and in the shade: more is grass
 EARTH = 0.16, -0.04, 0.55  # (red - blue) / brightness: more is earth or withered grass, unless it is redder than this by the measure of GREEN, a tiled roof, or as bright as this, setts and slabs
-BLOCK, SHARE = 6, 0.35 # m: slopes are judged in squares of this size; and how much of one may be green or a bank
+BLOCK, SHARE = 7, 0.35 # m: slopes are judged in squares of this size; and how much of one may be green or a bank
 STEEP = 0.33           # m of rise per m, at most: some streets of the city are half as steep
 MOST = 0.5             # of a whole slope that has to come out paved, or all of it stays as it is: slabs that end halfway up a bank look torn off
 LEAST = 4              # m2: smaller ones are left out
@@ -45,8 +45,10 @@ def look(raw):
     return out
 
 
-def base36(v):
-    return np.base_repr(v, 36).lower()
+def lumps(kept, of, measure, least):
+    """What of kept lies in a connected piece of `of` where the measure of kept is at least so much."""
+    label, count = ndimage.label(of, np.ones((3, 3)))
+    return kept & np.isin(label, 1 + np.flatnonzero(measure(kept, label, range(1, count + 1)) >= least))
 
 
 def main(raw):
@@ -54,10 +56,9 @@ def main(raw):
     write = lambda runs: MODULE.write_text(re.sub(r"const RUNS = '.*';", f"const RUNS = '{runs}';", text), encoding="utf-8")
     write("")  # the slopes as they are without it
     try:
-        steep = np.array(json.loads(subprocess.run(["node", MODULE.parent.parent.parent / "pipeline/paved_slopes.mjs"], check=True, capture_output=True, text=True).stdout))
-    except BaseException:
+        steep = np.array(json.loads(subprocess.run(["node", pathlib.Path(__file__).with_suffix(".mjs")], check=True, capture_output=True, text=True).stdout))
+    finally:
         MODULE.write_text(text, encoding="utf-8")
-        raise
     r, c = np.floor(steep[:, 1] - FROM[1]).astype(int), np.floor(steep[:, 0] - FROM[0]).astype(int)
     slopes = np.zeros((SIZE[1], SIZE[0]), bool)
     slopes[r, c] = True
@@ -65,21 +66,18 @@ def main(raw):
     bank[r, c] = steep[:, 2] > STEEP
     grown = look(raw) & slopes | bank
     kept = np.zeros_like(slopes)
-    part = lambda m: ndimage.uniform_filter(m.astype(np.float32), 2 * (BLOCK // 2) + 1)
+    part = lambda m: ndimage.uniform_filter(m.astype(np.float32), BLOCK)
     kept[slopes] = (part(grown) / np.maximum(part(slopes), 1e-6))[slopes] <= SHARE
     kept &= ~bank
-    label, count = ndimage.label(slopes, np.ones((3, 3)))
-    kept &= np.isin(label, 1 + np.flatnonzero(ndimage.mean(kept, label, range(1, count + 1)) >= MOST))
-    label, count = ndimage.label(kept, np.ones((3, 3)))
-    kept &= np.isin(label, 1 + np.flatnonzero(ndimage.sum_labels(kept, label, range(1, count + 1)) >= LEAST))
+    kept = lumps(kept, slopes, ndimage.mean, MOST)
+    kept = lumps(kept, kept, ndimage.sum_labels, LEAST)
     wide = ndimage.binary_dilation(kept, np.ones((3, 3)), iterations=RIM) & ~(slopes & ~kept)
     rows = []
     for r in np.flatnonzero(wide.any(1)):
-        edge = np.flatnonzero(np.diff(np.concatenate(([0], wide[r].astype(int), [0]))))
-        rows.append(" ".join(base36(v) for v in (r, *(v for a, b in edge.reshape(-1, 2) for v in (a, b - a)))))
+        edge = np.flatnonzero(np.diff(wide[r].astype(int), prepend=0, append=0))
+        rows.append(" ".join(np.base_repr(v, 36).lower() for v in (r, *(v for a, b in edge.reshape(-1, 2) for v in (a, b - a)))))
     write(";".join(rows))
     print(f"{slopes.sum()} m2 too steep for the game, {bank.sum()} of them banks, {kept.sum()} of them paved on the photo, {wide.sum()} with their rim; {sum(map(len, rows)) / 1000:.0f} kB")
-    return slopes, kept
 
 
 if __name__ == "__main__":

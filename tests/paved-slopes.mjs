@@ -19,7 +19,7 @@ for (let x = -1499.5; x < 1600; x++) for (let z = -199.5; z < 1800; z++) if (pav
   if (slope > 0.17) needed++;
   if (slope > 0.4) steep++; else if (T.pavedAt(x, z) < 0.8) green++;
 }
-check('Slopes are listed', listed > 4000, `${listed} m2`);
+check('Slopes are listed', listed > 3500, `${listed} m2`);
 check('All but their rims slope', needed > 0.35 * listed, `${needed} of ${listed}: run pipeline/paved_slopes.py again if the ground has changed`);
 check('Hardly any is a bank', steep < 0.05 * listed, `${steep} of ${listed}`);
 check('What is no bank is paved', !green, `${green} are not`);

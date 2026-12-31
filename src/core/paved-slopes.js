@@ -8,7 +8,7 @@ let cells;
 export function pavedSlope(x, z) {
   if (!cells) {
     cells = new Set();
-    for (const row of RUNS.split(';').filter(Boolean)) {
+    for (const row of RUNS.split(';')) {
       const [r, ...runs] = row.split(' ').map((v) => parseInt(v, 36));
       for (let i = 0; i < runs.length; i += 2) for (let k = 0; k < runs[i + 1]; k++) cells.add((runs[i] + k) * ROWS + r);
     }

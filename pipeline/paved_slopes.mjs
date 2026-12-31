@@ -17,7 +17,8 @@ const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 't
 const TEAM_B = new Set(['Johanneberg', 'Landala', 'Landala Egnahem', 'Norra Guldheden', 'Guldheden', 'Änggården', 'Krokslätt', 'Skår', 'Överås']); // its grounds are its own: CLAUDE.md, "Two teams"
 
 const data = new URL('../public/data/', import.meta.url), layer = (name) => JSON.parse(readFileSync(new URL(`${name}.json`, data)));
-const packed = (name) => { const b = readFileSync(new URL(name, data)); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const packed = (name) => inflate(Uint8Array.from(readFileSync(new URL(name, data))).buffer);
+const inside = (grid, x, z) => grid.at(x, z).some((within) => within(x, z));
 const T = terrainField(layer('terrain'), await packed('terrain.bin'), await packed('terrain-fine.bin'));
 const houses = new Grid(20), walls = new Grid(20), streets = new Grid(30), lawns = new Grid(60);
 const areaIn = (grid, rings) => { const b = ringBounds(rings[0]); grid.insert(inRings(rings), b.minx, b.minz, b.maxx, b.maxz); };
@@ -42,7 +43,7 @@ for (let x = X0 + 0.5; x < X1; x++) for (let z = Z0 + 0.5; z < Z1; z++) {
   const paved = T.pavedAt(x, z), flat = T.mappedAt(x, z);
   if (paved >= GRASS || flat < TOWN || flat - paved < 0.1) continue;
   const street = from(streets, x, z);
-  if (street < 0 || street + from(walls, x, z) >= STRIP || houses.at(x, z).some((within) => within(x, z)) || lawns.at(x, z).some((within) => within(x, z)) || theirs(x, z)) continue;
+  if (street < 0 || street + from(walls, x, z) >= STRIP || inside(houses, x, z) || inside(lawns, x, z) || theirs(x, z)) continue;
   T.normalAt(x, z, up, 0);
   out.push([x, z, +(Math.hypot(up[0], up[2]) / up[1]).toFixed(2)]);
 }

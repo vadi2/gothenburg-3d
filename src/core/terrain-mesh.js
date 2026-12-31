@@ -66,7 +66,7 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf, fi
   };
   /** How paved the ground is at x, z: 0 = grass, 1 = paved. Nobody paves a hillside: that turns to grass (and from a slope of 0.4 to rock, terrain.js). */
   const pavedAt = (x, z) => {
-    const v = pavedSlope(x, z) ? Math.max(mapped(x, z), WHOLE) : mapped(x, z);
+    const v = Math.max(mapped(x, z), pavedSlope(x, z) ? WHOLE : 0);
     if (!v) return 0;
     field.normalAt(x, z, up, 0);
     const t = bankAt(x, z, Math.hypot(up[0], up[2]) / up[1]);
