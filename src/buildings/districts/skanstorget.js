@@ -1,7 +1,7 @@
 // Skanstorget and what stands round it: Haga's wooden row, the tall houses along Övre Husargatan and Annedal's blocks of the 1970s behind them.
 // Materials, colours, roofs and balconies are read off two photos from Skansberget: docs/reference/skanstorget.md.
 import { LAMELLA, MODERN, STONE, WOOD } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { houseAt, settleHouses } from './settle.js';
 
 const CLAY = '#c9774f', RED = '#8f3a35', BROWN = '#6a4a44', GREY_BROWN = '#6f605a', PALE = '#aeb8bd';
 /** Tan brick of the 1940s with a stack of balconies. */
@@ -38,7 +38,7 @@ export const LOOKS = {
     [-445.7, 1363.7, -441.8, 1359.2, 2.8, TOP], [-435.5, 1352.7, -431.6, 1348.2, 3, TOP], [-430.3, 1346.7, -426.7, 1342.6, 3, TOP], [-420.4, 1335.4, -415.8, 1330.1, 3, TOP], [-414.5, 1328.6, -411.9, 1325.6, 3, TOP], [-405.3, 1318.1, -401.3, 1313.6, 3, TOP], [-400, 1312.1, -395.4, 1306.8, 3, TOP],
     [-451.1, 1364.8, -453, 1373.6, 3.6, TOP], [-453.7, 1376.5, -454.8, 1381.4, 3.6, TOP], [-456.3, 1384.3, -459.9, 1398, 3.6, TOP], [-447.7, 1367.7, -449.2, 1374, 2.8, TOP], [-453.1, 1385.8, -454.3, 1390.1, 2.6, TOP], [-455, 1392, -456.2, 1396.6, 2.6, TOP],
     [-461.1, 1400.6, -457.8, 1406.8, 4.2, TOP], [-454.2, 1408.8, -440.4, 1416.8, 3.2, TOP], [-437.5, 1418.6, -433.6, 1420.9, 3.2, TOP], [-432.6, 1422.1, -429.6, 1423.9, 3, TOP]] } }),
-  anBrown: { style: LAMELLA, walls: ['#7f5a44'], brick: 1, roof: 'flat', felt: '#5f5a57', cap: '#d9d8d0', balcony: { cols: ['#d8d6cc'], every: 3, min: 14 } },
+  anBrown: { style: LAMELLA, walls: ['#7f5a44'], brick: 1, roof: 'flat', felt: '#7b8488', noPlant: 1, cap: '#d9d8d0', balcony: { cols: ['#d8d6cc'], every: 3, min: 14 } },
   anYellow: block('#a59377', '#e4e5e2', { bands: { col: '#5d4a45', from: 0.16, to: 0.27 }, cap: '#3f3a38', solar: { at: [[-492.6, 1348.8, -503, 1388.4, 3.2, TOP], [-509.1, 1407.5, -519.7, 1447.7, 3.2, TOP]] } }), // its arm on columns is a model, landmarks/annedal-slabs.js
   anTan: block('#978060', '#cfc6a6', { solar: { at: [[-318.8, 1341.1, -319.6, 1358.5, 3, TOP], [-320.6, 1358.8, -321.2, 1370.8, 5, TOP], [-320.8, 1371.3, -321.2, 1381.3, 3, TOP], [-322.5, 1381.5, -322.7, 1387.7, 4.8, TOP], [-325.4, 1399.6, -341.6, 1411.4, 3, TOP], [-342.6, 1411.7, -358.0, 1422.9, 3.8, TOP]] } }),
   anTiled: { style: LAMELLA, plain: 1, walls: ['#b08258'], brick: 1, roof: 'gabled', felt: CLAY },
@@ -56,13 +56,31 @@ const HOUSES = [
   [-524, 1203, 'skDeck', 30],
   // Övre Husargatan and Sprängkullsgatan, from the north: the bank, then eight houses in a row.
   [-363, 1223, 'skCopper'], [-417, 1245, 'skTan'], [-428, 1259, 'skTanPale'],
-  [-440, 1272, 'skTanYellow'], [-444, 1290, 'skGable'], [-451, 1299, 'skMansard'], [-463, 1313, 'skBrick'],
-  [-470, 1320, 'skBrick'], [-484, 1336, 'skDark'],
+  [-440, 1272, 'skTanYellow', 188, 1], [-444, 1290, 'skGable'], [-451, 1299, 'skMansard'], [-463, 1313, 'skBrick'],
+  [-470, 1320, 'skBrick'], [-484, 1336, 'skDark', 182, 1],
   // Annedal, 1970s.
   [-422, 1364, 'anSlab', 256, 1], [-381, 1371, 'anBrown'], [-504.8, 1397.7, 'anYellow'], [-341, 1375, 'anTan'],
   // Föreningsgatan.
   [-317, 1290, 'anTiled'],
 ];
 
-/** Sets look and height of the houses above. Returns how many were found. */
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+// The boxes on the roof of Nilssonsberg's eastern house, off the city's aerial photo of 2025, see ../slope-works.js; how high they are is a guess. It has two parts: one runs north to south, one from there to the south-west.
+const NORTH = [0, 1], WEST = [-0.56, 0.83], BOX = { kind: 'stack', col: '#c4ae9c' }, SMALL = { ...BOX, w: 1.4, d: 0.8, up: 0.5 };
+const TOPS = [
+  [-381, 1371, [
+    { ...BOX, w: 3.4, d: 2.4, up: 1.6, way: NORTH, at: [-365.4, 1334.3, -366.9, 1356.7] }, { ...BOX, w: 2.4, d: 3.2, up: 1.6, way: WEST, at: [-374.1, 1379.4, -392.2, 1392.2] },
+    { ...SMALL, way: NORTH, at: [-359.9, 1333.4, -363.4, 1332.1, -360.8, 1339.4, -360.2, 1341.3, -360.2, 1342.7, -363.4, 1343.4, -364.4, 1349.4, -364.4, 1355.6, -361.9, 1361.6, -361.9, 1363.7, -361.9, 1365.7, -365.1, 1365.4, -366.1, 1366.6, -364.2, 1373.6, -365.1, 1375.4] },
+    { ...SMALL, way: WEST, at: [-372.4, 1377.8, -372.4, 1380.7, -375.9, 1385, -377.5, 1386.2, -379.1, 1387.4, -381, 1384.8, -386.3, 1388, -400.5, 1396.1, -399.1, 1397.9, -397.5, 1400] }]],
+];
+
+/** [x, z, ground floor in m]: the terrace behind this house lies about 10 m above the street. With five floors over a storey of stone, one begins just above the terrace, and the
+ * windows of the one below end in the slope. That there are five is a guess; the eaves are the city's base map's. */
+export const FLOORS = [[-484.1, 1335.65, 13.4]];
+
+/** Sets look and height of the houses above, and what stands on their roofs. Returns how many were found. */
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS), dark = buildings.find((b) => b.look === 'skDark');
+  if (dark) Object.assign(dark, { floor: FLOORS[0][2], exact: 1, e: dark.h, f: 5 });
+  for (const b of buildings) if (b.look === 'anBrown') b.tops = houseAt(TOPS, b.r[0])?.[2];
+  return found;
+}

@@ -288,6 +288,22 @@ const z60 = (r) => r.z > 60 && r.z < 72; // on the crossing of that test
   }
   check('nor starts to wait again whenever that car rolls on a little', !slow && !ran, `${slow} of ${rolls} take longer than half a minute, ${ran} ride into it`);
   check('nor walks into the cars beside that one', !run && across >= 50, `${run} of ${streets}, ${across} get to the other side`);
+  let lost = 0, struck = 0, early = 0, greens = 0; // a car stands over the path whenever the light is green, 6.5 of 24 seconds: as at (1861, 1014), where one waited 80 s
+  for (const nose of [-0.4, 0.2, 0.8]) for (const from of [-1, 1]) for (const comes of [5, 11.5, 12.5]) for (const half of [1.5, 2]) for (const fps of [20, 60]) {
+    const c = { x: -half / 2 - from * nose + from * 2.3, z: 62, dx: -from, dz: 0, half: 2.3, room: 1.5, speed: 0 }, r = Object.assign(newRider({ ...path, half, base: half / 2 }, 50, () => 0.5), { v: 4, seed: 0 });
+    let hit = false, on = false, t = 0;
+    for (; t < 75 * fps && r.z < 66; t++) {
+      const s = (t / fps) % 24, there = s > comes && s < 20;
+      if (t % 6 === 0) think(r, [], there ? [c] : [], () => false, (x, z, dx, dz, later) => (z > 60 && z < 72 ? { green: (s + later) % 24 > 12.5 && (s + later) % 24 < 19, phase: 0 } : null));
+      move(r, 1 / fps, 5, () => 0.5);
+      if (there && Math.abs(r.x - c.x) < 2.3 && Math.abs(r.z - c.z) < 0.95) hit = true;
+      if (r.z > 60 && !on) { on = true; if (s < 12 || s > 19.5) early++; }
+    }
+    greens++;
+    if (r.z < 66) lost++;
+    if (hit) struck++;
+  }
+  check('nor starts to wait again at every red light', !lost && !struck && !early, `${lost} of ${greens} are not across after 75 s, ${struck} ride into it, ${early} set off at red`);
   let sudden = 0, stops = 0;
   for (let ahead = 1.3; ahead < 5; ahead += 0.1) for (const v of [1.2, 1.6, 2, 2.4]) if (ahead > (v * v) / 6 + 0.45) { // a car stops right in front of a slow rider, who still has room to stop
     const r = Object.assign(newRider({ ...path, half: 1.5, base: 0.75 }, 40, () => 0.5), { v, seed: 0 }), z = r.z + ahead + 0.95, c = { x: -1.5, z, dx: 1, dz: 0, half: 2.3, room: 1.5, speed: 0 };

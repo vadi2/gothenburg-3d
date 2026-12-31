@@ -29,7 +29,7 @@ const GRAVEL = new Set(['path', 'bridleway', 'track']);
 const GREEN = new Set(['grass', 'park', 'garden', 'recreation_ground', 'village_green', 'meadow', 'cemetery', 'allotments',
   'golf_course', 'fairway', 'green', 'tee', 'pitch', 'dog_park']);
 const PLAZA = new Set(['plaza', 'pedestrian']);
-const OPEN_WATER = new Set(['river', 'strait', 'canal', 'lake', 'reservoir', 'pond', 'basin', 'water']);
+const OPEN_WATER = new Set(['river', 'strait', 'canal', 'lake', 'reservoir', 'pond', 'basin', 'water', 'rapids']);
 const GULL_WATER = new Set(['river', 'strait', 'canal']);
 // How much noise a street makes, relative to a motorway. Busy little streets add up to a lively centre.
 const NOISE = { motorway: 1, trunk: 0.8, primary: 0.55, secondary: 0.4, tertiary: 0.22, unclassified: 0.08, pedestrian: 0.12, residential: 0.05, living_street: 0.05 };

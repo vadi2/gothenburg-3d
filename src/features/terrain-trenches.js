@@ -1,7 +1,7 @@
 // Opens the ground above the cuttings of tunnel-mouths.js, the low stone of Götaplatsen and the pit of the turntable in Sävenäs (ctx.groundHoles): the terrain, parks and streets lie across them like a lid.
 // Waits for the workers that make those meshes; the scene is cut into tiles after that.
 import { cutHoles } from '../core/trenches.js';
-import { FULL, fromAttribute, toAttribute } from '../core/pack-geometry.js';
+import { FULL, fromAttribute, packed, spread, toAttribute } from '../core/pack-geometry.js';
 import { sink } from '../core/tram-courts.js';
 
 const GROUND = ['landuse', 'roads', 'paths'];
@@ -19,11 +19,14 @@ export default {
       for (const h of holes) for (let i = 0; i < 8; i += 2) { box[0] = Math.min(box[0], h[i]); box[1] = Math.min(box[1], h[i + 1]); box[2] = Math.max(box[2], h[i]); box[3] = Math.max(box[3], h[i + 1]); }
       const listsOf = (g) => g.userData.tiles?.lists ?? [g.index ? g.index.array : new Uint32Array(g.attributes.position.count).map((_, i) => i)];
       /** All its numbers, also those that perf.js has packed: size = how many there are for a corner, full = what stands for 1. */
-      const numbers = (a) => { const { array, stride, normalized } = fromAttribute(a); return { array, size: stride, full: normalized ? FULL.get(array.constructor) : 1 }; };
+      const numbers = (a) => { const { array, stride, normalized } = spread(fromAttribute(a)); return { array, size: stride, full: normalized ? FULL.get(array.constructor) : 1 }; };
       /** Gives a mesh new corners and triangles. attrs: { name: array } */
       const replace = (mesh, attrs, lists) => {
         const g = mesh.geometry, { tiles } = g.userData, next = new THREE.BufferGeometry();
-        for (const name in attrs) next.setAttribute(name, toAttribute(THREE, { ...fromAttribute(g.attributes[name]), array: attrs[name] }));
+        for (const name in attrs) {
+          const old = fromAttribute(g.attributes[name]), as = { ...spread({ ...old, array: old.array.slice(0, old.stride) }), array: attrs[name] };
+          next.setAttribute(name, toAttribute(THREE, (as.stride !== old.stride && packed(name, as)) || as));
+        }
         if (tiles) next.userData.tiles = { ...tiles, lists };
         const index = new Uint32Array(lists.reduce((n, l) => n + l.length, 0));
         let o = 0;
