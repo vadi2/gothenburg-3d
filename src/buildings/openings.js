@@ -1,5 +1,5 @@
 // Doors, gateways and the window bays they take.
-import { STONE, MODERN, ENTRANCES, PLAIN, DRESSED, baysOf } from './styles.js';
+import { STONE, MODERN, ENTRANCES, PLAIN, DRESSED, F_RAISED, baysOf } from './styles.js';
 
 const SURROUND = 0.26; // width of the stone around a gateway
 
@@ -77,6 +77,26 @@ export function gateSurround(t, ctx, seed, clean, ax, ay, dx, dy, L, [s0, s1, , 
   if (l) box(0, a - w, a, foot(a), top);
   if (r) box(1, b, b + w, foot(b), top);
   box(2, l ? a - w : a, r ? b + w : b, top, top + w);
+}
+
+const BEHIND = 0.6; // m: a passage is up to 0.35 m wider and 0.15 m higher than its opening in the wall, more where it meets the wall at an angle
+
+/**
+ * The back of the wall round each of its gateways, for who looks out from the passage: walls are drawn from outside only, and one would see
+ * the street through what the wall covers beside the opening and above it. The passage's own walls and ceiling hide the rest of it. `roof`: the wall ends there.
+ */
+export function gateBacks(t, seed, gates, ax, ay, dx, dy, L, foot, roof) {
+  t.setFac(PLAIN, seed, 1, F_RAISED); t.setDepth(0); t.setNormal(-dy, 0, -dx);
+  const back = (a, b, y0, y1) => {
+    if (b - a < 0.01 || y1 - y0 < 0.01) return;
+    for (const [u, y] of [[b, y0], [a, y0], [a, y1], [b, y1]]) t.vert(ax + dx * u, y, -ay - dy * u, u, 4, L, 5);
+    t.quad();
+  };
+  gates.forEach(([s0, s1, , top], i) => {
+    const a = s0 * L, b = s1 * L, up = Math.min(roof, top + BEHIND);
+    const from = Math.max(i ? gates[i - 1][1] * L : 0, a - BEHIND), to = Math.min(i + 1 < gates.length ? gates[i + 1][0] * L : L, b + BEHIND);
+    back(from, a, foot, up); back(b, to, foot, up); back(a, b, top, up);
+  });
 }
 
 /** Between which bays a wall has to be cut, as parts of its length, so that straight lines follow the ground to within `off` metres. `soil(b)`: the ground where bay b begins. */
