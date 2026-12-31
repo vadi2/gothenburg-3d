@@ -1,6 +1,6 @@
 // The smaller geometry of core/pack-geometry.js, and the copies of core/perf-instances.js that grow, show the same as the large ones.
 import * as THREE from 'three';
-import { packed, shared, toAttribute, wideFormats } from '../src/core/pack-geometry.js';
+import { packed, shared, spread, toAttribute, wideFormats } from '../src/core/pack-geometry.js';
 import { compactInstances } from '../src/core/perf-instances.js';
 import { createFloor } from '../src/features/people-floor.js';
 import trenches from '../src/features/terrain-trenches.js';
@@ -13,12 +13,18 @@ const rand = (a, b) => a + (b - a) * ((seed = (seed * 16807) % 2147483647) / 214
 
 // ---------- Normals and colours
 const ball = new THREE.SphereGeometry(5, 60, 40).attributes.normal, tints = new THREE.BufferAttribute(Float32Array.from({ length: 3 * ball.count }, () => rand(0, 1)), 3);
-for (const [name, a, least] of [['normal', ball, 1 / 32767], ['color', tints, 1 / 65535]]) {
-  const made = packed(name, a), b = toAttribute(THREE, made);
+for (const [name, a, least, exact] of [['normal', ball, 1 / 32767], ['color', tints, 0.5 / 1023], ['color', tints, 1 / 65535, true]]) {
+  const made = packed(name, a, exact), b = toAttribute(THREE, made);
   let off = 0;
   for (let i = 0; i < a.count; i++) for (let k = 0; k < 3; k++) off = Math.max(off, Math.abs(a.getComponent(i, k) - b.getComponent(i, k)));
-  check(`a packed ${name} is the same direction or colour`, b.count === a.count && off <= least && b.array.byteLength < a.array.byteLength, `at most ${off.toExponential(1)} off, ${a.array.byteLength} -> ${b.array.byteLength} bytes`);
+  check(`a packed ${name} is the same direction or colour`, b.count === a.count && off <= least + 1e-7 && b.array.byteLength < a.array.byteLength, `at most ${off.toExponential(1)} off, ${a.array.byteLength} -> ${b.array.byteLength} bytes`);
 }
+const ten = packed('color', tints), again = packed('color', packed('color', tints, true)), one = toAttribute(THREE, ten), wideTint = toAttribute(THREE, spread(ten)), copy = one.clone();
+check('a colour takes four bytes, also when it had been packed into eight', ten.array.byteLength === 4 * tints.count && ten.array.every((v, i) => Math.abs((v & 1023) - (again.array[i] & 1023)) <= 1), `${ten.array.byteLength} bytes`);
+check('spread out or copied it is the same', [0, 77, tints.count - 1].every((i) => [0, 1, 2].every((k) => Math.abs(wideTint.getComponent(i, k) - one.getComponent(i, k)) < 1 / 65535 && copy.getComponent(i, k) === one.getComponent(i, k))) && copy.array !== one.array, 'for what cuts holes in the ground');
+const ways = Float32Array.from({ length: 3 * 1200 }, (_, i) => 0.3 + 0.1 * (Math.floor(i / 3) % 360) / 360), laid = packed('color', { array: ways, itemSize: 3 }, true);
+const way = (v) => Math.floor((v - 0.3) * 3600 + 0.5); // laid() in street-surfaces.js
+check('the squares keep the direction they are laid in', ways.every((v, i) => way(laid.array[Math.floor(i / 3) * 4 + (i % 3)] / 65535) === way(v)), '360 directions');
 const glowing = tints.clone();
 glowing.setX(700, 1.8);
 check('a colour brighter than white stays as it is', packed('color', glowing) === null, 'a lamp');
@@ -26,10 +32,13 @@ check('nothing but normals and colours is packed', packed('position', tints) ===
 
 const bytes = new THREE.BufferAttribute(Uint8Array.from({ length: 9000 }, () => rand(0, 255)), 3, true), wide = toAttribute(THREE, packed('color', bytes));
 check('three small numbers become four, a format that graphics cards know', wide.data.stride === 4 && wide.itemSize === 3 && [0, 1234, 2999].every((i) => wide.getY(i) === bytes.getY(i) && wide.array[4 * i + 3] === 255), 'colours of one byte');
-const calls = [], gl = { BYTE: 5120, UNSIGNED_BYTE: 5121, SHORT: 5122, UNSIGNED_SHORT: 5123, FLOAT: 5126, vertexAttribPointer: (...a) => calls.push(a[1]) };
+const calls = [], whole = [], gl = { BYTE: 5120, UNSIGNED_BYTE: 5121, SHORT: 5122, UNSIGNED_SHORT: 5123, FLOAT: 5126, UNSIGNED_INT: 5125, UNSIGNED_INT_2_10_10_10_REV: 33640, vertexAttribPointer: (...a) => calls.push(a[1]), vertexAttribIPointer: (...a) => whole.push(a[1]) };
 wideFormats(gl);
 for (const [size, type, stride] of [[3, gl.UNSIGNED_SHORT, 8], [3, gl.BYTE, 4], [3, gl.UNSIGNED_SHORT, 0], [3, gl.FLOAT, 16], [2, gl.SHORT, 8]]) gl.vertexAttribPointer(0, size, type, true, stride, 0);
 check('WebGL is told of the fourth, and only there', calls.join() === '4,4,3,3,2', calls.join());
+calls.length = 0;
+gl.vertexAttribIPointer(0, 3, gl.UNSIGNED_INT, 4, 0); gl.vertexAttribIPointer(0, 1, gl.UNSIGNED_INT, 4, 0); gl.vertexAttribIPointer(0, 3, gl.UNSIGNED_INT, 12, 0);
+check('colours in one number are read as four, whole numbers as they are', calls.join() === '4' && whole.join() === '1,3', `${calls} and ${whole}`);
 
 // ---------- Corners that several triangles share
 const model = (shapes) => {

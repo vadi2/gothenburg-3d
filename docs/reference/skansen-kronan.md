@@ -5,11 +5,12 @@ The fort of the 1690s on top of the hill is seen from Haga, Linnégatan and half
 Sources in [photos.md](photos.md): [skansen-air], a drone photo of June 2025 in low evening sun, from Haga's side; [skansen-winter], February 2026, snow, from the north-west (a). **Seen** = in the photo, (a) = assumed. Colours are from that light, so darker than at noon.
 Compared in Standard on 0ec170b from -583,1095, 58 m up, yaw 215 (`t=18.5`) and from -650,1262 at eye level, yaw 300. The other side from -745,1100, 58 m up, yaw 156, on e7b0a16. Not compared in Cinematic. On 31 December the first photo was placed better, by the tower, the flagpole, the lookout tower on the hill behind and Älvsborgsbron: from -580,1110, 82 to 86 m up (a), yaw 221, `fov=56`. From there (ae57f21ab) the game is close to the photo: tower, red roofs, brown yard with its dish, flagpole, all in their places. What differs: the wood in front is made of many small even crowns, real fewer and larger ones, the largest look about three quarters as wide as the tower, in several greens.
 
-**A third photo**, [skansen-snow], winter 2017 or 2018 (a), snow and low sun, from the north-west and higher up than [skansen-winter] (a). It adds:
+**A third photo**, [skansen-snow], winter 2017 or 2018 (a), snow and low sun, from the north-west and higher up than [skansen-winter] (a). **Placed on 31 December** by the tower, the flagpole, the road and the row of four red and several pale towers of Guldheden (a) behind: about -785,1128, 50 to 65 m above the ground, facing yaw 139, `fov=36` (a). *Game* on 39cc13fd9 from there: tower, pole, yard, road, the low walls and the houses behind are all in their places. It adds:
 - **The yard in front of the tower is a wide level field**, at least as broad as two tower widths, with a flagpole, benches and a low round stone in it. The tower's whole wall shows down to the ground, and it is **wider than it is high to the eaves**.
 - The road up is **dark asphalt about 5 m wide in two long hairpins**, through a short tunnel mouth into the yard.
 - Single large trees, 10 to 20 m apart, on open slope; rock shows only on the steep side towards Linnégatan.
 - At the foot a small **pavilion with a pale hipped sheet roof and a round lantern on top**, by the road.
+- **Vaktstugan (-783,1184)**, the red house on the road up, from the air (aerial photos of 2021 and 2025): hipped roof, dark to pale green on the north slopes, grey-violet on the south ones, **all edges in pale green**, and over the round bay at its south corner **a small pale green dome**. *Game* on 39cc13fd9: dark grey slate all over, the bay under a flat slope. Small; T47.
 
 ## The tower (-681,1246)
 | Part | Real | In the game |
