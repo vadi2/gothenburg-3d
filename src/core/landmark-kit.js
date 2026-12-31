@@ -29,7 +29,7 @@ export const KIND = {
   // lap and battens are for paint() too: a painted wooden wall of level boards, or of upright ones with a strip over every joint
   roofing: 18, paving: 19, enamel: 20, handmade: 21, brickLit: 22, smooth: 13, painted: 38, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, paneHall: 23, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind, or with a hall two storeys high and more
 };
-const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
+const KIND_OF = new Map(Object.entries(KIND).filter(([k]) => C[k]).map(([k, v]) => [C[k], v])); // names for paint() alone have no colour in C: unfiltered, they would give `undefined` a pattern
 /** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour to draw with: the pattern hangs on it,
  * so one that another house has with another pattern comes back a hair bluer or less blue. */
 export const paint = (hex, like) => {
@@ -557,7 +557,7 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
 float hall(vec3 v, vec3 n) {
   vec3 Y = viewMatrix[1].xyz;
   float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = (1.0 - smoothstep(0.1, 0.35, px)) * step(abs(dot(n, Y)), 0.3), glow = 0.42 + 0.6 * sNoise(vSurf * 0.45 + 11.0);
-  if (near <= 0.0) return glow; // from afar, and in glass roofs
+  if (near <= 0.0) return glow; // from afar, and in lit ceilings
   vec2 into = -vec2(dot(v, cross(Y, n)), dot(v, Y)) / max(dot(v, n), 0.2), back = vSurf + into * 11.0;
   float up = fract(back.y / 5.0) * 5.0, light = (0.42 + 0.3 * sNoise(back * 0.3 + 5.0) + 0.07 * up) * mix(0.45, 1.0, smoothstep(1.0, 1.15, back.y + 0.5 * step(0.6, sHash(vec2(floor(back.x / 2.3), 7.0))))); // counters along the foot of it
   light = mix(0.42 + 0.2 * sNoise(back * vec2(0.3, 0.1) + 60.0), light, step(0.0, back.y)); // the floor
@@ -575,7 +575,7 @@ float hall(vec3 v, vec3 n) {
 // How bright a lit room is behind its pane: cupboards and shelves along a back wall 4 m in, and a row of lamps half way.
 float room(vec3 v, vec3 n) {
   vec3 Y = viewMatrix[1].xyz;
-  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = (1.0 - smoothstep(0.08, 0.3, px)) * step(abs(dot(n, Y)), 0.3) * vRoom; // not in glass roofs
+  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = (1.0 - smoothstep(0.08, 0.3, px)) * step(abs(dot(n, Y)), 0.3) * vRoom; // not in lit ceilings
   if (near <= 0.0) return 0.42 + 0.6 * sNoise(vSurf * 0.45 + 11.0);
   vec2 into = -vec2(dot(v, cross(Y, n)), dot(v, Y)) / max(dot(v, n), 0.2), back = vSurf + into * 4.0, mid = vSurf + into * 2.0;
   float y = fract(back.y / 3.5) * 3.5, storey = floor(back.y / 3.5), soft = px * 1.5 + 0.03;
@@ -590,6 +590,13 @@ float room(vec3 v, vec3 n) {
   float d = length(lamp * vec2(0.6, 1.0));
   return light + near * (0.9 * (1.0 - smoothstep(0.09, 0.11 + px, d)) + 0.3 * exp(-d * 1.5));
 }
+// How bright glass in a roof is at night: dusty panes between glazing bars, the lamps below only soft pools.
+float skylight() {
+  const vec2 PANE = vec2(0.62, 2.4);
+  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), dirt = mix(sHash(floor(vSurf / PANE)), 0.5, smoothstep(0.12, 0.45, px)); // from afar the panes run together
+  float bars = max(sLine(vSurf.x, PANE.x, 0.06, px), sLine(vSurf.y, PANE.y, 0.08, px));
+  return (0.24 + 0.26 * smoothstep(0.15, 0.85, sNoise(vSurf * 0.2 + 11.0))) * (0.6 + 0.7 * dirt) * (1.0 - 0.8 * bars);
+}
 // After dark: floodlights at the foot of the walls, lit windows, and lights running round the wheel.
 vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   int k = int(vKind + 0.5);
@@ -602,6 +609,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 1 && vPane > 0.5) return vPane > 1.5 ? c * vec3(0.9, 0.6, 0.34) * 0.12 * uFlood : c * vec3(3.4, 1.75, 0.22) * (0.75 + 0.35 * sNoise(vSurf * 0.6 + 30.0)) * mix(1.35, 0.22, smoothstep(11.6, 12.8, vSpot.y)); // the museum's frieze, lit from the ledge below it
   if (k == 2 && vPane > 2.5) return uFlood * c * vec3(1.9, 1.6, 1.25) * vWall * mix(1.6, 0.25, clamp((vSpot.y - 5.0) / 4.8, 0.0, 1.0)); // kind 98: pillars on a balcony 5 m up, each with a lamp at its foot
   if (k == 20) return c * vec3(0.5, 0.32, 0.17) * vWall;
+  if ((k == 9 || k == 15) && dot(n, viewMatrix[1].xyz) > 0.3 && length(fwidth(vAlong)) < length(fwidth(vSpot))) return vec3(1.0, 0.6, 0.27) * skylight(); // glass that faces the sky; not lit ceilings, nor the round lamps, whose faces turn within less than a metre
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);
   if (k == 15) return vec3(1.0, 0.56, 0.22) * (vRoom > 1.5 ? hall(v, n) : room(v, n));
@@ -695,8 +703,8 @@ export function createKit() {
         }
         p.tris(out, hex);
       },
-      /** Upright walls, flat top and underside on any simple ring. */
-      prism(ring, y0, y1, hex, topHex) {
+      /** Upright walls, flat top and underside on any simple ring; the top in the colour of the walls unless it has one of its own. */
+      prism(ring, y0, y1, hex, topHex = hex) {
         const w = [], t = [], s = winding(ring);
         ring.forEach((a, i) => {
           const b = ring[(i + 1) % ring.length], A = [a[0], y0, a[1]], B = [b[0], y0, b[1]], T = [b[0], y1, b[1]], D = [a[0], y1, a[1]];
