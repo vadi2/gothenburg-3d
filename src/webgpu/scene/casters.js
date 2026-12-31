@@ -2,6 +2,7 @@
 // a little in each picture, for what is near enough to matter; the nearest and largest come first until the room is used up. Meshes are sent a few per picture,
 // what moves is written again in every picture. Parts: casters/kinds.js (what a mesh is), trees.js, bodies.js (people), soup.js (triangles).
 import { nameOf, roleOf } from './roles.js';
+import { RIDES } from '../../features/people/helmets.js';
 import { createSoups } from './casters/soup.js';
 import { createTrees } from './casters/trees.js';
 import { createBodies } from './casters/bodies.js';
@@ -122,9 +123,11 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       if (scan) {
         const row = Math.round(who.getX(i)), j = scan.joints;
         const [hip, left, right] = j.map((v, k) => bone(scan, v, row, k));
-        if (hip.y < 0.75 * j[0].p.y) pose = hip.y < 0.45 * j[0].p.y ? 'ground' : 'chair';
+        const rides = dye && dye.getZ(i) >= RIDES;
+        if (rides) pose = 'ride';
+        else if (hip.y < 0.75 * j[0].p.y) pose = hip.y < 0.45 * j[0].p.y ? 'ground' : 'chair';
         else if (Math.abs(left.z - right.z) > 0.22 * scan.tall || Math.abs(left.y - right.y) > 0.09) pose = Math.abs(left.z - right.z) < 0.25 ? (left.y > right.y ? 'walk0' : 'walk2') : left.z > right.z ? 'walk1' : 'walk3';
-        at.multiply(local.makeScale(scan.tall / 1.75, scan.tall / 1.75, scan.tall / 1.75).setPosition(hip.x - j[0].p.x, 0, hip.z - j[0].p.z));
+        at.multiply(local.makeScale(scan.tall / 1.75, scan.tall / 1.75, scan.tall / 1.75).setPosition(rides ? 0 : hip.x - j[0].p.x, 0, rides ? 0 : hip.z - j[0].p.z));
         tint = topOf(scan, dye ? dye.getX(i) : -1);
       } else {
         const posed = anim.getZ(i);

@@ -88,7 +88,7 @@ function build(p, f, drop) {
 
   // The roof: hipped and low, pale sheet, flat in the middle with the glass over both yards; glass boxes in the slope towards Parkgatan.
   const PLAN = [[0.4, -0.3], [W - 0.3, 0], [30.3, -59], [1, -53.2]], IN = inset(PLAN, () => 6.6);
-  f.walls(p.grow(PLAN, 0.6), EAVE - 0.02, EAVE + 0.05, ROOF); f.slope(p.grow(PLAN, 1.1), IN, EAVE + 0.02, 18.9, ROOF); lid(f, IN, [15.5, -30], 18.9, ROOF);
+  f.band(PLAN, EAVE - 0.02, EAVE + 0.02, 1.1, TRIM); /* its underside, where the front stands back and the roof reaches past the cornice */ f.slope(p.grow(PLAN, 1.1), IN, EAVE + 0.02, 18.9, ROOF); lid(f, IN, [15.5, -30], 18.9, ROOF);
   for (const [x0, x1, z0, z1, h] of [[11.5, 20, -27.5, -14, 1], [10.4, 20, -45.5, -31.3, 2.6]]) {
     f.walls(rect(x0, x1, z0, z1), 18.8, 19.3, TRIM); f.hip(x0, x1, z0, z1, 19.3, 19.3 + h, PANE, { over: 0, end: 4 });
     const m = (x0 + x1) / 2, up = (x, z) => 19.36 + h * Math.min(1, (z - z0) / 4, (z1 - z) / 4, (x1 - x0) / 2 - Math.abs(x - m) < 0.01 ? 0 : 1) * (1 - Math.abs(x - m) / ((x1 - x0) / 2));
