@@ -33,7 +33,7 @@ const steppedSlab = (wall, h, long, deep, top) => ({ ...redSlab(northEast, chequ
 
 /** The white slabs east of the dock, each pair of end walls in a colour of its own. */
 const eastPlain = home(WHITE, { deck: PALE_ROOF, cap: '#c9cbca', balcony: stacks('#d9dcdb', 3) });
-const gabled = (col) => ({ ...eastPlain, clad: { col, faces: [{ to: N }, { to: S }] } });
+const gabled = (col) => ({ ...eastPlain, clad: { col, faces: [{ to: N, min: 4 }, { to: S, min: 4 }] } }); // not the narrow walls where the long sides step back
 const slate = home(SLATE, { set: [2.9, 1.6, SLATE], balcony: stacks('#a9b0b3', 3) });
 /** Brick up to `foot` metres towards the streets, pale above it and round the yard. */
 const plateau = (foot, more) => home('#bfbdb4', { foot: [foot, '#796c66', 1], streetFoot: 1, balcony: stacks(STEEL, 4), ...more });
@@ -130,10 +130,8 @@ const HOUSES = [
 
 /** A point inside each terrace a floor below the roof of the slabs above (pipeline/blocks/eriksberg_terraces.py), under the point of its house. */
 const TERRACES = {
-  '-3356,-732': [[-3361.7, -724.2], [-3360.2, -738.2], [-3358.7, -752.2]], '-3350,-788': [[-3356.2, -777.5], [-3354.6, -792.5], [-3353.8, -800.3]],
-  '-3346,-825': [[-3352.2, -814.9], [-3351.3, -824.3], [-3350.1, -837.2]], '-3341,-867': [[-3347.8, -856.7], [-3347.4, -866], [-3345.2, -881.4]],
-  '-3299,-787': [[-3307.1, -776.5], [-3293.8, -776.4], [-3300, -799.1], [-3291.4, -799]], '-3295,-821': [[-3300.1, -809.6], [-3290.6, -808.3], [-3300.4, -834], [-3288, -832.9]],
-  '-3292,-860': [[-3299, -848.9], [-3290.8, -870.3]], '-3288,-896': [[-3295.1, -885.1], [-3282.1, -907.9]], '-3304,-725': [[-3308.7, -757.8], [-3307.6, -739.2]],
+  '-3356,-732': [[-3361.7, -724.2], [-3360.2, -738.2]], '-3350,-788': [[-3356.2, -777.5], [-3354.6, -792.5]], '-3346,-825': [[-3351.3, -824.3]],
+  '-3292,-860': [[-3299, -848.9], [-3290.8, -870.3]], '-3288,-896': [[-3282.1, -907.9]], '-3304,-725': [[-3308.7, -757.8], [-3307.6, -739.2]],
 };
 
 // The strips lie where the photo has them, so each roof with panels gets its house's look under a name of its own.
@@ -141,7 +139,7 @@ const seats = HOUSES.flatMap(([x, y, look, ...height]) => {
   const key = `${x},${y}`, at = PANELS[key], terraces = TERRACES[key] ?? [], name = `${look} ${key}`;
   if (!at) return [[x, y, look, ...height]];
   LOOKS[name] = { ...LOOKS[look], noPlant: 1, overlook: 1, solar: { at } }; // windows onto its terraces
-  if (terraces.length) LOOKS[`${name} terrace`] = { ...LOOKS[look], noPlant: 1, shut: 1, deck: ['#a39c90', '#948b7d'] };
+  if (terraces.length) LOOKS[`${name} terrace`] = { ...LOOKS[look], clad: LOOKS[look].clad && { ...LOOKS[look].clad, faces: [{ to: N }, { to: S }] }, noPlant: 1, shut: 1, deck: ['#a39c90', '#948b7d'] };
   return [[x, y, name, ...height], ...terraces.map((place) => [...place, `${name} terrace`])];
 });
 
