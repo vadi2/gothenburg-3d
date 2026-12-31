@@ -1,8 +1,11 @@
 # T48 paused, 31 December
-Delete this file before a pull request; the branch holds nothing else.
+Never open a pull request from this branch: it holds only this file and `PR-TEXT.md`.
 
 **Done.** Rounds up to 35 are on `main` (#2849). Round 36 (rows 342, 343 and 344 of `docs/reference/worst-first.md`) is on `claude/t48-eketragatan`, commit a93cfeb88, reviewed and with `main` merged in.
-Its full test run was still going when this was written. If it passed, there is a pull request with auto-merge on. If there is none: merge `main`, run `node tests/run-all.mjs --jobs=2`, then open it. Its pictures are on `pr-photos`, in `t48-round36/`.
+**There is no pull request yet.** The full run on that commit (31 December, 10:46 UTC) passed 184 of 185 tests. `parked-cars` failed, and fails the same way on `main` at c42c74ed4:
+`src/yards/near.js` uses `import.meta.glob`, which Node does not have. It is not from this change. The branch merges with that `main` without a conflict.
+When `main` is repaired: merge it, run `node tests/run-all.mjs --jobs=2`, put its line in place of `@@TESTS@@` in `PR-TEXT.md` (beside this file, on this branch only) and open the pull request with auto-merge.
+Title: "Kyrkbyn's long houses are white, its high ones have three roofs; new roofs at Åbogårdsgatan and Bautastensgatan". Its pictures are on `pr-photos`, in `t48-round36/`.
 
 **Next.**
 - The high houses at Eketrägatan: the small roof over the balconies in the southern gable.
