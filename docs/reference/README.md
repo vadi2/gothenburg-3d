@@ -308,6 +308,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [gullbergskajen.md](gullbergskajen.md) | The hotel ship at Gullbergskajen, back since 2022; the breakwaters in the river that are still missing |
 | [gullbergskajen-ships.md](gullbergskajen-ships.md) | The 45 old ships at Gullbergskajen that people live on, from the aerial photo |
 | [goods-yard.md](goods-yard.md) | The goods yard north of Ringön: which wagons wait on which track, their lengths and colours; the yard for steel beams and the yard for old iron beside it |
+| [waste-ground.md](waste-ground.md) | Where waste ground on Hisingen is straw, gravel or grass, from Backaplan to the tram depot; the fenced field by Ringögatan |
 | [ringon-ships.md](ringon-ships.md) | The ships, tugs, barges and pontoons at Ringön's quays, from the aerial photo |
 | [dammet.md](dammet.md) | Dämmet, the weir by Ullevi: crest, fish pass, dam and stones, the two levels of the water; where Gullbergsån runs under ground |
 | [moat-bridge-and-vasaplatsen.md](moat-bridge-and-vasaplatsen.md) | Kungsportsbron in reddish-brown granite, the white sightseeing boats, the block by Kungsportsplatsen, the box letters over Trädgårdsföreningen's gate; two brick houses by Vasaplatsen: creeper and stone gable, green windows under a stepped arch |

@@ -17,7 +17,7 @@ export const COLORS = {
 
 /** A meadow with "yard": 12 is dry and unmown (pipeline/old_river_banks.py): just green enough (0.021 more green than red) that terrain.js gives it the ground of a lawn, half mixed with this straw. */
 export const UNMOWN = 12;
-const STRAW = '#abaf6e';
+const STRAW = '#8e9373';
 
 /** Red of pink-grey gravel, as in Trädgårdsföreningen: crushedYard() in street-surfaces.js. */
 const GARDEN_RED = 0.95;
