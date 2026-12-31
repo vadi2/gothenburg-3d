@@ -1,0 +1,8 @@
+// squares with a footpath across, from above and near: node sq.mjs <build> <quality>
+import {open} from './lib.mjs';import {writeFileSync} from 'node:fs';const [,,b,q='standard']=process.argv;const g=await open('builds/'+b,`t=13&lang=en&quality=${q}`,{width:1280,height:720}),p=g.page;
+await p.evaluate(()=>{const r=window.requestAnimationFrame.bind(window),q=[];window.__stop=false;window.requestAnimationFrame=f=>__stop?(q.push(f),0):r(f);window.__go=()=>{__stop=false;for(const f of q.splice(0))r(f)}});
+await p.evaluate(()=>{const P=WebGL2RenderingContext.prototype,o=P.uniform4fv,still=new Float32Array([0,0,.88,0]);window.__pinned=0;P.uniform4fv=function(l,v,...r){if(v instanceof Float32Array&&v.length===4&&v[3]===0&&Math.abs(v[2]-.88)<.01&&v[0]>5){v=still;__pinned++}return o.call(this,l,v,...r)}});
+for(const[n,x,z,cx,cy,cz]of[['hjalmar',-2600,-500,-2600,14,-470]]){await p.evaluate(([x,z])=>__game.ctx.land(x,z,true),[x,z]);await p.waitForFunction(()=>!__game.ctx.loading.active&&__game.ctx.mode==='ride',null,{timeout:120000});await p.waitForTimeout(6000);
+await p.evaluate(([cx,cy,cz,x,z])=>{const c=__game.ctx,h=c.heightAt;__stop=true;c.mode='x';for(let i=0;i<40;i++){c.camera.position.set(cx,h(cx,cz)+cy,cz);c.camera.lookAt(x,h(x,z),z);c.camera.updateMatrixWorld();c._update(i<39?.05:0)}},[cx,cy,cz,x,z]);
+const d=await p.evaluate(()=>{const c=__game.ctx;c.renderer.render(c.scene,c.camera);return c.renderer.domElement.toDataURL('image/png')});writeFileSync(`pm/pin-${n}-${q[0]}-${b}.png`,Buffer.from(d.split(',')[1],'base64'));await p.evaluate(()=>{__game.ctx.mode='ride';__go()})}
+console.log(b,q,await p.evaluate(()=>__pinned),g.errs.filter(e=>!/KHR_par/.test(e)),await p.evaluate(()=>__game.errors));await g.close();process.exit()
