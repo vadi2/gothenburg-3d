@@ -22,7 +22,7 @@ const [hull] = MAJNABBE_FERRY.build(new Proxy({
   box: (a, b, c, d, y0, y1) => { if (d <= -15) return; /* the quay's fenders */ flat([[a, c], [b, c], [b, d], [a, d]], y0); flat([[a, c], [b, c], [b, d], [a, d]], y1); }, beam: (a, b) => { if (a[2] !== 1.5) put(a, b); },
 }, { get: (d, k) => d[k] ?? (() => {}) }));
 const [E, N, turn] = at, world = ([u, v]) => [E + u * Math.cos(turn) - v * Math.sin(turn), N + u * Math.sin(turn) + v * Math.cos(turn)];
-const { plate } = plating({ grid() {}, quad() {} }, L, B, SPEC), beyond = panes.map(([u, v, y]) => { const [e, w] = plate(Math.sign(u), y); return Math.max(Math.abs(u) - Math.abs(e), u < 1 - L ? Math.abs(v) - w : 0); });
+const { plate } = plating({ grid() {}, quad() {} }, L, B, SPEC), beyond = panes.map(([u, v, y]) => { const [e, w] = plate(Math.sign(u), y); return Math.max(Math.abs(u) - Math.abs(e), u < 0 && u < e + 0.2 ? Math.abs(v) - w : 0); });
 check('What lies on the plating ends with it', beyond.filter((d) => d > 0.1).map((d) => `${d.toFixed(2)} m`), `${panes.length} corners, at most ${Math.max(...beyond).toFixed(2)} m beyond`);
 const { water } = readLayer('water'), { wetAt } = openCity({ buildings: [], segments: [], water }), wet = ([e, n]) => !!wetAt(e, -n), shore = { inWater: (x, z) => !!wetAt(x, z) };
 
