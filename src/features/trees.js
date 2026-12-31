@@ -30,7 +30,7 @@ import { byPlanks } from '../bridges/plank-shore.js';
 import { onSlipway } from '../bridges/slipway.js';
 import { trimByWalls } from './trees/by-walls.js';
 import { TRUNK as STEM } from './posts.js';
-import { ABOVE, ABOVE_CELL, ABOVE_IN_SHADE, ABOVE_MORE, ABOVE_ONE, ABOVE_SHADE, ABOVE_SHADE_PARS, ABOVE_VERTEX, aboveGeometry, BOXES, hazy } from './trees/above.js';
+import { ABOVE, ABOVE_CELL, ABOVE_IN_SHADE, ABOVE_METRES, ABOVE_MORE, ABOVE_ONE, ABOVE_SHADE, ABOVE_SHADE_PARS, ABOVE_VERTEX, aboveGeometry, BOXES, hazy } from './trees/above.js';
 import { cardGeometry, CARD_CELL, CARD_LEAVES, CARD_VERTEX, cardFragment, CARD_SUN, OUTLINE, PICTURES, ROWS } from './trees/cards.js';
 import { nearKerb } from '../core/near-kerb.js';
 import { streetY } from '../core/street-height.js';
@@ -731,7 +731,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   const patch = (model, shadow = false) => (shader) => {
     const close = model === 'close', near = model === 'near', far = model === 'far', away = model === 'away', above = away || model === 'above', card = above || model === 'card';
     const part = above ? 'vPart' : 'uPart'; // how much of it is there
-    Object.assign(shader.uniforms, { uTime: time, uEye: eye, uWay: way, uLeaves: leafMap, uReady: ready, uPart: near ? shown : above ? high : low, uShown: shown, uCards: above ? aboveMap : cardMap, uCardSun: above ? aboveSun : cardSun, uOutline: { value: OUTLINE }, uBoxes: { value: BOXES } });
+    Object.assign(shader.uniforms, { uTime: time, uEye: eye, uWay: way, uLeaves: leafMap, uReady: ready, uPart: near ? shown : above ? high : low, uShown: shown, uCards: above ? aboveMap : cardMap, uCardSun: above ? aboveSun : cardSun, uUpright: cardMap, uOutline: { value: OUTLINE }, uBoxes: { value: BOXES } });
     const pick = (a, b, c) => `(iKind.x < 0.5 ? ${a} : iKind.x < 1.5 ? ${b} : ${c})`;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
@@ -740,7 +740,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         uniform vec3 uEye;
         uniform float uReady, uPart;
         ${far ? 'attribute vec3 position1, position2, color1, color2;\nattribute float aCrown;\nvarying vec4 vLeaf;' : 'varying vec4 vLeaf;\nvarying float vClose;'}
-        ${near ? 'attribute float aSpecies, aCrown;' : card ? `uniform float ${above ? `uShown, uBoxes[${BOXES.length}]` : `uOutline[${SPECIES.length * ROWS.length}]`};\n${above ? `varying vec2 vLevels;\nvarying float vPart;\n${ABOVE_SHADE_PARS}` : ''}\nvarying vec2 vCard;\nvarying vec3 vViews, vTurn;\nvarying float vKind;${above ? '' : '\nvarying vec3 vMetres;'}` : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
+        ${near ? 'attribute float aSpecies, aCrown;' : card ? `uniform float ${above ? `uShown, uBoxes[${BOXES.length}]` : `uOutline[${SPECIES.length * ROWS.length}]`};\n${above ? `varying vec2 vLevels;\nvarying float vPart;\n${ABOVE_SHADE_PARS}` : ''}\nvarying vec2 vCard;\nvarying vec3 vViews, vTurn;\nvarying float vKind;${away ? '' : '\nvarying vec3 vMetres;'}` : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
         ${close && shadow ? 'varying vec3 vRay;' : ''}
         ${(near || close) && !shadow ? 'varying float vTree;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -754,7 +754,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         // The two overlap while they change over, so that no holes open: first the close-up model comes, then the other one goes.
         ${shadow ? '' : close ? 'vClose = min(1.0, vClose * 2.0);' : near || card ? 'vClose = max(0.0, vClose * 2.0 - 1.0);' : ''}
         ${near && !shadow ? 'vClose = max(vClose, uPart * 2.0 - 1.0);' : ''}
-        ${card ? `${above ? `${ABOVE_VERTEX}${ABOVE_SHADE}
+        ${card ? `${above ? `${ABOVE_VERTEX}${away ? '' : ABOVE_METRES}${ABOVE_SHADE}
         vPart = ${away ? 'uShown' : `distance(uEye, instanceMatrix[3].xyz) < ${CARDS - 8}.0 ? uPart : uShown`}; // there are no upright ones further out. 8: what the camera moves before the next select()` : CARD_VERTEX}
         vLeaf = vec4(transformed, 1.0);
         if (vClose >= 1.0 || ${part} <= 0.0${away ? ' || size.y <= 0.0' : ''}) transformed = vec3(0.0);` : ''}
@@ -867,7 +867,8 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         varying vec2 vCard;
         varying vec3 vViews, vTurn;
         varying float vKind;
-        ${above ? 'varying vec2 vLevels;\nvarying float vPart, vShade;' : 'varying vec3 vMetres;'}`)
+        ${above ? 'varying vec2 vLevels;\nvarying float vPart, vShade;' : ''}
+        ${away ? '' : 'varying vec3 vMetres;'}${above && !away ? '\nuniform sampler2D uUpright;' : ''}`)
       .replace('#include <color_fragment>', `
         if (${part} < 1.0 || vClose > 0.0) { float part = piece(vLeaf.xyz); if (part >= ${part} * 2.0 || part < vClose) discard; }
         ${away ? ABOVE_ONE.cell : above ? ABOVE_CELL : CARD_CELL}
