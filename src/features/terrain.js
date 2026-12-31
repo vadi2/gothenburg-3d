@@ -630,7 +630,7 @@ export function groundSurface(ctx, material, wild) {
           rockTilt += block.xy * 0.5 * broken;
           grass = mix(grass, bed, stone);
           rockTilt *= stone * natural;
-          if (stone * natural > 0.5) groundPhoto = broken + near.g * 0.5 > 0.4 ? G_FACE : G_ROCK;
+          if (stone * natural > 0.5) groundPhoto = broken + near.g * 0.5 > 0.4 && groundReady(G_FACE) > 0.0 ? G_FACE : G_ROCK;
         }
         if (mapped.b > 0.25 && heath < 0.5) { // a gravel yard: pale where people walk, damp in its hollows, grass creeping in from the sides
           float trodden = smoothstep(0.42, 0.54, mapped.b + mid.g * 0.3 + near.g * 0.22 + near.r * 0.1);
