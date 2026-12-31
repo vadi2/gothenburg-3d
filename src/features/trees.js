@@ -834,15 +834,17 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         varying vec2 vCard;
         varying float vKind;
         ${shadow ? 'varying vec3 vRay;' : ''}
-        ${COVERED(leafWidth, anisotropy)}`)
+        ${COVERED(leafWidth, anisotropy)}
+        ${shadow ? '' : SLANTED}`)
       .replace('#include <color_fragment>', `
         ${shadow ? '' : `${BARK_STEPS}
-        bool onLimb = vCard.x < ${(LIMB + 1).toFixed(1)}; limbAt = vec2(${LIMB.toFixed(1)} - vCard.x, vCard.y); limbX = dFdx(vec2(-vCard.x, vCard.y)); limbY = dFdy(vec2(-vCard.x, vCard.y));`}
+        bool onLimb = vCard.x < ${(LIMB + 1).toFixed(1)}; limbAt = vec2(${LIMB.toFixed(1)} - vCard.x, vCard.y); limbX = dFdx(vec2(-vCard.x, vCard.y)); limbY = dFdy(vec2(-vCard.x, vCard.y));
+        float leafSlant; vec2 leafAt = slanted(vCard, leafSlant);`}
         if (vClose < 1.0 && (vLeaf.w > 0.5 ? piece(vLeaf.xyz) : 0.5) >= vClose) discard;
         ${shadow ? '' : PART('vLeaf.w > 0.5 || length(vLeaf.xz) > 0.5', `(vLeaf.w > 0.5 ? 1.0 : ${BOUGH})`)}
         if (vLeaf.w > 0.5) {
-          vec4 leaf = texture2D(uLeaves, vCard);
-          if (covered(leaf.a) < 0.5) discard;
+          vec4 leaf = texture2D(uLeaves, leafAt);
+          if (covered(leaf.a, leafAt) < 0.5 || (leafSlant < 0.95 && texture2D(uLeaves, vCard, 3.0).a < 0.35)) discard; // the second: the outline of the spray stays
           // A card seen edge-on would be a spike.
           if (abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), normalize(vViewPosition))) < 0.2) discard;
           diffuseColor.rgb = vColor.rgb * (vKind < 0.5 ? ${glsl(LEAF[LINDEN])} : vKind < 1.5 ? ${glsl(LEAF[BIRCH])} : ${glsl(LEAF[SPRUCE])}) * leaf.rgb * 2.5; // the mean of the texture is 0.4
@@ -855,7 +857,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
       .replace('#include <lights_fragment_end>', sunThrough('0.2', 'vLeaf.w * (vKind > 1.5 ? 0.6 : 1.0)', true))
       .replace('#include <alphatest_fragment>', !shadow ? '' : `
         if (vLeaf.w > 0.5) {
-          if (covered(texture2D(uLeaves, vCard).a) < 0.5) discard;
+          if (covered(texture2D(uLeaves, vCard).a, vCard) < 0.5) discard;
           // Sun flecks: many layers of cards would close every gap, so these go through all of them.
           if (vKind < 1.5 && clump(vRay * vec3(1.5, 1.5, 1.0)) + 0.6 * clump(vRay.yxz * vec3(3.1, 3.1, 1.0)) < -0.8) discard;
         }`);
@@ -1107,9 +1109,22 @@ float piece(vec3 p) {
 }`;
 
 /** Coverage of a leaf card at vCard, corrected for what smaller mip levels average away. */
-const COVERED = (width, anisotropy) => `float covered(float g) {
-  vec2 px = fwidth(vCard) * vec2(${3 * width}.0, ${width}.0);
+const COVERED = (width, anisotropy) => `float covered(float g, vec2 at) {
+  vec2 px = fwidth(at) * vec2(${3 * width}.0, ${width}.0);
   return g * (1.0 + 0.25 * max(0.0, log2(max(min(px.x, px.y), max(px.x, px.y) / ${anisotropy}.0)))); // the level that the filter reads
+}`;
+
+/**
+ * Where on the picture of a spray to read. A card seen at a slant squeezes its picture, and leaves become streaks. So across the squeeze less of the picture is
+ * shown, around its middle: the leaves keep their shape. slant: 1 seen straight on, 0 edge-on. Twigs with needles, in the last third, are streaks anyway.
+ */
+const SLANTED = `vec2 slanted(vec2 uv, out float slant) {
+  vec2 a = dFdx(uv) * vec2(3.0, 1.0), b = dFdy(uv) * vec2(3.0, 1.0); // a third of the picture's width is as long as its height
+  float xx = a.x * a.x + b.x * b.x, yy = a.y * a.y + b.y * b.y, xy = a.x * a.y + b.x * b.y, middle = 0.5 * (xx + yy), off = length(vec2(0.5 * (xx - yy), xy));
+  slant = uv.x < 0.6667 ? sqrt(max(0.0, middle - off) / max(middle + off, 1e-20)) : 1.0;
+  float turn = 0.5 * atan(xy * 2.0, xx - yy + 1e-20);
+  vec2 squeezed = vec2(cos(turn), sin(turn)), mid = vec2((floor(uv.x * 3.0) + 0.5) / 3.0, 0.5), d = (uv - mid) * vec2(3.0, 1.0);
+  return mid + (d - squeezed * dot(d, squeezed) * (1.0 - slant)) / vec2(3.0, 1.0);
 }`;
 
 /** Photographed bark (T26's library) over the drawn one. The photo goes once around the stem, so it has no seam; on limbs it runs along them. */
