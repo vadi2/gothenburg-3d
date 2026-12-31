@@ -61,6 +61,7 @@ import { noRailAt, railParts } from '../bridges/clear-rails.js';
 import { loosePanels } from '../bridges/loose-rails.js';
 import { CELL, overHoles } from '../bridges/holes.js';
 import { addLamps, balusterGeometry, clearLamps, drawStone, isStone } from '../bridges/stone.js';
+import { hasSetts } from '../bridges/old-green-place.js';
 import { GREEN as OLD_GREEN, RAIL_GREEN, drawOldGreen, isOldGreen } from '../bridges/old-green.js';
 import { drawLattice } from '../bridges/lattice.js';
 import { GREEN as BOMMEN, addBommen, drawBommen } from '../bridges/bommen.js';
@@ -1030,7 +1031,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
   const { hw, s, major, rail } = d, pts = d.drawn ?? d.pts; // drawn: see bridges/tapers.js
   const pier = isJetty(d);
   const wood = jettyStuff(d);
-  const colour = pier ? wood : s.c === 'cycleway' ? (d.group?.lift ? 'asphalt' : 'cycle') : s.c === 'pedestrian' ? 'plaza' : PATHS.has(s.c) ? 'paving' : 'asphalt';
+  const colour = pier ? wood : s.c === 'cycleway' ? (d.group?.lift ? 'asphalt' : 'cycle') : s.c === 'pedestrian' ? 'plaza' : PATHS.has(s.c) ? 'paving' : 'asphalt', stone = colour === 'paving' && hasSetts(s) ? 'plaza' : colour;
   // A ramp ends square, the street it runs into rarely does: a little more asphalt under the joint fills the wedge between them.
   if (d.land && !rail && !PATHS.has(s.c)) for (const [p, q, last] of [[pts[0], pts[1], false], [pts[pts.length - 1], pts[pts.length - 2], true]]) {
     const l = Math.hypot(p.x - q.x, p.z - q.z), t = APRON / (l || 1), e = { ...p, x: p.x + (p.x - q.x) * t, z: p.z + (p.z - q.z) * t };
@@ -1046,7 +1047,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
   // Pavements that meet at an angle: the same stone below the joint.
   if (colour === 'paving' && !d.land && !pier && !major) for (const [p, q, last] of [[pts[0], pts[1], false], [pts[pts.length - 1], pts[pts.length - 2], true]]) {
     const l = Math.hypot(p.x - q.x, p.z - q.z) || 1, e = { ...p, x: p.x + (p.x - q.x) / l, z: p.z + (p.z - q.z) / l }, on = deckAt(e.x, e.z, p.y + 1, d);
-    if (on && PATHS.has(on.piece.d.s.c) && Math.abs(on.y - p.y) < 0.4) structure.strip(last ? p : e, last ? e : p, hw, -hw, -0.05, colour);
+    if (on && PATHS.has(on.piece.d.s.c) && Math.abs(on.y - p.y) < 0.4) structure.strip(last ? p : e, last ? e : p, hw, -hw, -0.05, stone);
   }
   // The same where a footway beside a ramp goes on as another one.
   if (d.land && !rail && (PATHS.has(s.c) || s.c === 'cycleway')) for (const [p, q, last] of [[pts[0], pts[1], false], [pts[pts.length - 1], pts[pts.length - 2], true]]) {
@@ -1112,8 +1113,8 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     } else if (q.overTram) overTram(surface, structure, d, a, b, colour, deckAt);
     else {
       for (const [p, e] of untwisted(a, b, 2 * hw)) {
-        for (const [m, n] of colour === 'paving' ? offLift(p, e, d, deckAt) : [[p, e]]) surface.strip(m, n, hw, -hw, 0, colour);
-        if (cars || colour === 'plaza') surface.way(p, e, hw, -hw, !q.shared ? hw : -hw);
+        for (const [m, n] of colour === 'paving' ? offLift(p, e, d, deckAt) : [[p, e]]) surface.strip(m, n, hw, -hw, 0, stone);
+        if (cars || stone === 'plaza') surface.way(p, e, hw, -hw, !q.shared ? hw : -hw);
       }
     }
     // A steel joint across the street where the ramp ends and the bridge begins, or comes down to the bank.
@@ -1169,7 +1170,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (l0 > r0 || l1 > r1) structure.slant(p, e, l0, r0, l1, r1, top, colour);
     } else {
       const l = kerbL || q.wedgeL || footL || stepL ? hw : q.l, r = kerbR || q.wedgeR || footR || stepR ? hw : q.r, c = rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour;
-      if (!major || (q.gapL === null && q.gapR === null)) for (const [m, n] of c === 'paving' ? offLift(a, b, d, deckAt) : [[a, b]]) structure.strip(m, n, l, -r, top, c);
+      if (!major || (q.gapL === null && q.gapR === null)) for (const [m, n] of c === 'paving' ? offLift(a, b, d, deckAt) : [[a, b]]) structure.strip(m, n, l, -r, top, c === 'paving' ? stone : c);
       else {
         structure.strip(a, b, hw, -hw, top, c);
         const at = (t) => (t === 0 ? a : t === 1 ? b : { ...mix(a, b, t), tilt: a.tilt + (b.tilt - a.tilt) * t });

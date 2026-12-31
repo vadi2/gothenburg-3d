@@ -47,7 +47,7 @@ sides where the photo shows them, seen from above as they stick out from under t
 In Styckjunkaren the photo's colours are edited warm, so how pink the corner house is stays open; the pattern of the tiles, all shops and doors and
 the walls on Landsvägsgatan of the new houses are assumed.
 **Not certain in Kaptenen.** The walls of five houses that no street photo shows (west side's two in the middle, the two in the east, the north-east corner), all their doors, and the yards.
-**Not built.** The round stair towers in Kaptenen's yards. Box dormers and roof terraces on Östra Skansgatan, stair gables to the yard on Pilgatan. The patterns in yellow brick, the raised corners, round attic windows and corner bays of the other blocks on Haga Nygata.
+**Not built.** The round stair towers in Kaptenen's yards. Box dormers, roof terraces and stair gables on Östra Skansgatan, Pilgatan and Skolgatan: where each sits is in [Dormers in Haga](linne-haga-majorna-from-above.md#dormers-and-terraces-in-southern-haga--5901100-row-361). The patterns in yellow brick, the raised corners, round attic windows and corner bays of the other blocks on Haga Nygata.
 
 ## Hagabadet (-613,867)
 Built by `src/features/landmarks/hagabadet.js`. Sources: the city museum's survey of 1993 with drawings of 1873, 1905 and 1931 and photos of 1960 to 1990 (https://samlingar.goteborgsstadsmuseum.se/carlotta/web/image/blob/1746526/Kulturhistorisk+dokumentation+1993.pdf), the city's roof lines, its aerial photo of 2025.

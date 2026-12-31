@@ -157,12 +157,12 @@ Photo balte; game 430,575 from 70 m up facing yaw 312. **A large round paved pla
 - **The gravel path past the little house (282,425)** to Avenyn is about 4.5 m wide, 2 m in the game.
 - Lawn is right between the walk and that path, and on the south-eastern side of the square.
 
-**The seats along Avenyn (row 341)**, read off the same two aerial photos on 31 December. Game: Standard on 4255c2b0d, 290,455 from 179 m up, straight down.
+**The seats along Avenyn (row 341)**, read off the same two aerial photos on 31 December. **Built since #2844** (looked at on 261aa8219, 280,462 from 60 m up, straight down; hedges are not drawn from above 70 m).
 - Between the row of trees by the roadway and the lawn stand **six tall clipped hedges in a line**, four north-west of the square and two south-east of it, each 7.5 to 11.5 m long and 1.5 to 2 m wide, with gaps of 1.5 to 2.5 m. They are brown in April of both years, so beech or hornbeam that keeps its leaves (a); green in summer (a). Their shadows are long: about
   1.5 to 2.5 m high (a). From end to end: (249.4,419.4) to (254.8,424.8); (256,427) to (262,435); (263,436) to (269.5,444); (270.5,445.5) to (277.5,454.5); and (299,484) to (306,491.5); (307,493.5) to (313,501).
 - **Along the street side of each hedge a white line about half a metre wide**, broken in places: benches or a row of seats (a).
 - **Across from each, about 3 m nearer the street, a low narrow bed**, 7 to 9 m long and just under 1 m wide, dark earth in April. The floor between is of blue-grey slabs, not the pink-grey stones of the square.
-- *Game* since 31 December: the same (`src/features/landmarks-city/baltespannarna.js`, `src/yards/avenyn-walk.js`): hedges 2 m high, two long white benches before each, low flowers in the beds. What grows in the beds and the shape of the benches are guesses.
+- *Game* since 31 December: the same (`src/features/landmarks-city/baltespannarna.js`, `src/yards/avenyn-walk.js`): hedges 2 m high, two long white benches before each, low flowers in the beds; only the floor between is pale pinkish without joints (`'playstone'`). What grows in the beds and the shape of the benches are guesses.
 
 ## Jubileumsbadet in Frihamnen
 Photo jubileumsbadet, June 2023; game -520,-1000 from 28 m up facing yaw 318. Mostly right: ring pier, pool and sauna are there. Left: the ring is a **raised white walkway with a railing**; the long piers are pale wood; the **sauna stands on tall concrete legs and is clad in pale grey-green sheet**, in the game rust-brown; the changing houses are grey with pointed roofs, not white; many bathers and young trees.
@@ -228,7 +228,7 @@ Photo [klippan-garden], June 2025, evening; the game's view from there matches i
 
 **Looked at again on 1e02b8447** (30 December, Standard, from the photo's place and from above, beside the aerial photo of 2025; row 174). Still open, now with places:
 - The lawn, x -3360 to -3262, z 1712 to 1760, is **open**: one large tree by the road (-3307,1717) and four or five saplings. In the game full round trees stand in front of the smithy.
-- **Round stone floor** 9 m across at **-3295,1751**, straight in front of the smithy. North of it, at -3298,1737, a **sculpture of two long, thin, slightly curved pieces**, pale from above, 7 to 8 m each, side by side and overlapping by half, about 12 m together; broad dark shadows (its sides are not seen). Neither is in the game.
+- **Round stone floor** 9 m across at **-3295,1751**, straight in front of the smithy: brown stones in rings with pale ones between. The game has the floor (bc27509d8), but of pale slabs with a cross of paler strips. North of it, at -3298,1737, a **sculpture of two long, thin, slightly curved pieces**, pale from above, 7 to 8 m each, side by side and overlapping by half, about 12 m together; broad dark shadows (its sides are not seen). The sculpture is not in the game.
 - **Kitchen garden** behind the fence, x -3336 to -3306, z 1756 to 1780: about twenty small beds in rows with narrow paths, one large tree at -3329,1768, bushes along the edges; south of it a small lawn. **Built** (T28, `src/yards/klippan-garden.js`): the beds, bushes, tables; the large tree is still missing.
 - The small car park at the lawn's east end (-3269,1757) has **one row of five bays**.
 
