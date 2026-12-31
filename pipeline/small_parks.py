@@ -222,6 +222,9 @@ COS = [round(math.cos(i * math.pi / 8), 4) for i in range(16)]  # sixteen corner
 # Gravel, an open place and allotments inside the map; beyond its eastern edge a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
 GROUND = [
     ("gravel", LEVELLED),
+    # Lilla Torget: the lawn reaches farther south than the map's, and a paved place for the statue is let into it from the north; the photo of 2021 shows it without shade
+    ("grass", [(-309, 187), (-300, 185.5), (-270.2, 180.2), (-270.4, 182.6), (-285, 186.6), (-300, 190.7), (-306.4, 191.6)]),
+    ("plaza", [(-295.4, 172.6), (-297.2, 179.3), (-287.8, 182.5), (-285.5, 175.4)]),
     ("gravel", [(-94, 308), (-93.7, 314.1), (-97.5, 316.2), (-93, 318.8), (-87, 318.9), (-79.5, 317.5), (-74.5, 312.8), (-63.8, 308), (-60, 305), (-61, 300), (-80, 300)]),  # along the cathedral's south wall
     ("gravel", [(-3713.9, 420.3), (-3693.9, 429.4), (-3701, 440.6), (-3710, 440.6), (-3721, 433.4)]),  # the open place at (-3703, 433)
     ("allotments", [(-2818.8, 3968.6), (-2802.5, 3967.7), (-2800.6, 3996.8), (-2813.4, 3999.5)]),
