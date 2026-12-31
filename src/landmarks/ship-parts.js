@@ -39,16 +39,18 @@ export function hull(s, L, B, { deck, bow, stern, hull: paint, boot, floor, tran
   };
   const T = Array.from({ length: 29 }, (_, i) => Math.sin(((i / 14 - 1) * Math.PI) / 2) * 0.7 + (i / 14 - 1) * 0.3);
   if (raised) { T.push(...[0, 0.017, 0.034, 0.05].map((d) => raised[0] + d)); T.sort((a, b) => a - b); }
-  const rows = [() => -1.2, () => 0.3, (t) => sheer(t) * 0.55, (t) => sheer(t) - 0.12, sheer], colour = [boot, paint, paint, floor === DARK ? paint : CREAM];
+  if (blunt) for (let i = T.length - 1; i > 18; i--) T.splice(i, 0, (T[i - 1] * 2 + T[i]) / 3, (T[i - 1] + T[i] * 2) / 3); // a tight curve wants more plates
+  const between = blunt ? [0.15, 0.35, 0.55, 0.75].map((k) => (t) => sheer(t) * k).concat(bulwark ? (t) => sheer(t) - bulwark : []) : [(t) => sheer(t) * 0.55];
+  const rows = [() => -1.2, () => 0.3, ...between, (t) => sheer(t) - 0.12, sheer], last = rows.length - 2, colour = [boot, ...between.map(() => paint), paint, floor === DARK ? paint : CREAM];
   const P = (t, y, d, w = 0) => { const [u, v] = at(t, y); return [u, d * Math.max(0, v - w), y]; };
   for (const d of [-1, 1]) {
     s.grid(rows.map((f) => T.map((t) => P(t, f(t), d))), (r, c) => (coat && r > 0 ? coat(r, c, d) : colour[r]), d < 0);
     if (bulwark) s.grid([(t) => sheer(t) - bulwark - 0.02, sheer].map((f) => T.map((t) => P(t, f(t), d, 0.1))), () => (floor === DARK ? paint : CREAM), d > 0);
   }
-  for (let r = 0; r < 4; r++) { // flat stern
+  for (let r = 0; r <= last; r++) { // flat stern
     const a = rows[r](-1), b = rows[r + 1](-1);
     s.quad(P(-1, a, 1), P(-1, a, -1), P(-1, b, -1), P(-1, b, 1), colour[r]);
-    if (bulwark && r === 3) s.quad([-L + 0.12, -B * transom, a - bulwark], [-L + 0.12, B * transom, a - bulwark], [-L + 0.12, B * transom, b], [-L + 0.12, -B * transom, b], CREAM);
+    if (bulwark && r === last) s.quad([-L + 0.12, -B * transom, a - bulwark], [-L + 0.12, B * transom, a - bulwark], [-L + 0.12, B * transom, b], [-L + 0.12, -B * transom, b], CREAM);
   }
   for (let i = 0; i < T.length - 1; i++) {
     const ya = sheer(T[i]) - bulwark - 0.02, yb = sheer(T[i + 1]) - bulwark - 0.02, [a, wa] = at(T[i], ya), [b, wb] = at(T[i + 1], yb); // as wide as the hull is there, not as its rail
