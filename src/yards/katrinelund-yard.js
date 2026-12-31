@@ -27,6 +27,7 @@ export const KATRINELUND_GROUND = [
   ['asphalt', [[1244.4, 364.2], [1251.9, 363.6], [1253.6, 378.6], [1246.6, 379.6]]],
   ['trodden', EARTH],
   ['gravel', withHoles(RING, [oval(...BED, 5)])],
+  ['gravel', [[1265.4, 359.5], [1271.8, 359.5], [1271.2, 360.4], [1266.2, 360.4]]], // joins the ring to the yard's gravel
   ['trodden', crescent], ...FRONT.map((line) => ['trodden', strip(0.9, line)]),
   ['gravel', [[1268.8, 371.9], [1271, 371.6], [1271.3, 375], [1269.3, 375.2]]],
   ['gravel', [[1274.4, 366.2], [1277.4, 365.9], [1277.5, 367.3], [1274.4, 367.7]]],

@@ -289,7 +289,7 @@ const toBench = ([x, z]) => Math.min(...benches.map((b) => { const dx = x - b.x,
 const [boxes, tentPoles, nearTrunk] = [FLOWER_BOXES, TENTS.flat(), stems].map((list) => list.reduce((least, p) => Math.min(least, toBench(p)), 99));
 check("The tables at Trädgårdsföreningen's gate stand clear of boxes, tents and trees", boxes > 0.8 && tentPoles > 0.2 && nearTrunk > 0.4, `${boxes.toFixed(1)}, ${tentPoles.toFixed(1)} and ${nearTrunk.toFixed(1)} m`);
 // The young trees east of the avenue at Stora Katrinelund and their rounds of bark are two lists: YOUNG in pipeline/small_parks.py, TREES in yards/katrinelund-yard.js.
-const youngAt = []; for (let i = 0; i < forest.young.length; i += 2) if (forest.young[i] > 12860 && forest.young[i] < 13010 && forest.young[i + 1] < -3020 && forest.young[i + 1] > -3430) youngAt.push([forest.young[i] / 10, -forest.young[i + 1] / 10]);
+const small = forest.trees.young, youngAt = []; for (let i = 0; i < small.length; i += 2) if (small[i] > 12860 && small[i] < 13010 && small[i + 1] < -3020 && small[i + 1] > -3430) youngAt.push([small[i] / 10, -small[i + 1] / 10]);
 const lone = (a, b) => a.filter(([x, z]) => !b.some(([u, w]) => Math.hypot(x - u, z - w) < 0.3));
 const unmatched = [...lone(youngAt, KATRINELUND_TREES), ...lone(KATRINELUND_TREES, youngAt)];
 check('Every young tree at Stora Katrinelund has its round of bark', youngAt.length === 18 && !unmatched.length, `${youngAt.length} trees, ${unmatched.join(' ')}`);
