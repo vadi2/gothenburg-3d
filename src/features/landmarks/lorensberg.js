@@ -118,10 +118,10 @@ export function plinth(f, ground, P, t0, t1, high = 0.55, out = 0.05) {
 }
 
 /** An oak door under a round arch of bricks, three steps over the ground. Returns the height of its sill. */
-export function door(f, P, t, w = 1.15, h = 2.5) {
+export function door(f, P, t, w = 1.15, h = 2.5, head = HEAD) {
   const [x, , z] = P(t, 0), y = f.threshold(x, z, P.n[0], P.n[2], w + 0.5);
   for (const i of range(3)) ledge(f, P, STEP, t - w / 2 - 0.35, t + w / 2 + 0.35, y - 0.4, y + 0.15 * (i + 1), 1.05 - i * 0.35);
-  f.window(x, z, P.n[0], P.n[2], y + 0.45, w, h, { glass: OAK, frame: HEAD, fw: 0.2, out: 0.03, arch: true, depth: 0.35 });
+  f.window(x, z, P.n[0], P.n[2], y + 0.45, w, h, { glass: OAK, frame: head, fw: 0.2, out: 0.03, arch: true, depth: 0.35 });
   return y + 0.45;
 }
 
