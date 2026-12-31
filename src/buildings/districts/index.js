@@ -119,6 +119,7 @@ import * as haga from './haga.js';
 import * as hagaSheds from './haga-sheds.js';
 import * as handelshogskolan from './handelshogskolan.js';
 import * as kommendantsangen from './kommendantsangen.js';
+import * as linneSolar from './linne-solar.js';
 import * as idegranen from './idegranen.js';
 import * as annedalSlabs from './annedalSlabs.js';
 import * as konstepidemin from './konstepidemin.js';
@@ -278,6 +279,7 @@ import * as lundenPatio from './lundenPatio.js';
 import * as newTown from './new-town.js';
 import * as fiskhamnen from './fiskhamnen.js';
 import * as masthugget from './masthugget.js';
+import * as masthuggRiverfront from './masthugg-riverfront.js';
 import * as masthuggskajen from './masthuggskajen.js';
 import * as norraGuldheden from './norra-guldheden.js';
 import * as olofshojd from './olofshojd.js';
@@ -763,6 +765,7 @@ const DISTRICTS = [
   olivedal,
   fiskhamnen,
   masthugget,
+  masthuggRiverfront,
   masthuggskajen,
   norraGuldheden,
   olofshojd,
@@ -857,6 +860,7 @@ const DISTRICTS = [
   hagaSheds,
   konstepidemin,
   kommendantsangen,
+  linneSolar, // only solar panels, for houses of any table
   handelshogskolan,
   idegranen,
   vasaHedenRoofs, // a few roofs; the walls stay

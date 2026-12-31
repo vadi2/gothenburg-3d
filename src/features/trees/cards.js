@@ -2,7 +2,7 @@
 // The pictures come from Blender (docs/blender.md): the same trees with tens of thousands of single leaves, every shape from VIEWS sides.
 // One file holds the colour under an even sky, with the shade inside the crown; the other how much sunlight comes back from every point for
 // any place of the sun, which includes the shadow the crown throws on itself and the light through its leaves. trees.js places and fades them.
-import { FOOT_OF, IN_LEAVES, IS_STEMLESS, STEMLESS, SHAPE_OF, SPECIES } from './close-up.js';
+import { FOOT_OF, IN_LEAVES, IS_STEMLESS, PINE, SHAPE_OF, SPECIES, STEMLESS } from './close-up.js';
 
 export const VIEWS = 8, WIDE = 8.4, HIGH = 12.6, FOOT = -0.15; // metres that a picture covers
 export const ROWS = [0, 0.12, 0.24, 0.36, 0.55, 0.75, 0.9, 1]; // heights at which the card has its own width
@@ -43,7 +43,8 @@ export const CARD_VERTEX = `
   float turn = fract(atan(side.y, side.x) / 6.2831853) * ${VIEWS}.0;
   vViews = vec3(floor(turn), mod(floor(turn) + 1.0, ${VIEWS}.0), smoothstep(0.35, 0.65, fract(turn)));
   vCard = vec2(across / ${WIDE.toFixed(2)} + 0.5, rise); vKind = iKind.x;
-  vTurn = vec3(normalize(instanceMatrix[0].xz), row);`;
+  vTurn = vec3(normalize(instanceMatrix[0].xz), row);
+  vMetres = vec3(across * length(mat3(instanceMatrix) * vec3(side.y, 0.0, -side.x)), transformed.y * length(instanceMatrix[1].xyz), iKind.y * 90.0);`; // the last: other leaves on every tree
 
 /** Where the two pictures are, and how many of their pixels one on the screen covers. */
 export const CARD_CELL = `
@@ -52,17 +53,36 @@ export const CARD_CELL = `
   vec2 px = fwidth(vCard) * vec2(${CELL_W}.0, ${CELL_H}.0);`;
 
 /** Reads colour, coverage and what comes back of the sun, at pa and pb; `more` may add further pictures: see above.js. one: only pa, for half the time. */
-export const cardFragment = (more = { cover: '', sun: '' }, one = false) => `
+export const cardFragment = (more, one = false) => `
   vec4 ta = texture2D(uCards, pa)${one ? '' : ', tb = texture2D(uCards, pb)'}; // plain reads: textureGrad took three times as long
   float wa = ta.a${one ? '' : ' * (1.0 - vViews.z), wb = tb.a * vViews.z'}, cover = wa${one ? '' : ' + wb'};
   ${more.cover}
-  if (cover * (1.0 + 0.25 * max(0.0, log2(max(px.x, px.y)))) < 0.5) discard;
+  if (cover * (1.0 + 0.25 * max(0.0, log2(max(px.x, px.y)))) < ${more.least ?? '0.5'}) discard;
   vec3 tone = ta.rgb * wa${one ? '' : ' + tb.rgb * wb'};
   vec4 cardSun = texture2D(uCardSun, pa) * wa${one ? '' : ' + texture2D(uCardSun, pb) * wb'};
   ${more.sun}
   tone /= cover; cardSun /= cover;
   vec3 cardNormal = normalize(mat3(viewMatrix) * vec3(0.0, 1.0, 0.0) + vec3(0.0, 0.0, 0.8)); // for the sky: its shade is in the picture
-  diffuseColor.rgb = vColor.rgb * tone * tone;`;
+  diffuseColor.rgb = vColor.rgb * tone * tone;
+  ${more.after ?? ''}`;
+
+/**
+ * Close by, a pixel of the picture covers several on the screen, and on a tree that is wider than the one in the picture it is drawn out sideways: leaves
+ * become streaks. There a patch of leaves from beside the stem of the full lime, in metres and so never stretched, is laid over it, mirrored at its edges;
+ * they fray the outline too. Goes into cardFragment(); needs vMetres.
+ */
+const FULL_ROW = 4, PATCH = { x: 1.6, y: 5.6, w: 2.8, h: 4 }, SMALLER = 0.75, MEAN = 0.035; // m in the picture; how bright it is there on average
+export const CARD_LEAVES = {
+  cover: `float large = vKind > 1.5 || abs(vKind - ${PINE}) < 0.05 ? 0.0 : smoothstep(0.9, 0.45, min(px.x, px.y)) * (vKind > 0.9 ? 0.6 : 1.0), leaves = 0.0; // not on needles; a birch has smaller leaves
+  if (large > 0.0) {
+    vec2 on = abs(fract((mat2(0.8, 0.6, -0.6, 0.8) * vMetres.xy + vMetres.z * vec2(1.7, 2.3)) / vec2(${(2 * PATCH.w * SMALLER).toFixed(2)}, ${(2 * PATCH.h * SMALLER).toFixed(2)})) * 2.0 - 1.0) - 0.5; // to and fro
+    vec4 patch_ = texture2D(uCards, vec2(${((0.5 + PATCH.x / WIDE) / VIEWS).toFixed(5)}, ${((FULL_ROW + (PATCH.y - FOOT) / HIGH) / SPECIES.length).toFixed(5)}) + on * vec2(${(PATCH.w / WIDE / VIEWS).toFixed(5)}, ${(PATCH.h / HIGH / SPECIES.length).toFixed(5)}));
+    leaves = large * clamp(dot(patch_.rgb * patch_.rgb, vec3(0.3333)) * patch_.a / ${MEAN} - 1.0, -1.0, 1.2);
+  }`,
+  least: '0.5 - 0.25 * leaves',
+  sun: '',
+  after: 'diffuseColor.rgb *= 1.0 + 0.75 * leaves * step(tone.r, tone.g); // not on the bark, which has more red than green',
+};
 
 /** The sun as the picture has it, in the place of what the normal gave. Against the sun, leaves glow yellower. */
 export const CARD_SUN = `#include <lights_fragment_end>

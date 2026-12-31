@@ -7,7 +7,8 @@ const CLAY = '#c9774f', RED = '#8f3a35', BROWN = '#6a4a44', GREY_BROWN = '#6f605
 /** Tan brick of the 1940s with a stack of balconies. */
 const tan = (balcony, sheet) => ({ style: LAMELLA, walls: ['#9a8968'], brick: 1, foot: [3.6, '#6f675c'], roof: 'gabled', sheet, balcony: { cols: [balcony], every: 2, from: 1, long: 1 } });
 /** A long block of the 1970s: brick, a pale top floor set back from the edge, a flat roof. */
-const block = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'flat', felt: PALE, cap: '#d9d8d0', set: [2.8, 1.6, '#c3c8c8'], balcony: { cols: [balcony], every: 3, min: 14 }, ...more });
+const TOP = 2.8; // metres of the top floor that stands back
+const block = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'flat', felt: PALE, cap: '#d9d8d0', set: [TOP, 1.6, '#c3c8c8'], balcony: { cols: [balcony], every: 3, min: 14 }, ...more });
 
 export const LOOKS = {
   // Two floors of upright boards under tiles; the second house has a dark roof.
@@ -32,10 +33,14 @@ export const LOOKS = {
   skBrick: { style: STONE, walls: ['#9b7354'], brick: 1, seed: 91, sheet: GREY_BROWN },
   skDark: { style: STONE, walls: ['#83695a'], brick: 1, seed: 100, sheet: RED },
   // Annedal
-  anSlab: block('#80563e', '#dfe2e2', { felt: '#5a5f64' }),
+  anSlab: block('#80563e', '#dfe2e2', { felt: '#5a5f64', solar: { at: [ // two rows nearly from end to end, broken where the shafts stand
+    [-450, 1362.7, -444.1, 1355.9, 3.4, TOP], [-443.1, 1354.7, -440.5, 1351.7, 3.4, TOP], [-436.9, 1347.6, -429.6, 1339.3, 3.4, TOP], [-428.3, 1337.8, -424.7, 1333.6, 3.4, TOP], [-422.1, 1330.6, -419.1, 1327.2, 3.4, TOP], [-417.5, 1325.4, -414.8, 1322.3, 3.4, TOP], [-413.2, 1320.5, -409.3, 1315.9, 3.4, TOP], [-407.3, 1313.7, -400.7, 1306.2, 3.4, TOP],
+    [-445.7, 1363.7, -441.8, 1359.2, 2.8, TOP], [-435.5, 1352.7, -431.6, 1348.2, 3, TOP], [-430.3, 1346.7, -426.7, 1342.6, 3, TOP], [-420.4, 1335.4, -415.8, 1330.1, 3, TOP], [-414.5, 1328.6, -411.9, 1325.6, 3, TOP], [-405.3, 1318.1, -401.3, 1313.6, 3, TOP], [-400, 1312.1, -395.4, 1306.8, 3, TOP],
+    [-451.1, 1364.8, -453, 1373.6, 3.6, TOP], [-453.7, 1376.5, -454.8, 1381.4, 3.6, TOP], [-456.3, 1384.3, -459.9, 1398, 3.6, TOP], [-447.7, 1367.7, -449.2, 1374, 2.8, TOP], [-453.1, 1385.8, -454.3, 1390.1, 2.6, TOP], [-455, 1392, -456.2, 1396.6, 2.6, TOP],
+    [-461.1, 1400.6, -457.8, 1406.8, 4.2, TOP], [-454.2, 1408.8, -440.4, 1416.8, 3.2, TOP], [-437.5, 1418.6, -433.6, 1420.9, 3.2, TOP], [-432.6, 1422.1, -429.6, 1423.9, 3, TOP]] } }),
   anBrown: { style: LAMELLA, walls: ['#7f5a44'], brick: 1, roof: 'flat', felt: '#5f5a57', cap: '#d9d8d0', balcony: { cols: ['#d8d6cc'], every: 3, min: 14 } },
-  anYellow: block('#a59377', '#e4e5e2', { bands: { col: '#5d4a45', from: 0.16, to: 0.27 }, cap: '#3f3a38' }), // its arm on columns is a model, landmarks/annedal-slabs.js
-  anTan: block('#978060', '#cfc6a6'),
+  anYellow: block('#a59377', '#e4e5e2', { bands: { col: '#5d4a45', from: 0.16, to: 0.27 }, cap: '#3f3a38', solar: { at: [[-492.6, 1348.8, -503, 1388.4, 3.2, TOP], [-509.1, 1407.5, -519.7, 1447.7, 3.2, TOP]] } }), // its arm on columns is a model, landmarks/annedal-slabs.js
+  anTan: block('#978060', '#cfc6a6', { solar: { at: [[-318.8, 1341.1, -319.6, 1358.5, 3, TOP], [-320.6, 1358.8, -321.2, 1370.8, 5, TOP], [-320.8, 1371.3, -321.2, 1381.3, 3, TOP], [-322.5, 1381.5, -322.7, 1387.7, 4.8, TOP], [-325.4, 1399.6, -341.6, 1411.4, 3, TOP], [-342.6, 1411.7, -358.0, 1422.9, 3.8, TOP]] } }),
   anTiled: { style: LAMELLA, plain: 1, walls: ['#b08258'], brick: 1, roof: 'gabled', felt: CLAY },
 };
 

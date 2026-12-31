@@ -80,6 +80,8 @@ export class Table extends Grid {
     if (k === this.lastKey) this.lastKey = NaN;
     this.end += this.width;
   }
+  /** Everything is in: gives back the room for more. add() still works. */
+  trim() { if (this.end) { this.data = this.data.slice(0, this.end); this.next = this.next.slice(0, this.end / this.width); } }
   at(x, z) {
     const ix = Math.floor(x / this.cell), iz = Math.floor(z / this.cell), k = this.key(ix, iz);
     if (k !== this.lastKey) { this.last = this.map.has(k) ? this.collect(ix, iz, ix, iz) : EMPTY; this.lastKey = k; }
