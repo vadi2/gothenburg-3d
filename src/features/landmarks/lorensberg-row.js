@@ -1,4 +1,4 @@
-// "Engelska längan", Dicksonsgatan 2 to 12: six town houses in one row that Arvid Bjerke drew and built from 1914 to 1916 for himself and five neighbours, after the English garden towns. The tall gable is his own house.
+// "Engelska längan", Dicksonsgatan 2 to 12: six town houses in one row that Arvid Bjerke drew and built in 1914 and 1915 for himself and five neighbours, after the English garden towns. The tall gable is his own house.
 // After docs/reference/lorensbergs-villastad.md: the photographs of every house in the city's detailed plan, eaves and bays from its base map, dormers, chimneys and ridges from the aerial photo of 2025.
 // Guesses: a low building on the lane in the base map is left out, for the path there would run into it; the windows on the lane in the east, which only one photograph shows; how steep the roofs are; the south gable; which gates are of boards.
 // Local frame: x along the row from Skyttegatan to the south, z to the gardens on Dicksonsgatan. y = 0 lies 33 m over the sea, about the level of the gardens; the lane is 4 m lower.
@@ -38,7 +38,7 @@ function build(p, f, drop, ground) {
   for (const t of [20.2, 46.2]) crossGable(f, win, t, M);
   for (const [a, b] of [[8.3, PARTY[0]], [PARTY[0], PARTY[1]], [PARTY[1], PARTY[2]], [PARTY[2], 50.5]]) f.drain({ a: [b, 13.7], b: [a, 13.7], n: [0, 1], len: b - a }, 0.25, ground(b, 14) - 0.1, 6.7, { out: 0.1, hex: PIPE });
   win(R.S, [10.2, 12.8, 15.4, 19.2, 21.8, 24.6, 27.2, 29.8, 32.2, 35, 37.7, 40.4, 42.6, 45.6, 48.4], 4.25, 1.1, 1.6);
-  win(R.S, [10.3, 24.4, 33.9, 41.4], 0.45, 1.25, 2.45, { bars: [2, 4] }); win(R.S, [12.6, 14.6, 16.6, 43.2, 45.2], 1, 1.15, 1.75);
+  win(R.S, [10.3, 24.4, 32.2, 41.4], 0.45, 1.25, 2.45, { bars: [2, 4] }); win(R.S, [12.6, 14.6, 16.6, 42.8, 45.2], 1, 1.15, 1.75);
   for (const [t0, t1, out, n] of BAYS) bay(f, R.S, t0, t1, out, n, ground((t0 + t1) / 2, 15.5) - 0.5, 3.45, [[0.95, 1.75]]);
   win(R.N, [10, 12.6, 15.2, 24.6, 27.2, 29.8, 32.4, 35.6, 38.2, 41], 4.1, 1.05, 1.5); win(R.N, [10, 15.2, 24.6, 35.6, 41, 49], 0.8, 1.1, 1.7); win(R.N, [12.6, 27.4, 38.2], 0.1, 1.2, 3.1, { arch: true, bars: [2, 5] }); win(R.N, [10, 15.4, 18.7, 24.4, 37.4, 41, 49], -2.35, 1, 1.15);
   door(f, R.N, 12.7); door(f, R.N, 21.4); door(f, R.N, 39.4); door(f, R.N, 44.9);
@@ -49,7 +49,7 @@ function build(p, f, drop, ground) {
   const S = roof(f, LENGTH, { t0: 50.5, t1: 70, d0: 0.3, d1: 14.4, y0: 6.6, ridge: [7.35, 12.8] });
   for (const t of [54.4, 60.3, 65.4]) lucarne(f, S, LENGTH, t, 12.7, [0, 1], 1.35, 1.2, GREEN, GREEN, { round: 0.36, rise: 0.02 });
   for (const t of [54.6, 63.5]) lucarne(f, S, LENGTH, t, 2, [0, -1], 1.2, 1.2, CREAM, TILE);
-  win(L.S, [52.4, 55.2, 58, 60.8, 63.6, 66.6], 4, 1.1, 1.6); win(L.S, [52.6, 55.4, 63.4, 66.6], 0.8, 1.2, 1.9);
+  win(L.S, [52.4, 55.2, 58, 60.8, 63.6, 66.6], 4, 1.1, 1.6); win(L.S, [51.9, 55.4, 63.4, 66.6], 0.8, 1.2, 1.9);
   f.window(...pair(L.S(59.4, 0)), 0, 1, f.threshold(59.4, 14.4, 0, 1, 1.5), 1.25, 2.5, { glass: OAK, frame: HEAD, fw: 0.2, out: 0.03, arch: true, depth: 0.35 });
   for (const t of [57.4, 61.4]) { f.window(...pair(L.S(t, 0)), 0, 1, 1.35, 0.5, 1, { glass: HEAD, frame: BRICK, fw: 0.05, out: 0.02, arch: true, bars: [0, 0], depth: 0.22 }); } // niches
   win(L.N, [53, 56, 59, 62, 65, 68], 4, 1.05, 1.5); win(L.N, [53, 56, 62, 65, 68], 0.7, 1.1, 1.7); win(L.N, 59, 0, 1.2, 3.1, { arch: true, bars: [2, 5] }); win(L.N, [53, 56, 62, 65, 68], -2.6, 1, 1.15); door(f, L.N, 59.2);
@@ -61,7 +61,7 @@ function build(p, f, drop, ground) {
   for (const [P, a, b, y] of [[G.S, -3, 8.3, 3.5], [G.W, 0.5, 14.7, 3.5], [L.S, 50.5, 70, 3.3], [R.S, 8.3, 50.5, 3.72]]) if (P !== R.S && P !== G.W) field(f, P, HEAD, a, b, y, y + 0.12, 0.014);
 
   // The gardens.
-  gardens(p, f, ground);
+  gardens(f, ground);
 }
 
 const pair = ([x, , z]) => [x, z];
@@ -74,16 +74,16 @@ function crossGable(f, win, t, M) {
   win(R.N, t, 6.9, 0.9, 1.2, { proud: 0.03 }); win(R.N, [t - 0.75, t + 0.75], 4.1, 0.95, 1.5); win(R.N, t, 0.8, 1.5, 1.7);
 }
 
-const CROSSWALLS = [[-2.8, 14.7], [7.6, 14.7], [21.6, 16.6], [34, 13.8], [43.8, 13.8], [53, 14.4], [69.8, 14.4]];
-function gardens(p, f, ground) {
-  gardenWall(p, f, ground, [69.8, WALL], [-2.8, WALL], { gates: [[72.6 - 57.6, 1.3], [72.6 - 47.5, 1.3], [72.6 - 45, 1.3], [72.6 - 32.6, 1.3], [72.6 - 25, 1.3], [72.6 - 13, 1.3], [72.6 - 6, 1.3]].map(([t, w], i) => [t, w, i % 3 === 1 ? 'iron' : 'boards']) });
-  for (const [x, z] of CROSSWALLS) gardenWall(p, f, ground, [x, z + 0.05], [x, WALL], { high: x < 0 || x > 60 ? 2.1 : 1.85 });
+const CROSSWALLS = [[-2.8, 14.7], [7.6, 14.7], [21.6, 15.1], [34, 13.8], [43.8, 13.8], [53, 14.4], [69.8, 14.4]];
+function gardens(f, ground) {
+  gardenWall(f, ground, [69.8, WALL], [-2.8, WALL], { gates: [[72.6 - 57.6, 1.3], [72.6 - 47.5, 1.3], [72.6 - 45, 1.3], [72.6 - 32.6, 1.3], [72.6 - 25, 1.3], [72.6 - 13, 1.3], [72.6 - 6, 1.3]].map(([t, w], i) => [t, w, i % 3 === 1 ? 'iron' : 'boards']) });
+  for (const [x, z] of CROSSWALLS) gardenWall(f, ground, [x, z + 0.05], [x, WALL], { high: x < 0 || x > 60 ? 2.1 : 1.85 });
   const shed = rect(39.4, 42.2, 22.9, 25.6), y = ground(40.8, 24); f.walls(shed, y - 0.4, y + 2.1, BRICK); f.hip(39.4, 42.2, 22.9, 25.6, y + 2.1, y + 3.1, TILE, { over: 0.25 });
 }
 
 const strip = ([x, z]) => rect(x - 0.18, x + 0.18, z, WALL);
 export default [{
-  name: 'Engelska längan', at: [900, 1254.8], origin: [883.9, 1221.6], heading: -52.9, sea: 33, fine: true, open: true,
+  name: 'Engelska längan', at: [900, 1254.8], origin: [883.9, 1221.6], heading: -52.9, sea: 33, open: true,
   solids: [HEADHOUSE, ROW, END, ...BAYS.map(([a, b, d]) => rect(a, b, 13.7, 13.7 + d)), rect(2.9, 7, 14.7, 16.1), rect(-2.8, 69.8, WALL - 0.18, WALL + 0.18), ...CROSSWALLS.map(strip), rect(39.4, 42.2, 22.9, 25.6)],
   build,
 }];

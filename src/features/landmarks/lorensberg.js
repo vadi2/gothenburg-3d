@@ -29,7 +29,7 @@ export function windows(f, ground, base = SASH) {
 /**
  * A saddle or hipped roof. It runs along `t`, and `d` goes across; `P(t, y, d)` says where that is.
  * o: t0, t1, d0, d1 = the walls; y0, y1 = the eaves at d0 and d1; ridge = [d, y]; hips = [m, m] how far the ridge stops short of each end, 0 = a gable of `wall`; over = eaves, verge = at the gables.
- * Returns { y(d), top }: the height of the roof over a point.
+ * Returns { y(d), k(d) }: the height of the roof at depth d, and how steep it is there.
  */
 export function roof(f, P, { t0, t1, d0, d1, y0, y1 = y0, ridge: [dr, yr], hips = [0, 0], over = 0.45, verge = 0.18, tile = TILE, wall = BRICK, trim = PIPE }) {
   const across = (s) => { const a = P(0, 0, 0), b = P(0, 0, s); return [b[0] - a[0], 0, b[2] - a[2]]; }, endways = (s) => { const a = P(0, 0, 0), b = P(s, 0, 0); return [b[0] - a[0], 0, b[2] - a[2]]; };
@@ -47,6 +47,7 @@ export function roof(f, P, { t0, t1, d0, d1, y0, y1 = y0, ridge: [dr, yr], hips 
       const low = Math.min(y0, y1) - 0.6;
       if (wall) { f.tri(wall, P(t, y0, d0), P(t, y1, d1), P(t, yr - 0.02, dr), endways(s)); f.tri(wall, P(t, low, d0), P(t, low, d1), P(t, y1, d1), endways(s)); f.tri(wall, P(t, low, d0), P(t, y1, d1), P(t, y0, d0), endways(s)); }
       for (const [d, y] of [[e0, l0], [e1, l1]]) { f.quad(tile, P(edge, y - 0.12, d), P(edge, yr - 0.14, dr), P(edge, yr, dr), P(edge, y, d), endways(s)); f.quad(HEAD, P(edge, y - 0.12, d), P(edge, yr - 0.14, dr), P(t, yr - 0.14, dr), P(t, y - 0.12, d), DOWN); }
+      for (const [e, w, y, v] of [[e0, d0, l0, y0], [e1, d1, l1, y1]]) f.tri(CREAM, P(t, y - 0.12, e), P(t, y - 0.12, w), P(t, v, w), endways(s)); // the end of the eaves
     }
   }
   f.quad(tile, P(ra, yr + 0.06, dr - 0.13), P(rb, yr + 0.06, dr - 0.13), P(rb, yr + 0.06, dr + 0.13), P(ra, yr + 0.06, dr + 0.13), UP); // ridge tiles
@@ -65,7 +66,7 @@ export function lucarne(f, R, P, t, d, n, w, h, hex, lid, o = {}) {
   }
 }
 
-/** A bay from t0 to t1 before wall `P`, `out` metres deep, in `n` flat sides (more make it round), with a window [sill, height] in each side, and a lid of sheet with a pale edge. Returns its ring for `solids`. */
+/** A bay from t0 to t1 before wall `P`, `out` metres deep, in `n` flat sides (more make it round), with a window [sill, height] in each side, and a lid of sheet with a pale edge. */
 export function bay(f, P, t0, t1, out, n, foot, top, rows, { wall = BRICK, lid = GREEN, edge = CREAM, slim = 0.3, sash = SASH } = {}) {
   const m = (t0 + t1) / 2, hw = (t1 - t0) / 2, pts = n === 3 ? [[t0, 0], [t0 + out * 0.75, out], [t1 - out * 0.75, out], [t1, 0]] : range(n + 1).map((i) => { const a = (i / n) * Math.PI; return [m - Math.cos(a) * hw, Math.sin(a) ** 0.8 * out]; });
   const at = (i, y, d = 0) => { const [t, o] = pts[i], v = [t - m, o]; const l = Math.hypot(...v) || 1; return P(t + (v[0] / l) * d, y, o + (v[1] / l) * d); };
@@ -77,7 +78,6 @@ export function bay(f, P, t0, t1, out, n, foot, top, rows, { wall = BRICK, lid =
     f.quad(edge, at(i, top - 0.18, 0.14), at(i + 1, top - 0.18, 0.14), at(i + 1, top + 0.04, 0.14), at(i, top + 0.04, 0.14), N); f.quad(edge, at(i, top - 0.18, 0.14), at(i + 1, top - 0.18, 0.14), at(i + 1, top - 0.18), at(i, top - 0.18), DOWN);
     f.tri(lid, at(i, top + 0.04, 0.14), at(i + 1, top + 0.04, 0.14), P(m, top + 0.32, 0), [N[0], 3, N[2]]);
   }
-  return pts.map(([t, d]) => { const v = P(t, 0, d); return [v[0], v[2]]; });
 }
 
 /** A chimney stack of brick with a corbelled head and a lid of sheet. */
@@ -88,28 +88,26 @@ export function stack(f, x, z, y0, y1, w = 1.3, d = 0.8, hex = BRICK) {
 
 /**
  * The garden wall from a to b: brick on a foot of granite under a small roof of tiles. Its top is level over stretches of about 6 m and steps with the ground. `gates` = [metres from a, width].
- * Returns the outlines that stop a bicycle, gates too: they are shut.
  */
-export function gardenWall(p, f, ground, a, b, { high = 2.1, thick = 0.36, gates = [], hex = BRICK, step = 6, cap = TILE, level = null } = {}) {
+export function gardenWall(f, ground, a, b, { high = 2.1, thick = 0.36, gates = [], hex = BRICK, step = 6, cap = TILE } = {}) {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], n = [u[1], -u[0]], P = board(a, u, n), at = (t) => ground(a[0] + u[0] * t, a[1] + u[1] * t), h = thick / 2;
   const box = (t0, t1, y0, y1, e, tone) => { ledge(f, P, tone, t0, t1, y0, y1, e, -e); f.quad(tone, P(t0, y0, -e), P(t1, y0, -e), P(t1, y1, -e), P(t0, y1, -e), n.map((v) => -v).toSpliced(1, 0, 0)); };
   const cuts = [0, ...gates.flatMap(([t, w]) => [t - w / 2, t + w / 2]), len];
   for (let i = 0; i < cuts.length; i += 2) {
     const [s0, s1] = [cuts[i], cuts[i + 1]], m = Math.max(1, Math.round((s1 - s0) / step));
     for (const j of range(m)) {
-      const t0 = s0 + ((s1 - s0) * j) / m, t1 = s0 + ((s1 - s0) * (j + 1)) / m, gs = [t0, (t0 + t1) / 2, t1].map(at), top = level ?? Math.max(...gs) + high, foot = Math.min(...gs) - 0.4;
+      const t0 = s0 + ((s1 - s0) * j) / m, t1 = s0 + ((s1 - s0) * (j + 1)) / m, gs = [t0, (t0 + t1) / 2, t1].map(at), top = Math.max(...gs) + high, foot = Math.min(...gs) - 0.4;
       box(t0, t1, foot, top, h, hex); box(t0, t1, foot, Math.min(...gs) + 0.35, h + 0.04, GRANITE);
       for (const s of [-1, 1]) f.quad(cap, P(t0 - 0.04, top - 0.05, s * (h + 0.14)), P(t1 + 0.04, top - 0.05, s * (h + 0.14)), P(t1 + 0.04, top + 0.2, 0), P(t0 - 0.04, top + 0.2, 0), [n[0] * s, 1.6, n[1] * s]), f.quad(cap, P(t0 - 0.04, top - 0.05, s * (h + 0.14)), P(t1 + 0.04, top - 0.05, s * (h + 0.14)), P(t1 + 0.04, top - 0.05, s * h), P(t0 - 0.04, top - 0.05, s * h), DOWN);
       for (const [t, s] of [[t0 - 0.04, -1], [t1 + 0.04, 1]]) f.tri(cap, P(t, top - 0.05, h + 0.14), P(t, top - 0.05, -h - 0.14), P(t, top + 0.2, 0), [u[0] * s, 0, u[1] * s]);
     }
   }
   for (const [t, w, kind = 'boards'] of gates) {
-    const y = at(t), top = (level ?? y + high) + 0.25;
+    const y = at(t), top = y + high + 0.25;
     for (const s of [-1, 1]) { const c = t + s * (w / 2 + 0.2); box(c - 0.28, c + 0.28, y - 0.5, top, h + 0.1, hex); box(c - 0.36, c + 0.36, top, top + 0.14, h + 0.18, STEP); }
     if (kind === 'boards') box(t - w / 2 + 0.08, t + w / 2 - 0.08, y + 0.08, y + 1.85, 0.04, OAK);
     else { for (const v of [0.12, 1.45]) box(t - w / 2 + 0.08, t + w / 2 - 0.08, y + v, y + v + 0.05, 0.025, IRON); const k = Math.round(w / 0.14); for (const i of range(k)) { const s = t - w / 2 + 0.12 + ((w - 0.24) * i) / (k - 1); box(s - 0.012, s + 0.012, y + 0.1, y + 1.65, 0.012, IRON); } }
   }
-  return [[P(0, 0, h), P(len, 0, h), P(len, 0, -h), P(0, 0, -h)].map(([x, , z]) => [x, z])];
 }
 
 /** A plinth of rough red granite along `P` from t0 to t1, which follows the ground. */
@@ -129,7 +127,7 @@ export function door(f, P, t, w = 1.15, h = 2.5) {
 /** The lowest ground round a ring, and a little deeper: where its walls begin. */
 export const footing = (ground, ring) => Math.min(...ring.map((v) => ground(...v))) - 0.6;
 
-/** A terrace of masonry before a house: `line` = its outer edge, [x, z] from left to right seen from the garden, starting and ending at the house. Returns its ring. */
+/** A terrace of masonry before a house: `line` = its outer edge, [x, z] from left to right seen from the garden, starting and ending at the house. */
 export function terrace(f, ground, line, y, { wall = GRANITE, floor = STEP, rim = STEP, rail = null, post = null } = {}) {
   const foot = footing(ground, line);
   for (const i of range(line.length - 1)) {
@@ -141,5 +139,4 @@ export function terrace(f, ground, line, y, { wall = GRANITE, floor = STEP, rim 
     if (post) for (const t of i ? [0] : []) { const [x, , z] = P(t, 0, -0.18), r = [[x - 0.24, z - 0.24], [x + 0.24, z - 0.24], [x + 0.24, z + 0.24], [x - 0.24, z + 0.24]]; f.walls(r, y, y + 1.08, post); f.band(r, y + 1.02, y + 1.14, 0.06, rim); f.quad(rim, ...r.map(([p, q]) => [p, y + 1.14, q]), UP); }
   }
   const m = [(line[0][0] + line.at(-1)[0]) / 2, line[0][1]]; for (const i of range(line.length - 1)) f.tri(floor, [m[0], y, m[1]], [line[i][0], y, line[i][1]], [line[i + 1][0], y, line[i + 1][1]], UP);
-  return line;
 }
