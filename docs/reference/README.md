@@ -334,6 +334,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [linnegatan.md](linnegatan.md) | Brick fronts with towers, onion domes and gables behind front gardens, house by house; hardly any white plaster |
 | [haga.md](haga.md) | Block by block: which houses are wood, brick, plaster or landshövdingehus, their floors and years |
 | [pustervik.md](pustervik.md) | The three blocks between the canal and Norra Allégatan: Adventskyrkan, the cinema corner, the houses of 1860 and 1870 |
+| [jarntorget-brick.md](jarntorget-brick.md) | The brick house with three turrets on Järntorget: floors, stripes, gables, balconies, heights measured in a photo from the air |
 | [roda-bryggan.md](roda-bryggan.md) | Three new houses of 2022 by the canal at Järntorget, in stone, plaster and brick, floor by floor; the warehouse of 1859 beside them close up |
 | [handelshogskolan.md](handelshogskolan.md) | The school of business: a new house of grey concrete where the brick wings stood, the marble tower beside it, pale houses of 1995 round the yard |
 | [kommendantsangen.md](kommendantsangen.md) | Block by block between Linnégatan and Övre Husargatan, and the red and yellow brick houses along Carl Grimbergsgatan |
