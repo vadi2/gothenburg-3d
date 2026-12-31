@@ -98,8 +98,8 @@ function paint() {
   return canvas;
 }
 
-/** One mesh for all `art` of a sculptor, at height y. Empty until the camera is within 500 m. */
 let sheet = null; // painted once, for whoever comes near first
+/** One mesh for all `art` of a sculptor, at height y. Empty until the camera is within 500 m. */
 export function artMesh(ctx, art, y) {
   const { THREE } = ctx, geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(art.pos, 3));
