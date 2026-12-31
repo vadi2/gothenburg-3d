@@ -48,7 +48,19 @@ Looking west with the north side on the right. **Placed on 31 December**: the oc
 - **Asphalt from wall to wall**, dull grey, patched, white bay marks. The game has pale slabs with setts on this stretch; the photo is older than the map, so not certain.
 - Bikes stand in a loose bunch against a planter, not in a rack.
 
-**Order by effect:** the banded ground floor and the green box (row 338); the board fence. The rest of the old list (offices, fire station, red roofs, fire walls) is done. The corners on [Linnégatan](linnegatan.md) have their own page.
+## Andra Långgatan 7 and 9, looking east ([lang-andra], October 2023, row 340)
+Photo from the south pavement by the pub at no. 8 ([goteborg.com](https://www.goteborg.com/en/places/dansken) has the address), after rain. Placed by the slate mansard, the office at Järntorget and the length of the fronts: about -1012,886 facing yaw 80 (a).
+*Game*: Standard on 4255c2b0d, -1014,887 facing yaw 81, and -985,925 from 45 m up facing yaw 8. The office at the end of the street, the narrow line of houses and the three-part pavement (setts, slabs, setts) are right.
+- **No. 9, (-986,863), is yellow brick, not cream plaster**: `#dec7a5` in soft light, smooth joints, **three floors** (ground floor and two above). Tall narrow windows with flat arched tops, white frames, thick brown sills on small brick pieces, **no white surrounds**. A moulded brick band under the upper windows, and
+  under the red roof a cornice of small brick teeth with a row of small dark square openings, one over each window. The last 3 m or so at both ends stand out a little, with a downpipe in the joint. Ground floor smooth, white-grey `#b3b1a2`, with plain doors, one dark red; towards the west a bar with a red wooden front under a long black awning. The aerial photo of 2025 shows
+  seven or eight small roof lights and no dormers; the game has four dormers.
+- **No. 7, (-968,851), has a steep mansard of blue-grey sheet towards the street with seven dormers, each under its own tall pointed cap with a spike** (counted in the aerial photo of 2025; one photo from the side shows the same row). Their fronts are pale yellow with arched windows. Above the steep part the roof is nearly flat, `#9dafbf`.
+  The front is pale stone-coloured, `#dcccb7`, with brick between: two floors of windows in pairs with heavy caps, joints at the corners and in the middle, shop windows below in dark red frames. *Game*: smooth cream plaster with three even rows of small windows, a plain hipped roof, no dormers.
+- **Its bare side stands over no. 9**: pale warm grey `#c6c1bb`, no windows, from the street to the back, following the mansard's bend, edged in the same blue-grey sheet. No. 7's cornice is about a tenth higher above the street than no. 9's (a, from the photo). *Game*: no. 7 is lower (13.4 m against 14.3) and no side wall shows. The step matters more than the metres.
+- East of them pale plaster houses with red roofs and dormers, as in the game.
+- **The street**: asphalt, grey-brown, a short row of yellow dashes along the southern kerb.
+
+**Order by effect:** the banded ground floor and the green box (row 338); the brick house and the mansard with seven dormers (row 340); the board fence. The rest of the old list (offices, fire station, red roofs, fire walls) is done. The corners on [Linnégatan](linnegatan.md) have their own page.
 
 Compared in Standard from -858,857; -1085,894; -905,937; -1008,955; -1185,988; -1000,1027; -1240,843; -1085,808; -1150,1050; -1065,806; -1024,975 and from -1040,1230 at 170 m up. In Cinematic only from -858,857 (Andra Långgatan from Järntorget): the same cream corner houses over red brick, with better light and asphalt.
 
