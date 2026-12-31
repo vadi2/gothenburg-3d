@@ -20,7 +20,7 @@ export const LOOKS = {
     { kind: 'flowers', to: [0.28, -0.96], near: [-267, -460], wall: '#e2d8c2', seed: 11 }, { kind: 'stair', near: [-265, -456], hex: '#6e3529' }] },
   // Grönsakstorget: one outline on the map, three houses.
   moatHotel: { style: STONE, walls: ['#dfddd6'], plain: 1, seed: 85, hall: 4, sheet: '#93a89b', dormers: 0, art: [{ kind: 'hotel', to: [0.45, -0.89] }] },
-  moatNeighbour: { style: STONE, walls: ['#dccfae'], plain: 1, seed: 101, hall: 4, sheet: '#a5cdb9', dormers: 0, corners: '#cfccc3', foot: [4.6, '#cdcac2', 0, 0, 1] },
+  moatNeighbour: { style: STONE, walls: ['#dccfae'], plain: 1, seed: 101, hall: 4, sheet: '#8c7672', dormers: 0, corners: '#cfccc3', foot: [4.6, '#cdcac2', 0, 0, 1] },
   moatLow: { style: STONE, walls: ['#d3d0c8'], plain: 1, seed: 110, hall: 4, sheet: '#a5cdb9' },
   // The street east of it: a smooth white house round a small yard, round dormers in a green roof; then the store on Kungstorget and its rebuilt corner of the 1980s.
   basarWhite: { style: LAMELLA, walls: ['#dbdad5'], plain: 1, sober: 2, seed: 85, hall: 4, roof: 'mansard', sheet: '#a9cdb6', dormers: 0, grounded: 2, noPlant: 1, art: [{ kind: 'lucarnes', to: [-0.89, -0.46], min: 10, hex: '#a9cdb6', every: 2.4, w: 1.1, h: 1.2, back: 0.6, y: 0.3, deep: 2 }] },

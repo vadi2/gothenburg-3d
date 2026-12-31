@@ -18,7 +18,8 @@ export const LOOKS = {
   squareWhite: stone('#dedbd3', 3, { roof: 'mansard', sheet: MINT, dormers: 1 }),
   squareTiles: stone('#e6e2d8', 3, { roof: 'flat', noPlant: 1, art: [[[0.97, -0.25], 18, 20.2, 8], [[0.76, 0.64], 6, 6.7, 3]].map(([to, min, long, n]) => tallAndSmall(to, min, Array.from({ length: n }, (_, i) => ((i + 0.5) * long) / n))) }),
   squareYard: stone('#d9bd80', 2, { roof: 'flat', felt: '#a9544f' }),
-  squareBlack: stone('#eed9bc', 2, { roof: 'flat', skirt: [1.1, 2.5, '#b7c4b0', 0], sheet: '#e6dfda', eaves: 0.25, dormers: 0, stack: 0, noPlant: 1, art: [...SIDES.map((to) => ({ kind: 'checks', to, min: 12, hex: '#846c70', inset: 1.1, rise: 2.5, over: 0.25 })), ...SIDES.map((to) => dormers(to, '#3a4046', 3.9, { back: 0.35, deep: 1.6, w: 1.2, h: 1.25, y: 0.65, arch: 0.45 }))] }),
+  squareBlack: stone('#e6cd94', 2, { ...foot('#dfc68e', 0, 3.8), roof: 'flat', skirt: [1.3, 2.7, '#a9b8a4', 0], sheet: '#33373c', tiled: 1, eaves: 0.4, dormers: 0, stack: 0, noPlant: 1, art: [[SIDES[0], 35.4, 11], [SIDES[1], 17.8, 6], [SIDES[2], 17.7, 6], [[-0.79, -0.61], 35.5, 11]].flatMap(([to, L, n]) => [
+    { kind: 'rows', to, min: L - 1, wall: '#e6cd94', foot: 3.8, frame: '#5d6b4a', rows: [{ y: 5.85, w: 1.05, h: 1.7, at: Array.from({ length: n }, (_, i) => ((i + 0.5) * L) / n) }], ledges: [[3.8, 0.22, 0.16], [7.3, 0.45, 0.4]] }, dormers(to, '#3a4046', 3.9, { back: 0.35, deep: 1.6, w: 1.2, h: 1.25, y: 0.65, arch: 0.45, min: L - 1 })]) }),
   // Molinsgatan: a low extension along a house, under one slope of the same red sheet.
   leanRed: stone('#d8d2c4', 1, { roof: 'lean_to', falls: [60000, -80000], sheet: '#b5605a', dormers: 0, sober: 1, shut: 1 }),
 };

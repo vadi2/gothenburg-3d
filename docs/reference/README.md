@@ -214,6 +214,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [museum-theatre-moat-from-above.md](museum-theatre-moat-from-above.md) | The World Culture Museum is glass and blank concrete, 24 m, with a blue, violet and pink playground; the theatre has steel S doors in black stone; from the air the real city is clear at 1 km |
 | [botanic-pool-ship-hotel.md](botanic-pool-ship-hotel.md) | The Botanical garden's pool with its stone rim, steps and hornbeam walls; a three-masted ship and white sheds at Eriksberg; a glass-fronted hotel at Kungstorget; two-coloured brick in Haga |
 | [botanical-entrance-glasshouses.md](botanical-entrance-glasshouses.md) | The Botanical Garden's six new glasshouses with the height of each part, its paved entrance, the motorway's missing barrier there, the white ship south of Stenpiren |
+| [drottninggatan.md](drottninggatan.md) | Eighteen houses inside the moat, one by one, from the National Heritage Board's photos: Drottninggatan 11 to 35, the bank and the insurance house without shops, the old cinema that was missing |
 | [kvarteret-varnamo.md](kvarteret-varnamo.md) | The department store's block on Östra Hamngatan is six houses, not one: where to cut, how high, which stone |
 | [kungsgatan-rebuilt.md](kungsgatan-rebuilt.md) | Strömshuset, white with bands of windows and copper floors on top, the bank beside it; Hernhutaren's red metal roofs behind old fronts; Kochska huset opposite the cathedral, bare old brick |
 | [kvarteret-johanna.md](kvarteret-johanna.md) | The block east of Fredsgatan as finished in 2026, house by house from straight photos: five colours of brick, round arches with copper, art tiles, the corner house of 1887 with its red roof |
@@ -490,6 +491,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | The moat from the air | 160,-138, 317 m up | Clear since #1112; belts of trees along Nya Allén, single trees towards the moat | museum-theatre-moat-from-above |
 | Kungsportsplatsen | 141,321 | The long house is right since #1157, the low trees since #1278; the glass-fronted hotel at Kungstorget is right since #1204; the paving is the wrong way round (row 177) | curiosa-artilleriet-old-library, botanic-pool-ship-hotel, squares-and-gardens-from-above, busy-places-from-above |
 | Kungstorget | 95,570, 75 m up, facing 340 | Hall, cars, orange seats and café tables right; the half-ring of old trees and its wall are missing (row 181) | flat-roofs-and-kungstorget, busy-places-from-above |
+| Drottninggatan and its corners | -86,206; -50,198; 15,172 | Built after photos on 31 December: colours, windows, roofs, number for number | drottninggatan |
 | The department store's block | 99,214; 216,150 | All six houses built since #1289, their plaster with grain and stains and their marble with veins since | kvarteret-varnamo |
 | Corner of Avenyn and Vasagatan, 1882 | 462,722 | Right since T40 built it: four floors, gable, square dome | lorensbergsgatan |
 | Avenyn 18 and 20 | 496,785 | Right since T40 rebuilt them | lorensbergsgatan |
