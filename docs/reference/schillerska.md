@@ -20,4 +20,4 @@ Walls round the square from a panorama of all fronts and seven street views (s);
 | West side, from Vasagatan (7,1031) to (19,1100) | Stone below and red brick in upright fields above at the corner; white; yellow; ochre | The corner's front towards Vasagatan is as the one towards the square |
 | West side of Viktoriagatan, north from Vasagatan: (-12,970), (-12,949), (-26,930) | Yellow stone with heavy hoods over a grey cellar; pale pink; white (s) | |
 | Corner of Vasagatan east of the church (106,942), in `vasaplatsen.js` | Pale stone below, red brick between pale courses above (s) | How far up the stone goes |
-| All other houses: Viktoriagatan, Aschebergsgatan, south of Engelbrektsgatan | Roofs (o) | **Colour of the street fronts**: cream, white or pale yellow in turn, as most of the street has it. Their eaves are measured (h) |
+| All other houses: Viktoriagatan, Aschebergsgatan (those on Engelbrektsgatan: [gotabergsgatan.md](gotabergsgatan.md)) | Roofs (o) | **Colour of the street fronts**: cream, white or pale yellow in turn, as most of the street has it. Their eaves are measured (h) |
