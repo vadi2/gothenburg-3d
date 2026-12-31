@@ -11,7 +11,7 @@
 //                             line: { n, box, ink, ways: [{ to }, { to }] }, of public/data/tram-lines.json; way: 0 or 1, it goes to line.ways[way].to
 //   ctx.trams.lines           all lines, as above
 //   ctx.trams.platforms       [[x, y, letter]]: where trams stop, decimetres, y to the north
-//   ctx.trams.rounds          the way of each line: [{ n, len, steps }], see trams/lines.js
+//   ctx.trams.rounds          the way of each line: [{ n, len, steps, junctions }], see trams/lines.js and trams/junctions.js
 //   ctx.trams.onBell(fn)      fn({ x, z, reason: 'depart' | 'warning', tram }) - the bell hook
 //                             (nearby bells also ring through ctx.audio.tramBell when the audio feature is there)
 //   ctx.trams.at(x, z, pad)   the tram car covering a point, or null
@@ -26,6 +26,7 @@ import { bodyGeometry, dress } from './people-body.js';
 import { createBoarding } from './trams/boarding.js';
 import { ADVERTS, advertTexture } from './trams/adverts.js';
 import { farTracks, tramsBeyond } from './trams/beyond.js';
+import { clearJunction, findJunctions, touches } from './trams/junctions.js';
 import { rounds as roundsOf, wayAt } from './trams/lines.js';
 import { CAST_LIGHT, HANDED_OVER, HANDOVER, isRaised, lightFromAbove } from '../core/ground-light.js';
 
@@ -34,6 +35,7 @@ const CARS = 3, PITCH = 10, LENGTH = CARS * PITCH; // three 10 m modules
 const HALF_W = 1.32, HALF_L = PITCH / 2;
 const VMAX = 12, ACCEL = 1.1, BRAKE = 1.3;         // m/s, m/s2
 const LOOKAHEAD = 80;                              // must exceed VMAX^2 / (2 BRAKE)
+const BESIDE = 3.2;                                // m between two trams that are in each other's way
 const DECK_LOW = 0.11;                             // on a bridge the rails lie this much nearer to the deck (0.13, bridges.js)
 const RAIL_Y = 0.24;                               // rail top above heightAt (roads.js 0.18 + terrain-drape.js 0.06)
 const MAX_TURN = 1.1;                              // rad; sharper joints are switches taken backwards
@@ -66,6 +68,7 @@ export default {
 
     const { rounds, lost } = roundsOf(net, lines);
     for (const what of lost) console.warn(`trams: ${what}`);
+    findJunctions(rounds, LENGTH);
     share(rounds.map((r) => r.len), COUNT).forEach((count, k) => {
       const round = rounds[k], line = lines.find((l) => l.n === round.n), first = rand();
       round.count = count;
@@ -235,13 +238,9 @@ export default {
 
     /** Free track (m) in front of the tram: other trams, junctions to give way at, cars, the bike. */
     function clearAhead(t) {
-      let free = LOOKAHEAD;
-      const near = [];
-      for (const o of trams) {
-        if (o === t || o.state === 'away' || Math.hypot(o.x - t.x, o.z - t.z) > LOOKAHEAD + 2 * LENGTH) continue;
-        near.push(o);
-        free = Math.min(free, giveWay(t, o));
-      }
+      let free = clearJunction(t, trams, LOOKAHEAD);
+      // Not one whose front is beside ours, on a track next to this one: neither is ahead of the other, and both would wait for good.
+      const near = trams.filter((o) => o !== t && o.state !== 'away' && Math.hypot(o.x - t.x, o.z - t.z) <= LOOKAHEAD + 2 * LENGTH && Math.hypot(o.body[0] - t.body[0], o.body[1] - t.body[1]) > BESIDE);
       const p = ctx.mode === 'ride' ? ctx.player.position : null;
       const bike = p && Math.hypot(p.x - t.x, p.z - t.z) < LOOKAHEAD + LENGTH;
       // Cars give way to trams (traffic.js), but one in a queue may stand across the track, or drive ahead on it.
@@ -254,7 +253,7 @@ export default {
         sample(t, t.s + d, tmp);
         for (const o of near) for (let k = 0; k < o.body.length; k += 2) {
           const b = o.body, dx = b[k] - tmp.x, dz = b[k + 1] - tmp.z;
-          if (dx * dx + dz * dz > 3.2 * 3.2) continue; // body points are 5 m apart: 3.2 m covers the gaps
+          if (dx * dx + dz * dz > BESIDE * BESIDE) continue; // body points are 5 m apart: BESIDE covers the gaps
           // A tram facing us here is on the opposite track: pass it, however close that track is mapped.
           const i = Math.min(k, b.length - 4), hx = b[i] - b[i + 2], hz = b[i + 1] - b[i + 3];
           if (hx * tmp.dx + hz * tmp.dz < 0) continue;
@@ -279,45 +278,6 @@ export default {
       if (car && t.speed < 0.05) { if (t.carSince === null) t.carSince = clock; else if (clock - t.carSince > PATIENCE) t.pushOn = clock + 8; }
       else t.carSince = null;
       return free;
-    }
-
-    /** Where two planned paths meet or cross, whoever is closer goes first; the other waits before it. */
-    function giveWay(t, o) {
-      let bt = 0, free = LOOKAHEAD;
-      for (const e of t.path) {
-        for (const c of e.crossings) {
-          const d = bt + c.from - t.s;
-          if (d <= 0 || d > LOOKAHEAD) continue; // on it already, or too far away to care
-          let bo = 0;
-          for (const f of o.path) {
-            const od = bo + c.otherFrom - o.s;
-            if (f === c.other && od < LOOKAHEAD && bo + c.otherTo > o.s - LENGTH && (od < d || (od === d && o.id < t.id))) free = Math.min(free, Math.max(0, d - 2));
-            bo += f.len;
-          }
-        }
-        bt += e.len;
-      }
-      return Math.min(free, giveWayAtNode(t, o));
-    }
-
-    function giveWayAtNode(t, o) {
-      let bt = 0;
-      for (let i = 0; i < t.path.length; bt += t.path[i++].len) {
-        const d = bt + t.path[i].len - t.s; // distance to the node at the end of edge i
-        if (d <= 0) continue;
-        if (d > LOOKAHEAD) break;
-        let bo = 0;
-        for (let j = 0; j < o.path.length; j++) {
-          bo += o.path[j].len;
-          if (o.path[j].b !== t.path[i].b) continue;
-          if (o.path[j] === t.path[i]) return LOOKAHEAD; // already on the same track: plain following
-          if (o.path[j].single || t.path[i].single) continue; // one of them comes off a single track: giveWay sees that
-          const od = bo - o.s;
-          if (od < -LENGTH - 4 || od > LOOKAHEAD) continue;
-          if (od < d || (od === d && o.id < t.id)) return Math.max(0, d - 14);
-        }
-      }
-      return LOOKAHEAD;
     }
 
     /** Glass, interior and passengers for the few trams nearest to the camera. */
@@ -615,7 +575,7 @@ const isClosed = (p) => {
 };
 
 /** Tracks that trams use both ways [x, y, x, y, ...], in the direction of the data: over Slakthusgatan, on the way to and from Angered. */
-const SINGLE = [[22654, 25043, 22652, 25011, 22647, 24971, 22614, 24704, 22604, 24612, 22588, 24441, 22584, 24381, 22582, 24361]], SINGLE_ROOM = 14; // m from its switches at which a tram waits
+const SINGLE = [[22654, 25043, 22652, 25011, 22647, 24971, 22614, 24704, 22604, 24612, 22588, 24441, 22584, 24381, 22582, 24361]];
 
 /** The tracks, each of SINGLE in one piece again: bridges.js cuts them where a bridge begins and ends. */
 function whole(tram) {
@@ -708,35 +668,45 @@ export function buildNetwork(segments, extent, { pieces, open } = { pieces: [], 
     grid.insert([ax, az, bx, bz, e, e.cum[i / 2]], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
   }
   findCrossings(grid);
-  oneAtATime(keep);
+  findSqueezes(keep);
   return { edges: keep, stopCount, grid };
 }
 
-/** A track for both ways: whoever is on it or nearer to it goes first, the other waits SINGLE_ROOM before the switch. */
-function oneAtATime(edges) {
-  for (const e of edges) if (e.single) {
-    const f = e.single;
-    for (const q of e.prev) {
-      q.crossings.push({ from: q.len - SINGLE_ROOM, other: f, otherFrom: -SINGLE_ROOM, otherTo: f.len + SINGLE_ROOM });
-      for (const o of f.prev) q.crossings.push({ from: q.len - SINGLE_ROOM, other: o, otherFrom: o.len - SINGLE_ROOM, otherTo: o.len + f.len + SINGLE_ROOM });
-    }
-  }
-}
-
-/** Tracks that cross without a switch: both edges learn where the stretch begins and ends that only one tram may use. */
+/** Tracks that cross without a switch: both edges learn where the stretch begins and ends that only one tram may use (junctions.js). */
 function findCrossings(grid) {
   for (const cell of grid.map.values()) for (let i = 1; i < cell.length; i++) for (let j = 0; j < i; j++) {
     const p = cell[i], q = cell[j], e = p[4], f = q[4];
-    if (e === f || f.a === e.a || f.b === e.b || f.a === e.b || f.b === e.a) continue; // meeting at a switch: giveWay sees that
+    if (e === f || e.single === f) continue;
     const dx = p[2] - p[0], dz = p[3] - p[1], ux = q[2] - q[0], uz = q[3] - q[1], det = dx * uz - dz * ux;
     if (Math.abs(det) < 1e-6) continue;
     const t = ((q[0] - p[0]) * uz - (q[1] - p[1]) * ux) / det, u = ((q[0] - p[0]) * dz - (q[1] - p[1]) * dx) / det;
     if (t < 0 || t > 1 || u < 0 || u > 1) continue;
     const l = Math.hypot(dx, dz), m = Math.hypot(ux, uz), half = Math.min(40, 3.2 * l * m / Math.abs(det)); // shallow angle, long stretch
     const s = p[5] + t * l, v = q[5] + u * m;
-    if (e.crossings.some((c) => c.other === f && Math.abs(c.from + half - s) < 5)) continue; // seen in another cell
-    e.crossings.push({ from: s - half, other: f, otherFrom: v - half, otherTo: v + half });
-    f.crossings.push({ from: v - half, other: e, otherFrom: s - half, otherTo: s + half });
+    if ([[e.a, s], [e.b, e.len - s]].some(([node, d]) => d < 5 && ((f.a === node && v < 5) || (f.b === node && f.len - v < 5)))) continue; // meeting at a switch: junctions.js sees that
+    if (e.crossings.some((c) => c.other === f && Math.abs((c.from + c.to) / 2 - s) < 5)) continue; // seen in another cell
+    const place = {};
+    e.crossings.push({ place, other: f, from: s - half, to: s + half });
+    f.crossings.push({ place, other: e, from: v - half, to: v + half });
+  }
+}
+
+/** Tracks of opposite ways that leave the same node side by side, closer than two trams are wide: only one tram there too. */
+function findSqueezes(edges) {
+  for (const e of edges) for (const f of edges) {
+    if (f.a !== e.b || f === e.single) continue;
+    const [ax, az, bx, bz] = e.pts.subarray(-4), [cx, cz, dx, dz] = f.pts;
+    if ((bx - ax) * (dx - cx) + (bz - az) * (dz - cz) > 0) continue; // f goes on where e ends
+    let d = 0;
+    for (let k = e.cum.length - 1; d < Math.min(e.len, f.len, 90); d++) {
+      while (k > 1 && e.cum[k - 1] > e.len - d) k--;
+      const [px, pz, qx, qz] = e.pts.subarray(2 * k - 2, 2 * k + 2), u = (e.len - d - e.cum[k - 1]) / (e.cum[k] - e.cum[k - 1]);
+      if (!touches(f.pts, px + (qx - px) * u, pz + (qz - pz) * u, 2.6)) break;
+    }
+    if (d < 3) continue;
+    const place = {};
+    e.crossings.push({ place, other: f, from: e.len - d, to: e.len });
+    f.crossings.push({ place, other: e, from: 0, to: d });
   }
 }
 
