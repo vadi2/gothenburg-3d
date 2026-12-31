@@ -7,7 +7,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { DOWN, sheet, skylight, wallTo } from './lilla-torget.js';
 import { face } from './wernerska-villan.js';
 
-const RED = paint('#7f3a35', 'battens'), BOARD = paint('#7a3833', 0), WHITE = paint('#d6d3c8', 0), CAP = paint('#c3bfb2', 0), FOOT = paint('#96928a', 'ochre'), TILE = paint('#a35a40', 'tile'), RIDGE_TILE = paint('#96523b', 0), YELLOW = paint('#a8935a', 'brick'), CLAY = paint('#8f4a38', 'brick'), LID = paint('#8b7a60', 0), METAL = paint('#7a3a35', 0), PLANK = paint('#8f897c', 'wood'), RAIL = paint('#b9b3a3', 0), HOLE = paint('#3b2422', 0), LEAF = paint('#cfccc0', 'wood');
+const RED = paint('#8e463f', 'battens'), BOARD = paint('#88443d', 0), WHITE = paint('#d6d3c8', 0), CAP = paint('#c3bfb2', 0), FOOT = paint('#96928a', 'ochre'), TILE = paint('#a35a40', 'tile'), RIDGE_TILE = paint('#96523b', 0), YELLOW = paint('#a8935a', 'brick'), CLAY = paint('#8f4a38', 'brick'), LID = paint('#8b7a60', 0), METAL = paint('#874640', 0), PLANK = paint('#8f897c', 'wood'), RAIL = paint('#b9b3a3', 0), HOLE = paint('#3b2422', 0), LEAF = paint('#cfccc0', 'wood');
 const L = 47.8, T = 11, S = 22.2, F = 0.75, EAVE = F + 6.7, TOP = F + 11.6, OVER = 0.45, END = 5.4, K = (TOP - EAVE) / (T / 2 + OVER);
 const RING = [[0, 0], [L, 0], [L, T], [T, T], [T, S], [0, S]], X1 = 54.9, Z1 = 5.9, LOW = F + 4.1, PEAK = F + 6.25;
 
