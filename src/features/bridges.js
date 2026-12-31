@@ -64,7 +64,8 @@ import { addLamps, balusterGeometry, clearLamps, drawStone, isStone } from '../b
 import { drawIron, isIron, railGeometries } from '../bridges/iron.js';
 import { drawLattice } from '../bridges/lattice.js';
 import { GREEN as BOMMEN, addBommen, drawBommen } from '../bridges/bommen.js';
-import { isBommen, isBranch } from '../bridges/bommen-place.js';
+import { besideBommen, isBommen, isBranch, isResidens } from '../bridges/bommen-place.js';
+import { GREEN as RESIDENS, drawResidens } from '../bridges/residens.js';
 import { isLattice } from '../bridges/lattice-place.js';
 import { drawMarieholmSteel, inSteelBox, steelDecks } from '../bridges/marieholm-steel.js';
 import { addKampe, drawKampe, isKampe, kampeBaluster } from '../bridges/kampe.js';
@@ -163,8 +164,8 @@ export default {
     let lit = null;
     for (const g of list) { g.lift = /Hisingsbron/.test(g.name); for (const d of g.decks) d.group = g; }
     const inStreet = streetsBeside(segments, owned, decks);
-    const sides = [], ironSides = [], vasaSides = [], kampeSides = [], latticeSides = [], bommenSides = []; // the outer edges of Kungsportsbron, Tyska bron, Vasabron, Kämpebron, the lattice bridge by Liseberg and Residensbron
-    for (const d of decks) if (isStone(d)) d.sides = sides; else if (isIron(d)) d.sides = ironSides; else if (isVasa(d)) d.sides = vasaSides; else if (isKampe(d)) d.sides = kampeSides; else if (isLattice(d)) d.sides = latticeSides; else if (isBommen(d)) d.sides = bommenSides;
+    const sides = [], ironSides = [], vasaSides = [], kampeSides = [], latticeSides = [], bommenSides = [], residensSides = []; // the outer edges of Kungsportsbron, Tyska bron, Vasabron, Kämpebron, the lattice bridge by Liseberg, Stora Bommens bro and Residensbron
+    for (const d of decks) if (isStone(d)) d.sides = sides; else if (isIron(d)) d.sides = ironSides; else if (isVasa(d)) d.sides = vasaSides; else if (isKampe(d)) d.sides = kampeSides; else if (isLattice(d)) d.sides = latticeSides; else if (isBommen(d)) d.sides = bommenSides; else if (isResidens(d)) d.sides = residensSides;
     taperDecks(segments, decks);
     for (const g of list) if (g.lift) for (const d of g.decks) widenBikeDeck(d);
     const cuts = besideRoads(decks.filter((d) => d.land && !d.rail && !PATHS.has(d.s.c) && d.s.c !== 'cycleway'), inStreet);
@@ -196,7 +197,7 @@ export default {
       points.street_lamp.push(...iron.lamps.map((v) => Math.round(v * 10)));
     }
     drawLattice(latticeSides, structure, bars);
-    const bommen = drawBommen(bommenSides, structure, inWater);
+    const bommen = drawBommen(bommenSides, structure, inWater), residensWalls = drawResidens(residensSides, structure, bars, inWater);
     for (const { ring, kind, y } of drawMarieholmSteel(structure, steelDecks(decks), ground)) ctx.addCollider(Float64Array.from(ring), kind, y);
     const kampe = drawKampe(kampeSides, structure);
     const vasa = drawVasa(vasaSides, structure), masts = vasa.places.filter((p) => p.mast);
@@ -243,7 +244,7 @@ export default {
     const stony = [...shore.edges, ...shore.beyond].filter((e) => e.side && e.side !== 'wild');
     ctx.materials.near('rubble', (x, z) => stony.some((e) => Math.abs(e.mx - x) < 100 && Math.abs(e.mz - z) < 100));
     const quaysFrom = structure.n; // from this quad on it is quays, no bridges
-    bommen.stand();
+    bommen.stand(); residensWalls();
     drawQuays(shore, structure, bollards, ground, deckAt, moorings, granitePosts, stones, platforms, rocks);
     for (let i = stones.length - 1; i >= 0; i--) { const [x, y, z, size] = stones[i], deck = platforms.at(x, z); if (deck !== null && y + 0.8 * size > deck) stones.splice(i, 1); } // none comes up through a pier
     drawShoreDeck(structure, ground); drawFields(structure, stones, ground, toPaths(segments));
@@ -260,7 +261,7 @@ export default {
     drawOldSlope(structure, bar, ground);
     ctx.addCollider(Float64Array.from(BEAM_RING), 'sunk'); // low: the camera sees over it
     for (const [items, r] of [[KERB_ITEMS, 0.18], [FENCE_ITEMS, 0.03], [POST_ITEMS, POST_RADIUS], ...SLOPE_BARS, [legs.map((p) => ({ ...p, half: [0, 0] })), 0.2]]) ctx.posts.push({ kind: 'fence', items, shade: [], parts: ({ half: [x, z] }) => [[-x, -z, x, z, r]] });
-    drawEdges(shore, structure, chains, granitePosts, tubePosts, COPING, (x, z) => !!deckAt(x, z) || platforms.at(x, z) !== null || holeAt(x, z) !== null || byShed(x, z) || inCorner(x, z));
+    drawEdges(shore, structure, chains, granitePosts, tubePosts, COPING, (x, z) => (!!deckAt(x, z) && !besideBommen(x, z)) || platforms.at(x, z) !== null || holeAt(x, z) !== null || byShed(x, z) || inCorner(x, z));
     const low = lowWater(ground(EDGE[0], EDGE[1] - 1));
     drawCorner(structure, ground, low, low - 0.45);
     ctx.addCollider(Float64Array.from(EDGE), 'sunk'); // to everyone else it is SHUT, see above
@@ -429,7 +430,7 @@ function lampsOutOfWater(lamps, decks, shore, deckAt) {
 
 const C = {
   ...RAIL_COLOURS, asphalt: '#4b4e53', paving: '#a8a194', cycle: CYCLE_PAINT, red: '#6f4540', plaza: '#968b81', setts: '#968b81', steel: '#3a3530', gap: '#0d0d0d', wood: '#7d7568', plank: '#c1ad8e',
-  concrete: '#b4b3ac', pier: '#8b8a83', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', sage: '#717b72', bommen: BOMMEN, moss: '#5b7353', line: '#d9d9d2', earth: '#566a35',
+  concrete: '#b4b3ac', pier: '#8b8a83', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', sage: '#717b72', bommen: BOMMEN, residens: RESIDENS, moss: '#5b7353', line: '#d9d9d2', earth: '#566a35',
   redstone: '#8d7467', 'red-pale': '#9a8172', 'red-dark': '#7c6457', 'red-joint': '#40322b', // Kungsportsbron (../bridges/stone.js)
   cream: '#d9d8cc', 'pale-teal': '#8fb9ae', // ../bridges/marieholm-steel.js
   pylon: '#a39b91', truss: '#88bbb6', cable: '#d3e4ea', hull: '#efe9da', // the two great bridges (../bridges/great.js)
@@ -438,7 +439,7 @@ const C = {
 
 // Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
 const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8, EARTH = 9, TOWER = 10;
-const MADE_OF = { redstone: GRANITE, 'red-pale': GRANITE, 'red-dark': GRANITE, 'red-joint': GRANITE, asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, fresh: TOWER, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, bommen: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, sand: EARTH, gravel: EARTH, gneiss: COLUMN, 'damp-gneiss': COLUMN, 'wet-gneiss': COLUMN, 'pipe-blue': PAINT, 'pale-green': PAINT, rusty: PAINT, pylon: TOWER, truss: PAINT, cream: PAINT, 'pale-teal': PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, shingle: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, 'old-rust': PAINT, chain: PAINT, alu: PAINT };
+const MADE_OF = { redstone: GRANITE, 'red-pale': GRANITE, 'red-dark': GRANITE, 'red-joint': GRANITE, asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, fresh: TOWER, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, bommen: PAINT, residens: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, sand: EARTH, gravel: EARTH, gneiss: COLUMN, 'damp-gneiss': COLUMN, 'wet-gneiss': COLUMN, 'pipe-blue': PAINT, 'pale-green': PAINT, rusty: PAINT, pylon: TOWER, truss: PAINT, cream: PAINT, 'pale-teal': PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, shingle: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, 'old-rust': PAINT, chain: PAINT, alu: PAINT };
 
 // Photographed walls, coping stones, concrete, what the streets are paved with, and the banks (core/materials.js); "sort" in the shader is the place in this list.
 const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts', 'lawn', 'soil', 'rubble'];
@@ -1495,7 +1496,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
     }
     for (let k = 0; k < n; k++) {
       const ax = e.ax + dx * k, az = e.az + dz * k, bx = ax + dx, bz = az + dz;
-      const under = deckAt(ax, az) || deckAt(bx, bz) || deckAt((ax + bx) / 2, (az + bz) / 2);
+      const under = [[ax, az], [bx, bz], [(ax + bx) / 2, (az + bz) / 2]].some(([x, z]) => deckAt(x, z)) && !besideBommen((ax + bx) / 2, (az + bz) / 2);
       const [pa, qa] = k ? [e.nx, e.nz] : first, [pb, qb] = k < n - 1 ? [e.nx, e.nz] : last;
       // i = towards the water, o = towards land, at both ends.
       const aix = ax - pa * IN, aiz = az - qa * IN, bix = bx - pb * IN, biz = bz - qb * IN;
