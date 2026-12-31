@@ -18,12 +18,12 @@ export const NETS = [
   { mid: [772, 1135.9], also: [[785.0, 1106.0], [742.6, 1139.8]], from: [805.49, 1173.34], nets: [[52.31, 1e4, 5e3]], field: [0.325, 0.318, 0.268], line: [0.215, 0.202, 0.196], slabs: true, wide: 1,
     greys: [[-20.5, 48, 4.1, 4.9], [-0.2, 42.7, 19, 1.7], [0.2, 50.4, 0.95, 8], [0, 36.8, 1.05, 4.2], [10.6, 46.2, 6.1, 1.6], [5.6, 37.4, 1, 1.4], [-17, 70.5, 2.2, 1.3], [-23.5, 90.5, 4.3, 3.4], [-30.2, 65, 1.3, 12]] },
 ];
-/** Is this one of them? x, z: the mean of its corners, m */
-export const hasNet = (x, z) => NETS.some(({ mid, also = [] }) => [mid, ...also].some(([a, b]) => Math.hypot(x - a, z - b) < 12));
+/** The middles of all their pieces, for squareRed() of street-stone.js. */
+export const NET_MIDDLES = NETS.flatMap(({ mid, also = [] }) => [mid, ...also]);
 
 const f = (v) => v.toFixed(4), vec = (...v) => `vec${v.length}(${v.map(f)})`;
 const family = ([deg, apart, first] = [0, 1e4, 5e3]) => { const t = (deg * Math.PI) / 180; return vec(-Math.sin(t), Math.cos(t), apart, first); }; // across the lines, then as in nets
-const pieces = ({ from, greys = [] }) => greys.length ? `vec2 q = vStreet - ${vec(...from)}; q = vec2(dot(q, one.xy), dot(q, vec2(-one.y, one.x))); ${greys.map((g) => `piece = max(piece, inPiece(q, ${vec(...g)}, soft));`).join(' ')} ` : '';
+const pieces = ({ greys }) => greys ? `vec2 q = vStreet - from; q = vec2(dot(q, one.xy), dot(q, vec2(-one.y, one.x))); ${greys.map((g) => `piece = max(piece, inPiece(q, ${vec(...g)}, soft));`).join(' ')} ` : '';
 /** Needs slabRows() and settsOrCobbles() of street-surfaces.js. */
 export const SQUARE_NETS = /* glsl */`
   // How far at lies from the nearest line of a family, m.
@@ -31,7 +31,9 @@ export const SQUARE_NETS = /* glsl */`
   // 1 within a piece round box.xy with half the size box.zw.
   float inPiece(vec2 at, vec4 box, float soft) { vec2 out_ = abs(at - box.xy) - box.zw; return 1.0 - smoothstep(-soft, soft, max(out_.x, out_.y)); }
   vec3 netFloor(inout vec3 colour, vec4 blotch) {
-    vec2 from = vec2(0.0); vec4 one = vec4(0.0), two = one, edge = vec4(0.0, 0.0, 0.0, 1.0); vec3 field = vec3(0.0), line = field; float wide = 1.0, nearest = 1e9, piece = 0.0; vec2 px = fwidth(vStreet); float soft = 0.5 * (px.x + px.y) + 0.004; bool slabs = false;
+    vec2 px = fwidth(vStreet); float soft = 0.5 * (px.x + px.y) + 0.004;
+    // Of the nearest square, as in NETS:
+    vec2 from = vec2(0.0); vec4 one = vec4(0.0), two = one, edge = one; vec3 field = vec3(0.0), line = field; float wide = 1.0, nearest = 1e9, piece = 0.0; bool slabs = false;
     ${NETS.map((n) => `{ vec2 to = vStreet - ${vec(...n.mid)}; float d = dot(to, to); if (d < nearest) { nearest = d; from = ${vec(...n.from)}; one = ${family(n.nets[0])}; two = ${family(n.nets[1])};
       edge = ${n.edge ? vec(...n.edge) : 'vec4(0.0)'}; field = ${vec(...n.field)}; line = ${vec(...n.line)}; wide = ${f(n.wide / 2)}; slabs = ${!!n.slabs}; piece = 0.0; ${pieces(n)}} }`).join('\n    ')}
     vec2 at = vStreet - from;
@@ -40,10 +42,10 @@ export const SQUARE_NETS = /* glsl */`
     float trodden = 0.66 + 0.35 * blotch.x + 0.35 * blotch.y;
     // The setts run along the first family, the slabs across it; m: across their rows and along them.
     vec2 dir = vec2(one.y, -one.x), m = vec2(dot(at, one.xy), dot(at, dir));
-    vec3 tone = vec3(0.0), stone = field; vec2 tilt = vec2(0.0); float shine = 0.0, shade = 0.0;
+    vec3 tone = vec3(0.0); vec2 tilt = vec2(0.0); float shine = 0.0, shade = 0.0;
     if (setts > 0.0) {
       vec4 mixed = texture2D(noise, m * 0.45); // from different quarries, side by side
-      stone = (slabs ? line : field) * mix(vec3(0.9, 0.92, 0.94), vec3(1.1, 1.07, 1.04), mixed.x);
+      vec3 stone = (slabs ? line : field) * mix(vec3(0.9, 0.92, 0.94), vec3(1.1, 1.07, 1.04), mixed.x);
       vec2 rows = m + vec2(0.05 * sin(m.y * 0.7 + 2.0 * sin(m.x * 0.1)) + 0.03 * sin(m.y * 1.3 + m.x * 0.17), 0.0); // laid by hand
       tone = settsOrCobbles(false, rows, dir, rows) * trodden * stone * setts;
       tilt = slope * setts; shine = rough * setts; shade = nook * setts;

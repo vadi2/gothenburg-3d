@@ -4,7 +4,7 @@ import { distSqToSegment, flatToXZArray, pointInRing } from './geo.js';
 import { KUGGEN_MIDDLE } from './kuggen-paving.js';
 import { PIER_MIDDLE } from './pier-paving.js';
 import { roadWidth } from './road-width.js';
-import { hasNet } from './square-nets.js';
+import { NET_MIDDLES } from './square-nets.js';
 import { Grid } from './spatial.js';
 
 const HAGA = new Set(['Haga Nygata', 'Haga Östergata', 'Kaponjärgatan', 'Frigångsgatan', 'Bergsgatan', 'Mellangatan', 'Västra Skansgatan', 'Östra Skansgatan', 'Skolgatan']);
@@ -90,5 +90,5 @@ export function squareRed(ring, red) {
   let x = 0, z = 0;
   for (let i = 0; i < ring.length; i += 2) { x += ring[i]; z += ring[i + 1]; }
   const at = (cx, cz) => Math.hypot((x * 2) / ring.length - cx, (z * 2) / ring.length - cz) < 12;
-  return at(21, 14) ? STONE_RED.torg : at(120, 444.7) ? STONE_RED.haga : GREY_ARCS.some((m) => at(...m)) ? STONE_RED.dark : at(-431, -123) || at(-351.5, -236) || at(457.2, 61.8) ? STONE_RED.quay : at(...PIER_MIDDLE) ? STONE_RED.pier : at(...KUGGEN_MIDDLE) ? STONE_RED.kuggen : at(-1944.4, 935.4) ? STONE_RED.stigberg : at(-1981.5, 940) || at(1560.7, 1706.9) || at(1533.8, 1733.3) ? STONE_RED.slabs : at(1222, 823) ? STONE_RED.arena : at(-182, -55) ? STONE_RED.arsenal : LISEBERG.some((m) => at(...m)) ? STONE_RED.liseberg : at(174.5, 880.2) ? STONE_RED.rows : hasNet((x * 2) / ring.length, (z * 2) / ring.length) ? STONE_RED.net : red;
+  return at(21, 14) ? STONE_RED.torg : at(120, 444.7) ? STONE_RED.haga : GREY_ARCS.some((m) => at(...m)) ? STONE_RED.dark : at(-431, -123) || at(-351.5, -236) || at(457.2, 61.8) ? STONE_RED.quay : at(...PIER_MIDDLE) ? STONE_RED.pier : at(...KUGGEN_MIDDLE) ? STONE_RED.kuggen : at(-1944.4, 935.4) ? STONE_RED.stigberg : at(-1981.5, 940) || at(1560.7, 1706.9) || at(1533.8, 1733.3) ? STONE_RED.slabs : at(1222, 823) ? STONE_RED.arena : at(-182, -55) ? STONE_RED.arsenal : LISEBERG.some((m) => at(...m)) ? STONE_RED.liseberg : at(174.5, 880.2) ? STONE_RED.rows : NET_MIDDLES.some((m) => at(...m)) ? STONE_RED.net : red;
 }

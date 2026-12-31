@@ -29,7 +29,8 @@ export function* placeHoops(ctx, streets, mapped) {
   const racks = yield* racksOffPaths(ctx, streets, mapped);
   const inDoorway = yield* doorways(ctx);
   const things = new Grid(8), wanted = new Set(), cell = (x, z) => things.key(Math.floor(x / 8), Math.floor(z / 8));
-  for (const r of [...racks, ...ROWS.flatMap(([x0, z0, x1, z1]) => [{ x: x0, z: z0 }, { x: (x0 + x1) / 2, z: (z0 + z1) / 2 }, { x: x1, z: z1 }])]) for (const i of [-8, 0, 8]) for (const j of [-8, 0, 8]) wanted.add(cell(r.x + i, r.z + j));
+  const alongRows = ROWS.flatMap(([x0, z0, x1, z1]) => [{ x: x0, z: z0 }, { x: (x0 + x1) / 2, z: (z0 + z1) / 2 }, { x: x1, z: z1 }]); // with the cells round them, the whole row
+  for (const r of [...racks, ...alongRows]) for (const i of [-8, 0, 8]) for (const j of [-8, 0, 8]) wanted.add(cell(r.x + i, r.z + j));
   let n = 0;
   for (const { kind, items } of [...ctx.posts, { kind: 'tree', items: ctx.trees?.list || [] }]) for (const { x, z, long } of items) {
     if (++n % 4000 === 0) yield;
