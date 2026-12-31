@@ -58,7 +58,7 @@ Game: -262,540 from 30 m up facing yaw 235; -282,545 facing yaw 215.
 - **Gegerfeltska villan's roof** is pale: near-white in 2021, `#c3c8cc` to `#d3d8dc`, pale blue-green in 2025, `#bacac9`, when a scaffold with white cloth stood round the house. *Game*: blue-grey.
 
 ## Kungsladugårdsskolan (-2700,2480; row 228)
-**Built (T39)**: the copper boxes, the yard's grey ground with its hedges and play strip, worn earth behind the trees. Left: the mounds and play places there, the pale parts of the roof, the strip's red-brown colour, the round frame. "Game" below is the state before.
+**Built (T39)**: the copper boxes, the yard's grey ground with its hedges and play strip, worn earth behind the trees. Since 31 December also the pale parts of the roof, the strip's red-brown colour, the fence and the round frame; the mesh fence of the preschool on the map, which ran across the yard, is gone. Left: the mounds and play places behind the trees, the ring of logs. "Game" below is the state before.
 
 Game: -2650,2500 from 224 m up, straight down; -2640,2560 from 45 m up facing yaw 310. For the school itself see [Playgrounds and small places](playgrounds-and-small-places.md).
 
@@ -106,9 +106,9 @@ Trees stand all over it, the largest in the north at about (-1192,1064); their c
 |---|---|---|
 | **Built (T39)**: two houses on Sjömansgatan (-1405,1337) and (-1390,1360) | Green sheet, `#bfdbd1` in sun, a long ridge and in the middle of the street side a **broad cross gable** with ridge and valleys, a small pointed one on the park side; two large chimneys on the ridge, four hatches | A plain hipped roof each, one small chimney |
 | **Built (T39)**: yard behind Första Långgatan (-1124,858) | **No house**: a flat grey-brown deck of about 17 x 14 m with a low wall round it and a stair house of slats, about 6 m high, by how little it leans, where the red-roofed house north of it is over 20 | A beige house of 23 m with a hipped roof |
-| Nursery in the yard of Linnégatan's southern block (-794,1544) | Pale green sheet **sloping to all eight sides**, four small dark hatches round the top; south of it a paved court of about 16 x 13 m, `#a9a19a`, on the same axis | A gable roof over the eight-sided red house, brick chimney; sand, lawn and slabs before it |
+| **Built (T47)**: nursery in the yard of Linnégatan's southern block (-794,1544) | Pale green sheet **sloping to all eight sides**, four small dark hatches round the top; south of it a paved court of about 16 x 13 m, `#a9a19a`, on the same axis | A gable roof over the eight-sided red house, brick chimney; sand, lawn and slabs before it |
 | Sjömanskyrkan, eastern wing (-1900,839) | Green sheet like the hall, `#90c0af`, a low ridge and a small raised piece in the north-east corner | Grey felt in strips |
-| Yard house in Olivedal (-986,1321), eastern part | A strip of **grey sheet** about 6 m deep, x -988 to -970, joined to the grey roof on the street; in 2025 it runs on, narrower, along the southern foot of the red roof to about x -998 | Red as far as the street house |
+| **Built (T47)**: yard house in Olivedal (-986,1321), eastern part | A strip of **grey sheet** about 6 m deep, x -988 to -970, joined to the grey roof on the street; in 2025 it runs on, narrower, along the southern foot of the red roof to about x -998 | Red as far as the street house |
 | **Built (T42, #2705)**: yard behind Jungmansgatan (-1226,1750) | An **even grey** strip 10 to 12 m wide along the house, `#a29d96`: asphalt or fine grey gravel (a). T42 read it as gravel (`pipeline/seen_ground.py`); it is the colour that is off | Pale blotchy sand |
 | Slope west of Hjorthagsgatan (-1732,1490) | Trees and bare rock up to about 3 m from the house | A lawn about 15 m wide with low plants between house and trees |
 

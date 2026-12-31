@@ -26,7 +26,7 @@ async function city() {
   page.on('requestfailed', (r) => { if (r.url().startsWith(url)) faults.push(`${r.url()}: ${r.failure()?.errorText}`); });
   await page.addInitScript(() => { const kept = window.__kept = {}; window.__bake = (file, text) => { kept[file] = text; }; });
   await page.goto(`${url}?t=14&quality=${quality}`, { waitUntil: 'commit' });
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 570_000, polling: 500 });
+  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 570_000, polling: 500 }).catch((err) => { throw new Error([err.message, ...faults].join('; ')); });
   const found = await page.evaluate(() => {
     const { ctx, errors } = window.__game, { yards, gardens, yardRocks, graves } = ctx.stats;
     // Also what the work might do besides returning something, which a file would not do: things to bump into, and new properties of ctx.

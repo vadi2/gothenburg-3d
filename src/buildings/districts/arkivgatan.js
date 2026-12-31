@@ -38,7 +38,6 @@ const slab = (wall, art, more) => ({ style: LAMELLA, walls: [wall], brick: 1, pl
 
 export const LOOKS = {
   // West of Arkivgatan, round the block: along Geijersgatan from the west, up Arkivgatan, back along Engelbrektsgatan.
-  arkivBeige: old('#b8a68f', 6, '#a3917b', { brick: 0, foot: [4, '#a3937f', 0, 0, 1], cheeks: '#7c4a3a' }),
   arkivGreenGable: cream('#cfc8b4', { cheeks: '#4d4a45', art: [bell(S, 8.06, '#cfc8b4', { w: 5.4, laid: 0, edge: COPPER })] }),
   arkivTileGable: cream('#cbc2a9', { art: [bell(S, 12.5, '#cbc2a9', { w: 4.8, laid: 0, edge: '#a8603f' })] }),
   arkivCorner: old(B, 6, '#7a4e3d', { cheeks: '#6f8a7c', art: [bay(S, B, 2, { sheet: COPPER }), bay(E, B, 4)] }),
@@ -82,7 +81,7 @@ export const LOOKS = {
 
 // A point inside each house (metres east and north), its look, its height to the eaves in metres; 2: sure.
 const HOUSES = [
-  [484, -1077, 'arkivBeige', 19.3, 2], [523, -1082, 'arkivGreenGable', 18.9, 2], [542, -1080, 'arkivTileGable', 19.2, 2], [566, -1078, 'arkivCorner', 19.6, 2], [570, -1048, 'arkivSheet', 19.7, 2],
+  [523, -1082, 'arkivGreenGable', 18.9, 2], [542, -1080, 'arkivTileGable', 19.2, 2], [566, -1078, 'arkivCorner', 19.6, 2], [570, -1048, 'arkivSheet', 19.7, 2],
   [570, -1020, 'arkivNorthCorner', 20.1, 2], [554, -1020, 'arkivLow', 16.6, 2], [537, -1034, 'arkivNorth', 19.9, 2], [516, -1050, 'arkivNorthWest', 20.3, 2],
   [612, -1003, 'arkivYellowNorth', 19, 2], [611, -1025, 'arkivYellow', 18.6, 2], [609, -1045, 'arkivSix', 18.7, 2], [606, -1064, 'arkivYellowWest', 19.1, 2], [614, -1076, 'arkivGreenBalconies', 19, 2],
   [636, -1073, 'arkivGreyBays', 18.4, 2], [654, -1070, 'arkivYellowBend', 18.5, 2], [675, -1055, 'arkivYellowSouth', 19.6, 2], [659, -1030, 'arkivYellowAvenyn', 20, 2], [645, -1012, 'arkivSoftAvenyn', 20.1, 2],
