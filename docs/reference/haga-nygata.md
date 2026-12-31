@@ -30,7 +30,9 @@ Same photo, left side. No. 9 is (-710,970), wood on a cellar storey of yellow br
 - **Behind the tree, set back, (-716,956)**: upright boards in pale grey-brown, narrow windows with thin frames. *Game*: mint.
 - **Then (-739,949)**, out at the street again: upright boards in **dark grey-green** (`#3e3f34`), a gable without windows towards the tree, signs and strings of bulbs at the doors. *Game*: white.
 
-## Haga Nygata 24, corner of Husargatan (-408,976), 1892 (row 325)
+## Haga Nygata 24, corner of Husargatan (-408,976), 1892 (row 325, built since)
+**Built since #2821 (T47), looked at on 4860d0f87: right**, the round bay with its thin spire and the curved gables with it. Below, "the game" is the state before.
+
 Photo [haga-24], daylight; game: -428,992 facing yaw 52, pitch 32. The most richly decorated front in the street that we have a photo of. The game has the brick, the striped arches and a spire; the shape of the front is missing.
 
 - **A round bay on the corner**, from the first floor to the eaves, on a stepped, rounded foot of plaster; narrow arched windows, a plaster band with relief at each floor. On it a small slate-coloured cone with a thin tip, not more than half as wide as the bay (a). *Game*: the corner is cut straight and flat, the cone on it is about twice as wide.
