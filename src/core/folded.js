@@ -57,16 +57,18 @@ function steps(from) {
   };
 }
 
-/** Four numbers a corner, the fourth the same everywhere (it only fills up the bytes) -> three. */
-function threes(from) {
-  const Type = from.constructor, fill = from[3], n = from.length / 4;
+const WHOLE = { 1: Uint8Array, 2: Uint16Array, 4: Uint32Array };
+/** Four numbers a corner, the fourth the same everywhere (it only fills up the bytes) -> three.
+ *  Copied as whole numbers of that size: with more than four types of array in one loop, the browser runs it 20 times slower. */
+function threes(array) {
+  const Type = array.constructor, Whole = WHOLE[Type.BYTES_PER_ELEMENT], from = new Whole(array.buffer), fill = from[3], n = from.length / 4;
   for (let i = 7; i < from.length; i += 4) if (from[i] !== fill) return null;
-  const to = new Type(n * 3);
+  const to = new Whole(n * 3);
   for (let i = 0, o = 0; i < from.length; i += 4) { to[o++] = from[i]; to[o++] = from[i + 1]; to[o++] = from[i + 2]; }
   return () => {
-    const back = new Type(n * 4);
+    const back = new Whole(n * 4);
     for (let i = 0, o = 0; o < back.length;) { back[o++] = to[i++]; back[o++] = to[i++]; back[o++] = to[i++]; back[o++] = fill; }
-    return back;
+    return new Type(back.buffer);
   };
 }
 
