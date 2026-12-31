@@ -84,7 +84,7 @@ fn wearAt(at: vec3f, wobble: f32) -> Wear {
 }
 
 /** How much of the sky's snow comes down here: rays upwards, one with the wind and one against it, so that nothing flickers. Their lean changes from place to place, and snow ends in a wavy edge; but so
-    gently that what is up to ten metres overhead is not folded: a clump of leaves keeps one bare spot free, not a tangle of rings. */
+    gently that what is a few metres overhead is hardly folded: a clump of leaves keeps one bare spot free, not a tangle of rings. */
 fn open_(at: vec3f, flat_: vec3f, metres: f32) -> f32 {
   if (metres > 220.0) { return 1.0; }
   let spot = at.xz + at.y * 0.37; let n = select(1, 2, metres < 60.0);
@@ -94,7 +94,7 @@ fn open_(at: vec3f, flat_: vec3f, metres: f32) -> f32 {
   let lean = 0.16 * (vec2f(noise(spot * 0.5), noise(spot * 0.5 + 19.0)) - 0.5) + 0.04 * (vec2f(noise(spot * 1.9 + 7.0), noise(spot * 1.9 + 31.0)) - 0.5);
   var sum = 0.0;
   for (var i = 0; i < n; i++) {
-    let wind = vec2f(0.2, 0.12) * select(1.0, -1.0, i == 1) * select(0.0, 1.0, n == 2);
+    let wind = vec2f(0.21, -0.1) * select(1.0, -1.0, i == 1) * select(0.0, 1.0, n == 2); // the way the flakes drift (index.js)
     if (!traceAny(from_, normalize(vec3f(lean.x + wind.x, 1.0, lean.y + wind.y)), 30.0, chance())) { sum += 1.0; }
   }
   return mix(0.12, 1.0, sum / f32(n));
