@@ -31,6 +31,7 @@ The photos were only looked at, none is in the repository. The rest is a guess (
 | -95,-264 Sankt Eriksgatan 5 | The camera maker's block, 1950s: seven floors, the two highest set back; bands of polished red granite between white-framed ribbons, glass below, a green edge (r, p), dark grey on both sides (p). How far the granite reaches (a) | Grey (o) |
 | -41,-273 corner of Östra Hamngatan | 1875. Four floors in rich smooth plaster, a corner tower (r); peach (m, the colour on the map) | Pale grey (o) |
 | -33,-232 Östra Hamngatan 5 | Beige-grey plaster, six floors, a stairwell of glass in a green frame (p) | Orange (o) |
+| -50,-235 its lower part to the west | The same plaster (a) | Pale green copper (o) |
 | -29,-211 Östra Hamngatan 7-9 | Pale slabs, five plain rows of windows over dark shops (p) | Orange (o) |
 | -48,-202 | Orange-brown brick (p) | Red (o) |
 | -6,-127 Östra Hamngatan 17 | Grey plaster, green windows, nine wide; cornices on brackets over those of the first floor, a low top row (r, p) | Dark grey (o) |

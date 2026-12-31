@@ -30,7 +30,7 @@ export const LOOKS = {
   eriStair: { style: LAMELLA, walls: [BEIGE], hall: 6, plain: 1, dormers: 0, roof: 'hipped', sheet: ORANGE, sober: 1, cap: PATINA, art: [
     { kind: 'rows', to: EAST, min: 20, wall: BEIGE, foot: 3.6, frame: '#e4e2da', rows: spread(5.1, 17.7, 5).map((y) => ({ y, w: 1.4, h: 1.5, at: BESIDE, bars: 2, cross: 1 })), ledges: [[3.45, 0.2, 0.12, '#8f877a']] },
     { kind: 'patch', to: EAST, min: 20, at: [[10.4, 14, 3.8, 18.6, PATINA, 0.14], ...spread(4, 16.7, 6).flatMap((y) => [[10.6, 12.15, y, y + 1.75, null, 0.16, 1], [12.25, 13.8, y, y + 1.75, null, 0.16, 1]])] }] },
-  eriLow: { style: LAMELLA, walls: [BEIGE], hall: 6, plain: 1, dormers: 0, roof: 'hipped', sheet: '#8f9d92', cap: PATINA, sober: 1 },
+  eriLow: { style: LAMELLA, walls: [BEIGE], hall: 6, plain: 1, dormers: 0, roof: 'hipped', sheet: '#8aa698', cap: PATINA, sober: 1 },
   eriSlabs: { style: LAMELLA, walls: ['#c9c6bd'], hall: 6, plain: 1, roof: 'hipped', sheet: ORANGE, sober: 1, cap: PATINA, dormers: 0, foot: [3.4, '#4a4644'], art: [dormers(EAST, ORANGE, 3.2)] },
   eriOrange: brick('#94614a', 4, RED, { grounded: 2, seed: 79, ...foot('#94614a', 1) }),
   // Östra Hamngatan 17 and 19.
