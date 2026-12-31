@@ -31,8 +31,9 @@ export const lensUniforms = (shader) => { shader.uniforms.uLensBand = band; shad
  * Works with any material, and keeps what it already does.
  * Merged geometry can have it too, with an attribute vec4 aFoot: middle x, z and half the size x, z of what the vertex belongs to.
  * gone: metres from the camera, on the map; half: [x, z], half the size of the footprint, for what is larger than a post.
+ * foot: GLSL, where on the ground it is, for what is part of something else (a helmet goes with its rider).
  */
-export function clearLens(material, { gone = 3.2, half = [0, 0], merged = false } = {}) {
+export function clearLens(material, { gone = 3.2, half = [0, 0], merged = false, foot = 'lensAt[3].xyz' } = {}) {
   if (merged) material.defines = { ...material.defines, LENS_FOOT: '' };
   const before = material.onBeforeCompile, key = material.customProgramCacheKey.call(material);
   const size = { value: [half[0], half[1], gone] };
@@ -53,7 +54,7 @@ export function clearLens(material, { gone = 3.2, half = [0, 0], merged = false 
       #ifdef USE_INSTANCING
       {
         mat4 lensAt = modelMatrix * instanceMatrix;
-        vec3 off = cameraPosition - lensAt[3].xyz;
+        vec3 off = cameraPosition - ${foot};
         vec2 beside = max(abs(vec2(dot(off.xz, normalize(lensAt[0].xz)), dot(off.xz, normalize(lensAt[2].xz)))) - uLensSize.xy, 0.0);
         float above = max(max(-off.y, off.y - 10.0), 0.0); // it hangs over the camera, or the camera flies over it
         vLens = clamp((length(vec3(beside, above)) - uLensSize.z * uLensNear) / uLensBand, 0.0, 1.0);

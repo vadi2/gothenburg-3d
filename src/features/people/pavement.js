@@ -12,6 +12,9 @@ const STEP = 5;     // m between the points put into a long line
 const street = (s) => STREETS.has(s.cls) && s.level === 0, layBy = (s) => s.cls === 'layby';
 const DEEP = 4.2;   // m: the deepest lay-by, see pipeline/lay_bys.py
 
+/** Half the width of the street that nearestRoad found, there: some get narrower along a slope. */
+const halfOf = ({ seg, x, z }) => seg.halfAt?.(x, z) ?? seg.width / 2;
+
 /** key(p, i): the name of point i of a path, the same for all paths that meet there. */
 export function createPavements(ctx, key) {
   const moved = new Map(); // key -> [x, z]
@@ -24,7 +27,7 @@ export function createPavements(ctx, key) {
     const along = dx * ux + dz * uz;
     if (Math.abs(along) < ALONG * Math.hypot(dx, dz)) return null;
     if (along < 0) { ux = -ux; uz = -uz; }
-    const q = { seg: r.seg, x: r.x, z: r.z, ux, uz, half: r.seg.width / 2, off: (x - r.x) * uz - (z - r.z) * ux };
+    const q = { seg: r.seg, x: r.x, z: r.z, ux, uz, half: halfOf(r), off: (x - r.x) * uz - (z - r.z) * ux };
     return r.dist > kerb(q, q.off < 0 ? -1 : 1) + EDGE ? null : q;
   }
   /** From the middle of the street to its kerb on that side, m: further out where there is a lay-by. */
@@ -39,7 +42,7 @@ export function createPavements(ctx, key) {
       const at = (d) => [q.x + q.uz * side * (half + d), q.z - q.ux * side * (half + d)], to = at(paved);
       if (ctx.blockedAt(...to) || ctx.blockedAt(...at(paved + 0.4))) continue;
       const r = paved > 0 && ctx.nearestRoad(...to, REACH, street);
-      if (!r || r.dist > r.seg.width / 2) return to;
+      if (!r || r.dist > halfOf(r)) return to;
     }
     return null;
   }
