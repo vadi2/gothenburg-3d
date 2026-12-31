@@ -2,6 +2,11 @@
 // Usage: node tests/baked.mjs. No browser and no build.
 // run-all: 1 s
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const run = (work) => { let step; do step = work.next(); while (!step.done); return step.value; };
 const wait = async (work) => { for (let i = 0; i < 1000; i++) { const step = work.next(); if (step.done) return step.value; await new Promise(setImmediate); } throw new Error('it never ends'); };
@@ -87,4 +92,21 @@ for (const [what, wrong] of Object.entries({ 'packed numbers': Float32Array.of(1
     for (const result of [{ odd: wrong }, { rows: Array.from({ length: 30 }, () => ({ odd: wrong })) }]) assert.throws(() => run(baked(ctx, 'yards', function* () { return result; })), /cannot be kept/);
   });
 }
+await check('worked out on two machines, the site is the same as on one; half of the files are refused', async () => {
+  const { keepBaked } = await import('../scripts/keep-baked.mjs'), root = mkdtempSync(join(tmpdir(), 'baked-')), html = '<head>\n  <meta name="viewport" />\n</head>';
+  const files = (level) => ({ [`yards.${level}`]: `["${level}"]`, [`graves.${level}`]: '["the same in both"]' }), build = (name, ...levels) => {
+    mkdirSync(join(root, name)); writeFileSync(join(root, name, 'index.html'), html);
+    for (const level of levels) keepBaked(join(root, name), files(level));
+    return join(root, name);
+  };
+  const all = (dir) => ['index.html', ...readdirSync(join(dir, 'baked')).sort().map((f) => `baked/${f}`)].map((f) => [f, readFileSync(join(dir, f), 'utf8')]);
+  const one = build('one', 'standard', 'cinematic'), two = build('two', 'standard'), other = build('other', 'cinematic');
+  const add = (dir) => spawnSync(process.execPath, [fileURLToPath(new URL('../scripts/add-baked.mjs', import.meta.url)), dir, other], { encoding: 'utf8' });
+  const done = add(two);
+  assert.equal(done.status, 0, done.stderr);
+  assert.deepEqual(all(two), all(one));
+  rmSync(join(other, 'baked', readdirSync(join(other, 'baked'))[0]));
+  assert.notEqual(add(build('three', 'standard')).status, 0);
+  rmSync(root, { recursive: true });
+});
 process.exit(bad ? 1 : 0);
