@@ -53,7 +53,7 @@ export default {
     g.computeVertexNormals();
     const lamps = mirroredLamps(ctx, water);
     const banks = ctx.quality === 'cinematic' ? null : { ...mirrorSpans(ctx), ...mirrorBanks(ctx, water) };
-    const shore = shoreLights(ctx, water.filter((w) => w.r && !STILL.has(w.c) && !narrow(w)), () => lamps.quay); // in both levels: in the mirror image distant lamps get lost
+    const shore = shoreLights(ctx, water.filter((w) => w.r && !STILL.has(w.c) && !narrow(w) && !isRapids(w)), () => lamps.quay); // in both levels: in the mirror image distant lamps get lost
     const mat = waterMaterial(ctx, deep, lamps, mouths(THREE, water), { ...banks, ...shore });
     const mesh = new THREE.Mesh(g, mat);
     mesh.name = 'water';

@@ -10,6 +10,7 @@ const CALM = 1.3, WILD = 0.8; // m: the longest edge in the water, and where it 
 const THICK = 0.3, OVER = 0.45, OVER_BAY = 0.28, FOOT = 1; // m: the walls, how far they rise above the water, and reach below it
 const ROCKS = 70, RAFTS = 14, TUNNEL = 26; // m a raft is out of sight, under the station's roof
 const INSIDE = 1.6; // m past the opening: there a raft is behind its dark
+const SLOW = 1.7, WHITE = 1.5; // m/s: a raft, and how much faster where it is all white
 const RUNNING = [0, OLIVE, 0], BAY = [0, GREEN, 0]; // the vertex colours of water.js
 const FOAM_SPEED = 2.4, SEEN = 500; // m/s; m from which nobody sees the rafts move
 
@@ -175,34 +176,43 @@ function opening(p, { x, z, s, dx, dz }, way) {
   p.limb(at(-OPEN - 0.35, HIGH + 0.1, 0.24), at(OPEN + 0.35, HIGH + 0.1, 0.24), 0.2, 0.2, TIMBER, 4);
 }
 
-/** The rafts go down one behind the other, faster where it is white, and turn as they go. Under the roof nobody sees them: there they wait while the park is closed. */
+/** The rafts go down one behind the other, faster where it is white, and turn as they go. While the park is closed none leaves the station; those on their way go home. */
 function rafts(ctx, kit, mat, line) {
   const { THREE } = ctx, p = kit.parts();
   buildRaft(p);
-  const mesh = new THREE.InstancedMesh(p.merge(), mat, RAFTS), long = line.at(-1).s, m = new THREE.Matrix4(), tilt = new THREE.Euler(), turn = new THREE.Quaternion(), place = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  const mesh = new THREE.InstancedMesh(p.merge(), mat, RAFTS), m = new THREE.Matrix4(), tilt = new THREE.Euler(), turn = new THREE.Quaternion(), place = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   mesh.name = 'rapids-rafts'; mesh.castShadow = mesh.receiveShadow = true;
-  const at = Float64Array.from({ length: RAFTS }, (_, i) => ((i + 0.3 * hash01(i * 7 + 2)) / RAFTS) * (long + TUNNEL)); // m along
-  let time = 0;
+  // Seconds from the station to each point of the course: so all keep their distance in time, whatever the water does. Then TUNNEL m under the roof.
+  const way = line.map((q) => ({ ...q, y: levelAt(q.s), rough: whiteAt(q.s), t: INSIDE / SLOW }));
+  for (let k = 1; k < way.length; k++) way[k].t = way[k - 1].t + (way[k].s - way[k - 1].s) / (SLOW + WHITE * (way[k].rough + way[k - 1].rough) / 2);
+  const last = way.at(-1).t, round = last + TUNNEL / SLOW, open = () => !ctx.sky || parkOpen(ctx.sky);
+  const at = Float64Array.from({ length: RAFTS }, (_, i) => ((i + 0.3 * hash01(i * 7 + 2)) / RAFTS) * round), out = new Array(RAFTS); // s since each left; is it on its way, or did it stay in?
+  let time = 0, away = true;
   const put = (i) => {
-    const far = at[i] > long + TUNNEL / 2 ? at[i] - long - TUNNEL : at[i], s = Math.max(0, Math.min(long, far)), beyond = far - s, k = Math.min(line.length - 2, Math.floor((s / long) * (line.length - 1))), a = line[k], b = line[k + 1], t = (s - a.s) / (b.s - a.s), rough = whiteAt(s), q = i * 2.4;
-    tilt.set(rough * 0.09 * Math.sin(time * 2.7 + q), q + s * 0.045 + 0.35 * Math.sin(s * 0.11 + q), rough * 0.09 * Math.cos(time * 2.2 + q));
-    m.compose(place.set(a.x + (b.x - a.x) * t + a.dx * beyond, levelAt(s) - 0.04 + rough * 0.07 * Math.sin(time * 3.1 + q), a.z + (b.z - a.z) * t + a.dz * beyond), turn.setFromEuler(tilt), one);
-    if (Math.abs(beyond) > INSIDE) m.makeScale(0, 0, 0);
+    const s = at[i], beyond = s < way[0].t ? (s - way[0].t) * SLOW : Math.max(0, s - last) * SLOW;
+    if (!out[i] || beyond > INSIDE) { mesh.setMatrixAt(i, m.makeScale(0, 0, 0)); return; }
+    let k = 0, up = way.length - 1; // the point before it
+    while (up - k > 1) { const half = (k + up) >> 1; if (way[half].t <= s) k = half; else up = half; }
+    const a = way[k], b = way[k + 1], t = Math.max(0, Math.min(1, (s - a.t) / (b.t - a.t))), mix = (key) => a[key] + (b[key] - a[key]) * t, rough = mix('rough'), q = i * 2.4;
+    tilt.set(rough * 0.09 * Math.sin(time * 2.7 + q), q + mix('s') * 0.045 + 0.35 * Math.sin(mix('s') * 0.11 + q), rough * 0.09 * Math.cos(time * 2.2 + q));
+    m.compose(place.set(mix('x') + a.dx * beyond, mix('y') - 0.04 + rough * 0.07 * Math.sin(time * 3.1 + q), mix('z') + a.dz * beyond), turn.setFromEuler(tilt), one);
     mesh.setMatrixAt(i, m);
   };
-  for (let i = 0; i < RAFTS; i++) put(i);
   mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(1730, 1, 1435), 75); // all of the course: they move
-  ctx.onUpdate((dt) => {
-    if (ctx.camera.position.distanceTo(mesh.boundingSphere.center) > SEEN) return;
+  const step = (dt) => {
+    if (ctx.camera.position.distanceTo(mesh.boundingSphere.center) > SEEN) { away = true; return; }
+    if (away) out.fill(open()); // nobody saw what became of them
+    away = false;
     time += dt;
-    const open = !ctx.sky || parkOpen(ctx.sky);
     for (let i = 0; i < RAFTS; i++) {
-      if (at[i] > long + INSIDE && !open) continue;
-      at[i] += dt * (1.7 + 1.5 * whiteAt(at[i]));
-      if (at[i] > long + TUNNEL) at[i] -= long + TUNNEL;
+      at[i] += dt;
+      if (at[i] > round) { at[i] %= round; out[i] = open(); }
       put(i);
     }
     mesh.instanceMatrix.needsUpdate = true;
-  });
+  };
+  out.fill(open());
+  for (let i = 0; i < RAFTS; i++) put(i);
+  ctx.onUpdate(step);
   return mesh;
 }
