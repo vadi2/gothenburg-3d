@@ -28,6 +28,7 @@ import { kuggen } from '../landmarks/kuggen.js';
 import { YARD_HOUSES } from '../landmarks/gotaverken.js';
 import { redLamps } from '../core/red-lamps.js';
 import { RINGON_CRANES, ringonCrane } from '../landmarks/ringon-cranes.js';
+import { MAJNABBE_FERRY } from '../landmarks/majnabbe-ferry.js';
 import { PASSENGER_BOATS } from '../landmarks/passenger-boats.js';
 import { HOUSEBOATS } from '../landmarks/ringon-houseboats.js';
 import { DAMMET } from '../landmarks/dammet.js';
@@ -108,7 +109,7 @@ export default {
       ...YARD_HOUSES,
       PAINTED_CONTAINERS,
       HOUSEBOATS, DAMMET, ...GULLBERG_SHIPS, ...RINGON_SHIPS,
-      PASSENGER_BOATS,
+      PASSENGER_BOATS, MAJNABBE_FERRY,
       { name: 'Stenpiren', e: -560, n: -112, build: stenpiren },
       heatPlantModel(tips),
       ...KLIPPAN_QUAY,
