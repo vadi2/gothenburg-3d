@@ -6,7 +6,7 @@ import { houseAt } from './settle.js';
 const LOW = 0.7; // pieces of ../roof-works.js begin that far under the top of the walls
 
 /** A frame with its corner at x, z, `u` towards dx, dz and `v` to the left of that: outlines for ../roof-works.js, whose ridge runs along their first side. */
-function frame(x, z, dx, dz) {
+export function frame(x, z, dx, dz) {
   const l = Math.hypot(dx, dz), p = dx / l, q = dz / l, at = (u, v) => [x + u * p + v * q, z + u * q - v * p].map((n) => Math.round(n * 100) / 100);
   const quad = (...uv) => [0, 2, 4, 6].flatMap((i) => at(uv[i], uv[i + 1]));
   return {
