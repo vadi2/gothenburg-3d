@@ -1,7 +1,8 @@
 // Övre Eriksberg, between Biskopsgatan and Säterigatan: plastered slabs and closed blocks in white, cream and yellow, none of them in brick.
 // Sources, and what is seen and what only assumed: docs/reference/ovre-eriksberg.md.
 import { LAMELLA } from '../styles.js';
-import { nameLooks, settleHouses } from './settle.js';
+import { houseAt, nameLooks, settleHouses } from './settle.js';
+import { TOPS } from './douglasgatan-tops.js';
 
 const WHITE = '#dad9d2', CREAM = '#dbd2b9', YELLOW = '#d6c594', STONE = '#8f8c85', RED = '#9c5a4c', ZINC = '#a3a8aa', BROWN = '#7b6052';
 // Tiled roof without windows; box dormers of sheet where the attic is lived in.
@@ -33,7 +34,7 @@ const HOUSES = [
   [-3506, -91, slab(YELLOW)], [-3471, -103, slab(YELLOW)], [-3437, -121, slab(YELLOW)], [-3459, -55, slab(WHITE)],
   [-3543, -170, slab(WHITE, railed(['#8f8f8a'], { court: 1, every: 5 }))],
   // The two closed blocks east of the church, and what stands round the rock beside them.
-  [-3134, -218, slab(WHITE)], [-3049, -219, slab(WHITE)],
+  [-3134, -217, slab(WHITE, { felt: '#a8654b' })], [-3050, -218, slab(WHITE, { felt: '#9a604a' })],
   [-2985, -259, slab(CREAM)], [-2931, -262, slab(YELLOW)], [-2931, -224, slab(YELLOW, railed(['#8d8b84'], { to: SOUTH, every: 4 }))],
   [-2946, -181, slab(YELLOW, { ...railed(['#a0604f'], { to: SOUTH }), roof: 'hipped' })], [-2934, -145, slab(YELLOW, railed(['#a0604f'], { to: SOUTH }))],
   [-2979, -135, slab(CREAM, { roof: 'hipped' })],
@@ -47,4 +48,8 @@ const HOUSES = [
 const { LOOKS, named } = nameLooks('ovreEriksberg', HOUSES);
 export { LOOKS };
 
-export const settle = (buildings) => settleHouses(buildings, named, LOOKS);
+export function settle(buildings) {
+  const n = settleHouses(buildings, named, LOOKS);
+  for (const b of buildings) if (LOOKS[b.look]) b.tops = houseAt(TOPS, b.r[0])?.[2];
+  return n;
+}
