@@ -114,7 +114,7 @@ function nave(p, f, drop, block) {
   f.quad(DRESSED, [X0, EAVE - lip * k, NORTH - lip], [CHOIR, EAVE - lip * k, NORTH - lip], [CHOIR, EAVE - lip * k, NORTH], [X0, EAVE - lip * k, NORTH], [0, -1, 0]);
   p.box(CHOIR - X0 - 0.8, 0.16, 0.3, PIPE, (X0 + CHOIR) / 2, RIDGE + 0.04, MID);
   for (let i = 0; i < 8; i++) for (const t of [0.22, 0.72]) p.box(0.3, 0.22, 0.3, SHADE, -11 + i * 3 + (t > 0.5 ? 1.5 : 0), RIDGE - rake * t + 0.05, MID - (MID - NORTH) * t); // small vents
-  // Choir: a little lower, crossed by a roof with a tall gable to the north, above the vestry.
+  // Choir: a little lower, crossed by a roof with a tall gable to the north, above the vestry. Its sheet is pinkish brown on the aerial photos.
   const cx = (CHOIR + X1) / 2, half = (X1 - CHOIR) / 2, zn = NORTH - 0.6;
   f.quad(NEWEST, [CHOIR, EAVE - 0.4, SOUTH + 0.35], [X1 - 0.4, EAVE - 0.4, SOUTH + 0.35], [X1 - 0.4, RIDGE - 0.6, MID], [CHOIR, RIDGE - 0.6, MID], UP);
   f.quad(DRESSED, [CHOIR, EAVE - 0.4, SOUTH], [X1 - 0.4, EAVE - 0.4, SOUTH], [X1 - 0.4, EAVE - 0.4, SOUTH + 0.35], [CHOIR, EAVE - 0.4, SOUTH + 0.35], [0, -1, 0]);
@@ -147,7 +147,7 @@ function southSide(p, f, drop, foot) {
   for (let i = 0; i < 3; i++) {
     const a = bays[i], b = bays[i + 1], m = (a + b) / 2, top = [m, 19.6, 11.6], e0 = eave - 0.3, z = z1 + 0.3;
     f.tri(GREEN, [a, e0, z], [b, e0, z], top, [0, 1, 1]);
-    f.tri(i === 1 ? NEWER : GREEN, [a, e0, z], [a, e0, 5], top, [-1, 1, 0]); f.tri(i ? GREEN : NEWER, [b, e0, z], [b, e0, 5], top, [1, 1, 0]); // new sheet between the first two
+    f.tri(i === 1 ? NEWER : GREEN, [a, e0, z], [a, e0, 5], top, [-1, 1, 0]); f.tri(i === 0 ? NEWER : GREEN, [b, e0, z], [b, e0, 5], top, [1, 1, 0]); // newer sheet in the valley between the first two
     f.tri(GREEN, [a, e0, 5], [b, e0, 5], top, [0, 1, -1]);
     p.cyl(0.03, 0.09, 1, 6, PIPE, m, 20, 11.6);
     pair(f, south(z1, a, b), 7.3, 1, 2.8, 1.3, { ...WINDOW, bars: [1, 2] });
