@@ -118,6 +118,7 @@ function hall(p, f, drop) {
   for (const s of [-1, 1]) { gable(p, f, drop, s); side(p, f, drop, s); }
   const L = E - T, o = Z + 0.25;
   for (const s of [-1, 1]) f.quad(SHEET, [-L, EAVES, s * o], [L, EAVES, s * o], [L, RIDGE, 0], [-L, RIDGE, 0], [0, 1, s * SLOPE]);
+  for (const s of [-1, 1]) for (const e of [-1, 1]) f.tri(ZINC, [e * L, EAVES, s * o], [e * L, EAVES, s * (Z - 0.4)], [e * L, EAVES + 0.65 * SLOPE, s * (Z - 0.4)], [e, 0, 0]);
   p.limb([-L, RIDGE, 0], [L, RIDGE, 0], 0.07, 0.07, ZINC, 5);
   // A fan near the eastern gable, two pipes by the western one.
   for (const [x, z, r, h] of [[20.6, -2.4, 0.62, 1.2], [-20, -1.6, 0.16, 0.8]]) { const y = RIDGE - Math.abs(z) * SLOPE; p.cyl(r * 0.8, r * 0.8, h, 12, ZINC, x, y + h / 2 - 0.3, z); p.cyl(r, r, h * 0.3, 12, ZINC, x, y + h * 0.75 - 0.1, z); }
