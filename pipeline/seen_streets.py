@@ -16,7 +16,7 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 
 # World metres, x east and z south, as in the game's address. "ends": where the map has the two ends. "line": where it runs instead.
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
-# "c", "sc", "w" (dm), "wk" (dm of it to walk on), "s" (the surface, as in path_surfaces.py), "ln", "np" (as in no_pavements.py) and "ow" (1: one-way as drawn) are set as they stand; "sc", "s", "f" or "ow": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there, or with "twice" only one of the two there. "new": the map has no such path.
+# "c", "sc", "w" (dm), "wk" (dm of it to walk on), "s" (the surface, as in path_surfaces.py), "ln", "np" (as in no_pavements.py), "pv" (as in pavement_widths.py) and "ow" (1: one-way as drawn) are set as they stand; "sc", "s", "f" or "ow": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there, or with "twice" only one of the two there. "new": the map has no such path.
 SEEN = [
     # Skansen Kronan: the paths behind the cannons end before them; the map has them run through the cannons, where the photo has grass (T01)
     {"ends": [(-694.6, 1203.2), (-705.9, 1199.1)], "line": [(-694.6, 1203.2), (-693.8, 1200.6), (-693.6, 1198.6), (-693.7, 1197.0), (-694.0, 1195.5), (-695.1, 1192.7), (-698.0, 1189.4)]},
@@ -411,7 +411,8 @@ REDDISH = [[(-4456, 4687), (-4448, 4687), (-4438, 4728), (-4400, 4693), (-4330, 
 BLACK = [[(158, 1326), (166, 1326), (193, 1400), (206, 1444), (199, 1446), (186, 1405)],  # Kapellgången
          [(286, 1505), (311, 1505), (321, 1501), (334, 1496), (349, 1500), (349, 1516), (322, 1522), (286, 1522)],  # Landala torg
          [(-1157, 1514), (-1136, 1514), (-1136, 1582), (-1157, 1582)],  # by Nordostpassagen
-         [(1988, -1071), (2002, -1086), (2013, -1086), (2024, -1052), (2021, -1029), (2008, -1024), (1996, -1052)]]  # the garden behind the long house in Olskroken: gravel and paving, not asphalt
+         [(1988, -1071), (2002, -1086), (2013, -1086), (2024, -1052), (2021, -1029), (2008, -1024), (1996, -1052)],  # the garden behind the long house in Olskroken: gravel and paving, not asphalt
+         [(-341, 1494), (-329, 1493), (-327, 1497.6), (-309, 1508.4), (-309, 1513.6), (-314.6, 1521), (-329, 1518), (-347, 1519), (-352, 1521), (-352, 1511)]]  # the yard of Annedalsskolan, of pale asphalt or gravel
 
 # Ringön: every street but Ringögatan is asphalt from wall to wall, without pavements or kerbs (T43)
 RINGON = [
@@ -432,6 +433,10 @@ SEEN += [{"ends": [(2021.8, -1120.5), (2030.6, -985.8)], "split": (2019.8, -1105
          {"ends": [(2019.8, -1105.8), (2030.6, -985.8)], "split": (1996.2, -1052.5), "line": [(2019.8, -1105.8), (2001.2, -1084.0), (1992.5, -1071.6), (1991.8, -1067.2), (1991.0, -1062.7), (1996.2, -1052.5), (2009.5, -1026.6), (2030.6, -985.8)]},
          {"ends": [(2019.8, -1105.8), (1996.2, -1052.5)], "s": 8},
          {"ends": [(1991.8, -1067.2), (2021.5, -1053.7)], "at": {(2007.6, -1066.9): (2007.6, -1067.4), (2009.5, -1066.8): (2011.0, -1067.4), (2013.6, -1066.1): (2015.6, -1067.5), (2016.3, -1063.2): (2018.3, -1063.2)}}]  # round the pavilion's posts
+# The yard of Annedalsskolan: the paths end at its edge (T42)
+SEEN += [{"ends": [(-357.2, 1532.6), (-322.8, 1513.7)], "split": (-345.3, 1517.7)}, {"ends": [(-301.3, 1517.7), (-314.2, 1514.0)], "split": (-311.5, 1512.0)}, {"ends": [(-323.5, 1532.9), (-318.3, 1514.2)], "split": (-320.0, 1521.6)}]
+# Geijersgatan's northern pavement ends at the front gardens, 3.8 m from the kerb (T42); they are in FRONT_GARDENS in src/yards/front-gardens.js
+SEEN.append({"ends": [(587.3, 1096.1), (487.3, 1107.1)], "pv": [0, 38]})
 # The way over the quay south of the containers: the map's corner lies in them
 SEEN.append({"ends": [(745.6, -1519.7), (823.8, -1572.6)], "at": {(745.6, -1519.7): (748.5, -1519.7), (733.6, -1505.8): (741.5, -1506.5)}})
 
@@ -507,7 +512,7 @@ def fix(segs):
                 print("no point to move any more:", was, "of", seen["ends"])
         for t in roads if move else []:
             t["p"] = [v for p in points(t) for v in move.get(p, p)]
-        s.update({k: seen[k] for k in ("c", "sc", "w", "wk", "s", "f", "ln", "np", "ow") if k in seen})
+        s.update({k: seen[k] for k in ("c", "sc", "w", "wk", "s", "f", "ln", "np", "pv", "ow") if k in seen})
         for k in ("sc", "s", "f", "ow"):
             if s.get(k, "") is None:
                 del s[k]
@@ -539,18 +544,18 @@ def by_eye(segs):
     return out
 
 
-def pavements(segs):
-    """Sets "np" as it was seen, once no_pavements.py has gone by the map."""
+def pavements(segs, key="np"):
+    """Sets "np" as it was seen, once no_pavements.py has gone by the map; "pv", once pavement_widths.py has measured the others."""
     roads = [s for s in segs if s["t"] == "road"]
     for seen in SEEN:
-        if "np" not in seen:
+        if key not in seen:
             continue
         ends = seen.get("line", seen["ends"])
         a, b = (dm(seen.get("at", {}).get(p, p)) for p in (ends[0], ends[-1]))
         off = lambda s: max(math.dist(points(s)[0], a), math.dist(points(s)[-1], b))
         s = min(roads, key=off)
         if off(s) <= NEAR * 10:
-            s["np"] = list(seen["np"])
+            s[key] = list(seen[key])
 
 
 def take_along(pts):
