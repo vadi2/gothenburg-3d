@@ -207,29 +207,7 @@ export function rodaSten(s, ring, ground, extra = []) {
     for (const y of [4.7, 8.5, 12.2, 16]) { wall(-w, w, y - 0.22, y + 0.22, 0.06, PALE); if (y < 16) wall(-w + 0.1, w - 0.1, y + 1.3, y + 2.9, 0.06, DIM); }
     art(-w - 0.3, w + 0.3, 0, 3, 0.08, 'more', 0.3, 0.75); art(-w - 0.2, w + 0.2, 3, 4.4, 0.08, 'second', 0, 0.4);
   }
-  // The walls where anyone may paint, one with a round hole. That they stand here, on the grass behind the hall, is a guess.
-  const solid = (r, high) => Object.assign(r, { high }), solids = [ring, solid(annex, AT), solid(can, 2.6), solid(box(U[0], U[1], -OUT, 0), LAND), ...(tower ? [tower] : [])], BOARD = '#b9c2b4';
-  for (const [e, n, turn, l, hole, front, back] of [[-3876, -2042, 0.42, 6.4, true, 'tags', 'more'], [-3886.5, -2050.5, 0.42, 7.2, false, 'mural', 'tags'], [-3866, -2050, 1.9, 6.4, false, 'more', 'mural']]) {
-    const h = 3.1, d = 0.2, R = 1.12, c = [0.35, 1.5], y = ground(e, n) - 0.05, u1 = l / 2;
-    s.at(e, n, turn);
-    for (const [q, part] of [[-1, front], [1, back]]) {
-      const P = ([u, z]) => [u, q * (d + 0.004), y + z], T = ([u, z]) => uv(part, 0.5 - (q * u) / l, z / h);
-      const lay = (pts) => { const p = q < 0 ? pts : pts.slice().reverse(); s.poly(p.map(([u, z]) => [u, q * d, y + z]), BOARD); s.art(p.map(P), p.map(T)); };
-      if (!hole) { lay([[-u1, 0], [u1, 0], [u1, h], [-u1, h]]); continue; }
-      // From the rim of the hole straight out to the edge of the board, corners included.
-      const turns = [...Array.from({ length: 28 }, (_, i) => (i / 28) * TAU), ...[[-u1, 0], [u1, 0], [u1, h], [-u1, h]].map((p) => (Math.atan2(p[1] - c[1], p[0] - c[0]) + TAU) % TAU)].sort((a, b) => a - b);
-      const rim = (t) => [c[0] + Math.cos(t) * R, c[1] + Math.sin(t) * R];
-      const edge = (t) => { const x = Math.cos(t), z = Math.sin(t), k = Math.min(x > 1e-6 ? (u1 - c[0]) / x : x < -1e-6 ? (-u1 - c[0]) / x : 1e9, z > 1e-6 ? (h - c[1]) / z : z < -1e-6 ? -c[1] / z : 1e9); return [c[0] + x * k, c[1] + z * k]; };
-      turns.forEach((t, i) => {
-        const w = turns[(i + 1) % turns.length];
-        lay([rim(t), edge(t), edge(w), rim(w)]);
-        if (q < 0) { const [a, b] = [rim(t), rim(w)]; s.quad([a[0], -d, y + a[1]], [b[0], -d, y + b[1]], [b[0], d, y + b[1]], [a[0], d, y + a[1]], BLIND); }
-      });
-    }
-    s.quad([-u1, -d, y + h], [u1, -d, y + h], [u1, d, y + h], [-u1, d, y + h], BLIND);
-    s.quad([u1, -d, y], [u1, d, y], [u1, d, y + h], [u1, -d, y + h], BOARD); s.quad([-u1, d, y], [-u1, -d, y], [-u1, -d, y + h], [-u1, d, y + h], BOARD);
-    solids.push(solid([[-u1, -d], [u1, -d], [u1, d], [-u1, d]].map(([u, v]) => [e + u * Math.cos(turn) - v * Math.sin(turn), n + u * Math.sin(turn) + v * Math.cos(turn)]), h));
-  }
+  const solid = (r, high) => Object.assign(r, { high }), solids = [ring, solid(annex, AT), solid(can, 2.6), solid(box(U[0], U[1], -OUT, 0), LAND), ...(tower ? [tower] : [])];
   // The red stone the place is named after, on bare rock at the shore, with broken stone along the water. The spot is
   // worked out from a photo that has the hall in the background: about 120 m west of it.
   s.at(0, 0, 0);

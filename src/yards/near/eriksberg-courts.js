@@ -1,9 +1,9 @@
 // Three yards of Eriksberg and the nursery's by Näckrosdammen (T28), after the city's aerial photo of 2025 (CC0), to about half a metre. What a toy is, how high things are and what grows in a bed is a guess, as is what
 // lay in the houses' shadow: the south of the closed block's yard and the deepest part of the one on Douglasgatan. Metres, x east and z south.
 // The lawns and beds of the yard on Douglasgatan are in the map (pipeline/seen_ground.py), the low walls between the white houses by the quay are the city's survey (plot-edges.json).
-import { bedRows } from './bed-rows.js';
-import { placesOf } from './skar-play.js';
-import { soft } from './slottsskogen-ground.js';
+import { bedRows } from '../bed-rows.js';
+import { placesOf } from '../skar-play.js';
+import { soft } from '../slottsskogen-ground.js';
 
 // Between the white houses by the quay (-3240, 860): paths, a strip of shrubs inside the survey's walls before every house, terraces behind it.
 // pitches.js draws the ground in squares of 1200 m by the first corner of each ring: here and in the closed block every ring begins east of -3600.
@@ -48,7 +48,7 @@ const NURSERY = [[1025, 1303.8], [1038.4, 1298], [1042.6, 1297], [1044.4, 1303.4
 const MOUND = soft([[1043.6, 1304], [1048.4, 1309.4], [1054.6, 1317], [1052.4, 1318.2], [1050.6, 1315.2], [1046.6, 1313.6], [1042, 1315.6], [1039, 1311.4], [1039.8, 1306.2]]);
 
 /** For BESIDE in features/pitches.js; the later is seen. */
-export const ERIKSBERG_GROUND = [
+export const GROUND = [
   ...QUAY_PATHS.map((ring) => ['playstone', ring]), ...QUAY_BEDS.map((ring) => ['mud', ring]),
   ...TERRACES.map(([x, z]) => ['palestone', [[x - 1.1, z - 1.5], [x + 1.1, z - 1.5], [x + 1.1, z + 1.5], [x - 1.1, z + 1.5]]]),
   ['playstone', BLOCK_YARD], ['redgravel', GRAVEL], ['grass', CRESCENT], ['grass', OVAL], ...BLOCK_BEDS.map((ring) => ['mud', ring]),
@@ -56,7 +56,7 @@ export const ERIKSBERG_GROUND = [
   ['schoolslab', NURSERY], ['johannebergPlanks', DECK], ['beachsand', MOUND],
 ];
 /** Nothing is planted there by chance. */
-export const ERIKSBERG_KEPT = [QUAY_YARD, BLOCK_YARD, [[-3070.8, -251.8], [-3045.2, -252], [-3031.4, -183.6], [-3070, -183.2]], [[1025, 1303], [1038, 1298], [1043, 1296.6], [1057, 1318.6], [1053, 1322.4], [1041, 1327], [1027, 1318]]];
+export const KEPT = [QUAY_YARD, BLOCK_YARD, [[-3070.8, -251.8], [-3045.2, -252], [-3031.4, -183.6], [-3070, -183.2]], [[1025, 1303], [1038, 1298], [1043, 1296.6], [1057, 1318.6], [1053, 1322.4], [1041, 1327], [1027, 1318]]];
 
 const rows = (beds, h, wide = 1.2) => bedRows(beds).map(([x, z, dx, dz, len], i) => ({ x, z, rot: Math.atan2(dx, dz), len, wide, h: h + 0.2 * ((i * 0.618) % 1), kind: 'shrubs', luck: (i * 0.382) % 1, bedded: 1 }));
 const DARK = [0.12, 0.2, 0.075]; // evergreen, linear
@@ -70,10 +70,10 @@ const BUSHES = [
   [-3058.7, -247.6, 3, 2.6, 1], [-3057.1, -246, 2.4, 2, 1], [-3045.7, -234, 2.2, 1.7, 1], [-3045.1, -231.4, 2.2, 1.6, 1], [-3066.9, -191.4, 2.4, 1.8], [-3064.7, -190, 2.2, 1.6], [-3053.3, -194, 2.2, 1.7], [-3043.1, -223.6, 1.6, 1.3],
 ].map(([x, z, wide, h, dark], i) => ({ x, z, rot: i, len: 0, kind: 'bush', wide, h, luck: (i * 0.382) % 1, ...(dark && { tint: DARK }) }));
 /** What seen-courts.js plants. */
-export const ERIKSBERG_SHRUBS = [...ROWS, ...BUSHES, ...rows(QUAY_BEDS, 0.8, 1.15), ...rows(BLOCK_BEDS, 0.9)];
+export const SHRUBS = [...ROWS, ...BUSHES, ...rows(QUAY_BEDS, 0.8, 1.15), ...rows(BLOCK_BEDS, 0.9)];
 
 /** For placePlay(). */
-export const eriksbergPlay = (ctx) => placesOf(ctx, [
+export const play = (ctx) => placesOf(ctx, [
   [-3240, 872, 30, [...TERRACES.map(([x, z], i) => ['greenTable', x, z, 1.5, (i * 0.382) % 1, 0]), ['greenBench', -3241, 871.2, 0.2, 0.4, 0]]],
   [-3593, 880, 18, [['greenBench', -3592.6, 876.2, 0.2, 0.3, 0], ['greenBench', -3588.8, 878, 1, 0.6, 0]]],
   [-3054.9, -220, 30, [['tower', -3053.9, -231.6, 0.5, 0.4, 1], ['rocker', -3056.3, -236.4, 0.3, 0.3, 2], ['bar', -3058.1, -226.6, 1.4, 0.6, 3], ['rocker', -3051.9, -227, 0.9, 0.7, 0], ['greenBench', -3061.5, -230, -1.4, 0.5, 0], ['greenTable', -3043.7, -219.6, 0.1, 0.3, 0], ['greenTable', -3063.1, -203.2, 0.1, 0.7, 0]]],

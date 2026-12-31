@@ -36,6 +36,7 @@ NEW = [[-34672, -7580, 80, 40, 5, "beach", "pale"],
        [-36590, -8790, 180, 110, 10, "", "paleturf", [-36748, -8776, -36456, -8661, -36395, -8848, -36755, -8884]],  # a ball court in a rim of concrete
        [-30906, -24930, 143, 136, 0, "", "brightturf", [round(c + r * f(math.tau * k / 24)) for k in range(24) for c, r, f in ((-30906, 143, math.cos), (-24930, 136, math.sin))]],
        [7345, -4585, 430, 250, 127.1, "", "dustyturf", [7290, -4160, 7370, -4180, 7490, -4340, 7700, -4610, 7690, -4640, 7520, -4780, 7280, -4970, 7220, -5010, 7180, -5000, 7110, -4900, 6990, -4740, 7060, -4690, 6990, -4600, 6970, -4560, 6990, -4370]]]  # what is green of it
+NAMED = {(-38481, -20706): "johannebergSetts"}  # the reddish gravel under the wooden ramps by Röda Sten: no concrete, as other skate parks
 YARD = (-3766, 705)  # the asphalt that lay where the gravel pitch is: west and north side, x and y
 
 
@@ -69,6 +70,8 @@ def main(raw="data-raw", data="public/data"):
     gone = lambda p: any(math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 1 for x, z in GONE)
     known = {tuple(p[:2]) for p in layer["pitches"]}
     pitches = [p for p in layer["pitches"] if not gone(p)] + [p for p in NEW if tuple(p[:2]) not in known]
+    for p in pitches:
+        p[6] = NAMED.get(tuple(p[:2]), p[6])
     shades = {}
     for p in sorted((p for p in pitches if p[6] == "turf"), key=lambda p: (p[0] // 10000, p[1] // 10000)):
         if (kind := shade(p, raw)) and kind != "turf":

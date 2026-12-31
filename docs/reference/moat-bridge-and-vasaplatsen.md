@@ -36,19 +36,20 @@ The points are the middles of the three outlines' bounding boxes in the game's d
 ## The gate of Trädgårdsföreningen at Södra Vägen (row 334)
 Photo [tradgard-gate], May; game 344,440 and 351,441 facing yaw 60 (`src/yards/garden-gate.js`). Piers, globe lamp, gatehouse and arch are in place; the model follows two photos in a care plan of 2007, this one is later (May 2023, a).
 - **The letters are boxes**, about 0.6 m high (a) and a hand deep, pale grey in front with dark green-grey sides, with glass tubes on their faces (neon, a), **so close together that they form the arch themselves**: the two thin dark bars that carry them, along their feet and behind them, hardly show. They stand on **two thick dark posts that lean and curve outwards** from behind the piers.
-  *Game*: thin flat letters with gaps, standing on a thin black arch on two straight rods.
-- **Between the piers, over the open gates**: a wrought-iron crown, about 1.5 m high (a), of scrolls with **gilded leaves**, a spike in the middle, and under it the garden's name a second time in **gold letters**. *Game*: two plain bars.
-- **Piers**: orange-red brick, one broad band of rough grey stone, brick again below, under a thick stepped grey cap. *Game*: dark red with four or five pale stripes.
+  *Game* since 31 December: boxes of the same kind on a bar that two curved posts carry.
+- **Between the piers, over the open gates**: a wrought-iron crown, about 1.5 m high (a), of scrolls with **gilded leaves**, a spike in the middle, and under it the garden's name a second time in **gold letters**. *Game* since 31 December: the same, scrolls simplified.
+- **Piers**: orange-red brick, one broad band of rough grey stone, brick again below, under a thick stepped grey cap. *Game*: like that since 31 December.
 - The gatehouse's boards are ochre-brown, darker than ours. Right behind the gate a tall **weeping tree**, pale green to the ground (*game*: an upright one), and two clipped balls on stems.
 
 ## Vasaplatsen 1 from Parkgatan (row 330)
 Photo [vasastaden], October; game 0,776 facing yaw 116, 17° up, fov 26 (it is taken with a long lens). The long house is Vasaplatsen 1 (82,796), its **west front** with the south-western tower (64,818). The model (`src/features/landmarks/vasaplatsen.js`) says that this side was a guess.
 - **Yellow brick**, `#c8a889` in the sun, with thin lines of the same brick; no dark stripes to be seen on the upper floors. *Game*: pink-grey with dark stripes.
-- **Windows** one by one under flat arches, in **red-brown frames**. No balconies between the creeper and the tower; at the far left, behind a tree, perhaps one. *Game*: grey frames, a stack of balconies on either side.
+- **Windows** one by one under flat arches, in **red-brown frames**. **Small iron balconies beside each tower**, one over the other: enlarged, the photo shows their upright bars behind the lime on three floors and one at the far left behind the birch (this page first said there were none). *Game*: grey frames; the balconies are right.
 - **In the middle, where the creeper is, one narrow stone gable**: a pair of small round-arched windows, a curved top, a tall vase on it; below it a shallow curved ledge. *Game*: a wide half-round gable between two small domes.
 - **Virginia creeper over four floors** round that axis, about 15 m wide (a), deep red in October `#67211e`, green in summer (a).
 - **Roof**: a steep lower slope of red sheet with small square dormers, one broad red chimney.
 - **Tower**: eight-sided; under the eaves three small windows on the side with the relief, two on the next, the narrow sides between them blank (*game*: so too); the relief fills a flat half-round field; a low plain copper roof, a slim lantern with a gilded point. *Game*: gables with round tops on the sides.
+- **Built on 31 December** (T23). Two gables of the same kind stand on the side to Parkgatan, about (73,783) and (80,781), on the city's aerial photo of 2025: a round copper top each; that they look like the western one is a guess.
 
 ## The house on the corner of Parkgatan and Erik Dahlbergsgatan (23,813)
 The right edge of the same photo shows its north-eastern corner, one floor whole and parts of those above and below; game 38,776 facing yaw 215 and 0,776 facing yaw 116.
