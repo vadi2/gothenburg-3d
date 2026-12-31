@@ -3,6 +3,7 @@
 import { model, box, cyl } from '../features/street-models.js';
 import { grain, BARE, PAINTED } from '../core/board-look.js';
 import { PLIKTA_SORTS, BOARDS } from './plikta-models.js';
+import { GARDEN_SORTS } from './garden-play-models.js';
 
 const DEEP = 0.55;
 const STEEL = '#8d9498', CHAIN = '#6f777c', RUBBER = '#1d1f20', SAND = '#b9a57c', ROPE = '#33393f', SHEET = '#b4babd', WORN = '#7c705a';
@@ -16,6 +17,8 @@ export const PAINTS = [
 ];
 PAINTS.orange = { main: '#cf7d22', second: '#e0a83a', roof: '#b5651c' }; // by name only, for the strip below Skansberget
 PAINTS.blue = { main: '#2487b8', second: '#2f5fa8', roof: '#1f78b0' }; // by name only, for the playground by Lilla Bommen and the tower on the beach in Sannegårdshamnen: chance picks from the four
+
+PAINTS.yellow = { main: '#d9b52e', second: '#e0a83a', roof: '#b5651c' }; // by name only, for a ring on Skanstorget
 
 /** A round bar from a to b. */
 function limb(T, a, b, r, n = 7, r1 = r) {
@@ -148,6 +151,15 @@ function rocker(T, { main, second }, luck) {
   return parts;
 }
 
+/** A thick ring that lies on the lawn, to sit or balance on. */
+const ring = (T, { main }) => [[new T.TorusGeometry(0.78, 0.25, 8, 24).rotateX(Math.PI / 2).translate(0, 0.17, 0), main]];
+
+/** The same in waves, its ends round. */
+function wave(T, { main }) {
+  const y = 0.17, path = new T.CatmullRomCurve3([[-1.7, 0], [-1, -0.3], [-0.2, -0.05], [0.5, 0.35], [1.15, 0.3], [1.7, -0.1]].map(([x, z]) => new T.Vector3(x, y, z)));
+  return [[new T.TubeGeometry(path, 20, 0.25, 8), main], ...[0, 1].map((k) => { const p = path.getPoint(k); return [new T.SphereGeometry(0.25, 8, 6).translate(p.x, y, p.z), main]; })];
+}
+
 /** Ropes from the top of a mast to four anchors, with rings of rope around: to climb in. */
 function pyramid(T, { main }, luck) {
   const parts = [], h = 3.3 + 0.5 * luck, r = 2.1, knot = (k, f) => { const a = (k / 8) * Math.PI * 2 + Math.PI / 4, l = k % 2 ? 0.76 : 1; return [Math.cos(a) * r * f * l, (h - 0.12) * (1 - f) + 0.12, Math.sin(a) * r * f * l]; };
@@ -177,10 +189,12 @@ export const SORTS = {
   tower: { make: tower, body: 2.2, room: 2.7, uneven: 0.45, bars: [[-0.05, -0.45, 0.05, -0.45, 0.72], [0, 0.4, 0, 2, 0.27]] },
   sandpit: { make: sandpit, body: 2.35, room: 2.7, uneven: 0.3, bars: [[-1.5, -1.5, 1.5, -1.5, 0.12], [-1.5, 1.5, 1.5, 1.5, 0.12], [-1.5, -1.5, -1.5, 1.5, 0.12], [1.5, -1.5, 1.5, 1.5, 0.12]] },
   rocker: { make: rocker, body: 0.5, room: 1, uneven: 0.12, bars: [[0, -0.35, 0, 0.35, 0.16]] },
+  ring: { make: ring, body: 1.03, room: 1.2, uneven: 0.3, bars: [[-0.78, 0, 0, 0.78, 0.25], [0, 0.78, 0.78, 0, 0.25], [0.78, 0, 0, -0.78, 0.25], [0, -0.78, -0.78, 0, 0.25]] },
+  wave: { make: wave, body: 1.95, room: 2.1, uneven: 0.3, bars: [[-1.7, 0, -1, -0.3, 0.25], [-1, -0.3, 0.5, 0.35, 0.25], [0.5, 0.35, 1.7, -0.1, 0.25]] },
   pyramid: { make: pyramid, body: 2.15, room: 2.8, uneven: 0.4, bars: [[0, 0, 0, 0, 0.9]] },
   logs: { make: logs, body: 2.05, room: 2.3, uneven: 0.25, bars: [[-1.7, -0.5, -0.5, 0.45, 0.1], [-0.5, 0.45, 0.75, -0.35, 0.1], [0.75, -0.35, 1.7, 0.35, 0.1], [-0.9, 1.15, 0.34, 1.15, 0.16]] },
   bar: { make: bar, body: 1.05, room: 1.6, uneven: 0.25, bars: [[-1, 0, 1, 0, 0.07]] },
-  ...PLIKTA_SORTS,
+  ...PLIKTA_SORTS, ...GARDEN_SORTS,
 };
 
 /** Low timbers along lines [[x, y, z], [x, y, z]], half sunk into the ground, their top `up` m over it. */

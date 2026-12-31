@@ -7,7 +7,7 @@ import { inside, orient, signedArea, toSegment } from '../../buildings/shapes.js
 import { LOOKS } from '../../buildings/suburbs.js';
 import { AVENYN, AVENYN_WIDTH, footAt, SEEN } from '../../buildings/colours.js';
 import { bayWarp, doorsOnWall, EVEN, yields } from '../../buildings/mapped-doors.js';
-import { BAY, baysOf, LAMELLA, LANDSHOVDING, MODERN, STONE, TIGHT_BAY, WOOD } from '../../buildings/styles.js';
+import { BAY, baysOf, LAMELLA, LANDSHOVDING, MODERN, STONE, tightBay, WOOD } from '../../buildings/styles.js';
 import { SIGN_ASPECT, STRIPES } from './atlas.js';
 import { letterGlass } from './lettering.js';
 import { roomNumber } from './rooms.js';
@@ -15,7 +15,7 @@ import { roomNumber } from './rooms.js';
 const LOW = 14, KEPT = 0.55;                     // metres; of the taller stone houses this share keeps its wall too, for the rest see claddingOf
 const CLAD = 0.7, CLADDING = ['#d3ccbe', '#a6a7a6', '#b79a89', '#c4b8a3', '#858482', '#b9b7b2']; // pale limestone, grey and red granite
 const INNER = 1500; // metres from the middle: further out every shop in a post-war block has its own front
-const TIMBER = ['#26332c', '#2b2d30', '#43231f', '#d2cab8'], PANELS = ['#2c2f32', '#6f7270', '#b3b0a7', '#55504a']; // painted panels in old houses, metal and pale stone sheets in new ones
+const TIMBER = ['#26332c', '#2b2d30', '#43231f', '#d2cab8'], PANELS = ['#43484c', '#6f7270', '#b3b0a7', '#665f57']; // painted panels in old houses, metal and pale stone sheets in new ones
 const TRIM = ['#d8d2c3', '#cfc6b2', '#4a3b2f', '#2f4438', '#5a2a27', '#33383a', '#6d5a43', '#dedbd2'];
 const CAP = 0.075; // m: how high the cap over a window is
 export const CANVAS = ['#24382d', '#4f1f22', '#1f2022', '#5a5347', '#2b3440']; // plain awnings, faded dark cloth
@@ -113,7 +113,7 @@ export function claddingOf(ctx, b) {
 /** About how far apart the windows on the walls of a house are, or 0 for offices and halls without a grid; extrude.js fits a whole number of them to each wall. */
 export function bayOf(b) {
   const look = LOOKS[b.look];
-  return look?.tight ? TIGHT_BAY : BAY[styleOf(b, b.r.map((r, i) => orient(r, i === 0)))] ?? 0;
+  return look?.tight ? tightBay(look.seed) : BAY[styleOf(b, b.r.map((r, i) => orient(r, i === 0)))] ?? 0;
 }
 
 /**

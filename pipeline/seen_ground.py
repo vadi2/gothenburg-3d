@@ -17,7 +17,7 @@ from inner_yards import in_place
 
 ASPHALT, LAWN, SAND = {"c": "asphalt", "yard": 1}, {"c": "grass"}, {"c": "sand"}
 RED, GREY, BALLAST, DRY = {"c": "bare", "yard": 4}, {"c": "bare", "yard": 5}, {"c": "bare", "yard": 24}, {"c": "meadow", "yard": 12}
-GRAVEL, GREY_GRAVEL, SLABS, BED = {"c": "gravel"}, {"c": "gravel", "yard": 9}, {"c": "plaza", "yard": 2}, {"c": "flowerbed"}
+GRAVEL, GREY_GRAVEL, SLABS, BED, SETTS = {"c": "gravel"}, {"c": "gravel", "yard": 9}, {"c": "plaza", "yard": 2}, {"c": "flowerbed"}, {"c": "court", "yard": 2}
 LEAST = 3  # m2
 # "edges": the outline goes to the edges of the streets as they are drawn and is not cut by STREETS, which leaves room for a pavement
 USES = {"residential", "commercial", "retail", "industrial", "construction", "brownfield", "greenfield", "railway", "school", "university", "education", "religious", "park", "kindergarten"}  # say what a place is for: left whole
@@ -133,6 +133,16 @@ GROUND = {
         (ASPHALT, [(638, 376.5), (643, 374.5), (651, 365), (649.8, 369.6), (666.5, 391.5), (669.1, 391.9), (670.6, 394.2), (667.2, 395.7), (663.3, 390.6), (658.9, 393.9), (648.9, 380.6), (640, 387)]),
         (ASPHALT, [(677.5, 357), (690.5, 359.6), (698, 369.5), (697, 370.8), (689.9, 371.6), (684, 362.7)]),
         (GREY_GRAVEL, [(666.5, 391.5), (665.6, 390.3), (681.9, 378.3), (689.9, 371.6), (697, 370.8), (700, 378), (690, 386), (664, 401), (655, 420), (640, 428), (632, 424), (667.2, 395.7), (670.6, 394.2), (669.1, 391.9)])],
+    "the car park on the square south of Vasagatan": [  # a strip of lawn on either side, crossed by a path; the row of trees stands on it too. South of about z 1057 it lies in the shade of the school: nothing is laid there
+        (LAWN, [(33.6, 1006.6), (44, 1003.8), (45, 1012), (48.6, 1024.4), (39.4, 1026.8)]),
+        (SLABS, [(39.3, 1026.6), (48.5, 1024.2), (49.8, 1027.6), (40.4, 1030.2)]),
+        (LAWN, [(40.3, 1030), (49.7, 1027.4), (57.6, 1053.8), (48, 1056.6)]),
+        (RED, [(47.9, 1056.4), (57.5, 1053.6), (58.8, 1059.8), (49.6, 1062.4)]),
+        (LAWN, [(81.4, 993.8), (92, 990.8), (98, 1010.6), (88.6, 1013.2), (84.4, 1000.6)]),
+        (SLABS, [(88.5, 1013), (97.9, 1010.4), (98.9, 1013.8), (89.7, 1016.6)]),
+        (LAWN, [(89.6, 1016.4), (98.8, 1013.6), (107.6, 1041.6), (97.2, 1044.8)]),
+        (RED, [(97.1, 1044.6), (107.5, 1041.4), (108.6, 1045), (102.6, 1047.4), (99.4, 1050.4)]),
+        (ASPHALT, [(48.8, 1023.6), (55, 1021.8), (56.4, 1027.2), (50.2, 1029)]), (ASPHALT, [(68, 1071.4), (81, 1067.6), (82.4, 1072.6), (69.4, 1076.6)])],  # gaps between the car park's asphalt and its lanes
     "between the car park by Valhalla and the football ground": [  # up to the edge of the car park's area in car-parks.json
         (LAWN, [(1380.5, 574.6), (1395, 572.2), (1396.3, 579.4), (1382, 581.5)]),
         (ASPHALT, [(1360, 542.5), (1366, 541), (1370.3, 566.5), (1365.1, 567), (1366, 572.1), (1412.6, 564.9), (1411.6, 556.4), (1426, 552.6), (1425, 563), (1425.5, 577), (1381, 581.6), (1359, 586), (1356, 580), (1358, 573.5), (1362, 573)])],
@@ -154,6 +164,10 @@ GROUND = {
     # The map has a football pitch where the big trees stand
     "below the playground at the north end of Skanstorget": [
         (GRAVEL, [(-630.4, 1058.5), (-609, 1063.5), (-605.5, 1066), (-608.6, 1066), (-616.4, 1086), (-626, 1110.5), (-644.4, 1110), (-647.4, 1108), (-641, 1083), (-635, 1060)])],
+    "Sankt Pauli kyrka, the floor before its front": [(ASPHALT, [(2164.5, -809), (2156, -809), (2151, -805.5), (2147, -800.5), (2145, -796), (2144.5, -791), (2146, -788), (2150, -785), (2156, -782.5), (2163, -780.5), (2172, -779), (2172, -786), (2166, -786)])],
+    "Bastionsplatsen, up to the houses": [(SLABS, [(300, 301.5), (303, 303.5), (306, 306.5), (312, 306.5), (334, 302.5), (336.5, 303), (337, 309), (334.5, 313.2), (317, 336.6), (314.4, 339.5), (306.5, 339.5), (303.5, 316), (298, 305)]),
+        (SETTS, [(322.5, 344.5), (323.2, 341), (329.7, 333), (336, 326.5), (345, 315.5), (348.3, 315.5), (352, 347), (338.4, 347.5), (323.5, 348.5)])],
+    "Rosenlund, where the road to the old bridge was": [(GREY, [(-365, 716.5), (-342, 714), (-339, 752), (-352, 756.5), (-361, 758)])],
     # Where the green rubber is laid: SEEN_GROUND in src/yards/seen-yards.js
     "playground in the court between Haga Östergata and Landsvägsgatan": [({"c": "court", "yard": 1}, [(-499.6, 1075.4), (-487.8, 1075.4), (-487.8, 1090.2), (-499.6, 1090.2)])],
     # Hard and smooth in the photo, most of it in the shade: that it is asphalt round the deck is a guess
