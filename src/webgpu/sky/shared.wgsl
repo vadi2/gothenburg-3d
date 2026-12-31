@@ -18,6 +18,7 @@ struct SkyNumbers {
 }
 
 const sky_PI = 3.14159265359;
+const sky_BACK = 0.4; // white ground and closed clouds throw the light to and fro: so much of `overcast` comes down on top of it, the same from everywhere
 const sky_DOME = 1024.0; // texels across the dome of clouds
 const sky_RG = 6360.0; // km
 const sky_RT = 6460.0;

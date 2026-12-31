@@ -23,7 +23,7 @@ fn sky_open(dir: vec3f) -> vec3f {
   var L = sky_clear(up) + sky_nightSky(up);
   if (sky_u.rain > 0.0) {
     let c = max(0.0, dot(dir, sky_u.sunDir));
-    L = mix(L, (sky_u.overcast * 0.62 + sky_u.nightGlow * 0.9) * (1.0 + 0.18 * c * c), sky_u.rain);
+    L = mix(L, (sky_u.overcast * 0.62 + sky_u.nightGlow * 0.9) * (1.0 + 0.18 * c * c) + sky_u.overcast * sky_BACK * sky_u.snow, sky_u.rain);
   }
   return L;
 }
@@ -39,11 +39,11 @@ fn sky_fogged(L: vec3f, dir: vec3f) -> vec3f {
 /** The colour of fog: the light of the overcast, warmer towards the sun. */
 fn sky_murk(dir: vec3f) -> vec3f {
   let c = max(0.0, dot(dir, sky_u.sunDir));
-  return sky_u.overcast * 0.85 + sky_u.sunColour * (0.02 + 0.06 * pow(c, 8.0)) * sky_u.fog + sky_u.nightGlow * 0.8;
+  return sky_u.overcast * (0.85 + sky_BACK * sky_u.snow) + sky_u.sunColour * (0.02 + 0.06 * pow(c, 8.0)) * sky_u.fog + sky_u.nightGlow * 0.8;
 }
 
 /** What falls on flat open ground, roughly. */
-fn sky_groundLit() -> vec3f { return sky_u.sunColour * max(sky_u.sunDir.y, 0.0) * (1.0 - 0.3 * sky_u.shade) + sky_u.overcast * 2.4 + sky_u.nightGlow * 3.0; }
+fn sky_groundLit() -> vec3f { return sky_u.sunColour * max(sky_u.sunDir.y, 0.0) * (1.0 - 0.3 * sky_u.shade) + sky_u.overcast * (2.4 + sky_PI * sky_BACK * sky_u.snow) + sky_u.nightGlow * 3.0; }
 
 /** Radiance of the sky in a direction, without the sun's disc, clouds included. Below the horizon: the ground far off. One or two reads. */
 fn skyLight(direction: vec3f) -> vec3f {

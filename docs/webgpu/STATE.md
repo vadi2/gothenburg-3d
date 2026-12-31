@@ -177,6 +177,8 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   evening a paler one over the hills. From 1 km out the air now turns towards the light of the horizon, and has it from 12 km (`airBetween` in `sky/public.wgsl`).
 - **Snow under trees in patches, not rings** (31 December, Lilla Bommen, Haga, Slottsskogen by day): the rays that look for what is overhead turned full circle within half a metre of ground, so every clump of leaves was folded into
   curls like contour lines. Now they go one with the wind and one against it, lean gently, and begin a few centimetres to the side (`open_` in `weather/snow.wgsl`); as many rays as before.
+- **A snowy day is white** (31 December, from the air at 13:00, Lilla Bommen, Slottsskogen): the sky and the far air were darker than the snow. White ground and closed clouds throw the light to and fro, so 0.4 of what is overhead comes
+  down on top, the same from everywhere (`sky_BACK`: lid, rim, fog, ground). And the exposure is opened by 0.9 stops instead of 0.4 by day, with the guard for what would be white at work there too (`sky.guard`).
 - **No black patches in lawns** (30 December, seen in pictures of 1280 x 720 at Haga and Vasaplatsen), three causes. Soil round trees and plants is a flat plate of which the shader leaves a ragged middle: the
   rays had all of it, now none (`SHEETS` in `casters/kinds.js`). Lawns write no depth (the game's own way), so the light on them begins on the ground below, 0.1 to 0.25 m lower, and the lawn itself or the pavement beside it was in
   the way: what counts as ground is now measured by area, not by the number of triangles (a pavement has more of them in its kerbs), and everything solid that writes no depth counts (`casters.js`, `level`).
