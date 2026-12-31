@@ -5,8 +5,8 @@ import { pointInRing, ringBounds } from '../core/geo.js';
 import { BESIDE, LIFT } from '../features/pitches.js';
 
 const FLOORS = new Set(['concrete', 'slab', 'stone', 'asphalt', 'pale', 'greygravel', 'redgravel']); // not sand: paths run along it
-const WHOLE = new Set(['yardgrey', 'yardstone']); // seen as one surface from edge to edge: there every path ends
-const GROWS = new Set(['grass', 'roughgrass', 'scrub', 'scrubgreen', 'mud']); // lawns and beds: a hedge may stand there
+const WHOLE = new Set(['yardgrey', 'yardstone', 'museumgravel', 'museumwalk', 'museumslab']); // seen as one surface from edge to edge: there every path ends
+const GROWS = new Set(['grass', 'roughgrass', 'scrub', 'scrubgreen', 'mud', 'museumlawn', 'trodden']); // lawns and beds: a hedge may stand there
 const LEAST = 40;                 // m2: smaller ones are spots on a floor, or pieces of a path themselves
 const STEP = 0.5, INTO = 0.3;     // m: how close the edge is looked for, and how far a path reaches over it
 const SHORT = 1;                  // m: no piece of a path is shorter
