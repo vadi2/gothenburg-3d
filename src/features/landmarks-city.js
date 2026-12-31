@@ -107,11 +107,11 @@ export default {
     const gotaRing = (flat) => Array.from({ length: flat.length / 2 }, (_, i) => gotaLocal(flat[2 * i], flat[2 * i + 1]));
 
     site('Masthuggskyrkan', -1736, 1130, -0.0745, replace(-1736, 1130) ?? circle(-1736, 1130, 15), buildMasthugg, (mean) => mean - 0.5);
-    { // its gatehouse has an open passage: only the stone on either side stops the bike. The short wing to the north is not on the map
+    { // its gatehouse has an open passage: only the stone on either side stops the bike. The short wing to the north and the small porch to the yard are not on the map
       replace(-1762, 1101.5, { solid: false });
       const cos = Math.cos(-0.0745), sin = Math.sin(-0.0745), box = (x0, x1, z0, z1) => ctx.addCollider(Float64Array.from([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].flatMap(([a, b]) => [-1736 + a * cos + b * sin, 1130 - a * sin + b * cos])), 'landmark');
       for (const s of [-1, 1]) box(...[GATE.x + (s * GATE.pass) / 2, GATE.x + (s * GATE.w) / 2].sort((a, b) => a - b), GATE.z - GATE.d / 2, GATE.z + GATE.d / 2);
-      box(-0.2, 4.4, -37.6, -35);
+      box(-0.2, 4.4, -36.3, -35); box(-30.7, -26.7, -9.9, -8.2);
     }
     const poseidon = site('Poseidon', 760.8, 1115.5, Math.atan2(-0.61, -0.79), solid(760.8, 1115.5, FOUNTAIN.r + 0.1, 24), buildPoseidon); // looks down Avenyn
     const water = (site, drops) => group.add(waterMesh(ctx, drops, site));

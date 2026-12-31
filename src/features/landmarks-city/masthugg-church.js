@@ -73,7 +73,7 @@ export function buildMasthuggChurch(THREE, p, b, { face, bracket, PANE }) {
   for (const a of [-0.5, 0.35, 1.2]) light(9 + Math.sin(a + 0.6) * 2.08, 11.6 + Math.cos(a + 0.6) * 2.08, Math.sin(a + 0.6), Math.cos(a + 0.6), 1.7, 0.5, 1.2, 1);
 
   // The tower stands half in the nave: a small copper roof sheds the water between them.
-  const tz = -10.8, tx = -0.25; buildMasthuggTower(THREE, p, b, tx, tz, PANE);
+  const tz = -10.8, tx = -0.25; buildMasthuggTower(THREE, p, b, tx, tz);
   { const z = -4.9, on = (y) => 1.35 - (18.9 - y) / 1.36, r = 17.2, h = 5.9; for (const s of [-1, 1]) { const y = 18.9 - (1.35 - z) * 1.36 + 0.16; sheet(COPPER, [tx, r, z - 0.3], [tx, r + 0.05, on(r)], [tx + s * h, y, z - 0.3]); } }
   { // a round window low in the western face
     const x = tx - 6.03, z = -11.5; p.disc(1, WHITE, x, 6.3, z, -1, 0, 0.05); p.disc(0.88, PANE, x, 6.3, z, -1, 0, 0.07);
@@ -99,9 +99,9 @@ export function buildMasthuggChurch(THREE, p, b, { face, bracket, PANE }) {
   light(13.6, -29.2, 1, 0, 6, 0.9, 1.1); for (const u of [-3.4, 3.4]) light(13.6, -29.2 + u, 1, 0, 2.35, 1, 1.1, 2, false);
   { const z = -29.2, y = p.ground(14.1, z); p.window(13.6, z, 1, 0, y, 1.5, 2.3, false, DOOR, 0.05, C.brickDark); }
   for (const x of [-5.5, -2.5, 6.5, 9, 11.5]) light(x, -35.4, 0, -1, 2.05, 1, 1, 2, false); for (const x of [8.4, 11]) light(x, -23, 0, 1, 2.2, 1, 1, 2, false);
-  { // a short wing to the north under a hipped roof
-    const [x0, x1, m, zn] = [-0.2, 4.4, 2.1, -37.6], y = 3.2, r = 7.3; p.block(x0, x1, b, 1.4, zn, -35, C.rubbleDark); p.block(x0 + 0.05, x1 - 0.05, 1.4, y + 0.15, zn + 0.05, -35, C.brick);
-    const a = [m, r, -35], c = [m, r, -32.2], [w, e] = [[x0 - 0.35, y, zn - 0.35], [x1 + 0.35, y, zn - 0.35]]; sheet(DARK_TILE, a, w, e); sheet(DARK_TILE, a, c, [x0 - 0.35, y, -35], w); sheet(DARK_TILE, a, c, [x1 + 0.35, y, -35], e); light(m, zn + 0.05, 0, -1, 1.75, 1.1, 1.1, 2, false);
+  { // a short wing to the north under a hipped roof, no longer than the street beside it leaves room for
+    const [x0, x1, m, zn] = [-0.2, 4.4, 2.1, -36.3], y = 3.2, r = 7.3; p.block(x0, x1, b, 1.4, zn, -35, C.rubbleDark); p.block(x0 + 0.05, x1 - 0.05, 1.4, y + 0.15, zn + 0.05, -35, C.brick);
+    const a = [m, r, -33.7], c = [m, r, -30.9], [w, e] = [[x0 - 0.35, y, zn - 0.35], [x1 + 0.35, y, zn - 0.35]]; sheet(DARK_TILE, a, w, e); sheet(DARK_TILE, a, c, [x0 - 0.35, y, -33.7], w); sheet(DARK_TILE, a, c, [x1 + 0.35, y, -33.7], e); light(m, zn + 0.05, 0, -1, 1.75, 1.1, 1.1, 2, false);
   }
   { // the bell turret on the ridge
     const x = -0.9, z = -29.2; p.box(1.6, 3.4, 1.6, C.brick, x, 10.7, z); p.box(1.8, 0.16, 1.8, C.brickDark, x, 12.42, z); for (const [i, k] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) p.box(0.34, 0.95, 0.34, C.brick, x + i * 0.55, 12.95, z + k * 0.55);

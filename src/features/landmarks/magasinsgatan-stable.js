@@ -80,7 +80,7 @@ function stable(p, f, drop, ground) {
   slope(n0, k0, HALL, W + 0.1, SHEET); slope(k0, k1, HALL, W + 0.1, SHEET); end(W, eave - 0.2, [[0, eave - 0.05], [k0.z, k0.y], [WING, k1.y]], OCHRE, 1);
   f.quad(EDGE, [-0.25, eave - 0.05, 0.35], [W + 0.1, eave - 0.05, 0.35], [W + 0.1, eave - 0.27, 0.35], [-0.25, eave - 0.27, 0.35], [0, 0, 1]); f.quad(EDGE, [-0.25, eave - 0.27, 0.35], [W + 0.1, eave - 0.27, 0.35], [W + 0.1, eave - 0.27, 0], [-0.25, eave - 0.27, 0], [0, -1, 0]);
   for (const [a, b] of [[n0, ridge], [ridge, n1]]) f.quad(EDGE, [-0.27, a.y + 0.05, a.z], [-0.27, b.y + 0.05, b.z], [-0.27, b.y - 0.22, b.z], [-0.27, a.y - 0.22, a.z], [-1, 0, 0]);
-  end(HALL, eave - 0.2, [[0, eave - 0.05], [ridge.z, ridge.y - 0.03], [MID, flat - 0.03]], OCHRE, 1); wall(MID, sunk - 0.1, flat, 0, HALL, OCHRE, -1); wall(n1.z, n1.y - 0.2, n1.y + 0.02, -0.25, HALL + 0.15, EDGE, -1);
+  end(HALL, eave - 0.2, [[0, eave - 0.05], [ridge.z, ridge.y - 0.03], [MID, flat - 0.03]], OCHRE, 1); wall(MID, sunk - 0.1, flat, Z(MID) - 0.01, HALL, OCHRE, -1); wall(WING, red(WING) - 0.1, k1.y, HALL, W + 0.1, EDGE, -1); wall(n1.z, n1.y - 0.2, n1.y + 0.02, -0.25, HALL + 0.15, EDGE, -1);
   const up = (t) => [n0.z + (ridge.z - n0.z) * t, n0.y + (ridge.y - n0.y) * t], down = (t) => [ridge.z + (n1.z - ridge.z) * t, ridge.y + (n1.y - ridge.y) * t];
   for (const x of [10.4, 21.2]) { light(f, x, x + 5.4, up(0.78), up(0.99), 6, 0.36); light(f, x, x + 5.4, down(0.01), down(0.2), 6, 0.36); }
   for (const x of [9.4, 19, 28.7]) { light(f, x, x + 2.2, up(0.3), up(0.58), 2); light(f, x, x + 2.2, down(0.4), down(0.68), 2); }
@@ -100,13 +100,15 @@ function stable(p, f, drop, ground) {
   const pit = [38.4, 44.4, -28.7, -33.4], [x0, x1, za, zb] = pit, bed = 7.05;
   for (const [a, b, c, d] of [[HALL, X, WING + 0.2, za], [HALL, x0, za, zb], [x1, X, za, zb], [HALL, X, zb, RW]]) f.quad(RED, R(a, c), R(b, c), R(b, d), R(a, d), [0, 1, 0]);
   f.quad(RED, R(HALL, RW), R(X, RW), R(52, far), R(HALL, far), [0, 1, 0]); face([X, RW], [52, far], [-2.6, 0, -9.2]); face([HALL, far], [52, far], [0, 0, -1]); face([HALL, TILES], [HALL, far], [-1, 0, 0]);
+  for (let i = 5; i + 1 < bow.length; i++) { const [[z, y], [u, v]] = [bow[i], bow[i + 1]]; if (red(u) > v) f.quad(EDGE, [HALL, y - 0.1, z], [HALL, v - 0.1, u], [HALL, red(u) + 0.02, u], [HALL, Math.max(y - 0.1, red(z)) + 0.02, z], [-1, 0, 0]); }
+  for (const [a, b, n] of [[[X, WING + 0.2], [X, RW], [1, 0, 0]], [[X, RW], [FAR - 0.3, RW - 0.14], [2.6, 0, 9.2]]]) f.quad(EDGE, [a[0], red(a[1]) - 0.7, a[1]], [b[0], red(b[1]) - 0.7, b[1]], R(...b), R(...a), n);
   f.quad(DARK, [x0, bed, za], [x1, bed, za], [x1, bed, zb], [x0, bed, zb], [0, 1, 0]); for (const [x, n] of [[x0, 1], [x1, -1]]) end(x, bed, [[za, red(za)], [zb, red(zb)]], EDGE, n); wall(za, bed, red(za), x0, x1, EDGE, -1); wall(zb, bed, red(zb), x0, x1, EDGE, 1);
   for (const [x, z, w, d, h] of [[39.9, -30, 1.8, 1.6, 1.3], [42.6, -29.9, 2.2, 1.4, 1.1], [40.6, -32.2, 2.6, 1.2, 1.5], [43.2, -32.1, 1.2, 1.4, 0.9]]) p.box(w, h, d, POT, x, bed + h / 2, z);
   for (const [a, b, c, d] of [[47, 50.6, -28, -31.6], [53.6, 55.9, -29.4, -33.2], [46.4, 50, -35.2, -37], [37.6, 40.8, -35.4, -37.2]]) light(f, a, b, [c, red(c)], [d, red(d)], 3);
   // South: orange tiles with a green sheet edge at the gable.
   const t0 = { z: S - 0.35, y: 7.15 + B }, t1 = { z: TILES, y: flat - 0.75 };
   slope(t0, tileRidge, 1, FAR - 0.6, TILE); slope(tileRidge, t1, 1, FAR - 0.6, TILE); p.limb([1, tileRidge.y, tileRidge.z], [FAR - 0.6, tileRidge.y, tileRidge.z], 0.16, 0.16, TILE, 6);
-  for (const [a, b] of [[-0.5, 1], [FAR - 0.6, FAR + 0.35]]) { slope(t0, tileRidge, a, b, GREEN); slope(tileRidge, t1, a, b, GREEN); }
+  for (const [a, b] of [[-0.5, 1], [FAR - 0.6, FAR + 0.35]]) { slope(t0, tileRidge, a, b, GREEN); slope(tileRidge, a < 0 ? t1 : { z: RW, y: tiled(RW) }, a, b, GREEN); }
   f.quad(GREEN, [-0.5, 7.15 + B, S - 0.35], [FAR + 0.35, 7.15 + B, S - 0.35], [FAR + 0.35, 6.98 + B, S - 0.35], [-0.5, 6.98 + B, S - 0.35], [0, 0, -1]);
   for (const x of [5.9, 27, 47]) f.chimney(x, tileRidge.z + 1.1, 9.6 + B, 12 + B, 0.75, 0.6, BASE);
 

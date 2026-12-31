@@ -6,7 +6,7 @@ import { C, paint } from '../../core/landmark-kit.js';
 const HOOD = paint('#6b8076', 'copper'), WALL = paint('#5c645b', 'copper'), LEDGE = '#55655f', FACE = '#20262a', BALL = paint('#6d8a7a', 'copper'), LIGHT = paint('#c9bda6', 'ochre');
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-export function buildMasthuggTower(THREE, p, b, cx, cz, PANE) {
+export function buildMasthuggTower(THREE, p, b, cx, cz) {
   const sq = (h, x = cx, z = cz) => [[x - h, z - h], [x + h, z - h], [x + h, z + h], [x - h, z + h]];
   const stack = (l, hex, x, z) => { for (let i = 0; i + 1 < l.length; i++) p.walls(sq(l[i][0], x, z), l[i][1], l[i + 1][1], hex, sq(l[i + 1][0], x, z)); };
   const W = 5.7, B = 35.6; // half width under the hood, top of the brick
