@@ -7,12 +7,12 @@ const CUBES_OF = ['#9b968e', '#8f8b85', '#a39d93'].map((c) => paint(c, 'step')),
 const LIME = ['#86a03a', '#6f8c30', '#a0b348'], DEEP = ['#4d6b35', '#5d7a3f', '#3f5a30'], BLOOM = '#8f2f58';
 
 const BOXES = [ // [x, z, turned, tall]: in pairs at an angle, the way they stand in the photo
-  [-12.4, 54.5, 0.3, 1], [-10.6, 57.2, -0.5, 0], [12.4, 54.5, -0.3, 0], [10.6, 57.2, 0.5, 1],
-  [-13.2, 78, 0.1, 0], [-13.1, 80.6, -0.2, 1], [13.2, 78, -0.1, 1], [13.1, 80.6, 0.2, 0],
+  [-12.4, 61, 0.3, 1], [-10.6, 63.7, -0.5, 0], [12.4, 61, -0.3, 0], [10.6, 63.7, 0.5, 1],
+  [-12.8, 81.5, 0.1, 0], [-12.7, 84.1, -0.2, 1], [12.8, 81.5, -0.1, 1], [12.7, 84.1, 0.2, 0],
 ];
 const CUBES = [];
-for (const s of [-1, 1]) for (let z = 49; z < 86; z += 3) CUBES.push([s * 14, z]);
-for (let x = -12; x <= 12; x += 3) if (Math.abs(x) > 2) CUBES.push([x, 48]); // the way to the museum stays open
+for (const s of [-1, 1]) for (let z = 60; z < 87; z += 3) CUBES.push([s * 14.1, z]);
+for (let x = -12; x <= 12; x += 3) if (Math.abs(x) > 2) CUBES.push([x, 58.9]); // the way to the museum stays open
 
 /** A square of half width h with cut corners. */
 const corners = (THREE, h, c) => new THREE.Shape([[h, c - h], [h, h - c], [h - c, h], [c - h, h], [-h, h - c], [-h, c - h], [c - h, -h], [h - c, -h]].map(([x, y]) => new THREE.Vector2(x, y)));

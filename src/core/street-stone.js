@@ -4,6 +4,7 @@ import { distSqToSegment, flatToXZArray, pointInRing } from './geo.js';
 import { KUGGEN_MIDDLE } from './kuggen-paving.js';
 import { PIER_MIDDLE } from './pier-paving.js';
 import { roadWidth } from './road-width.js';
+import { hasNet } from './square-nets.js';
 import { Grid } from './spatial.js';
 
 const HAGA = new Set(['Haga Nygata', 'Haga Östergata', 'Kaponjärgatan', 'Frigångsgatan', 'Bergsgatan', 'Mellangatan', 'Västra Skansgatan', 'Östra Skansgatan', 'Skolgatan']);
@@ -12,7 +13,7 @@ const DARK = new Set(['Magasinsgatan', 'Vallgatan']); // where the map says sett
 const SLABS = new Set(['Kungsgatan', 'Postgatan', 'Köpmansgatan']); // large slabs in rows, where they are for walking only
 export const WIDE = new Set(['Kungsportsavenyen']); // footways of some 15 m, paved in strips from the kerb to the houses
 // Red of the vertex colour: tells street-surfaces.js which setts these are. Other paving has up to 0.49, bunkers over 0.65.
-export const STONE_RED = { rows: 0.501, pavers: 0.508, paversRed: 0.511, paversSand: 0.514, liseberg: 0.517, dark: 0.52, haga: 0.55, quay: 0.57, torg: 0.58, arena: 0.6, slabs: 0.61, kuggen: 0.618, stigberg: 0.627, pier: 0.635, arsenal: 0.648 };
+export const STONE_RED = { rows: 0.501, pavers: 0.508, paversRed: 0.511, paversSand: 0.514, liseberg: 0.517, dark: 0.52, haga: 0.55, quay: 0.57, torg: 0.58, arena: 0.6, slabs: 0.61, kuggen: 0.618, stigberg: 0.627, pier: 0.635, net: 0.641, arsenal: 0.648 };
 
 /** Kronhuset, the old arsenal: the middle of the house, the way it runs (a unit vector) and half its depth, as in landmarks/kronhuset.js. Its yard is laid by street-surfaces.js. */
 export const ARSENAL = { x: -187.6, z: -73.1, ux: 0.9583, uz: -0.2857, half: 7.55 };
@@ -89,5 +90,5 @@ export function squareRed(ring, red) {
   let x = 0, z = 0;
   for (let i = 0; i < ring.length; i += 2) { x += ring[i]; z += ring[i + 1]; }
   const at = (cx, cz) => Math.hypot((x * 2) / ring.length - cx, (z * 2) / ring.length - cz) < 12;
-  return at(21, 14) ? STONE_RED.torg : at(120, 444.7) ? STONE_RED.haga : GREY_ARCS.some((m) => at(...m)) ? STONE_RED.dark : at(-431, -123) || at(-351.5, -236) || at(457.2, 61.8) ? STONE_RED.quay : at(...PIER_MIDDLE) ? STONE_RED.pier : at(...KUGGEN_MIDDLE) ? STONE_RED.kuggen : at(-1944.4, 935.4) ? STONE_RED.stigberg : at(-1981.5, 940) || at(1560.7, 1706.9) || at(1533.8, 1733.3) ? STONE_RED.slabs : at(1222, 823) ? STONE_RED.arena : at(-182, -55) ? STONE_RED.arsenal : LISEBERG.some((m) => at(...m)) ? STONE_RED.liseberg : at(174.5, 880.2) ? STONE_RED.rows : red;
+  return at(21, 14) ? STONE_RED.torg : at(120, 444.7) ? STONE_RED.haga : GREY_ARCS.some((m) => at(...m)) ? STONE_RED.dark : at(-431, -123) || at(-351.5, -236) || at(457.2, 61.8) ? STONE_RED.quay : at(...PIER_MIDDLE) ? STONE_RED.pier : at(...KUGGEN_MIDDLE) ? STONE_RED.kuggen : at(-1944.4, 935.4) ? STONE_RED.stigberg : at(-1981.5, 940) || at(1560.7, 1706.9) || at(1533.8, 1733.3) ? STONE_RED.slabs : at(1222, 823) ? STONE_RED.arena : at(-182, -55) ? STONE_RED.arsenal : LISEBERG.some((m) => at(...m)) ? STONE_RED.liseberg : at(174.5, 880.2) ? STONE_RED.rows : hasNet((x * 2) / ring.length, (z * 2) / ring.length) ? STONE_RED.net : red;
 }

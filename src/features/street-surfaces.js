@@ -7,6 +7,7 @@ import { rng } from '../core/geo.js';
 import { PER_METRE } from '../core/ribbons.js';
 import { KUGGEN_PAVING } from '../core/kuggen-paving.js';
 import { PIER_PAVING } from '../core/pier-paving.js';
+import { SQUARE_NETS } from '../core/square-nets.js';
 import { STIGBERG_PAVING } from '../core/stigberg-paving.js';
 import { ASPHALT_GREY, ASPHALT_TINT, asphaltAge } from '../core/asphalt-look.js';
 import { ARSENAL, fromArsenal, GREY_ARCS, settStreet } from '../core/street-stone.js';
@@ -220,6 +221,7 @@ const COMMON = (deep) => /* glsl */`
   ${PIER_PAVING}
   ${KUGGEN_PAVING}
   ${STIGBERG_PAVING}
+  ${SQUARE_NETS}
   // A street with a kerb: large worn setts in rows from side to side.
   vec3 carriageway(inout vec3 colour, vec2 at, vec2 dir, vec4 blotch) { // at: across the street and along it, m
     vec4 mixed = texture2D(noise, at * 0.45);
@@ -256,7 +258,7 @@ const COMMON = (deep) => /* glsl */`
   }
   vec3 laid(inout vec3 colour) {
     vec2 field = vec2(dot(vStreet - vec2(805.49, 1173.34), vec2(-0.7913, 0.6114)), dot(vStreet - vec2(805.49, 1173.34), vec2(-0.6114, -0.7913)));
-    if (abs(field.x) < 13.5 && abs(field.y - 67.0) < 18.5) return darkField(colour, field, vec2(-0.6114, -0.7913));
+    if (abs(field.x) < 14.5 && abs(field.y - 73.0) < 14.5) return darkField(colour, field, vec2(-0.6114, -0.7913));
     float blue = colour.b;
     bool square = blue < 0.405;
     float t = floor((blue - (square ? 0.3 : 0.41)) * 3600.0 + 0.5) / 360.0 * (square ? 1.5708 : 3.14159);
@@ -264,6 +266,7 @@ const COMMON = (deep) => /* glsl */`
     vec2 dir = vec2(cos(t), sin(t)), at = vec2(dot(vStreet, vec2(-dir.y, dir.x)), dot(vStreet, dir)) * 0.4167;
     vec4 blotch = textureLod(noise, at * 0.025, 0.0);
     if (colour.r > 0.643) return arsenalYard(colour, blotch);
+    if (colour.r > 0.638) return netFloor(colour, blotch);
     if (colour.r > 0.631) return pierSlabs(colour, blotch);
     if (colour.r > 0.622) return stigbergSetts(colour, blotch);
     if (colour.r > 0.614) return kuggenSlabs(colour, blotch);
