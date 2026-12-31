@@ -1,6 +1,7 @@
 // Wooden and iron frames in Trädgårdsföreningen (T46): the dome on its playground, and in the east the open hall of beams on the surveyed foot wall by the rose beds, the arbour on the gravel by the east path, and two pergolas over
 // paths by the pond. Where they stand and how their beams lie is off the city's aerial photos of 2021 and 2025 (CC0); how high they are, and what of, is a guess (docs/reference/parks-and-yards-from-above.md).
 import { model, box } from './street-models.js';
+import { bush, leafMaterial } from '../yards/crop-models.js';
 
 const WOOD = '#5d5348', PALE = '#a5a79c', IRON = '#59655c', DEEP = 0.4; // m into the ground
 // The hall: its western corner, its direction, how long and how wide it is, m. Local x runs along it, local z to its south-eastern side.
@@ -45,16 +46,23 @@ function frame(ctx, [X, Z], solid) {
     parts.push([box(T, w, h, long, 0, 0, 0).rotateX(-Math.atan2(by - ay, flat)).rotateY(Math.atan2(bx - ax, bz - az)).translate((ax + bx) / 2 - X, (ay + by) / 2 - Y, (az + bz) / 2 - Z), colour]);
   };
   const add = (shape, x, y, z, colour) => parts.push([shape.translate(x - X, y - Y, z - Z), colour]);
-  /** Call when it is whole. */
-  const show = (name) => {
-    const mesh = new T.Mesh(model(T, parts), new T.MeshLambertMaterial({ vertexColors: true }));
+  /** Leaves on it: tufts as [x, y, z, how wide, how high]. */
+  const grow = (tufts, colours) => {
+    const leaves = [];
+    tufts.forEach(([x, y, z, r, high], i) => bush(T, leaves, x - X, y - Y, z - Z, r, high, 26, 0.15, i * 0.618, colours));
+    put('garden-roses', leaves, leafMaterial(T));
+  };
+  const put = (name, shapes, material) => {
+    const mesh = new T.Mesh(model(T, shapes), material);
     Object.assign(mesh, { name, castShadow: true, receiveShadow: true });
     mesh.position.set(X, Y, Z);
     mesh.updateMatrixWorld();
     ctx.scene.add(mesh);
     ctx.onUpdate(() => { mesh.visible = ctx.camera.position.distanceTo(mesh.position) < SEEN; });
   };
-  return { post, beam, add, show };
+  /** Call when it is whole. */
+  const show = (name) => put(name, parts, new T.MeshLambertMaterial({ vertexColors: true }));
+  return { post, beam, add, grow, show };
 }
 
 /** The hall, the arbour and the pergolas. */
@@ -92,9 +100,10 @@ function east(ctx, { post, beam, show }) {
 }
 
 /** The dome: two rings on its posts, a rib from each to the crown, and there it curls outwards. */
-function dome(ctx, { post, beam, add, show }) {
+function dome(ctx, { post, beam, add, grow, show }) {
   const { THREE: T } = ctx;
   const { at: [x0, z0], r, high, top, posts } = DOME, y0 = ctx.heightAt(x0, z0);
+  const tufts = [];
   const spot = (i, far, y) => { const a = (i / posts) * 2 * Math.PI; return [x0 + far * Math.cos(a), y0 + y, z0 + far * Math.sin(a)]; };
   for (let i = 0; i < posts; i++) {
     const [x, , z] = spot(i, r, 0);
@@ -103,12 +112,12 @@ function dome(ctx, { post, beam, add, show }) {
     const rib = Array.from({ length: 7 }, (_, k) => { const t = (k / 6) * 1.42; return spot(i, r * Math.cos(t), high + (top - high) * Math.sin(t)); });
     rib.push(spot(i, 0.42, top + 0.3), spot(i, 0.62, top + 0.26));
     rib.slice(1).forEach((p, k) => beam(rib[k], p, 0.05, 0.05, DARK));
-    if (i % 2) for (let k = 0; k < 90; k++) { // roses, up the post and over the ring: many small tufts
-      const luck = (q) => { const v = Math.sin(i * 12.9 + k * 78.2 + q * 37.7) * 43758.5; return v - Math.floor(v); }, up = k / 60;
-      const [px, py, pz] = k < 60 ? spot(i, r, 0.1 + up * 2.4) : spot(i + (luck(1) - 0.5) * 1.3, r * 0.97, high + 0.2 * (luck(2) - 0.6)), far = 0.24 - 0.08 * Math.min(up, 1), turn = luck(3) * 6.3;
-      add(new T.TetrahedronGeometry(0.09 + 0.08 * luck(4)).rotateX(luck(5) * 6).rotateY(luck(6) * 6), px + far * luck(7) * Math.cos(turn), py, pz + far * luck(7) * Math.sin(turn), LEAVES[Math.floor(luck(8) * LEAVES.length)]);
+    if (i % 2) for (let k = 0; k < 14; k++) { // up the post and along the ring
+      const luck = Math.abs(Math.sin(i * 12.9 + k * 78.2)) % 1, [px, py, pz] = k < 9 ? spot(i, r + 0.1 * (luck - 0.5), k * 0.27) : spot(i + (k - 11) * 0.24, r * 0.97, high - 0.25 + 0.15 * luck);
+      tufts.push([px, py, pz, 0.15 + 0.12 * luck, 0.3 + 0.15 * luck]);
     }
   }
   add(box(T, 2.2, 0.1, 2.2, 0, 0, 0), x0, y0 + 0.02, z0, FLAGS);
+  grow(tufts, LEAVES);
   show('garden-dome');
 }
