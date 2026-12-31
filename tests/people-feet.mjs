@@ -11,6 +11,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { Quaternion, Vector3 } from 'three';
 import { createFace, faceAt, lookFrom, moveFace } from '../src/features/people/face.js';
 
 const PLACES = [['Haga Nygata', -811, 920], ['Drottningtorget', 423, -100], ['Avenyn', 560, 830], ['Nordstan', 250, -150], ['Linnégatan', -820, 1500], ['Odinsplatsen', 1070, -269]]; // slabs of light granite on ground that lies lower; a floor indoors; a car park; a square sunk into the ground
@@ -61,9 +62,21 @@ async function faces() {
   if (faceAt(0, 40) !== 480 || faceAt(1, 40) !== 480 + 488) wrong.push('the face stands elsewhere in the row than behind the bones');
   // The models: lids, skin and eyes that have somewhere to go.
   await MeshoptDecoder.ready;
+  // How the feet of a model are turned when it stands. Everybody moves as the photographed people do, so they agree on where a flat sole points: a foot may look to the side, but not down (all of ours walked on tiptoe).
+  const feet = (glb) => {
+    const { nodes } = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12))), up = new Map(nodes.flatMap((n, i) => (n.children ?? []).map((c) => [c, i])));
+    return ['L_Foot', 'R_Foot', 'L_Toe0', 'R_Toe0'].map((name) => {
+      const q = new Quaternion();
+      for (let i = nodes.findIndex((n) => n.name === `Bip01_${name}`); i !== undefined; i = up.get(i)) q.premultiply(new Quaternion(...(nodes[i].rotation ?? [0, 0, 0, 1])));
+      return q;
+    });
+  };
+  const flat = { f: feet(readFileSync('public/models/people/female_01.glb')), m: feet(readFileSync('public/models/people/male_08.glb')) }, above = new Vector3(0, 1, 0);
   const everybody = [['public/cinematic/people', 'level0'], ['public/models/people', 'level1']].flatMap(([dir, nearest]) => JSON.parse(readFileSync(`${dir}/people.json`)).people.map((p) => ({ ...p, file: `${dir}/${p.name}.glb`, nearest })));
-  for (const { file, nearest, fine } of everybody) {
+  for (const { file, nearest, fine, sex } of everybody) {
     const glb = readFileSync(file), size = glb.readUInt32LE(12), { meshes, accessors, bufferViews } = JSON.parse(glb.subarray(20, 20 + size));
+    const tilt = fine ? Math.max(...feet(glb).map((q, i) => (above.clone().applyQuaternion(q.multiply(flat[sex][i].clone().invert())).angleTo(above) * 180) / Math.PI)) : 0;
+    if (!(tilt < 1)) wrong.push(`${file}: a foot is tilted by ${tilt.toFixed(0)} degrees when it should stand flat`);
     const { attributes, indices } = meshes.find((m) => m.name === nearest).primitives[0];
     const read = (accessor, as) => {
       const { bufferView, byteOffset = 0, count } = accessors[accessor], { byteOffset: from = 0, byteLength, byteStride, count: n, mode, filter } = bufferViews[bufferView].extensions.EXT_meshopt_compression, all = new Uint8Array(n * byteStride);
