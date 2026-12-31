@@ -31,5 +31,11 @@ assert.deepEqual(decode(shifted.subarray(3)), decode(bytes)); ok('bytes from the
 for (const cut of [2, 30, bytes.length - 1]) assert.throws(() => decode(bytes.slice(0, cut)));
 ok('a file cut short is refused');
 assert.throws(() => encode({ far: Infinity })); assert.throws(() => encode({ a: new BigInt64Array(1) })); ok('what cannot be kept is refused');
+const corners = many(Float32Array, 900, () => rnd() * 60 - 30), shared = (steps) => ({ attributes: { position: { array: many(Float32Array, 9000, (_, i) => corners[(((i / 3) | 0) * 7 % 300) * 3 + i % 3]), itemSize: 3, normalized: false, stride: 3, ...(steps && { steps }) } } });
+for (const [steps, name] of [[0, 'corners that triangles share'], [64, 'and those of a far version']]) {
+  const all = shared(steps), at = decode(encode(all)).attributes.position.array;
+  assert.ok(at.every((v, i) => Math.abs(v - all.attributes.position.array[i]) <= 0.5 / (steps || 8192) + 1e-6));
+  assert.ok(encode(all).length < 9000 * 4 / 2); ok(name);
+}
 const plain = { index: many(Uint32Array, 30000, (_, i) => i - (i % 6 > 2 ? 3 : 0)) };
 assert.ok(gzipSync(encode(plain)).length < gzipSync(new Uint8Array(plain.index.buffer)).length / 10); ok('and it is small');
