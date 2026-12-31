@@ -18,6 +18,8 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
 # "c", "sc", "w" (dm), "wk" (dm of it to walk on), "s" (the surface, as in path_surfaces.py), "ln", "np" (as in no_pavements.py), "pv" (as in pavement_widths.py) and "ow" (1: one-way as drawn) are set as they stand; "sc", "s", "f" or "ow": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there, or with "twice" only one of the two there. "new": the map has no such path.
 SEEN = [
+    # The line of a divided cycle path stays on one side: by Dag Hammarskjöldsleden in the photo of 2025; by Kvillestråket no line shows, but it is one path in OpenStreetMap, with walkers on the other side before and after this piece (T49)
+    {"ends": [(-1796.0, 4480.0), (-1750.4, 4141.1)], "f": 2}, {"ends": [(-1425.6, -2712.0), (-1351.9, -2538.3)], "f": 3},
     # Skansen Kronan: the paths behind the cannons end before them; the map has them run through the cannons, where the photo has grass (T01)
     {"ends": [(-694.6, 1203.2), (-705.9, 1199.1)], "line": [(-694.6, 1203.2), (-693.8, 1200.6), (-693.6, 1198.6), (-693.7, 1197.0), (-694.0, 1195.5), (-695.1, 1192.7), (-698.0, 1189.4)]},
     {"ends": [(-699.9, 1240.3), (-711.3, 1204.8)], "line": [(-699.9, 1240.3), (-703.1, 1237.5), (-706.6, 1232.1), (-708.5, 1229.7), (-713.8, 1226.9), (-718.1, 1224.5), (-718.7, 1224.2), (-722.9, 1219.9), (-724.2, 1217.5)]},
@@ -29,6 +31,10 @@ SEEN = [
         [(479.3, 524.1), (505.5, 497.2)], [(472.6, 516.0), (499.2, 487.1)], [(475.7, 520.2), (501.4, 491.8)])),
     # and the two lanes round the hall beside it: one field of reddish asphalt
     {"ends": [(573.4, 471.4), (517.7, 513.2)], "s": None}, {"ends": [(573.5, 462.7), (514.0, 508.0)], "s": None},
+    # Rosenlundsgatan at Stora Badhusgatan: round the corner of the house the cycle path has no slabs beside it, they lay on the carriageway (T16)
+    {"ends": [(-694.6, 558.7), (-666.1, 475.3)], "split": (-691.4, 553.7)}, {"ends": [(-694.6, 558.7), (-691.4, 553.7)], "s": None},
+    # Norra Liden, round the oval house: asphalt from its wall to the parking bays, no pavement and no kerb (T16)
+    {"ends": [(-464.8, 286.1), (-388.3, 339.1)], "np": [0, 7]},
     # Vasagatan and Viktoriagatan: no kerb and paving in the asphalt between the tram's curve and its straight track
     {"ends": [(-69.4, 1029.5), (18.8, 1001.9)], "np": [0, 5, 172, 0]},
     # Götabergsgatan by Geijersgatan: cars stand between it and the lane beside it, where the game had a pavement that ran out into a point
@@ -348,6 +354,18 @@ SEEN = [
         (-515.5, 1305.4), (-512.6, 1300.2), (-510.4, 1296.8), (-504.7, 1289.3), (-499.3, 1282.6), (-497.9, 1281.2), (-491.4, 1273.5), (-485.6, 1266.4), (-483.3, 1262.1),
         (-481.0, 1256.6), (-480.0, 1254.9), (-477.1, 1251.4), (-470.4, 1245.2), (-466.5, 1245.3), (-464.3, 1244.2), (-462.4, 1243.5), (-460.8, 1242.3)],
      "at": {(-530.5, 1342.1): (-531.3, 1341.8), (-528.7, 1337.6): (-529.4, 1337.4), (-526.4, 1327.5): (-526.7, 1327.4), (-504.4, 1289.5): (-504.7, 1289.3)}},
+    # Litteraturgatan's western carriageway has grass on both sides, then paint in the middle, and farther south reddish paving there
+    {"ends": [(400.8, -3450.0), (356.4, -3131.4)], "np": [0, 3]},
+    {"ends": [(358.3, -3130.7), (367.6, -3103.8)], "np": [0, 3]},
+    {"ends": [(367.6, -3103.8), (398.3, -3021.4)], "np": [0, 2]},
+    # Hjalmar Brantingsgatan: past the island by the motorway as wide as in the photo of 2021 (in 2025 there were works), and east of the bridge between the barrier and the edge.
+    # There only the barrier stands between it and the slip road
+    {"ends": [(-651.1, -1447.2), (-604.3, -1446.5)], "w": 90},
+    {"ends": [(-456.0, -1455.0), (-201.1, -1256.0)], "np": [0, 1, 915, 3, 1901, 1], "line": [(-456.0, -1455.0), (-447.0, -1454.5), (-436.6, -1453.6), (-427.6, -1452.4), (-401.7, -1447.0), (-388.9, -1443.9),
+        (-369.6, -1439.4), (-366.2, -1438.4), (-341.1, -1429.8), (-320.9, -1420.9), (-305.0, -1412.4), (-293.1, -1405.0), (-278.1, -1395.2), (-267.6, -1387.7), (-262.5, -1383.0), (-258.1, -1379.1),
+        (-244.5, -1364.1), (-233.2, -1349.0), (-227.7, -1340.0), (-222.5, -1329.5), (-216.9, -1316.0), (-212.7, -1301.5), (-204.5, -1269.5), (-201.1, -1256.0)]},
+    # the road between the platform at Gamlestaden and the trams: clear of the western track
+    {"ends": [(2221.8, -2170.7), (2239.3, -2268.7)], "line": [(2221.8, -2170.7), (2226.9, -2201.8), (2228.0, -2211.1), (2231.6, -2236.0), (2234.4, -2256.3), (2236.9, -2268.7)]},
     # Squares, where the map has streets round a floor that is one from house to house. Below Skansen Kronan's tower the asphalt ends at the tunnel, beyond it all is gravel.
     {"ends": [(-695.3, 1216.5), (-707.9, 1204.0)], "drop": True},
     # north of the square before the police only a footpath of slabs comes in
@@ -459,6 +477,10 @@ RINGON = [
 # Östra Hamngatan at Kungsportsplatsen turns after its first 10 cm: no pavement on the outside of those, for it was a torn fan with nothing beyond (T16)
 SEEN.append({"ends": [(149.6, 334.0), (127.8, 351.6)], "np": [0, 5, 1, 0]})
 SEEN += [{"ends": ends, "np": [0, 7]} for ends in RINGON]
+# Panoramavägen up Ramberget: asphalt between rock, a railing and the wood, nowhere a pavement (T25)
+SEEN += [{"ends": ends, "np": [0, 7]} for ends in (
+    [(-1884.1, -1003.6), (-1806.4, -1051.3)], [(-1943.8, -1049.4), (-1884.1, -1003.6)], [(-2008.5, -902.5), (-1884.1, -1003.6)],
+    [(-1766.0, -830.1), (-2008.5, -902.5)], [(-2008.5, -902.5), (-1766.0, -830.1)], [(-1803.3, -843.0), (-1766.0, -830.1)])]
 # The path behind the long house in Olskroken runs over the garden's own gravel in the north (T42)
 SEEN += [{"ends": [(2021.8, -1120.5), (2030.6, -985.8)], "split": (2019.8, -1105.8)},
          {"ends": [(2019.8, -1105.8), (2030.6, -985.8)], "split": (1996.2, -1052.5), "line": [(2019.8, -1105.8), (2001.2, -1084.0), (1992.5, -1071.6), (1991.8, -1067.2), (1991.0, -1062.7), (1996.2, -1052.5), (2009.5, -1026.6), (2030.6, -985.8)]},

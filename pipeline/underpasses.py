@@ -172,7 +172,8 @@ def main(data, raw):
 
     done, now = 0, ground_now(data)
     for k, s in enumerate(segments):
-        s.pop("fl", None)
+        if s["t"] == "road":  # those of the harbour railway are harbour_tunnel.py's
+            s.pop("fl", None)
         if not (s.get("tu") and s["t"] == "road" and s["c"] in ON_FOOT | STREETS and lines[k] is not None and lines[k].length < LONGEST):
             continue
         drives, crossed = s["c"] in STREETS, [above[j] for j in tree.query(lines[k], predicate="crosses")]

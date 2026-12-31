@@ -1,7 +1,8 @@
 // Bältespännarparken by Avenyn: the shallow bowl of dark stone (src/landmarks/fountain-bowl.js) that can be walked and ridden over, with its jets, the bronze wrestlers
 // by J. P. Molin (pipeline/statues/wrestlers.mjs) on their plinth, a raised bed on each side of them, and the clipped hedges towards the
-// street. Where everything lies and how wide it is: the city's plan of the park. Heights: an aerial photo, by the people in it. That
-// there are six jets round the tall one, the plants, and what the reliefs show on three of the four sides are guesses.
+// street, each with two long white seats before it and a low bed across the walk. Where everything lies and how wide it is: the city's plan of the park and its aerial photos of 2021 and 2025 (CC0).
+// Heights: an aerial photo, by the people in it and by the hedges' shadows. That there are six jets round the tall one, the plants, the shape of the seats, and what the reliefs show on three of the
+// four sides are guesses.
 import { KIND, paint } from '../../core/landmark-kit.js';
 import { Drops, around, hash, thrown } from '../../landmarks/falling-water.js';
 
@@ -23,26 +24,27 @@ export function bowlAt(x, z) {
 }
 const COS = Math.cos(PARK.rot), SIN = Math.sin(PARK.rot);
 export const world = (x, z) => [PARK.x + x * COS + z * SIN, PARK.z - x * SIN + z * COS], local = (x, z) => [(x - PARK.x) * COS - (z - PARK.z) * SIN, (x - PARK.x) * SIN + (z - PARK.z) * COS];
-// Along the edge of the lawns on both sides of the square, as x, z: where the hedge begins, where it ends, in how many pieces
-const HEDGES = [[253.0, 422.8, 274.3, 450.8, 4], [303.2, 488.2, 310.6, 498.0, 2]], GAP = 1.3, HEDGE = { h: 0.95, wide: 1.25 }, FLOWERS = 1.25; // m further out
+// The tall clipped hedges on the edge of the lawns on both sides of the square, their middle lines as x, z from end to end. A few steps out towards the street: two seats each, then a low bed.
+const HEDGES = [[249.8, 419.2, 255.2, 424.8], [256.4, 427, 262.3, 434.9], [263.7, 436.6, 269.4, 444.1], [270.9, 446.2, 277.5, 454.5], [299.4, 483.9, 305.9, 491.8], [307.4, 493.5, 313.2, 501]];
+const HEDGE = { h: 2, wide: 1.8 }, SEAT = { out: 1.4, gap: 0.7 }, LOW = { out: 3.7, wide: 1 }; // m
 
-const KERB = paint('#9b968c', 'step'), SOIL = paint('#4a3d31', 0);
+const KERB = paint('#9b968c', 'step'), SOIL = paint('#4a3d31', 0), SEATS = paint('#dedfd8', 0);
 const BASE = paint('#8b857b', 'step'), BRONZE = paint('#4d5f55', KIND.bronze), RAISED = paint('#5f7468', KIND.bronze), DEEP = paint('#3c4a43', KIND.bronze), GRILLE = paint('#3a3c3c', 0);
 
-const pieces = HEDGES.flatMap(([ax, az, bx, bz, n]) => {
-  const L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L, len = (L - GAP * (n - 1)) / n;
-  return Array.from({ length: n }, (_, i) => { const m = len / 2 + i * (len + GAP); return { x: ax + dx * m, z: az + dz * m, dx, dz, len }; });
-});
-/** Rows for yards.js, which owns the plants. benches: x, y pairs of the map in decimetres; no flowers grow through them. */
-export function parkRows(heightAt, benches = []) {
-  const rows = [], out = [SIN, COS];
+const OUT = [SIN, COS]; // towards the street
+const pieces = HEDGES.map(([ax, az, bx, bz]) => { const len = Math.hypot(bx - ax, bz - az); return { x: (ax + bx) / 2, z: (az + bz) / 2, dx: (bx - ax) / len, dz: (bz - az) / len, len }; });
+/** The middle of each white seat, and how long it is. */
+const seats = pieces.flatMap(({ x, z, dx, dz, len }) => [-1, 1].map((k) => { const long = (len - SEAT.gap) / 2, m = k * (long + SEAT.gap) / 2; return { x: x + OUT[0] * SEAT.out + dx * m, z: z + OUT[1] * SEAT.out + dz * m, dx, dz, long }; }));
+/** Is this bench of the map one of those? */
+export const isParkSeat = (x, z) => seats.some((s) => Math.hypot(s.x - x, s.z - z) < 2.2);
+/** Rows for yards.js, which owns the plants. */
+export function parkRows(heightAt) {
+  const rows = [];
   pieces.forEach(({ x, z, dx, dz, len }, i) => {
-    const rot = Math.atan2(dx, dz), one = len / 3, at = (o, m) => ({ x: x + out[0] * o + dx * m, z: z + out[1] * o + dz * m, rot });
-    for (const m of [-one, 0, one]) rows.push({ ...at(-0.45, m), len: one, kind: 'hedge', luck: 0.1, ...HEDGE });
-    for (let k = 0, n = Math.round(len / 1.3); k < n; k++) {
-      const row = at(FLOWERS - 0.3, ((k + 0.5) / n - 0.5) * len);
-      if (benches.some((v, q) => q % 2 === 0 && Math.hypot(v / 10 - row.x, -benches[q + 1] / 10 - row.z) < 1.9)) continue;
-      rows.push({ ...row, len: len / n, kind: 'shrubs', luck: 0.3, h: 0.42, wide: 0.62, tint: i % 2 ? [0.42, 0.46, 0.3] : [0.36, 0.42, 0.24], bloom: [0.8, 0.78, 0.7] });
+    const rot = Math.atan2(dx, dz), at = (out, m) => ({ x: x + OUT[0] * out + dx * m, z: z + OUT[1] * out + dz * m, rot });
+    for (const m of [-1, 0, 1]) rows.push({ ...at(0, (m * len) / 3), len: len / 3, kind: 'hedge', luck: 0.1, ...HEDGE });
+    for (let k = 0, n = Math.round(len / 1.1); k < n; k++) { // bedded: the earth is buildPark's
+      rows.push({ ...at(LOW.out, ((k + 0.5) / n - 0.5) * (len - 0.3)), len: (len - 0.3) / n, kind: 'shrubs', luck: (k * 0.382) % 1, h: 0.46 + 0.06 * Math.sin(k * 5), wide: LOW.wide - 0.1, bedded: 1, tint: i % 2 ? [0.42, 0.46, 0.3] : [0.36, 0.42, 0.24], bloom: [0.8, 0.78, 0.7] });
     }
   });
   for (const b of BEDS) for (const v of [-1.7, -0.85, 0, 0.85, 1.7]) { // low heather and grasses, brown and dull green
@@ -55,7 +57,8 @@ export function parkRows(heightAt, benches = []) {
 export const parkSolids = () => {
   const quad = (x, z, a, b, dx, dz) => Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([p, q]) => [x + dx * a * p - dz * b * q, z + dz * a * p + dx * b * q]));
   const box = ({ x, z }, a, b) => quad(...world(x, z), a, b, COS, -SIN);
-  return [box(STATUE, 1.12, 0.85), ...BEDS.map((b) => box(b, BED, BED)), ...pieces.map(({ x, z, dx, dz, len }) => quad(x - SIN * 0.1, z - COS * 0.1, len / 2, 1, dx, dz))];
+  return [box(STATUE, 1.12, 0.85), ...BEDS.map((b) => box(b, BED, BED)), ...pieces.flatMap(({ x, z, dx, dz, len }) => // the hedge with its seats, and the low bed
+    [[0.38, 1.28], [LOW.out, LOW.wide / 2]].map(([out, half]) => quad(x + OUT[0] * out, z + OUT[1] * out, len / 2, half, dx, dz)))];
 };
 /** Where the bronze stands, local to the site. */
 export const wrestlersAt = (heightAt) => ({ k: 1, x: STATUE.x, z: STATUE.z, y: heightAt(...world(STATUE.x, STATUE.z)) - heightAt(PARK.x, PARK.z) + 2.03 });
@@ -72,6 +75,17 @@ export function buildPark(THREE, p) {
       const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
       p.add(new THREE.BoxGeometry(0.28, 0.34, L / n - 0.012), KERB, new THREE.Matrix4().makeRotationY(turn).setPosition(x, p.ground(x, z) - 0.115, z));
     }
+  }
+  for (const { x, z, dx, dz, long } of seats) { // a white bench with its back to the hedge
+    const n = Math.max(2, Math.round(long / 1.9)), y = p.ground(...local(x, z));
+    const add = (w, h, d, hex, along, up, out) => p.add(new THREE.BoxGeometry(d, h, w), hex, new THREE.Matrix4().makeRotationY(Math.atan2(dx, dz) - PARK.rot).setPosition(...((q) => [q[0], y + up, q[1]])(local(x + dx * along + OUT[0] * out, z + dz * along + OUT[1] * out))));
+    for (const out of [-0.02, 0.1, 0.22]) add(long, 0.04, 0.1, SEATS, 0, 0.45, out);
+    for (const up of [0.62, 0.76]) add(long, 0.1, 0.035, SEATS, 0, up, -0.12);
+    for (let k = 0; k < n; k++) { const m = (k / (n - 1) - 0.5) * (long - 0.4); add(0.06, 0.63, 0.36, GRILLE, m, 0.12, 0.08); add(0.06, 0.5, 0.05, GRILLE, m, 0.6, -0.15); }
+  }
+  for (const { x, z, dx, dz, len } of pieces) for (let k = 0, n = Math.round(len / 0.8); k < n; k++) { // the earth of the low beds, a hand high: the paving slopes
+    const m = ((k + 0.5) / n - 0.5) * len, [u, v] = [x + OUT[0] * LOW.out + dx * m, z + OUT[1] * LOW.out + dz * m], [a, b] = local(u, v);
+    p.add(new THREE.BoxGeometry(LOW.wide, 0.4, len / n), SOIL, new THREE.Matrix4().makeRotationY(Math.atan2(dx, dz) - PARK.rot).setPosition(a, p.ground(a, b) - 0.08, b));
   }
   for (const b of BEDS) { // granite rims round raised soil
     const y = p.ground(b.x, b.z), top = y + 0.3, w = 0.22;

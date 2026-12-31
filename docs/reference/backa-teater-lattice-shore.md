@@ -45,4 +45,5 @@ In the game until 30 December an upright wall of brown stone with a level edge, 
 The floating curved deck, the winding path under the hill and the square of trees south of the bridge are built.
 
 ## The hill beside it (about -2600,360)
+**Built, looked at on bc27509d8**: a closed wood over the whole hill, denser and greener than the real one, which is bare in the photo. "In the game" below is how it was.
 From the air: a **closed thin wood** of slender trees, bare in April, brown leaves on the ground, dark grey rock breaking through in many places, most of it in the south-east. In the game (from -2510,170, 110 m up, facing yaw 195) the top is a green clearing with scattered round trees, denser groups in the south and west; dark rock shows on the slope towards the houses, none on the top.

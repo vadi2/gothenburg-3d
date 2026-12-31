@@ -6,7 +6,7 @@ Source: Göteborgs Stad, Höjdmodell 2022, CC0: one height every 0.5 m, measured
    src/core/trenches.js digs the trough by it. From x -3973 on (the old edge of the map) the ground itself has the trough.
 2. terrain-fine.bin: patches with steps of 1 m along the western trough and above the first stretch of the tunnel at both ends. The pit that was open in 2022 is filled up to the ground on both sides of it.
 3. landuse.json, trees.json, soil.json: the sand-coloured bank, the pale concrete between the stairs, and nothing grows on them or on the plates of src/features/harbour-tunnel.js.
-It stops if it has been run before. Run it after level_streets.py and slope_soil.py, which write the whole of terrain-fine.bin and soil.json.
+Run it again after level_streets.py and slope_soil.py, which write the whole of terrain-fine.bin and soil.json: then 1 and the surfaces of 3 are there already, and stay.
 """
 import json, pathlib, sys
 
@@ -21,7 +21,8 @@ from level_streets import N, heights, smooth  # noqa: E402
 from sharp_steps import N as FINE  # noqa: E402
 from skate_park import measured  # noqa: E402
 
-WEST, EDGE = -3771, -3973         # x of the western mouth and of the last point of the tracks, m
+WEST, EDGE = -3771, -3973         # x of the western mouth (on the northern track) and of the last point of the tracks, m
+SQUARE = 0.36                     # m east for each m south, along the edge of the plate over that mouth
 # Height of the track above the quay by x, m: read off the scan, which has the bed of the tracks in the west and the bottom of the pit in the east
 RAIL = {"west": ([-3973, -3940, -3914, -3885, -3840, -3800, WEST], [8.05, 7.8, 7.5, 7.2, 6.8, 6.4, 6.1]), "east": ([-2911, -2831, -2820], [1.4, 3.9, 4.2])}
 JOINTS = [(-37998, -7640), (-38850, -7959), (-38877, -7919), (-38018, -7595)]  # dm: about where the crossovers in the west branch off
@@ -80,7 +81,7 @@ def split(p, i):
 
 
 def tracks(roads):
-    """Cuts the tracks at the joints and gives the open ones their height. Returns the middles of both tracks in the west, x and z in m."""
+    """Cuts the tracks at the joints and gives the open ones their height."""
     segs = roads["segments"]
 
     def rails():
@@ -91,16 +92,19 @@ def tracks(roads):
         k = segs.index(s)
         segs[k:k + 1] = [{**s, "p": a}, {**s, "p": b}]
 
-    # The mouth in the west: what lies between it and the old one is tunnel now.
+    # The mouth in the west, square to the tracks: what lies between it and the old one is tunnel now.
+    def inside(x, y):
+        return x - WEST * 10 - SQUARE * (-y - 7484)
     for s in rails():
         p = s["p"]
         for first in (True, False):
             q = p if first else [v for i in range(len(p) - 2, -1, -2) for v in p[i:i + 2]]
-            if s.get("tu") or not (abs(q[0] / 10 - WEST) < 14 and abs(q[1] / 10 + 750) < 8 and q[2] < WEST * 10 and q[0] > WEST * 10):
+            if s.get("tu") or not (abs(q[0] / 10 - WEST) < 14 and abs(q[1] / 10 + 750) < 8 and inside(*q[:2]) > 0 and inside(*q[-2:]) < 0):
                 continue
-            old, k = tuple(q[:2]), next(k for k in range(2, len(q), 2) if q[k] < WEST * 10)
-            t = (WEST * 10 - q[k - 2]) / (q[k] - q[k - 2])
-            new = [WEST * 10, round(q[k - 1] + (q[k + 1] - q[k - 1]) * t)]
+            old, k = tuple(q[:2]), next(k for k in range(2, len(q), 2) if inside(*q[k:k + 2]) < 0)
+            a, b = inside(*q[k - 2:k]), inside(*q[k:k + 2])
+            t = a / (a - b)
+            new = [round(q[k - 2] + (q[k] - q[k - 2]) * t), round(q[k - 1] + (q[k + 1] - q[k - 1]) * t)]
             tube = next(o for o in rails() if o.get("tu") and old in (tuple(o["p"][:2]), tuple(o["p"][-2:])))
             tube["p"] = new + tube["p"] if tuple(tube["p"][:2]) == old else tube["p"] + new
             q = new + q[k:]
@@ -118,10 +122,15 @@ def tracks(roads):
                 continue
             s["fl"] = [round(10 * float(np.interp(x / 10, xs, ys))) for x in (p[0], p[-2])]
             s.pop("lv", None)
-    lines = []
-    for s in sorted((s for s in rails() if s.get("fl") and s["p"][0] < -37000 or s.get("tu") and min(s["p"][::2]) == WEST * 10), key=lambda s: min(s["p"][::2])):
-        lines.append(np.array(s["p"], float).reshape(-1, 2) / 10 * [1, -1])
-    return lines
+
+
+def western(roads):
+    """The middles of both tracks in the west, x and z in m: the open pieces, and the tunnel that begins where they end."""
+    rails = [s for s in roads["segments"] if s["t"] == "rail"]
+    out = [s["p"] for s in rails if s.get("fl") and s["p"][0] < -37000]
+    ends = {tuple(e) for p in out for e in (p[:2], p[-2:])}
+    out += [s["p"] for s in rails if s.get("tu") and ends & {tuple(s["p"][:2]), tuple(s["p"][-2:])}]
+    return [np.array(p, float).reshape(-1, 2) / 10 * [1, -1] for p in sorted(out, key=lambda p: min(p[::2]))]
 
 
 def middle(lines):
@@ -198,15 +207,16 @@ def main(data):
     data = pathlib.Path(data)
     path = data / "roads.json"
     roads = json.loads(path.read_text(encoding="utf-8"))
-    if any(s["t"] == "rail" and s.get("fl") for s in roads["segments"]):
-        sys.exit("done before: the tracks have their heights")
-    lines = tracks(roads)
+    first = not any(s["t"] == "rail" and s.get("fl") for s in roads["segments"])
+    if first:
+        tracks(roads)
     for s in roads["segments"]:
         if s["t"] == "rail" and s.get("fl"):
             print(s["p"][:2], s["p"][-2:], s["fl"])
-    fine, whole, m = ground(data, lines)
-    pack.write_layer(path, roads)
-    surfaces(data, roads)
+    fine, whole, m = ground(data, western(roads))
+    if first:
+        pack.write_layer(path, roads)
+        surfaces(data, roads)
     bare(data)
     write(data / "terrain-fine.bin", fine, N, whole, m)
 
