@@ -63,7 +63,9 @@ Photo from the south pavement by the pub at no. 8 ([goteborg.com](https://www.go
 - East of them pale plaster houses with red roofs and dormers, as in the game.
 - **The street**: asphalt, grey-brown, short rows of yellow dashes on both sides.
 
-**Order by effect:** the brick house and the mansard with seven dormers (row 340); the board fence. The rest of the old list (offices, fire station, red roofs, fire walls) is done. The corners on [Linnégatan](linnegatan.md) have their own page.
+**Built (T47, 31 December):** both houses are models, `src/features/landmarks/andra-langgatan-7.js`; the box that filled part of no. 7's yard is gone. Guesses: the sides towards the yards, the doors in no. 7's shop windows, and the western end of no. 9 as the mirror of the eastern one.
+
+**Order by effect:** the board fence. The rest of the old list (offices, fire station, red roofs, fire walls) is done. The corners on [Linnégatan](linnegatan.md) have their own page.
 
 Compared in Standard from -858,857; -1085,894; -905,937; -1008,955; -1185,988; -1000,1027; -1240,843; -1085,808; -1150,1050; -1065,806; -1024,975 and from -1040,1230 at 170 m up. In Cinematic only from -858,857 (Andra Långgatan from Järntorget): the same cream corner houses over red brick, with better light and asphalt.
 
