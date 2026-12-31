@@ -1,14 +1,16 @@
 // The arithmetic of the ground: heights, the tiles of its mesh and the noise in its material.
 // No three.js or ctx here: worker-terrain.js runs this too.
 import { distSqToSegment } from './geo.js';
-import { fineHeights, heightField, startOf, stepsOf } from './height-field.js';
+import { fineHeights, foldsDown, heightField, startOf, stepsOf } from './height-field.js';
 import { Cutter } from './low-water.js';
+import { pavedSlope } from './paved-slopes.js';
 
 const TILE = 32;        // grid cells per mesh tile (~0.5 km), small enough to cull well
 const MAX_MISS = 0.12;  // m the mesh may miss the true ground by before a cell is split
 const STEEP = [0.17, 0.3]; // m of rise per m, see pavedAt
 const TOWN = 0.9, STEEPER = 0.12; // from how paved on it is town, and how much steeper a short slope may be there: see bankAt
 const AROUND = 12, LEVEL = [0.12, 0.17]; // m each way, and the slope across them up to which it is level ground: all of STEEPER, none of it
+const WHOLE = 0.85, BANK = 0.4; // how paved a paved slope (paved-slopes.js) is at least: without tufts at its edges (terrain.js); and the slope from which it is none, whatever the list says
 const APRON = 1600;     // m of extra ground beyond the grid, hidden in the fog
 export const HILL = 35;  // m, height from which the grass has its hill colour
 /**
@@ -51,9 +53,10 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf, fi
   /**
    * 1 = too steep here for paving, 0 = not at all: between the slopes STEEP. A short slope on level ground in town, where all is paved, may be somewhat
    * steeper: beside a street that was made level there is one that is not there in reality, and it left scraps of grass between the slabs.
+   * And between a street and a house in the inner city the aerial photo has the last word (paved-slopes.js).
    */
   const bankAt = (x, z, slope) => {
-    if (slope <= STEEP[0]) return 0;
+    if (slope <= STEEP[0] || (slope < BANK && pavedSlope(x, z))) return 0;
     const town = (mapped(x, z) - TOWN) / (1 - TOWN);
     if (town > 0) {
       const across = Math.hypot(field.heightAt(x + AROUND, z) - field.heightAt(x - AROUND, z), field.heightAt(x, z + AROUND) - field.heightAt(x, z - AROUND)) / (2 * AROUND);
@@ -63,7 +66,7 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf, fi
   };
   /** How paved the ground is at x, z: 0 = grass, 1 = paved. Nobody paves a hillside: that turns to grass (and from a slope of 0.4 to rock, terrain.js). */
   const pavedAt = (x, z) => {
-    const v = mapped(x, z);
+    const v = Math.max(mapped(x, z), pavedSlope(x, z) ? WHOLE : 0);
     if (!v) return 0;
     field.normalAt(x, z, up, 0);
     const t = bankAt(x, z, Math.hypot(up[0], up[2]) / up[1]);
@@ -71,7 +74,7 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf, fi
   };
   /** 0 = a yard among buildings, 1 = wide open. */
   const openAt = between((i) => pave[i] & 15);
-  return { ...field, pavedAt, bankAt, openAt };
+  return { ...field, mappedAt: mapped, pavedAt, bankAt, openAt };
 }
 
 // The canal at Rosenlund, down its middle, then the town side of the moat, 12 m inland, and Kungstorget. The map of paved ground
@@ -106,7 +109,7 @@ function fineFit({ h, cols, fine }, i) {
   const { at, d } = fine, fits = fine.fits ??= [];
   const p = at[i] - 1, N = stepsOf(fine, p), start = startOf(fine, p);
   if (fits[p]) return fits[p];
-  if (p >= fine.sharpFrom) return fits[p] = { n: N, twisted: 0, down: 0.1, sharp: true }; // steps of 1 m need no splitting, and the diagonals of its squares run along the lower side
+  if (p >= fine.sharpFrom) return fits[p] = { n: N, twisted: 0, down: 0.1, sharp: true }; // steps of 1 m need no splitting: heightAt() has the same two triangles
   const whole = (h[i] + h[i + cols + 1] - h[i + 1] - h[i + cols]) / (N * N);
   const missAt = (j) => {
     const k = start + j + (j / N | 0);
@@ -139,7 +142,7 @@ export function groundSink(T) {
     const n = twisted >> square & 1 ? 2 * N : N;
     const a = Math.min(fu * n | 0, n - 1), b = Math.min(fv * n | 0, n - 1), p = fu * n - a, q = fv * n - b;
     const at = (i, j) => high(r, c, (a + i) / n, (b + j) / n), one = at(1, 0), two = at(0, 1);
-    const other = sharp && at(0, 0) + at(1, 1) < one + two; // cut the other way, as in terrainTiles()
+    const other = sharp && foldsDown(T, r * cols + c, a, b); // cut the other way, as in terrainTiles()
     const flat = other ? (p > q ? at(0, 0) * (1 - p) + one * (p - q) + at(1, 1) * q : at(0, 0) * (1 - q) + two * (q - p) + at(1, 1) * p)
       : p + q < 1 ? at(0, 0) * (1 - p - q) + one * p + two * q : at(1, 1) * (p + q - 1) + one * (1 - q) + two * (1 - p);
     return high(r, c, fu, fv) - flat + down;
@@ -273,13 +276,12 @@ export function terrainTiles(T, low, high, water = []) {
         const down = (sink[i] * (1 - u) + sink[i + 1] * u) * (1 - v) + (sink[i + cols] * (1 - u) + sink[i + cols + 1] * u) * v;
         vertex(x, z, T.heightAt(x, z), down);
       };
-      const { sharp } = cellFit(T, i), level = (a, b) => T.heightAt(px(c) + (a / n) * cell, pz(r) + (b / n) * cell);
+      const { sharp } = cellFit(T, i);
       for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) {
         point(a, b);
         if (a === n || b === n) continue;
         const m = first + b * (n + 1) + a;
-        // Where a wall's step may run across a square, it is folded along the diagonal that keeps it under the ground.
-        if (sharp && level(a, b) + level(a + 1, b + 1) < level(a + 1, b) + level(a, b + 1)) four(m + n + 1, m, m + n + 2, m + 1);
+        if (sharp && foldsDown(T, i, a, b)) four(m + n + 1, m, m + n + 2, m + 1);
         else if (!isTwisted(r, c, a, b, n)) quad(m, n + 1);
       }
       if (!twisted[i]) continue;

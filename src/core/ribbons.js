@@ -32,14 +32,15 @@ export function miter(p, i) {
 /**
  * items: [{ xz: Float64Array, width, color: { r, g, b }, y, colors: a colour per piece, instead of color, tips: 1 to round off
  *   the first end, 2 the last, 3 both, halves: half the width at every point, instead of width,
- *   lifts: m that the left and right edge lie higher at every point }]
+ *   lifts: m that the left and right edge lie higher at every point,
+ *   slants: m that every point's section runs ahead for each metre to the left, where it is not square to the line }]
  * Returns them as a few plain arrays, which are quick to hand to a worker.
  */
 export function packRibbons(items) {
   let points = 0, count = 0, tips = 0;
   for (const { xz, tips: t } of items) if (xz.length >= 4) { points += xz.length / 2; count++; if (t) tips += (t & 1) + (t >> 1); }
   const xz = new Float64Array(2 * points), ends = new Uint32Array(count), shape = new Float64Array(2 * count), round = new Uint8Array(count);
-  const colors = new Float32Array(3 * (points - count)), halves = {}, lifts = {}; // few have any: by number
+  const colors = new Float32Array(3 * (points - count)), halves = {}, lifts = {}, slants = {}; // few have any: by number
   let o = 0, c = 0, k = 0;
   for (const it of items) {
     if (it.xz.length < 4) continue;
@@ -48,10 +49,11 @@ export function packRibbons(items) {
     shape[2 * k] = it.width / 2; shape[2 * k + 1] = it.y ?? 0.05;
     if (it.halves) halves[k] = it.halves;
     if (it.lifts) lifts[k] = it.lifts;
+    if (it.slants) slants[k] = it.slants;
     round[k++] = it.tips ?? 0;
     for (let i = 0, n = it.xz.length / 2 - 1; i < n; i++) { const q = it.colors?.[i] ?? it.color; colors[c++] = q.r; colors[c++] = q.g; colors[c++] = q.b; }
   }
-  return { xz, ends, shape, round, colors, halves, lifts, triangles: 2 * (points - count) + tips * TIP };
+  return { xz, ends, shape, round, colors, halves, lifts, slants, triangles: 2 * (points - count) + tips * TIP };
 }
 
 const STEP = 0.002, STEPS = 6, CLEAR = 0.0009; // m from one height to the next below it, how many there are, and the least that two may differ
@@ -121,13 +123,13 @@ function joined(a, b) {
  * over, under: packed ribbons of another mesh, drawn by itself, that lie on these or under them. Each of the two has to name the other, one as over and one as under, or they don't agree on the heights.
  */
 export function ribbonMesh(ribbons, heightAt = () => 0) {
-  const { xz: p, ends, shape, round, colors, halves = {}, lifts = {}, triangles, over, under } = ribbons;
+  const { xz: p, ends, shape, round, colors, halves = {}, lifts = {}, slants = {}, triangles, over, under } = ribbons;
   const pos = new Float32Array(triangles * 9), col = new Float32Array(triangles * 9);
   const heights = over ? layApart(joined(over, ribbons)).subarray(over.ends.length) : layApart(under ? joined(ribbons, under) : ribbons);
   let o = 0, r = 0, g = 0, b = 0;
   const put = (x, y, z) => { pos[o] = x; col[o++] = r; pos[o] = y; col[o++] = g; pos[o] = z; col[o++] = b; };
   for (let k = 0, first = 0, c = 0; k < ends.length; first = ends[k++]) {
-    const last = ends[k] - 1, along = halves[k], up = lifts[k], yo = heights[k], c0 = c;
+    const last = ends[k] - 1, along = halves[k], up = lifts[k], turn = slants[k], yo = heights[k], c0 = c;
     let hw = shape[2 * k];
     let ax = 0, ay = 0, az = 0, bx = 0, by = 0, bz = 0; // the left and right edge at the point before
     for (let i = first; i <= last; i++) {
@@ -140,7 +142,8 @@ export function ribbonMesh(ribbons, heightAt = () => 0) {
       // Miter, clamped so sharp corners don't spike.
       let m = 1;
       if (i > first && i < last) m = Math.min(1 / Math.max(Math.abs(px * nx + pz * nz), 0.3), 2.5);
-      const lx = x + nx * hw * m, lz = z + nz * hw * m, rx = x - nx * hw * m, rz = z - nz * hw * m;
+      const ahead = turn ? turn[i - first] * hw : 0, ox = nx * hw * m + nz * ahead, oz = nz * hw * m - nx * ahead; // to the left edge
+      const lx = x + ox, lz = z + oz, rx = x - ox, rz = z - oz;
       const ly = heightAt(lx, lz) + yo + (up ? up[2 * (i - first)] : 0), ry = heightAt(rx, rz) + yo + (up ? up[2 * (i - first) + 1] : 0);
       if (i > first) {
         r = colors[c++]; g = colors[c++]; b = colors[c++];

@@ -13,7 +13,8 @@ const STEP = 6, MAX_ABOVE = 60; // m
 const REST = 7.5; // m: half of the longest row (14.4 m), and a little
 const WALL = 0.51, TALL = 0.7; // m: how high stoneWall() is, and from where on a wall is a plain one
 const CLOSE = { standard: 35, cinematic: 90 }; // m: further off simpler shapes will do
-const HELD = 0.6, NEXT = [0.8, RIM], OVER = 0.12, INTO_ROCK = 1.4; // m: from this step in the ground on a wall holds a terrace back; where the ground on its lower and on its higher side is read; how far it stands out over that; how deep one stands in the rock at a brink
+const HELD = 0.6, NEXT = [0.8, RIM], OVER = 0.12; // m: from this step in the ground on a wall holds a terrace back; where the ground on its lower and on its higher side is read; how far it stands out over that
+export const INTO_ROCK = 1.6; // m: how deep a wall stands in the rock at a brink
 const RENDER = [[0.6, 0.59, 0.56], [0.33, 0.32, 0.3], [0.4, 0.38, 0.34], [0.25, 0.25, 0.24]]; // of plain walls. Linear.
 const shapeOf = (r) => (r.planks ? 'planks' : r.rough === 'brick' ? 'brick' : r.tall > TALL && r.kind === 'wall' ? { terrace: 'terrace', stretched: 'wall', ribbed: 'ribbed' }[r.rough] ?? 'plain' : r.kind);
 const scaleOf = { plain: 1, brick: 1, ribbed: 1, planks: 1, terrace: 1 / TERRACE }; // of a wall one metre high

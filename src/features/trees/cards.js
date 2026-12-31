@@ -72,17 +72,33 @@ export const cardFragment = (more, one = false) => `
  * they fray the outline too. Goes into cardFragment(); needs vMetres.
  */
 const FULL_ROW = 4, PATCH = { x: 1.6, y: 5.6, w: 2.8, h: 4 }, SMALLER = 0.75, MEAN = 0.035; // m in the picture; how bright it is there on average
-export const CARD_LEAVES = {
+const leavesFrom = (pictures) => ({
   cover: `float large = vKind > 1.5 || abs(vKind - ${PINE}) < 0.05 ? 0.0 : smoothstep(0.9, 0.45, min(px.x, px.y)) * (vKind > 0.9 ? 0.6 : 1.0), leaves = 0.0; // not on needles; a birch has smaller leaves
   if (large > 0.0) {
     vec2 on = abs(fract((mat2(0.8, 0.6, -0.6, 0.8) * vMetres.xy + vMetres.z * vec2(1.7, 2.3)) / vec2(${(2 * PATCH.w * SMALLER).toFixed(2)}, ${(2 * PATCH.h * SMALLER).toFixed(2)})) * 2.0 - 1.0) - 0.5; // to and fro
-    vec4 patch_ = texture2D(uCards, vec2(${((0.5 + PATCH.x / WIDE) / VIEWS).toFixed(5)}, ${((FULL_ROW + (PATCH.y - FOOT) / HIGH) / SPECIES.length).toFixed(5)}) + on * vec2(${(PATCH.w / WIDE / VIEWS).toFixed(5)}, ${(PATCH.h / HIGH / SPECIES.length).toFixed(5)}));
+    vec4 patch_ = texture2D(${pictures}, vec2(${((0.5 + PATCH.x / WIDE) / VIEWS).toFixed(5)}, ${((FULL_ROW + (PATCH.y - FOOT) / HIGH) / SPECIES.length).toFixed(5)}) + on * vec2(${(PATCH.w / WIDE / VIEWS).toFixed(5)}, ${(PATCH.h / HIGH / SPECIES.length).toFixed(5)}));
     leaves = large * clamp(dot(patch_.rgb * patch_.rgb, vec3(0.3333)) * patch_.a / ${MEAN} - 1.0, -1.0, 1.2);
   }`,
   least: '0.5 - 0.25 * leaves',
   sun: '',
   after: 'diffuseColor.rgb *= 1.0 + 0.75 * leaves * step(tone.r, tone.g); // not on the bark, which has more red than green',
-};
+});
+export const CARD_LEAVES = leavesFrom('uCards');
+/** The same on the crowns of above.js, whose own pictures are three times as coarse: their shader has the upright ones as uUpright. */
+export const ABOVE_LEAVES = leavesFrom('uUpright');
+
+/**
+ * The stem in the picture is as smooth as clay: the photographed bark goes over it, the same as on the full model, until a pixel is wider than its cracks. Only near
+ * the stem: it stands upright, and further out it would run across the limbs.
+ * Goes at the end of cardFragment() for the upright pictures; needs vMetres and the library's bark().
+ */
+export const CARD_BARK = `
+  vec2 barkX = dFdx(vMetres.xy), barkY = dFdy(vMetres.xy);
+  float barked = photoOn * smoothstep(0.08, 0.03, max(length(barkX), length(barkY))) * smoothstep(1.0, 0.6, abs(vMetres.x)) * smoothstep(1.0, 1.06, tone.r / max(tone.g, 1e-3)); // bark has more red than green
+  if (barked > 0.0 && (vKind < 0.5 || vKind > 1.5)) { // not the white of a birch
+    Photo b = bark(vMetres.xy + vMetres.z, barkX, barkY);
+    diffuseColor.rgb *= mix(vec3(1.0), b.tint * b.occlusion, barked);
+  }`;
 
 /** The sun as the picture has it, in the place of what the normal gave. Against the sun, leaves glow yellower. */
 export const CARD_SUN = `#include <lights_fragment_end>

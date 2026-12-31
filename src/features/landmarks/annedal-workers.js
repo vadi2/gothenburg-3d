@@ -174,7 +174,7 @@ function roof(f, { X, C, IN, eave, mid, top, rise, long, cut, over, tiles }) {
 
 /** A double door on the yard, with its steps. */
 function entrance(p, f, e, t, foot) {
-  const [x, z] = at(e, t), y = Math.max(p.ground(...at(e, t, 0.7)) + 0.15, foot - 0.9);
+  const [x, z] = at(e, t), y = Math.max(p.ground(...at(e, t, 0.7)) + 0.15, f.threshold(x, z, ...e.n, 1.35), foot - 0.9);
   f.window(x, z, ...e.n, y + 0.02, 1.35, 2.75, { frame: ARCH, glass: DOOR, bar: DOOR, fw: 0.08, out: 0.09, bars: [1, 1], arch: 0.2, door: true, panes: true, depth: 0.2 });
   arch(f.fine ?? f, e, t, y + 2.55, 1.5, 0.24, 0.26, ARCH, 0.1);
   p.steps(x, z, ...e.n, 1.9, y, 1.1);

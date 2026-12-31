@@ -13,7 +13,7 @@ Fog, snow and rain, at any hour. The three.js game looks and behaves as before.
 A new state comes over a few seconds (`TAKES` in `index.js`): rain 4 s, fog 6 s, snow in the air 5 s, snow on the ground 12 s. The first picture has it at once.
 
 ## What there is
-- **Order in `draw()`**: `ease` -> sky -> `lie` (before the light) -> light -> `mist` -> over pass -> `fall` -> film (`bias`: opened up for snow and bright fog).
+- **Order in `draw()`**: `ease` -> sky -> `lie` (before the light) -> light -> `mist` -> over pass -> `fall` -> film (`bias`: opened up for bright fog, and for snow by 0.9 stops by day).
 - **Snow that lies** (`snow.wgsl`): a compute pass on the surface pictures, into copies of colour, shape and kind that the light then reads. On all that faces up, in patches that join,
   bumpy, with sparkling grains near the eye; on leaves and grass on every side that looks up at all, and rime with clumps of snow all through the crowns of trees (also of the few under a roof). It does not lie on what moves, the ridden bike, or water.
   Not under roofs and bridges: one or two rays upward (within 220 m), which see only what stands still (`rays_stillOnly`).

@@ -16,7 +16,7 @@ const HOUSES = [
 // Tests of the controls, the sound, the clock, the page around the game, the shape of cars, and light and rain on materials.
 export const LEFT_OUT = ['audio', 'audio-ride', 'car-holes', 'clock', 'gamepad', 'histories', 'keyboard', 'live-card', 'look-around', 'reflections', 'stutter', 'touch-controls', 'trouble', 'updates-page', 'wet-streets',
   // How cars, trams and people move and give way, the docks of the bike-share, the lamps' light on the ground, and starting with WebGPU.
-  'bike-share-docks', 'cars-and-trams', 'closed-streets', 'light-on-the-ground', 'people-lights', 'people-meet', 'queues', 'red-crossings', 'ride-memory', 'tram-boarding', 'tram-lines', 'webgpu-start',
+  'bike-share-docks', 'cars-and-trams', 'closed-streets', 'light-on-the-ground', 'people-lights', 'people-meet', 'queues', 'red-crossings', 'ride-memory', 'tram-boarding', 'tram-junctions', 'tram-lines', 'webgpu-start',
   'smoke']; // GitHub runs it for every pull request
 // These boot the whole city, and find what comes too late or fails in Cinematic only. Left out, unless a changed line has to do with that.
 export const BOOT = ['cinematic', 'later', 'loading', 'loading-faults'];

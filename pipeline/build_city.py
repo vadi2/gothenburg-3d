@@ -20,7 +20,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, bridge_ramps, bridges_over_streets, busways, car_parks, clear_doorsteps, cycle_paths, flex_stops, future_roads, kerbs_by_paths, lay_bys, new_cycle_paths, no_pavements, one_way_paths, pack, path_edges, path_room, path_surfaces, pavement_widths, planned_tracks, ride_side, road_ends, road_widths, round_bends, seen_streets, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, streets_off_paths, tram_stop_decks, walk_sides, whole_paths, yard_ways
+import around_houses, bridge_ramps, bridges_over_streets, busways, calm_paths, car_parks, clear_doorsteps, cycle_paths, flex_stops, future_roads, kerbs_by_paths, lay_bys, new_cycle_paths, no_pavements, one_way_paths, pack, path_edges, path_room, path_surfaces, pavement_widths, planned_tracks, ride_side, road_ends, road_widths, round_bends, seen_streets, separate_tracks, smooth_tracks, street_access, street_middles, street_parts, street_room, street_setts, street_widths, streets_off_paths, tram_stop_decks, walk_sides, whole_paths, yard_ways
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -355,9 +355,11 @@ def main(raw, out):
         no_pavements.fix(segs, *layout, no_pavements.plots(out))  # needs the widths, and counts along the streets as they are drawn
         pavement_widths.fix(segs, layout[1], no_pavements.plots(out))
         _, along_kerbs = kerbs_by_paths.fix(segs, layout[1], solid)  # once streets and paths are as wide as they are
+        _, along_parts = street_parts.fix(segs, layout[1], solid)
         _, along_paths = streets_off_paths.fix(segs, layout[1], solid, rows)
         slid_out = {}
         streets_off_paths.paths_out(segs, layout[1], blds, slid_out)
+        calm_paths.fix(segs)  # once no other script moves the points of a path
         walk_sides.fix(segs, layout[0])
         one_way_paths.fix(segs, layout[0])
         lay_bys.fix(segs, layout[1], solid, rows)  # last: takes the setts and the missing pavements of its street along
@@ -403,6 +405,7 @@ def main(raw, out):
         path_edges.take_along(pts, slid_whole)
         for name in street_middles.ON_STREETS:
             along_kerbs(pts.get(name, []))
+            along_parts(pts.get(name, []))
             along_paths(pts.get(name, []))
         path_edges.take_along(pts, slid_out)
     write(out / "furniture.json", {"points": pts, "lines": lin})

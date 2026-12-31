@@ -70,7 +70,7 @@ export function looksFor(type, names) {
   });
 }
 
-const EDGE = 20; // px of the board to each side of a name
+export const EDGE = 20; // px of the board to each side of a name
 
 /** Sets the typeface of a sign, smaller where the name would be too long for `most` px, and says how wide the name is with its edges. */
 function setName(c, most, name, face) {
@@ -79,22 +79,30 @@ function setName(c, most, name, face) {
   c.font = typeface(face, size);
   const wide = c.measureText(text).width, k = Math.min(1, (most - 2 * EDGE) / wide);
   if (k < 1) c.font = typeface(face, size * k);
-  return { text, space, wide: Math.min(most, Math.ceil(wide * k) + 2 * EDGE) };
+  return { text, space, full: k === 1, wide: Math.min(most, Math.ceil(wide * k) + 2 * EDGE) };
 }
-export function nameWidth(c, most, name, { face }) {
-  const { wide } = setName(c, most, name, face);
+/**
+ * Where a name on a board `h` px high stands: { foot, parts }, the height of its foot, and the first word and the rest, or all of it if it is one word or had to be made smaller.
+ * A part reaches `from` one px `to` another on a board as wide as the name with its edges, and its letters go `up` and `down` from the foot.
+ */
+export function measureName(c, most, h, name, { face }) {
+  const { text, wide, space, full } = setName(c, most, name, face), first = text.indexOf(' ');
+  const of = (from, to, s) => { const { actualBoundingBoxAscent: up, actualBoundingBoxDescent: down } = c.measureText(s); return { from, to, up, down }; };
+  const all = of(EDGE / 2, wide - EDGE / 2, text); // the rest of the edge is board
+  // The capitals in the middle, by what they really cover: their boxes differ from one typeface to the next. Higher if a long tail needs the room.
+  const foot = Math.round(Math.min(h / 2 + c.measureText('H').actualBoundingBoxAscent / 2, h - 6 - all.down));
+  const gap = Math.round(EDGE + space / 2 + (c.measureText(text.slice(0, first)).width + c.measureText(text.slice(0, first + 1)).width) / 2); // the middle of it
+  const parts = full && first > 0 ? [of(all.from, gap, text.slice(0, first)), of(gap, all.to, text.slice(first))] : [all];
   if ('letterSpacing' in c) c.letterSpacing = '0px';
-  return wide;
+  return { foot, parts };
 }
 
-/** One name sign, `w` by `h` px, on a board that may be `most` px wide. */
-export function drawName(c, w, h, name, { bg, fg, face }, most) {
+/** The piece of a name sign that begins `from` px from its left end, `w` by `h` px, on a board that may be `most` px wide. */
+export function drawName(c, w, h, name, { bg, fg, face }, most, from, foot) {
   c.fillStyle = bg; c.fillRect(0, 0, w, h);
-  c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.fillStyle = fg; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   const { text, space } = setName(c, most, name, face);
-  // The capitals in the middle, by what they really cover: their boxes differ from one typeface to the next. Higher if a long tail needs the room.
-  const foot = Math.min(h / 2 + c.measureText('H').actualBoundingBoxAscent / 2, h - 6 - c.measureText(text).actualBoundingBoxDescent);
-  c.fillText(text, w / 2 + space / 2, foot);
+  c.fillText(text, EDGE + space / 2 - from, foot);
   if ('letterSpacing' in c) c.letterSpacing = '0px';
 }
 

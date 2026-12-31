@@ -7,14 +7,16 @@ import { Grid } from '../core/spatial.js';
 import { lightClass } from '../core/light-rows.js';
 import { drape } from '../core/drape.js';
 import { cutHoles } from '../core/trenches.js';
-import { streetIndex } from '../features/street-index.js';
+import { SERVICE, streetIndex } from '../features/street-index.js';
 import { inYard } from '../features/shops/yard-cafes.js';
 import { CAR_PARK_GROUND } from '../yards/karralund-lots.js';
 import { CHAPMAN_YARD, HEDEN_GARDEN } from '../yards/seen-yards.js';
+import { SQUARE_CARS } from '../yards/vasagatan-square.js';
 import { WORKS as LAST_WORKS } from '../yards/slatta-damm-last-yards.js';
 import { SCHOOL } from '../yards/krokslatt-courts.js';
 import { WORKS as TUVE_WORKS } from '../yards/tuve-works-yard.js';
 import { WORKS as RINGON_YARD_WORKS } from '../yards/ringon-yards.js';
+import { WORKS as OLD_IRON_WORKS } from '../yards/steel-yards.js';
 import { WORKS as RINGON_QUAY_WORKS } from '../yards/ringon-quays.js';
 import { WORKS as GULLBERG_WORKS } from '../yards/gullberg-concrete.js';
 import { WORKS as TUVEVAGEN_WORKS } from '../yards/tuvevagen-works-yard.js';
@@ -26,6 +28,7 @@ import { onSkanstorget } from './skanstorget.js';
 import { kerbParking } from './kerb-parking.js';
 import { carParks, CHINK_LIFT, GROUND_LIFT, HARD_LIFT } from './car-park-ground.js';
 import { carParkFill, fillKey } from './car-park-fill.js';
+import { forgetLines, surveyLines } from './survey-lines.js';
 import { boxes, coach, crate, createParkedFar, farReach, HAND_OVER, plainShape } from './parked-far.js';
 import { groundY } from '../core/street-height.js';
 
@@ -49,13 +52,13 @@ const STRIP_MOST = 5;                    // m: no wider than this, what lies bet
 const OPEN = [[[1334, 720], [1352, 716], [1353, 700], [1378, 703], [1440, 694.5], [1453, 693], [1456, 711], [1477, 708], [1479, 742], [1457, 745], [1455, 757], [1354, 772], [1320, 768], [1320, 760], [1334, 748]]]; // Valhallagatan, south of Valhalla IP
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']), PATH_HALF = 1.3;
 
-const TRACED = [...RINGON_YARD_WORKS, ...RINGON_QUAY_WORKS, ...GULLBERG_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...LAST_WORKS, CAR_PARK_GROUND, SCHOOL.flat(), HEDEN_GARDEN, CHAPMAN_YARD]; // yards where slatta-damm-yard.js, karralund-cars.js and bays.json set out the cars that a photo shows, that of a school, and a restaurant's garden
+const TRACED = [...RINGON_YARD_WORKS, ...OLD_IRON_WORKS, ...RINGON_QUAY_WORKS, ...GULLBERG_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...LAST_WORKS, CAR_PARK_GROUND, SCHOOL.flat(), HEDEN_GARDEN, CHAPMAN_YARD, SQUARE_CARS]; // yards where slatta-damm-yard.js, karralund-cars.js and bays.json set out the cars that a photo shows, that of a school, and a restaurant's garden
 
 /** What chance starts from in the street or aisle xz: its place and which way it sets off, not its number, or one more anywhere would change the cars in all that come after it. */
 const placeSeed = (h, xz) => (Math.imul(h, 31) + Math.round(xz[0]) * 8191 + Math.round(xz[1]) + Math.round(xz[2]) * 131 + Math.round(xz[3]) * 524287) >>> 0;
 
 /** Generator: finds the bays. filled(key): the share of them with a car, see car-park-fill.js. Returns { cars: [{ x, y, z, rot, pitch, type, paint, looks }], lines: [{ x, y, z, rot, pitch }], rows: [four corners, with key and bays], strips: [four corners, no cars] }. */
-function* plan(ctx, segments, landuse, pick, filled, onTrack) {
+function* plan(ctx, segments, landuse, pick, filled, onTrack, survey) {
   const streets = yield* streetIndex(ctx, segments);
   const mapped = segments.filter((s) => s.sc === 'parking_aisle' && !s.tu && !s.br && !s.lv), aisles = mapped.map((s) => flatToXZArray(s.p));
   const cells = new Grid(20), paths = new Grid(20), taken = new Grid(20), trees = new Grid(20), lawns = new Grid(20);
@@ -101,8 +104,8 @@ function* plan(ctx, segments, landuse, pick, filled, onTrack) {
         && Math.abs(dx * ux + dz * uz) < s.halfLen + long * c + wide * k + room && Math.abs(dx * uz - dz * ux) < s.halfDepth + long * k + wide * c + room;
     });
   }
-  /** Is a bay free whose front edge has its middle at x,z and which goes back along (nx, nz)? */
-  function free(x, z, nx, nz) {
+  /** Is a bay free whose front edge has its middle at x,z and which goes back along (nx, nz)? by: so many m nearer to its aisle than others. */
+  function free(x, z, nx, nz, by) {
     const cx = x + nx * DEEP / 2, cz = z + nz * DEEP / 2;
     for (const o of taken.at(cx, cz)) { // boxes apart along one of their own axes?
       const dx = o.x - cx, dz = o.z - cz, c = Math.abs(o.nx * nx + o.nz * nz), s = Math.abs(o.nx * nz - o.nz * nx);
@@ -115,7 +118,7 @@ function* plan(ctx, segments, landuse, pick, filled, onTrack) {
     for (const u of [0.05, DEEP / 2, DEEP - 0.1]) for (const w of [-1, 0, 1]) {
       const px = x + nx * u - nz * w * BAY / 2, pz = z + nz * u + nx * w * BAY / 2;
       for (const p of beside) {
-        const r = p.hw + (p.kind === 0 ? KERB : GAP);
+        const r = p.hw + (p.kind === 0 ? KERB : GAP) - (p.kind === SERVICE && Math.abs(p.ux * nx + p.uz * nz) < 0.2 ? by : 0);
         if (distSqToSegment(px, pz, p.ax, p.az, p.bx, p.bz) < r * r) return false;
       }
       for (const [ax, az, bx, bz] of paths.at(px, pz)) if (distSqToSegment(px, pz, ax, az, bx, bz) < PATH_HALF ** 2) return false;
@@ -138,10 +141,14 @@ function* plan(ctx, segments, landuse, pick, filled, onTrack) {
       const ux = (xz[i + 2] - xz[i]) / len, uz = (xz[i + 3] - xz[i + 1]) / len, rest = (len - bays * BAY) / 2;
       for (const side of [-1, 1]) {
         const nx = -uz * side, nz = ux * side;
+        const spot = (b, by) => { const at = rest + (b + 0.5) * BAY; return [xz[i] + ux * at + nx * (FRONT - by), xz[i + 1] + uz * at + nz * (FRONT - by)]; };
+        // A wall, fence or hedge right behind them: the row lies nearer to the middle of the aisle, all of it alike. One that runs further in: no bay there.
+        const by = Array.from({ length: bays }, (_, b) => survey.pushed(...spot(b, 0), nx, nz, DEEP, BAY));
+        for (let b = 0, from = 0; b <= bays; b++) if (b === bays || by[b] === Infinity) { by.fill(Math.max(0, ...by.slice(from, b)), from, b); from = b + 1; }
         let row = [];
         for (let b = 0; b <= bays; b++) {
-          const at = rest + (b + 0.5) * BAY, x = xz[i] + ux * at + nx * FRONT, z = xz[i + 1] + uz * at + nz * FRONT;
-          if (b < bays && free(x, z, nx, nz)) { row.push([x, z]); continue; }
+          const at = b < bays && by[b] < Infinity ? spot(b, by[b]) : null;
+          if (at && !survey.pushed(...at, nx, nz, DEEP, BAY) && free(...at, nx, nz, by[b])) { row.push(at); continue; }
           if (row.length > 1) fill(row, nx, nz, ux, uz, busy, random, key); // a lone bay is a gap between things, not a car park
           row = [];
         }
@@ -456,13 +463,14 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
 
   function* build() {
     while (ctx.baysComing || recorded === undefined || outlined === undefined || !filled || !onTrack) yield 'wait'; // parking-bays.js
-    const found = yield* plan(ctx, segments, landuse, pick, filled, onTrack), along = yield* kerbs(ctx, segments, lanes, pick, recorded), me = ctx.player.position;
+    const survey = yield* surveyLines(ctx), found = yield* plan(ctx, segments, landuse, pick, filled, onTrack, survey), along = yield* kerbs(ctx, segments, lanes, pick, recorded), me = ctx.player.position;
     found.filled = filled;
     ctx.stats.parkedAtKerb = along.cars.length;
     for (const c of along.cars) if (Math.hypot(c.x - me.x, c.z - me.z) > 6) found.cars.push(c); // not on top of the rider
     for (const more of ctx.parking) yield* more(found.cars, pick, found); // see car-meets.js and parking-bays.js
     const inDoorway = yield* doorways(ctx); // nobody parks in front of a door
-    found.cars = found.cars.filter((c) => !barsOf(c, barOf(c)).some(inDoorway));
+    found.cars = found.cars.filter((c) => !barsOf(c, barOf(c)).some(inDoorway) && (c.kerb || !survey.under(c))); // a line at a kerb is drawn behind the pavement of the game
+    forgetLines();
     const stand = new Grid(8);
     let n = 0;
     matrices = new Float32Array(16 * (found.cars.length + found.lines.length));

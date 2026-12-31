@@ -34,6 +34,11 @@ export const TRACED = {
     look: { tall: 0.8, luck: 0.2 }, // 2 m high (a guess; the model is 1.3 m at 0.51), galvanised
     steel: [[-8778, 2877, -8894, 2600], [-8915, 2548, -8055, 2181, -8192, 1794, -7963, 1704]],
   },
+  // Wieselgrensplatsen: three bows of low smooth wall inside the tram's loop, where people sit under the trees. How high they are is a guess from their shadows.
+  'Wieselgrensplatsen': {
+    ...none, area: [-18950, 15110, -18590, 15110, -18590, 14750, -18950, 14750],
+    blocks: [[5, -18923, 14926, -18920, 14966, -18904, 15010, -18878, 15046, -18837, 15080], [5, -18762, 15093, -18724, 15088, -18686, 15068, -18652, 15036, -18618, 14998], [5, -18862, 14808, -18828, 14784, -18790, 14772, -18746, 14770, -18704, 14782, -18690, 14800]],
+  },
   // The straight mesh fence behind the halls west of Skälltorp, between their yard and the field with the park (T72). How high it is, is a guess.
   'Behind the halls west of Skälltorp': {
     ...none, area: [-9900, 33400, -9400, 33400, -9400, 32100, -9900, 32100],
@@ -80,6 +85,8 @@ export const TRACED = {
   },
   // The yellow-green shrubs on the forecourt of the large school at (-4082, -178) (T66), about 5 m wide and as high as a person: how high is a guess
   'Biskopsgården, school forecourt': { ...none, look: { h: 1.1 }, area: [-41190, 1450, -41110, 1450, -41110, 1610, -41190, 1610], hedge: [[-41157, 1573, -41166, 1530, -41161, 1486], [-41149, 1572, -41148, 1530, -41144, 1482], [-41141, 1566, -41130, 1530, -41127, 1488]] },
+  // The low fence of upright boards on Haga Nygata, between no. 9 and no. 5, seen in a photo of the street. Its line, straight from corner to corner, is a guess.
+  'Haga Nygata, between nos. 5 and 9': { ...none, look: { tall: 0.8, luck: 0.2 }, area: [-7260, -9420, -7010, -9420, -7010, -9520, -7260, -9520], fence: [[-7036, -9496, -7240, -9446]] },
   // The clipped hedge on the lawn at the planted end of the courtyard at (499, 946), off the photo; its height is a guess
   'Vasastaden, courtyard': { ...none, look: { h: 0.7 }, area: [4860, -9240, 4930, -9240, 4930, -9330, 4860, -9330], hedge: [[4881, -9262, 4912, -9303]] },
   // The clipped hedge along the south side of the lawn at (-770, 1660) in Linnéstaden, off the photo; its height is a guess
@@ -98,4 +105,8 @@ export const TRACED = {
     railing: [[-457, -13494, -386, -13485], [-303, -13469, -186, -13458, -159, -13482, -157, -13527]],
     hedge: [[-450, -13503, -388, -13495], [-300, -13479, -190, -13468, -168, -13488, -167, -13525]],
   },
+  // The low hedges round the front gardens on Geijersgatan, off the photo; their height is a guess
+  'Geijersgatan': { ...none, look: { h: 0.6 }, area: [4860, -10840, 5610, -10840, 5610, -10980, 4860, -10980], hedge: [[4885, -10943, 4885, -10952, 4936, -10952, 4936, -10937], [4968, -10934, 4968, -10951, 5061, -10942, 5061, -10924], [5083, -10922, 5083, -10941, 5149, -10934, 5149, -10915], [5183, -10912, 5183, -10932, 5245, -10926, 5245, -10905], [5279, -10902, 5279, -10923, 5326, -10919, 5326, -10896], [5360, -10893, 5360, -10916, 5399, -10912, 5399, -10888], [5415, -10887, 5415, -10911, 5494, -10903, 5494, -10879], [5553, -10873, 5553, -10899, 5587, -10895, 5587, -10868]] },
+  // The clipped hedge along the school yard on Magasinsgatan: seen from above; its height is a guess
+  'Magasinsgatan, school yard': { ...none, look: { h: 1.2 }, area: [-2680, -5320, -2210, -5320, -2210, -5640, -2680, -5640], hedge: [[-2660, -5414, -2526, -5384, -2352, -5340, -2318, -5340], [-2302, -5374, -2276, -5462, -2250, -5550]] },
 };

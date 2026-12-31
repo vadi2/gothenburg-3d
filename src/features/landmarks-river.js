@@ -28,6 +28,8 @@ import { kuggen } from '../landmarks/kuggen.js';
 import { YARD_HOUSES } from '../landmarks/gotaverken.js';
 import { redLamps } from '../core/red-lamps.js';
 import { RINGON_CRANES, ringonCrane } from '../landmarks/ringon-cranes.js';
+import { BOMMEN_MARINA } from '../landmarks/bommen-marina.js';
+import { MAJNABBE_FERRY } from '../landmarks/majnabbe-ferry.js';
 import { PASSENGER_BOATS } from '../landmarks/passenger-boats.js';
 import { HOUSEBOATS } from '../landmarks/ringon-houseboats.js';
 import { DAMMET } from '../landmarks/dammet.js';
@@ -108,7 +110,7 @@ export default {
       ...YARD_HOUSES,
       PAINTED_CONTAINERS,
       HOUSEBOATS, DAMMET, ...GULLBERG_SHIPS, ...RINGON_SHIPS,
-      PASSENGER_BOATS,
+      PASSENGER_BOATS, BOMMEN_MARINA, MAJNABBE_FERRY,
       { name: 'Stenpiren', e: -560, n: -112, build: stenpiren },
       heatPlantModel(tips),
       ...KLIPPAN_QUAY,
@@ -768,11 +770,10 @@ function opera(s, ring) {
   s.cap(beam, (p) => crown(p[0]) - 1.7, CLAY, true);
   const cope = offset(beam, 0.12); s.skin(cope, (i) => crown(cope[i][0]), cope, (i) => crown(cope[i][0]) + 0.18, RIM); s.cap(cope, (p) => crown(p[0]) + 0.18, RIM);
   for (const u of [3.8, 6.6, 12.4, 15.2]) s.box(u - 0.12, u + 0.12, -0.12, 0.12, crown(u) - 2.1, crown(u) - 1.7, DARK);
-  // Flagpoles on the square, with plain crimson flags hanging slack. How they stand is a guess.
+  // Four flagpoles on the green strip south of the street, off the aerial photo of 2025; the plain crimson flags are a guess.
   s.at(0, 0, 0);
-  for (let i = 0; i < 5; i++) {
-    const e = -121 + 4.4 * i, n = 410 + 5.6 * i;
-    s.beam([e, n, 0], [e, n, 13.5], 0.1, 0.06, WHITE, 8, true);
+  for (const [e, n] of [[-139.6, 374], [-134.1, 377.2], [-128.6, 379.5], [-124.9, 381.6]]) {
+    s.beam([e, n, -0.6], [e, n, 13.5], 0.1, 0.06, WHITE, 8, true);
     s.pyramid(e, n, 0.13, 13.5, 13.8, '#b59a55');
     const fold = [[0, 13.2, 12.6], [0.28, 12.9, 10.9], [0.5, 12.3, 9.9], [0.72, 11.5, 10.3]].map(([d, hi, lo], j) => [e + 0.08 + d * 0.8, n - d * 0.5 + (j % 2) * 0.16, hi, lo]);
     for (let j = 1; j < fold.length; j++) { const [a, b, h, l] = fold[j - 1], [c, d, h1, l1] = fold[j]; s.quad([a, b, l], [c, d, l1], [c, d, h1], [a, b, h], '#7d2741', true); }

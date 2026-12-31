@@ -6,6 +6,7 @@ import { chequered, chequeredStep, headSlab, headTower, N, E, S, W } from './eri
 import { PANELS } from './eriksberg-panels.js';
 import { PLATEAU } from './eriksberg-solar.js';
 import { BLUE_ROOF, EAST_SLAB_ROOF, EAST_SLAB_TOP, RED_HOUSES, RED_ROOFS, WEST_SLAB_ROOF } from './eriksberg-row.js';
+import { on } from './eriksberg-roofs.js';
 import { all, keepDecks } from './settle.js';
 import { LOOKS as ROW_LOOKS, HOUSES as ROWS } from './eriksberg-rows.js';
 
@@ -60,6 +61,9 @@ export const LOOKS = {
   dockBridgeTower: { ...slate, tower: tower([-3397.4, -935.6, -3396.3, -952.2, -3377.3, -951.1, -3378.4, -934.7], 40, SLATE) },
   dockWhiteTower: slab(northWest, { ...WHITE_YARD, tower: tower([-3485.6, -998.1, -3469, -996.2, -3470.6, -982.2, -3487.3, -983.4], 30.5, '#d3d3cd') }),
   dockRust: home('#a27563', { brick: 1, balcony: stacks('#4a4644', 2), cap: '#6d5a50' }),
+  // Rust-brown walls, a frame of white balconies across the south end, and on the roof of grey sheet a low white box.
+  dockQuayRust: home('#806459', { deck: ['#6b7270'], cap: '#8d9496', tower: { ...tower([-3483.9, -1055.9, -3483.0, -1064.3, -3470.9, -1063.0, -3471.8, -1054.5], 20, '#d9dad6'), blind: 1, gable: '#d9dad6', cap: '#d9dad6', deck: '#dfe1e0', noPlant: 1 },
+    balcony: [{ ...stacks('#c9d0d2', 3), to: E }, { cols: ['#e2e4e2'], every: 1, wide: 1, from: 0, min: 13, to: S }] }),
   // Backen: pale concrete with a dark line of windows up the stair, glazed balconies at the corners, the top floor in dark sheet.
   hillTower: home('#b4b5b0', { stairLine: { width: 1.3, min: 15, col: '#4a5257', seed: 235 }, set: [3.2, 2.2, '#565a5d'], glazed: 1, balcony: { cols: ['#b9c6ca'], every: 5, min: 17 } }),
   // Kajen: brown brick on a white ground floor, the side towards the sunset white with glazed bays.
@@ -104,7 +108,7 @@ export const LOOKS = {
 const HOUSES = [
   // The dock, west side from the north, then the east side
   [-3520, -797, 'dockHead'], [-3497, -791, 'dockHeadTower'], [-3508, -828, 'dockWestFirst', 24.5, 1], [-3505, -858, 'dockWestRed', 24.9, 1], [-3501, -893, 'dockWestSecond', 25.3, 1],
-  [-3497, -923, 'dockNorthWest', 24, 1], [-3494, -956, 'dockWestThird', 23.8, 1], [-3490, -991, 'dockWhiteTower'], [-3487, -1023, 'dockCream'], [-3478, -1059, 'dockRust'],
+  [-3497, -923, 'dockNorthWest', 24, 1], [-3494, -956, 'dockWestThird', 23.8, 1], [-3490, -991, 'dockWhiteTower'], [-3487, -1023, 'dockCream'], [-3478, -1059, 'dockQuayRust'],
   [-3391, -779, 'dockEastRedNorth'], [-3391, -814, 'dockEastRed'], [-3370, -813, 'dockLowEnd'], [-3385, -845, 'dockEastRedLow'], [-3381, -879, 'dockEast'],
   [-3378, -910, 'dockEastRedHigh'], [-3375, -942, 'dockBridgeTower'], [-3379, -980, 'dockSlate'], [-3359, -978, 'dockSlateTower'], [-3368, -1014, 'dockOchre'], [-3375, -1049, 'dockRust'], [-3374, -1061, 'dockRust'],
   ...[[-3522, -876], [-3496, -1008], [-3487, -875], [-3516, -940], [-3516, -876], [-3406, -799], [-3372, -793], [-3398, -864], [-3365, -861], [-3393, -927],
@@ -135,11 +139,14 @@ const TERRACES = {
   '-3292,-860': [[-3299, -848.9], [-3290.8, -870.3]], '-3288,-896': [[-3282.1, -907.9]], '-3304,-725': [[-3308.7, -757.8], [-3307.6, -739.2]],
 };
 
+/** The two hatches beside the panels of one roof, in the photo of 2025. */
+const HATCHES = { '-3221,-860': [on([-3225.8, 852.3], [0.97, 0.26])('zinc', 0, 2.8, 0, 2, 0.4), on([-3220.6, 871.6], [0.97, 0.26])('zinc', 0, 2.8, 0, 2, 0.4)] };
+
 // The strips lie where the photo has them, so each roof with panels gets its house's look under a name of its own.
 const seats = HOUSES.flatMap(([x, y, look, ...height]) => {
   const key = `${x},${y}`, at = PANELS[key], terraces = TERRACES[key] ?? [], name = `${look} ${key}`;
   if (!at) return [[x, y, look, ...height]];
-  LOOKS[name] = { ...LOOKS[look], noPlant: 1, overlook: 1, solar: { at } }; // windows onto its terraces
+  LOOKS[name] = { ...LOOKS[look], noPlant: 1, overlook: 1, solar: { at }, works: HATCHES[key] ?? LOOKS[look].works }; // windows onto its terraces
   if (terraces.length) LOOKS[`${name} terrace`] = { ...LOOKS[look], clad: LOOKS[look].clad && { ...LOOKS[look].clad, faces: [{ to: N }, { to: S }] }, balcony: stacks(LOOKS[look].balcony.cols[0], 2, 5.5), noPlant: 1, shut: 1, deck: ['#a39c90', '#948b7d'] };
   return [[x, y, name, ...height], ...terraces.map((place) => [...place, `${name} terrace`])];
 });
@@ -148,6 +155,6 @@ const seats = HOUSES.flatMap(([x, y, look, ...height]) => {
 export function settle(buildings) {
   const found = settlePostwar(buildings, seats);
   for (const b of buildings) if (ROW_LOOKS[b.look]) b.rs = 'flat'; // four of the rows are tagged as gabled; the city's photos show pale sheet with terraces in it
-  keepDecks(buildings, LOOKS, /^(riverRedLink|plateauWhiteRoof)$/); // the photo has two of the links in shade, nearly black, and the white roof greyer than it is
+  keepDecks(buildings, LOOKS, /^(dockQuayRust|riverRedLink|plateauWhiteRoof)$/); // the photo has two of the links in shade, nearly black, and the white roof greyer than it is
   return found;
 }

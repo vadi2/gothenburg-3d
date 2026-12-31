@@ -3,7 +3,7 @@
 // If this fails: paint() must return a colour that nobody else has with another pattern, and houses must draw with what it returns.
 // Usage: node tests/landmark-paint.mjs
 // run-all: 1 s
-import { C, KIND, kindOf, paint } from '../src/core/landmark-kit.js';
+import { C, createKit, KIND, kindOf, paint } from '../src/core/landmark-kit.js';
 
 let bad = 0;
 const check = (ok, text) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}`); if (!ok) bad++; };
@@ -19,4 +19,9 @@ for (const hex of ['#a9a69e', '#123400', '#fefeff']) {
   check(like.every((k, i) => paint(hex, k) === got[i]), `${hex}: registered again it comes back the same`);
 }
 check(paint(C.granite, 'ochre') !== C.granite && kindOf(C.granite) === KIND.granite, 'the palette of the kit keeps its patterns');
+// Until 31 December a prism without a colour for its top drew it as the glass of a lit hall: 20 roofs mirrored the sky and glowed at night.
+const brick = paint('#8a5a44', 'brick'), p = createKit().parts();
+p.prism([[0, 0], [4, 0], [4, 4], [0, 4]], 0, 3, brick);
+check(p.merge().attributes.aKind.array.every((k) => k === KIND.brick), 'a prism without a colour for its top is brick all over');
+check(kindOf(undefined) === 0, 'no colour has no pattern');
 process.exit(bad ? 1 : 0);

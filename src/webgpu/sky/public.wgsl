@@ -23,7 +23,7 @@ fn sky_open(dir: vec3f) -> vec3f {
   var L = sky_clear(up) + sky_nightSky(up);
   if (sky_u.rain > 0.0) {
     let c = max(0.0, dot(dir, sky_u.sunDir));
-    L = mix(L, (sky_u.overcast * 0.62 + sky_u.nightGlow * 0.9) * (1.0 + 0.18 * c * c), sky_u.rain);
+    L = mix(L, (sky_u.overcast * 0.62 + sky_u.nightGlow * 0.9) * (1.0 + 0.18 * c * c) + sky_u.overcast * sky_BACK * sky_u.snow, sky_u.rain);
   }
   return L;
 }
@@ -39,11 +39,11 @@ fn sky_fogged(L: vec3f, dir: vec3f) -> vec3f {
 /** The colour of fog: the light of the overcast, warmer towards the sun. */
 fn sky_murk(dir: vec3f) -> vec3f {
   let c = max(0.0, dot(dir, sky_u.sunDir));
-  return sky_u.overcast * 0.85 + sky_u.sunColour * (0.02 + 0.06 * pow(c, 8.0)) * sky_u.fog + sky_u.nightGlow * 0.8;
+  return sky_u.overcast * (0.85 + sky_BACK * sky_u.snow) + sky_u.sunColour * (0.02 + 0.06 * pow(c, 8.0)) * sky_u.fog + sky_u.nightGlow * 0.8;
 }
 
 /** What falls on flat open ground, roughly. */
-fn sky_groundLit() -> vec3f { return sky_u.sunColour * max(sky_u.sunDir.y, 0.0) * (1.0 - 0.3 * sky_u.shade) + sky_u.overcast * 2.4 + sky_u.nightGlow * 3.0; }
+fn sky_groundLit() -> vec3f { return sky_u.sunColour * max(sky_u.sunDir.y, 0.0) * (1.0 - 0.3 * sky_u.shade) + sky_u.overcast * (2.4 + sky_PI * sky_BACK * sky_u.snow) + sky_u.nightGlow * 3.0; }
 
 /** Radiance of the sky in a direction, without the sun's disc, clouds included. Below the horizon: the ground far off. One or two reads. */
 fn skyLight(direction: vec3f) -> vec3f {
@@ -158,8 +158,8 @@ fn airBetween(position: vec3f, direction: vec3f, distance: f32) -> vec4f {
   let gas = vec3f(5.8e-6, 13.6e-6, 33.1e-6) * distance; // the air itself: distant things turn blue
   var through_ = exp(-(gas + haze));
   if (sky_u.end > 0.0) { through_ *= 1.0 - smoothstep(0.65 * sky_u.end, sky_u.end, distance); }
-  // What the air adds is what the sky shows just over the horizon that way: far things melt into it.
-  let level = normalize(vec3f(dir.x, max(dir.y, 0.035), dir.z));
+  // What the air adds is what the sky shows just over the horizon that way: far things melt into it. The further off, the nearer to the horizon itself, or the land would end in a pale line at dawn.
+  let level = normalize(vec3f(dir.x, max(dir.y, 0.035 * (1.0 - smoothstep(1.0e3, 1.2e4, distance))), dir.z));
   // Without the clouds there, or their edges would stripe the ground. Close by the houses keep a low sun off the haze: it has the light of all the sky, not the glow round the sun.
   let L = sky_fogged(mix(min(sky_open(level), skyAround(level)), sky_open(level), max(sky_u.rain, smoothstep(200.0, 2000.0, distance))), level);
   return vec4f(L * (1.0 - through_), dot(through_, vec3f(0.2126, 0.7152, 0.0722)));

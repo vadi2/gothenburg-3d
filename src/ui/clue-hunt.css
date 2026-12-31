@@ -77,6 +77,11 @@ html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; 
   #clue-hunt:has(.far) :is(.acts, .more) { grid-column: 1 / -1; } /* "Take me closer" is too long for one line with the others */
   #clue-hunt.found .stamp { width: 84px; }
   html:not(.touch) #clue-hunt.found .acts { grid-column: 1 / -1; flex-wrap: nowrap; white-space: nowrap; }
+  html:not(.touch) #clue-hunt.found .texts { font-size: 13.5px; line-height: 1.25; } /* a name of two lines and all of what is below it */
+  html:not(.touch) #clue-hunt.found strong { margin-bottom: 2px; font-size: 16px; }
+  html:not(.touch) #clue-hunt.found .district { margin-top: 2px; }
+  html:not(.touch) #clue-hunt.found .full:is(:has(+ .full), .full + .full) { font-size: 12px; line-height: 1.2; } /* the last of a district and of a theme at once */
+  html:not(.touch) #clue-hunt.found .stamp { width: 72px; } /* wider, and a long district below a long name takes a line more than there is */
   html.touch #clue-hunt { left: calc(50% - 200px); right: auto; top: 56px; width: 380px; max-width: calc(100vw - 440px); min-width: 300px; max-height: calc(100dvh - 56px - 84px); }
   html.touch #clue-hunt.deep { max-height: calc(100dvh - 56px - 8px); font-size: 13.5px; line-height: 1.26; }
   #clue-hunt.deep p { margin-bottom: 5px; }
@@ -145,3 +150,4 @@ html:not(.touch) #clue-hunt { top: var(--clue-top); max-height: calc(100dvh - va
 
 /* On the start screen. */
 #explore-link { position: absolute; bottom: 22px; left: 0; right: 0; margin: auto; width: max-content; max-width: calc(100vw - 32px); color: #dfe4e8; font-size: 15px; text-underline-offset: 3px; }
+#clue-hunt-aloud { position: absolute; top: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; } /* heard, not seen */

@@ -23,8 +23,7 @@ const ROOFS = [
   [-642, 1545, [1.5, 2], [
     field(-655.8, 1542, 34, 2), field(-652.6, 1528.6, 5, 3.4), field(-651.7, 1534.3, 5.5, 3.2), field(-652.3, 1540, 6, 2), field(-638.1, 1545.1, 35, 1.7), field(-635.8, 1529.5, 5, 3.6), field(-640.8, 1537.5, 4.2, 3.2),
   ], [-653.9, 1535, -654.2, 1542.5, -651.8, 1545, -637.5, 1537.5, -638, 1542.2, -642.5, 1546.5, -650.5, 1554.5, -647.3, 1555]],
-  // Andra Långgatan, the red house by the auction house: its front, and the wing in the yard with both slopes full.
-  [-946.4, 931, [0, -2.8], [field(-963.5, 939.5, 16, 3), field(-949.5, 937, 9, 3.3), field(-938.5, 934.5, 12, 3.5), field(-926, 933, 11.5, 2.5)]],
+  // Andra Långgatan, the wing in the yard of the red house by the auction house, both slopes full; its front is landmarks/tredje-langgatan-brick.js.
   [-940.5, 914.7, [0, -2.8], [field(-945, 916.3, 10, 4.5), field(-936.5, 915.3, 10, 4), field(-942.3, 926, 8, 3.5), field(-936.8, 925.6, 8.5, 4.5)]],
 ];
 

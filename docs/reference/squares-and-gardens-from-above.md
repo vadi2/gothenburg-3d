@@ -4,17 +4,11 @@ Read off the city's aerial photo of April 2025 (Ortofoto, CC0, no leaves on the 
 **Seen** unless marked (a) = assumed. Places in metres, x east, z south, good to about half a metre. Colours are those of the aerial photo in sun, paler than what one sees from the ground.
 
 ## The maritime museum's garden (row 176)
-Photo [sjofart-front]; game -2049,953 facing yaw 340 (this camera fits the photo; -2067,932 in the older section does not). House and tower are right ([Landmarks](landmarks-compared.md)).
-
-**Real: a broad forecourt of pink-beige gravel that runs from the street to the door, lawn cut in stripes beside it. In the game: a meadow with a paved path 2 m wide, a rough rock and a field of bare stones.**
-- **The forecourt**, fine gravel `#b3a696` to `#c4b4a0`: at the street a funnel about 20 m wide, from (-2049,950) to (-2029,941), with one planted island (-2042,946), 6 x 4.5 m. It narrows to a straight walk just under **5 m** wide, paler (`#cac7b8`), from (-2048,934) to the door (-2059,917).
-- **At the door** a second arm of gravel swings out east to (-2047,912) and back to (-2052,922); between the arms a bed of shrubs, 3.5 x 10 m, middle (-2054,914). West of the door a half-round place with a low curved edge (-2064,919).
-- **Benches** along the west edge of the funnel, x about -2049, z 942 to 949: thick planks of red-brown wood on short black feet, one with a back, on a strip of small grey setts. Behind them a bed with grasses and young trees between stakes, edged in rust-brown steel.
-- **Bollards**: pale grey cylinders about 1 m high (a) with a domed cap and a band of slots for the light. They are in the game, by the house.
-- **West lawn**: a dark bed or clipped hedge, 12 x 2 m, about (-2068,932). A gravel path 2.5 m wide along the west edge, (-2077,923) to (-2053,951).
-- **East lawn**: smooth, no rock and no stones. On it one dark object on a pale base (-2044,920), and two curved pale lines 4 m apart, from (-2034,906) to (-2019,927), low edges or seats (a), ending at a patch of pink slabs 4 x 8 m (-2021,931).
-- The tree of the game close to the front (-2075,927) is not there; the big one west of it (-2088,926) is.
-- **East of the house** asphalt with parked cars, x -2035 to -2022, z 862 to 893; in the game lawn.
+Photo [sjofart-front]; game -2049,953 facing yaw 340. House and tower are right ([Landmarks](landmarks-compared.md)). Built on 31 December (T39, `src/yards/museum-forecourt.js`) after the aerial photo of 2025: gravel funnel, pale walk,
+arms, beds, hedge, benches, curved edges, slabs and the car park east of the house. Still open:
+- **The sculpture** (-2044,921) is "ONE (rising tide falling star)" by Ohlsson/Dit-Cilinn, 2022. Its surface has traces of shells, seaweed and litter, and a lamp in the ground lights it after dark. The game's upright star is
+  read from the title and the shadow; a photo would settle its shape, height and colour.
+- **Two tall flagpoles** with blue flags in the green strip by the street, feet at about (-2056,955) and (-2060,951), the second less certain; by the shadows, 20 to 25 m long across the lawn, well over 10 m high (a). Young trees between stakes in the bed behind the benches.
 
 ## Kungsportsplatsen's paving (row 177)
 Game: 141,321 from 30 m up facing yaw 45. Row and photo of the long grey house: [Kungsportsplatsen](curiosa-artilleriet-old-library.md).
@@ -37,6 +31,7 @@ Game: 610,-38 facing yaw 285; 600,20 from 35 m up facing yaw 0.
 - East of the red-roofed house a grey shed (596,-56) and a fenced yard with containers; in the game lawn.
 
 ## Jubileumsparken in Frihamnen (row 179)
+**Built, looked at on bc27509d8**: thickets, beds, asphalt, playgrounds, the large lawn. Left: the pool's colour, and west of the park the open ground as one even grey with parked cars (real none, see below), and the low decks along the old quay road. "In the game" below is how it was.
 Photo [jubileumsbadet] (June: the thickets are dense and green); game -557,-945 from 23 m up facing yaw 342 (this camera fits the photo); -640,-1100 from 45 m up facing yaw 330. The shore itself is right: [The shore of the basin](frihamnen-shore.md).
 
 **Real: long thickets of shrubs and thin young trees, asphalt, gravel and one large lawn. In the game: lawn from edge to edge with about fifty separate round trees.**
