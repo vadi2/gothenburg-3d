@@ -1,13 +1,14 @@
 // The low houses beside Sankta Birgittas kapell in Klippan: a white boarded house under a hipped tile roof with copper hips, a pale grey
 // boarded house with a brick one built on to its south end, and the red cottage with its long shed. Outlines from the map; fronts, roofs,
-// chimneys and colours read off two aerial photos from the east (looked at only), heights scaled from the widths of the outlines.
+// chimneys and colours read off two aerial photos from the east (looked at only), the colour of the tiles off the city's
+// aerial photo of 2025, heights scaled from the widths of the outlines.
 // Guesses: every side that looks west or south, the small shed in the yard. Local frames: x along the ridge, y = 0 at the ground in `door`, for the white house half way up the slope it stands in.
 import { paint } from '../../core/landmark-kit.js';
 import { edges, rect, threshold } from './facade.js';
 import { steppedBase } from './masonry.js';
 
 const WHITE = paint('#d5d6d3', 'wood'), WTRIM = paint('#dededb', 0), GREY = paint('#8b9399', 'wood'), GBAT = paint('#929a9f', 0), RED = paint('#6f342c', 'wood'), RBAT = paint('#74382f', 0);
-const TILE = paint('#785046', 'tile'), DUSK = paint('#6b4a40', 'tile'), HIP = paint('#86ab98', 'copper'), BRICK = paint('#82594b', 'brick'), HEAD = paint('#9a7461', 'brick'), OCHRE = paint('#a48d6c', 'brick'), STACK = paint('#7d463b', 'brick');
+const TILE = paint('#9c6a52', 'tile'), DUSK = paint('#8c5a45', 'tile'), HIP = paint('#86ab98', 'copper'), BRICK = paint('#82594b', 'brick'), HEAD = paint('#9a7461', 'brick'), OCHRE = paint('#a48d6c', 'brick'), STACK = paint('#7d463b', 'brick');
 const FOOT = paint('#85827b', 'rubble'), STONE = paint('#a19c91', 'step'), SASH = paint('#4b3530', 0), DARK = paint('#33302e', 0), TARRED = paint('#3e3733', 'wood'), OAK = paint('#4f3a30', 'wood'), GUTTER = paint('#3b3d3e', 0);
 
 export const on = (e, t, d = 0) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * d, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * d];

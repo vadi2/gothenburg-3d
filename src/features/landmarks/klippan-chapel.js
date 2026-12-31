@@ -11,7 +11,7 @@ import { buttress } from './masonry.js';
 import { CHAPEL, CUT, FLOOR, REACH, slope } from '../../landmarks/klippan-rock.js';
 
 const RED = paint('#7e5a4c', 'brick'), PALE = paint('#9d917a', 'brick'), DRESS = paint('#a9997a', 0), CAPS = paint('#c9c5b8', 'step');
-const SLATE = paint('#686763', 'slate'), COPPER = paint('#7fa996', 'copper'), RUST = paint('#97714a', 0), TRACERY = paint('#8a4f3e', 0), DOOR = paint('#6b332b', 'wood');
+const SLATE = paint('#757b7c', 'slate'), COPPER = paint('#7fa996', 'copper'), RUST = paint('#97714a', 0), TRACERY = paint('#8a4f3e', 0), DOOR = paint('#6b332b', 'wood');
 const IRON = paint('#26282a', 0), LEAF = ['#46602f', '#54703a', '#3b5229'].map((h) => paint(h, 0)), LAMP = paint('#d3bd8b', 'paneLit'), WALL = paint('#76736d', 'rubble'), PARAPET = paint('#9b968c', 'step');
 const ROCK = ['#7d766e', '#746d65'].map((h) => paint(h, 'step'));
 const TAR = paint('#2f2a26', 'wood'), SHINGLE = paint('#35322f', 'slate'), SHAFT = paint('#a99d98', 'granite'), ZINC = paint('#70757a', 0), DOORS = paint('#4d5255', 0), BELL = paint('#5d6a58', 'bronze');

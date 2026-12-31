@@ -24,5 +24,5 @@ with a very small photo of the choir.
   is worked out from its shadow in the photo of 2021 (65 m long, its tip on ground 10.7 m lower than the church; Hagakyrkan's 49 m throw 73 m in the
   same photograph, onto ground 3.4 m lower), so give or take 2 m.
 - **Five-sided choir**, lower than the nave's gable, two slim pointed windows in each side, buttresses on the corners.
-- **Roofs:** tower, choir and both porches bright pale green copper, nave, transept and small gables grey-brown.
+- **Roofs:** tower, choir and both porches bright pale green copper, nave, transept and small gables dark grey (the city's aerial photo of 2025).
 - **Guesses:** the west wall and the tower's own walls, doors and openings; the gables of the transept above the porches; the colour of the bricks beyond "red".
