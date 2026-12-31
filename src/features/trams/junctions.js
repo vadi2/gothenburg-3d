@@ -9,12 +9,13 @@ const BEFORE = 2, STEP = 1.5;
 
 /** Gives every round its `junctions`: [{ start, end, rivals: [{ round, start, until }] }]. rivals: who may be in the way, on which round, from where until when its tail has passed. */
 export function findJunctions(rounds, length) {
-  const switches = new Map(), waits = new Map(), at = new Map(); // at: place -> the ways through it
+  const switches = new Map(), waits = new Map(), at = new Map(), ending = new Map(); // at: place -> the ways through it; ending: node -> the tracks of our lines that end there, also those that only cross in it
+  for (const { steps } of rounds) for (const { e } of steps) if (ending.has(e.b)) ending.get(e.b).add(e); else ending.set(e.b, new Set([e]));
   for (const round of rounds) {
     const { steps, len } = round, zones = [];
     const add = (place, e, from, to) => zones.push({ place, e, from, to, round });
     steps.forEach(({ e, from }, k) => {
-      const others = (steps[(k + 1) % steps.length].e.prev).filter((f) => f !== e && f.b === e.b && f !== e.single);
+      const others = [...ending.get(e.b)].filter((f) => f !== e && f !== e.single);
       if (others.length) {
         if (!switches.has(e.b)) switches.set(e.b, {});
         const before = steps[(k - 1 + steps.length) % steps.length].e, known = waits.get(e) ?? waits.set(e, new Map()).get(e);
