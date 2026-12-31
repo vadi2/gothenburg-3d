@@ -21,6 +21,7 @@ GREEN = 0.06, 0.1      # (2 green - red - blue) / brightness in the sun and in t
 EARTH = 0.16, -0.04, 0.55  # (red - blue) / brightness: more is earth or withered grass, unless it is redder than this by the measure of GREEN, a tiled roof, or as bright as this, setts and slabs
 BLOCK, SHARE = 6, 0.35 # m: slopes are judged in squares of this size; and how much of one may be green or a bank
 STEEP = 0.33           # m of rise per m, at most: some streets of the city are half as steep
+MOST = 0.5             # of a whole slope that has to come out paved, or all of it stays as it is: slabs that end halfway up a bank look torn off
 LEAST = 4              # m2: smaller ones are left out
 RIM = 1                # m added all round, so that the corners of the ground's triangles lie on it
 MODULE = pathlib.Path(__file__).resolve().parent.parent / "src/core/paved-slopes.js"
@@ -67,6 +68,8 @@ def main(raw):
     part = lambda m: ndimage.uniform_filter(m.astype(np.float32), 2 * (BLOCK // 2) + 1)
     kept[slopes] = (part(grown) / np.maximum(part(slopes), 1e-6))[slopes] <= SHARE
     kept &= ~bank
+    label, count = ndimage.label(slopes, np.ones((3, 3)))
+    kept &= np.isin(label, 1 + np.flatnonzero(ndimage.mean(kept, label, range(1, count + 1)) >= MOST))
     label, count = ndimage.label(kept, np.ones((3, 3)))
     kept &= np.isin(label, 1 + np.flatnonzero(ndimage.sum_labels(kept, label, range(1, count + 1)) >= LEAST))
     wide = ndimage.binary_dilation(kept, np.ones((3, 3)), iterations=RIM) & ~(slopes & ~kept)
