@@ -87,6 +87,7 @@ function wingRoof(p, f, a, b, side) {
 function body(f, ring, drop, eave, gap = false) {
   f.band(ring, -drop, 0.42, 0.1, PLINTH); f.walls(ring, 0.42, eave, WALL);
   f.band(ring, 4.88, 5, 0.07, HEAD); f.band(ring, 4.45, 4.53, 0.05, HEAD); rim(f, ring, eave - 0.24, eave - 0.18, 0.3, LINE, gap);
+  const [back] = edges(ring); f.block(...at(back, back.len / 2), ...back.n, back.len + 0.64, eave - 0.25, eave - 0.17, 0.32, HEAD); // behind it is a moulding without lamps
 }
 
 /** A band under the eaves; with `gap` it leaves out the width of the clock dormer on the front. */
