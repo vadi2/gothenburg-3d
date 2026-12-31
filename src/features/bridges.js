@@ -64,7 +64,7 @@ import { addLamps, balusterGeometry, clearLamps, drawStone, isStone } from '../b
 import { drawIron, isIron, railGeometries } from '../bridges/iron.js';
 import { drawLattice } from '../bridges/lattice.js';
 import { GREEN as BOMMEN, addBommen, drawBommen } from '../bridges/bommen.js';
-import { besideBommen, isBommen, isBranch, isResidens } from '../bridges/bommen-place.js';
+import { besideBommen, isBommen, isBranch, isResidens, nearBommen } from '../bridges/bommen-place.js';
 import { GREEN as RESIDENS, drawResidens } from '../bridges/residens.js';
 import { isLattice } from '../bridges/lattice-place.js';
 import { drawMarieholmSteel, inSteelBox, steelDecks } from '../bridges/marieholm-steel.js';
@@ -1462,7 +1462,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
     return k > MITRE ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz];
   };
   const walled = (e) => !['slope', 'bank', 'stones', 'wild', 'rock', 'sand', 'shingle'].includes(e.side) && (e.edge === 'parapet' || e.edge === 'quay' || (e.p.quay && e.g <= 4));
-  const piecesOf = (e) => Math.max(1, Math.round(Math.hypot(e.bx - e.ax, e.bz - e.az) / (e.edge === 'deck' ? 4.5 : e.far && e.edge === 'quay' ? 2 : 8)));
+  const piecesOf = (e) => Math.max(1, Math.round(Math.hypot(e.bx - e.ax, e.bz - e.az) / (nearBommen(e.ax, e.az) || nearBommen(e.bx, e.bz) ? 0.6 : e.edge === 'deck' ? 4.5 : e.far && e.edge === 'quay' ? 2 : 8)));
   /** Does the quay's edge lie flush with the ground here: at Packhuskajen, and under the deck of the park on Ringön? */
   const lowEdge = (x, z) => onNewEdge(x, z) || byParkDeck(x, z);
   /** Does a pier begin at piece k of this edge, -1: the last one? The quay has no raised edge there. */

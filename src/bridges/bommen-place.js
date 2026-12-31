@@ -11,8 +11,9 @@ export const isBommen = (d) => stands(d, BOMMEN);
 /** Half as wide as its floor: the map knows only the path in the middle. */
 export const BOMMEN_HALF = 6.1; // m
 
-/** Does the quay go on here, beside that bridge? Its deck is wide, so its rounded ends in the plan reach over the kerbs next to it. */
-export const besideBommen = (x, z) => Math.hypot(x - BOMMEN.x, z - BOMMEN.z) < 30 && Math.abs((x - BOMMEN.x) * 0.846 + (z - BOMMEN.z) * 0.533) > BOMMEN_HALF + 0.4;
+/** Does the quay go on here, beside that bridge? Its deck is wide, so its rounded ends in the plan reach over the kerbs next to it. Near it: ask for short pieces of quay. */
+export const nearBommen = (x, z) => Math.hypot(x - BOMMEN.x, z - BOMMEN.z) < 30;
+export const besideBommen = (x, z) => nearBommen(x, z) && Math.abs((x - BOMMEN.x) * 0.846 + (z - BOMMEN.z) * 0.533) > BOMMEN_HALF + 0.4;
 
 /** Is this deck part of Residensbron? The map has it as two roadways, a cycle path, and a street that leaves it over the corner of the water. */
 export const isResidens = (d) => stands(d, RESIDENS);

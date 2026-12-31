@@ -202,6 +202,8 @@ def main(data):
         if not wet.intersects(l):
             continue
         w = 3.0 if s["t"] == "rail" else {"primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5}.get(s["c"], 5)
+        if s["c"] == "cycleway" and l.distance(Point(-475.1, -82.8)) < 3:
+            w = 13  # Stora Bommens bro: the map knows only the path in its middle (BOMMEN_HALF in src/bridges/bommen-place.js)
         # The gangways of the Stenpiren ferry berths are obstacles; everything else is passed under.
         (piers if l.distance(Point(-600, -128)) < 20 else bridges).append(l.buffer(w / 2, cap_style="flat"))
     solid = unary_union(blds + piers)
