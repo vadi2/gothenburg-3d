@@ -29,6 +29,10 @@ SEEN = [
         [(479.3, 524.1), (505.5, 497.2)], [(472.6, 516.0), (499.2, 487.1)], [(475.7, 520.2), (501.4, 491.8)])),
     # and the two lanes round the hall beside it: one field of reddish asphalt
     {"ends": [(573.4, 471.4), (517.7, 513.2)], "s": None}, {"ends": [(573.5, 462.7), (514.0, 508.0)], "s": None},
+    # Rosenlundsgatan at Stora Badhusgatan: round the corner of the house the cycle path has no slabs beside it, they lay on the carriageway (T16)
+    {"ends": [(-694.6, 558.7), (-666.1, 475.3)], "split": (-691.4, 553.7)}, {"ends": [(-694.6, 558.7), (-691.4, 553.7)], "s": None},
+    # Norra Liden, round the oval house: asphalt from its wall to the parking bays, no pavement and no kerb (T16)
+    {"ends": [(-464.8, 286.1), (-388.3, 339.1)], "np": [0, 7]},
     # Vasagatan and Viktoriagatan: no kerb and paving in the asphalt between the tram's curve and its straight track
     {"ends": [(-69.4, 1029.5), (18.8, 1001.9)], "np": [0, 5, 172, 0]},
     # Götabergsgatan by Geijersgatan: cars stand between it and the lane beside it, where the game had a pavement that ran out into a point

@@ -3,12 +3,14 @@
 import { distSqToSegment } from './geo.js';
 import { fineHeights, heightField, startOf, stepsOf } from './height-field.js';
 import { Cutter } from './low-water.js';
+import { pavedSlope } from './paved-slopes.js';
 
 const TILE = 32;        // grid cells per mesh tile (~0.5 km), small enough to cull well
 const MAX_MISS = 0.12;  // m the mesh may miss the true ground by before a cell is split
 const STEEP = [0.17, 0.3]; // m of rise per m, see pavedAt
 const TOWN = 0.9, STEEPER = 0.12; // from how paved on it is town, and how much steeper a short slope may be there: see bankAt
 const AROUND = 12, LEVEL = [0.12, 0.17]; // m each way, and the slope across them up to which it is level ground: all of STEEPER, none of it
+const WHOLE = 0.85, BANK = 0.4; // how paved a paved slope (paved-slopes.js) is at least: without tufts at its edges (terrain.js); and the slope from which it is none, whatever the list says
 const APRON = 1600;     // m of extra ground beyond the grid, hidden in the fog
 export const HILL = 35;  // m, height from which the grass has its hill colour
 /**
@@ -51,9 +53,10 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf, fi
   /**
    * 1 = too steep here for paving, 0 = not at all: between the slopes STEEP. A short slope on level ground in town, where all is paved, may be somewhat
    * steeper: beside a street that was made level there is one that is not there in reality, and it left scraps of grass between the slabs.
+   * And between a street and a house in the inner city the aerial photo has the last word (paved-slopes.js).
    */
   const bankAt = (x, z, slope) => {
-    if (slope <= STEEP[0]) return 0;
+    if (slope <= STEEP[0] || (slope < BANK && pavedSlope(x, z))) return 0;
     const town = (mapped(x, z) - TOWN) / (1 - TOWN);
     if (town > 0) {
       const across = Math.hypot(field.heightAt(x + AROUND, z) - field.heightAt(x - AROUND, z), field.heightAt(x, z + AROUND) - field.heightAt(x, z - AROUND)) / (2 * AROUND);
@@ -63,7 +66,7 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf, fi
   };
   /** How paved the ground is at x, z: 0 = grass, 1 = paved. Nobody paves a hillside: that turns to grass (and from a slope of 0.4 to rock, terrain.js). */
   const pavedAt = (x, z) => {
-    const v = mapped(x, z);
+    const v = pavedSlope(x, z) ? Math.max(mapped(x, z), WHOLE) : mapped(x, z);
     if (!v) return 0;
     field.normalAt(x, z, up, 0);
     const t = bankAt(x, z, Math.hypot(up[0], up[2]) / up[1]);
@@ -71,7 +74,7 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf, fi
   };
   /** 0 = a yard among buildings, 1 = wide open. */
   const openAt = between((i) => pave[i] & 15);
-  return { ...field, pavedAt, bankAt, openAt };
+  return { ...field, mappedAt: mapped, pavedAt, bankAt, openAt };
 }
 
 // The canal at Rosenlund, down its middle, then the town side of the moat, 12 m inland, and Kungstorget. The map of paved ground
