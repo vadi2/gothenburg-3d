@@ -4,7 +4,7 @@
 
 Seen [haga-street, haga-above, gatuliv, tredje-lang, magasin-air]:
 - In Haga shops use the **house's own windows and doors**. Outside there is only a small sign, an awning, lamps and goods. The stretch in
-  [haga-street] has *no* shop front at all on the brick side for about 60 m (estimated).
+  [haga-street] has *no* shop front at all on the brick side for about 60 m (estimated): the houses (-688,916) and (-716,933), see [Haga Nygata](haga-nygata.md).
 - Signs: small and flat above the door, or hanging: oval, round, painted wood or enamel. Lettering 20–30 cm high, not a full-width board.
 - Awnings: dark green, burgundy, black, or black-white striped; single windows each with their own; many rolled up; faded.
 - Haga hangs black cloth banners on wires across the street, and warm bulb strings along the eaves. Both are in the game now (`src/features/shops/street-flags.js`, `eaves-lights.js`).

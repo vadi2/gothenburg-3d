@@ -6,7 +6,7 @@ Each was set beside a photo from about the same spot, in Standard: the first fiv
 **Seen** = in the photo, (a) = assumed or estimated. Colours are sampled from the photo in its own light. Photo names: [photos.md](photos.md).
 
 ## Gamla Ullevi, 793,104, and the glass office beside it
-**Built since #761, right on ff10f30** except the seats, which are still one blue. The table shows how it was before.
+**Built since #761, right on ff10f30** except the seats, then still one blue (mixed on 04dcdc4ff), and the roof (row 311). The table shows how it was before.
 
 Photo [gamla-ullevi-air], from the west, about 560,130 from 80 m up, yaw 95. **Real: a light open ring held up by white claws. In the game: a closed white drum**, 17 m high (guessed), with one row of slits; from 690,95 facing yaw 85 a blank wall 120 m long.
 
@@ -16,7 +16,7 @@ Photo [gamla-ullevi-air], from the west, about 560,130 from 80 m up, yaw 95. **R
 | Above the deck | **Open.** You see the raw concrete underside of the stands, dark kiosks below | White sheet |
 | **White claws** | Along the long side **seven pairs** of white steel posts, each ending in a broad curved horn that grips the roof's edge from outside; white cross-bracing in three of the pairs. Single ones round the corners and along the short sides | None |
 | Between stand and roof | A low strip of glass, greenish | One row of slits |
-| **Roof** | A ring about 15 m wide (a), **sand to cream**, `#e1d6c4` in low sun, darker grey fields towards the outer edge, falling outwards and rounded at the corners. Lamps in a row on the inner edge | Pale blue-grey |
+| **Roof** | A ring about 15 m wide (a), **blue-grey**, `#8f9ea5` to `#adb6bb` in sun ([from the air](centre-from-above.md#gamla-ullevis-roof-is-blue-grey-not-cream-793104-row-311)); I read "sand to cream", `#e1d6c4`, here first, off this photo in low sun, and that was wrong. Darker fields towards the outer edge, falling outwards and rounded at the corners. Lamps in a row on the inner edge | Pale blue-grey |
 | Seats | **Mixed at random**: blue, turquoise, violet, some red; yellow stairs. Two tiers with a dark band between | Even blue, one tier |
 | South-west corner | A curved front of dark glass, one floor, under the claws | Same white wall |
 | Round it | Asphalt and car park to the south, **big trees close together along the street**, crowns to half the wall's height | Lawn and small trees |
@@ -32,7 +32,7 @@ Photos [vasaplatsen] and [vasastaden]; game 165,860 facing yaw 60 and yaw 295. *
 - In the middle a flat bay from the second floor to the fifth with a stone balcony on top and a small gable above; on both sides **stacks of black iron balconies**, four high. Windows on the fifth floor in pairs under round arches.
 - Roof: steep **red sheet** with a close row of **round-topped dormers**, a red chimney, and mobile antennas painted red like the roof. A square corner tower with a flat pyramid of glass or pale sheet.
 - **The next house**, across the side street: paler, pinkish-grey brick `#685854` in shade with the same dark bands, red roof, and an **eight-sided corner tower with a pale green copper cap and a small lantern**.
-- **In Vasastaden** [vasastaden]: pale yellow brick, red sheet roof, a curved stone gable with an arched twin window; the wall **covered in Virginia creeper, dark red in October** `#67211e`, over four floors. Beside it brown brick with a chequered pattern in the arch over **green windows**, and a balcony of black cast iron on brackets.
+- **In Vasastaden** [vasastaden], since placed: Vasaplatsen 1 and the house at Erik Dahlbergsgatan, [compared](moat-bridge-and-vasaplatsen.md#vasaplatsen-1-from-parkgatan-row-330): pale yellow brick, red sheet roof, a curved stone gable with an arched twin window; the wall **covered in Virginia creeper, dark red in October** `#67211e`, over four floors. Beside it brown brick with a chequered pattern in the arch over **green windows**, and a balcony of black cast iron on brackets.
 - Lamps here: grey curved pole with one white globe hanging from it.
 - A low black fence between lawn and street, lilac bushes on the lawn's edge.
 

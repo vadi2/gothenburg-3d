@@ -18,7 +18,8 @@ The plan in [th] fits the outlines of the map data within about a metre. Directi
 | Smaller chimney | - | on the boiler house, silver, three flanges, platform | 67 m | section in [th]: 66 m |
 | Turbine hall and offices | 1952-54 | yellow brick, small windows in rows, one great window to the canal, a small red bay window | 21.5 m | [th] |
 | Hot water boilers | 1967-76 | brown-grey corrugated sheet, few windows, two domed tanks and four flues on the roof | 17 m | [th], photo beside the drum |
-| Car park | 2014 | round nose, concrete with a strip of metal fins, dark red roof | 7 m | [th], estimated |
+| Car park | 2014 | round nose, concrete with a strip of metal fins, brown-green sedum on its roof (aerial photo of 2025) | 7 m | base map: 9 m above the sea |
+| Between car park and halls | - | pale sheet, seen only from above: a strip 23 m long and 5 m wide, the head of a stair, and a low strip along the turbine hall | 13 m, 23 m | base map; the low one estimated |
 | Yard wall | - | rusted steel, about 3.7 m | | photo in [th]; stops at the drum in the game, because the road data has the street touching it |
 
 ## How tall is the tall chimney?
