@@ -4,7 +4,7 @@
 //           marks an outside corner where the wall starts, a negative height one where it ends
 //           on roofs: (metres along the eaves, metres up the slope, length and height of a row of roof windows or 0, 0)
 //   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors + 128 for windows close together, or on MODERN for flats + 64 for no moulding under the eaves, flags)
-import { BARE, BAY_BIAS, CELLAR, ENTRANCES, DORMER, STEPS, DRESSED, FRESH, TIGHT, TIGHT_BAY, SOBER, HOME, WORN, WORN_BY } from './styles.js';
+import { BARE, BAY_BIAS, CELLAR, ENTRANCES, DORMER, STEPS, DRESSED, FRESH, TIGHT, TIGHT_BAY, CASEMENT_BAY, SOBER, HOME, WORN, WORN_BY } from './styles.js';
 import { ACROSS, BASICS } from './houses-across.js';
 
 const BOARD = (2.4 / 21).toFixed(5); // m, a board in the photo 'wood-panel'
@@ -842,7 +842,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   }
 
   // ---- plinth, and the storey a slope lays bare below the street door
-  float bay = tight ? ${TIGHT_BAY} : style == 1 ? 2.5 : style == 2 ? 2.6 : style == 3 ? 3.3 : style == 4 ? 2.9 : style == 5 ? (seed < 0.45 ? 1.6 : seed < 0.75 ? 2.7 : 1.35) : style == 6 ? 5.0 : 4.2;
+  bool casements = tight && style == 3 && seed > 0.999; // CASEMENTS in styles.js
+  float bay = casements ? ${CASEMENT_BAY} : tight ? ${TIGHT_BAY} : style == 1 ? 2.5 : style == 2 ? 2.6 : style == 3 ? 3.3 : style == 4 ? 2.9 : style == 5 ? (seed < 0.45 ? 1.6 : seed < 0.75 ? 2.7 : 1.35) : style == 6 ? 5.0 : 4.2;
   float bays = floor(L / bay + ${BAY_BIAS});
   float bw = L / max(bays, 1.0), soil = 6.35 - vColor.a * 12.75; // metres from the door's floor down to the ground, at the corners in steps of 5 cm: compare it with something in between, or a wall right on a step flickers
   float below = abs(soil) < 0.02 ? 0.0 : soil; // slopes are read from soil: this value jumps, and the pixel it jumps in would be a cliff
@@ -1054,7 +1055,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     else if (fresh) {
       // Whole columns of windows down to the floor between columns of wide ones.
       if (fHash(vec2(bi, seed * 91.0)) < 0.4) { half_ = vec2(0.62, 1.08); mid = 1.24; } else { half_ = vec2(1.05, 0.78); mid = 1.62; }
-    } else if (style == 3) half_ = tight ? vec2(0.52, 0.78) : vec2(0.8, 0.65);
+    } else if (style == 3) half_ = casements ? vec2(0.55, 0.75) : tight ? vec2(0.52, 0.78) : vec2(0.8, 0.65);
     else if (style == 4) half_ = vec2(0.5, 0.62);
     else if (style == 5) half_ = seed < 0.45 ? vec2(bw * 0.46, cellH * (abs(seed * 255.0 - 61.0) < 0.5 ? 0.21 : 0.31)) : seed < 0.75 ? vec2(bw * 0.3, cellH * 0.3) : vec2(bw * 0.46, cellH * 0.42); // 61: low ribbons under high ceilings (LOW_RIBBON in districts/masthuggskajen.js)
     else if (oldHall) { half_ = vec2(0.66, 1.2); mid = cellH * 0.53; if (bi != doorBay) x -= x < 0.0 ? -1.15 : 1.15; }
@@ -1103,7 +1104,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     bool arched = half_.y > half_.x && (style == 7 || (oldHall && !door) || (style == 2 && ground && floors > 2.5 && !door && seed > 0.5)
       || (lower == 2 && ground && !door && abs(seed * 255.0 - 116.0) < 0.5)); // round tops in the brick under the boards, for the one look with this seed (ROUND in extrude.js)
     float d = fHole(q, half_, arched);
-    float frameW = banded && !ground ? 0.015 : style == 5 ? (brick ? 0.07 : 0.04) : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : fresh ? 0.03 : 0.07;
+    float frameW = banded && !ground ? 0.015 : style == 5 ? (brick ? 0.07 : 0.04) : style == 4 || style == 1 ? 0.13 : style == 2 ? 0.16 : fresh ? 0.03 : casements ? 0.055 : 0.07;
     float far = smoothstep(0.35, 1.3, px1), bandNear = 1.0 - smoothstep(0.15, 0.5, px1);
     float area = 4.0 * half_.x * half_.y / (bw * cellH);
     float open = mix(fCov(d, px1), portal ? 0.8 : door ? 0.0 : area, far);
@@ -1142,6 +1143,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (fresh) frameC = seed < 0.2 ? vec3(0.62, 0.63, 0.62) : vec3(0.05, 0.053, 0.058);
     if (oldHall) frameC = vec3(0.018, 0.055, 0.038); // bottle green
     vec3 white = frameC;
+    if (casements) frameC = vec3(0.03, 0.033, 0.04);
     // On most wooden houses the boards around a window have the colour of the wall. Red houses have white ones.
     if ((style == 1 || style == 4) && fract(seed * 19.9) < 0.65 && base.r < base.g * 2.0) frameC = min(paint * 1.1 + 0.012, vec3(0.85));
     if (banded && !ground && !door && bandNear > 0.0) {
@@ -1269,7 +1271,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         }
         bars = max(bars, near * (1.0 - fCov(max(rail.x, rail.y), px1)));   // the casement itself
       }
-      if (bars > 0.0 && far < 1.0) inside = mix(inside, (style >= 1 && style <= 4 && !fresh ? fSash(style, base, seed, white) : white) * 0.9, bars * (1.0 - far));
+      if (bars > 0.0 && far < 1.0) inside = mix(inside, (style >= 1 && style <= 4 && !fresh && !casements ? fSash(style, base, seed, white) : white) * 0.9, bars * (1.0 - far));
       // Glass mirrors and lets light through; unlike paint it hardly brightens where the sun falls on it.
       fSun *= 1.0 - 0.6 * glass * (1.0 - bars) * (1.0 - side) * open * near;
       inside *= 1.0 - 0.45 * smoothstep(half_.y - 0.22, half_.y - 0.05, q.y) * (1.0 - far) * (1.0 - 0.6 * near);
