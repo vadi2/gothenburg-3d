@@ -57,7 +57,7 @@ export default {
       stand(x, z, rot, shapes);
     }
     stand(...MAST, 0, [[cyl(T, 0.07, 0.13, 12 + DEEP, 10, 0, 6 - DEEP / 2, 0), STEEL], ...[11.8, 11, 10.1, 9.4].map((y, i) => [box(T, 0.55, 0.3, 0.3, -0.3, y, i % 2 ? 0.12 : -0.12), '#34373a'])]);
-    for (const [x, z, rot, long, wide, high] of LEDGES) stand(x, z, rot, [[box(T, long, 0.28, wide, 0, high - 0.14, 0), CONCRETE], ...[-1, 1].map((k) => [box(T, 0.12, high, wide * 0.6, k * long * 0.36, high / 2 - 0.1, 0), '#4b4d4e'])]);
+    for (const [x, z, rot, long, wide, high] of LEDGES) stand(x, z, rot, [[box(T, long, 0.28, wide, 0, high - 0.14, 0), CONCRETE], ...[-1, 1].map((k) => [box(T, 0.4, high, wide, k * (long / 2 - 0.3), high / 2 - 0.2, 0), CONCRETE])]);
     { const [x, z, rot, long] = RAIL; stand(x, z, rot, [[box(T, long, 0.06, 0.06, 0, 0.32, 0), STEEL], ...[-1, 1].map((k) => [box(T, 0.05, 0.4, 0.05, k * long * 0.42, 0.14, 0), STEEL])]); }
     { const [x, z, rot, long, wide, high] = WEDGE; stand(x, z, rot, [[profile(T, [[-long / 2, -DEEP], [long / 2, -DEEP], [long / 2, high], [long / 2 - 0.1, high], [-long / 2, 0]], wide), '#6b4a36']]); }
     for (const [x, z, rot, long, wide, high, curve] of RAMPS) stand(x, z, rot, ramp(T, long, wide, high, curve));
@@ -90,7 +90,7 @@ export default {
 /** Where the point (u, v) of a thing that stands at x, z and is turned by rot lies in the world. */
 const corner = (x, z, rot, u, v) => { const c = Math.cos(rot), s = Math.sin(rot); return [x + u * c + v * s, z - u * s + v * c]; };
 
-/** The painted boulders, and the stone in the middle of the concrete place. */
+/** The painted boulders, and the dark red stone in the middle of the concrete place. */
 function boulders(ctx, base) {
   const { THREE: T } = ctx, all = [...BOULDERS, [PUCK.x, PUCK.z]], mesh = new T.InstancedMesh(stoneShape(T), stoneMaterial(ctx, 'painted-boulders', [BOULDERS[0], BOULDERS[22], BOULDERS.at(-1)]), all.length);
   const spot = new T.Object3D(), colour = new T.Color();
@@ -101,7 +101,7 @@ function boulders(ctx, base) {
     spot.scale.set(size * 1.15, size, size * 0.95);
     spot.updateMatrix();
     mesh.setMatrixAt(i, spot.matrix);
-    mesh.setColorAt(i, colour.set(PAINT[Math.floor(hash01(i * 13 + 1) * PAINT.length)]));
+    mesh.setColorAt(i, colour.set(i === BOULDERS.length ? '#8e4038' : PAINT[Math.floor(hash01(i * 13 + 1) * PAINT.length)]));
   });
   Object.assign(mesh, { castShadow: true, receiveShadow: true });
   mesh.computeBoundingSphere();

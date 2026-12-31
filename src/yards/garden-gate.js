@@ -84,7 +84,7 @@ function crown(T, parts, top) {
   for (const s of [-1, 1]) {
     /** A stem from (x0, y0) that rolls up round (x, y): r at first, `turns` times, one way or the other. */
     const scroll = (x0, y0, x, up, r, turns, way) => {
-      const from = Math.atan2(y0 - up, x0 - x), roll = Array.from({ length: 15 }, (_, i) => { const t = i / 14, a = from + way * turns * t * 6.28, k = r * (1 - 0.82 * t); return [s * (x + k * Math.cos(a)), y + up + k * Math.sin(a)]; });
+      const from = Math.atan2(y0 - up, x0 - x), roll = Array.from({ length: 25 }, (_, i) => { const t = i / 24, a = from + way * turns * t * 6.28, k = r * (1 - 0.82 * t); return [s * (x + k * Math.cos(a)), y + up + k * Math.sin(a)]; });
       rod(T, parts, [[s * x0, y + y0], ...roll], 0.018, IRON);
     };
     scroll(0.05, 0.25, 0.42, 0.72, 0.36, 1.5, -1); scroll(0.05, 0.5, 0.22, 1.12, 0.17, 1.4, -1);

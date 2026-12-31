@@ -43,7 +43,7 @@ export function parkFountainWater({ jets }) {
 
 /** The dark inside of the ring of plants: all that is seen from far away and from the air. In a plain material, for it fills much of the picture. */
 export function plantCore(THREE, { plants: { r, wide, h } }) {
-  const w = wide / 2 - 0.12, outline = [[r + w, -1.2], [r + w, 0.1], [r + w * 0.7, h * 0.62], [r - w * 0.7, h * 0.62], [r - w, 0.1], [r - w, -1.2]];
+  const w = wide / 2 - 0.12, outline = [[r + w, -1.2], [r + w, 0.05], [r + w * 0.45, h * 0.55], [r - w * 0.45, h * 0.55], [r - w, 0.05], [r - w, -1.2]];
   const geometry = new THREE.LatheGeometry(outline.map((v) => new THREE.Vector2(...v)), 48).toNonIndexed(); // hard edges
   geometry.computeVertexNormals();
   const core = new THREE.Mesh(geometry, new THREE.MeshLambertMaterial({ color: '#33421f' }));
@@ -59,11 +59,11 @@ export function plantRing(THREE, { plants: { r, wide, h, rope } }) {
   const T = THREE, leaves = [], flowers = [], FIFTHS = 5, n = FIFTHS * Math.round((TAU * r) / 0.92 / FIFTHS), posts = 2 * FIFTHS;
   for (const row of [0, 1]) for (let i = 0; i < n / FIFTHS; i++) {
     const luck = hash(i, row + 3), [x, , z] = around(((i + row / 2) / n) * TAU + 0.05 * luck, r + (row - 0.5) * wide * 0.5 + 0.1 * (luck - 0.5), 0), high = h * (0.85 + 0.2 * luck);
-    bush(T, leaves, x, 0.06, z, wide * 0.36, high, 22, 0.44, luck, LEAVES, 0.3);
-    for (const k of [0, 1, 2]) {
+    bush(T, leaves, x, 0.06, z, wide * 0.36, high, 34, 0.4, luck, LEAVES, 0.26);
+    for (const k of [0, 1, 2, 3]) {
       const a = 6.28 * hash(i, row * 3 + k), fx = x + 0.28 * Math.sin(a), fz = z + 0.28 * Math.cos(a), top = high + 0.12 + 0.16 * hash(i + 7, k);
       flowers.push([cyl(T, 0.006, 0.008, top - 0.3, 3, fx, top / 2 + 0.15, fz), '#6d7d4e']);
-      bush(T, flowers, fx, top - 0.16, fz, 0.05, 0.22, 8, 0.1, luck + k, FLOWERS, 0.35);
+      bush(T, flowers, fx, top - 0.18, fz, 0.06, 0.26, 8, 0.12, luck + k, FLOWERS, 0.35);
     }
   }
   const sag = new T.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => new T.Vector3(...around((i / (posts * 4)) * TAU, rope, [0.82, 0.74, 0.7, 0.74][i % 4]))));
