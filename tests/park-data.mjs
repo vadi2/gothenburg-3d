@@ -16,6 +16,9 @@ import { GOLF_GROUND } from '../src/yards/nya-allen-golf.js';
 import { AVENYN_KERB, AVENYN_WALK } from '../src/yards/avenyn-walk.js';
 import { CAFE_GROUND, FLOWER_BOXES, GATE_CAFE, TENTS } from '../src/yards/garden-cafe.js';
 import { BOULDERS, CONTAINERS, RAMPS, RODA_STEN_GROUND, WALL } from '../src/yards/roda-sten-park.js';
+import { TREES as KATRINELUND_TREES } from '../src/yards/katrinelund-yard.js';
+import { PARKS_SHRUBS } from '../src/yards/seen-parks.js';
+import { TRACED } from '../src/yards/traced-fences.js';
 import { AVENYN_BEDS } from '../src/yards/thickets.js';
 import { gardenPath } from '../src/core/garden.js';
 import { BEDS } from '../src/yards/park.js';
@@ -285,4 +288,13 @@ const benches = GATE_CAFE.long.map(([u, v]) => { const s = Math.sin(GATE_CAFE.al
 const toBench = ([x, z]) => Math.min(...benches.map((b) => { const dx = x - b.x, dz = z - b.z; return Math.hypot(Math.max(0, Math.abs(dx * b.c - dz * b.s) - 1.05), Math.max(0, Math.abs(dx * b.s + dz * b.c) - 0.8)); }));
 const [boxes, tentPoles, nearTrunk] = [FLOWER_BOXES, TENTS.flat(), stems].map((list) => list.reduce((least, p) => Math.min(least, toBench(p)), 99));
 check("The tables at Trädgårdsföreningen's gate stand clear of boxes, tents and trees", boxes > 0.8 && tentPoles > 0.2 && nearTrunk > 0.4, `${boxes.toFixed(1)}, ${tentPoles.toFixed(1)} and ${nearTrunk.toFixed(1)} m`);
+// The young trees east of the avenue at Stora Katrinelund and their rounds of bark are two lists: YOUNG in pipeline/small_parks.py, TREES in yards/katrinelund-yard.js.
+const youngAt = []; for (let i = 0; i < forest.young.length; i += 2) if (forest.young[i] > 12860 && forest.young[i] < 13010 && forest.young[i + 1] < -3020 && forest.young[i + 1] > -3430) youngAt.push([forest.young[i] / 10, -forest.young[i + 1] / 10]);
+const lone = (a, b) => a.filter(([x, z]) => !b.some(([u, w]) => Math.hypot(x - u, z - w) < 0.3));
+const unmatched = [...lone(youngAt, KATRINELUND_TREES), ...lone(KATRINELUND_TREES, youngAt)];
+check('Every young tree at Stora Katrinelund has its round of bark', youngAt.length === 18 && !unmatched.length, `${youngAt.length} trees, ${unmatched.join(' ')}`);
+// Hedges and bushes set out by hand stand on no fence or wall that is traced by hand (a line may begin with its height, so it has an odd length then).
+const traced = Object.values(TRACED).flatMap((place) => Object.values(place).filter((v) => Array.isArray(v?.[0])).flat()).map((line) => (line.length % 2 ? line.slice(1) : line));
+const onFence = PARKS_SHRUBS.filter(({ x, z }) => traced.some((l) => l.some((_, i) => i % 2 === 0 && i + 3 < l.length && distSqToSegment(10 * x, -10 * z, l[i], l[i + 1], l[i + 2], l[i + 3]) < 25)));
+check('No planting in the parks stands on a traced fence or wall', traced.length > 50 && PARKS_SHRUBS.length > 50 && !onFence.length, `${traced.length} lines, ${PARKS_SHRUBS.length} plants, ${onFence.map(({ x, z }) => `${x.toFixed(1)},${z.toFixed(1)}`)}`);
 process.exit(failed ? 1 : 0);

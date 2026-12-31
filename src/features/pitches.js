@@ -136,7 +136,7 @@ const SURFACES = {
   playrim: ['#a6857c', ASPHALT, '#ffffff', 0], avenyn: ['#968b86', ASPHALT, '#ffffff', 0], // there too: round those floors, and the paving by Avenyn
   avenuegravel: ['#7a6a63', GRAVEL, '#ffffff', 0], // yards/katrinelund-yard.js
   parkgravel: ['#5d4e4a', GRAVEL, '#ffffff', 0], // porphyry: yards/keillers-pond-ground.js
-  schoolslab: ['#968a86', ASPHALT, '#ffffff', 0], schoolline: ['#b0b1ab', ASPHALT, '#ffffff', 0], // yards/slab-floors.js
+  schoolslab: ['#968a86', ASPHALT, '#ffffff', 0], loopslab: ['#968a86', ASPHALT, '#ffffff', 0], schoolline: ['#b0b1ab', ASPHALT, '#ffffff', 0], // yards/slab-floors.js, wieselgren-loop.js (every path ends there)
   schoolasphalt: ['#3b3b40', ASPHALT, '#ffffff', 0], // the yard of Rambergsskolan: yards/ramberg-yard-ground.js
   coral: ['#c0614f', ASPHALT, '#ffffff', 0], seafoam: ['#58b0ac', ASPHALT, '#ffffff', 0], leafrubber: ['#5a8250', ASPHALT, '#ffffff', 0], // rubber: yards/kvillebacken-play.js, fjardings-play.js
   dancepurple: ['#8a4a8c', ASPHALT, '#ffffff', 0], // yards/kvillebacken-dance.js
