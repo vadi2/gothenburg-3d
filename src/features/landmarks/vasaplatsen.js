@@ -107,7 +107,7 @@ function no3(p, f, drop) {
 
 function no1(p, f, drop) {
   const plan = from(O1, [[107.1, 806], [97.9, 775.8], [58.1, 787], [66.9, 817.2], [82.8, 812.6], [79.5, 802.3], [75.7, 803.5], [72, 792.9], [89.1, 787.6], [92.6, 798], [88, 799.4], [91.4, 810]]);
-  const ROSE = brick('#b69a76'), PLUM = brick('#987861'), HOOD = brick('#c0a684'), FOOT = brick('#8f6a57'), OX = flat('#6d332f'), RED = sheet('#994d45'), CARVED = stone('#77756d'), GOLD = paint('#b58a35', 'smooth');
+  const ROSE = brick('#b69f87'), PLUM = brick('#987861'), HOOD = brick('#c2ad96'), FOOT = brick('#8f6a57'), OX = flat('#6d332f'), RED = sheet('#994d45'), CARVED = stone('#77756d'), GOLD = paint('#b58a35', 'smooth');
   const EAVE = 21, FT = 2.95, FLOOR = [3.55, 7.15, 10.75, 14.4, 17.95], HIGH = [2, 2.1, 2.1, 2, 1.95];
   const E = shell(p, f, plan, -drop, EAVE, [[2.3, 2.7], [3.6, 3.1]], { wall: ROSE, foot: FOOT, footTop: FT, roof: RED, top: FLAT, yard: [4, 5, 6, 7, 8, 9, 10], over: 0.55 });
   const o = { frame: OX, bar: OX, bars: [1, 1], fw: 0.1, out: 0.03, depth: 0.22, lit: 0.42 };
