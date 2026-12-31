@@ -21,7 +21,7 @@ Game: -3190,1440 from 4 m up facing yaw 325; -3215,1335 from 298 m up, straight 
 
 ## The block east of Spanjoletten (-3312,2291; row 294)
 Game: -3345,2235 from 14 m up facing yaw 145; -3311,2290 from 149 m up, straight down.
-- *Game*: one square ring of yellow brick with plain windows and a grey foot, one wine-red lid (`#773228`) on all four sides, a plain lawn in the yard.
+- *Game*: right since the PR of T39 on 30 December: seven parts with heights of their own, tiles, dormers and roof windows. The yard is paved, with beds, lawn, a sand pit and the glass house; what lay in shadow on the photo is guessed.
 - **Real, 2025: bright orange tiles on three sides, brown on the fourth.** In 2021 it was a building pit. Across Bruksgatan, which runs along its south-western side, stand Spanjoletten (at the western corner) and Sannaparken.
 - **Tiles**: orange-red (`#ca7f72` in the sun, in the haze) in the north-west, north-east and south-east; dull brown (`#584c47`) along the south-west, where the dormers are orange boxes, five of them towards the street.
 - **Small dormers** break up most of the roof edge towards the streets; none on about 15 m in the north-west (x -3339 to -3328) nor on the south corner towards the south-east. Some 40 roof windows lie on the slopes, in one or two rows. Steps and thin walls across the roof divide the orange into six parts.
@@ -31,9 +31,9 @@ Game: -3345,2235 from 14 m up facing yaw 145; -3311,2290 from 149 m up, straight
 
 ## The long house on Karl Johansgatan by the tram depot (-3336,2007; row 295)
 Game: -3275,1990 from 5 m up facing yaw 290; -3325,2010 from 149 m up, straight down.
-- *Game*: about 98 m of smooth cream wall under one orange roof with a few chimneys; the north-eastern end is broader and turned a little, as it should be.
-- **Real, in both years**, what the game lacks:
-  - On the side towards the motorway **seven roofed bays stand up into the roof**, one every 12 m or so, each with a steep hipped cap of red sheet (`#cda092`); the third and fourth from the north-east are wider. On the street side the slope is smooth orange tiles, as in the game, in three lengths with small steps at about (-3327,2006) and (-3343,2024).
+- *Game*: right since the PR of T39 on 30 December, but for the wall towards the motorway: by the city's survey its eaves lie at 22 m above the sea, 2.4 m higher than those at the south-western gable; the game draws both sides alike.
+- **Real, in both years**:
+  - On the side towards the motorway **seven roofed bays stand up into the roof** (five are half-round, 3.8 m wide and 0.9 m out, by the survey), one every 12 m or so, each with a steep hipped cap of red sheet (`#cda092`); the third and fourth from the north-east are wider. On the street side the slope is smooth orange tiles, as in the game, in three lengths with small steps at about (-3327,2006) and (-3343,2024).
   - **The north-eastern end is a corner house of its own** at about (-3307,1977): hipped, in red sheet instead of orange tiles, with a cross wing.
 - **Ground**: the hedge and the lawn before the house are in the game (hedges are not drawn from above 60 to 70 m). Real as well: paved ways in to the doors, which divide the lawn into three. Behind the house a gravel yard with two low sheds, about 14 x 5 m, pale sheet roofs, at (-3341,1992) and (-3365,2019).
 

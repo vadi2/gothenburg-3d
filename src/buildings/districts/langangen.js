@@ -38,7 +38,8 @@ export const LOOKS = {
   twoPale: slab(['#ddd8c6', '#dccfa6', '#e0dccf']),
   twoYellow: slab(['#dfc67d']),
   darkRow: slab(['#cfc8b8'], { plain: 1, pitch: 0.3, sheet: '#4a4d50', tiles: 0 }),
-  hisingeHus: { style: MODERN, walls: ['#b9b09c'], seed: 62, roof: 'flat', cap: '#86a894', board: 1.6, deck: ['#4b4e50'] },
+  hisingeHus: { style: MODERN, walls: ['#b9b09c'], seed: 62, roof: 'flat', cap: '#86a894', board: 1.2, deck: ['#8fb9a0'], noPlant: 1, // a flat roof of green copper; on it a storey and a half more under dark felt, and a box of copper. Heights: the city's base map, the box by its shadow
+    tower: [{ ring: [-1320.8, 1886.9, -1283.3, 1885.6, -1284.2, 1861.9, -1321.9, 1864.0], h: 14.7, wall: '#b9b8ae', cap: '#9fb5a8', deck: '#55585b' }, { ring: [-1304.6, 1881.2, -1291.2, 1880.8, -1291.8, 1868.1, -1305.2, 1868.3], from: 14.7, h: 17.1, wall: '#86a894', cap: '#86a894', deck: '#94bfa6', blind: 1, noPlant: 1 }] },
   copperL: { style: MODERN, walls: ['#b0714d'], seed: 62, roof: 'flat', cap: '#7fae97', board: 0.9 },
   darkHall: { style: MODERN, walls: ['#4c5055'], seed: 62, roof: 'flat', cap: '#34373a', board: 1.2 },
   lowWorks: { style: MODERN, walls: ['#a9a59b'], seed: 62, roof: 'flat', cap: '#5b5e60', board: 0.6 },
@@ -72,7 +73,7 @@ const HOUSES = [
   [-1811, 1950, 'darkRow'], [-1763, 1958, 'darkRow'], [-1773, 2007, 'darkRow'], [-1722, 1994, 'darkRow'], [-1705, 1944, 'darkRow'],
   [-1678, 2000, 'darkRow'], [-1713, 2160, 'darkRow'], [-1777, 2167, 'darkRow'],
   // Gustaf Dalénsgatan.
-  [-1304, 1876, 'hisingeHus'],
+  [-1304, 1876, 'hisingeHus', 9.3, 1],
   [-1248, 2075, 'copperL'],
   [-1231, 1940, 'darkHall'],
   [-1247, 1877, 'lowWorks'], [-1224, 2018, 'lowWorks'],
