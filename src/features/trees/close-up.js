@@ -36,7 +36,7 @@ export const SHAPE_OF = '(iKind.x < -0.42 ? 7.0 : iKind.x < -0.3 ? 5.0 : iKind.x
 /** GLSL: is it such a crown? It is the first linden without its bark. FOOT_OF, IN_LEAVES: where on a picture its leaves begin, and where they hide the stem, m */
 export const IS_STEMLESS = `abs(iKind.x - ${STEMLESS}) < 0.05`, FOOT_OF = 2.9, IN_LEAVES = 5;
 
-/** GLSL: how far the stem is from the tree's axis at height position.y, as stem() below: a stem that bends or leans lies partly beside the axis. Needs SHAPE_OF. */
+/** GLSL: how far the stem is from the tree's axis at height position.y, as stem() below: a stem that bends or leans lies partly beside the axis. Needs a float stemOf, set to SHAPE_OF. */
 export const STEM_LINE = (() => {
   const of = SHAPE.map((s) => (s ? `vec3(${s.bend.toFixed(3)}, ${(s.lean ?? 0).toFixed(3)}, ${s.seed}.0)` : 'vec3(0.0)'));
   return `vec3 grown = ${of.slice(0, -1).map((v, i) => `stemOf < ${i}.5 ? ${v} : `).join('')}${of.at(-1)};

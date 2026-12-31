@@ -740,7 +740,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         uniform float uReady, uPart;
         ${far ? 'attribute vec3 position1, position2, color1, color2;\nattribute float aCrown;\nvarying vec4 vLeaf;' : 'varying vec4 vLeaf;\nvarying float vClose;'}
         ${near ? 'attribute float aSpecies, aCrown;' : card ? `uniform float ${above ? `uShown, uBoxes[${BOXES.length}]` : `uOutline[${SPECIES.length * ROWS.length}]`};\n${above ? `varying vec2 vLevels;\nvarying float vPart;\n${ABOVE_SHADE_PARS}` : ''}\nvarying vec2 vCard;\nvarying vec3 vViews, vTurn;\nvarying float vKind;${away ? '' : '\nvarying vec3 vMetres;'}` : close ? 'attribute vec2 aUv;\nattribute vec3 aOut;\nvarying vec2 vCard;\nvarying float vKind;' : ''}
-        ${close && shadow ? 'varying vec3 vRay;' : ''}
+        ${close ? `varying vec3 ${shadow ? 'vRay' : 'vToEye'};` : ''}
         ${(near || close) && !shadow ? 'varying float vTree;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         ${far ? `transformed = ${pick('position', 'position1', 'position2')};
@@ -765,8 +765,9 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         vLeaf = vec4(position, aCrown);` : ''}
         ${close && !shadow ? `// Leaves on the far side of the crown are hidden by the near side: skip them.
         mat3 turn = mat3(instanceMatrix);
-        vec3 toEye = (uEye - instanceMatrix[3].xyz) * turn / vec3(dot(turn[0], turn[0]), dot(turn[1], turn[1]), dot(turn[2], turn[2])) - vec3(0.0, 6.5, 0.0); // the same for a whole card
-        toEye = normalize(toEye);
+        vec3 toEye = (uEye - instanceMatrix[3].xyz) * turn / vec3(dot(turn[0], turn[0]), dot(turn[1], turn[1]), dot(turn[2], turn[2]));
+        vToEye = toEye - position;
+        toEye = normalize(toEye - vec3(0.0, 6.5, 0.0)); // the same for a whole card
         // From below, the top of a crown is still seen between the boughs and along its edge.
         if (aUv.x >= 0.0 && dot(aOut, toEye) < -0.3 - 1.2 * max(0.0, -toEye.y)) transformed = vec3(0.0);` : ''}
         ${close ? `if (vClose <= 0.0) transformed = vec3(0.0);
@@ -833,18 +834,18 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         uniform sampler2D uLeaves;
         varying vec2 vCard;
         varying float vKind;
-        ${shadow ? 'varying vec3 vRay;' : ''}
+        varying vec3 ${shadow ? 'vRay' : 'vToEye'};
         ${COVERED(leafWidth, anisotropy)}
-        ${shadow ? '' : SLANTED}`)
+        ${shadow ? '' : SLANTED(leafWidth)}`)
       .replace('#include <color_fragment>', `
         ${shadow ? '' : `${BARK_STEPS}
         bool onLimb = vCard.x < ${(LIMB + 1).toFixed(1)}; limbAt = vec2(${LIMB.toFixed(1)} - vCard.x, vCard.y); limbX = dFdx(vec2(-vCard.x, vCard.y)); limbY = dFdy(vec2(-vCard.x, vCard.y));
-        float leafSlant; vec2 leafAt = slanted(vCard, leafSlant);`}
+        float slant; vec2 leafAt = slanted(vCard, alongX, alongY, slant);`}
         if (vClose < 1.0 && (vLeaf.w > 0.5 ? piece(vLeaf.xyz) : 0.5) >= vClose) discard;
         ${shadow ? '' : PART('vLeaf.w > 0.5 || length(vLeaf.xz) > 0.5', `(vLeaf.w > 0.5 ? 1.0 : ${BOUGH})`)}
         if (vLeaf.w > 0.5) {
           vec4 leaf = texture2D(uLeaves, leafAt);
-          if (covered(leaf.a, leafAt) < 0.5 || (leafSlant < 0.95 && texture2D(uLeaves, vCard, 3.0).a < 0.35)) discard; // the second: the outline of the spray stays
+          if (covered(leaf.a, leafAt) < 0.5 || outside(vCard, slant)) discard;
           // A card seen edge-on would be a spike.
           if (abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), normalize(vViewPosition))) < 0.2) discard;
           diffuseColor.rgb = vColor.rgb * (vKind < 0.5 ? ${glsl(LEAF[LINDEN])} : vKind < 1.5 ? ${glsl(LEAF[BIRCH])} : ${glsl(LEAF[SPRUCE])}) * leaf.rgb * 2.5; // the mean of the texture is 0.4
@@ -1108,7 +1109,7 @@ float piece(vec3 p) {
   return fract((h.x + h.y) * h.z);
 }`;
 
-/** Coverage of a leaf card at vCard, corrected for what smaller mip levels average away. */
+/** Coverage of a leaf card at the place at on the picture, corrected for what smaller mip levels average away. */
 const COVERED = (width, anisotropy) => `float covered(float g, vec2 at) {
   vec2 px = fwidth(at) * vec2(${3 * width}.0, ${width}.0);
   return g * (1.0 + 0.25 * max(0.0, log2(max(min(px.x, px.y), max(px.x, px.y) / ${anisotropy}.0)))); // the level that the filter reads
@@ -1116,15 +1117,27 @@ const COVERED = (width, anisotropy) => `float covered(float g, vec2 at) {
 
 /**
  * Where on the picture of a spray to read. A card seen at a slant squeezes its picture, and leaves become streaks. So across the squeeze less of the picture is
- * shown, around its middle: the leaves keep their shape. slant: 1 seen straight on, 0 edge-on. Twigs with needles, in the last third, are streaks anyway.
+ * shown, around its middle: the leaves keep their shape. slant: 1 seen straight on, 0 edge-on. It comes from the flat card, before the crown's shape is pushed about:
+ * else the picture would break where the card's two triangles meet. Twigs with needles, in the last third, are streaks anyway.
+ * outside(): beyond the outline of the spray, which stays that of the whole picture, read from a level of 16 by 16 squares a spray. With 0.25 a slanted card
+ * covers as much of itself as one seen straight on (95 to 110%).
  */
-const SLANTED = `vec2 slanted(vec2 uv, out float slant) {
-  vec2 a = dFdx(uv) * vec2(3.0, 1.0), b = dFdy(uv) * vec2(3.0, 1.0); // a third of the picture's width is as long as its height
-  float xx = a.x * a.x + b.x * b.x, yy = a.y * a.y + b.y * b.y, xy = a.x * a.y + b.x * b.y, middle = 0.5 * (xx + yy), off = length(vec2(0.5 * (xx - yy), xy));
-  slant = uv.x < 0.6667 ? sqrt(max(0.0, middle - off) / max(middle + off, 1e-20)) : 1.0;
-  float turn = 0.5 * atan(xy * 2.0, xx - yy + 1e-20);
-  vec2 squeezed = vec2(cos(turn), sin(turn)), mid = vec2((floor(uv.x * 3.0) + 0.5) / 3.0, 0.5), d = (uv - mid) * vec2(3.0, 1.0);
-  return mid + (d - squeezed * dot(d, squeezed) * (1.0 - slant)) / vec2(3.0, 1.0);
+const SLANTED = (width) => `vec2 slanted(vec2 uv, vec3 alongX, vec3 alongY, out float slant) {
+  vec2 x = dFdx(uv), y = dFdy(uv);
+  slant = 1.0;
+  if (vKind > 1.5 || abs(vKind - 0.4) < 0.05) return uv;
+  float area = x.x * y.y - x.y * y.x;
+  area = abs(area) < 1e-20 ? 1e-20 : area;
+  vec3 across = (alongX * y.y - alongY * x.y) / area, up = (alongY * x.x - alongX * y.x) / area, eye = normalize(vToEye); // metres for one whole picture
+  vec3 face = normalize(cross(across, up));
+  slant = min(1.0, abs(dot(face, eye)));
+  vec3 squeezed = eye - face * dot(face, eye);
+  squeezed /= max(length(squeezed), 1e-5);
+  vec2 d = uv - vec2(vKind > 0.5 ? 0.5 : 0.16667, 0.5); // from the middle of the spray
+  return uv - vec2(dot(squeezed, across) / dot(across, across), dot(squeezed, up) / dot(up, up)) * dot(squeezed, across * d.x + up * d.y) * (1.0 - slant);
+}
+bool outside(vec2 uv, float slant) {
+  return textureLod(uLeaves, uv, ${(Math.log2(width) - 4).toFixed(1)}).a < 0.25 * smoothstep(0.0, 0.3, 1.0 - slant);
 }`;
 
 /** Photographed bark (T26's library) over the drawn one. The photo goes once around the stem, so it has no seam; on limbs it runs along them. */
