@@ -12,7 +12,9 @@ Photo names: [photos.md](photos.md). Colours are the middle pixel of a patch, ed
 | **Sannaparken**, 2022, architects What! (w) | -3347,2350 | Pale blue-grey sheet, solar panels on the south-west side | Fronts, yard, below |
 | Block to the west | -3449,2353 | Pale blue-grey sheet | The same plan as Sannaparken (air), orange-red brick (air); a dark red-brown brick tower with a gable, white windows and dark balconies, far off in [spanj-factory] (a: this block) |
 | Block to the south | -3385,2390 | Bright red-orange, standing-seam sheet (air) | The same plan as Sannaparken: two pairs of tall houses and low rows (air); the walls are brick, pale red at a corner of [sanna-air] |
-| Block to the east, across Bruksgatan | -3312,2291 | Orange tiles, brown in the south-west (air) | Roofs and yard: [from above](majorna-west-from-above.md); no photo of the walls |
+| Block to the east, across Bruksgatan | -3312,2291 | Eaves in steps, by the survey: 36.4 m above the sea in the north, 36.7 in the south, 27.7 along Bruksgatan, 30.4 in the east; ground 11.5 | Orange tiles, brown along Bruksgatan. Roofs and yard: [from above](majorna-west-from-above.md); no photo of the walls |
+| Linneförrådet, Guldkällegatan | -3270,2235 | 124 homes, moved into from November 2024; eaves 26.7, about 30 and 32.8, the lift's box 31.3; the ground falls from about 11 on Guldkällegatan to 9 by the depot, the game's ground floor lies at 10.2 | By the [brochure](https://d14hmqvsw39sq4.cloudfront.net/uploads/2021/09/linneforradet_webversion_nov21.pdf): pale grey-beige brick on the low parts, dark brown on the high ones, dark brown balconies with round corners, dormers, dark sheet roofs |
+| Linnefabriken | -3260,2335 | Eaves 28.1 in the south-west, 33.6, 31.1, 33.0, 35.6 and 33.2 round the block from the north; ground 12.3 | Red-brown brick by a drawing of the [press release](https://www.mynewsdesk.com/se/bjurfors_i_sverige_ab/pressreleases/klassisk-industrimark-blir-nytt-bostadsomraade-i-majorna-3098839), which does not say for certain which block it shows |
 
 ## Spanjoletten: one block of eight parts (seen, d)
 
