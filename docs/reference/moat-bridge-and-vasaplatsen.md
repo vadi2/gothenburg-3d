@@ -24,7 +24,7 @@ Photo [moat-boat], from the path about 25 m further back than filed before: 185,
 
 | House | Real | Game |
 |---|---|---|
-| Corner to Kungstorget (133.5,406.7) | **Yellow-tan brick**, `#d6b18b`, toothed at the corner, a pale surround round each window, pale canvas blinds hanging outside the panes, shops under a white band with dark and orange awnings; at least two rows of windows over them, the top is hidden by leaves. Its roof is pale green copper (o) | Smooth cream plaster. The green roof is right |
+| Corner to Kungstorget (133.5,406.7) | **Yellow-tan brick**, `#d6b18b`, horizontal grooves at the corner, a pale surround round each window, pale canvas blinds hanging outside the panes, shops under a white band with dark and orange awnings; two rows of windows over them, as in the game, then a frieze and a projecting cornice. Its roof is pale green copper (o) | Smooth cream plaster. The green roof is right |
 | Middle, towards the moat (148.4,406) | White plaster; over the shops **a row of tall windows under small hoods, above it a row of small square ones** close under the eaves; a **low** roof of bright orange tile with one long ridge, about 8 m wide (o) | White; two rows of the same height; a **steep hipped roof as high as two floors**, with chimneys |
 | Towards Kungsportsplatsen (146.2,374.2) | **Cream-yellow** walls, `#fae4c8`, **one** row of windows over the shops; a steep lower slope in **small checks of purple-brown and white** (`#846c70`) with round-topped dormers; over it a high **black** slope with a roof sign. Wings round a narrow yard (o) | White; a second, low row of windows; the lower slope blue-grey sheet with square dormers |
 
