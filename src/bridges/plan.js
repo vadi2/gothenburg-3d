@@ -173,6 +173,7 @@ function plan({ segments, shore, ground, tracks }) {
   const majors = decks.filter((d) => d.major);
   for (const d of decks) if (isLattice(d) || onStone(d)) d.profile = STRAIGHT;
   for (const d of decks) sampleDeck(d, majors, shore, ground);
+  for (const d of decks) if (onStone(d)) straight(d.pts);
   levelMajors(majors.filter((d) => d.profile !== HIGH));
   for (const d of majors) if (!d.line) stayOnBank(d.pts);
   keepUp(majors.filter((d) => !d.line));
@@ -518,6 +519,13 @@ function sampleDeck(d, majors, shore, ground) {
   }
 }
 
+const KERB_RUN = 3; // m from the end of such a bridge to where its kerbs have their full height
+/** Over the water straight from one end to the other: the shore just beside a bridge can slope down to its quays, and the outer decks sagged after it. */
+function straight(pts) {
+  const a = pts[0], b = pts[pts.length - 1];
+  for (const p of pts) if (p.wet) { p.base = a.base + ((b.base - a.base) * p.s) / b.s; p.h = 0; }
+}
+
 /** A river bridge leaves the top of its bank straight on: it doesn't follow the slope down to the quay and climb again from there. */
 function stayOnBank(pts) {
   const last = pts.length - 1;
@@ -653,6 +661,7 @@ function meetAgain(decks) {
 
 /** What follows from the outline and height of a deck: distance along it, direction, height of its surface. */
 function dress(d) {
+  const long = d.pts.reduce((sum, p, i, a) => sum + (i && Math.hypot(p.x - a[i - 1].x, p.z - a[i - 1].z)), 0);
   let s = 0;
   d.pts.forEach((p, i, a) => {
     const q = a[Math.max(0, i - 1)], r = a[Math.min(a.length - 1, i + 1)];
@@ -660,8 +669,10 @@ function dress(d) {
     if (i) s += Math.hypot(p.x - a[i - 1].x, p.z - a[i - 1].z);
     p.s = s;
     p.nx = -dz / l; p.nz = dx / l;
-    p.kerb = d.kerb * Math.min(1, p.h / 0.3); // level with the street at the ends
-    p.y = p.base + p.h + (d.low === null ? d.lift : d.low + (d.lift - d.low) * Math.min(1, p.h / 0.3)) + p.kerb;
+    // Level with the street at the ends.
+    const full = Math.min(1, onStone(d) ? Math.min(s, long - s) / KERB_RUN : p.h / 0.3);
+    p.kerb = d.kerb * full;
+    p.y = p.base + p.h + (d.low === null ? d.lift : d.low + (d.lift - d.low) * full) + p.kerb;
   });
 }
 

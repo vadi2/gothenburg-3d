@@ -1,6 +1,6 @@
 // Kungsportsbron, 1901: two flat arches of reddish granite on a pier in the middle of the moat, ringed by rough wedge stones; a balustrade of turned balusters between closed blocks,
 // and lamps of cast iron with three lanterns on its pedestals. Off a photo of July 2025 from the east (docs/reference/moat-bridge-and-vasaplatsen.md); the west side is drawn alike.
-// The real deck is level with the streets, 1.8 m higher than the quays; here the banks lie as low as the quays, so it rises to its middle. The other bridges in town: features/bridges.js.
+// The deck is level with the streets, 1.8 m higher than the quays: CLIMBS in pipeline/level_streets.py raises both banks, and plan.js lays it straight between them. The other bridges in town: features/bridges.js.
 import { announce } from '../features/sky-hung-lamps.js';
 import { shining } from '../features/furniture-fine.js';
 import { box, model } from '../features/street-models.js';

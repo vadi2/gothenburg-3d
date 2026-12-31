@@ -93,8 +93,8 @@ SLOPES = [(528, -1445, 635, -1398), (702, -1328, 748, -1315), (-1214, -1221, -11
 FLAT = [(-1156, -1728, -1149, -1677, 27.6),  # yards level up to a wall, where the grid of the scan makes a bank: nothing in them lies higher [west, south, east, north, m]. This one ends at the edge of a deck
         (-1216.5, -1690, -1208, -1672, 37.6), (-1220, -1702, -1210, -1688, 37.6), (-1222.9, -1714, -1210, -1702, 37.6),  # behind the long house there: gravel up to the foot of a cliff on the aerial photo
         (-3279, -2353, -3246, -2322, 10.9)]  # a heap of building soil in the scan, 4 m high, in the yard of the new houses at Guldkällegatan
-# Kungsportsbron over the moat and the squares and quays beside it, as high as the scan has them up to the brink: KEEP["water"] made a dip to the height of the other quays there, 1 to 1.8 m deep.
-# Each: its middle [(x, y, m above those quays), ...]; half its width, and m along which that ends all round. A quay goes on until the ground is right without it: where it ends, paving turns to grass on the slope
+# Kungsportsbron over the moat and the squares and quays beside it, as high as the scan has them up to the brink: KEEP["water"] made a dip to the height of the other quays there, up to 1.8 m deep.
+# Each: its middle [(x, y, m above those quays), ...]; half its width, and m along which that ends all round. Where two overlap the later one counts. A quay goes on until the ground is right without it: where it ends, paving turns to grass on the slope
 CLIMBS = [([(217, -409, 1.85), (250, -456, 1.8)], 12, 8), ([(208, -397, 1.85), (176, -353, 1.75)], 13, 8),  # Kungsportsavenyen, Kungsportsplatsen
           ([(200, -400, 1.8), (184, -391, 1.75), (174, -391, 1.6), (167, -398, 1.5), (158, -414, 1.35), (152, -428, 1.25), (148, -443, 1.15), (143, -455, 1.2), (136, -478, 1.1), (127, -496, 1.2), (119, -505, 1.25)], 9, 5),  # Basargatan
           ([(206, -386, 1.8), (211, -374, 1.75), (220, -365, 1.5), (229, -356, 1.3), (240, -350, 1.05), (312, -343, 1.0), (319, -339, 1.05), (338, -313, 1.0), (339, -300, 0.95), (335, -260, 0.95), (332, -224, 0.65)], 9, 5),  # Stora Nygatan

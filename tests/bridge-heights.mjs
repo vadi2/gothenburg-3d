@@ -17,6 +17,7 @@ import { taperDecks } from '../src/bridges/tapers.js';
 import { loosePanels } from '../src/bridges/loose-rails.js';
 import { tiltDecks } from '../src/bridges/tilt.js';
 import { isLattice } from '../src/bridges/lattice-place.js';
+import { isStone } from '../src/bridges/stone-place.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
@@ -125,6 +126,16 @@ const deckAt = (c, x, z) => {
   const own = decks.filter(isLattice), y = own.flatMap((d) => d.pts.map((p) => p.y)), gaps = own.flatMap((d) => d.pts).filter((p) => p.piece?.gapL || p.piece?.gapR).length;
   check('the lattice footbridge by Liseberg is there, with open water beside it', own.length === 1 && !gaps, `${own.length} deck, ${gaps} pieces with asphalt beside them`);
   check('and it runs straight from bank to bank', Math.max(...y) - Math.min(...y) < 0.2, `${Math.min(...y).toFixed(2)} to ${Math.max(...y).toFixed(2)} m`);
+}
+{
+  const own = decks.filter(isStone), y = own.flatMap((d) => d.pts.map((p) => p.y)), walks = own.filter((d) => d.s.c === 'footway');
+  // How far each point of a pavement in the middle of the bridge lies above the carriageway beside it.
+  const kerbs = walks.flatMap((d) => d.pts.slice(2, -2).map((p) => {
+    for (const side of [1, -1]) { const r = (d.hw + 1.5) * side, o = surfaceAt(p.x + p.nx * r, p.z + p.nz * r, p.y, d); if (o && !WALKS.has(o.piece.d.s.c)) return p.y - o.y; }
+    return NaN;
+  }));
+  check('Kungsportsbron runs straight from bank to bank', own.length === 6 && Math.max(...y) - Math.min(...y) < 0.2, `${own.length} decks, ${Math.min(...y).toFixed(2)} to ${Math.max(...y).toFixed(2)} m`);
+  check('and its two pavements lie a kerb above the asphalt', walks.length === 2 && kerbs.every((k) => k > 0.03 && k < 0.15), `${Math.min(...kerbs).toFixed(2)} to ${Math.max(...kerbs).toFixed(2)} m`);
 }
 for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
   const y = deckAt('motorway', x, z);
