@@ -95,7 +95,7 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
       weather.mist(encoder, { pictures, frame: main.group, lit, lamps: hour.lamps });
       over.draw(encoder, { list: through, scene, camera, frame: main.group, pictures, lit });
       weather.fall(encoder, { pictures, frame: main.group, lit, camera, dt, seconds });
-      film.draw(encoder, { light: lit, depth: pictures.textures.at(-1), way: pictures.textures[4], to, width: wide, height: high, seconds, night: hour.night, shake: [x, y], inverse: inverse.elements, clipWas: clipWas.elements, white: sky.white, low: sky.low, adapt: sky.adapt, shady: sky.shady, fallen: light.fallen, bias: air.bias + sky.bias, hurry: hurry > 0 });
+      film.draw(encoder, { light: lit, depth: pictures.textures.at(-1), way: pictures.textures[4], to, width: wide, height: high, seconds, night: hour.night, shake: [x, y], inverse: inverse.elements, clipWas: clipWas.elements, white: sky.white, low: sky.low, adapt: sky.adapt, shady: sky.shady, guard: sky.guard, fallen: light.fallen, bias: air.bias + sky.bias, hurry: hurry > 0 });
       const read = timer?.done(encoder);
       device.queue.submit([encoder.finish()]);
       read?.();

@@ -94,15 +94,15 @@ export async function createFilm(device, { format, level = 'standard' } = {}) {
      * light: rgba16float texture, linear radiance; depth: depth32float texture (near 1, far 0); way: the motion picture of SURFACE; all three of one size,
      * the canvas's or down to half of it. to: the canvas' view, width and height its size. shake: what FRAME.gShake.xy held for this picture
      * (without it, shake(n) for the n-th call is assumed). inverse, clipWas: clip -> city and city -> clip of the picture before (both as
-     * FRAME's gInverse and gClipWas), so that the sky keeps still when the camera turns. bias: exposure in stops. white: white balance gains (sky.white). low: 0..1, the meter looks at the street rather than at the sky (sky.low). adapt: 0..1, how far the white balance follows `fallen`, the light on what is in view, how much less the sky counts for the meter, and where shade begins to darken (sky.adapt, light.fallen). shady: 0..1, how far the exposure does (sky.shady). hurry: the eye follows at once.
+     * FRAME's gInverse and gClipWas), so that the sky keeps still when the camera turns. bias: exposure in stops. white: white balance gains (sky.white). low: 0..1, the meter looks at the street rather than at the sky (sky.low). adapt: 0..1, how far the white balance follows `fallen`, the light on what is in view, how much less the sky counts for the meter, and where shade begins to darken (sky.adapt, light.fallen). shady: 0..1, how far the exposure does (sky.shady). guard: 0..1, how far it spares what would be white (sky.guard). hurry: the eye follows at once.
      */
-    draw(encoder, { light, depth, way, to, width, height, seconds = 0, night = 0, shake: jitter, inverse, clipWas, bias = 0, white = [1, 1, 1], low = 0, adapt = 0, shady = 0, fallen = nothing, hurry = false }) {
+    draw(encoder, { light, depth, way, to, width, height, seconds = 0, night = 0, shake: jitter, inverse, clipWas, bias = 0, white = [1, 1, 1], low = 0, adapt = 0, shady = 0, guard = shady, fallen = nothing, hurry = false }) {
       if (!size || size[0] !== width || size[1] !== height) resize(width, height);
       const dt = before === null || seconds === before ? 1 / 60 : Math.min(1, Math.max(0, seconds - before));
       before = seconds;
       numbers.set([light.width, light.height, width, height, ...(jitter ?? shake(frame)), hurry ? 1 : dt, count, night, frame % 1024, bias, inverse && clipWas ? 1 : 0]);
       if (inverse && clipWas) { numbers.set(clipWas, 12); numbers.set(inverse, 28); }
-      numbers.set(white, 44); numbers[47] = low; numbers[48] = adapt; numbers[49] = shady;
+      numbers.set(white, 44); numbers[47] = low; numbers[48] = adapt; numbers[49] = shady; numbers[50] = guard;
       device.queue.writeBuffer(uniform, 0, numbers);
 
       const lightView = light.createView(), next = history[frame & 1], prev = history[1 - (frame & 1)];

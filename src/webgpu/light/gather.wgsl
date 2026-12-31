@@ -9,10 +9,11 @@
 @group(1) @binding(7) var surfaceWas: texture_2d<f32>;  // xy: normal, z: metres ahead
 @group(1) @binding(8) var aroundNow: texture_storage_2d<rgba16float, write>;
 @group(1) @binding(9) var sunnyNow: texture_storage_2d<rgba16float, write>;
-@group(1) @binding(10) var surfaceNow: texture_storage_2d<rgba16float, write>;
+@group(1) @binding(10) var surfaceNow: texture_storage_2d<rgba16float, write>; // a: how many pictures the light from all round has, as a share of the most there can be, times LONG: for smooth.wgsl
 
 const LONG = 40.0;       // pictures that light from all round is kept for
 const LONG_SHADOW = 12.0;
+const MOVING = 8.0;      // the same on what moves
 
 @compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) id: vec3u) {
   let p = vec2i(id.xy); let size = vec2i(frame.gSize.xy);
@@ -51,7 +52,7 @@ const LONG_SHADOW = 12.0;
   let sun = textureLoad(sunny, p, 0).r;
   var count = 0.0; var countSun = 0.0;
   if (sum > 0.05) { a /= sum; b /= sum; count = min(a.a, LONG); countSun = min(b.b, LONG_SHADOW); }
-  if (w.z > 0.5) { count = min(count, 8.0); countSun = min(countSun, 3.0); }
+  if (w.z > 0.5) { count = min(count, MOVING); countSun = min(countSun, 3.0); }
   // The shadow of something that moves (the rider, a car) has come here, or gone, if the past was sure and the rays of the pixels round here on this surface say something quite different. Then the past is over at
   // once, or the shadow would only be a faint smear behind what throws it. Where the past itself is torn, as in soft edges, it takes more than nine rays can say by chance.
   if (countSun > 0.0 && abs(b.r - sun) > 0.45) {
@@ -68,5 +69,5 @@ const LONG_SHADOW = 12.0;
   textureStore(aroundNow, p, vec4f(mix(a.rgb, ray, share), count + known));
   let power = sqrt(mix(b.a * b.a, square, share));
   textureStore(sunnyNow, p, vec4f(mix(b.r, sun, 1.0 / (countSun + 1.0)), mix(b.g, sun * sun, 1.0 / (countSun + 1.0)), countSun + 1.0, power));
-  textureStore(surfaceNow, p, vec4f(s.xy, metres, 1.0));
+  textureStore(surfaceNow, p, vec4f(s.xy, metres, (count + known) * select(1.0, LONG / (MOVING + 1.0), w.z > 0.5)));
 }

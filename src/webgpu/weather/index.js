@@ -87,7 +87,7 @@ export async function createWeather(device, { frameLayout, rays, sky, light, lev
       now.skyRain = Math.max(now.rain, now.snow);
       now.skyFog = Math.max(now.fog, 0.08 * now.snow);
       // A camera is opened up for snow and for bright fog, or both would come out grey.
-      now.bias = (1 - 0.6 * hour.night) * (0.4 * now.lies + 0.35 * now.fog);
+      now.bias = (0.9 - 0.74 * hour.night) * now.lies + (0.35 - 0.21 * hour.night) * now.fog;
       now.rider = goal.rider; now.ground = goal.ground;
       return now;
     },
