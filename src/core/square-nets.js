@@ -4,13 +4,14 @@
 const KUNGSPORT = { field: [0.335, 0.312, 0.262], line: [0.25, 0.222, 0.198], slabs: true, wide: 1.1 };
 /**
  * mid: the mean of the outline's corners in landuse.json; also: of further pieces of the same square. from: the point the net is measured from.
+ * near: the floor laid at a place is that of the square whose mid is nearest; this point instead of mid, where the line halfway would cut a square.
  * nets: [direction in degrees from east to south, m from line to line, m of the first beside `from`]. wide: of a line, m. slabs: the fields are slabs and the lines setts, not the other way round.
  * edge: a point on the net's edge and the direction (x, z) that it lies in; beyond there are setts of the lines' colour alone.
  * greys: instead of lines, pieces of the lines' stone: [middle, half its size], across the direction of nets[0] and against it, m from `from`.
  */
 export const NETS = [
   { mid: [207.2, 317.4], from: [180, 287], nets: [[140.75, 6.05, 2.47], [51.25, 6, 5.75]], edge: [157.3, 285, 0.96, -0.28], ...KUNGSPORT }, // Kungsportsplatsen
-  { mid: [123.2, 329.2], from: [118, 333], nets: [[140.75, 6.45, 2.47], [51.25, 6.45, 1.06]], ...KUNGSPORT }, // its part west of the street
+  { mid: [123.2, 329.2], near: [94, 331], from: [118, 333], nets: [[140.75, 6.45, 2.47], [51.25, 6.45, 1.06]], ...KUNGSPORT }, // its part west of the street
   { mid: [351.3, -86.1], also: [[440.8, -91.3]], from: [395, -83], nets: [[163.25, 5, 1.17], [72.75, 6.75, 3.58]], field: [0.315, 0.272, 0.238], line: [0.25, 0.236, 0.222], wide: 0.45 }, // Drottningtorget
   { mid: [-826.2, 836], from: [-826, 836], nets: [[168, 7, 0]], field: [0.212, 0.188, 0.166], line: [0.262, 0.245, 0.222], wide: 0.38 }, // Järntorget: one field of setts, the lines hardly seen
   { mid: [-231.3, -374.7], from: [-200, -480], nets: [[92, 9.3, 4]], field: [0.268, 0.224, 0.197], line: [0.2, 0.178, 0.165], wide: 0.28 }, // the opera's quay
@@ -34,7 +35,7 @@ export const SQUARE_NETS = /* glsl */`
     vec2 px = fwidth(vStreet); float soft = 0.5 * (px.x + px.y) + 0.004;
     // Of the nearest square, as in NETS:
     vec2 from = vec2(0.0); vec4 one = vec4(0.0), two = one, edge = one; vec3 field = vec3(0.0), line = field; float wide = 1.0, nearest = 1e9, piece = 0.0; bool slabs = false;
-    ${NETS.map((n) => `{ vec2 to = vStreet - ${vec(...n.mid)}; float d = dot(to, to); if (d < nearest) { nearest = d; from = ${vec(...n.from)}; one = ${family(n.nets[0])}; two = ${family(n.nets[1])};
+    ${NETS.map((n) => `{ vec2 to = vStreet - ${vec(...(n.near ?? n.mid))}; float d = dot(to, to); if (d < nearest) { nearest = d; from = ${vec(...n.from)}; one = ${family(n.nets[0])}; two = ${family(n.nets[1])};
       edge = ${n.edge ? vec(...n.edge) : 'vec4(0.0)'}; field = ${vec(...n.field)}; line = ${vec(...n.line)}; wide = ${f(n.wide / 2)}; slabs = ${!!n.slabs}; piece = 0.0; ${pieces(n)}} }`).join('\n    ')}
     vec2 at = vStreet - from;
     float off = min(offLine(at, one), offLine(at, two)), on = max(piece, 1.0 - smoothstep(wide - soft, wide + soft, off));

@@ -362,7 +362,7 @@ function createCity(ctx) {
 
   const ABOARD = { surface: 'deck', kerbed: false };
   let ground = { surface: 'asphalt', kerbed: true }, groundAge = Infinity;
-  const isPath = (s) => PATHS.has(s.cls), isRoad = (s) => !PATHS.has(s.cls);
+  const isPath = (s) => PATHS.has(s.cls), isRoad = (s) => !PATHS.has(s.cls) && s.way?.s !== 8; // 8: a lane that is not drawn, over the stones of a square
   const ofSetts = (s) => stoneStreet(s) || !(settStreet(s) ?? 'pavers').startsWith('pavers'); // concrete pavers are smooth
   function look(x, z) {
     // Same stacking as roads.js: roads are drawn on top of paths, paths on top of plazas and grass.

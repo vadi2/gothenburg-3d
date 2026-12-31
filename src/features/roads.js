@@ -135,7 +135,7 @@ export default {
             for (const part of parts) paths.push(footpath(ctx, part, w, top, 2, s));
           });
           else if (isPath) later.push(() => paths.push(footpath(ctx, line, w, top, s.c === 'steps' ? 2 : null, s)));
-          else if (DRIVEWAYS.has(s.c) && s.s === 8) line.bare = true; // over a square or a yard, of the same stone: BLACK in pipeline/seen_streets.py
+          else if (DRIVEWAYS.has(s.c) && s.s === 8) line.bare = true; // over a square or a yard, of the same stone: SEEN in pipeline/seen_streets.py
           else if (DRIVEWAYS.has(s.c) && (onKungstorget(line[2], line[3]) || (s.sc === 'parking_aisle' && onSkanstorget(line[2], line[3])))) line.bare = true; // paved all over: traffic/skanstorget.js, kungstorget.js
           else if (DRIVEWAYS.has(s.c) && !s.br) {
             if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end && !onSquare(...(end === 1 ? line.subarray(0, 2) : line.subarray(-2)))) trodden(ctx, line, end, w, paths);
