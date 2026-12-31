@@ -1,7 +1,9 @@
 // Lejontrappan (src/landmarks/lion-steps.js), without a browser: the ground is cut open only where stone closes it, the walls beside it end where it begins, and a bike rolls
 // from the street down to the water without a jump.
+import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { BINS, HOLE, LIONS, WALLS, depthAt, lionSteps, local, openShore, world } from '../src/landmarks/lion-steps.js';
+import { clearShips } from '../src/landmarks/afloat.js';
 import { DROP } from '../src/core/low-water.js';
 import { pointInRing } from '../src/core/geo.js';
 import { buildShore } from '../src/bridges/shore.js';
@@ -49,4 +51,13 @@ const here = shore.edges.filter((e) => Math.hypot(e.mx - 52, e.mz - 66) < 40), l
 const south = world(22, 0), gap = Math.min(...here.flatMap((e) => [[e.ax, e.az], [e.bx, e.bz]]).map(([x, z]) => Math.hypot(x - south[0], z - south[1])));
 check('The walls beside it end where it begins', before > here.length && here.length > 2 && !low.length && gap < 0.1, `${low.length} run through it, ${gap.toFixed(3)} m to its southern end`);
 check('The bins stand on it, the lions on their blocks', BINS.every(([u, v]) => depthAt(...world(u, v)) !== null) && LIONS.every(({ x, z }) => solids.some((r) => pointInRing(x, -z, r.flat()))), `${BINS.length} and ${LIONS.length}`);
+const { segments } = readLayer('roads'), stairs = () => segments.filter((s) => s.c === 'steps' && s.p.some((_, i) => i % 2 === 0 && depthAt(s.p[i] / 10, -s.p[i + 1] / 10) !== null)).length, had = stairs();
+clearShips({ buildings: [], water: [], segments });
+check('The short stair that the map has here is gone', had === 1 && stairs() === 0, `${had} before, ${stairs()} left`);
+const { moored } = JSON.parse(readFileSync(new URL('../src/features/boats.data.json', import.meta.url))), aground = [];
+for (let i = 0; i < moored.length; i += 4) for (let k = -21; k <= 21; k += 3) for (const side of [-8, 8]) { // the corners and sides of a rowing boat, in dm
+  const a = moored[i + 3] / 100, x = (moored[i + 1] + Math.sin(a) * k + Math.cos(a) * side) / 10, n = (moored[i + 2] + Math.cos(a) * k - Math.sin(a) * side) / 10;
+  if (depthAt(x, -n) !== null) aground.push(i / 4);
+}
+check('No moored boat lies on the quay', !aground.length, `${moored.length / 4} boats`);
 process.exit(failed ? 1 : 0);

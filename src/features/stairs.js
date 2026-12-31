@@ -5,7 +5,6 @@ import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { flightsOf, wayOf } from '../core/stair-steps.js';
 import { distSqToSegment } from '../core/geo.js';
-import { depthAt } from '../landmarks/lion-steps.js';
 import { KVARNBERGET, kvarnbergetParts } from '../landmarks/kvarnberget-stair-plan.js';
 
 const REACH = { standard: 150, cinematic: 300 }; // m
@@ -61,7 +60,6 @@ export default {
     const onTerrace = (line) => ctx.terraceAt?.((line[0] + line.at(-2)) / 2, (line[1] + line.at(-1)) / 2); // a landmark brings its own steps
     // The stair up Kvarnberget stands on walls of its own, as they built it: its steps don't follow the rock.
     const masonry = kvarnbergetParts(undefined, OVER).map((part) => ({ ...part, way: wayOf(part.line) })), [mx, mz] = KVARNBERGET.corner;
-    const onLionSteps = (line) => depthAt((line[0] + line.at(-2)) / 2, (line[1] + line.at(-1)) / 2) !== null; // Lejontrappan, drawn whole
     const onMasonry = (line) => { const x = (line[0] + line.at(-2)) / 2, z = (line[1] + line.at(-1)) / 2; return masonry.some(({ line: [ax, az, bx, bz], half }) => distSqToSegment(x, z, ax, az, bx, bz) < half * half); };
     for (const { way, half, rails, end } of masonry) {
       const corner = (s, o) => { const [x, z, nx, nz] = way.at(s); return [x + nx * o, z + nz * o]; }, solid = (...c) => ctx.addCollider(Float64Array.from(c.flat()), 'railing');
@@ -78,7 +76,7 @@ export default {
         const reach = REACH[ctx.quality] ?? REACH.standard, near = new Set();
         list = [];
         ctx.nearestRoad(x, z, reach, (s) => { // the filter hook visits every road around
-          if (s.cls === 'steps' && !s.bridge && !(s.level < 0)) for (const line of s.drawn) { if (onTerrace(line) || onMasonry(line) || onLionSteps(line)) continue; near.add(line); if (!built.has(line)) list.push([line, s.width]); }
+          if (s.cls === 'steps' && !s.bridge && !(s.level < 0)) for (const line of s.drawn) { if (onTerrace(line) || onMasonry(line)) continue; near.add(line); if (!built.has(line)) list.push([line, s.width]); }
           return false;
         });
         if (Math.hypot(mx - x, mz - z) < reach) { near.add(masonry); if (!built.has(masonry)) list.push([masonry]); }

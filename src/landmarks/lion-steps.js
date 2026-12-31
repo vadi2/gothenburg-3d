@@ -60,11 +60,11 @@ export const WALLS = [[[NORTH, WALL + 0.2], [PEDESTALS[0].u[0], WALL + 0.2]], [[
 /** Bins of the map, which stand on the low quay: taken off it, and drawn here. */
 export const BINS = [[1.2, 1.4], [18.3, 4.6]];
 
-const SLAB = '#b3aea8', FACE = '#a19c96', TREADS = ['#b5b0aa', '#b0aba5', '#b9b4ad'], RISER = '#8f8a85', BLOCK = '#bdb5ae', WET = '#4f5148', RAIL = '#66756b', IRON = '#2f3432', GREEN = '#3f5a4a', BIN = '#5b6160';
+const SLAB = '#b3aea8', FACE = '#a19c96', TREADS = ['#b5b0aa', '#b0aba5', '#b9b4ad'], RISER = '#aaa59f', BLOCK = '#bdb5ae', WET = '#4f5148', RAIL = '#66756b', IRON = '#2f3432', GREEN = '#3f5a4a', BIN = '#5b6160';
 
 export function lionSteps(s) {
   s.at(...FRAME);
-  s.photo([SLAB, ...TREADS], 'granite-slabs'); s.photo([FACE], 'granite-blocks'); s.finish([BLOCK, RISER], 0.75); s.finish([RAIL, GREEN, BIN], 0.55); s.finish([IRON], 0.6);
+  s.photo([SLAB, ...TREADS, RISER, BLOCK], 'granite-slabs'); s.photo([FACE], 'granite-blocks'); s.finish([RAIL, GREEN, BIN], 0.55); s.finish([IRON], 0.6);
   const flat = (u0, u1, v0, v1, y, k) => s.quad([u0, v0, y], [u1, v0, y], [u1, v1, y], [u0, v1, y], k);
   const west = (u0, u1, v, y0, y1, k) => s.quad([u0, v, y0], [u1, v, y0], [u1, v, y1], [u0, v, y1], k); // towards the water
   const north = (u, v0, v1, y0, y1, k) => s.quad([u, v1, y0], [u, v0, y0], [u, v0, y1], [u, v1, y1], k);
@@ -84,7 +84,7 @@ export function lionSteps(s) {
   north(-0.6, FRONT, FRONT + 2 * LEDGE, -0.45, QUAY, FACE); s.quad([NORTH, 3, -0.45], [NORTH + 2 * LEDGE, 3, -0.45], [NORTH + 2 * LEDGE, 3, QUAY], [NORTH, 3, QUAY], FACE);
   north(NORTH, 3, WALL, -0.45, QUAY, FACE);
   west(-0.6, SOUTH, FRONT, 0.12, QUAY, FACE); west(-0.6, SOUTH, FRONT, -0.45, 0.12, WET);
-  for (const u of [3.4, 10.2, 17.6]) { s.beam([u, -0.35, QUAY], [u, -0.35, QUAY + 0.24], 0.1, 0.08, GREEN, 10, true); s.beam([u, -0.35, QUAY + 0.24], [u, -0.35, QUAY + 0.32], 0.17, 0.12, GREEN, 10, true); }
+  for (const u of [3.4, 10.2]) { s.beam([u, -0.35, QUAY], [u, -0.35, QUAY + 0.24], 0.1, 0.08, GREEN, 10, true); s.beam([u, -0.35, QUAY + 0.24], [u, -0.35, QUAY + 0.32], 0.17, 0.12, GREEN, 10, true); }
 
   // The stair. The lowest steps turn round the northern pedestal and end a little beyond the southern one.
   for (const k of range(STEPS).map((i) => i + 1)) {
@@ -97,7 +97,13 @@ export function lionSteps(s) {
   }
 
   // The pedestals: smooth blocks, a plinth stone below the lion.
-  for (const { u, v } of PEDESTALS) { s.box(...u, ...v, QUAY, HIGH - 0.16, BLOCK); s.box(u[0] - 0.05, u[1] + 0.05, v[0] - 0.05, v[1] + 0.05, HIGH - 0.16, HIGH, BLOCK); }
+  // The side along the stair goes down to each step by itself: in one piece its shading, which goes by the corners, came out as a slanting stripe.
+  for (const { u, v } of PEDESTALS) {
+    const top = HIGH - 0.16, [stair, other, along, away] = u === N.u ? [south, north, u[1], u[0]] : [north, south, u[0], u[1]];
+    west(...u, v[0], y(LOW), top, BLOCK); other(away, ...v, y(LOW), top, BLOCK); s.quad([u[1], v[1], STREET - 0.1], [u[0], v[1], STREET - 0.1], [u[0], v[1], top], [u[1], v[1], top], BLOCK);
+    for (let k = LOW + 1; k <= STEPS; k++) stair(along, foot(k), k === STEPS ? v[1] : foot(k + 1), y(k), top, BLOCK);
+    s.box(u[0] - 0.05, u[1] + 0.05, v[0] - 0.05, v[1] + 0.05, HIGH - 0.16, HIGH, BLOCK);
+  }
 
   // The wall below the street, its coping, iron rings and railing; in the south it turns to the water and ends at a pillar.
   const TOP = STREET + 0.1, runs = [[NORTH, N.u[0]], [S.u[1], SOUTH]];
