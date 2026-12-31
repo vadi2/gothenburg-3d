@@ -13,7 +13,7 @@ import { PERGOLAS, pergolaFeet } from '../src/features/garden-pergolas.js';
 import { GARDEN_PLAY_GROUND, GARDEN_PLAY_SHRUBS, GARDEN_PLAY_THINGS } from '../src/yards/garden-play.js';
 import { KUNGSHOJD_GROUND, KUNGSHOJD_THINGS } from '../src/yards/kungshojd-play.js';
 import { GOLF_GROUND } from '../src/yards/nya-allen-golf.js';
-import { AVENYN_WALK } from '../src/yards/avenyn-walk.js';
+import { AVENYN_KERB, AVENYN_WALK } from '../src/yards/avenyn-walk.js';
 import { CAFE_GROUND, FLOWER_BOXES, GATE_CAFE, TENTS } from '../src/yards/garden-cafe.js';
 import { BOULDERS, CONTAINERS, RAMPS, RODA_STEN_GROUND, WALL } from '../src/yards/roda-sten-park.js';
 import { AVENYN_BEDS } from '../src/yards/thickets.js';
@@ -207,7 +207,7 @@ check('No foot of a pergola and no bed by Avenyn is on a path', beside > 0.35, `
 const inTheWay = [...[...GARDEN_PLAY_THINGS, ...KUNGSHOJD_THINGS].map(([sort, x, z]) => [sort, x, z, 0.45]), ...GARDEN_PLAY_SHRUBS.map(({ x, z, wide }) => ['bush', x, z, wide * 0.4])].filter(([, x, z, r]) => roomAt([x, z]) < r);
 check('No plaything and no bush of the playgrounds in Trädgårdsföreningen and on Kungshöjd is on a path', !inTheWay.length, inTheWay.map((v) => v.join(' ')).join('; ') || 'garden-play.js, kungshojd-play.js');
 const side = ([ax, az], [bx, bz], [x, z]) => Math.sign((bx - ax) * (z - az) - (bz - az) * (x - ax));
-const knotted = [...GARDEN_PLAY_GROUND, ...KUNGSHOJD_GROUND, ...GOLF_GROUND, ...RODA_STEN_GROUND, ...CAFE_GROUND, ...AVENYN_WALK].filter(([, ring]) => ring.some((a, i) => ring.some((c, j) => {
+const knotted = [...GARDEN_PLAY_GROUND, ...KUNGSHOJD_GROUND, ...GOLF_GROUND, ...RODA_STEN_GROUND, ...CAFE_GROUND, ...AVENYN_KERB, ...AVENYN_WALK].filter(([, ring]) => ring.some((a, i) => ring.some((c, j) => {
   const b = ring[(i + 1) % ring.length], d = ring[(j + 1) % ring.length];
   return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
 })));

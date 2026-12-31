@@ -43,8 +43,8 @@ export function parkRows(heightAt) {
   pieces.forEach(({ x, z, dx, dz, len }, i) => {
     const rot = Math.atan2(dx, dz), at = (out, m) => ({ x: x + OUT[0] * out + dx * m, z: z + OUT[1] * out + dz * m, rot });
     for (const m of [-1, 0, 1]) rows.push({ ...at(0, (m * len) / 3), len: len / 3, kind: 'hedge', luck: 0.1, ...HEDGE });
-    for (let k = 0, n = Math.round(len / 1.3); k < n; k++) for (const side of [-1, 1]) {
-      rows.push({ ...at(LOW.out + side * 0.22, ((k + 0.5) / n - 0.5) * (len - 0.4)), len: (len - 0.4) / n, kind: 'shrubs', luck: 0.3 + 0.2 * side, h: 0.38 + 0.08 * Math.sin(k * 5 + side), wide: 0.55, tint: i % 2 ? [0.42, 0.46, 0.3] : [0.36, 0.42, 0.24], bloom: [0.8, 0.78, 0.7] });
+    for (let k = 0, n = Math.round(len / 1.1); k < n; k++) { // bedded: the earth is buildPark's
+      rows.push({ ...at(LOW.out, ((k + 0.5) / n - 0.5) * (len - 0.3)), len: (len - 0.3) / n, kind: 'shrubs', luck: (k * 0.382) % 1, h: 0.46 + 0.06 * Math.sin(k * 5), wide: LOW.wide - 0.1, bedded: 1, tint: i % 2 ? [0.42, 0.46, 0.3] : [0.36, 0.42, 0.24], bloom: [0.8, 0.78, 0.7] });
     }
   });
   for (const b of BEDS) for (const v of [-1.7, -0.85, 0, 0.85, 1.7]) { // low heather and grasses, brown and dull green
@@ -83,9 +83,9 @@ export function buildPark(THREE, p) {
     for (const up of [0.62, 0.76]) add(long, 0.1, 0.035, SEATS, 0, up, -0.12);
     for (let k = 0; k < n; k++) { const m = (k / (n - 1) - 0.5) * (long - 0.4); add(0.06, 0.63, 0.36, GRILLE, m, 0.12, 0.08); add(0.06, 0.5, 0.05, GRILLE, m, 0.6, -0.15); }
   }
-  for (const { x, z, dx, dz, len } of pieces) for (let k = 0, n = Math.round(len / 1.5); k < n; k++) { // the earth of the low beds
+  for (const { x, z, dx, dz, len } of pieces) for (let k = 0, n = Math.round(len / 0.8); k < n; k++) { // the earth of the low beds, a hand high: the paving slopes
     const m = ((k + 0.5) / n - 0.5) * len, [u, v] = [x + OUT[0] * LOW.out + dx * m, z + OUT[1] * LOW.out + dz * m], [a, b] = local(u, v);
-    p.add(new THREE.BoxGeometry(LOW.wide, 0.4, len / n), SOIL, new THREE.Matrix4().makeRotationY(Math.atan2(dx, dz) - PARK.rot).setPosition(a, p.ground(a, b) - 0.15, b));
+    p.add(new THREE.BoxGeometry(LOW.wide, 0.4, len / n), SOIL, new THREE.Matrix4().makeRotationY(Math.atan2(dx, dz) - PARK.rot).setPosition(a, p.ground(a, b) - 0.08, b));
   }
   for (const b of BEDS) { // granite rims round raised soil
     const y = p.ground(b.x, b.z), top = y + 0.3, w = 0.22;
