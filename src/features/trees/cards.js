@@ -88,12 +88,13 @@ export const CARD_LEAVES = leavesFrom('uCards');
 export const ABOVE_LEAVES = leavesFrom('uUpright');
 
 /**
- * There the stem is as smooth as clay too: the photographed bark goes over it, the same as on the full model. Only over the stem, on limbs it would run across them.
+ * The stem in the picture is as smooth as clay: the photographed bark goes over it, the same as on the full model, until a pixel is wider than its cracks. Only near
+ * the stem: it stands upright, and further out it would run across the limbs.
  * Goes at the end of cardFragment() for the upright pictures; needs vMetres and the library's bark().
  */
 export const CARD_BARK = `
   vec2 barkX = dFdx(vMetres.xy), barkY = dFdy(vMetres.xy);
-  float barked = photoOn * smoothstep(0.9, 0.45, min(px.x, px.y)) * smoothstep(1.0, 0.6, abs(vMetres.x)) * smoothstep(1.0, 1.06, tone.r / max(tone.g, 1e-3)); // bark has more red than green
+  float barked = photoOn * smoothstep(0.08, 0.03, max(length(barkX), length(barkY))) * smoothstep(1.0, 0.6, abs(vMetres.x)) * smoothstep(1.0, 1.06, tone.r / max(tone.g, 1e-3)); // bark has more red than green
   if (barked > 0.0 && (vKind < 0.5 || vKind > 1.5)) { // not the white of a birch
     Photo b = bark(vMetres.xy + vMetres.z, barkX, barkY);
     diffuseColor.rgb *= max(vec3(0.2), 1.0 + 1.5 * barked * (b.tint * b.occlusion - 1.0)); // more than on the full model, whose cracks have light and shade of their own
