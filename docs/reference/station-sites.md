@@ -44,7 +44,7 @@ Photos: [haga-sites-2026]; [rosenlund-cranes-2026], 5 March 2026, at sunrise, fa
 - A **white tent** 12 × 10 m at -411,705, a yellow and a white tank, blue, white and orange cabins at the western edge (m, 2025).
 - **Outside Haga konserthall** a site of its own behind a hoarding of planks, with drilling rigs, yellow containers and a concrete lorry (seen, 3 June 2026); its shaft is dug since the end of October (w). Place not worked out.
 - (w): walls in the ground are cast in December 2026 and January 2027.
-- *Game*: grey ground without one machine, a scrap of lawn at about -385,775, two brown discs of earth, and a road from the northern street over the canal at -351,750 that ends in the gravel.
+- *Game*: grey ground without one machine, a scrap of lawn at about -385,775, and two brown discs of earth.
 
 ## The canal by Residenset
 Photos: [canal-dam-2026], 21 September 2026, from the air, and [canal-aqueduct-2026], 10 August 2026, from the water. Positions from four fixed points in the first, good to some metres.

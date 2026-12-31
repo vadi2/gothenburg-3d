@@ -36,7 +36,7 @@ Game: -2830,1540 from 150 m up, straight down.
 - **The north-eastern slab (-2780,1526) has a roof of dark grey felt** `#6d7c83`, also on its three lift houses; only their south slopes are pale sheet. In the game all pale mint. The other slab and the point houses have copper, `#add3c4`: stronger green than the game's.
 - **The low house behind it (-2773,1547) is a roof terrace**, not a copper roof: dark slabs or asphalt `#818382` inside a white parapet, two low copper roofs of about 11 x 4 m at the south-west and north-east ends, and between them a brown field with some twenty round white discs, 1.2 m across, in slanting rows (roof lights, a); planters along the house.
 - **The yard behind the point houses (-2843,1562) is asphalt with two rows of parked cars**, some 25 in both years. In the game loops of road round lawns.
-- **The square** is, from above, one even grey-beige floor from house to house, `#aaa39d`; from the street it is grey setts, with benches and globe lamps ([Post-war buildings](post-war-buildings.md)). It has one large tree group in a round bed of about 10 m at (-2806,1512). In the game one street of grey setts crosses the square, with kerbs.
+- **The square** is, from above, one even grey-beige floor from house to house, `#aaa39d`; from the street it is grey setts, with benches and globe lamps ([Post-war buildings](post-war-buildings.md)). It has one large tree group in a round bed of about 10 m at (-2806,1512). In the game slabs in a grid and, along the houses, one street of grey pavers without kerbs.
 - **Along the south-western slab's back** small gardens: lawns inside clipped hedges, beds, winding slab paths.
 
 ## The playground by Näckrosdammen (row 254)

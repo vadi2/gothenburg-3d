@@ -342,13 +342,13 @@ SEEN = [
     {"ends": [(-695.3, 1216.5), (-707.9, 1204.0)], "drop": True},
     # north of the square before the police only a footpath of slabs comes in
     {"ends": [(971.1, 131.9), (972.0, 203.8)], "c": "footway", "s": 1, "w": 30},
-    # Chapmans torg: no road round the middle, and the way along the houses has the stone and the level of the square
+    # Chapmans torg: no road round the middle, and the way along the houses is grey pavers, level with the square
     {"ends": [(-2806.1, 1495.8), (-2822.0, 1514.8)], "drop": True},
     {"ends": [(-2822.0, 1514.8), (-2806.1, 1495.8)], "s": 4, "w": 45, "np": [0, 7]},
     {"ends": [(-2873.8, 1526.3), (-2822.0, 1514.8)], "s": 4, "np": [0, 7]},
     # Sankt Pauli kyrka: a floor before its front (seen_ground.py) and the drive south of it, none round the choir
     {"ends": [(2200.8, -788.2), (2201.5, -784.0)], "drop": True},
-    {"ends": [(2201.5, -784.0), (2200.8, -788.2)], "w": 50, "np": [0, 7], "line": [(2201.5, -784.0), (2168.3, -779.4), (2160.0, -783.2), (2152.0, -790.0)]},
+    {"ends": [(2201.5, -784.0), (2200.8, -788.2)], "w": 36, "np": [0, 7], "line": [(2201.5, -784.0), (2168.3, -779.4), (2160.0, -783.2), (2152.0, -790.0)]},
     # Rosenlund's road bridge was taken down in 2019
     {"ends": [(-352.9, 716.5), (-349.0, 785.9)], "drop": True},
     # Bastionsplatsen: slabs up to the houses, no street between
