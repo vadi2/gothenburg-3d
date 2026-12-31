@@ -121,7 +121,8 @@ def make_loop(water):
 
 def through_trough(loop):
     """Stora Hamnkanalen is dammed by Residenset: the boats keep to the north side there, through the trough and under the working bridge of
-    src/landmarks/canal-dam.js. u runs along the canal from the road bridge, v from its north quay to the south, as over there (which has v to the north)."""
+    src/landmarks/canal-dam.js. u runs along the canal from the road bridge, v from its north quay to the south, as over there (which has v to the north).
+    Before that, under Residensbron, they pass north of the wide drum it stands on (src/bridges/bommen.js)."""
     c, s, middle = math.cos(math.radians(16)), math.sin(math.radians(16)), 8
     ease = lambda t: (lambda k: k * k * (3 - 2 * k))(min(max(t, 0), 1))
     out = []
@@ -129,6 +130,8 @@ def through_trough(loop):
         u, v = (x + 415.4) * c - (y + 78.3) * s, -(x + 415.4) * s - (y + 78.3) * c
         if -52 < u < 95 and -5 < v < 38:
             v += (middle - v) * ease((u + 52) / 50) * ease((95 - u) / 48)
+        if -62 < u < 95 and -5 < v < 38:
+            v += (6 - v) * ease((u + 62) / 34) * ease((6 - u) / 22)
             x, y = -415.4 + u * c - v * s, -78.3 - u * s - v * c
         out.append((x, y))
     return LineString(out)

@@ -6,9 +6,9 @@ import { lowWater } from '../core/low-water.js';
 import { box, model } from '../features/street-models.js';
 import { lineOf } from './stone.js';
 
-const GREEN = '#4f6355';
-const DEEP = 1.05, SHALLOW = 0.66, FLAT = 0.26; // m: the girder over the drum and at its ends; share of the length over which it stays deep
-const DRUM = 4.3, RING = 4.65, APRON = 5.7;     // m: radius of the drum, of the stone it stands on, and of the timber round that
+export const GREEN = '#4f6355';
+const DEEP = 1.05, SHALLOW = 0.66, FLAT = 0.13, OVER = 0.6; // m: the girder over the drum and at its ends; shares of the length: how far to either side it stays deep, and where the drum is
+const DRUM = 4.3, RING = 4.65, APRON = 5;     // m: radius of the drum, of the stone it stands on, and of the timber round that
 const PANEL = 1.1, TOP = 1.12, MESH = 0.2;      // m: a panel of the railing, its height, the strip of mesh at its top
 const BRANCH = 15;                              // m: a shorter edge belongs to the street that leaves the bridge
 
@@ -16,7 +16,7 @@ const inTo = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t,
 
 /**
  * Draws it between its outer edges, [{ d, side, pts: [{ x, y, z }] }]. Steel, stone and timber go into the Soup; returns where
- * the panels of the railing and the wheels of the drum stand: [{ x, y, z, n: which way they face }], and
+ * the panels of the railing and the wheels of the drum stand, [{ x, y, z, n: which way they face }], of a panel also its length and ends, and
  * stand(), which draws what stands in the water.
  */
 export function drawBommen(sides, structure, inWater) {
@@ -25,7 +25,7 @@ export function drawBommen(sides, structure, inWater) {
   if (main.length !== 2) return { panels, wheels, stand: () => {} };
   const at = (p, n, o, y) => [p.x + n.x * o, p.y + y, p.z + n.z * o];
   const plate = (a, b, n, o, ya, yb, o2, ya2, yb2, colour) => structure.quad(...at(a, n, o, ya), ...at(b, n, o, yb), ...at(b, n, o2, yb2), ...at(a, n, o2, ya2), colour);
-  const depth = (u) => SHALLOW + (DEEP - SHALLOW) * Math.min(1, (0.5 - Math.abs(u - 0.5)) / (0.5 - FLAT / 2));
+  const depth = (u) => SHALLOW + (DEEP - SHALLOW) * Math.max(0, Math.min(1, u / (OVER - FLAT), (1 - u) / (1 - OVER - FLAT)));
   main.forEach((e, k) => { // n: out over the water
     const a = e.line.at(0), b = e.line.at(1), o = main[1 - k].line.at(0.5), l = Math.hypot(b.x - a.x, b.z - a.z);
     const x = (b.z - a.z) / l, z = (a.x - b.x) / l, s = Math.sign((a.x - o.x) * x + (a.z - o.z) * z);
@@ -46,7 +46,7 @@ export function drawBommen(sides, structure, inWater) {
       }
       plate(a, b, n, 0.16, da, db, -0.3, da, db, 'bommen');
       const c = line.at((u + v) / 2), long = Math.hypot(b.x - a.x, b.z - a.z);
-      panels.push({ x: c.x - n.x * 0.05, y: c.y + 0.04, z: c.z - n.z * 0.05, n, long, a: at(a, n, -0.05, 0.04), b: at(b, n, -0.05, 0.04) });
+      panels.push({ first: !i, last: i === m - 1, x: c.x - n.x * 0.05, y: c.y + 0.04, z: c.z - n.z * 0.05, n, long, a: at(a, n, -0.05, 0.04), b: at(b, n, -0.05, 0.04) });
     }
   }
 
@@ -54,17 +54,18 @@ export function drawBommen(sides, structure, inWater) {
   const [near, far] = main[0].d.s.n ? main : [main[1], main[0]], d = near.d, last = d.pts[d.pts.length - 1], end = near.pts[near.pts.length - 1];
   const o = near.side * Math.hypot(near.pts[0].x - d.pts[0].x, near.pts[0].z - d.pts[0].z), tip = { x: last.x + last.nx * o, y: near.pts[0].y, z: last.z + last.nz * o };
   const whole = lineOf([...near.pts, tip]), turned = (whole.at(1).x - whole.at(0).x) * (far.line.at(1).x - far.line.at(0).x) + (whole.at(1).z - whole.at(0).z) * (far.line.at(1).z - far.line.at(0).z) < 0;
+  const past = whole.length / near.line.length; // it goes on below the street that leaves the bridge
   const away = (u) => far.line.at(turned ? 1 - u : u), N = 12;
   for (let i = 0; i < N; i++) {
     const u = i / N, v = (i + 1) / N, c = [whole.at(u), whole.at(v), away(v), away(u)];
     structure.quad(...c.flatMap((p) => [p.x, p.y - 0.45, p.z]), 'concrete');
     for (let t = 1; t < 7; t++) {
       const g = inTo(c[0], c[3], t / 7), h = inTo(c[1], c[2], t / 7);
-      structure.quad(g.x, g.y - SHALLOW, g.z, h.x, h.y - SHALLOW, h.z, h.x, h.y - 0.44, h.z, g.x, g.y - 0.44, g.z, 'bommen');
+      structure.quad(g.x, g.y - depth(u * past), g.z, h.x, h.y - depth(v * past), h.z, h.x, h.y - 0.44, h.z, g.x, g.y - 0.44, g.z, 'bommen');
     }
   }
 
-  const { n } = near, m = near.line.at(0.5), c = { x: m.x - n.x * (DRUM + 0.1), z: m.z - n.z * (DRUM + 0.1) }, roof = m.y - DEEP + 0.02, base = water + 0.34;
+  const { n } = near, m = near.line.at(OVER), c = { x: m.x - n.x * (DRUM + 0.1), z: m.z - n.z * (DRUM + 0.1) }, roof = m.y - DEEP + 0.02, base = water + 0.34;
   const belt = base + 0.52, many = Math.round((2 * Math.PI * DRUM) / 1.15);
   for (let i = 0; i < many; i++) {
     const a = ((i + 0.5) / many) * 2 * Math.PI, w = { x: Math.cos(a), z: Math.sin(a) };
@@ -74,9 +75,9 @@ export function drawBommen(sides, structure, inWater) {
   // What stands in the water. Drawn after the bridge, with the quays: the water would mirror the drum as wide as the whole bridge (mirrored.js).
   const stand = () => {
     for (const { line, n } of main) {
-      // The blocks of granite it lies on.
+      // The blocks of granite it lies on; where the street leaves it, the girder ends inside one, clear of the asphalt.
       const l = 0.55 / line.length;
-      for (const [s, t] of [[0.2 * l, -2 * l], [1 - 0.2 * l, 1 + 2 * l]]) {
+      for (const [s, t] of [[0.2 * l, -2 * l], line === near.line ? [1 - 2 * l, 1 + 0.5 * l] : [1 - 0.2 * l, 1 + 2 * l]]) {
         const a = inTo(line.at(0), line.at(1), s), b = inTo(line.at(0), line.at(1), t);
         a.y = b.y = line.at(Math.round(s)).y;
         plate(a, b, n, 0.4, foot - a.y, foot - b.y, 0.4, -0.02, -0.02, 'granite');
@@ -90,15 +91,15 @@ export function drawBommen(sides, structure, inWater) {
         structure.quad(c.x + p[0] * r0, y0, c.z + p[1] * r0, c.x + q[0] * r0, y0, c.z + q[1] * r0, c.x + q[0] * r1, y1, c.z + q[1] * r1, c.x + p[0] * r1, y1, c.z + p[1] * r1, colour);
       }
     };
-    round(DRUM - 0.12, belt, DRUM - 0.12, roof, 'bommen');                                       // it carries the girders
+    round(DRUM - 0.12, belt, DRUM - 0.12, roof, 'bommen'); round(DRUM - 0.12, roof, 0, roof, 'bommen');  // it carries the girders
     round(DRUM + 0.05, belt, DRUM - 0.12, belt, 'bommen'); round(DRUM + 0.05, belt - 0.05, DRUM + 0.05, belt, 'bommen');
     round(DRUM, base + 0.09, DRUM, belt - 0.05, 'bommen');                                       // here the wheels ran
     round(DRUM + 0.14, base, DRUM + 0.14, base + 0.09, 'bommen'); round(DRUM + 0.14, base + 0.09, DRUM, base + 0.09, 'bommen');
     round(RING, foot, RING, base, 'granite'); round(RING, base, DRUM, base, 'dressed');
     round(APRON, foot, APRON, water + 0.1, 'wet-gneiss'); round(APRON, water + 0.1, RING, water + 0.1, 'wet-gneiss');
-    // Old piles beside the drum, joined by two timbers: they kept the boats off it.
+    // Old piles beside the drum, joined by two timbers: they keep the boats off it, which pass on the north side.
     const way = { x: (near.pts[0].x - end.x) / near.line.length, z: (near.pts[0].z - end.z) / near.line.length };
-    const pile = (i) => { const s = APRON - 0.6 + i * 0.85, t = 1.2 + i * 0.75; return [c.x + way.x * s + n.x * t, c.z + way.z * s + n.z * t]; };
+    const pile = (i) => { const s = APRON + 0.1, t = 1.2 + i * 0.85; return [c.x + way.x * s + n.x * t, c.z + way.z * s + n.z * t]; };
     for (let i = 0; i < 8; i++) {
       const [x, z] = pile(i), top = water + 0.95 + 0.12 * Math.sin(i * 2.4);
       structure.beam([x, foot, z], [x, top, z], 0.15, 0.15, 'pile');
@@ -114,13 +115,17 @@ export function drawBommen(sides, structure, inWater) {
         structure.quad(...[back, tip, to, to].flatMap((p) => [p.x, p.y, p.z]), 'asphalt');
         continue;
       }
-      from.x = end.x; from.z = end.z;
-      for (const p of [to, tip]) { // as far as the quay
+      const edge = [end, ...pts.slice(1)], out = (p) => { // on from the last corner as far as the quay
         const l = Math.hypot(p.x - end.x, p.z - end.z), q = { x: p.x, y: p.y, z: p.z };
         for (let i = 0; i < 40 && inWater(q.x, q.z); i++) { q.x += ((p.x - end.x) / l) * 0.1; q.z += ((p.z - end.z) / l) * 0.1; }
-        structure.quad(end.x, foot, end.z, q.x, foot, q.z, q.x, q.y, q.z, end.x, end.y, end.z, 'granite');
+        return q;
+      };
+      for (const w of [[...edge, out(to)], [end, out(tip)]]) for (let i = 1; i < w.length; i++) {
+        const [p, q] = [w[i - 1], w[i]];
+        structure.quad(p.x, foot, p.z, q.x, foot, q.z, q.x, q.y, q.z, p.x, p.y, p.z, 'granite');
       }
-      const run = lineOf(pts), bays = Math.max(1, Math.round(run.length / 1.5));
+      structure.quad(...[end, edge[1], from, from].flatMap((p) => [p.x, p.y - 0.01, p.z]), 'asphalt'); // the deck begins a little inside that corner
+      const run = lineOf(edge), bays = Math.max(1, Math.round(run.length / 1.5));
       for (let i = 0; i <= bays; i++) {
         const p = run.at(i / bays), up = (y) => [p.x, p.y + y, p.z];
         structure.beam(up(-0.1), up(1.05), 0.024, 0.024, 'alu');
@@ -142,8 +147,8 @@ export function addBommen(ctx, group, { panels, wheels }) {
   };
   for (const p of panels) {
     const l = p.long, high = TOP - MESH, slant = Math.atan2(high - 0.14, l - 0.1), cross = Math.hypot(high - 0.14, l - 0.1);
-    const X = { x: p.n.z, z: -p.n.x }, slope = (p.b[1] - p.a[1]) / ((p.b[0] - p.a[0]) * X.x + (p.b[2] - p.a[2]) * X.z);
-    const own = [box(THREE, 0.05, TOP, 0.06, -l / 2, TOP / 2, 0), box(THREE, 0.05, TOP, 0.06, l / 2, TOP / 2, 0)];
+    const X = { x: p.n.z, z: -p.n.x }, run = (p.b[0] - p.a[0]) * X.x + (p.b[2] - p.a[2]) * X.z, slope = (p.b[1] - p.a[1]) / run;
+    const own = [-1, 1].filter((s) => s < 0 || (run > 0 ? p.last : p.first)).map((s) => box(THREE, 0.05, TOP, 0.06, (s * l) / 2, TOP / 2, 0));
     for (const [y, h, w] of [[TOP - 0.02, 0.04, 0.07], [high, 0.035, 0.03], [0.12, 0.035, 0.03]]) own.push(box(THREE, l, h, w, 0, y, 0));
     for (const s of [-1, 1]) own.push(new THREE.BoxGeometry(cross, 0.03, 0.012).rotateZ(s * slant).translate(0, (high + 0.12) / 2, s * 0.008));
     put(parts, p, own, slope);
