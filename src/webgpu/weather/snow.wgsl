@@ -83,15 +83,19 @@ fn wearAt(at: vec3f, wobble: f32) -> Wear {
   return w;
 }
 
-/** How much of the sky's snow comes down here: rays upwards, a few ways chosen by the place itself, so that nothing flickers, and changing gently from place to place, so that snow ends in a wavy edge. */
+/** How much of the sky's snow comes down here: rays upwards, one with the wind and one against it, so that nothing flickers. Their lean changes from place to place, and snow ends in a wavy edge; but so
+    gently that what is up to ten metres overhead is not folded: a clump of leaves keeps one bare spot free, not a tangle of rings. */
 fn open_(at: vec3f, flat_: vec3f, metres: f32) -> f32 {
   if (metres > 220.0) { return 1.0; }
-  let from_ = at + flat_ * (0.1 + 0.0015 * metres) + vec3f(0.0, 0.08, 0.0);
-  let spot = at.xz + at.y * 0.37; let turn = noise(spot * 2.6) + 0.35 * noise(spot * 11.0); let lean = noise(spot * 3.7 + 19.0); let n = select(1, 2, metres < 60.0);
+  let spot = at.xz + at.y * 0.37; let n = select(1, 2, metres < 60.0);
+  // they begin a little to the side, too: straight edges overhead crumble
+  let crumbs = 0.16 * (vec2f(noise(spot * 6.0 + 3.0), noise(spot * 6.0 + 23.0)) - 0.5) + 0.07 * (vec2f(noise(spot * 15.0 + 5.0), noise(spot * 15.0 + 37.0)) - 0.5);
+  let from_ = at + flat_ * (0.1 + 0.0015 * metres) + vec3f(crumbs.x, 0.08, crumbs.y);
+  let lean = 0.16 * (vec2f(noise(spot * 0.5), noise(spot * 0.5 + 19.0)) - 0.5) + 0.04 * (vec2f(noise(spot * 1.9 + 7.0), noise(spot * 1.9 + 31.0)) - 0.5);
   var sum = 0.0;
   for (var i = 0; i < n; i++) {
-    let a = 2.0 * PI * (turn * 1.5 + f32(i) * 0.5); let r = (lean + f32(i)) / f32(n) * 0.75;
-    if (!traceAny(from_, normalize(vec3f(cos(a) * r, 1.0, sin(a) * r)), 30.0, chance())) { sum += 1.0; }
+    let wind = vec2f(0.2, 0.12) * select(1.0, -1.0, i == 1) * select(0.0, 1.0, n == 2);
+    if (!traceAny(from_, normalize(vec3f(lean.x + wind.x, 1.0, lean.y + wind.y)), 30.0, chance())) { sum += 1.0; }
   }
   return mix(0.12, 1.0, sum / f32(n));
 }

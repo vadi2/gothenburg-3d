@@ -175,6 +175,8 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   A pixel is as unsure as those round it (`torn`), or one that has drawn only shade by chance stays as a dot. The rider's shadow is as sharp as before.
 - **No line on the horizon** (31 December, seen from the air at 5:12, 13:00 and 18:48): the air before far land had the light of the sky 2 degrees up, the sky behind it that of the horizon. At dawn that was a pale strip under a red sky, in the
   evening a paler one over the hills. From 1 km out the air now turns towards the light of the horizon, and has it from 12 km (`airBetween` in `sky/public.wgsl`).
+- **Snow under trees in patches, not rings** (31 December, Lilla Bommen, Haga, Slottsskogen by day): the rays that look for what is overhead turned full circle within half a metre of ground, so every clump of leaves was folded into
+  curls like contour lines. Now they go one with the wind and one against it, lean gently, and begin a few centimetres to the side (`open_` in `weather/snow.wgsl`); as many rays as before.
 - **No black patches in lawns** (30 December, seen in pictures of 1280 x 720 at Haga and Vasaplatsen), three causes. Soil round trees and plants is a flat plate of which the shader leaves a ragged middle: the
   rays had all of it, now none (`SHEETS` in `casters/kinds.js`). Lawns write no depth (the game's own way), so the light on them begins on the ground below, 0.1 to 0.25 m lower, and the lawn itself or the pavement beside it was in
   the way: what counts as ground is now measured by area, not by the number of triangles (a pavement has more of them in its kerbs), and everything solid that writes no depth counts (`casters.js`, `level`).
