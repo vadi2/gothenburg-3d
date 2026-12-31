@@ -41,6 +41,7 @@ function draw(hall, art) {
   for (let i = 0; i < n; i += 2) area += r[i] * r[(i + 3) % n] - r[(i + 2) % n] * r[i + 1];
   for (let i = 0; i < n; i += 2) {
     const j = (i + 2) % n, [a, b] = area > 0 ? [i, j] : [j, i], ax = r[a] / 10, ay = r[a + 1] / 10, dx = r[b] / 10 - ax, dy = r[b + 1] / 10 - ay, L = Math.hypot(dx, dy);
+    if (L < (art.min ?? 4)) continue; // as wall-art.js does
     let colour, end = 0;
     const pen = (u0, u1, y0, y1) => { if (!(u1 > u0 && y1 > y0 && u0 > -0.01 && u1 < L + 0.01 && y1 < eaves + 0.01)) wrong.push([u0, u1, y0, y1].map((v) => v.toFixed(2)).join(' ')); };
     const flat = (u0, u1, y0, y1) => { pen(u0, u1, y0, y1); if (colour === art.hex) { gates++; if (u0 < end) wrong.push(`overlap at ${u0.toFixed(1)}`); end = u1; } };
