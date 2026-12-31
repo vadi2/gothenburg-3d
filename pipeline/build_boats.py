@@ -5,7 +5,6 @@ Usage: python3 -I pipeline/build_boats.py [DATA_DIR]     (default public/data; n
 Input is the already built water/buildings/roads layers. Everything here is checked with the real hull
 outline against water minus buildings, so "boats move on water only" holds by construction:
   loop    closed sightseeing route Vallgraven -> river -> Stora Hamnkanalen, points about 4 m apart
-  under   [from, to] metres along the loop that are beneath a bridge
   ferries the ferry lines Overture maps from Stenpiren, trimmed so the hull stops at the pier
   moored  flat [type, x, y, heading in 1/100 rad, ...] berths alongside quays; type + 4 = quay to starboard. Take those out again that
           lie among the ships of src/landmarks/gullberg-ships.js and ringon-ships.js: tests/old-ships.mjs names them
@@ -189,16 +188,17 @@ def main(data):
     decked = unary_union(jetties)
     shapely.prepare(wet)
     blds = [p for p in (poly(b["r"]) for b in load("buildings")["buildings"]) if wet.intersects(p)]
-    bridges, piers = [], []
+    piers = []
     for s in segs:
         if s["t"] == "water" or s.get("tu") or len(s["p"]) < 4 or (s["t"] == "rail" and not s.get("br")):
             continue  # (untagged rail across the river is the Västlänken tunnel)
         l = LineString(ring(s["p"]))
         if not wet.intersects(l):
             continue
+        if l.distance(Point(-600, -128)) >= 20:
+            continue  # the gangways of the Stenpiren ferry berths are obstacles; everything else is passed under
         w = 3.0 if s["t"] == "rail" else {"primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5}.get(s["c"], 5)
-        # The gangways of the Stenpiren ferry berths are obstacles; everything else is passed under.
-        (piers if l.distance(Point(-600, -128)) < 20 else bridges).append(l.buffer(w / 2, cap_style="flat"))
+        piers.append(l.buffer(w / 2, cap_style="flat"))
     solid = unary_union(blds + piers)
     water = wet.difference(solid.buffer(.5))
     water = biggest(water)
@@ -238,24 +238,6 @@ def main(data):
     phase /= PERIOD * LOOP_PERIODS
     print(f"ferry offsets 0/{o1}/{o2} s: hulls always at least {gap:.1f} m apart, tours and ferries {tour:.1f} m")
     assert gap > 3, "boats would collide"
-
-    # ---------------- where the loop runs under a bridge (checked across the full beam)
-    decks = unary_union(bridges)
-    under, open_at = [], None
-    for s in np.arange(0, loop.length, .5):
-        x, y, h = pose(loop, s, 2, True)
-        c, d = math.cos(h) * TOUR[1] / 2, -math.sin(h) * TOUR[1] / 2
-        hit = decks.intersects(LineString([(x - c, y - d), (x + c, y + d)]))
-        if hit and open_at is None:
-            open_at = s
-        if not hit and open_at is not None:
-            if under and open_at - under[-1][1] < 2:
-                under[-1][1] = float(s)
-            else:
-                under.append([float(open_at), float(s)])
-            open_at = None
-    assert open_at is None, "loop must not start under a bridge"
-    print("under bridges:", under)
 
     # ---------------- moored boats alongside the quays
     rnd = random.Random(12)
@@ -343,7 +325,7 @@ def main(data):
     flat = lambda pts: [round(v * 10) for p in pts for v in p]
     out = {
         "period": PERIOD, "lapPeriods": LOOP_PERIODS,
-        "loop": {"p": flat(loop.coords[:-1]), "len": round(loop.length, 2), "boats": N_TOURS, "phase": phase, "under": under},
+        "loop": {"p": flat(loop.coords[:-1]), "len": round(loop.length, 2), "boats": N_TOURS, "phase": phase},
         "ferries": [{"p": flat(f["line"].simplify(.1).coords), "dwell": round(f["dwell"], 1), "offset": f["offset"]} for f in ferries],
         "moored": moored,
     }

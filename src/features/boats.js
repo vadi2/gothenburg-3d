@@ -139,9 +139,7 @@ export default {
     const loop = polyline(data.loop.p, true), lap = data.period * data.lapPeriods;
     const nTours = data.loop.boats, nFerries = data.ferries.length;
     const ferries = data.ferries.map((f) => ({ ...f, line: polyline(f.p, false) }));
-    const hide = new THREE.InstancedBufferAttribute(new Float32Array(nTours * 4), 4).setUsage(THREE.DynamicDrawUsage);
-    const tourGeo = tourBoat(THREE, kit(THREE)).setAttribute('aHide', hide);
-    const tours = instances(tourGeo, boatMaterial(THREE, time, night, 0.5, { cut: true, lit: 1 }), nTours);
+    const tours = instances(tourBoat(THREE, kit(THREE)), boatMaterial(THREE, time, night, 0.5, { lit: 1 }), nTours);
     const ferryMesh = instances(ferry(kit(THREE)), boatMaterial(THREE, time, night, 0.15, { lit: 1 }), nFerries);
     const panes = instances(glass(kit(THREE)), Object.assign(boatMaterial(THREE, time, night, 0.15, { lit: 1 }), { transparent: true, opacity: 0.24, depthWrite: false }), nFerries);
     panes.instanceMatrix = ferryMesh.instanceMatrix; // the same places
@@ -153,7 +151,7 @@ export default {
     const glow = instances(glowGeometry(THREE), new THREE.MeshBasicMaterial({
       vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
     }), nTours + nFerries);
-    ferryMesh.castShadow = ferryMesh.receiveShadow = true; // tours lie flat on the water, and their shadow would show on the bridges hiding them
+    ferryMesh.castShadow = ferryMesh.receiveShadow = true; // the tours have none: they lie flat on the water
     for (let i = 0; i < nFerries; i++) ferryMesh.setColorAt(i, colour.set('#1f5f8f'));
     for (let i = 1; i < nTours + nFerries; i++) wakes.setColorAt(i, colour.set('#ffffff'));
 
@@ -187,7 +185,7 @@ export default {
       }
     }
 
-    const under = data.loop.under, a = [0, 0], c = [0, 0];
+    const a = [0, 0], c = [0, 0];
     function pose(line, s, len, b) { // bow and stern both ride on the path
       line.at(s - len * 0.35, a); line.at(s + len * 0.35, c);
       b.x = (a[0] + c[0]) / 2; b.z = (a[1] + c[1]) / 2;
@@ -203,15 +201,7 @@ export default {
         const s = ((t / lap + i / nTours + data.loop.phase) % 1) * loop.length;
         pose(loop, s, TOUR_LEN, list[i]);
         if (!inView(list[i], SEE.tour)) continue;
-        const n = shownTours++;
-        place(tours, n, list[i], w++, TOUR_LEN, TOUR.beam);
-        // City bridges lie almost at water level, so cut away whatever part of the boat is beneath one.
-        let k = 0;
-        for (let u = 0; u < under.length && k < 2; u++) {
-          const from = under[u][0] - s, to = under[u][1] - s;
-          if (to > -TOUR_LEN / 2 && from < TOUR_LEN / 2) { hide.array[4 * n + 2 * k] = from; hide.array[4 * n + 2 * k++ + 1] = to; }
-        }
-        for (; k < 2; k++) hide.array[4 * n + 2 * k] = hide.array[4 * n + 2 * k + 1] = 1e3;
+        place(tours, shownTours++, list[i], w++, TOUR_LEN, TOUR.beam); // low enough for every bridge on its way: tests/tour-boat.mjs
       }
       ferries.forEach((f, i) => {
         const b = list[nTours + i], half = data.period / 2, u = (t + f.offset) % data.period;
@@ -237,7 +227,7 @@ export default {
       tours.visible = shownTours > 0; ferryMesh.visible = shownFerries > 0; wakes.visible = w > 0;
       glow.count = w; glow.visible = w > 0 && night.value > 0; glow.material.opacity = 0.4 * night.value;
       if (glow.visible) glow.instanceMatrix.needsUpdate = true;
-      tours.instanceMatrix.needsUpdate = ferryMesh.instanceMatrix.needsUpdate = wakes.instanceMatrix.needsUpdate = hide.needsUpdate = true;
+      tours.instanceMatrix.needsUpdate = ferryMesh.instanceMatrix.needsUpdate = wakes.instanceMatrix.needsUpdate = true;
     }
     update(0);
     ctx.onUpdate(update);
@@ -280,16 +270,14 @@ function polyline(flat, closed) {
  * the ceiling gets light from the floor), 5 a lamp that is also on by day.
  * `lit` is the share of boats with somebody aboard after dark.
  */
-export function boatMaterial(THREE, time, night, rock, { cut = false, lit = 0.3 } = {}) {
+export function boatMaterial(THREE, time, night, rock, { lit = 0.3 } = {}) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = time;
     sh.uniforms.uRock = { value: rock };
-    sh.uniforms.uCut = { value: cut };
     sh.uniforms.uNight = night;
     sh.uniforms.uLit = { value: lit };
     sh.vertexShader = `uniform float uTime, uRock, uNight, uLit; attribute float aTint; varying vec3 vGlow;
-      attribute vec4 aHide; varying vec4 vHide; varying float vAlong;
       ${sh.vertexShader}`
       .replace('#include <color_vertex>', `#include <color_vertex>
       vColor.rgb = color.rgb * mix(vec3(1.0), instanceColor.rgb, aTint < 1.5 ? aTint : 0.0);
@@ -297,14 +285,11 @@ export function boatMaterial(THREE, time, night, rock, { cut = false, lit = 0.3 
       vGlow = aTint < 1.5 ? vec3(0.0) : uNight * aboard * (aTint < 2.5 ? vec3(1.0, 0.62, 0.26) : color.rgb * (aTint < 3.5 || aTint > 4.5 ? vec3(1.3) : vec3(0.4, 0.33, 0.24)));
       if (aTint > 3.5) vGlow += (1.0 - uNight) * color.rgb * (aTint > 4.5 ? 0.7 : 0.32 * max(0.0, -normal.y));`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-      vHide = aHide; vAlong = position.z;
       float phase = instanceMatrix[3].x * 0.31 + instanceMatrix[3].z * 0.23;
       float roll = sin(uTime * 1.1 + phase) * 0.025 * uRock;
       transformed.xy += vec2(-position.y, position.x) * roll;
       transformed.y += sin(uTime * 0.8 + phase * 1.7) * 0.04 * uRock;`);
-    sh.fragmentShader = `uniform bool uCut; varying vec3 vGlow; varying vec4 vHide; varying float vAlong;\n${sh.fragmentShader}`
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-      if (uCut && ((vAlong > vHide.x && vAlong < vHide.y) || (vAlong > vHide.z && vAlong < vHide.w))) discard;`)
+    sh.fragmentShader = `varying vec3 vGlow;\n${sh.fragmentShader}`
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGlow;');
   };
   mat.customProgramCacheKey = () => 'boat';

@@ -60,7 +60,7 @@ export function tourBoat(THREE, k) {
   k.box(0.45, 0.14, 0.4, 0, BENCH, -L * 0.86, '#2c3136'); sitter(THREE, k, 0, BENCH + 0.14, -L * 0.86, 71, { top: '#f2f2ee', legs: LEGS[1], hat: '#e4e6e6', size: 0.96 }); // the skipper: white shirt and cap
   for (const s of [-1, 1]) k.add(new THREE.CylinderGeometry(0.24, 0.24, 0.8, 10).rotateZ(Math.PI / 2).translate(s * 0.95, BENCH + 0.24, -L * 0.94), WHITE); // rafts in their drums
   k.add(new THREE.TorusGeometry(0.27, 0.06, 5, 12).rotateX(0.25).translate(1.35, BENCH + 0.32, -L * 0.72), LIFE);
-  k.pole(0.02, [0, SIDE, -L * 0.985], [0, 1.4, -L], '#d9d4c7'); k.box(0.13, 0.13, 0.13, 0, 1.38, -L, '#fff4dc', 3); // stern light; red to port, green to starboard
+  k.pole(0.02, [0, SIDE, -L * 0.985], [0, 1.3, -L], '#d9d4c7'); k.box(0.13, 0.13, 0.13, 0, 1.28, -L, '#fff4dc', 3); // stern light; red to port, green to starboard
   k.box(0.12, 0.1, 0.2, 0.9, SIDE + 0.12, L * 0.8, '#ff2a1c', 3); k.box(0.12, 0.1, 0.2, -0.9, SIDE + 0.12, L * 0.8, '#17d04a', 3);
   return k.done();
 }

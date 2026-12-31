@@ -18,7 +18,9 @@ const boat = tourBoat(THREE, { add: put, quad: (a, b, c, d) => { quads.push([a, 
 boat.computeBoundingBox();
 const { min, max } = boat.boundingBox, triangles = boat.attributes.position.count / 3;
 check('As long and wide as the moored ones', Math.abs(TOUR.long - 16.8) < 0.5 && Math.abs(TOUR.beam - 4.2) < 0.3 && Math.abs(max.z - min.z - TOUR.long) < 0.1 && Math.abs(max.x - min.x - TOUR.beam) < 0.2, `${(max.z - min.z).toFixed(1)} x ${(max.x - min.x).toFixed(1)} m`);
-check('Low enough for the canal', max.y <= 1.55, `${max.y.toFixed(2)} m over the water`);
+// The lowest deck on its way lies 1.55 m over the water (measured on 31 December 2026); it also heaves by 2 cm and rolls by 0.7 degrees, features/boats.js
+const at = boat.attributes.position, top = Array.from({ length: at.count }, (_, i) => at.getY(i) + 0.0125 * Math.abs(at.getX(i))).reduce((a, b) => Math.max(a, b)) + 0.02;
+check('Low enough for the bridges', top <= 1.55, `${top.toFixed(3)} m over the water`);
 check('Cheap enough for nine of them', triangles < 10000, `${triangles} triangles`);
 
 const lamp = (hex) => { const g = colours.get(hex)[0]; g.computeBoundingBox(); return (g.boundingBox.min.x + g.boundingBox.max.x) / 2; };
