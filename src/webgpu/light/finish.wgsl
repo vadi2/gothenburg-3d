@@ -65,9 +65,9 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
     let through = select(0.0, max(0.0, -dot(n, toSun)), toSun.y >= 0.0);
     out += c * mix(LEAF, vec3f(0.3), sky_u.snow) * (sunLight(at) * l.a * through / PI + (0.5 - 0.4 * max(0.0, n.y)) * l.rgb * k.r);
   }
-  // The sun and the lamps in what shines a little
+  // The sun and the lamps in what shines a little. Behind closed clouds, of rain or snow, there is no disc to mirror: what they let through comes from everywhere
   let shiny = mix(f0, vec3f(k.b * 0.25), coated);
-  if (k.a < 0.7 && up > 0.0) { out += min(sun * shine(n, to, toSun, k.a, shiny, 0.0), vec3f(60.0)); }
+  if (k.a < 0.7 && up > 0.0) { out += min(sun * (1.0 - sky_u.rain) * shine(n, to, toSun, k.a, shiny, 0.0), vec3f(60.0)); }
   if (k.a < 0.7 && toSun.y < 0.0) { out += lampsShine(at, n, to, k.a, shiny) * l.a; }
   textureStore(litNow, p, vec4f(out, ahead(d)));
   let air = airBetween(frame.cameraPosition, to, metres);
