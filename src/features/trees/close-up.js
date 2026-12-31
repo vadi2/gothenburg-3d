@@ -43,10 +43,18 @@ export const STEM_LINE = (() => {
         vec2 stemLine = vec2(grown.y * position.y, 0.0) + grown.x * (sin(position.y * vec2(0.55, 0.43) + grown.z * vec2(1.0, 2.0)) - sin(grown.z * vec2(1.0, 2.0)));`;
 })();
 
+/** GLSL: the twig that a leaf card hangs on, from aOut, which has it as if the crown were as wide as high and LIFT higher. Needs a float stemOf, as STEM_LINE; not for a spruce. */
+const LIFT = 0.25;
+export const CARD_MIDDLE = (() => {
+  const of = SHAPE.map((s) => (s ? `vec2(${s.crown[0].toFixed(2)}, ${(s.crown[2] / s.crown[1]).toFixed(4)})` : 'vec2(0.0)'));
+  return `vec2 crownOf = ${of.slice(0, -1).map((v, i) => `stemOf < ${i}.5 ? ${v} : `).join('')}${of.at(-1)};
+        vec3 twig = vec3(aOut.x, crownOf.x + (aOut.y - ${LIFT.toFixed(2)}) * crownOf.y, aOut.z);`;
+})();
+
 /**
  * Non-indexed geometry of shape no. shape, see SHAPE and SPECIES. aUv points into public/cinematic/leaves.webp, is (-1, 0) on the bark of a stem,
  * and on a limb (LIMB - metres around it, metres along it): there trees.js lays the bark out by it.
- * aOut is the direction a leaf card lies in from the crown's middle, zero on bark.
+ * aOut is the way from the crown's middle to the middle of a leaf card, see CARD_MIDDLE (of a bough of a spruce only the direction), zero on bark.
  * color holds the baked shade (dark inside and below the crown); trees.js multiplies in the leaf or bark colour.
  */
 export function closeGeometry(THREE, shape) {
@@ -130,7 +138,8 @@ export function closeGeometry(THREE, shape) {
       p.lerp(ends.reduce((m, e) => (e.distanceToSquared(p) < m.distanceToSquared(p) ? e : m)), 0.5);
     }
     const out = V(p.x / rx, (p.y - cy) / ry, p.z / rx), far = Math.min(1, out.length());
-    out.set(p.x, (p.y - cy) * (rx / ry) + 0.25, p.z).normalize();
+    const whole = V(p.x, (p.y - cy) * (rx / ry) + LIFT, p.z);
+    out.copy(whole).normalize();
     // Two sprays from one twig, spread apart and turned about their stems.
     const size = card[0] + (card[1] - card[0]) * rand(), roll = rand() * Math.PI, bright = 0.88 + rand() * 0.24;
     for (const turn of [0, 1.3]) {
@@ -142,7 +151,7 @@ export function closeGeometry(THREE, shape) {
         // Round, crown-wide normals, a little different for each spray: the light falls on the crown as a whole.
         const n = q.clone().sub(centre).multiply(V(1, rx / ry, 1)).normalize().lerp(lean, 0.4).normalize();
         const height = Math.max(0, Math.min(1, (q.y - (cy - ry)) / (2 * ry)));
-        push(q, n, bright * (0.2 + 0.84 * far ** 1.8) * (0.8 + 0.3 * height), (sp + 0.5 + a * flip * 0.49) / 3, 0.01 + 0.98 * b, out);
+        push(q, n, bright * (0.2 + 0.84 * far ** 1.8) * (0.8 + 0.3 * height), (sp + 0.5 + a * flip * 0.49) / 3, 0.01 + 0.98 * b, whole);
       }
     }
   }

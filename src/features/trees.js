@@ -22,7 +22,7 @@ import { groundSink } from '../core/terrain-mesh.js';
 import { lighten } from '../core/light-rows.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
-import { BIRCH, BIRCHES, LIMB, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, IS_STEMLESS, LEAF, NAMES, OVAL, PINE, shapeOf, SHAPE_OF, SPECIES, STEM_LINE, STEMLESS, WOODLAND } from './trees/close-up.js';
+import { BIRCH, BIRCHES, LIMB, LINDEN, SPRUCE, TOP, CARD_MIDDLE, closeGeometry, FORKED, FULL, growWood, IS_STEMLESS, LEAF, NAMES, OVAL, PINE, shapeOf, SHAPE_OF, SPECIES, STEM_LINE, STEMLESS, WOODLAND } from './trees/close-up.js';
 import { singleTrees } from './trees/singles.js';
 import { plantVerges } from './trees/verges.js';
 import { onPaddock } from '../yards/karralund-paddocks.js';
@@ -758,8 +758,12 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         vLeaf = vec4(transformed, 1.0);
         if (vClose >= 1.0 || ${part} <= 0.0${away ? ' || size.y <= 0.0' : ''}) transformed = vec3(0.0);` : ''}
         ${far || card ? '' : `// No two crowns alike: push the leaves and limbs about, more towards the edge.
-        vec3 lump = sin(position.yzx * vec3(0.9, 1.3, 1.1) + iKind.y * vec3(40.0, 71.0, 23.0));
-        transformed += lump * vec3(0.32, 0.22, 0.32) * smoothstep(0.2, 2.0, length(position.xz));`}
+        vec3 moved = position;
+        ${close ? `// A leaf card goes as one piece with its twig: were each corner pushed by itself, it would be bent and its leaves drawn out.
+        float stemOf = ${SHAPE_OF}; ${CARD_MIDDLE}
+        if (aUv.x >= 0.0 && abs(stemOf - ${SPRUCE}.0) > 0.5) moved = twig;` : ''}
+        vec3 lump = sin(moved.yzx * vec3(0.9, 1.3, 1.1) + iKind.y * vec3(40.0, 71.0, 23.0));
+        transformed += lump * vec3(0.32, 0.22, 0.32) * smoothstep(0.2, 2.0, length(moved.xz));`}
         ${(near || close) && !shadow ? 'vTree = iKind.y;' : ''}
         ${near ? `if (abs(aSpecies - iKind.x) > 0.5 || vClose >= 1.0) transformed = vec3(0.0);
         vLeaf = vec4(position, aCrown);` : ''}
@@ -769,10 +773,10 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         vToEye = (cameraPosition - instanceMatrix[3].xyz) * turn / scales - position; // in the river's mirror: the mirror's camera, not the rider's
         vec3 toEye = normalize((uEye - instanceMatrix[3].xyz) * turn / scales - vec3(0.0, 6.5, 0.0)); // the same for a whole card
         // From below, the top of a crown is still seen between the boughs and along its edge.
-        if (aUv.x >= 0.0 && dot(aOut, toEye) < -0.3 - 1.2 * max(0.0, -toEye.y)) transformed = vec3(0.0);` : ''}
+        if (aUv.x >= 0.0 && dot(aOut, toEye) < length(aOut) * (-0.3 - 1.2 * max(0.0, -toEye.y))) transformed = vec3(0.0);` : ''}
         ${close ? `if (vClose <= 0.0) transformed = vec3(0.0);
         vLeaf = vec4(position, step(0.0, aUv.x)); vCard = aUv; vKind = iKind.x;${shadow ? '' : `
-        float stemOf = ${SHAPE_OF}; ${STEM_LINE}
+        ${STEM_LINE}
         vLeaf.xz -= (1.0 - vLeaf.w) * stemLine; // the bark goes round the stem, not round the tree's axis`}` : ''}
         ${close && shadow ? `// Where in the crown's shadow this lands: the same for all leaves along a ray of sun, and no matter where the camera is.
         vec3 sun = normalize(vec3(viewMatrix[0].z, viewMatrix[1].z, viewMatrix[2].z)), across = normalize(vec3(sun.z, 0.0, -sun.x) + 1e-4);
@@ -1117,8 +1121,8 @@ const COVERED = (width, anisotropy) => `float covered(float g, vec2 at) {
 
 /**
  * Where on the picture of a spray to read. A card seen at a slant squeezes its picture, and leaves become streaks. So across the squeeze less of the picture is
- * shown, around its middle: the leaves nearly keep their shape. slant: 1 seen straight on, 0 edge-on. It comes from the flat card, before the crown's shape is pushed about:
- * else the picture would break where the card's two triangles meet. Twigs with needles, in the last third, are streaks anyway.
+ * shown, around its middle: the leaves keep their shape. slant: 1 seen straight on, 0 edge-on; the card is flat, so both its triangles say the same.
+ * Twigs with needles, in the last third, are streaks anyway.
  * outside(): beyond the outline of the spray, which stays that of the whole picture, read from a level of 16 by 16 squares a spray. With 0.25 a slanted card
  * covers as much of itself as one seen straight on (93 to 110%).
  */
