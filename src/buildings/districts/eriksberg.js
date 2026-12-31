@@ -50,7 +50,7 @@ const westWing = (x0, x1, y0, y1, h) => ({ ring: [x0, y0, x1, y0, x1, y1, x0, y1
 const WEST_WINGS = [westWing(-2718.2, -2715.4, -450.4, -444.6, 17.4), westWing(-2727.3, -2724.6, -489.5, -483.7, 17.4), westWing(-2758.1, -2755.4, -489.9, -484, 17.2), westWing(-2750, -2747.3, -450.3, -444.5, 17.1)];
 const CURVED = { style: LAMELLA, fresh: 1, walls: ['#d9dad6'], roof: 'flat', cap: '#d9dad6', deck: PALE, glazed: 1, balcony: WHITE_RAIL, gable: '#8f6d60' };
 const PARK_POINT = { style: LAMELLA, fresh: 1, walls: ['#dfdfdb'], foot: [3, '#a0745c', 1], roof: 'flat', cap: '#d9dad6', deck: ['#d2d4d2'], balcony: { cols: ['#c9ccca'], every: 4, min: 13 } }; // its top floor and its panels: eriksberg-solar.js
-const TOWER_WHITE = { style: LAMELLA, fresh: 1, walls: ['#d9dad6'], glazed: 1 }, PARK_LONG = { style: LAMELLA, fresh: 1, walls: ['#dedcd5'], roof: 'flat', cap: '#dedcd5', noPlant: 1 };
+const TOWER_WHITE = { style: LAMELLA, fresh: 1, walls: ['#d9dad6'] }, PARK_LONG = { style: LAMELLA, fresh: 1, walls: ['#dedcd5'], roof: 'flat', cap: '#dedcd5' };
 export const LOOKS = {
   millLong: mill([-3057.1, -495.8], 32, { top: 30.8, more: [
     copper(34.2, 40.7, 8.4, 14.9, 35.1), copper(35.4, 39.8, 9.2, 14.2, 38.9), // the copper tower, flush with the wall to the yard
@@ -92,8 +92,8 @@ export const LOOKS = {
   armsLow: { ...POINT, roof: 'flat', cap: '#d9d9d4', deck: ['#8f938c'], noPlant: 1 },
   ...Object.fromEntries(Object.entries(POINTS).map(([name, own]) => [name, { ...PARK_POINT, ...own }])),
   // A tower whose two top floors stand back from the terraces on both long sides, under a low hipped roof of blue-grey sheet.
-  hallsTower: { ...TOWER_WHITE, roof: 'hipped', pitch: 0.1, sheet: ['#8fa3ae'], overlook: 1, lights: 0 },
-  hallsTowerSide: { ...TOWER_WHITE, roof: 'flat', cap: '#dcddd9', deck: ['#a9a196'], noPlant: 1, balcony: { cols: ['#dfe4e2'], every: 4, min: 13 } },
+  hallsTower: { ...TOWER_WHITE, roof: 'hipped', pitch: 0.1, sheet: ['#8fa3ae'], lights: 0 },
+  hallsTowerSide: { ...TOWER_WHITE, roof: 'flat', cap: '#dcddd9', deck: ['#a9a196'], glazed: 1, balcony: { cols: ['#dfe4e2'], every: 4, min: 13 } },
   greyTower: { style: LAMELLA, fresh: 1, walls: ['#a9a8a2'], brick: 1, roof: 'flat', cap: '#77736b', deck: ['#cbc7ba'], balcony: { cols: ['#6f6a62'], every: 3, min: 12 }, set: [11.7, 3, '#8fa3ab'], works: TOWER_TOP },
   greyStep: TOWER_PART, greyLow: { ...TOWER_PART, works: TOWER_LOW }, // the parts beside it with terraces on top
   // Behind the shipyard's halls: the tower of 85 m in red-brown brick with its top floors in bluish glass, and red brick with white balconies.
@@ -106,7 +106,7 @@ export const LOOKS = {
   // A brick house of the old yard: a steep dark roof; what stands on it: eriksberg-quay-tops.js.
   boxedOffice: { style: LAMELLA, plain: 1, walls: ['#87604f'], brick: 1, roof: 'gabled', pitch: 0.75, sheet: '#4c5355' },
   // By Sannegården's park: a white tower under one slope of grey sheet that falls south, a long white house with balconies from end to end to the south, and four rows of homes with red gables under grey sheet.
-  greenTower: { style: LAMELLA, fresh: 1, walls: ['#e2e0d9'], roof: 'lean_to', plain: 1, lights: 0, pitch: 0.13, sheet: ['#6d7678'], falls: [-2600, -900], cap: '#e6e4de', balcony: { cols: ['#e8e6de'], every: 1, wide: 1, from: 0, min: 20, to: [0.25, -0.97] } },
+  greenTower: { style: LAMELLA, fresh: 1, walls: ['#e2e0d9'], roof: 'lean_to', pitch: 0.13, sheet: ['#6d7678'], falls: [-2600, -900], balcony: { cols: ['#e8e6de'], every: 1, wide: 1, from: 0, min: 20, to: [0.25, -0.97] } },
   greenLong: { ...PARK_LONG, deck: ['#565c57'], works: LONG_ROOF, overlook: 1 },
   greenLongTerrace: { ...PARK_LONG, deck: ['#b3ada0'], works: LONG_TERRACE, balcony: { cols: ['#e4e2da'], every: 1, wide: 1, from: 0, min: 20, to: [0.25, -0.97] } },
   greenRow: ROW, greenRowNorth: { ...ROW, works: rowRoof(-2755.2, 146.3, 207) }, greenRowMiddle: { ...ROW, works: rowRoof(-2756, 212.6, 271) }, greenRowSouth: { ...ROW, works: rowRoof(-2756, 277.1, 335.8) },
@@ -139,6 +139,7 @@ export const settle = (buildings) => {
   keepDecks(buildings, LOOKS, /^(mill(Long|Short)|ridge(West|Middle|East)|shipOffice|yardSchool(Arm|Curve)|greenLong(Terrace)?|hallsTowerSide|pointWing|quayBay|arms(House|Terrace|Low)|grey(Tower|Step|Low)|hallsHigh|point(North|South|East)(West)?)$/); // the photo of 2025 shows them better than the colours in `roofs`
   for (const b of buildings) if (b.look === 'greenRow') b.tops = ROW_TOPS;
     else if (b.look === 'greenTower') b.tops = PARK_TOWER_TOPS;
+    else if (/^hallsTower/.test(b.look)) Object.assign(b, { floor: 8.2, exact: 1 }); // one ground floor for all three parts, on a slope: 52.7 and 48.1 m over the sea in the city's base map
     else if (b.look === 'quayRust' || b.look === 'boxedOffice') b.tops = houseAt(QUAY_TOPS, b.r[0])?.[2];
   return n;
 };

@@ -60,8 +60,8 @@ export const LOOKS = {
   dockBridgeTower: { ...slate, tower: tower([-3397.4, -935.6, -3396.3, -952.2, -3377.3, -951.1, -3378.4, -934.7], 40, SLATE) },
   dockWhiteTower: slab(northWest, { ...WHITE_YARD, tower: tower([-3485.6, -998.1, -3469, -996.2, -3470.6, -982.2, -3487.3, -983.4], 30.5, '#d3d3cd') }),
   dockRust: home('#a27563', { brick: 1, balcony: stacks('#4a4644', 2), cap: '#6d5a50' }),
-  // Rust-brown walls, a frame of white balconies across the south end, and on the roof of dark sheet a low white box.
-  dockQuayRust: home('#806459', { plain: 1, noPlant: 1, deck: ['#6b7270'], cap: '#8d9496', tower: { ...tower([-3483.9, -1055.9, -3483.0, -1064.3, -3470.9, -1063.0, -3471.8, -1054.5], 20, '#d9dad6'), blind: 1, gable: '#d9dad6', cap: '#d9dad6', deck: '#dfe1e0', noPlant: 1 },
+  // Rust-brown walls, a frame of white balconies across the south end, and on the roof of grey sheet a low white box.
+  dockQuayRust: home('#806459', { deck: ['#6b7270'], cap: '#8d9496', tower: { ...tower([-3483.9, -1055.9, -3483.0, -1064.3, -3470.9, -1063.0, -3471.8, -1054.5], 20, '#d9dad6'), blind: 1, gable: '#d9dad6', cap: '#d9dad6', deck: '#dfe1e0', noPlant: 1 },
     balcony: [{ ...stacks('#c9d0d2', 3), to: E }, { cols: ['#e2e4e2'], every: 1, wide: 1, from: 0, min: 13, to: S }] }),
   // Backen: pale concrete with a dark line of windows up the stair, glazed balconies at the corners, the top floor in dark sheet.
   hillTower: home('#b4b5b0', { stairLine: { width: 1.3, min: 15, col: '#4a5257', seed: 235 }, set: [3.2, 2.2, '#565a5d'], glazed: 1, balcony: { cols: ['#b9c6ca'], every: 5, min: 17 } }),
@@ -151,6 +151,6 @@ const seats = HOUSES.flatMap(([x, y, look, ...height]) => {
 export function settle(buildings) {
   const found = settlePostwar(buildings, seats);
   for (const b of buildings) if (ROW_LOOKS[b.look]) b.rs = 'flat'; // four of the rows are tagged as gabled; the city's photos show pale sheet with terraces in it
-  keepDecks(buildings, LOOKS, /^(riverRedLink|plateauWhiteRoof)$/); // the photo has two of the links in shade, nearly black, and the white roof greyer than it is
+  keepDecks(buildings, LOOKS, /^(dockQuayRust|riverRedLink|plateauWhiteRoof)$/); // the photo has two of the links in shade, nearly black, and the white roof greyer than it is
   return found;
 }
