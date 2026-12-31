@@ -133,7 +133,7 @@ export function lionSteps(s) {
 
   // Behind the wall's northern end, which stands out over the water of the map; and the ends of the map's own quay walls, higher than this coping, where openShore cuts them.
   north(NORTH, WALL, BACK, -0.45, TOP - 0.18, FACE); s.quad([-2.9, BACK, -0.45], [NORTH, BACK, -0.45], [NORTH, BACK, TOP - 0.18], [-2.9, BACK, TOP - 0.18], FACE);
-  north(SOUTH - 0.02, -0.13, 0.52, TOP, STREET + 0.34, FACE); west(-3.35, -2.55, WALL - 0.02, TOP, STREET + 0.34, FACE);
+  north(SOUTH - 0.02, -0.13, 0.52, TOP, STREET + 0.33, FACE); west(-3.2, -2.58, WALL - 0.02, TOP, STREET + 0.33, FACE);
 
   for (const [u, v] of BINS) { const g = u > PAST || v < FOOT ? QUAY : y(LOW); s.beam([u, v, g], [u, v, g + 0.85], 0.24, 0.26, BIN, 14, true); s.beam([u, v, g + 0.85], [u, v, g + 0.93], 0.28, 0.2, IRON, 14, true); }
   return PEDESTALS.map(({ u, v }) => [[u[0], v[0]], [u[1], v[0]], [u[1], v[1]], [u[0], v[1]]].map((p) => { const [x, z] = world(...p); return [x, -z]; }));
