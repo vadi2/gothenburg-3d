@@ -18,6 +18,7 @@ from inner_yards import in_place
 ASPHALT, LAWN, SAND = {"c": "asphalt", "yard": 1}, {"c": "grass"}, {"c": "sand"}
 RED, GREY, BALLAST, DRY = {"c": "bare", "yard": 4}, {"c": "bare", "yard": 5}, {"c": "bare", "yard": 24}, {"c": "meadow", "yard": 12}
 GRAVEL, GREY_GRAVEL, SLABS, BED, SETTS = {"c": "gravel"}, {"c": "gravel", "yard": 9}, {"c": "plaza", "yard": 2}, {"c": "flowerbed"}, {"c": "court", "yard": 2}
+PAVED = {"c": "plaza", "edges": True}  # small setts, like the squares
 LEAST = 3  # m2
 # "edges": the outline goes to the edges of the streets as they are drawn and is not cut by STREETS, which leaves room for a pavement
 USES = {"residential", "commercial", "retail", "industrial", "construction", "brownfield", "greenfield", "railway", "school", "university", "education", "religious", "park", "kindergarten"}  # say what a place is for: left whole
@@ -38,6 +39,14 @@ def disc(x, z, r):
 
 # Name: [(ground, outline), ...], x east and z south in m. Of two that overlap the first one stays whole.
 GROUND = {
+    "Götaplatsen, before the theatre and the concert hall": [(PAVED, [(797.2, 1131.7), (763.0, 1087.4), (772.9, 1080.4), (806.8, 1124.3)]), (PAVED, [(761.9, 1157.8), (729.4, 1117.2), (723.7, 1121.5), (755.5, 1162.7)])],  # of the slabs of the square: src/core/square-nets.js (T16)
+    "Linnéplatsen": [(PAVED, ring) for ring in (  # no grass but the lawns by the tram stop and south of the roundabout (T16)
+        [(-810.6 + 12.4 * math.cos(k * math.pi / 12), 1889.3 + 12.4 * math.sin(k * math.pi / 12)) for k in range(24)],  # the roundabout's island
+        [(-873, 1852), (-862, 1857), (-838, 1872), (-838, 1876), (-856, 1869), (-876, 1864), (-875, 1858)],  # between the lanes west of it
+        [(-834.5, 1875), (-827, 1877.5), (-830, 1883.5), (-837, 1880.5)],
+        [(-797, 1861), (-786, 1861), (-785.4, 1871.1), (-785.6, 1881), (-782.4, 1886.2), (-788, 1889), (-792, 1884), (-795, 1874)],
+        [(-793, 1902), (-789.5, 1896), (-785.5, 1897.5), (-783, 1900.2), (-788, 1904), (-788.8, 1908), (-789.1, 1930), (-792.6, 1930), (-791.8, 1908)],
+        [(-874, 1874), (-858, 1877.5), (-838, 1882), (-834, 1888), (-827, 1896), (-820.5, 1909), (-818, 1930), (-829, 1930), (-829, 1919), (-832.2, 1905), (-836.5, 1896), (-841.8, 1891.1), (-845.9, 1888.3), (-864.5, 1884.4), (-874, 1880)])],
     "Kungsportsplatsen, west of the street": [(SLABS, [(104.5, 326), (127.5, 319.8), (136, 318), (141, 329), (137, 337), (126, 345), (118.5, 349), (109.5, 333)])],  # its net of bands: src/core/square-nets.js (T16)
     "Landala torg, round the lawn and before the huts": [(ASPHALT, [
         (316, 1502), (318.5, 1505), (321, 1506), (327, 1505), (331, 1502), (333.5, 1499), (333.5, 1494.5), (336, 1494.5), (336, 1500), (337.5, 1506), (340.5, 1508), (341.5, 1505), (343.5, 1501), (346.5, 1500),

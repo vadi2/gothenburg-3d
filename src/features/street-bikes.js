@@ -13,6 +13,12 @@ const TOWN = 1700;     // m from Gustaf Adolfs torg: here racks are full
 const FALLEN = 1.29;   // rad: lies on its wheels and the end of the handlebar
 const PAINTS = [['#1f2123', 5], ['#33373b', 3], ['#7f2b27', 2], ['#2b4766', 2], ['#cfcbbf', 2], ['#3c5c47', 1], ['#767c80', 2], ['#6d8fa3', 1], ['#b9a27a', 1], ['#58293d', 1]];
 const RADIUS = { bench: 0.9, dock: 3.4, tree: 0.35, shelter: 2.2, table: 0.9, board: 0.5 }; // the rest is as thin as a lamp
+// Drottningtorget's rows, which the map does not have, off the aerial photo of 2025: [x, z, x, z], from the first hoop to the last. A field of 15 rows east of the fountain, and three rows by the bus stops.
+const ROWS = Array.from({ length: 15 }, (_, i) => {
+  const t = i / 14, planted = i > 0 && i < 6 ? 3.4 : 0; // there a bed and a kiosk stand at the row's west end
+  const a = [407.9 + 10.4 * t, -118.4 + 49 * t], b = [422.8 + 7.4 * t, -121.4 + 47.6 * t], k = planted / Math.hypot(b[0] - a[0], b[1] - a[1]);
+  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, ...b];
+}).concat([[349.6, -102.5, 352.5, -90.8], [354.6, -104.2, 357.4, -93.3], [359.2, -105.8, 360.8, -96.7]]);
 const LONG_TABLE = 1.45; // those with benches for six
 
 /**
@@ -23,7 +29,7 @@ export function* placeHoops(ctx, streets, mapped) {
   const racks = yield* racksOffPaths(ctx, streets, mapped);
   const inDoorway = yield* doorways(ctx);
   const things = new Grid(8), wanted = new Set(), cell = (x, z) => things.key(Math.floor(x / 8), Math.floor(z / 8));
-  for (const r of racks) for (const i of [-8, 0, 8]) for (const j of [-8, 0, 8]) wanted.add(cell(r.x + i, r.z + j));
+  for (const r of [...racks, ...ROWS.flatMap(([x0, z0, x1, z1]) => [{ x: x0, z: z0 }, { x: (x0 + x1) / 2, z: (z0 + z1) / 2 }, { x: x1, z: z1 }])]) for (const i of [-8, 0, 8]) for (const j of [-8, 0, 8]) wanted.add(cell(r.x + i, r.z + j));
   let n = 0;
   for (const { kind, items } of [...ctx.posts, { kind: 'tree', items: ctx.trees?.list || [] }]) for (const { x, z, long } of items) {
     if (++n % 4000 === 0) yield;
@@ -56,6 +62,11 @@ export function* placeHoops(ctx, streets, mapped) {
   for (let k = 0; k < racks.length; k++) {
     if (k % 5 === 0) yield;
     racks[k].more.forEach((m, s) => { for (let i = 3; i < 3 + m; i++) add(racks[k], s ? -i : i); });
+  }
+  for (const [k, [x0, z0, x1, z1]] of ROWS.entries()) {
+    yield;
+    const n = Math.floor(Math.hypot(x1 - x0, z1 - z0) / STEP), r = { x: (x0 + x1) / 2, z: (z0 + z1) / 2, rot: Math.atan2(z0 - z1, x1 - x0), id: `drottningtorget:${k}`, fill: 0.35 + 0.5 * hash01(`drottningtorget:${k}:fill`) };
+    for (let i = 0; i <= n; i++) add(r, i - n / 2);
   }
   // At some ends of rows there is room for a bike that fell over, away from the last hoop.
   for (const h of hoops) {

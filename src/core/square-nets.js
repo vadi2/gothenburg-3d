@@ -3,7 +3,7 @@
 // Used by street-stone.js (which squares) and street-surfaces.js (how they look). No three.js here: the workers use this too.
 const KUNGSPORT = { field: [0.335, 0.312, 0.262], line: [0.25, 0.222, 0.198], slabs: true, wide: 1.1 };
 /**
- * mid: the mean of the outline's corners in landuse.json. from: the point the net is measured from.
+ * mid: the mean of the outline's corners in landuse.json; also: of further pieces of the same square. from: the point the net is measured from.
  * nets: [direction in degrees from east to south, m from line to line, m of the first beside `from`]. wide: of a line, m. slabs: the fields are slabs and the lines setts, not the other way round.
  * edge: a point on the net's edge and the direction (x, z) that it lies in; beyond there are setts of the lines' colour alone.
  * greys: instead of lines, pieces of the lines' stone: [middle, half its size], across the direction of nets[0] and against it, m from `from`.
@@ -15,11 +15,11 @@ export const NETS = [
   { mid: [-826.2, 836], from: [-826, 836], nets: [[168, 7, 0]], field: [0.212, 0.188, 0.166], line: [0.262, 0.245, 0.222], wide: 0.38 }, // Järntorget: one field of setts, the lines hardly seen
   { mid: [-231.3, -374.7], from: [-200, -480], nets: [[92, 9.3, 4]], field: [0.268, 0.224, 0.197], line: [0.2, 0.178, 0.165], wide: 0.28 }, // the opera's quay
   // Götaplatsen, in the frame of landmarks-city/gotaplatsen.js: pale slabs with pieces of grey setts. The dark field round Poseidon is darkField() in street-surfaces.js.
-  { mid: [775.2, 1129.3], from: [805.49, 1173.34], nets: [[52.31, 1e4, 5e3]], field: [0.325, 0.318, 0.268], line: [0.215, 0.202, 0.196], slabs: true, wide: 1,
+  { mid: [772, 1135.9], also: [[785.0, 1106.0], [742.6, 1139.8]], from: [805.49, 1173.34], nets: [[52.31, 1e4, 5e3]], field: [0.325, 0.318, 0.268], line: [0.215, 0.202, 0.196], slabs: true, wide: 1,
     greys: [[-20.5, 48, 4.1, 4.9], [-0.2, 42.7, 19, 1.7], [0.2, 50.4, 0.95, 8], [0, 36.8, 1.05, 4.2], [10.6, 46.2, 6.1, 1.6], [5.6, 37.4, 1, 1.4], [-17, 70.5, 2.2, 1.3], [-23.5, 90.5, 4.3, 3.4], [-30.2, 65, 1.3, 12]] },
 ];
 /** Is this one of them? x, z: the mean of its corners, m */
-export const hasNet = (x, z) => NETS.some(({ mid }) => Math.hypot(x - mid[0], z - mid[1]) < 12);
+export const hasNet = (x, z) => NETS.some(({ mid, also = [] }) => [mid, ...also].some(([a, b]) => Math.hypot(x - a, z - b) < 12));
 
 const f = (v) => v.toFixed(4), vec = (...v) => `vec${v.length}(${v.map(f)})`;
 const family = ([deg, apart, first] = [0, 1e4, 5e3]) => { const t = (deg * Math.PI) / 180; return vec(-Math.sin(t), Math.cos(t), apart, first); }; // across the lines, then as in nets
