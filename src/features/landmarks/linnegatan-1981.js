@@ -16,7 +16,7 @@ import { at } from './school-jarntorget.js';
 import { on } from './two-bricks.js';
 
 const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), granite = (h) => paint(h, 'granite'), flat = (h) => paint(h, 0);
-const BRICK = brick('#ad7350'), BROWN = brick('#8f6450'), WHITE = plaster('#deddd3'), CREAM = flat('#ddd2ae'), SASH = flat('#3b2a27'), RED = sheet('#9d5347'), PIPE = flat('#43292a'), PLINTH = granite('#a29b90');
+const BRICK = brick('#a97b61'), BROWN = brick('#8a6a5a'), WHITE = plaster('#deddd3'), CREAM = flat('#ddd2ae'), SASH = flat('#3b2a27'), RED = sheet('#9d5347'), PIPE = flat('#43292a'), PLINTH = granite('#a29b90');
 const ORANGE = flat('#cf8142'), MAROON = flat('#6e3532'), SLAB = flat('#8d877f'), ROOFWHITE = sheet('#d9d8d2'), IRON = flat('#2b2a2b'), CELL = flat('#232a33'), PAVED = flat('#c9c4ba'), DARK = flat('#2a2524');
 const BANDS = [flat('#e4e1d8'), flat('#2f2c2c'), flat('#d9a02c'), flat('#7c2f2c')];
 

@@ -14,7 +14,7 @@ import { at, balcony } from './school-jarntorget.js';
 import { on } from './two-bricks.js';
 
 const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), granite = (h) => paint(h, 'granite'), flat = (h) => paint(h, 0);
-const YELLOW = brick('#cdb887'), BROWN = brick('#a8764f'), DARK = brick('#83523d'), LINE = brick('#9c6b4a'), WHITE = plaster('#e6e1d6'), RED = sheet('#8a4642'), SASH = flat('#5c2527'), PALE = flat('#e4e0da'), IRON = flat('#232527'), OAK = paint('#5a2f28', 'wood'), PIPE = flat('#6d3a2e');
+const YELLOW = brick('#cdb887'), BROWN = brick('#a37b61'), DARK = brick('#83523d'), LINE = brick('#9c6b4a'), WHITE = plaster('#e6e1d6'), RED = sheet('#8a4642'), SASH = flat('#5c2527'), PALE = flat('#e4e0da'), IRON = flat('#232527'), OAK = paint('#5a2f28', 'wood'), PIPE = flat('#6d3a2e');
 const STONE = granite('#8d8880'), SLAB = flat('#b9b2a6'), CHIMNEY = brick('#8d6a5e');
 
 // From the front's north end south along Linnégatan, along Majorsgatan, and round the back.

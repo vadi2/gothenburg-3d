@@ -14,8 +14,8 @@ import { at, balcony } from './school-jarntorget.js';
 import { on } from './two-bricks.js';
 
 const brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), granite = (h) => paint(h, 'granite'), flat = (h) => paint(h, 0);
-const REDS = brick('#b0623f'), BUFF = brick('#ad8058'), YELLOW = brick('#bd9c6c'), BROWN = brick('#75594b'), RUST = brick('#a35a40'), TAN = brick('#906a50');
-const WHITE = flat('#d8d4c8'), SASH = flat('#2c2b2c'), PANEL = flat('#4a494b'), ROOF = sheet('#a3484a'), PLINTH = granite('#a29b90'), IRON = flat('#242628'), SLAB = flat('#b5b1a8'), PIPE = flat('#5a2c2a'), DARK = flat('#221f20'), FIN = flat('#cfcabb'), PAVED = flat('#b9b4ab');
+const REDS = brick('#ab6d53'), BUFF = brick('#a88460'), YELLOW = brick('#b99f77'), BROWN = brick('#857166'), RUST = brick('#a0654f'), TAN = brick('#8d715b');
+const WHITE = flat('#d8d4c8'), SASH = flat('#2c2b2c'), PANEL = flat('#4a494b'), ROOF = sheet('#9b6062'), PLINTH = granite('#a29b90'), IRON = flat('#242628'), SLAB = flat('#b5b1a8'), PIPE = flat('#5a2c2a'), DARK = flat('#221f20'), FIN = flat('#cfcabb'), PAVED = flat('#b9b4ab');
 
 const O = [-885, 1470], L = ([x, z]) => [x - O[0], z - O[1]];
 /** The plan without the gables and the corner block: up along Linnégatan from the corner, round the yard, down the side street with its two steps of the roof. */
@@ -131,9 +131,9 @@ function build(p, f, drop) {
   S.forEach((e) => { patch(f, e, PLINTH, 0, e.len, -drop, 0.35, 0); patch(f, e, BROWN, 0, e.len, 0.35, BASE, 0); patch(f, e, REDS, 0, e.len, BASE, top, 0); });
   for (const e of [east, south, S[1]]) for (const y of BAND) f.block(...at(e, e.len / 2), ...e.n, e.len + 0.1, y + 0.03, y + 0.4, 0.05, WHITE);
   for (const [e, ts] of [[east, [1.9, 4.5]], [south, [1.7, 4.3]]]) { const Q = front(f, e); for (const t of ts) { axis(Q, t, SINGLE, 8); arch(Q, t, 1.35); } }
-  const curve = [[-0.3, 0], [-0.22, 0.45], [0.15, 1.05], [0.75, 1.5], [1.5, 1.72]], ringOf = (d) => p.grow(CORNER, -d);
+  const curve = [[-0.3, 0], [-0.24, 0.55], [0.1, 1.2], [0.7, 1.75], [1.4, 2.05]], ringOf = (d) => p.grow(CORNER, -d);
   for (let i = 0; i + 1 < curve.length; i++) f.slope(ringOf(curve[i][0]), ringOf(curve[i + 1][0]), top + curve[i][1], top + curve[i + 1][1], ROOF);
   f.band(CORNER, top - 0.14, top, 0.3, ROOF);
-  const deck = ringOf(1.5); f.walls(deck, top + 1.7, top + 2.5, ROOF); p.prism(p.grow(deck, 0.12), top + 2.44, top + 2.56, ROOF, PAVED);
+  const deck = ringOf(1.4); f.walls(deck, top + 2.03, top + 2.5, ROOF); p.prism(p.grow(deck, 0.12), top + 2.44, top + 2.56, ROOF, PAVED);
   for (const e of loop(deck)) { rod(g, [e.a[0], top + 3.4, e.a[1]], [e.b[0], top + 3.4, e.b[1]], 0.025, IRON); rod(g, [e.a[0], top + 3, e.a[1]], [e.b[0], top + 3, e.b[1]], 0.015, IRON); for (let k = 0; k < 3; k++) { const [x, z] = at(e, (e.len * k) / 3); rod(g, [x, top + 2.5, z], [x, top + (k ? 3.4 : 3.65), z], 0.025, IRON); } }
 }
