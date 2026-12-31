@@ -11,7 +11,7 @@
 //                             line: { n, box, ink, ways: [{ to }, { to }] }, of public/data/tram-lines.json; way: 0 or 1, it goes to line.ways[way].to
 //   ctx.trams.lines           all lines, as above
 //   ctx.trams.platforms       [[x, y, letter]]: where trams stop, decimetres, y to the north
-//   ctx.trams.rounds          the way of each line: [{ n, len, steps }], see trams/lines.js
+//   ctx.trams.rounds          the way of each line: [{ n, len, steps, junctions }], see trams/lines.js and trams/junctions.js
 //   ctx.trams.onBell(fn)      fn({ x, z, reason: 'depart' | 'warning', tram }) - the bell hook
 //                             (nearby bells also ring through ctx.audio.tramBell when the audio feature is there)
 //   ctx.trams.at(x, z, pad)   the tram car covering a point, or null
@@ -26,7 +26,7 @@ import { bodyGeometry, dress } from './people-body.js';
 import { createBoarding } from './trams/boarding.js';
 import { ADVERTS, advertTexture } from './trams/adverts.js';
 import { farTracks, tramsBeyond } from './trams/beyond.js';
-import { clearJunction, findJunctions } from './trams/junctions.js';
+import { clearJunction, findJunctions, touches } from './trams/junctions.js';
 import { rounds as roundsOf, wayAt } from './trams/lines.js';
 import { CAST_LIGHT, HANDED_OVER, HANDOVER, isRaised, lightFromAbove } from '../core/ground-light.js';
 
@@ -238,11 +238,7 @@ export default {
     /** Free track (m) in front of the tram: other trams, junctions to give way at, cars, the bike. */
     function clearAhead(t) {
       let free = clearJunction(t, trams, LOOKAHEAD);
-      const near = [];
-      for (const o of trams) {
-        if (o === t || o.state === 'away' || Math.hypot(o.x - t.x, o.z - t.z) > LOOKAHEAD + 2 * LENGTH) continue;
-        near.push(o);
-      }
+      const near = trams.filter((o) => o !== t && o.state !== 'away' && Math.hypot(o.x - t.x, o.z - t.z) <= LOOKAHEAD + 2 * LENGTH);
       const p = ctx.mode === 'ride' ? ctx.player.position : null;
       const bike = p && Math.hypot(p.x - t.x, p.z - t.z) < LOOKAHEAD + LENGTH;
       // Cars give way to trams (traffic.js), but one in a queue may stand across the track, or drive ahead on it.
@@ -670,6 +666,7 @@ export function buildNetwork(segments, extent, { pieces, open } = { pieces: [], 
     grid.insert([ax, az, bx, bz, e, e.cum[i / 2]], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
   }
   findCrossings(grid);
+  findSqueezes(keep);
   return { edges: keep, stopCount, grid };
 }
 
@@ -677,17 +674,37 @@ export function buildNetwork(segments, extent, { pieces, open } = { pieces: [], 
 function findCrossings(grid) {
   for (const cell of grid.map.values()) for (let i = 1; i < cell.length; i++) for (let j = 0; j < i; j++) {
     const p = cell[i], q = cell[j], e = p[4], f = q[4];
-    if (e === f || f.a === e.a || f.b === e.b || f.a === e.b || f.b === e.a) continue; // meeting at a switch: junctions.js sees that
+    if (e === f || e.single === f) continue;
     const dx = p[2] - p[0], dz = p[3] - p[1], ux = q[2] - q[0], uz = q[3] - q[1], det = dx * uz - dz * ux;
     if (Math.abs(det) < 1e-6) continue;
     const t = ((q[0] - p[0]) * uz - (q[1] - p[1]) * ux) / det, u = ((q[0] - p[0]) * dz - (q[1] - p[1]) * dx) / det;
     if (t < 0 || t > 1 || u < 0 || u > 1) continue;
     const l = Math.hypot(dx, dz), m = Math.hypot(ux, uz), half = Math.min(40, 3.2 * l * m / Math.abs(det)); // shallow angle, long stretch
     const s = p[5] + t * l, v = q[5] + u * m;
+    if ([[e.a, s], [e.b, e.len - s]].some(([node, d]) => d < 5 && ((f.a === node && v < 5) || (f.b === node && f.len - v < 5)))) continue; // meeting at a switch: junctions.js sees that
     if (e.crossings.some((c) => c.other === f && Math.abs((c.from + c.to) / 2 - s) < 5)) continue; // seen in another cell
     const place = {};
     e.crossings.push({ place, other: f, from: s - half, to: s + half });
     f.crossings.push({ place, other: e, from: v - half, to: v + half });
+  }
+}
+
+/** Tracks of opposite ways that leave the same node side by side, closer than two trams are wide: only one tram there too. */
+function findSqueezes(edges) {
+  for (const e of edges) for (const f of edges) {
+    if (f.a !== e.b || f === e.single) continue;
+    const [ax, az, bx, bz] = e.pts.subarray(-4), [cx, cz, dx, dz] = f.pts;
+    if ((bx - ax) * (dx - cx) + (bz - az) * (dz - cz) > 0) continue; // f goes on where e ends
+    let d = 0;
+    for (let k = e.cum.length - 1; d < Math.min(e.len, f.len, 90); d++) {
+      while (k > 1 && e.cum[k - 1] > e.len - d) k--;
+      const [px, pz, qx, qz] = e.pts.subarray(2 * k - 2, 2 * k + 2), u = (e.len - d - e.cum[k - 1]) / (e.cum[k] - e.cum[k - 1]);
+      if (!touches(f.pts, px + (qx - px) * u, pz + (qz - pz) * u, 2.6)) break;
+    }
+    if (d < 3) continue;
+    const place = {};
+    e.crossings.push({ place, other: f, from: e.len - d, to: e.len });
+    f.crossings.push({ place, other: e, from: 0, to: d });
   }
 }
 
