@@ -35,6 +35,7 @@ PAVED = 0.3                # of the terrain's map of paved ground, 0 to 1: below
 GREEN, STRAW, RED = 0.035, 0.2, 0.1  # (green - the mean of red and blue), (red - blue) and (red - green), each as a share of the brightness: grass, dry grass, and less red than bare earth or setts
 LIGHT = 0.13, 0.62         # brightness: darker the photo tells nothing, lighter is a roof or a wall
 LEAST = 25                 # m2
+SEAM = 1.2                 # m: half the width of a strip of paving between two lawns that is no path, only the gap between two outlines
 USES = {"residential", "commercial", "retail", "industrial", "construction", "brownfield", "greenfield", "railway", "school", "university", "education", "religious", "kindergarten"}  # say what a place is for, not what lies there
 
 
@@ -66,9 +67,15 @@ def main(raw, data):
     side = lambda s: (s["w"] / 20 + 0.3 if s.get("w") else 0.9 if s["c"] in ON_FOOT else 2.2) if s["c"] in WALKS and not (s["c"] == "service" and s.get("n")) else (s["w"] / 10 if s.get("w") else WIDE.get(s["c"], 7)) / 2 + PAVEMENT
     layers = {"streets": [g.buffer(side(s)) for s, g in segments], "houses": [shape(b) for b in load("buildings")["buildings"]],
               "water": [shape(w) for w in load("water")["water"] if w.get("r")]}
+    taken = shapely.STRtree(layers["streets"] + layers["houses"] + layers["water"] + kept)
+    grass = shapely.STRtree([shape(o) for o in rest if o["c"] == "grass"])
     laid = []
     for name, places in PLACES.items():
-        found = shapely.get_parts(shapely.union_all([g for x, z in places for g in lawns(raw, data, x, z, kept, layers)], grid_size=0.1))
+        found = shapely.union_all([g for x, z in places for g in lawns(raw, data, x, z, kept, layers)])
+        beside = grass.geometries[grass.query(found, predicate="dwithin", distance=2 * SEAM)]
+        others = shapely.union_all(taken.geometries[taken.query(found.buffer(2 * SEAM), predicate="intersects")])
+        joined = shapely.union_all([found, *beside]).buffer(SEAM, join_style="mitre").buffer(-SEAM, join_style="mitre")
+        found = shapely.get_parts(shapely.set_precision(joined.intersection(found.buffer(2 * SEAM)).difference(others), 0.1))
         found = [g for g in found if g.geom_type == "Polygon" and g.area >= LEAST]
         print(f"{name}: {len(found)} pieces, {sum(g.area for g in found):.0f} m2")
         laid += found
