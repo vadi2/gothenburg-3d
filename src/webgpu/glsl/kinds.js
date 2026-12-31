@@ -52,7 +52,7 @@ export const PATCHES = [
   ['vec4 cardSun = ', [['#ifdef SUN_COLOR\n    vec3 to = SUN_DIRECTION', '#endif', `gThin = 2.0; vec3 sun_ = SUN_DIRECTION * mat3(viewMatrix); gBack = max(0.0, cardSun.a * 2.0 - 0.4 + dot((cardSun.rgb - 0.5) * 3.2, vec3(vTurn.x * sun_.x + vTurn.y * sun_.z, sun_.y, vTurn.x * sun_.z - vTurn.y * sun_.x)));
   { vec3 w_ = (cardSun.rgb - 0.5) * 3.2; normal = normalize(mat3(viewMatrix) * (vec3(vTurn.x * w_.x - vTurn.y * w_.z, w_.y + 0.2, vTurn.y * w_.x + vTurn.x * w_.z) + 1e-4)); }`, 'span']]],
   // The leaves of trees near by are painted darker the further inside the crown they are, down to a fifth. Here that shade is traced: only a little of the paint stays (vertex shader of the close-up model; in the near one `color` is the hue).
-  ['if (aUv.x >= 0.0 && dot(aOut, toEye)', [['if (abs(iKind.x - 0.4) < 0.05) vColor.rgb', 'vColor.rgb *= mix(1.0, (0.45 + 0.55 * color.r) / max(color.r, 0.1), max(vLeaf.w, 0.0));\nif (abs(iKind.x - 0.4) < 0.05) vColor.rgb']]],
+  ['if (aUv.x >= 0.0 && dot(aOut, toEye)', [['if (abs(iKind.x - 0.4) < 0.05) vColor.rgb', 'vColor.rgb *= mix(1.0, (0.7 + 0.3 * color.r) / max(color.r, 0.1), max(vLeaf.w, 0.0));\nif (abs(iKind.x - 0.4) < 0.05) vColor.rgb']]],
   // A card of leaves seen at a flat angle draws its leaves out into streaks. The game drops it when it is nearly edge-on; here it thins out before, leaf by leaf.
   ['if (covered(leaf.a) < 0.5) discard;', [['normalize(vViewPosition))) < 0.2) discard;', 'normalize(vViewPosition))) < 0.2 + 0.35 * piece(vLeaf.xyz)) discard;']]],
   // Houses: buildings/facade-shader.js. A pane is dark inside, lit at night, and mirrors by itself; frames and walls do not.
