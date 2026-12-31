@@ -7,7 +7,7 @@ const LEAST = 16384; // bytes; fewer are not worth it
 const TIMES = 2;     // that an array is folded at most: who asks again and again shall have it
 
 /** Both are for what never changes:
- *  keep(geometry): from their first upload on, only the graphics card has its numbers. Call it before it is drawn. Not for what is read while riding (userData.read): the
+ *  keep(geometry, folds): from their first upload on, only the graphics card has its numbers. Call it before it is drawn. folds = false: it does not wait folded. Not for what is read while riding (userData.read): the
  *  page stops until the card has answered. Who writes through a subarray keeps the array itself too, else what they wrote is lost.
  *  again(geometry): somebody has read them and is done; without a geometry, everybody is, and whatever is asked for from now on stays.
  *  unfold(geometry): it will be drawn soon, so what is folded of it is made now, not in the frame that shows it.
@@ -68,19 +68,19 @@ export function oneCopy(gl) {
     });
     return true;
   }
-  function watch(name, a, binding) {
+  function watch(name, a, binding, folds) {
     const own = a.data ?? a; // three.js uploads the common array of interleaved numbers
     if (known.has(own)) return; // first: below, its array would come back from the card
     if (a.isInstancedBufferAttribute || own.version || own.usage !== gl.STATIC_DRAW || Object.hasOwn(own, 'onUploadCallback')) return; // it changes, or somebody else waits for its upload
     if (own.array.byteLength < LEAST) return;
     known.add(own);
-    if (folding) waiting.set(own, [name, own.stride ?? own.itemSize, TIMES]);
+    if (folding && folds) waiting.set(own, [name, own.stride ?? own.itemSize, TIMES]);
     own.onUpload(() => { delete own.onUploadCallback; release(own, gl.getParameter(binding)); });
   }
   return {
-    keep({ attributes, index }) {
-      for (const name in attributes) watch(name, attributes[name], gl.ARRAY_BUFFER_BINDING);
-      if (index) watch('index', index, gl.ELEMENT_ARRAY_BUFFER_BINDING);
+    keep({ attributes, index }, folds = true) {
+      for (const name in attributes) watch(name, attributes[name], gl.ARRAY_BUFFER_BINDING, folds);
+      if (index) watch('index', index, gl.ELEMENT_ARRAY_BUFFER_BINDING, folds);
     },
     again(geometry) {
       if (!back) return;

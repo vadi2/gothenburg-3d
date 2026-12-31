@@ -15,11 +15,11 @@
 //     sea: how high its y = 0 lies above the sea, in m, for a model of measured heights: it then stays where it is when the ground at its door changes,
 //     keep: height in dm = the outline stays in the list of buildings, for its shops and passages, and only is not extruded }
 // Local frame: metres, +x along `heading` (degrees counter-clockwise from east), +z out of the main front, y = 0 at the door.
-// A worker shapes the models (core/worker-landmarks.js), two seconds of work, while the main thread goes on with the rest of the city.
+// When the site is published, the models are made once (core/near-pieces.js); without that a worker shapes them (core/worker-landmarks.js), two seconds of work, while the main thread goes on with the rest of the city.
 // landmarks-ready.js waits for them before the first feature that looks where their steps are.
 import { onLookout } from '../landmarks/lookout-court.js';
 import { createSites, SEA } from '../core/landmark-kit.js';
-import { toAttribute } from '../core/pack-geometry.js';
+import { createPiece, geometryOf, piecesOf } from '../core/near-pieces.js';
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { heightField } from '../core/height-field.js';
@@ -107,26 +107,40 @@ export default {
 
     let triangles = 0;
     const made = new Map();
-    const mesh = ({ attributes, index, sphere: [x, y, z, r], ...rest }) => {
-      const geometry = new THREE.BufferGeometry();
-      for (const name in attributes) geometry.setAttribute(name, toAttribute(THREE, attributes[name]));
-      if (index) geometry.setIndex(new THREE.BufferAttribute(index, 1));
-      geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, y, z), r);
+    const mesh = ({ attributes, index, sphere, ...rest }) => {
+      const geometry = geometryOf({ attributes, index, sphere });
       triangles += (geometry.index ?? geometry.attributes.position).count / 3;
       return { ...rest, geometry };
     };
-    ctx.landmarksReady = modeller.model({ jobs, grid, quality: ctx.quality }, (one) => made.set(one.i, one)).then(() => {
+    const near = (a, b) => Math.abs(a - b) < 0.01;
+    /** The finished house of a job, if it stands where the job wants it: { house, details, bays, panes, piece }. */
+    const ready = (job, h) => {
+      if (!h || !['x', 'z', 'rot', 'level'].every((k) => near(h[k], job[k]))) return null;
+      const piece = createPiece(h.file, h.parts, () => modeller.again(job, grid, ctx.quality));
+      const [house, details = null] = h.parts.map((part, k) => { triangles += part.triangles; return { ...part, geometry: piece.geometries[k] }; });
+      return { i: job.i, house, details, bays: h.bays, panes: h.panes, piece: h.file && piece };
+    };
+    ctx.landmarksReady = piecesOf().then((finished) => {
+      const missing = jobs.filter((job) => { const h = ready(job, finished.get(job.i)); if (h) made.set(job.i, h); return !h; });
+      ctx.stats.landmarkBuildingsFetched = jobs.length - missing.length;
+      return modeller.model({ jobs: missing, grid, quality: ctx.quality, keep: !!globalThis.__keepHouse && !finished.size }, ({ kept, ...one }) => { made.set(one.i, one); if (kept) globalThis.__keepHouse(kept); });
+    }).then(() => {
       const broken = [];
       for (const { i, x, z, rot } of jobs) { // in the order of the list, whichever way they came
-        const { name } = houses[i], { house, details, bays, panes, error } = made.get(i);
+        const { name } = houses[i], { house, details, bays, panes, error, piece } = made.get(i);
         made.delete(i); // ctx.terraceAt keeps the map, and with it over 100 MB that are merged into the city by then
         if (error) { broken.push(name); console.error(`[landmarks-buildings] ${name}: ${error}`); continue; }
         if (bays.length) (ctx.modelBays ??= []).push(...bays); // shops.js opens shops in them
         if (panes.length) (ctx.modelPanes ??= []).push(...panes.map((q) => ({ ...q, of: name }))); // and puts rooms behind these
-        const m = place(name, x, z, rot, mesh(house));
+        const put = (part, k, ...rest) => {
+          const m = place(k ? `${name}, details` : name, x, z, rot, part.geometry ? part : mesh(part), ...rest);
+          if (piece) Object.assign(m.userData, { piece, shape: piece.far[k] ?? undefined });
+          return m;
+        };
+        const m = put(house, 0);
         m.userData.house = true; // for the rays of src/webgpu/
         if (houses[i].deck) m.userData.terrace = true; // people and bikes use its floor
-        if (details) place(`${name}, details`, x, z, rot, mesh(details), m).userData.house = true;
+        if (details) put(details, 1, m).userData.house = true;
       }
       noGrass(bare);
       ctx.stats.landmarkBuildings = group.children.length;
@@ -186,5 +200,10 @@ function startWorker() {
       for (const one of job.jobs) if (!have.has(one.i)) each({ i: one.i, ...modelHouse(one, heightAt, job.quality) });
     }
   };
-  return { list, model };
+  /** One house more, on the main thread: its fine shapes, as near-pieces.js wants them. */
+  const again = async (job, grid, quality) => {
+    const { modelHouse } = await import('../landmarks/houses.js'), { house, details } = modelHouse(job, grid ? heightField(grid).heightAt : () => 0, quality);
+    return [house, details];
+  };
+  return { list, model, again };
 }

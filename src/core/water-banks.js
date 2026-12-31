@@ -161,12 +161,12 @@ async function draw(ctx, water, pause, until, { COLS, ROWS, X0, Z0 }) {
 
   /** The hand-built houses (landmark-kit.js), which are not among the others: each in the colour most of its walls have. */
   async function landmarks() {
-    const models = [];
+    const models = [], shape = (m) => m.userData.shape ?? m.geometry; // near-pieces.js: the fine one may not be there
     let since = performance.now();
     const rest = async () => { if (performance.now() - since > 8) { await pause(); since = performance.now(); } };
-    ctx.scene.traverse((m) => { if (m.isMesh && m.userData.farVersion && m.geometry.attributes.aKind && m.geometry.attributes.color) models.push(m); });
+    ctx.scene.traverse((m) => { if (m.isMesh && m.userData.farVersion && shape(m).attributes.aKind && shape(m).attributes.color) models.push(m); });
     for (let k = models.length - 1; k >= 0; k--) {
-      const m = models[k], g = m.geometry, p = g.attributes.position.array, tint = g.attributes.color, kinds = g.attributes.aKind.array, ix = g.index?.array;
+      const m = models[k], g = shape(m), p = g.attributes.position.array, tint = g.attributes.color, kinds = g.attributes.aKind.array, ix = g.index?.array;
       m.updateWorldMatrix(true, false);
       if (!g.boundingSphere) g.computeBoundingSphere();
       const { center, radius } = g.boundingSphere.clone().applyMatrix4(m.matrixWorld), e = m.matrixWorld.elements;
