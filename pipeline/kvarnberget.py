@@ -3,7 +3,7 @@
 Until the station of Västlänken was dug the street lay on a bank 4 to 5 m up, and went down to the south-west: the city's aerial photo of 2015 shows its wall and the grass below,
 and the scan of 2022 still has the rim of the pit at that height. Between them the scan has the pit itself, which real_ground.py fills to the level of the low land: the street came
 to lie at 0.9 m, at the foot of a cliff on which no stair fits. In terrain-fine.bin this raises the street and what lies between it and the rock, and cuts the rock back below the stair.
-South-west of there the scan has a ridge of the building site, 5 m high and 60 m long, between the two new tunnels: heap() takes it away.
+South-west of there the scan has a ridge of the building site, 5 m high and 60 m long, over and beside the new tunnels: heap() takes it away.
 In roads.json it gives the stair its real line and width (src/landmarks/kvarnberget-stair-plan.js). A second run changes nothing. level_streets.py runs ground() and heap() before its last step.
 
 Usage: python3 -I pipeline/kvarnberget.py public/data
