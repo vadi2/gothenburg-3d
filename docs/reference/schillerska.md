@@ -23,3 +23,8 @@ Walls round the square from a panorama of all fronts and seven street views (s);
 | West side of Viktoriagatan, north from Vasagatan: (-12,970), (-12,949), (-26,930) | Yellow stone with heavy hoods over a grey cellar; pale pink; white (s) | |
 | Corner of Vasagatan east of the church (106,942), in `vasaplatsen.js` | Pale stone below, red brick between pale courses above (s) | How far up the stone goes |
 | All other houses: Viktoriagatan, Aschebergsgatan (those on Engelbrektsgatan: [gotabergsgatan.md](gotabergsgatan.md)) | Roofs (o) | **Colour of the street fronts**: cream, white or pale yellow in turn, as most of the street has it. Their eaves are measured (h) |
+
+## The car park on the square (T42)
+Read off the city's aerial photo of 2025 (CC0), to about half a metre. Two double rows of cars run down its middle. On either side lies a strip of lawn with trees along the street, crossed by one paved path, and on the lawn stand broad
+clipped hedges, six in the sun on each side and more in the shade of the school: some 6.5 m long and 2 m wide, 1.3 to 1.5 m high by their shadows, still brown in April, so beech or hornbeam (a). The southern ends are paved in reddish stone.
+*Game*: `src/yards/vasagatan-square.js`, `pipeline/seen_ground.py`, `pipeline/traced_bays.py`. The eastern pair of rows stands 0.8 m too far east, because the map's middle lane does.
