@@ -108,7 +108,7 @@ function ochre(p, f, drop) {
 
 /** White plaster, four floors, a red sheet mansard with dormers over every second window. */
 function white(p, f, drop) {
-  const WALL = plaster('#ebe3d3'), TRIM = plaster('#d9cfba'), JOINT = plaster('#aaa08e'), FOOT = stone('#b9b2a4'), SASH = wood('#5f5049'), RED = metal('#93504c');
+  const WALL = plaster('#ebe3d3'), TRIM = plaster('#d9cfba'), JOINT = plaster('#aaa08e'), FOOT = stone('#b9b2a4'), SASH = wood('#5f5049'), RED = metal('#ac7162');
   const ring = [[22.5, -35.7], [3.4, -30], [1.1, -27.2], [-0.6, -0.8], [12.2, -4.5], [13.3, -17.9], [15.3, -20.2], [25.9, -24.2]], all = edges(ring), EAVE = 16.4, TOP = 19, SILL = [2, 5.6, 9.1, 12.7], B = 1.3;
   f.walls(ring, -drop, B, FOOT); f.walls(ring, B, EAVE, WALL); f.band(ring, B, B + 0.12, 0.06, FOOT);
   const o = { frame: TRIM, bar: SASH, bars: [1, 1], fw: 0.15, out: 0.06 };

@@ -38,7 +38,7 @@ function horn(f, x, z, y, dx, dz, hex, gold) {
 /** Otterhall. +z looks north-west over the river; y = 0 is the street, 66 m below the edge of the roof. */
 function otterhall(p, f, drop) {
   const BODY = metal('#5b6765'), SIDE = metal('#525c5e'), RIB = metal('#7d9089'), RIB2 = metal('#6d807a'), DARK = metal('#40494a'), PANEL = metal('#8fa5a7'), CORNICE = metal('#616f6b'), SEAM = paint('#3f4c49', 0),
-    SHEET = metal('#8f989b'), PALE = metal('#a3b3a6'), RED = metal('#a5605a'), GOLD = paint('#c79a45', 'gold'), WHITE = paint('#d8d9d3', 0);
+    SHEET = metal('#6f818a'), PALE = metal('#a3b3a6'), RED = metal('#a5605a'), GOLD = paint('#c79a45', 'gold'), WHITE = paint('#d8d9d3', 0);
   const FOOT = 17, SHOULDER = 58, EAVE = 65, TOP = 66, W = 5.6, BACK = -27, ROWS = Array.from({ length: 11 }, (_, i) => 56.2 - i * 3.4); // sills of the rows under the shoulder
   const ring = [[-4.4, -34.6], [4.7, -34.8], [8.3, -30.4], [8.2, -1.7], [W, -1.7], [W, 0], [-W, 0], [-W, -2], [-9.9, -2], [-10.5, -20.7], [-7.9, -20.7], [-7.9, -30.9]], all = edges(ring);
   const [south, corner, west, flankR, , front, , flankL, east, , east2, south2] = all, o = { frame: WHITE, bar: WHITE, fw: 0.07, out: 0.03, depth: 0.12, bars: [1, 0], lit: 0.4 };

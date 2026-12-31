@@ -1,15 +1,16 @@
 // The old city library on Vasagatan, 1900 by Hans Hedlund, lengthened to the east in 1926 by Björner Hedlund: granite and rough limestone
 // below, orange brick with bands of limestone above, huge round-arched reading-room windows, an entrance between two bowed bays under
 // a terrace, a stone balustrade with acorns. Outline from the map; heights and the east end from the architects' elevation of 1924 (it has a
-// scale bar), the rest from photos in the owner's care plan (all looked at only). Guesses: the axes of the north side (from a slanting photo),
-// the short wall in the north-west, the flat roof. Left out: the escape stairs in the north, where the map has a path along the wall.
+// scale bar), the rest from photos in the owner's care plan, the roof's colour and what stands on it from the city's aerial photo of 2025 (all
+// looked at only). Guesses: the axes of the north side (from a slanting photo), the short wall in the north-west, how high things
+// stand on the roof. Left out: the escape stairs in the north, where the map has a path along the wall.
 // Local frame: x along Vasagatan from the south-west corner, z towards the street.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { edges, lid, wall } from './facade.js';
 
 const BRICK = paint('#b07a62', 'brick'), ROUGH = paint('#a29d91', 'granite'), ROCK = paint('#a59f92', 0), ROCK2 = paint('#9a9385', 0), ROCK3 = paint('#aaa497', 0), STONE = paint('#b4ac9c', 0), STONE2 = paint('#a69e8e', 0), BAND = paint('#ada595', 0), PLINTH = paint('#8a837a', 0), JOINT = paint('#92866f', 0), MARBLE = paint('#b9ab91', 0), CARVED = paint('#a39478', 0);
-const MOSS = paint('#827c6e', 0), TILE = paint('#b18d54', 0), TILE2 = paint('#7f5a35', 0), LEAD = paint('#80898c', 0), ROOF = paint('#87908f', 0), WOOD = paint('#7d5240', 0), DOOR = paint('#8a5a34', 'wood'), DARK = paint('#2b2a28', 0), IRON = paint('#25282a', 0), PIPE = paint('#6d5a4c', 0), COPPER = paint('#7da08f', 0), GLOBE = paint('#e6e3d8', 42), SETTS = paint('#a99a87', 0), HEDGE = ['#46582f', '#55693a', '#3a4a29'].map((h) => paint(h, 0));
+const MOSS = paint('#827c6e', 0), TILE = paint('#b18d54', 0), TILE2 = paint('#7f5a35', 0), LEAD = paint('#80898c', 0), ROOF = paint('#a0afb5', 0), WOOD = paint('#7d5240', 0), DOOR = paint('#8a5a34', 'wood'), DARK = paint('#2b2a28', 0), IRON = paint('#25282a', 0), PIPE = paint('#6d5a4c', 0), COPPER = paint('#7da08f', 0), GLOBE = paint('#e6e3d8', 42), SETTS = paint('#a99a87', 0), HEDGE = ['#46582f', '#55693a', '#3a4a29'].map((h) => paint(h, 0));
 
 const L = 51.3, D = -18.6, N1 = -20.9, X0 = 6.5, X1 = 32.3, OLD = 38; // OLD: where the house of 1900 ends on the street
 const MAIN = [[0, 0], [L, 0], [L, D], [X1, D], [X1, N1], [X0, N1], [X0, D], [0, D]];
@@ -158,10 +159,14 @@ function library(p, f, drop, ground) {
   f.band(MAIN, CORNICE - 0.15, CORNICE + 0.12, 0.16, STONE); f.band(MAIN, CORNICE + 0.12, CORNICE + 0.42, 0.36, STONE2); f.band(MAIN, CORNICE + 0.42, RAIL - 0.08, 0.62, STONE); f.band(MAIN, RAIL - 0.08, RAIL + 0.06, 0.7, LEAD); lid(f, [[0, 0], [L, 0], [L, D], [0, D]], [L / 2, D / 2], RAIL + 0.05, ROOF); lid(f, [[X0, D], [X1, D], [X1, N1], [X0, N1]], [19, -19.8], RAIL + 0.05, ROOF);
   const rail = (e, a, b, open) => parapet(p, e, ...span(e, a, b), open); for (const [a, b] of [[0.6, 6.9], [7.7, 12.6], [13.4, 25], [25.8, 30.8], [31.6, OLD - 0.4]]) rail(S, a, b, true); rail(S, OLD + 0.4, L - 0.6, false); rail(E, -0.6, D + 0.6, false); rail(NE, X1, L - 0.6, false); for (const [a, b] of [[X0 + 0.6, 8.9], [9.7, 15.5], [16.3, 22.5], [23.3, 29.1], [29.9, X1 - 0.6]]) rail(NO, a, b, true); rail(NW, 0.6, X0, false); rail(W, -0.6, D + 0.6, true); parapet(p, step, 0.2, step.len, false); parapet(p, side, 0.2, side.len, false);
   for (const [x, z] of [[0, 0], [L, 0], [L, D], [0, D], [X0, N1], [X1, N1]]) acorn(f, x, z); for (const [x, z] of [[7.3, -0.18], [13, -0.18], [25.4, -0.18], [31.2, -0.18], [OLD, -0.18], [9.3, N1 + 0.18], [15.9, N1 + 0.18], [22.9, N1 + 0.18], [29.5, N1 + 0.18]]) knob(f, x, z);
-  p.box(3, 1.4, 2.4, LEAD, 30, RAIL + 0.7, -9); p.box(5, 0.6, 2, LEAD, 14, RAIL + 0.35, -10);
+  for (const [x, z, w, h, d, hex] of ON_ROOF) p.box(w, h, d, hex, x, RAIL + 0.05 + h / 2, z);
   for (const [e, x] of [[S, 12.2], [S, 26.45], [NO, 15.95], [NO, 22.85], [W, -0.9], [W, D + 0.9]]) { const t = at(e, x); f.drain(e, t, e === S ? UP + 0.1 : 0, CORNICE - 0.3, { out: 0.14, hex: PIPE }); f.block(...on(e, t), ...e.n, 0.42, CORNICE - 0.75, CORNICE + 0.1, 0.5, COPPER); }
   for (const h of HEDGES) hedge(p, f, ground, ...h);
 }
+// What stands on the roof: [x, z, width, height, depth, colour]. A stack, vents, a hatch, the housings and pipes of the plant.
+const PALE = paint('#c3c8c4', 0), ON_ROOF = [[7.3, -11.7, 1.4, 3, 1.4, PALE], [9.3, -9.5, 1.3, 1.3, 1, LEAD], [7.3, -7.8, 1.1, 0.8, 1, PALE], [18.3, -16, 1.5, 1.5, 1.4, LEAD], [18.3, -12.4, 1.5, 1.3, 1.5, LEAD],
+  [32, -13.4, 1.7, 1.8, 2.4, PALE], [34, -13.4, 1.5, 1.8, 2.4, PALE], [36, -13.2, 1.6, 2.2, 3, LEAD], [38, -12.8, 1.5, 2.2, 2.8, PALE], [34, -9, 2.8, 1.2, 1.6, PALE], [30.7, -8.8, 1.3, 1.6, 1.4, LEAD],
+  ...[32.9, 33.4, 33.9, 34.4].map((x) => [x, -4.8, 0.3, 0.35, 6.4, LEAD]), [41, -12, 4, 0.2, 5.6, LEAD], [44.2, -12, 1.4, 2.4, 1.3, PALE]];
 const LAMPS = [[14.35, 4.1], [24.1, 4.1]], HEDGES = [[0.4, 11, 1.4, 2.4], [27.6, 50.6, 1.4, 2.4]], box = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
 export default [{ name: 'Old city library', at: [-293, 1031], origin: [-318.9, 1039.4], heading: -3.7, door: [MIDDLE, 4], build: library, fine: true, solids: [box(MIDDLE - 2.5, MIDDLE + 2.5, 2, 3.7), ...LAMPS.map(([x, z]) => box(x - 0.45, x + 0.45, z - 0.45, z + 0.45)), ...HEDGES.map(([a, b, c, d]) => box(a, b, c, d))] }];
