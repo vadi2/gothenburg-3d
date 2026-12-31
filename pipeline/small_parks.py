@@ -422,9 +422,11 @@ def main(raw="data-raw", data="public/data"):
             raise SystemExit(f"no playground begins at {corner}, nor at its new outline")
         o |= {"r": [flat(shape)]} if shape else {"c": "grass"}
     for corner, shape in OUTLINES.items():
-        for o in layer["landuse"]:
-            if o["c"] in ("grass", "plaza"):
-                o["r"] = [flat(shape) if corner in zip(r[::2], r[1::2]) else r for r in o["r"]]
+        found = [(o, i) for o in layer["landuse"] if o["c"] in ("grass", "plaza") for i, r in enumerate(o["r"]) if corner in zip(r[::2], r[1::2])]
+        if not found:
+            raise SystemExit(f"no lawn or square has a corner at {corner}")
+        for o, i in found:
+            o["r"][i] = flat(shape)
     new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND, ("plaza", paving, haga["r"][0]), *FJARDING, *CRUSHED, *YARDS, *BOTANISKA, *(("flowerbed", p) for p in SOWN)]
     ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
     in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]
