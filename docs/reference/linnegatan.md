@@ -124,3 +124,6 @@ Towards the square a row of clipped round trees behind a low fence, half as high
 *Game*: built as a model since 26 December (T47), `src/features/landmarks/backebron.js`; guesses at the head of that file.
 
 **The crossing itself** (same photo): traffic islands of **small grey setts with granite kerbs**, blue round arrows, yellow and blue striped posts, a sign post, grey litter bins, a field of pale slabs in the road. In the game the islands are lawn with daisies and the road between them is one wide empty field of asphalt.
+
+**The nursery in the yard of the southern block** (-794,1544), from the aerial photo of 2025 and the city's base map: eight sides, pale green sheet that slopes to all of them, four small dark hatches round the top, eaves 18.8 m above
+the sea. South of it a court of slabs, 13 by 25 m, with a railing round a square of reddish ones (`src/yards/linnegatan-nursery.js`). Its red boards are a guess; the white wall along the court's western edge is not built.

@@ -11,9 +11,11 @@ import { SLABS } from '../bridges/moat.js';
 import { CANAL_BOATS } from '../landmarks/rosenlund-canal.js';
 import { onNewEdge } from '../landmarks/flood-wall.js';
 import { atTourBoats } from '../landmarks/moat-boat.js';
+import { inMarina } from '../landmarks/bommen-marina.js';
 import { byFerry } from '../landmarks/majnabbe-ferry.js';
 import { byPassengerBoats } from '../landmarks/passenger-boats.js';
 import { byBooms } from '../bridges/dock-booms.js';
+import { BASIN_BERTHS, inBasin } from '../bridges/ringon-basin.js';
 import { BERTHS as BY_HOUSEBOATS, byHouseboats } from '../landmarks/ringon-houseboats.js';
 import { ABOVE_WATER, depthAt } from '../landmarks/lion-steps.js';
 import { byPlanks } from '../bridges/plank-shore.js';
@@ -57,9 +59,24 @@ export default {
     // ---------- moored: static instances, rocked by the vertex shader
     const m = data.moored, colour = new THREE.Color(), WHITE = new THREE.Color('#ffffff'), ropes = [], posts = [];
     const moatSide = ctx.bridges?.moatSide ?? (() => undefined);
+    // where a small boat may lie: not among the larger ones that other files draw, and nobody moors where the parks slope down to the moat
+    const berth = (x, z) => !atTourBoats(x, z)
+      && moatSide(x, z) !== 'bank'
+      && !byBooms(x, z)
+      && !byHouseboats(x, z)
+      && !inBasin(x, z)
+      && !inMarina(x, z)
+      && !byPassengerBoats(x, z)
+      && !byFirstPier(x, z)
+      && !byPlanks(x, z, 9)
+      && !noBerth(x, z)
+      && !byShips(x, z)
+      && !wildShore(x, z)
+      && !byBeach(x, z)
+      && !byFerry(x, z);
     const moored = KINDS.map(({ build, size: [len, beam, top], rock, see, tints = HULL_TINTS }, k) => {
       const at = [];
-      for (let i = 0; i < m.length; i += 4) if (kindOf(m[i]) === k && !atTourBoats(m[i + 1] / 10, -m[i + 2] / 10) && moatSide(m[i + 1] / 10, -m[i + 2] / 10) !== 'bank' && !byBooms(m[i + 1] / 10, -m[i + 2] / 10) && !byHouseboats(m[i + 1] / 10, -m[i + 2] / 10) && !byPassengerBoats(m[i + 1] / 10, -m[i + 2] / 10) && !byFerry(m[i + 1] / 10, -m[i + 2] / 10) && !byFirstPier(m[i + 1] / 10, -m[i + 2] / 10) && !byPlanks(m[i + 1] / 10, -m[i + 2] / 10, 9) && !noBerth(m[i + 1] / 10, -m[i + 2] / 10) && !byShips(m[i + 1] / 10, -m[i + 2] / 10) && !wildShore(m[i + 1] / 10, -m[i + 2] / 10) && !byBeach(m[i + 1] / 10, -m[i + 2] / 10)) at.push(i); // nobody moors where the parks slope down to the moat
+      for (let i = 0; i < m.length; i += 4) if (kindOf(m[i]) === k && berth(m[i + 1] / 10, -m[i + 2] / 10)) at.push(i);
       const mesh = instances(build(THREE), boatMaterial(THREE, time, night, rock), at.length); // no shadows: barely visible, and they double the cost
       const boats = at.map((i) => {
         dummy.position.set(m[i + 1] / 10, level, -m[i + 2] / 10);
@@ -84,16 +101,18 @@ export default {
       });
       return { mesh, boats, see };
     });
-    // The motor boats between the booms of Sannegårdshamnen (../bridges/pontoons.js), bow to the pontoon, those by Feskekörka and two between the houseboats on Ringön.
-    const berths = [...(ctx.bridges?.berths ?? []), ...CANAL_BOATS, ...BY_HOUSEBOATS];
-    [coveredBoat, windscreenBoat, cabinBoat].forEach((build, k) => {
+    // The motor boats between the booms of Sannegårdshamnen (../bridges/pontoons.js), bow to the pontoon, those by Feskekörka and two between the houseboats on Ringön; those in the basin there (../bridges/ringon-basin.js).
+    const berths = [...(ctx.bridges?.berths ?? []), ...CANAL_BOATS, ...BY_HOUSEBOATS, ...BASIN_BERTHS];
+    [coveredBoat, windscreenBoat, cabinBoat, (T) => yacht(T, '#dedbd1')].forEach((build, k) => {
       const here = berths.filter((b) => b.kind === k);
       if (!here.length) return;
       const boats = here.map((b) => {
         dummy.position.set(b.x, level, b.z);
         dummy.rotation.y = b.heading;
+        dummy.scale.setScalar(b.size ?? 1);
         dummy.updateMatrix();
-        return { matrix: dummy.matrix.clone(), x: b.x, z: b.z, tint: new THREE.Color(COVERS[Math.floor(b.tone * COVERS.length)]) };
+        dummy.scale.setScalar(1);
+        return { matrix: dummy.matrix.clone(), x: b.x, z: b.z, tint: k === 3 ? WHITE : new THREE.Color(COVERS[Math.floor(b.tone * COVERS.length)]) };
       });
       moored.push({ mesh: instances(build(THREE), boatMaterial(THREE, time, night, 0.8, { lit: 0.08 }), boats.length), boats, see: 700 });
     });
@@ -516,9 +535,9 @@ function cabinBoat(THREE) {
   return k.done();
 }
 
-function yacht(THREE) {
+function yacht(THREE, deckHex = '#c2a071') {
   const k = kit(THREE);
-  k.hull([[-5, 1.05, 1.0], [-2.5, 1.5, 0.95], [0.5, 1.6, 1.0], [3, 1.0, 1.15], [5, 0.04, 1.35]], { band: '#f4f2ec', deckHex: '#c2a071' });
+  k.hull([[-5, 1.05, 1.0], [-2.5, 1.5, 0.95], [0.5, 1.6, 1.0], [3, 1.0, 1.15], [5, 0.04, 1.35]], { band: '#f4f2ec', deckHex });
   k.box(1.7, 0.45, 4, 0, 0.95, 0.4, '#f4f2ec');
   k.box(1.74, 0.16, 3, 0, 1.12, 0.4, '#2a3b47', 2);
   k.box(1.5, 0.1, 2, 0, 0.97, -3, '#6b4f35');

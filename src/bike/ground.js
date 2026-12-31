@@ -25,7 +25,7 @@ export function surface(ctx, x, y, z, now = false) {
       const q = distSqToSegment(x, z, p[i], p[i + 1], p[i + 2], p[i + 3]);
       if (q < d) { d = q; piece = [p[i], p[i + 1], p[i + 2], p[i + 3]]; }
     }
-    const over = Math.sqrt(d) - s.width / 2;
+    const over = Math.sqrt(d) - (s.halfAt?.(x, z) ?? s.width / 2);
     const top = over < 0 && s.top + (s.climbs ? ctx.pathRise?.(x, z, ...piece, s.width / 2) ?? 0 : 0); // by a kerb a path for bikes lies higher: core/path-rise.js
     if (PATHS.has(s.cls)) { if (over < 0) path = Math.max(path, top); }
     else if (over < 0) street = Math.max(street, top);

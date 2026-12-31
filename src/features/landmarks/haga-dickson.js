@@ -110,7 +110,7 @@ const chimney = (f, [x, z], y0, y1, w, d, capped) => { f.chimney(x, z, y0, y1, w
 
 /** One of Löjtnanten's fronts. */
 function dress(p, f, drop, i, e) {
-  const F = front(f, e), P = on(e), corner = e.len < 4 && !(i in FRONTS), side = !corner && !(i in FRONTS), list = corner ? [[e.len / 2, 'wide']] : side ? [[e.len / 2, 'slit']] : FRONTS[i], gaps = [], holes = [], gabled = corner ? [[0, e.len]] : [];
+  const F = front(f, e), P = on(e), corner = e.len < 4.1 && !(i in FRONTS), side = !corner && !(i in FRONTS), list = corner ? [[e.len / 2, 'wide']] : side ? [[e.len / 2, 'slit']] : FRONTS[i], gaps = [], holes = [], gabled = corner ? [[0, e.len]] : [];
   const o = { frame: RED, bar: SASH, fw: 0.17, out: 0.045, depth: 0.18, lit: 0.4, arch: 0.12 };
   const win = (t, y, w, h, n) => { if (y < HALF && y + h > HALF) holes.push([t - w / 2 - 0.17, t + w / 2 + 0.17]); F.window(t, y, w, h, { ...o, bars: [n, 0] }); panes(f, e, t, y, w, h); F.block(t, w + 0.36, y - 0.19, y - 0.02, 0.1, STONE); };
   const cellar = (t) => { const y = Math.max(0.45, p.ground(...at(e, t)) + 0.3); if (y < 0.72) F.window(t, y, 0.5, 1.12 - y, { frame: STONE, fw: 0.05, out: 0.09, bar: SASH, bars: [1, 0], thick: 0.02, lit: 0.1, depth: 0.05 }); };
