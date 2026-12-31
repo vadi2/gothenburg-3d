@@ -1,5 +1,6 @@
 // The mini-golf by Nya Allén (T46): the rolling turf, to look at and to ride over, and what stands round it. Where all of it is, and what is a guess: yards/nya-allen-golf.js.
-import { BAR, BOARDS, COURSE, HUT, LAMPS, onCourse, turfOver } from '../yards/nya-allen-golf.js';
+import { BAR, BOARDS, COURSE, HUT, LAMPS, nearestOnEdge, onCourse, turfOver } from '../yards/nya-allen-golf.js';
+import { rimmed } from '../yards/rim.js';
 import { box, cyl, model } from './street-models.js';
 
 const CELL = 0.5; // m between the corners of the turf
@@ -13,11 +14,11 @@ export default {
     const { THREE: T, scene, camera } = ctx, xs = COURSE.map(([x]) => x), zs = COURSE.map(([, z]) => z);
     const edge = { minx: Math.min(...xs), minz: Math.min(...zs), maxx: Math.max(...xs), maxz: Math.max(...zs) }, X = (edge.minx + edge.maxx) / 2, Z = (edge.minz + edge.maxz) / 2;
     const others = ctx.terraceAt;
-    ctx.terraceAt = (x, z) => !!others?.(x, z) || onCourse(x, z); // no grass grows through it
+    ctx.terraceAt = (x, z) => !!others?.(x, z) || onCourse(x, z); // no tall grass and no bushes
 
     const turf = new T.Mesh(turfShape(T, ctx, edge), ctx.materials.cover(new T.MeshLambertMaterial({ color: '#6f9a63' }), 'lawn'));
-    const parts = [], solid = [], ground = (x, z) => ctx.heightAt(x, z);
-    /** A box on the ground at x, z: size, height of its lower side over the lowest corner, colour. */
+    const parts = [], solid = [], ground = ctx.heightAt; // the ground of the map: the turf is not on it yet
+    /** A box on the ground at x, z: size, height of its lower side in the world, colour. */
     const block = ({ x, z, rot }, [w, h, d], y, colour, dx = 0, dz = 0) => parts.push([box(T, w, h, d, dx, y + h / 2, dz).rotateY(rot).translate(x, 0, z), colour]);
     for (const [x, z, rot] of BOARDS) block({ x, z, rot }, [1.5, 0.14, 0.14], ground(x, z) + turfOver(x, z) - 0.02, '#b9ab8d');
     for (const [x, z] of LAMPS) {
@@ -45,6 +46,11 @@ export default {
     Object.assign(turf, { name: 'mini-golf-turf', receiveShadow: true });
     Object.assign(things, { name: 'mini-golf-things', castShadow: true, receiveShadow: true });
     scene.add(turf, things);
+    const bare = new T.Mesh(turf.geometry, new T.MeshBasicMaterial({ color: '#77736c' })), last = new T.Group(); // for terrain-grass.js alone: no blades come up through the turf
+    bare.name = 'landmark-steps'; bare.layers.set(2); bare.userData.noTile = true;
+    last.renderOrder = 2.6; // over the parks
+    last.add(bare);
+    scene.add(last);
     for (const { x, z, long, wide, rot } of [HUT, BAR]) {
       const c = Math.cos(rot), s = Math.sin(rot);
       ctx.addCollider([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = (i * long) / 2, v = (j * wide) / 2; return [x + u * c + v * s, z - u * s + v * c]; }), 'building');
@@ -52,7 +58,12 @@ export default {
     ctx.posts?.push({ kind: 'pole', items: solid, parts: ({ r }) => [[0, 0, 0, 0, r]] });
 
     ctx.onUpdate(function raise() { // from the first frame on, when everything else has been laid on the ground of the map
-      if (!raise.done) { raise.done = true; ctx.raiseGround((x, z, h) => (onCourse(x, z) ? h + turfOver(x, z) : h), edge); }
+      if (!raise.done) {
+        raise.done = true;
+        ctx.raiseGround((x, z, h) => (onCourse(x, z) ? h + turfOver(x, z) : h), edge);
+        const sunk = ctx.sunkAt; // landuse.js still knows the bare ground under it, which lies lower: wheels and feet would sink into the turf
+        if (sunk) ctx.sunkAt = (x, z) => (onCourse(x, z) ? 0 : sunk(x, z));
+      }
       const p = camera.position;
       things.visible = Math.hypot(p.x - X, p.z - Z) < SEEN;
     });
@@ -60,7 +71,7 @@ export default {
   },
 };
 
-/** A grid over the course. Corners that would lie outside move to its edge. */
+/** A grid over the course, with a rim. Corners that would lie outside move to its edge. */
 function turfShape(T, ctx, { minx, minz, maxx, maxz }) {
   const cols = Math.ceil((maxx - minx) / CELL) + 1, rows = Math.ceil((maxz - minz) / CELL) + 1, corner = new Map(), at = [], index = [];
   const inside = (i, j) => onCourse(minx + i * CELL, minz + j * CELL);
@@ -79,16 +90,5 @@ function turfShape(T, ctx, { minx, minz, maxx, maxz }) {
     const a = point(i, j), b = point(i + 1, j), c = point(i + 1, j + 1), d = point(i, j + 1);
     index.push(a, d, c, a, c, b);
   }
-  const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(at, 3)).setIndex(index);
-  g.computeVertexNormals();
-  return g;
-}
-
-function nearestOnEdge(x, z) {
-  let best = [x, z], near = Infinity;
-  COURSE.forEach(([ax, az], i) => {
-    const [bx, bz] = COURSE[(i + 1) % COURSE.length], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))), p = [ax + dx * t, az + dz * t], d = Math.hypot(x - p[0], z - p[1]);
-    if (d < near) { near = d; best = p; }
-  });
-  return best;
+  return rimmed(T, at, index, DEEP);
 }

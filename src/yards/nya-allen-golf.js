@@ -23,7 +23,7 @@ export const GOLF_GROUND = [
 /** Nothing is planted or set out there by chance. */
 export const GOLF_KEPT = [COURSE, [[9.8, 758], [21, 758], [21, 768], [17, 776], [8, 779], [0, 785], [-2, 780], [8, 773]]];
 
-// Ridges and bowls: x, z, how high (below zero: how deep), how wide. The ridges are rows of them.
+// Mounds: x, z, how high, how wide. The ridges are rows of them.
 const HILLS = [
   ...Array.from({ length: 12 }, (_, i) => [4.1 + 1.9 * Math.cos(i * 0.5236), 755 + 1.9 * Math.sin(i * 0.5236), 0.13, 0.75]), // a ring round a bowl in the north-east
   [-9.4, 762.6, 0.3, 1.1], [-7.8, 762.7, 0.34, 1.1], [-6.2, 762.2, 0.34, 1.1], [-4.8, 762.6, 0.3, 1], [-4, 763.7, 0.26, 1], [-2.7, 764.6, 0.22, 1], // the long bent ridge above the round place
@@ -33,18 +33,18 @@ const HILLS = [
 const EDGE = 1.4; // m in from the edge until the hills are as high as they get
 const RIM = 0.06; // m of the turf over the ground at its edge
 
-/** How far a place is from the edge of the course, m. */
-const toEdge = (x, z) => {
-  let near = Infinity;
+/** The place on the edge of the course nearest to another: x, z, and how far off it is, m. */
+export const nearestOnEdge = (x, z) => {
+  let best = [x, z, Infinity];
   COURSE.forEach(([ax, az], i) => {
-    const [bx, bz] = COURSE[(i + 1) % COURSE.length], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
-    near = Math.min(near, Math.hypot(x - ax - dx * t, z - az - dz * t));
+    const [bx, bz] = COURSE[(i + 1) % COURSE.length], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))), px = ax + dx * t, pz = az + dz * t, d = Math.hypot(x - px, z - pz);
+    if (d < best[2]) best = [px, pz, d];
   });
-  return near;
+  return best;
 };
 /** How high the turf lies over the ground there, m. */
 export const turfOver = (x, z) => {
-  const t = Math.min(1, toEdge(x, z) / EDGE), roll = 0.07 + 0.05 * Math.sin(x * 0.55 + z * 0.21) * Math.sin(z * 0.6 - x * 0.17);
+  const t = Math.min(1, nearestOnEdge(x, z)[2] / EDGE), roll = 0.07 + 0.05 * Math.sin(x * 0.55 + z * 0.21) * Math.sin(z * 0.6 - x * 0.17);
   return RIM + t * t * (3 - 2 * t) * HILLS.reduce((sum, [hx, hz, high, wide]) => { const d = ((x - hx) ** 2 + (z - hz) ** 2) / (2 * wide * wide); return d > 8 ? sum : sum + high * Math.exp(-d); }, roll);
 };
 
