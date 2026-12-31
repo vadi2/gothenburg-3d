@@ -16,7 +16,7 @@ export const pergolaFeet = ({ wide, frames }) => frames.map(([x, z], i) => {
   return [[x - ox, z - oz], [x + ox, z + oz]];
 });
 // The dome of iron in the middle of the playground, with roses climbing on it: after a photo and its shadow of 2021. Half as wide as r; high to the ring, top to where its ribs meet.
-const DOME = { at: [460.5, 305.2], r: 2.5, high: 2.45, top: 3.7, posts: 8 }, DARK = '#2b3136', ROSE = '#4b6238', FLAGS = '#8d8c86';
+const DOME = { at: [460.5, 305.2], r: 2.5, high: 2.45, top: 3.7, posts: 8 }, DARK = '#2b3136', LEAVES = ['#4b6238', '#3f552f', '#5c7443', '#526b3a'], FLAGS = '#8d8c86';
 const HEAD = 2.45; // m under a pergola's beams
 const SEEN = 260;  // m
 
@@ -103,9 +103,10 @@ function dome(ctx, { post, beam, add, show }) {
     const rib = Array.from({ length: 7 }, (_, k) => { const t = (k / 6) * 1.42; return spot(i, r * Math.cos(t), high + (top - high) * Math.sin(t)); });
     rib.push(spot(i, 0.42, top + 0.3), spot(i, 0.62, top + 0.26));
     rib.slice(1).forEach((p, k) => beam(rib[k], p, 0.05, 0.05, DARK));
-    if (i % 2) for (let k = 0; k < 9; k++) { // roses, up the post and over the ring
-      const [px, py, pz] = k < 6 ? spot(i, r, 0.25 + k * 0.42) : spot(i + (k - 7) * 0.35, r * 0.97, high + 0.08), size = 0.24 + 0.1 * ((i * 3 + k * 5) % 4) / 3;
-      add(new T.IcosahedronGeometry(size, 1).scale(1, 1.25, 1), px, py, pz, k % 4 === 3 ? '#5c7443' : ROSE);
+    if (i % 2) for (let k = 0; k < 90; k++) { // roses, up the post and over the ring: many small tufts
+      const luck = (q) => { const v = Math.sin(i * 12.9 + k * 78.2 + q * 37.7) * 43758.5; return v - Math.floor(v); }, up = k / 60;
+      const [px, py, pz] = k < 60 ? spot(i, r, 0.1 + up * 2.4) : spot(i + (luck(1) - 0.5) * 1.3, r * 0.97, high + 0.2 * (luck(2) - 0.6)), far = 0.24 - 0.08 * Math.min(up, 1), turn = luck(3) * 6.3;
+      add(new T.TetrahedronGeometry(0.09 + 0.08 * luck(4)).rotateX(luck(5) * 6).rotateY(luck(6) * 6), px + far * luck(7) * Math.cos(turn), py, pz + far * luck(7) * Math.sin(turn), LEAVES[Math.floor(luck(8) * LEAVES.length)]);
     }
   }
   add(box(T, 2.2, 0.1, 2.2, 0, 0, 0), x0, y0 + 0.02, z0, FLAGS);
