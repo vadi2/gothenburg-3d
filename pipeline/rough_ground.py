@@ -1,6 +1,6 @@
 """Waste ground on Hisingen where the game had lawns with lobed edges, a field of grass by Ringögatan, and the strip beside the tram depot (T36).
 
-Usage: python3 -I pipeline/rough_ground.py [public/data]    after seen_ground.py. Running it twice changes nothing.
+Usage: python3 -I pipeline/rough_ground.py [public/data]    after seen_ground.py and park_fences.py. Running it twice changes nothing.
 
 Outlines by eye off the city's aerial photo of 2025 (Ortofoto, CC0), to about a metre: x east and z south in m, as GROUND of seen_ground.py, which lays them.
 The photo is of April: the grass is straw-coloured, and stays so here, as on the other waste ground. A lawn that building_sites.py or rail_yards.py found there and that reaches into it dries up as a whole.
@@ -52,6 +52,21 @@ ROUGH = {
         (BALLAST, [(-306, -1694), (-307, -1698), (-303.6, -1710), (-290, -1722.4), (-287, -1722), (-280, -1716.6), (-272, -1717), (-258, -1723), (-252, -1717), (-259, -1710.4), (-299, -1693.6)])],
 }
 
+# The fence round that field, and the closed one across it: m high, what it is made of (none: mesh), [x, z]. The heights are from the shadows; the gate is where the ground is worn in the west.
+FENCES = [
+    (1.2, None, [(-183.6, -1480.6), (-183, -1492), (-185.6, -1504.8), (-165, -1510), (-145.2, -1515.4), (-145, -1510.6), (-143, -1500), (-139.8, -1487), (-137, -1474), (-135, -1468.4), (-138.2, -1467.6), (-136, -1460), (-135.2, -1454.4)]),
+    (1.2, None, [(-183.2, -1477), (-180.4, -1464), (-175.4, -1444)]),
+    (1.3, "slats", [(-175, -1476.6), (-146.8, -1484.6)]), (1.3, "slats", [(-145, -1485.2), (-140, -1486.6)]),
+]
+
+
+def fence(path):
+    """Adds FENCES to what park_fences.py found in the city's survey."""
+    rows = json.loads(path.read_text(encoding="utf-8"))["fences"]
+    ours = [{"h": round(high * 10), "p": [round(v * 10) for x, z in line for v in (x, -z)], **({"f": kind} if kind else {})} for high, kind, line in FENCES]
+    rows = [f for f in rows if f not in ours] + ours
+    path.write_text(json.dumps({"fences": sorted(rows, key=lambda f: f["p"])}, separators=(",", ":")), encoding="utf-8")
+
 
 def dry_up(path):
     """The lawns on building sites (4) and beside railways (24) of which at least a tenth lies in what is dry here."""
@@ -69,5 +84,6 @@ def dry_up(path):
 
 if __name__ == "__main__":
     data = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "public/data")
+    fence(data / "park-fences.json")
     dry_up(data / "landuse.json")
     seen_ground.main(data, ROUGH, [])
