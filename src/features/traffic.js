@@ -44,6 +44,7 @@ const ACCEL = 2.2, BRAKE = 3, MIN_GAP = 2;
 const LANE_CAPACITY_GAP = 14;            // metres kept free around a newly placed vehicle
 const MERGE = 25;                        // m before the end of a wide one-way street where its two lanes become one
 const EXIT = 150, TAPER = 70;             // m before a motorway exit to look for the right lane; m of ramp that bend towards the lane it joins
+const NOWHERE = [];
 const YIELD = 25;                         // s that somebody gives way at most in a tight bend, or before turning round
 const LAST_CHANCE = 30, BESIDE_US = 30;   // m before that exit where whoever could not get into its lane gives up; m of road before and behind us to look for others before we change lanes
 const GLIDE = 1.2;                         // m/s to the side at most while changing lanes, from 10 m/s on; slower below that
@@ -141,7 +142,7 @@ export default {
         off: 0,                                    // metres to the right of the middle of a highway's lanes; eases towards its lane
         paint: new ctx.THREE.Color(pickPaint(type, random)),
         x: p.x, y: 0, z: p.z, heading: null, pitch: 0, tilt: 0, braking: 0,
-        held: [], wait: 0, yielded: 0, yieldedAt: Infinity, askAgain: 0, paused: false, stopDone: null, stuck: 0, gone: false,
+        held: [], trail: NOWHERE, wait: 0, yielded: 0, yieldedAt: Infinity, askAgain: 0, paused: false, stopDone: null, stuck: 0, gone: false,
         roll: random() * 6, blink: 0, steer: 0, looks, grow: anywhere ? 1 : 0,
         bikeWait: 0, squeeze: 0, dodge: 0,               // dodge: metres to the right of the normal path
         push: 0, courtesy: 0, since: 0, room: Infinity, onFoot: Infinity, creep: 0, waits: null, blocker: null, eyes: Infinity, aside: 0, turn: vehicles.length % 3, // see 'looking out'
@@ -226,8 +227,8 @@ export default {
     }
     /** Is somebody beside v in that lane, or would have to brake hard for it? A car that comes up fast needs more room. */
     function taken(v, side) {
-      const beside = (l, start) => l.vehicles.some((o) => { // start: metres from v to the beginning of l
-        if (o === v || o.side !== side) return false;
+      const beside = (l, start, all = false) => l.vehicles.some((o) => { // start: metres from v to the beginning of l; all: whatever lane they are in
+        if (o === v || (o.side !== side && !all)) return false;
         const d = start + o.s, closing = Math.max(0, (d < 0 ? 1 : -1) * (o.speed - v.speed));
         return Math.abs(d) < (o.type.length + v.type.length) / 2 + 9 + closing * closing / 4;
       });
@@ -235,7 +236,14 @@ export default {
       if (!v.lane.highway) return false;
       // Also on the pieces of road before and after this one, or two who are side by side where they meet change places through each other.
       let d = v.lane.length - v.s;
-      for (const l of v.route) { if (!l.highway || d > BESIDE_US) break; if (beside(l, d)) return true; d += l.length; }
+      const joins = (l) => l.lanes && l.to.in.length > 1 && feeders(l.to).some(({ m, root, far }) => root.ramp && root !== l && rampSide(root) === side && beside(m, d - far, true)); // a ramp that comes into that lane at the end of l, d metres on
+      if (d < BESIDE_US && joins(v.lane)) return true;
+      for (const l of v.route) {
+        if (!l.highway || d > BESIDE_US) break;
+        if (beside(l, d)) return true;
+        d += l.length;
+        if (d < BESIDE_US && joins(l)) return true;
+      }
       const behind = (l, d) => d < BESIDE_US && l.from.in.some((m) => m.highway && (beside(m, -d - m.length) || behind(m, d + m.length)));
       return behind(v.lane, v.s);
     }
@@ -297,21 +305,20 @@ export default {
       inFront(v, out);
       // Where the road ahead forks, those on the other branch are in the way for as long as they are not clear of ours.
       for (let k = -1, n = v.lane, d = -v.s; n && d < (n.highway ? TAPER : MERGE); d += n.length, n = v.route[++k]) {
-        if (n.from.out.length > 1) for (const m of n.from.out) if (m !== n && m !== n.reverse && !m.highway === !n.highway) for (let i = m.vehicles.length - 1; i >= 0; i--) {
-          const o = m.vehicles[i], tail = o.s - o.type.length / 2, gap = d + tail - v.type.length / 2;
-          if (tail > 40) break;
-          if (o === v || d + o.s <= 0 || gap >= out.gap || o.heading === null) continue;
-          const p = pointOnLane(n, Math.max(0, tail), n.highway ? laneOffset(v) + v.lane.offset - n.offset : offsetOn(v, n), BESIDE), h = Math.max(0, tail) - o.s; // our way, beside its tail
-          const x = o.x + Math.sin(o.heading) * h - p.x, z = o.z + Math.cos(o.heading) * h - p.z;
-          if (Math.abs(x * p.dz - z * p.dx) > (o.type.width + v.type.width) / 2 + 0.15 || Math.abs(x * p.dx + z * p.dz) > 4) continue; // the second: a branch may lead back the way we came
-          out.gap = gap; out.speed = o.speed; out.who = o;
-        }
+        if (n.from.out.length > 1) for (const m of n.from.out) if (m !== n && m !== n.reverse && !m.highway === !n.highway) onBranch(v, m, 0, n, d, out);
+      }
+      // And where it forked just behind us: motorways fork in pieces of a few metres.
+      let back = -v.s;
+      if (v.lane.highway) for (const n of v.trail) {
+        if (!n.highway || back - n.length < -40) break;
+        back -= n.length;
+        for (const m of n.from.out) if (m !== n && m.highway) onBranch(v, m, 0, n, back, out);
       }
       // Where a ramp or a second carriageway joins a highway, one after the other: whoever is nearer to the joint is in front of the rest.
       let l = v.lane, d = l.length - v.s;
-      for (let k = 0; l.highway && v.route[k]?.highway && d < TAPER; l = v.route[k++], d += l.length) {
+      for (let k = 0; l.highway && v.route[k]?.highway && d < (l.ramp ? Math.max(TAPER, joinsFrom(l.to)) : TAPER); l = v.route[k++], d += l.length) {
         const n = v.route[k];
-        if (l.to.in.length > 1) for (const { m, root, far } of feeders(l.to)) if (root !== l) {
+        if (l.to.in.length > 1) for (const { m, root, far } of feeders(l.to)) if (root !== l && (d < TAPER || root.ramp)) {
           const second = l.ramp === root.ramp ? l.xz[0] > root.xz[0] : l.ramp; // of two at the same distance
           for (const o of m.vehicles) {
             const by = d - (far - o.s);
@@ -324,6 +331,24 @@ export default {
         }
       }
     }
+    /** Those on m, a branch that is not ours, up to 40 m from the fork; start: metres from there to m; ours is n, which begins d metres ahead. On motorways also those on the pieces behind m. */
+    function onBranch(v, m, start, n, d, out) {
+      for (let i = m.vehicles.length - 1; i >= 0; i--) {
+        const o = m.vehicles[i], tail = start + o.s - o.type.length / 2, gap = d + tail - v.type.length / 2;
+        if (tail > 40) return;
+        if (o === v || d + start + o.s <= 0 || gap >= out.gap || o.heading === null) continue;
+        let l = n, s = Math.max(0, tail);
+        if (n.highway) {
+          const way = [...v.trail.toReversed(), v.lane, ...v.route];
+          for (let j = way.indexOf(n) + 1; s > l.length && way[j]?.highway; j++) { s -= l.length; l = way[j]; }
+        }
+        const p = pointOnLane(l, s, l.highway ? laneOffset(v) + v.lane.offset - l.offset : offsetOn(v, l), BESIDE), h = Math.max(0, tail) - start - o.s; // our way, beside its tail
+        const x = o.x + Math.sin(o.heading) * h - p.x, z = o.z + Math.cos(o.heading) * h - p.z;
+        if (Math.abs(x * p.dz - z * p.dx) > (o.type.width + v.type.width) / 2 + 0.15 || Math.abs(x * p.dx + z * p.dz) > 4) continue; // the second: a branch may lead back the way we came
+        out.gap = gap; out.speed = o.speed; out.who = o;
+      }
+      if (m.highway && start + m.length < 40) for (const l of m.to.out) if (l.highway && l !== v.lane && !v.route.includes(l) && !v.trail.includes(l)) onBranch(v, l, start + m.length, n, d, out);
+    }
     /** Two carriageways become one: -1 for the left one, 1 for the right one, 0 where there is no such thing at the end of l. */
     function joinSide(l) {
       if (l.join !== undefined) return l.join;
@@ -331,6 +356,17 @@ export default {
       if (!m) return (l.join = 0);
       const a = pointOnLane(l, l.length - back, 0), b = pointOnLane(m, m.length - back, 0);
       return (l.join = (b.z - a.z) * a.dx - (b.x - a.x) * a.dz > 0 ? -1 : 1);
+    }
+    /** Two ramps may lie side by side, too close for two vehicles, long before they become one. How far before the joint one has to fall in behind the other, m. */
+    function joinsFrom(node) {
+      if (node.joinsFrom !== undefined) return node.joinsFrom;
+      const [l, m] = node.in.filter((o) => o.ramp);
+      let back = 0;
+      if (m) for (const most = Math.min(l.length, m.length, EXIT - 25); back < most; back += 5) {
+        const a = pointOnLane(l, l.length - back, 0, P0), b = pointOnLane(m, m.length - back, 0, P1);
+        if (back >= TAPER && Math.abs((b.x - a.x) * a.dz - (b.z - a.z) * a.dx) > 2.8) break;
+      }
+      return (node.joinsFrom = back > TAPER ? back + 25 : 0);
     }
     /** The highway lanes m that lead to a joint within TAPER, through its last lane root; far: metres from the start of m to the joint. */
     function feeders(node) {
@@ -638,6 +674,7 @@ export default {
         v.lane.vehicles.splice(v.lane.vehicles.indexOf(v), 1);
         v.sideBefore = v.side; v.side = n.ramp && (n.highway || !n.wide) ? rampSide(n) : sideOn(v, n); // on a city ramp of several lanes it stays in its own
         v.s -= v.lane.length; v.prev = v.lane; v.lane = n;
+        v.trail = n.highway ? [v.prev, ...v.trail.slice(0, 3)] : NOWHERE;
         if (n.ramp || v.prev.ramp) v.changing = true;
         if (n.highway) { v.off = v.prev.highway ? v.off + v.prev.offset - n.offset : laneOffset(v) + v.slide; v.slide = 0; } // there `off` glides
         v.paused = false; v.wait = 0; v.stopDone = null; v.yielded = 0;
@@ -1322,8 +1359,11 @@ function bendsOf(lane) {
   const found = [];
   if (!lane.reverse || lane.internal || lane.highway || lane.wide) return found;
   const tight = (half) => (half * 2 < NARROW ? 0.77 : 0.5), most = tight(lane.half);
-  let from = 0; // the middle of the bend, so that it is the same place for both directions
-  for (let s = 5; s <= lane.length - 4; s++) {
+  // The middle of the bend, and the same place for both directions: half a metre between them, and two who are as near to it each wait for the other.
+  const known = lane.reverse.bends?.filter((s) => s < lane.reverse.length);
+  if (known) for (const s of known) found.unshift(lane.length - s);
+  let from = 0;
+  if (!known) for (let s = 5; s <= lane.length - 4; s++) {
     const a = pointOnLane(lane, s - 4, 0, P0), b = pointOnLane(lane, Math.min(lane.length, s + 4), 0, P1), sharp = s <= lane.length - 5 && a.dx * b.dx + a.dz * b.dz < most;
     if (sharp) from ||= s; else if (from) { found.push((from + s - 1) / 2); from = 0; }
   }
@@ -1357,7 +1397,7 @@ function wayAcross(from, to, v) {
   return wayAlong([from, ...v.route.slice(next, v.route.indexOf(to, next) + 1)], v);
 }
 function wayAlong(lanes, v) {
-  const from = lanes[0], to = lanes.at(-1), side = to.wide || from.wide ? v.side || (v.looks < 0.5 ? 0.5 : -0.5) : 0; // from the middle there are two ways on, see sideOn
+  const from = lanes[0], to = lanes.at(-1), side = lanes.some((l) => l.wide) ? v.side || (v.looks < 0.5 ? 0.5 : -0.5) : 0; // from the middle there are two ways on, see sideOn
   const known = (from.ways ??= []).find((w) => w.side === side && w.lanes.length === lanes.length && w.lanes.every((l, i) => l === lanes[i]));
   if (known) return known;
   const p = {}, pts = [], at = []; // at: metres along the way

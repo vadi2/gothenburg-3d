@@ -256,7 +256,7 @@ Photo [klippan-ferry], dusk, May to September (a); game -3290,1690 from 15 m up 
 - After sunset the stage is the brightest place on this shore: warm light on the planks, streaks in the water. Behind it Eriksberg's crane is a dark red shape, **not floodlit**, and the far shore a row of small lights.
 
 ## The post hotel at Drottningtorget, 515,-99
-Photo [posthotel], December 2022 (a), dusk and thin snow; game 395,-62 facing yaw 78 (fdd8836). The house is right: roof, dormers, columns, clock, canopy. Left:
+Photo [posthotel], December 2022 (a), dusk and thin snow; game 395,-62 facing yaw 78 (fdd8836). The house is right from the street: roof, dormers, columns, clock, canopy. Its yard and second tower: [post hotel and fair from above](post-hotel-and-fair-from-above.md). Left:
 - **By day the game is right** (two photos in sun, [posthotel-2009] and [posthotel-day], beside 7997a383a): brick `#b09e79` in sun, the model has `#b59a75`; the tower behind is grey panels in several tones. It is nearly black only at dusk, so an earlier note here that asked for black panels was wrong.
 - What differs by day: the real brick is **mottled, single yellow and brown stones show from 50 m away**; in the game it runs together into smooth ochre. The eight great columns are the wall's own yellow-brown; in the game a little pink.
 - On the square: **tall grey lamp posts with four curved arms** and bell-shaped lamps; three thin white poles with a figure glowing white on top; rows of bicycles along a low fence; cars parked at the terrace's foot. In the game single modern lamps and benches in red and green; real all in one light brown wood (2012).

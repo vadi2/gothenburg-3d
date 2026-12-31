@@ -48,6 +48,9 @@ Looking west with the north side on the right. **Placed on 31 December**: the oc
 - **Asphalt from wall to wall**, dull grey, patched, white bay marks. The game has pale slabs with setts on this stretch; the photo is older than the map, so not certain.
 - Bikes stand in a loose bunch against a planter, not in a rack.
 
+**Built (T47, 31 December):** both parts are a model, `src/features/landmarks/tredje-langgatan-brick.js`, and the green box is gone. The house's two drainpipes in the photo stand where the edge of its roof changes in the aerial photo (x -929 and -944). That moves the camera to about x -900
+and the line between the two parts to about x -952 (not -945); the plain one reaches to -971. Both have three storeys, about 5.8, 4.5 and 4.5 m high.
+
 ## Andra Långgatan 7 and 9, looking east ([lang-andra], October 2023, row 340)
 Photo from the south pavement by the pub at no. 8 ([goteborg.com](https://www.goteborg.com/en/places/dansken) has the address), after rain. Placed by the slate mansard, the office at Järntorget and the length of the fronts: about -1012,886 facing yaw 80 (a).
 *Game*: Standard on 4255c2b0d, -1014,887 facing yaw 81, and -985,925 from 45 m up facing yaw 8. The office at the end of the street, the narrow line of houses and the three-part pavement (setts, slabs, setts) are right.
@@ -60,7 +63,7 @@ Photo from the south pavement by the pub at no. 8 ([goteborg.com](https://www.go
 - East of them pale plaster houses with red roofs and dormers, as in the game.
 - **The street**: asphalt, grey-brown, short rows of yellow dashes on both sides.
 
-**Order by effect:** the banded ground floor and the green box (row 338); the brick house and the mansard with seven dormers (row 340); the board fence. The rest of the old list (offices, fire station, red roofs, fire walls) is done. The corners on [Linnégatan](linnegatan.md) have their own page.
+**Order by effect:** the brick house and the mansard with seven dormers (row 340); the board fence. The rest of the old list (offices, fire station, red roofs, fire walls) is done. The corners on [Linnégatan](linnegatan.md) have their own page.
 
 Compared in Standard from -858,857; -1085,894; -905,937; -1008,955; -1185,988; -1000,1027; -1240,843; -1085,808; -1150,1050; -1065,806; -1024,975 and from -1040,1230 at 170 m up. In Cinematic only from -858,857 (Andra Långgatan from Järntorget): the same cream corner houses over red brick, with better light and asphalt.
 
