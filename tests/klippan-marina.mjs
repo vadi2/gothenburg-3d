@@ -2,4 +2,4 @@
 import { KLIPPAN_MARINA, inOldBoats } from '../src/landmarks/klippan-marina.js';
 import { checkMarina } from './lib/marina.mjs';
 
-process.exit(checkMarina({ model: KLIPPAN_MARINA, table: [], within: inOldBoats, names: ['KLIPPAN_MARINA', 'inOldBoats'], least: 25 }) ? 1 : 0);
+process.exit(checkMarina({ model: KLIPPAN_MARINA, table: [], within: inOldBoats, names: ['KLIPPAN_MARINA', 'inOldBoats'], least: 25, count: 2 }) ? 1 : 0);

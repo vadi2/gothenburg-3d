@@ -132,13 +132,13 @@ function floating(s, { ends: [[x0, z0], [x1, z1]], wide, from, to, solar }) {
   return [[0, -h], [l, -h], [l, h], [0, h]].map(([u, v]) => [x0 + c * u + k * v, -z0 - k * u + c * v]);
 }
 
-/** From bow and stern to the pier beside them, where there is one at most `far` m off, from the middle of the boat to the middle of the pier. */
-export function ropes(s, piers, { bow, stern, far = 6, spec: { deck = 1, bow: up = 0.45 } = {} }) {
+/** From bow and stern to the pier beside them, where there is one at most `far` m off, from the middle of the boat to the middle of the pier; half: how far that reaches to either side. */
+export function ropes(s, piers, { bow, stern, far = 6, spec: { deck = 1, bow: up = 0.45 } = {} }, half = HALF) {
   s.at(0, 0, 0);
   for (const [[x, z], y] of [[bow, deck + up], [stern, deck]]) {
-    const p = nearest(piers, x, z), e = p.x + p.nx * (HALF - 0.12), n = -(p.z + p.nz * (HALF - 0.12)), foot = PIER_TOP + 0.1; // on the kerb
-    if (p.d > far || p.d < HALF) continue;
-    s.beam([e, n, foot], [e, n, foot + 0.24], 0.06, 0.08, DARK, 6, true); s.rope([x, -z, y], [e, n, foot + 0.16]);
+    const p = nearest(piers, x, z), e = p.x + p.nx * (half - 0.12), n = -(p.z + p.nz * (half - 0.12)), foot = PIER_TOP + 0.1; // the kerb's top; round a pier's end the post stands on the deck behind it
+    if (p.d > far || p.d < half) continue;
+    s.beam([e, n, foot - 0.15], [e, n, foot + 0.24], 0.06, 0.08, DARK, 6, true); s.rope([x, -z, y], [e, n, foot + 0.16]);
   }
 }
 

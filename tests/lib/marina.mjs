@@ -5,8 +5,8 @@ import { planPiers } from '../../src/bridges/piers.js';
 import { distSqToSegment, pointInRing } from '../../src/core/geo.js';
 import { openCity, readLayer } from './sense.mjs';
 
-/** model: as in landmarks-river.js; table: its booms [x, z, x, z]; within(x, z): the area the map's own boats leave; names: what those are called in the features; least: how many ropes at least; others: outlines that must keep 2 m off; quay: some lie along the shore instead of a pier; loose: how many, the last ones, need no rope. Returns how many checks failed. */
-export function checkMarina({ model, table, within, names, least, others = [], quay = false, loose = 0 }) {
+/** model: as in landmarks-river.js; table: its booms [x, z, x, z]; within(x, z): the area the map's own boats leave; names: what those are called in the features; least: how many ropes at least; count: how many piers; others: outlines that must keep 2 m off; quay: some lie along the shore instead of a pier; loose: how many, the last ones, need no rope. Returns how many checks failed. */
+export function checkMarina({ model, table, within, names, least, count, others = [], quay = false, loose = 0 }) {
   let failed = 0;
   const check = (name, bad, all) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name} (${bad.length ? bad.join('; ') : all})`); if (bad.length) failed++; };
   const along = (ring) => ring.flatMap(([x, y], i) => { const [a, b] = ring[(i + 1) % ring.length], k = Math.max(1, Math.ceil(Math.hypot(a - x, b - y) * 4)); return Array.from({ length: k }, (_, j) => [x + ((a - x) * j) / k, y + ((b - y) * j) / k]); });
@@ -15,8 +15,8 @@ export function checkMarina({ model, table, within, names, least, others = [], q
   const m2 = (d) => `${d.toFixed(2)} m`;
 
   let at = [0, 0, 0];
-  const ropes = [], beams = [], fast = []; // fast: where any rope ends, in the world
-  const drawing = { at: (...a) => { at = a; }, rope: (a, b) => { fast.push([a, b].map(([u, v]) => [at[0] + u * Math.cos(at[2]) - v * Math.sin(at[2]), at[1] + u * Math.sin(at[2]) + v * Math.cos(at[2])])); if (!at.some(Boolean)) ropes.push([a, b]); }, beam: (a, b) => { if (!at.some(Boolean)) beams.push([a, b]); } }; // in the world, not in a boat's own frame
+  const ropes = [], beams = [], panes = [], fast = []; // fast: where any rope ends, in the world
+  const drawing = { windows: (ring, low, high) => { panes.push(high - low); return []; }, at: (...a) => { at = a; }, rope: (a, b) => { fast.push([a, b].map(([u, v]) => [at[0] + u * Math.cos(at[2]) - v * Math.sin(at[2]), at[1] + u * Math.sin(at[2]) + v * Math.cos(at[2])])); if (!at.some(Boolean)) ropes.push([a, b]); }, beam: (a, b) => { if (!at.some(Boolean)) beams.push([a, b]); } }; // in the world, not in a boat's own frame
   const all = model.build(new Proxy(drawing, { get: (d, k) => d[k] ?? (() => []) })), { wetAt } = openCity({ buildings: [], segments: [], water: readLayer('water').water });
   const mid = (r) => r[0].map((_, k) => r.reduce((t, p) => t + p[k], 0) / r.length), name = (i) => `${i + 1} at ${mid(all[i]).map((v) => v.toFixed(0))}`;
   check('Everything lies in the water', all.flatMap((r, i) => { const n = along(r).filter(([e, m]) => !wetAt(e, -m)).length; return n ? [`${name(i)}: ${n} places on land`] : []; }), `${all.length} boats and floating houses`);
@@ -28,6 +28,7 @@ export function checkMarina({ model, table, within, names, least, others = [], q
   const reach = all.map((r, i) => (quay && jetty[i] > 3 ? Math.min(jetty[i], toLand(r)) : jetty[i]));
   check('None lies in a pier', jetty.flatMap((d, i) => (d < 0.1 ? [`${name(i)}: ${m2(d)}`] : [])), `${piers.length} piers, the nearest ${m2(Math.min(...jetty))} off`);
   check(`Each is within reach of one${quay ? ', or of the quay' : ''}`, reach.flatMap((d, i) => (d > 3 ? [`${name(i)}: ${m2(d)}`] : [])), `at most ${m2(Math.max(...reach))}`);
+  check('Only its own piers lie in it', piers.length === count ? [] : [`${piers.length} instead of ${count}`], `${count}`);
   check('The piers are of concrete', near.filter((p) => p.colour !== 'pier').map((p) => `at ${p.edge.slice(0, 2)}`), `${near.length}`);
   const booms = table.map(([a, b, c, d]) => [[a, -b], [c, -d]]), hit = booms.flatMap((b, i) => all.map((r, j) => [`boom ${i + 1} at ${b[0]} and ${name(j)}`, gap(b, r)]));
   check('No boom runs into a boat', hit.filter(([, d]) => d < 0.15).map(([n, d]) => `${n}: ${m2(d)}`), `${booms.length} booms, at least ${m2(Math.min(...hit.map(([, d]) => d)))}`);
@@ -36,6 +37,9 @@ export function checkMarina({ model, table, within, names, least, others = [], q
   const onPier = ([e, n]) => piers.some((p) => pointInRing(e, n, p.flat())), upright = ([a, b]) => a[0] === b[0] && a[1] === b[1], legs = beams.filter((b) => upright(b) && b[0][2] < 0), poles = beams.filter((b) => !upright(b) && b[0][2] > 0.2);
   check('Every boom hangs on two legs at its pier', legs.length === 2 * booms.length ? legs.filter(([a]) => !onPier(a)).map(([a]) => `leg at ${a.slice(0, 2).map((v) => v.toFixed(1))}`) : [`${legs.length} legs`], `${legs.length} legs`);
   check('Its parts are where the table has it', booms.flatMap((b, i) => { const own = poles.slice(3 * i, 3 * i + 3), knee = own[2]?.[0]; return own.length === 3 && gap(b, [knee, own[2][1]]) < 0.01 && Math.hypot(knee[0] - b[0][0], knee[1] - b[0][1]) < 2 && own.slice(0, 2).every(([, q]) => q[0] === knee[0] && q[1] === knee[1]) ? [] : [`boom ${i + 1}`]; }), `${poles.length} beams`);
+  const posts = /* the deck is 1.78 m over the water */ beams.filter((b) => upright(b) && b[0][2] > 0).map(([a]) => a), kerb = (p) => (onPier(p) ? Math.min(...piers.flatMap((q) => (pointInRing(p[0], p[1], q.flat()) ? q.map(([x, y], i) => Math.sqrt(distSqToSegment(p[0], p[1], x, y, ...q[(i + 1) % q.length]))) : []))) : 9);
+  check('Mooring posts stand on their pier, by its edge', posts.length ? posts.filter((p) => kerb(p) > 0.7 || p[2] > 1.78).map((p) => `${p.slice(0, 2).map((v) => v.toFixed(1))}: ${m2(kerb(p))} in`) : ['none'], `${posts.length}`);
+  check('Windows have a height', panes.filter((h) => h < 0.1).map(m2), `${panes.length}, the lowest ${m2(Math.min(...panes))}`);
   check('Mooring ropes end on a pier', ropes.length >= least ? ropes.filter(([, b]) => !onPier(b)).map(([, b]) => `${b.map((v) => v.toFixed(1))}`) : [`only ${ropes.length} ropes`], `${ropes.length} ropes`);
   const ashore = ([e, n]) => onPier([e, n]) || !wetAt(e, -n), held = all.map((r) => fast.filter(([a, b]) => away(a, r) < 0.8 && ashore(b)).length);
   check('Every boat is made fast', held.slice(0, all.length - loose).flatMap((n, i) => (n ? [] : [name(i)])), `${held.reduce((a, b) => a + b, 0)} ropes ashore`);

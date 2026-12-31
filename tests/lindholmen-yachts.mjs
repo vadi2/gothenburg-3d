@@ -2,4 +2,4 @@
 import { LINDHOLMEN_YACHTS, YACHT_BOOMS, inYachtHarbour } from '../src/landmarks/lindholmen-yachts.js';
 import { checkMarina } from './lib/marina.mjs';
 
-process.exit(checkMarina({ model: LINDHOLMEN_YACHTS, table: YACHT_BOOMS, within: inYachtHarbour, names: ['LINDHOLMEN_YACHTS', 'inYachtHarbour'], least: 30, quay: true }) ? 1 : 0);
+process.exit(checkMarina({ model: LINDHOLMEN_YACHTS, table: YACHT_BOOMS, within: inYachtHarbour, names: ['LINDHOLMEN_YACHTS', 'inYachtHarbour'], least: 30, count: 7, quay: true }) ? 1 : 0);

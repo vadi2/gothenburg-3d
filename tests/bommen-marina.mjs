@@ -3,4 +3,4 @@ import { BOMMEN_MARINA, BOOMS, inMarina } from '../src/landmarks/bommen-marina.j
 import { passengerOutlines } from '../src/landmarks/passenger-boats.js';
 import { checkMarina } from './lib/marina.mjs';
 
-process.exit(checkMarina({ model: BOMMEN_MARINA, table: BOOMS, within: inMarina, names: ['BOMMEN_MARINA', 'inMarina'], least: 40, others: passengerOutlines(), loose: 5 }) ? 1 : 0);
+process.exit(checkMarina({ model: BOMMEN_MARINA, table: BOOMS, within: inMarina, names: ['BOMMEN_MARINA', 'inMarina'], least: 40, count: 16, others: passengerOutlines(), loose: 5 }) ? 1 : 0);
