@@ -9,14 +9,14 @@ const NW = [-0.75, 0.66], SE = [0.75, -0.66], SW = [-0.67, -0.74], NE = [0.67, 0
 const RAIL = '#4a3a36', SHEET = '#5a4a45', TILES = '#c8694b', BROWN = '#6f5549';
 
 /** Brick, five to eight floors, with balconies towards the street and, where a part is only one room wide, towards the yard as well. */
-const house = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, fresh: 1, sober: 1, stack: 0, eaves: 0.2, upright: wall, balcony: { cols: [RAIL], outer: 1, both: 1, every: 3, from: 1, min: 9, round: 1 }, ...more });
+const house = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, fresh: 1, sober: 1, stack: 0, eaves: 0.2, upright: wall, balcony: { cols: [RAIL], outer: 1, every: 3, from: 1, min: 9, round: 1 }, ...more });
 const linne = (wall, more) => house(wall, { sheet: SHEET, cap: SHEET, joined: [8, 0.42, 3, 1], ...more });
-const tiled = (yard, felt, more) => house('#b17c62', { tiles: 1, felt, joined: [8, 0.45, 3], clad: { col: '#b9c5cb', faces: yard.map((to) => ({ to })) }, balcony: { cols: ['#d9d3c8'], outer: 1, both: 1, every: 3, from: 1, min: 9 }, ...more });
+const tiled = (yard, felt, more) => house('#b17c62', { tiles: 1, felt, joined: [8, 0.45, 3], clad: { col: '#b9c5cb', faces: yard.map((to) => ({ to })) }, balcony: { cols: ['#d9d3c8'], outer: 1, every: 3, from: 1, min: 9 }, ...more });
 const PALE = '#a69f90', DARK = '#6d5647', RED = '#8c5f4a';
 
 /** The long house by the tram depot: cream walls, orange tiles, and towards the motorway half-round stairwells that stand up into the roof under caps of red sheet. */
 const RED_SHEET = '#a2594c', CREAM = '#c9b68c';
-const long = (towers) => ({ style: LAMELLA, walls: [CREAM], tiles: 1, felt: '#cf7a4e', roof: 'gabled', towers: towers.map((at) => [...at, 2, 'hat', 1.8, 0, RED_SHEET, CREAM]) });
+const long = (towers) => ({ style: LAMELLA, plain: 1, walls: [CREAM], tiles: 1, felt: '#cf7a4e', roof: 'gabled', towers: towers.map((at) => [...at, 2, 'hat', 1.8, 0, RED_SHEET, CREAM]) });
 
 export const LOOKS = {
   bruksBrown: tiled([NE, SE], BROWN), bruksWest: tiled([SE], TILES), bruksNorth: tiled([SE, SW], TILES), bruksEast: tiled([SW], TILES), bruksCorner: tiled([SW, NW], TILES), bruksSouth: tiled([NW], TILES),
@@ -24,9 +24,11 @@ export const LOOKS = {
   linneStairs: { style: LAMELLA, walls: ['#cfcdc6'], blind: 1, gable: '#cfcdc6', shut: 1, plain: 1, stack: 0, noPlant: 1, roof: 'flat', cap: '#9aa3a8', deck: ['#8f9aa0'] },
   linneRed: linne(RED),
   depotSouth: long([[-3369.1, -2037.3], [-3361.3, -2028.4], [-3353.3, -2019.5]]), depotMiddle: long([]), depotNorth: long([[-3329.8, -1993], [-3321.9, -1984.1]]),
-  depotCorner: { style: LAMELLA, walls: [CREAM], sheet: RED_SHEET, cap: RED_SHEET, joined: [5.5, 0.62, 3] },
+  depotCorner: { style: LAMELLA, plain: 1, walls: [CREAM], sheet: RED_SHEET, cap: RED_SHEET, joined: [5.5, 0.62, 3] },
 };
 
+/** Doors of the length with three stairwells, x and z: two to the street, one to the yard between two stairwells; left to chance, one would stand half behind a stairwell. */
+const SOUTH_DOORS = [-3349.1, 2029.9, -3360.3, 2042.4, -3358.2, 2023.4];
 const box = (col, w, at) => ({ kind: 'box', w, d: 2.7, col, at }), pane = (at, w = 0.95, d = 1.2) => ({ kind: 'pane', w, d, col: '#5d7688', at }), solar = (w, at) => ({ kind: 'solar', w, d: 5, at });
 
 /** Middle of the box round each part (x east, z south, metres), its look, eaves in decimetres over the ground floor, floors, how high that floor lies in the game (metres), and what stands on its roof. */
@@ -63,6 +65,7 @@ export function settle(buildings) {
   const found = settleHouses(buildings, PARTS.map(([x, z, look, h, floors]) => [x, z, look, h, 1, undefined, floors]), LOOKS);
   for (const b of buildings) {
     const part = LOOKS[b.look] && houseAt(PARTS, b.r[0]);
+    if (b.look === 'depotSouth') b.doors = SOUTH_DOORS;
     if (part) { b.e = b.h; b.floor = part[5]; b.exact = 1; b.tops = part[6]; } // measured at the eaves, see isMeasured()
   }
   return found;
