@@ -10,6 +10,7 @@
 //
 // Models are written in local metres: (u, v) on the ground plus height y. A frame places them:
 // `at(east, north, angle)` puts u along `angle` (radians, counter-clockwise from east), v to its left.
+import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
 import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { domeOfVisions } from '../landmarks/dome-bath.js';
 import { frihamnenSauna } from '../landmarks/frihamnen-sauna.js';
@@ -392,6 +393,20 @@ const ROOM = /* glsl */`
     return vec4(mix(c, vec3(0.6), glare), mix(light, 0.55 + lamps, glare));
   }`;
 
+// GLSL, for Standard's panes: the photographed houses across the street that all other glass mirrors too. a = 0 where the sky shows above them.
+const MIRRORED = /* glsl */ `uniform sampler2D uAcross;
+${BASICS}${ACROSS}
+vec4 lrOpposite(vec3 r, vec3 n) {
+  vec3 right = normalize(vec3(n.z, 0.0, -n.x) + 1e-5);
+  vec2 at = vec2(dot(vWorldP, right), vUp), hit = at + vec2(dot(r, right), r.y) * 17.0 / max(dot(r, n), 0.06);
+  float px = max(fwidth(at.x), fwidth(at.y)) * 2.0;
+  if (hit.y > 15.0 || abs(n.y) > 0.5) return vec4(0.0);
+  vec4 house = fAcross(hit, 0.37, px + 0.02);
+  if (px < 2.6 && hit.y < 2.2) house.rgb = fStreet(house.rgb, at, hit, max(at.y, 0.1), 0.37, px);
+  return house;
+}
+`;
+
 function surfaceMaterial(ctx) {
   const { THREE } = ctx;
   const real = ctx.quality === 'cinematic', photo = ctx.materials.use(PHOTOS);
@@ -399,6 +414,7 @@ function surfaceMaterial(ctx) {
   const night = ctx.sky?.uniforms?.night ?? { value: 0 };
   const zenith = { value: new THREE.Color('#2f6fb5') }, horizon = { value: new THREE.Color('#b7cbdc') };
   const sun = { value: new THREE.Vector3(0, 1, 0) }, shine = { value: new THREE.Color() };
+  const houses = real ? null : housesAcross(ctx.later);
   if (!real) {
     // The sky's colours are finished screen colours; the shader works in linear light.
     ctx.sky?.onChange?.((sky) => { for (const [to, from] of [[zenith, 'zenith'], [horizon, 'horizon']]) to.value.setFromVector3(sky.uniforms[from].value).convertSRGBToLinear(); });
@@ -410,6 +426,7 @@ function surfaceMaterial(ctx) {
   }
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, photo.uniforms, { uNight: night, uZenith: zenith, uHorizon: horizon, uSun: sun, uShine: shine });
+    if (!real) sh.uniforms.uAcross = houses;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 glass;\nvarying vec2 vGlass;\nvarying vec3 vWorldP, vWorldN;\nvarying float vUp;')
       .replace('#include <project_vertex>', `#include <project_vertex>
@@ -432,7 +449,7 @@ function surfaceMaterial(ctx) {
         ${photo.glsl}
         Photo skin = PHOTO_NONE;
         vec3 skinRight = vec3(0.0), skinUp = vec3(0.0);
-        ${real ? ROOM : ''}`)
+        ${real ? ROOM : MIRRORED}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         bool pane = vGlass.x > 0.01;
         float rough = 0.95, metal = 0.0, bend;
@@ -446,10 +463,6 @@ function surfaceMaterial(ctx) {
           float across = abs(vWorldN.x) > abs(vWorldN.z) ? vWorldP.z : vWorldP.x, wall = 1.0 - smoothstep(0.3, 0.7, abs(vWorldN.y));
           vec2 flatP = mix(vWorldP.xz, vec2(across, vWorldP.y), step(0.5, wall));
           float blotch = lrNoise(flatP * 0.7), wear = (blotch - 0.5) * 0.15;
-          if (wall > 0.0) {
-            wear -= wall * 0.16 * smoothstep(0.5, 0.95, lrNoise(vec2(across * 1.7, vWorldP.y * 0.13)));
-            wear -= wall * 0.18 * (1.0 - smoothstep(0.0, 1.6, vUp + blotch * 0.8));
-          }
           diffuseColor.rgb *= 1.0 + wear;
           bend = blotch - 0.5;
           if (vGlass.x < -3.0) {
@@ -549,9 +562,9 @@ function surfaceMaterial(ctx) {
           float edge = 1.0 - abs(dot(V, N)), blur = pane ? 0.0 : rough;
           vec3 mirror = mix(uHorizon, uZenith, smoothstep(0.0, 0.7, R.y));
           if (pane) {
-            // Roofs of the other side of the street or river, in steps of about three degrees.
-            float turn = atan(R.z, R.x) * 19.0, roof = 0.05 + 0.13 * mix(lrHash(vec2(floor(turn), 3.0)), lrHash(vec2(floor(turn * 0.31), 5.0)), 0.5);
-            mirror = mix(uHorizon * mix(vec3(0.16, 0.15, 0.13), vec3(0.3, 0.27, 0.23), lrHash(vec2(floor(turn), 9.0))), mirror, smoothstep(roof - 0.008, roof + 0.008, R.y));
+            mirror = mix(mirror, uHorizon * vec3(0.23, 0.21, 0.18), 1.0 - smoothstep(-0.03, 0.01, R.y)); // from the air: the city below
+            vec4 house = lrOpposite(R, normalize(vWorldN));
+            mirror = mix(mirror, uHorizon * house.rgb, house.a);
           } else mirror *= smoothstep(-0.3 - blur, 0.2 + blur, R.y);
           float toSun = max(dot(R, uSun), 0.0);
           mirror += uShine * (pane ? 8.0 * pow(toSun, 900.0) + 0.5 * pow(toSun, 24.0) : 0.6 * (1.0 - blur) * pow(toSun, 12.0));
