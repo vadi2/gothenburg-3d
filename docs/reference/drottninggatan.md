@@ -20,8 +20,9 @@ Shop fronts and signs may have changed since; the game's shops are invented anyw
 | 69 | 346,88 | Grey blocks with pale green windows, slits under the eaves | the west side |
 | The insurance company's house | -190,245 | White, three floors, a gable with a round window over the middle, arched windows and a door with columns below; **no shops** | the lion heads are left out |
 | Västra Hamngatan 23 | -168,484 | White sheet since the marble went, six floors, the corner a storey higher with three broad windows a floor | the colour of the flat roof is (o) |
+| Its northern neighbour | -168,466 | Cream plaster, four floors, small windows, a green ledge under the roof (at the edge of the photo of no 23) | the rhythm of the windows, the shops |
 | Västra Hamngatan 18 | -125,462 | The bookshop's corner: yellow brick laid in patterns, frieze of small brackets, plaster below. In the map one house with its white neighbour of four floors: cut in two (`pipeline/blocks/vastra_hamngatan_corner.py`) | the neighbour's sides |
-| Stora Nygatan 33 | 240,325 | Light plaster, copper ledge over the shops, a round corner higher than the rest, the top floor set back behind an iron railing. Rim of the corner 19 m over the street (h) | |
+| Stora Nygatan 33 | 240,325 | Light plaster, copper ledge over the shops, a round corner higher than the rest, the top floor set back behind an iron railing. Rim of the corner 19 m over the street (h) | in the game the copper ledge stops at the round corner, really it goes round |
 | The cinema of 1917, Östra Larmgatan 22 | 217,296 | White arches below, yellow brick between white pilasters, a cream top floor, windows of small panes, a steep slightly curved roof of orange tiles with dormers. **Its two wings along the streets were missing in the map**; outline from the city's base map, eaves (h) | the arches on the side street |
 | The fire brigade's pump house of 1851 | -272,553 | Yellow-brown brick, arched windows with small panes, one large gate left | the wall towards the school |
 

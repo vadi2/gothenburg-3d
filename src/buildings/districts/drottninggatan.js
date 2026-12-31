@@ -44,22 +44,22 @@ const ocean = (to, L, n, arches = []) => {
 // The white corner: a wall of sheet, small windows in pairs of panes, tall glass over the shops.
 const SHEET = '#e6e4df', PANES = '#b9c2c2';
 const white = (to, part, L, at, w, bars, wide) => ({ kind: 'rows', to, part, min: 9, wall: SHEET, foot: 3.6, frame: PANES, rows: [{ y: 5.3, w: wide ?? w * 1.25, h: 2.2, at, bars, cross: 1 }, ...[8.45, 11.25, 14.05, 16.8].map((y) => ({ y, w, h: 1.45, at, bars, cross: 1 }))] });
-const WETTER = { wall: '#c4b18c', brick: 1, frame: '#6f4335', ledges: [[4, 0.3, 0.2, '#c8bfae'], [8.4, 0.16, 0.08, '#a5916d'], [13.05, 0.45, 0.4, '#a5916d']] };
+const WETTER = { wall: '#c4b18c', brick: 1, frame: '#6f4335', ledges: [[4, 0.3, 0.2, '#c8bfae'], [8.4, 0.16, 0.08, '#a5916d'], [12.95, 0.45, 0.4, '#a5916d']] };
 const BAST = { wall: '#d9d3c5', frame: '#5d6b6e', trim: ['#e4dfd3', 0.12] };
-const bast = (to, L, n) => front(to, L, n, { ...BAST, ledges: [[4.3, 0.35, 0.4, '#5f8f7e'], [14.95, 0.45, 0.45, '#e4dfd3']] }, [[6.4, 1.5, 2.1, { bars: 3 }], [10.1, 1.1, 1.75], [13.6, 1.1, 1.75, { sill: '#e4dfd3' }]]);
+const bast = (to, L, n) => front(to, L, n, { ...BAST, ledges: [[4.3, 0.35, 0.4, '#5f8f7e'], [14.95, 0.45, 0.45, '#e4dfd3']] }, [[6.4, 1.5, 2.1, { bars: 3, at: even(L, n, 1) }], [10.1, 1.1, 1.75, { at: even(L, n, 1) }], [13.6, 1.1, 1.75, { at: even(L, n, 1), sill: '#e4dfd3' }]]);
 const CINE = { cream: '#e3dac4', white: '#e4dfd1', brick: '#ab9873', frame: '#7c3f33' };
 const cinema = (to, L, n) => [
   { kind: 'rows', to, min: L - 1.5, max: L + 1.5, wall: CINE.white, foot: 0.4, top: 5.1, frame: '#4a4440', rows: [{ y: 1.95, w: 1.75, h: 2.7, at: even(L, n), arch: 1, bars: 2, cross: 1, trim: ['#d3ccba', 0.22] }], ledges: [[0.35, 0.25, 0.12, '#a9a196'], [4.9, 0.3, 0.3]] },
   { kind: 'rows', to, min: L - 1.5, max: L + 1.5, wall: CINE.brick, brick: 1, foot: 5.1, top: 12.6, frame: CINE.frame, rows: [6.95, 10.5].map((y) => ({ y, w: 1.35, h: 2.2, at: even(L, n), bars: 3, cross: 3 })) },
   { kind: 'posts', to, min: L - 1.5, max: L + 1.5, hex: CINE.cream, at: Array.from({ length: n + 1 }, (_, i) => (i * L) / n), w: 0.8, from: 5.2, top: 12.6 },
-  { kind: 'rows', to, min: L - 1.5, max: L + 1.5, wall: CINE.cream, foot: 12.6, frame: CINE.frame, rows: [{ y: 14.4, w: 1.35, h: 1.8, at: even(L, n), bars: 3, cross: 3 }], ledges: [[12.55, 0.45, 0.4], [15.9, 0.45, 0.55]] },
+  { kind: 'rows', to, min: L - 1.5, max: L + 1.5, wall: CINE.cream, foot: 12.6, frame: CINE.frame, rows: [{ y: 14.4, w: 1.35, h: 1.8, at: even(L, n), bars: 3, cross: 3 }], ledges: [[12.55, 0.45, 0.4], [15.5, 0.45, 0.55]] },
 ];
 
 export const LOOKS = {
   // Drottninggatan 15: beige plaster of 1879 over grey-brown shops, a low top floor. No 11, the "Dutch house": grey-green, big arches, a grey mansard over two low floors.
   drBeige: stone('#c6b9a2', 4, { ...foot('#8c8478', 0, 4), sheet: '#9c4a45', roof: 'hipped', pitch: 0.2, art: [front(N, 10.6, 4, D15, D15_ROWS), front(E, 24.9, 9, D15, D15_ROWS)] }),
   drGreen: stone('#abb1a7', 2, { ...foot('#abb1a7', 0, 4), ...mansard('#59625f', '#8d9f94', 3.6), eaves: 0.35, art: [
-    front(N, 27, 9, { wall: '#abb1a7', frame: '#3f5a50', trim: ['#b6bab1', 0.12], ledges: [[4.15, 0.3, 0.12, '#9da399'], [7.95, 0.3, 0.4, '#4d5653']] }, [[6.2, 1.15, 1.75]]),
+    front(N, 27, 9, { wall: '#abb1a7', frame: '#3f5a50', trim: ['#b6bab1', 0.12], ledges: [[4.15, 0.3, 0.12, '#9da399'], [7.9, 0.3, 0.4, '#4d5653']] }, [[6.2, 1.15, 1.75]]),
     { kind: 'stonearches', to: N, min: 25, wall: '#abb1a7', dark: '#9da399', frame: '#3f5a50', every: 4.5, rise: 0.95 }, { ...dormers(N, '#59625f', 3.4, { w: 1.4, h: 1.2, back: 0.5, y: 0.8 }), min: 25 }] }),
   // No 17 to 19: rough pale yellow over a smooth grey base, few openings below.
   drPale: stone('#d5cba8', 3, { ...foot('#62656a', 0, 1), blind: 1, sheet: '#85797c', roof: 'hipped', pitch: 0.24, art: [front(N, 23.8, 8, D17, D17_ROWS), front(W, 24.9, 8, D17, D17_ROWS), { kind: 'doorway', to: N, min: 20, hex: '#4b3b32', stone: '#dedbcd', w: 1.3, h: 2.6, m: 13.4 }] }),
@@ -93,18 +93,18 @@ export const LOOKS = {
     { kind: 'doorway', to: W, min: 28, hex: '#4a342b', stone: '#b9b3a8', w: 1.7, h: 3, m: 15.1 }] }),
   // The office house of the thirties at the corner of Södra Larmgatan, in white sheet; its corner stands a storey higher, with three broad windows a floor.
   drWhite: stone(SHEET, 6, { ...foot('#3c4042', 0, 3.6), roof: 'flat', deck: ['#a9d4c3'], cap: '#7fae9c', art: [
-    white([0.43, -0.9], [0, 0.17], 33.2, [3], 2.2, 3, 4.2), white([0.43, -0.9], [0.17, 1], 33.2, even(27.5, 13), 1.05, 2, 1.7), white(E, undefined, 13.7, [4.6, 7.4, 10.2], 2.3, 3)],
+    white([0.43, -0.9], [0.83, 1], 33.2, [3], 2.2, 3, 4.2), white([0.43, -0.9], [0, 0.83], 33.2, even(27.5, 13), 1.05, 2, 1.7), white(E, undefined, 13.7, [4.6, 7.4, 10.2], 2.3, 3)],
   tower: { style: CLOSED, noPlant: 1, ring: [-155.7, -488.8, -160.7, -491.2, -164.6, -477.2, -159.7, -475.7], h: 20.6, wall: SHEET, cap: '#8fb5a6' } }),
   drBrow: stone('#cfc5b0', 4, { ...foot('#8d857a', 0, 4), sheet: '#8fa39c', roof: 'hipped', pitch: 0.4, eaves: 0.4, art: [front(E, 18.8, 7, { wall: '#cfc5b0', frame: '#5f4239', ledges: [[4, 0.2, 0.12], [13.1, 0.4, 0.45, '#5f7a70']] }, [[5.7, 0.95, 1.6], [8.8, 0.95, 1.6], [11.8, 0.95, 1.4]])] }),
   // The bookshop's corner of the 1860s: yellow brick in patterns over plain plaster, a frieze of small brackets; and its white neighbour of four floors.
-  drBooks: stone('#c4b18c', 3, { brick: 1, ...foot('#cbc2b1', 0, 4), sheet: '#a3403f', roof: 'hipped', pitch: 0.3, eaves: 0.4, art: [front(W, 22, 9, WETTER, [[6.4, 1.2, 2.1], [10.5, 1.2, 2]]), front([0.5, -0.86], 27.9, 10, WETTER, [[6.4, 1.2, 2.1], [10.5, 1.2, 2]]),
-    { kind: 'posts', to: W, min: 20, max: 24, hex: '#b7a580', at: Array.from({ length: 10 }, (_, i) => (i * 22) / 9), w: 0.4, from: 4.3, top: 12.2, out: 0.09 },
-    ...[W, [0.5, -0.86]].map((to) => ({ kind: 'brackets', to, min: 20, max: 29, hex: '#b7a580', dark: '#a5916d', every: 0.62, h: 0.45, top: 13.05 }))] }),
+  drBooks: stone('#c4b18c', 3, { brick: 1, ...foot('#cbc2b1', 0, 4), sheet: '#a3403f', roof: 'hipped', pitch: 0.3, eaves: 0.4, art: [front(W, 21.1, 9, WETTER, [[6.4, 1.2, 2.1], [10.5, 1.2, 2]]), front([-0.47, -0.88], 5.1, 2, WETTER, [[6.4, 1.2, 2.1], [10.5, 1.2, 2]]), front([0.5, -0.86], 27.9, 10, WETTER, [[6.4, 1.2, 2.1], [10.5, 1.2, 2]]),
+    { kind: 'posts', to: W, min: 20, max: 24, hex: '#b7a580', at: Array.from({ length: 10 }, (_, i) => (i * 21.1) / 9), w: 0.4, from: 4.3, top: 12.2, out: 0.09 },
+    ...[W, [0.5, -0.86], [-0.47, -0.88]].map((to) => ({ kind: 'brackets', to, min: 5, max: 29, hex: '#b7a580', dark: '#a5916d', every: 0.62, h: 0.45, top: 12.95 }))] }),
   drNorth: stone('#e0dcd4', 4, { ...foot('#c9c4ba', 0, 4), sheet: '#9e6260', eaves: 0.4 }),
   // Stora Nygatan 33, as it became in 1929: light plaster, a copper ledge over the shops, the top floor behind a railing, a round corner a floor higher.
-  drRound: stone('#d9d3c5', 4, { ...foot('#d9d3c5', 0, 4.3), roof: 'flat', deck: ['#a9d8c8'], set: [2.6, 1.7, '#cfc6b4'], cap: '#a9d8c8', noPlant: 1, art: [bast([-0.65, 0.76], 29.3, 9), bast([-0.8, -0.6], 15.3, 6), bast([0.07, -1], 17.4, 5),
+  drRound: stone('#d9d3c5', 4, { ...foot('#d9d3c5', 0, 4.3), roof: 'flat', deck: ['#a9d8c8'], set: [2.6, 1.7, '#cfc6b4'], cap: '#a9d8c8', noPlant: 1, art: [bast([-0.8, -0.6], 15.3, 6), bast([0.07, -1], 17.4, 5),
     ...[[-0.8, -0.6, 15.3], [0.07, -1, 17.4]].map(([e, n, L]) => ({ kind: 'toprail', to: [e, n], min: L - 1, max: L + 1, hex: '#55706a' }))],
-  towers: [[248.6, -336.4, 5, 'plate', 3.8, 0, '#8fa9a0']] }),
+  towers: [[247.1, -338.8, 3.4, 'plate', 3.4, 0, '#8fa9a0']] }),
   // The former cinema of 1917: white arches, yellow brick between white pilasters, a cream top floor, a steep roof of orange tiles with dormers.
   drCinema: stone(CINE.cream, 4, { ...foot(CINE.white, 0, 5), blind: 1, tiled: 1, ...mansard(TILES, '#a9544f', 4), eaves: 0.5, art: [...cinema([-0.8, -0.61], 39.8, 12), ...cinema([-0.63, 0.77], 30.4, 9),
     ...[[-0.8, -0.61, 38], [-0.63, 0.77, 29]].map(([e, n, min]) => dormers([e, n], '#8e4b42', 3.4, { w: 1.3, h: 1.2, back: 0.8, y: 0.8, min }))] }),
@@ -118,7 +118,7 @@ export const LOOKS = {
 /** [x east, y north, look, height in metres, 2 to use it even so] */
 const HOUSES = [
   [-120, -231, 'drBeige'], [-139, -230, 'drGreen', 8.2, 2], [-93, -213, 'drPale'], [-70, -208, 'drMould'], [-62, -186, 'drPink'], [-36, -198, 'drCream'], [-12, -190, 'drPlain'], [3, -185, 'drGables'], [18, -183, 'drBank'], [38, -175, 'drGranite'], [-5, -170, 'drRibbon', 11.5, 2],
-  [346, -88, 'drBlocks'], [-190, -245, 'drOcean'], [-168, -484, 'drWhite'], [-168, -466, 'drBrow', 13.4, 2], [-125, -462, 'drBooks', 13.4, 2], [-136, -418, 'drNorth'], [240, -325, 'drRound', 18, 2], [217, -296, 'drCinema'], [-272, -553, 'drPumps'],
+  [346, -88, 'drBlocks'], [-190, -245, 'drOcean'], [-168, -484, 'drWhite'], [-168, -466, 'drBrow', 14.05, 2], [-125, -462, 'drBooks', 13.4, 2], [-136, -418, 'drNorth'], [240, -325, 'drRound', 18, 2], [217, -296, 'drCinema'], [-272, -553, 'drPumps'],
 ];
 
 export function settle(buildings) {
