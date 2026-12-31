@@ -84,6 +84,7 @@ check('no ridge there either', Math.max(...ridge) < 2, `${ridge.map((v) => v.toF
 // Nor the heap and the hole beyond it, across the path from the street to the foot of Gunnar Carlssons Trappor and beside that.
 const lower = Array.from({ length: 24 }, (_, n) => [-299.5 - 0.12 * n, -108 - n]).flatMap(([x, z]) => [T.heightAt(x, z), T.heightAt(x - 5, z)]);
 check('the path to the lower stair is level', Math.max(...lower) < 2.9 && Math.min(...lower) > 0.7, `${Math.min(...lower).toFixed(1)} to ${Math.max(...lower).toFixed(1)} m`);
+check('and the low ground below the rock beside it stays low', T.heightAt(-287, -110) < 1.6, `${T.heightAt(-287, -110).toFixed(1)} m`);
 // Nobody gets over the edge of a terrace without a wall, beside Nordostpassagen, however long they push at it, and at whatever angle; down by a path or on a bridge they may.
 // The walker itself, on the real ground; the bike asks the same question.
 let road = null;

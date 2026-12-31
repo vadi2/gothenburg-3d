@@ -37,7 +37,7 @@ HEAP = [(-320, -187), (-308, -181), (-307, -166), (-312, -152), (-313, -136), (-
 
 # The path from the street to the foot of Gunnar Carlssons Trappor, x, z, and how high it lies, m: at both ends as today
 LOWER = [(-299.4, -107.1, 2.6), (-302.4, -132.4, 2.3)]
-HALF, BANK_UP, FALL, REACH = 1.2, 1.2, (0.6, 0.1), 15.0  # m from its middle that are level; m that the rock's foot may rise there for each metre, and the open ground on the other side fall (by the stair, and 6 m before it); and m to where that ends
+HALF, BANK_UP, FALL, REACH = 1.2, 1.2, (0.6, 0.1), 15.0  # m from its middle that are level; m that the rock's foot may rise there for each metre, and the ground fall: by the stair and towards the rock, and on the open side from 6 m before the stair; and m to where that ends
 
 
 def ground(data):
@@ -143,7 +143,7 @@ def foot_path(data):
         level, away = np.interp(s, [0, path.length], [q[2] for q in LOWER]), np.maximum(d - HALF, 0)
         (x0, z0), (x1, z1) = path.coords
         rock = (x1 - x0) * (Z - z0) - (z1 - z0) * (X - x0) > 0
-        new = np.where(rock, np.clip(old, level, level + away * BANK_UP), np.clip(old, level - away * np.interp(path.length - s, [0, 6], FALL), level))
+        new = np.where(rock, np.clip(old, level - away * FALL[0], level + away * BANK_UP), np.clip(old, level - away * np.interp(path.length - s, [0, 6], FALL), level))
         new = np.where((s > 0) & (s < path.length) & (d < REACH), new, old)
         most[:] = max(most[0], (new - old).max()), max(most[1], (old - new).max())
         return np.where(np.abs(new - old) > 0.01, np.round((new - big) * 100), patch).astype(int)
