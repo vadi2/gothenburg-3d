@@ -10,9 +10,9 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} 
 
 const city = await cityPage({ looks: false });
 try {
-  const { inside, seen, through, lost, guests, standing, walkers, steps, leaps } = await city.page.evaluate(async ({ places, near, leap }) => {
+  const { inside, seen, through, lost, guests, standing, walkers, steps, leaps, wide, aside, walls } = await city.page.evaluate(async ({ places, near, leap }) => {
     const { ctx, player, land } = window.__game, P = player.position, cam = ctx.camera.position, inside = new Map(), seen = new Map(), stand = new Set(), walk = new Set();
-    let steps = 0, leaps = 0, through = 0, lost = 0, guests = 0;
+    let wide = 0, aside = 0, walls = 0, steps = 0, leaps = 0, through = 0, lost = 0, guests = 0;
     const pause = () => new Promise((r) => { setTimeout(r, 0); });
     const inPost = (x, z) => ctx.postAt(x, z, 0.1, undefined, undefined, ctx.heightAt(x, z));
     try {
@@ -48,6 +48,10 @@ try {
             const was = last.get(p), hit = inPost(p.x, p.z);
             now.set(p, [p.x, p.z]); steps++;
             if (g.mode !== 'stand') walk.add(p);
+            if (g.mode === 'path') {
+              if (['building', 'landmark', 'water'].includes(ctx.blockedAt(p.x, p.z)?.kind)) walls++;
+              if (g.e.lanes && i < 450) { wide++; if (Math.abs(g.wide) > 1) aside++; }
+            }
             if (was && Math.hypot(p.x - was[0], p.z - was[1]) > leap) leaps++;
             if (hit) { through++; seen.set(p, `${hit.kind} at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`); }
           }
@@ -55,13 +59,15 @@ try {
         }
       }
     } finally { player.speed = 0; player.walk(false); }
-    return { inside: [...inside.values()], seen: [...seen.values()], through, lost, guests, standing: stand.size, walkers: walk.size, steps, leaps };
+    return { inside: [...inside.values()], seen: [...seen.values()], through, lost, guests, standing: stand.size, walkers: walk.size, steps, leaps, wide, aside, walls };
   }, { places: PLACES, near: NEAR, leap: LEAP });
   check('there are people to look at', standing > 40 && walkers > 60, `(${standing} standing, ${walkers} walking)`);
   check('everybody has a place, also who is brought by another feature', lost === 0 && guests > 0, `(${guests} brought, ${lost} steps without a place)`);
   check('nobody stands in something', inside.length === 0, inside.slice(0, 8).join('; '));
   check('nor do they walk through it', through / steps * 1e4 < THROUGH, `(${through} of ${steps} steps, ${seen.length} people: ${seen.slice(0, 8).join('; ')})`);
   check('nobody shoots sideways', leaps / steps * 1e4 < LEAPS, `(${leaps} steps of more than ${LEAP} m in ${steps})`);
+  check('on wide pavements they walk side by side, not all in one row', wide > 1000 && aside / wide > 0.25, `(${Math.round(aside / wide * 100)}% of ${wide} steps more than 1 m beside the middle of the path)`);
+  check('and not through walls', walls / steps * 1e4 < THROUGH, `(${walls} of ${steps} steps)`);
   const errors = await city.errors();
   check('no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
 } finally { await city.close(); }
