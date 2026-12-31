@@ -16,7 +16,7 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 
 # World metres, x east and z south, as in the game's address. "ends": where the map has the two ends. "line": where it runs instead.
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
-# "c", "sc", "w" (dm), "wk" (dm of it to walk on), "s" (the surface, as in path_surfaces.py), "ln", "np" (as in no_pavements.py) and "ow" (1: one-way as drawn) are set as they stand; "sc", "s", "f" or "ow": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there, or with "twice" only one of the two there. "new": the map has no such path.
+# "c", "sc", "w" (dm), "wk" (dm of it to walk on), "s" (the surface, as in path_surfaces.py), "ln", "np" (as in no_pavements.py), "pv" (as in pavement_widths.py) and "ow" (1: one-way as drawn) are set as they stand; "sc", "s", "f" or "ow": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there, or with "twice" only one of the two there. "new": the map has no such path.
 SEEN = [
     # Skansen Kronan: the paths behind the cannons end before them; the map has them run through the cannons, where the photo has grass (T01)
     {"ends": [(-694.6, 1203.2), (-705.9, 1199.1)], "line": [(-694.6, 1203.2), (-693.8, 1200.6), (-693.6, 1198.6), (-693.7, 1197.0), (-694.0, 1195.5), (-695.1, 1192.7), (-698.0, 1189.4)]},
@@ -499,18 +499,18 @@ def fix(segs):
     return changed
 
 
-def pavements(segs):
-    """Sets "np" as it was seen, once no_pavements.py has gone by the map."""
+def pavements(segs, key="np"):
+    """Sets "np" as it was seen, once no_pavements.py has gone by the map; "pv", once pavement_widths.py has measured the others."""
     roads = [s for s in segs if s["t"] == "road"]
     for seen in SEEN:
-        if "np" not in seen:
+        if key not in seen:
             continue
         ends = seen.get("line", seen["ends"])
         a, b = (dm(seen.get("at", {}).get(p, p)) for p in (ends[0], ends[-1]))
         off = lambda s: max(math.dist(points(s)[0], a), math.dist(points(s)[-1], b))
         s = min(roads, key=off)
         if off(s) <= NEAR * 10:
-            s["np"] = list(seen["np"])
+            s[key] = list(seen[key])
 
 
 def take_along(pts):

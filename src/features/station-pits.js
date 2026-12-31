@@ -113,6 +113,7 @@ function noGrass(heightAt) {
   return sheet;
 }
 
+const WAY = [-0.12, 1.2]; // from where to where a closed way runs, in shares of the pit it crosses
 /** What stands in a pit and round its edge. bulbs: takes the places of the lamps that are lit in the evening. */
 function fittings(pit, heightAt, bulbs) {
   const f = faces(), { at, edges } = plan(pit), { floor, lid, struts } = pit;
@@ -140,8 +141,8 @@ function fittings(pit, heightAt, bulbs) {
   }
   if (pit.roofed) { // the closed way across, on beams
     const [a, b] = pit.roofed, mid = (a + b) / 2, high = heightAt(...at(mid, 0)) + 1.5, wide = Math.hypot(at(b, 0)[0] - at(a, 0)[0], at(b, 0)[1] - at(a, 0)[1]);
-    f.bar(point(mid, -0.12, high), point(mid, 1.2, high), wide, '#7d8388', 2.6);
-    f.bar(point(mid, -0.12, high - 0.4), point(mid, 1.2, high - 0.4), wide + 0.1, '#2d5fa8', 1.1);
+    f.bar(point(mid, WAY[0], high), point(mid, WAY[1], high), wide, '#7d8388', 2.6);
+    f.bar(point(mid, WAY[0], high - 0.4), point(mid, WAY[1], high - 0.4), wide + 0.1, '#2d5fa8', 1.1);
   }
   if (pit.rooms) {
     const HIGH = 3.5;
@@ -364,6 +365,11 @@ export default {
     const { points } = await ctx.load('furniture');
     clearLamps(points.street_lamp, NO_LAMPS.map(([x, z]) => ({ x, z })));
     for (const [x, z, turn, wide, long] of TENTS) kit(x, 0, z, turn).solid(ctx, wide / 2, -long / 2, long / 2); // before the pits: of two that overlap, blockedAt() gives the first, and the camera looks through a pit but not into a tent on its deck
+    for (const pit of PITS) { // so do the camera and the rider at a house that is being built, and at a closed way, which stands out over the pit's edges
+      const { at } = plan(pit);
+      if (pit.rooms) ctx.addCollider(Float64Array.from(pit.quad), 'landmark');
+      if (pit.roofed) { const [a, b] = pit.roofed, [from, to] = WAY; ctx.addCollider(Float64Array.from([at(a, from), at(b, from), at(b, to), at(a, to)].flat()), 'landmark'); }
+    }
     for (const { quad } of PITS) { (ctx.groundHoles ??= []).push(quad); ctx.addCollider(Float64Array.from(quad), 'pit', { h: 0 }); }
     const material = ctx.materials.cover(new MeshLambertMaterial({ vertexColors: true, name: 'station-pits' }), 'concrete');
     const walls = new Mesh(mergeGeometries(PITS.map((pit) => shell(pit, heightAt))), material);
