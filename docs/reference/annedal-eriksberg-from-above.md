@@ -15,13 +15,13 @@ Game: -584,1565 from 149 m up, straight down; -660,1500 from 70 m up facing yaw 
 - The roof steps back by about 2 m where the two halves of the house meet, at about (-570,1555). This is right in the game.
 
 ## The yard of the block at Kastellgatan and Risåsgatan (-610,1395; row 300)
-Built by #2803, looked at on 0f4400227: bays, wing, low gabled row and chimneys are there. Left: the dark dormers along Kastellgatan. What follows about the game is from before.
-**Built (T47)**: the three round bays, the long narrow wing with the hipped one south of it and the low row with gables north of it, chimneys along Kastellgatan (`src/features/landmarks/kastellgatan.js`); the dark dormers are not.
+Built by #2803, looked at on 0f4400227: bays, wing, low gabled row and chimneys are there. What follows about the game is from before.
+**Built (T47)**: the three round bays, the long narrow wing with the hipped one south of it and the low row with gables north of it, chimneys along Kastellgatan (`src/features/landmarks/kastellgatan.js`). **There are no dark dormers** (T47, 31 December, the aerial photo at 40 pixels a metre): each dark shape is the shadow of a small box on the slope, about 2.5 m long and due north like every shadow in the photo. With the lean of the roofs taken off (about 1.4 m west and 4.7 m north at 20 m up) the boxes stand within about a metre of the model's chimneys.
 
 Game: -610,1395 from 93 m up, straight down; -590,1330 from 75 m up facing yaw 195, pitch -38. The fronts to the street are a model and right ([Kastellgatan](kastellgatan-haga-streets.md)); its yards are declared guesses, so this is what the photos show.
 - **The corner house has three round bays to the yard**, about 4 m across, up to the roof, which runs out over them in a half circle: at about (-630,1394), (-630,1402) and (-621,1402). The game has one with corners, at the last of these places.
 - **The wing eastwards from the pale houses is narrow**, one ridge about 9 m deep, with a hipped wing of its own to the south at about (-604,1395). Behind it to the north lies a second row of low roofs with small gables and stair houses. The game covers all this with one broad hipped roof about 20 m deep.
-- Dark dormers and chimneys stand along the slopes on Kastellgatan, one every 4 to 6 m. The game has one chimney for each house there.
+- Chimneys with dark shadows stand along the slopes on Kastellgatan, one every 4 to 6 m. The game has one chimney for each house there.
 
 ## Nilssonsberg: boxes on the roofs, play places in the garden (-410,1375; row 301)
 Game: -410,1375 from 149 m up, straight down.
