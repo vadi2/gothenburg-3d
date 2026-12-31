@@ -14,10 +14,10 @@ const PANE = { hex: '#3f5a68', g: 1, lit: 0.4 };
 /** What lies here in the map's own boats gives way, also along the river side, where nobody moors: x, z. */
 export const inMarina = (x, z) => x > -217 && x < -25 && z > -600 && z < -400;
 
-const BIG = { deck: 1.7, bow: 0.9, transom: 0.86, fine: 2.8 }, MIDDLE = { deck: 1.25, bow: 0.6, transom: 0.84, fine: 2.7 }, LOW = { deck: 0.8, bow: 0.4 };
+export const BIG = { deck: 1.7, bow: 0.9, transom: 0.86, fine: 2.8 }, MIDDLE = { deck: 1.25, bow: 0.6, transom: 0.84, fine: 2.7 }, LOW = { deck: 0.8, bow: 0.4 };
 const PALE_HULL = '#d9d6cc', RED_HULL = '#7c2f2d', DARK = '#26323a', FENDER = '#2c4a70';
 /** A motor yacht with dark windows in its side, a grey line under the rail and fenders on both sides. */
-function big(m) {
+export function big(m) {
   yacht(m, m.cloth);
   const { s, L, deck, plate } = m, on = (t, y, d, out) => { const [u, v] = plate(t, y); return [u, d * (v + out), y]; };
   const top = (t) => deck(t * L);
@@ -77,9 +77,9 @@ const PIERS = [[-174.2, -516.7, -143.5, -539.5], [-174.2, -516.7, -151.2, -481],
   [-43.8, -486.5, -39.3, -470.1], [-39.3, -470.1, -33.3, -448.7], [-33.3, -448.7, -30.5, -438]];
 const HALF = 1.2;
 /** The nearest point in the middle of a pier: { x, z, d, nx, nz }, n from there towards the asked spot. */
-function nearest(x, z) {
+function nearest(piers, x, z) {
   let best = null;
-  for (const [ax, az, bx, bz] of PIERS) {
+  for (const [ax, az, bx, bz] of piers) {
     const d = Math.sqrt(distSqToSegment(x, z, ax, az, bx, bz));
     if (best && d >= best.d) continue;
     const l = (bx - ax) ** 2 + (bz - az) ** 2, t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / l)), px = ax + (bx - ax) * t, pz = az + (bz - az) * t;
@@ -103,8 +103,9 @@ export const BOOMS = [
   [-39, -462, -48.5, -460], [-37, -456.2, -46.5, -453.5],
 ];
 
-function boom(s, [ax, az, bx, bz]) {
-  const p = nearest(ax, az), l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, y = 0.42;
+/** A steel boom from its foot at one of the `piers` to its end, also for lindholmen-yachts.js. */
+export function boom(s, piers, [ax, az, bx, bz]) {
+  const p = nearest(piers, ax, az), l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, y = 0.42;
   const foot = [p.x + p.nx * (HALF - 0.1), p.z + p.nz * (HALF - 0.1)], tx = -p.nz, tz = p.nx, fork = Math.min(1.8, l * 0.25), knee = [ax + ux * fork, az + uz * fork];
   for (const d of [-0.9, 0.9]) {
     const [x, z] = [foot[0] + tx * d, foot[1] + tz * d];
@@ -132,10 +133,10 @@ function floating(s, { ends: [[x0, z0], [x1, z1]], wide, from, to, solar }) {
 }
 
 /** From bow and stern to the pier beside them, where there is one. */
-function ropes(s, { bow, stern, spec: { deck = 1, bow: up = 0.45 } = {} }) {
+export function ropes(s, piers, { bow, stern, spec: { deck = 1, bow: up = 0.45 } = {} }) {
   s.at(0, 0, 0);
   for (const [[x, z], y] of [[bow, deck + up], [stern, deck]]) {
-    const p = nearest(x, z), e = p.x + p.nx * (HALF - 0.12), n = -(p.z + p.nz * (HALF - 0.12)), foot = PIER_TOP + 0.1; // on the kerb
+    const p = nearest(piers, x, z), e = p.x + p.nx * (HALF - 0.12), n = -(p.z + p.nz * (HALF - 0.12)), foot = PIER_TOP + 0.1; // on the kerb
     if (p.d > 6 || p.d < HALF) continue;
     s.beam([e, n, foot], [e, n, foot + 0.24], 0.06, 0.08, DARK, 6, true); s.rope([x, -z, y], [e, n, foot + 0.16]);
   }
@@ -145,9 +146,9 @@ function ropes(s, { bow, stern, spec: { deck = 1, bow: up = 0.45 } = {} }) {
 export const BOMMEN_MARINA = { name: 'Marina at Lilla Bommen', e: -85, n: 480, afloat: true, build(s) {
   s.finish([PALE_HULL, RED_HULL, STEEL, BLUE, RED, VIOLET, SLATE, ROOF, SOLAR], 0.45);
   const solids = fleet(s, BOATS);
-  for (const b of BOATS) ropes(s, b);
+  for (const b of BOATS) ropes(s, PIERS, b);
   for (const h of HOUSES) solids.push(floating(s, h));
   s.at(0, 0, 0);
-  for (const b of BOOMS) boom(s, b);
+  for (const b of BOOMS) boom(s, PIERS, b);
   return solids;
 } };
