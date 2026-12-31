@@ -563,7 +563,7 @@ function names([all, below]) {
   if (!line) return ['no find to put the names in'];
   const old = [...texts.querySelectorAll('p')];
   old.forEach((p) => p.remove());
-  line.after(...below.map((text, i) => { const p = document.createElement('p'); p.className = ['', 'district', 'district full'][i]; p.textContent = text; return p; }));
+  line.after(...below.map((text, i) => { const p = document.createElement('p'); p.className = i ? 'district full' : ''; p.textContent = text; return p; }));
   const cut = all.filter((name) => {
     line.textContent = name;
     dispatchEvent(new Event('resize')); // the card makes room
@@ -576,10 +576,10 @@ function names([all, below]) {
   return cut.map((name) => `${innerWidth} x ${innerHeight}: a find called ${name} is cut`);
 }
 const NAMES = clues.map(({ id }) => story.get(id).name.replace(/ \(.*\)$/, ''));
-/** The longest of each line below a name: how many hints, the district, and a theme that is complete with this find. */
+/** The longest of each line below a name: how many hints, and the district and the theme that are complete with this find. */
 const BELOW = {
-  en: ['With all the hints: a bronze stamp.', 'Masthugget and Majorna: 28 of 28', 'Museums and learning: all 28 found'],
-  sv: ['Inte ett enda tips: ett märke i guld.', 'Masthugget och Majorna: 28 av 28', 'Kronan och försvaret: alla 28 hittade'],
+  en: ['With all the hints: a bronze stamp.', 'Masthugget and Majorna: all 28 found', 'Museums and learning: all 28 found'],
+  sv: ['Inte ett enda tips: ett märke i guld.', 'Masthugget och Majorna: alla 28 hittade', 'Kronan och försvaret: alla 28 hittade'],
 };
 
 /** On every size of phone, in both languages, with the longest clue, the news on and off: nothing over anything, and all of it readable. */
