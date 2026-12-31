@@ -597,18 +597,13 @@ float skylight() {
   float bars = max(sLine(vSurf.x, PANE.x, 0.06, px), sLine(vSurf.y, PANE.y, 0.08, px));
   return (0.12 + 0.42 * smoothstep(0.25, 0.8, sNoise(vSurf * 0.2 + 11.0))) * (0.6 + 0.7 * dirt) * (1.0 - 0.8 * bars);
 }
-// 1 where a face of the model looks away from its front (+z), 0 on the front and the ends.
-float rear() {
-  vec3 away = cross(dFdx(vSpot), dFdy(vSpot));
-  return smoothstep(0.1, 0.5, -away.z / max(length(away), 1e-9));
-}
 // After dark: floodlights at the foot of the walls, lit windows, and lights running round the wheel.
 vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   int k = int(vKind + 0.5);
   if (k == 0 || k == 13 || (k == 7 && vPane > 0.5)) return vec3(0.0);
   if (k == 1 && vPane > 6.5) return c * vec3(0.9, 0.6, 0.34) * (0.12 + 0.3 * exp(-max(vSpot.y - 4.0, 0.0) / 4.0)) * uFlood; // kind 225: the art museum's walls, with a little light at the foot
   if (k == 1 && vPane > 5.5) return c * vec3(2.6, 1.5, 0.35) * mix(1.1, 0.5, fract((vSpot.y - 23.3) / 1.067)); // kind 193: its attic, each step lit from its foot
-  if (k == 1 && vPane > 0.1 && vPane < 0.5) return c * vec3(1.7, 0.95, 0.32) * (0.12 + 0.75 * smoothstep(3.5, 10.4, vSpot.y)) * (1.0 - 0.7 * smoothstep(10.6, 11.4, vSpot.y)) * (0.75 + 0.5 * sNoise(vSurf * vec2(0.4, 0.15) + 9.0)) * (1.0 - 0.75 * rear()); // brickLit: the station's walls, lit from under eaves 10.5 m up, hardly behind
+  if (k == 1 && vPane > 0.1 && vPane < 0.5) return c * vec3(1.7, 0.95, 0.32) * (0.12 + 0.75 * smoothstep(3.5, 10.4, vSpot.y)) * (1.0 - 0.7 * smoothstep(10.6, 11.4, vSpot.y)) * (0.75 + 0.5 * sNoise(vSurf * vec2(0.4, 0.15) + 9.0)); // brickLit: the station's walls, lit from under eaves 10.5 m up
   if (k == 1 && vPane > 3.5) return uFlood * c * vec3(0.9, 0.66, 0.4) * 0.3 * (0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0)) * vWall; // mixed brick: only the light of the street
   if (k == 1 && vPane > 2.5) return c * vec3(3.0, 1.2, 0.1) * mix(1.25, 0.55, clamp((vSpot.y - 4.0) / 14.0, 0.0, 1.0)); // the museum's loggia, lit from its floor
   if (k == 1 && vPane > 0.5) return vPane > 1.5 ? c * vec3(0.9, 0.6, 0.34) * 0.12 * uFlood : c * vec3(3.4, 1.75, 0.22) * (0.75 + 0.35 * sNoise(vSurf * 0.6 + 30.0)) * mix(1.35, 0.22, smoothstep(11.6, 12.8, vSpot.y)); // the museum's frieze, lit from the ledge below it
@@ -618,7 +613,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);
   if (k == 15) return vec3(1.0, 0.56, 0.22) * (vRoom > 1.5 ? hall(v, n) : room(v, n));
-  if (k == 4 && vPane > 0.5) return c * vec3(-0.12, 0.42, 1.25) * (0.3 + 0.9 * exp(-max(vSpot.y - 10.5, 0.0) / 2.5) * (0.4 + sNoise(vec2(vSurf.x * 0.3, 3.0)))) * (1.0 - 0.75 * rear()); // kind 36: a roof of sheets in blue light from lamps along the eaves, 10.5 m up; hardly any behind
+  if (k == 4 && vPane > 0.5) return c * vec3(-0.18, 0.6, 1.5) * (0.4 + 2.4 * pow(sNoise(vSurf * 0.22 + 3.0), 3.0)); // kind 36: a roof of sheets in blue light, brighter where a lamp stands
   if (k == 10 && vPane > 5.5) return c * vec3(0.95, 1.05, 0.1) * mix(0.28, 0.95, clamp(vSpot.y / 3.4, 0.0, 1.0)); // kind 202: a wall under yellow-green lamps 3 m up
   if (k == 10 && vPane > 3.5) return vPane > 4.5 ? vec3(-0.02, 0.07, 0.75) : vec3(0.6, 0.95, 1.5); // kinds 170 and 138: a glowing blue board, and the white letters on it
   if (k == 10 && vPane > 1.5) return vPane > 2.5 ? vec3(-0.25, 0.8, 0.25) : vec3(-0.15, 0.34, 0.07); // kinds 106 and 74: thin green tubes and broad green panels; the red below zero keeps the night grade from turning them olive
