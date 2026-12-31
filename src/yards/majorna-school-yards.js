@@ -18,7 +18,7 @@ const LITTLE_BEDS = [round(-3128.8, 2516, 3.7, 2.7, 12), round(-3137.4, 2523.6, 
 export const SCHOOL_YARD_GROUND = [
   ['stone', [[-2733, 2498], [-2695, 2451.4], [-2663.2, 2460.2], [-2665.6, 2469.6], [-2653, 2472.8], [-2647.4, 2474.4], [-2650, 2481], [-2664.3, 2484.3], [-2695.7, 2518.6], [-2711, 2532], [-2713.4, 2536]]],
   ['asphalt', [[-2668.5, 2475.7], [-2664.3, 2484.3], [-2695.7, 2518.6], [-2715, 2528.6], [-2715.7, 2522], [-2701.4, 2512.9]]],
-  ['paddock', PLAY_STRIP], ['bark', CORNER_BED],
+  ['playrim', PLAY_STRIP], ['bark', CORNER_BED], ['dust', round(-2713.9, 2507, 4.3)],
   ['asphalt', [[-3114.2, 2434.4], [-3107, 2440.8], [-3087, 2458], [-3081.7, 2460.8], [-3076, 2471], [-3073.6, 2482], [-3073.3, 2496.7], [-3077, 2506], [-3083.3, 2511.4], [-3098.3, 2509.2], [-3107, 2502], [-3118.3, 2489], [-3131.6, 2486], [-3137.6, 2479.6], [-3147.6, 2470.6]]],
   ['scrub', [[-2697, 2524], [-2664, 2491], [-2656, 2499], [-2647, 2501], [-2637, 2512], [-2641, 2537], [-2689, 2541], [-2704, 2532]]], // worn earth under the trees, with the mounds that are not here yet
   ...HOUSE_BEDS.map((b) => ['bark', b]), ...BEANS.map((b) => ['bark', b]), ...TREE_BEDS.map((b) => ['bark', b]),
@@ -53,5 +53,12 @@ const across = (ring, wide, h) => { const xs = ring.map(([x]) => x), z = ring.re
 export const SCHOOL_YARD_HEDGES = [
   shrubs([-2688.6, 2455], [-2682.4, 2460.6], 1.8), ...BEANS.map((b) => across(b, 3, 0.7)), ...LITTLE_BEDS.map((b) => across(b, 2.4, 0.7)),
   shrubs([-3124, 2446.6], [-3129, 2455.4], 2.6), shrubs([-3131, 2457], [-3134.6, 2459.4], 1.4), shrubs([-3099.6, 2450.4], [-3093, 2455], 1.4),
-  shrubs([-2707.2, 2473.6], [-2704.8, 2475.4], 0.8), shrubs([-2704.8, 2475.4], [-2692, 2475.2], 0.8), shrubs([-2692, 2475.2], [-2688.6, 2470], 0.8), shrubs([-2699.6, 2458.6], [-2689, 2467], 0.9, 1),
 ];
+
+const none = { wall: [], blocks: [], steel: [], hedge: [] };
+/** For traced-fences.js: the fence on two sides of the place with many corners in Kungsladugårdsskolan's yard, and the round wooden frame in it. How high they are, is a guess. Dm, x east and y north. */
+export const SCHOOL_PLACE_EDGES = { ...none, look: { tall: 0.5, luck: 0.4 }, area: [-27100, -24550, -26860, -24550, -26860, -24780, -27100, -24780], fence: [], railing: [[-26995, -24577, -26890, -24667], [-26893, -24683, -26943, -24753, -27065, -24755, -27077, -24732]] };
+export const SCHOOL_FRAME_EDGES = {
+  ...none, look: { tall: 0.4, luck: 0.4 }, area: [-27020, -24670, -26950, -24670, -26950, -24738, -27020, -24738], railing: [],
+  fence: [Array.from({ length: 11 }, (_, i) => [-26984 + 27 * Math.cos((i / 5) * Math.PI), -24704 + 27 * Math.sin((i / 5) * Math.PI)]).flat()],
+};

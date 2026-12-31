@@ -3,6 +3,7 @@ import { CAMP_EDGES } from './karralund-camp.js';
 import { COURT_EDGES } from './karralund-courts.js';
 import { GROUND_EDGES } from './hogsbo-grounds.js';
 import { PITCH_EDGES, PLATFORM_EDGES } from './hill-platform.js';
+import { SCHOOL_FRAME_EDGES, SCHOOL_PLACE_EDGES } from './majorna-school-yards.js';
 import { ROW_EDGES } from './row-gardens.js';
 import { HEDEN_EDGES, OVAL_EDGES, SANNAPLAN_EDGES } from './seen-yards.js';
 
@@ -18,6 +19,8 @@ export const TRACED = {
   'The platform on the hill': PLATFORM_EDGES,
   'The pitches below it': PITCH_EDGES,
   'The rows on Örgryte Stomgata': ROW_EDGES,
+  "Kungsladugårdsskolan's place with many corners": SCHOOL_PLACE_EDGES,
+  'The round frame in it': SCHOOL_FRAME_EDGES,
   // Steel mesh round the bare quay by Hugo Hammars kaj, between the car park and the river. The gateway, 5.6 m wide at its north-west corner, is a guess: something drives in there.
   'Hugo Hammars kaj': {
     ...none, area: [-9100, 2900, -7500, 2900, -7500, 1700, -9100, 1700],
