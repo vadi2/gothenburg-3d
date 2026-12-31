@@ -6,7 +6,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at } from './facade.js';
 import { front } from './haga-corners.js';
-import { counter } from './haga-dragonen.js';
+import { counter, gable } from './haga-dragonen.js';
 import { edge } from './linne-row.js';
 import { arch, field, teeth } from './two-bricks.js';
 
@@ -20,7 +20,7 @@ const EAVE = 14.8, RISE = 1.9, OUT = 0.3, SPLIT = 19.5; // SPLIT: where the two 
 const PIPES = [28.1, 42.6], ARCHED = [21.1, 23.8, 26.4], WIDE = [31.6, 35.9, 40.1, 44.7, 48], GATE = 50.75, WAY_IN = 35.9;
 const SHOP_BAYS = [3.1, 6, 8.7, 11.5, 14.4, 17.2], BANDS = [1.2, 1.87, 2.54, 3.2, 3.88];
 
-export default [{ name: 'Tredje Långgatan, brick house with black bands', at: [-946.4, 931], also: [[-911, 932.5]], origin: O, heading: 0, door: [36.4, -5], build,
+export default [{ name: 'Tredje Långgatan, brick house with black bands', at: [-946.4, 931], gone: [[-911, 932.5]], origin: O, heading: 0, door: [36.4, -5], build,
   shops: [counter(edge(RING[1], RING[2]), [31.6, 40.1], WAY_IN, 3.75, EAVE, true, { y: 4.5, out: 0.06 }), counter(edge(RING[1], RING[2]), [6, 8.7, 14.4, 17.2], 11.5, 4.1, EAVE, false, { y: 5.05, out: 0.1 })] }];
 
 function build(p, f, drop) {
@@ -54,7 +54,7 @@ function build(p, f, drop) {
   field(f, street, SHOP, 0, SPLIT, 0.4, 4.4, 0.02); ledge(-drop, 0.45, 0.1, SHOP, 0, SPLIT); ledge(4.4, 5.75, 0.06, LINTEL, 0, SPLIT); ledge(4.2, 4.4, 0.12, SHOP, 0, SPLIT);
   SHOP_BAYS.forEach((t, i) => {
     if (i === 3) F.door(t, 3.9, 1.6, { frame: SHOP, bar: SHOP, glass: SHOP, fw: 0.1, out: 0.02, bars: [1, 1], lit: 1, door: true, panes: true }); else F.window(t, 0.5, 2.35, 3.6, { frame: SHOP, bar: SHOP, fw: 0.1, out: 0.02, bars: [2, 1], lit: 1, shop: true });
-    for (const [y, h] of [[5.85, 2.6], [10.1, 2.35]]) { F.window(t, y, 1.15, h, { frame: NARROW, bar: NARROW, fw: 0.05, out: 0.01, bars: [1, 0], depth: 0.16 }); F.block(t, 1.3, y - 0.12, y - 0.04, 0.06, LINE); if (y > 6) F.block(t, 1.3, y + h + 0.06, y + h + 0.13, 0.05, LINE); }
+    for (const [y, h] of [[5.85, 2.6], [10.1, 2.35]]) { F.window(t, y, 1.15, h, { frame: NARROW, bar: NARROW, fw: 0.05, out: 0.01, bars: [1, 0], depth: 0.16 }); F.block(t, 1.3, y - 0.12, y - 0.04, 0.07, LINE); if (y > 6) F.block(t, 1.3, y + h + 0.06, y + h + 0.13, 0.05, LINE); }
   });
   for (let i = 0; i <= 6; i++) F.block(i === 0 ? 0.6 : i === 6 ? SPLIT - 0.4 : (SHOP_BAYS[i - 1] + SHOP_BAYS[i]) / 2, i === 0 ? 1.2 : i === 6 ? 0.8 : 0.35, 0.45, 4.2, 0.04, SHOP);
   F.lines([9.35, 13.55], 0.07, YARD, 0, SPLIT); F.drain(0.25, -drop, EAVE, SHOP);
@@ -68,11 +68,11 @@ function build(p, f, drop) {
     const a = V(at(e, -0.05, OUT), EAVE), b = V(at(e, e.len + 0.05, OUT), EAVE);
     f.quad(SHEET, a, b, r1, r0, UP); f.quad(RIM, low(a), low(b), b, a, N(e)); f.quad(RIM, low(a), low(b), V(e.b, EAVE - 0.14), V(e.a, EAVE - 0.14), DOWN);
   }
-  for (const [e, r] of [[west, tips[0]], [east, tips[1]]]) f.tri(YARD, V(e.a, EAVE - 0.02), V(e.b, EAVE - 0.02), r, N(e));
+  for (const [e, r] of [[west, tips[0]], [east, tips[1]]]) { const a = at(e, -OUT, 0), b = at(e, e.len + OUT, 0); gable(f, YARD, a, b, EAVE, [r[0], r[2]], EAVE + RISE, e.n, [e.a, a], [e.b, b]); }
   /** A point on the southern slope, `t` along the street and `d` metres in from its edge, `up` over the sheet. */
   const on = (t, d, up = 0) => V(at(street, t, OUT - d), EAVE + d * k + up);
   for (const [a, b] of [[0.6, 15.6], [17, 25.8], [28, 39.4], [41.4, 51.2]]) for (let j = 0, n = Math.round((b - a) / 1.7), w = (b - a) / n; j < 3 * n; j++) { const d = 0.75 + Math.floor(j / n) * 1.2, u = a + (j % n) * w, v = u + w - 0.05; f.quad(CELLS, on(u, d, 0.1), on(v, d, 0.1), on(v, d + 1.1, 0.1), on(u, d + 1.1, 0.1), UP); }
-  for (const t of [16.2, 27]) { const m = west.len / 2 + OUT; for (const s of [-1, 1]) f.quad(RIM, on(t + s * 0.14, 0.1), on(t + s * 0.14, m), on(t + s * 0.14, m, 0.25), on(t + s * 0.14, 0.1, 0.25), [street.n[1] * s, 0, -street.n[0] * s]); f.quad(RIM, on(t - 0.14, 0.1, 0.25), on(t + 0.14, 0.1, 0.25), on(t + 0.14, m, 0.25), on(t - 0.14, m, 0.25), UP); }
+  for (const t of [16.2, 27]) { const m = west.len / 2 + OUT; for (const s of [-1, 1]) f.quad(RIM, on(t + s * 0.14, 0.1), on(t + s * 0.14, m), on(t + s * 0.14, m, 0.25), on(t + s * 0.14, 0.1, 0.25), [street.n[1] * s, 0, -street.n[0] * s]); f.quad(RIM, on(t - 0.14, 0.1, 0.25), on(t + 0.14, 0.1, 0.25), on(t + 0.14, m, 0.25), on(t - 0.14, m, 0.25), UP); f.quad(RIM, on(t - 0.14, 0.1), on(t + 0.14, 0.1), on(t + 0.14, 0.1, 0.25), on(t - 0.14, 0.1, 0.25), N(street)); }
   // Raised edges: a low one all along the plain house, one with a pale top between the drainpipes.
   for (const [a, b, y, hex, lid] of [[0, SPLIT, EAVE + 0.45, PINK, RIM], [PIPES[0], PIPES[1], EAVE + 0.55, PIER, LINE]]) {
     const q = [at(street, a, OUT + 0.04), at(street, b, OUT + 0.04), at(street, b, OUT - 0.3), at(street, a, OUT - 0.3)]; f.walls(q, EAVE - 0.16, y, hex); f.quad(hex, ...q.map((c) => V(c, EAVE - 0.16)), DOWN);
