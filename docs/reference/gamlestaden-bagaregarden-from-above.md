@@ -54,7 +54,7 @@ Game: 2800,-1885 from 2.5 m up facing yaw 70; 3000,-1908 from 93 m up, straight 
 Game: 2850,-1975 from 4 m up facing yaw 60; 2850,-1990 from 149 m up, straight down; 2060,-2510 from 4 m up facing yaw 130.
 - *Game*: large fields of pale slabs with sharp corners, 10 to 25 m, lie like dropped sheets across the asphalt of the yards: here, at the old works at Marieholm (2118,-2483), round the hall (2075,-2265), by the river (3000,-2370), at the wholesale halls (2000,-1790).
 - **Real: one floor without fields**: grey asphalt or gravel, pinkish at Marieholm. No slabs seen in any of these yards.
-- The yard at (2860,-2000), about 95 x 55 m, is **a store for railway material**: dark grey gravel `#8b8a90`, and along all its edges and in two rows in the middle bundles of rusty rails and bars, 8 to 15 m long, green and brown parts between them, a few white huts and containers in the south; round it brush and young birches in the north. *Game*: empty, with one skip and a heap of sand.
+- The yard at (2860,-2000), about 95 x 55 m, is **a store for railway material**: dark grey gravel `#8b8a90`, and along all its edges and in two rows in the middle bundles of rusty rails and bars, 8 to 15 m long, green and brown parts between them, a few white huts and containers in the south; round it brush and young birches in the north. *Game*: right since #2767, with bundles, huts and one even grey floor (642cecac1).
 
 ## Smaller ones (row 292)
 
