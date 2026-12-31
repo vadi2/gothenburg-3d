@@ -340,7 +340,9 @@ export default {
         if (!l.to.zip || d > l.to.zip + 25) continue;
         const m = l.to.in[l.to.in[0] === l ? 1 : 0];
         for (const o of m.vehicles) {
-          const by = d - (m.length - o.s), gap = by - (o.type.length + v.type.length) / 2;
+          const by = d - (m.length - o.s);
+          let gap = by - (o.type.length + v.type.length) / 2;
+          if (d > l.to.zip) gap = Math.max(gap, 1 + 0.8 * v.speed); // not on top of each other yet: drop back gently
           if (by < 0 || (by === 0 && l.xz[0] < m.xz[0]) || gap >= out.gap) continue; // the second: of two at the same distance
           out.gap = gap; out.speed = o.speed; out.who = o;
         }
