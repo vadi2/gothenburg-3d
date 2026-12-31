@@ -51,7 +51,7 @@ export function createFloor(ctx, isWalk) {
     if (s.level < 0) return false;
     const y = s.top + (isWalk(s) || s.cls === 'cycleway' ? 0 : CROSSING);
     if (y <= street) return false;
-    const r = (s.width / 2) ** 2;
+    const r = (s.halfAt?.(px, pz) ?? s.width / 2) ** 2;
     for (const p of s.drawn) for (let i = 0, end = p.length - 4; i <= end; i += 2) {
       const ax = p[i], az = p[i + 1], bx = p[i + 2], bz = p[i + 3];
       if (distSqToSegment(px, pz, ax, az, bx, bz) >= r) continue;

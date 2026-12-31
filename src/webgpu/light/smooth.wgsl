@@ -18,7 +18,6 @@ fn read(p: vec2i) -> vec4f {
   let s = textureLoad(surface, p, 0);
   if (s.z <= 0.0) { textureStore(out_, p, vec4f(0.0)); return; }
   let mine = read(p); let n = unfold(s.xy); let young = textureLoad(sunny, p, 0); let step = round_.step;
-  // Shadows only where they are not sure yet: soft edges and new pixels. Else they would lose their sharpness.
   var spread = vec2f(0.0);
   // How the distance changes from pixel to pixel, on this surface
   let dx = textureLoad(surface, clamp(p + vec2i(1, 0), vec2i(0), size - 1), 0).z - s.z; let dx2 = s.z - textureLoad(surface, clamp(p - vec2i(1, 0), vec2i(0), size - 1), 0).z;
@@ -36,7 +35,9 @@ fn read(p: vec2i) -> vec4f {
     }
   }
   // In a soft edge some pixels have drawn only shade, or only sun, by chance: sure of themselves, they stayed as dots. Those round them know better.
-  let torn = max(sqrt(max(0.0, young.g - young.r * young.r)), spread.x / max(spread.y, 1.0)); let unsure = select(clamp(torn * 2.0, 0.0, 1.0), 1.0, young.b < 3.0);
+  let torn = max(sqrt(max(0.0, young.g - young.r * young.r)), spread.x / max(spread.y, 1.0));
+  // How far a neighbour's sun may be from mine: again as far as chance may put it. Half shade then takes little from full sun, and a sharp edge, where all are sure, stays sharp.
+  let farSun = 0.02 + round_.noise * select(3.0 * torn / sqrt(young.b), 1.0, young.b < 3.0);
   // A pixel all alone in its light would find nobody like it, and stay a speck. Only its own surface can say so: behind a wire or a leaf is the sky, whose light here is 0.
   if (most >= least) { own = clamp(own, least, most); }
   mean *= 0.2; let far = 0.08 * own + 1e-7 + round_.noise * select(3.0 * sqrt(max(0.0, power * 0.2 - mean * mean) / young.b), 1e3, young.b < 4.0);
@@ -51,7 +52,7 @@ fn read(p: vec2i) -> vec4f {
     let same = k * exp(-off) * pow(max(0.0, dot(n, unfold(t.xy))), 32.0);
     let light = same * exp(-abs(bright(theirs.rgb) - own) / far);
     sum += vec4f(theirs.rgb * light, 0.0); weight.x += light;
-    let shade = same * select(unsure, 1.0, i == 0 && j == 0) * exp(-abs(theirs.a - mine.a) * 1.5);
+    let shade = same * exp(-abs(theirs.a - mine.a) / farSun);
     sum.a += theirs.a * shade; weight.y += shade;
   } }
   textureStore(out_, p, vec4f((sum.rgb + 1e-4 * mine.rgb) / (weight.x + 1e-4), sum.a / max(weight.y, 1e-6)));

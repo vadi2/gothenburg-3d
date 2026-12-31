@@ -10,7 +10,7 @@ const LONGEST = 60; // seconds that somebody stands: a red light takes 17.5
 let failed = 0;
 const list = process.argv.includes('--list');
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
-const sum = { poses: 0, off: 0, left: 0, wall: 0, car: 0, each: 0, foot: 0, post: 0, jump: 0, crossed: 0, red: 0 }, where = [];
+const sum = { poses: 0, off: 0, left: 0, wall: 0, car: 0, each: 0, foot: 0, post: 0, jump: 0, crossed: 0, red: 0, photographed: 0, loose: 0, worst: 0 }, where = [];
 
 let city;
 try {
@@ -18,10 +18,17 @@ try {
   await city.page.evaluate(`window.__beside = ${beside}`);
   for (const [name, x, z, least] of PLACES) {
     const r = await city.page.evaluate(async ({ x, z }) => {
-      const { ctx, land } = window.__game, n = { poses: 0, off: 0, left: 0, wall: 0, car: 0, each: 0, foot: 0, post: 0, jump: 0, crossed: 0, red: 0 }, where = {}, lights = new WeakMap(), stood = new Map(), high = new WeakMap();
+      const { ctx, land } = window.__game, n = { poses: 0, off: 0, left: 0, wall: 0, car: 0, each: 0, foot: 0, post: 0, jump: 0, crossed: 0, red: 0, photographed: 0, loose: 0, worst: 0 }, where = {}, lights = new WeakMap(), stood = new Map(), high = new WeakMap();
       const hit = (key, r, more = '') => { n[key]++; (where[key] ??= new Set()).add(`${Math.round(r.x)} ${Math.round(r.z)}${more}`); };
       for (let i = 0; i < 4000 && !ctx.scene.getObjectByName('cyclists-near'); i++) { ctx._update(0.05); await new Promise((q) => { setTimeout(q, 0); }); }
       land(x, z);
+      const bones = ctx.scene.getObjectByName('people-scanned').userData.bones, { joints, data, stride } = bones, bind = new ctx.THREE.Matrix4();
+      /** Where a joint of a photographed rider is, in the measures of a bike of size 1: to the left, up, ahead. ball: not the ankle, but the sole under the ball of that foot. */
+      const joint = ({ scan: { e, row } }, name, ball) => {
+        const j = joints.indexOf(`Bip01_${name}`), o = row * stride + j * 12, v = new ctx.THREE.Vector3().setFromMatrixPosition(bind.fromArray(e.inverse, j * 16).invert());
+        if (ball) { v.y = 0; v.z += 0.13 * (e.tall / 1.75); }
+        return [0, 4, 8].map((c) => (data[o + c] * v.x + data[o + c + 1] * v.y + data[o + c + 2] * v.z + data[o + c + 3]) / (e.tall / 1.75));
+      };
       let longest = 0, at = '', speed = 0;
       for (let i = 0; i < 3600; i++) {
         ctx._update(0.05);
@@ -31,6 +38,14 @@ try {
         for (const r of list) {
           n.poses++; speed += r.v;
           const dx = Math.sin(r.h), dz = Math.cos(r.h);
+          if (r.scan?.row >= 0 && r.scan.seen === bones.frame && r.scan.wait === 0 && !r.stand) { // the wrist just behind and above the grip, the ball of the foot on the pedal
+            n.photographed++;
+            for (const [s, out, turn] of [['L', 1, r.crank], ['R', -1, r.crank + Math.PI]]) {
+              const hand = joint(r, `${s}_Hand`), foot = joint(r, `${s}_Foot`, true), grip = Math.hypot(hand[0] - 0.27 * out, hand[1] - 1.14, hand[2] - 0.145), pedal = Math.hypot(foot[0] - 0.125 * out, foot[1] - 0.31 - 0.17 * Math.cos(turn), foot[2] - 0.17 * Math.sin(turn));
+              n.worst = Math.max(n.worst, grip, pedal);
+              if (!(grip < 0.05 && pedal < 0.05)) hit('loose', r, ` ${r.scan.e.name} ${s}: hand ${grip.toFixed(2)}, foot ${pedal.toFixed(2)}`);
+            }
+          }
           const [best, wrong] = window.__beside(r);
           if (best > 0.5) hit('off', r, ` ${best.toFixed(1)}`);
           else if (wrong && ![...ctx.cyclists.list, ...(ctx.crowd?.groups ?? [])].some((o) => o !== r && Math.hypot(o.x - r.x, o.z - r.z) < 14)) hit('left', r); // or else they may be passing somebody
@@ -61,7 +76,7 @@ try {
     }, { x, z });
     check(`cyclists ride at ${name}`, r.about >= least && r.speed > 3, `${r.about.toFixed(1)} on average, at least ${least}; ${(r.speed * 3.6).toFixed(0)} km/h`);
     check(`nobody stands still for good at ${name}`, r.longest < LONGEST, `longest ${Math.round(r.longest)} s (${r.at}), at most ${LONGEST}`);
-    for (const k in sum) sum[k] += r.n[k];
+    for (const k in sum) sum[k] = k === 'worst' ? Math.max(sum[k], r.n[k]) : sum[k] + r.n[k];
     where.push([name, r.where, r.n, r.wanted]);
   }
   const share = (k) => (100 * sum[k]) / sum.poses;
@@ -74,6 +89,7 @@ try {
   most('nobody rides through people on foot', 'foot', 0.2);
   most('nobody rides through posts', 'post', 0.2);
   most('nobody jumps up or down', 'jump', 0.5);
+  check('the photographed riders near the camera hold the grips and stand on the pedals', sum.photographed > 200 && sum.loose === 0, `${sum.loose} hands or feet elsewhere, at most ${(sum.worst * 100).toFixed(1)} cm off, in ${sum.photographed} poses, more than 200 needed`);
   // Within a second of green it isn't a red light run: the wheel is on the street a moment before or after.
   check('they wait for a red light', sum.crossed >= 10 && sum.red <= 0.1 * sum.crossed, `${sum.red} of ${sum.crossed} went at red, at most 10%`);
   if (list || failed) console.log(JSON.stringify(where, null, 1));
