@@ -190,12 +190,17 @@ export function modelFront(t, s, { atlas, T, late, night, shuts, h }) {
 
 /** What is left of a sign from afar, `sw` and `sh` to each side of (`c`, `y`), `out` from the wall: the name from the sheet, and its colour all round it. */
 export function signFace(t, s, atlas, T, c, y, sw, sh, out, glow) {
-  const pieces = atlas.signs[s.type][s.nameIdx], half = sw * pieces.reduce((sum, p) => sum + p.part, 0), [foot, top] = atlas.band.map((v) => v * sh);
+  const pieces = atlas.signs[s.type][s.nameIdx], half = sw * pieces.reduce((sum, p) => sum + p.part, 0);
   const piece = (a, b, lo, hi, ...look) => t.quad([[c + a, y + lo, out], [c + b, y + lo, out], [c + b, y + hi, out], [c + a, y + hi, out]], ...look);
   t.coarse = true;
+  const board = (a, b, lo, hi) => piece(a, b, lo, hi, T.bg, atlas.white, glow);
   let u = -half;
-  for (const { uv, part } of pieces) piece(u, u += 2 * sw * part, foot, top, '#ffffff', uv, glow);
-  for (const side of [[-sw, -half, foot, top], [half, sw, foot, top], [-sw, sw, -sh, foot], [-sw, sw, top, sh]]) piece(...side, T.bg, atlas.white, glow);
+  for (const { uv, part, band: [foot, top] } of pieces) {
+    const from = u; u += 2 * sw * part;
+    piece(from, u, foot * sh, top * sh, '#ffffff', uv, glow);
+    board(from, u, -sh, foot * sh); board(from, u, top * sh, sh);
+  }
+  board(-sw, -half, -sh, sh); board(half, sw, -sh, sh);
   t.coarse = false;
 }
 

@@ -26,37 +26,38 @@ export const SMOOTH = bits(['screens', 'pharmacy', 'gallery', 'office', 'gym', '
 export const looksOf = (front) => LOOKS[front] || [front];
 
 /**
- * Where the pieces of each name go on the sheet, one beside the other in rows, the widest first, and the squares under them, `across` in a row:
- * { width, high, across, below, tall, top, pieces, at: { type: [its pieces, from the left] } }. A row is `tall`: what the letters need of a board, from `top` down.
+ * Where the pieces of each name go on the sheet, one beside the other in rows, the highest first, and the squares under them, `across` in a row:
+ * { width, high, across, below, pieces, at: { type: [its pieces, from the left] } }. A piece is as high (`tall`, from `top` of the board down) as its letters need.
  * Names with one look and one first word ("Butik") share the drawing of that word. A broader typeface makes the sheet wider, not higher.
  */
 function placeNames(c) {
-  const at = {}, pieces = [];
-  let top = SIGN_H, end = 0;
-  const piece = (name, look, foot, from, to) => { const p = { x: 0, row: 0, w: to - from, name, look, foot, from }; pieces.push(p); return p; };
+  const at = {}, pieces = [], words = new Map();
   for (const [key, t] of Object.entries(TYPES)) {
-    const words = new Map();
     at[key] = t.names.map((name, i) => {
-      const look = t.signs[i], { wide, foot, gap, up, down } = measureName(c, SIGN_W, SIGN_H, name, look), left = EDGE / 2, right = wide - EDGE / 2; // the rest of the edge is board
-      top = Math.min(top, Math.floor(foot - up)); end = Math.max(end, Math.ceil(foot + down));
-      if (gap === null) return [piece(name, look, foot, left, right)];
-      const word = `${look.k} ${foot} ${name.slice(0, name.indexOf(' '))}`; // the pieces overlap by what `rect` leaves out at the ends of each
-      if (!words.has(word)) words.set(word, piece(name, look, foot, left, gap + PAD));
-      return [words.get(word), piece(name, look, foot, gap - PAD, right)];
+      const look = t.signs[i], { foot, parts } = measureName(c, SIGN_W, SIGN_H, name, look);
+      return parts.map(({ from, to, up, down }, k) => {
+        const word = k === 0 && parts.length > 1 ? `${key} ${look.k} ${foot} ${name.slice(0, name.indexOf(' '))}` : null, known = words.get(word);
+        if (known) return known;
+        // `rect` leaves out PAD all round: the pieces overlap by it, and a little of the board stays above and below the letters.
+        const left = from - (k > 0 ? PAD : 0), right = to + (k < parts.length - 1 ? PAD : 0), top = Math.max(0, Math.floor(foot - up) - PAD - 1);
+        const p = { x: 0, y: 0, w: right - left, top, tall: Math.min(SIGN_H, Math.ceil(foot + down) + PAD + 1) - top, name, look, foot, from: left };
+        pieces.push(p);
+        if (word) words.set(word, p);
+        return p;
+      });
     });
   }
-  pieces.sort((a, b) => b.w - a.w);
-  top = Math.max(0, top - PAD - 1); // room for what `rect` leaves out, and a little of the board
-  const tall = Math.min(SIGN_H, end + PAD + 1) - top;
+  pieces.sort((a, b) => b.tall - a.tall || b.w - a.w);
   for (let across = LEAST; ; across++) {
-    const width = across * SQ, ends = [];
+    const width = across * SQ, rows = [];
+    let below = 0;
     for (const p of pieces) {
-      p.row = ends.findIndex((x) => x + p.w <= width);
-      if (p.row < 0) p.row = ends.push(0) - 1;
-      p.x = ends[p.row]; ends[p.row] += p.w;
+      let row = rows.find((o) => o.end + p.w <= width);
+      if (!row) { rows.push(row = { y: below, end: 0 }); below += p.tall; } // as high as its first piece, the highest
+      p.x = row.end; p.y = row.y; row.end += p.w;
     }
-    const below = ends.length * tall, high = below + Math.ceil(SQUARES / across) * SQ;
-    if (high <= MOST) return { width, high, across, below, tall, top, pieces, at };
+    const high = below + Math.ceil(SQUARES / across) * SQ;
+    if (high <= MOST) return { width, high, across, below, pieces, at };
   }
 }
 
@@ -64,7 +65,7 @@ function placeNames(c) {
 export function* buildAtlas(THREE, renderer, sharp = false) {
   const canvas = document.createElement('canvas');
   const K = sharp ? 2 : 1;
-  const names = placeNames(canvas.getContext('2d')), { width: SHEET, high: H, across, below, tall, top } = names;
+  const { width: SHEET, high: H, across, below, pieces, at: signs } = placeNames(canvas.getContext('2d'));
   canvas.width = SHEET * K; canvas.height = H * K;
   const g = canvas.getContext('2d'); g.scale(K, K);
   g.fillStyle = '#fff'; g.fillRect(0, 0, SHEET, H);
@@ -97,14 +98,13 @@ export function* buildAtlas(THREE, renderer, sharp = false) {
     yield;
   }
 
-  for (const [i, p] of names.pieces.entries()) {
-    if (i % 24 === 0) yield;
-    p.uv = cell(p.x, p.row * tall, p.w, tall, (c, w, h) => drawName(c, w, h, p.name, p.look, SIGN_W, p.from, p.foot - top));
-    p.part = (p.w - 2 * PAD) / (SIGN_W - 2 * PAD); // how much of the width of the board this is
-  }
-
   const height = (px) => 1 - 2 * (px - PAD) / (SIGN_H - 2 * PAD); // on a board, from -1 at its foot to 1
-  const band = [height(top + tall - PAD), height(top + PAD)];
+  for (const [i, p] of pieces.entries()) {
+    if (i % 24 === 0) yield;
+    p.uv = cell(p.x, p.y, p.w, p.tall, (c, w, h) => drawName(c, w, h, p.name, p.look, SIGN_W, p.from, p.foot - p.top));
+    p.part = (p.w - 2 * PAD) / (SIGN_W - 2 * PAD); // how much of the width of the board this is
+    p.band = [height(p.top + p.tall - PAD), height(p.top + PAD)];
+  }
 
   let q = 0;
   const square = (draw) => { const k = q++; if (k >= SQUARES) throw new Error('shops: icon atlas is full'); return cell((k % across) * SQ, below + Math.floor(k / across) * SQ, SQ, SQ, draw); };
@@ -144,7 +144,7 @@ export function* buildAtlas(THREE, renderer, sharp = false) {
     premultiplyAlpha: true }; // only the window displays have see-through parts
   const upload = (drawing) => uploadCanvas(THREE, renderer, drawing, settings);
   const texture = yield* upload(canvas), rooms = yield* upload(own), vacant = yield* upload(empty);
-  return { texture, rooms, vacant, fronts, signs: names.at, band, icons, boards, stripes, cards, white: [wm[0], wm[1], wm[0], wm[1]] };
+  return { texture, rooms, vacant, fronts, signs, icons, boards, stripes, cards, white: [wm[0], wm[1], wm[0], wm[1]] };
 }
 
 const TAU = Math.PI * 2;

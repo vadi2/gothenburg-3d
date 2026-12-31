@@ -218,9 +218,9 @@ try {
     }
     const masts = ctx.posts.filter((p) => p.kind === 'mast').flatMap((p) => p.items);
     masts.forEach((m, i) => { if (masts.some((o, j) => j < i && Math.hypot(o.x - m.x, o.z - m.z) < 2)) list.push(['masts side by side', m.x, m.z]); });
-    const named = Map.groupBy(ctx.shops.filter((s) => s.name), (s) => s.name);
+    const named = Map.groupBy(ctx.shops, (s) => s.name);
     for (const s of ctx.shops) {
-      if (named.get(s.name)?.some((o) => o !== s && Math.hypot(o.x - s.x, o.z - s.z) < 150)) list.push(['shop with a namesake down the street', s.x, s.z, s.name]);
+      if (s.name && named.get(s.name).some((o) => o !== s && Math.hypot(o.x - s.x, o.z - s.z) < 150)) list.push(['shop with a namesake down the street', s.x, s.z, s.name]);
       const at = (d) => [s.x + s.nx * d, s.z + s.nz * d], up = s.y - ctx.heightAt(...at(0.6));
       if (inside(...at(1), 0.1, s) || inside(...at(1.8), 0.1, s)) list.push(['shop facing a wall', s.x, s.z, s.type]);
       if (up > 1 || up < -0.6) list.push(['shop floating or buried', s.x, s.z, `${up.toFixed(1)} m`]);
