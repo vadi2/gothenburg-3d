@@ -48,7 +48,7 @@ Read off four photos in the care plan [tradgard] (pages 86 and 87: about 1902, u
 - **The café's tables** stand between the cottage and the moat. In 2025 a dark roof of 9 x 10.7 m stands over them, about 2.5 m high (survey); in 2021 it was not there.
 - **The café also has the ground in front of the fence and the corner behind it (row 341).** Aerial photos of 2021 and 2025. Towards the walk stand **tables in the open**: in 2025 two straight rows of dark tables with seats, each 12 to 13 m long and about 3 m deep, from (327,417) to (336,426) and from (339,428) to (347,436), with a gap of about 4 m as the way in (a), and along their back
   a white scalloped line (a row of small white parasols or an awning, a); in 2021 loose groups on the same strip. Behind the fence, along its west side from (331,392) to (329,412), **white sails or tents, 3 to 4 m wide, and on eastwards from their northern end** to about (344,404), round a yard of bare red-brown ground with more tables. They were there in both Aprils.
-  *Game* (4255c2b0d, 318,440 facing yaw 65; 352,417 from 89 m up): the dark roof is there; lawn and trees where the sails and the yard are, and outside the fence lawn and the edge of an asphalt cycle path, no table. **The game's fence runs along this very strip**, from (328.5,417.5) to (350.6,440.6) in `furniture.json`, within a metre of the table rows: the white line, 2 to 3 m further in, is where it should be (a; the aerial photos do not show the fence itself). The walk there is slabs and gravel ([row 266](landmarks-compared.md#bältespännarparken)).
+  *Game* since 31 December (`src/yards/garden-cafe.js`): two rows of six long dark tables, white boxes of flowers as the scalloped line, six white tents round a yard of bare earth, the fence behind the boxes with the way in between. That the white line is boxes of flowers, and the height of the tents, are guesses. The walk there is slabs and gravel ([row 266](landmarks-compared.md#bältespännarparken)).
 - *Guesses*: how high break and ridge are, the windows and doors on the sides no photo shows, the hatch to the street, the steel posts, tables and gravel under the café's roof. The word on the gable stands in place of the café's name.
   *Not in the game*: a roof of 6 x 6 m beside the toilets (367,443), and the wooden fence behind them.
 
@@ -80,6 +80,6 @@ shows in the garden, over 6% of its open ground (before: 49% and 11%).
 - Along the walls palms in black tubs and green benches; box trees in **barrel tubs** at the yard's edge; one globe lamp on a black post.
 - Behind it a closed belt of tall trees.
 
-**Order by effect, what is left:** the belts still show ground between their trees in places; shrubs and beds, the arch at the gate.
+**Order by effect, what is left:** the belts still show ground between their trees in places; shrubs and beds.
 
 Compared in Standard from 560,250; 500,330 from 70 m up; 470,290; 520,150 facing yaw 12; 395,250. Cinematic is not compared yet.
