@@ -139,7 +139,7 @@ const seats = HOUSES.flatMap(([x, y, look, ...height]) => {
   const key = `${x},${y}`, at = PANELS[key], terraces = TERRACES[key] ?? [], name = `${look} ${key}`;
   if (!at) return [[x, y, look, ...height]];
   LOOKS[name] = { ...LOOKS[look], noPlant: 1, overlook: 1, solar: { at } }; // windows onto its terraces
-  if (terraces.length) LOOKS[`${name} terrace`] = { ...LOOKS[look], clad: LOOKS[look].clad && { ...LOOKS[look].clad, faces: [{ to: N }, { to: S }] }, noPlant: 1, shut: 1, deck: ['#a39c90', '#948b7d'] };
+  if (terraces.length) LOOKS[`${name} terrace`] = { ...LOOKS[look], clad: LOOKS[look].clad && { ...LOOKS[look].clad, faces: [{ to: N }, { to: S }] }, balcony: stacks(LOOKS[look].balcony.cols[0], 2, 6), noPlant: 1, shut: 1, deck: ['#a39c90', '#948b7d'] };
   return [[x, y, name, ...height], ...terraces.map((place) => [...place, `${name} terrace`])];
 });
 
