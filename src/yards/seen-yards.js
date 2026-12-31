@@ -47,6 +47,7 @@ export const SEEN_KEPT = [TRAM_LOOP, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERR
 
 SEEN_KEPT.push(...SILVERKALLA_KEPT, ...TERRACE_GARDEN_KEPT, ...GARDEN_PLAY_KEPT, ...KUNGSHOJD_KEPT, ...GOLF_KEPT);
 SEEN_KEPT.push(OLSKROKEN_GARDEN, HAGA_RUBBER); // a line of its own: many change the one above
+SEEN_KEPT.push([[-411, 1514], [-398, 1511], [-380.4, 1520.2], [-375, 1531.6], [-376, 1541], [-392, 1541], [-408, 1530]], [[-335, 1494], [-327.2, 1500.2], [-314, 1512], [-315.4, 1520.6], [-319, 1530], [-332, 1534.6], [-340, 1524], [-350.2, 1511.6]], [[-266, 542], [-231, 534.2], [-223, 563], [-260, 562]]); // by Annedalsskolan, its yard, the yard on Magasinsgatan
 
 /** For placePlay(). */
 export const seenPlay = (ctx) => [
@@ -57,6 +58,11 @@ export const seenPlay = (ctx) => [
     ['tower', 26, -586.2, 0.3, 0.6], ['tower', 25.2, -581.6, 1.57, 0.4], ['bar', 34.3, -584.6, 0.2, 0.3], ['nest', 45, -586, 0.2, 0.4], ['rocker', 36.5, -582.2, 0.4, 0.3], ['rocker', 39, -583.2, 1.3, 0.7],
     ['rocker', 41.6, -583.2, 0.8, 0.5], ['swings', 47.6, -580.6, 1.2, 0.5], ['rocker', 41.4, -576.6, 0.4, 0.6], ['bar', 29, -575.6, 1.2, 0.8], ['bar', 31, -566.6, 1.3, 0.8], ['rocker', 40.6, -569.2, 0.9, 0.4],
     ['rocker', 35, -566, 0.2, 0.8], ['swings', 39.2, -556, 0.52, 0.7]].map((thing) => [...thing, 'blue'])) },
+  // by Annedalsskolan: the frame of timber round the sand at the western end, the small sandpit in the south; then the things in its yard and those on Magasinsgatan
+  { x: -409, z: 1522, r: 9, edge: [[-413.7, 1523.8, -409.8, 1517.8], [-409.8, 1517.8, -404.6, 1520.5], [-404.6, 1520.5, -408.2, 1527], [-408.2, 1527, -413.7, 1523.8]], things: onGround(ctx, [['logs', -409.4, 1522.4, 0.5, 0.5, 3]]) },
+  { x: -374.8, z: 1540.9, r: 5, edge: [], things: onGround(ctx, [['sandpit', -374.8, 1540.9, 0.55, 0.9, 3]]) },
+  { x: -334, z: 1522, r: 14, edge: [], things: onGround(ctx, [['tower', -338.9, 1521.8, 0.3, 0.4, 3], ['nest', -332.5, 1522.2, 0.2, 0.4, 2], ['rocker', -327.6, 1521.8, 0.6, 0.5, 2]]) },
+  { x: -242, z: 550, r: 16, edge: [], things: onGround(ctx, [['rocker', -247.6, 541.4, 0.4, 0.4, 2], ['tower', -243, 556.2, 0.1, 0.4, 3], ['logs', -232.4, 551.6, 1.2, 0.5, 3], ['rocker', -250.2, 555.6, 1.4, 0.6, 1]]) },
   ...allotmentPlay(ctx), ...terraceBenches(ctx), ...courtyardPlay(ctx), ...redbergPlay(ctx), ...slopePlay(ctx), ...parkPlay(ctx),
 ];
 
@@ -70,7 +76,9 @@ export const BURGARDEN_BENCHES = [[1212, 704.05], [1213.9, 705.1], [1217.9, 707.
 export const SEEN_SHRUBS = [[-441.9, 1366.9, -436.3, 1360.9, 1.8], [-439.7, 1367.3, -435.6, 1362.9, 1.5], [-443.2, 1370.2, -444.6, 1375, 1.4], [-442, 1371.2, -442.4, 1376, 1.5], [-447, 1386, -449.4, 1392, 2], [-444.6, 1385.4, -446.6, 1391, 1.6],
   [1228.5, 694, 1230.7, 707.6, 1.8], [1232.9, 724, 1235.1, 738, 1.8],
   // in the beds of the yard on Linnégatan (-838, 1301)
-  [-852.6, 1276, -850.6, 1286, 1.3], [-849.6, 1291, -847.4, 1302, 1.2], [-846.2, 1277, -845, 1283, 1.6], [-844.4, 1286, -842.6, 1294.6, 1.7], [-840, 1282.6, -837.6, 1293.6, 2], [-836, 1283, -833, 1299, 1], [-845.8, 1310, -842.4, 1327, 1.1], [-829.8, 1306, -827.6, 1317.6, 1]].map(
+  [-852.6, 1276, -850.6, 1286, 1.3], [-849.6, 1291, -847.4, 1302, 1.2], [-846.2, 1277, -845, 1283, 1.6], [-844.4, 1286, -842.6, 1294.6, 1.7], [-840, 1282.6, -837.6, 1293.6, 2], [-836, 1283, -833, 1299, 1], [-845.8, 1310, -842.4, 1327, 1.1], [-829.8, 1306, -827.6, 1317.6, 1],
+  // round the edge of the bed in the yard of Annedalsskolan
+  [-327.7, 1502.4, -327.5, 1505.6, 0.9], [-326.4, 1508, -322.8, 1510.8, 1], [-316.8, 1511, -315, 1510, 0.9]].map(
   ([x0, z0, x1, z1, wide], i) => ({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, rot: Math.atan2(x1 - x0, z1 - z0), len: Math.hypot(x1 - x0, z1 - z0), wide, kind: 'shrubs', h: 0.7 + 0.5 * ((i * 0.618) % 1), luck: (i * 0.382) % 1 }));
 
 /** For traced-fences.js: walls, low walls round beds, and railings of the oval court, as the city's survey has them (Baskarta, CC0), which pipeline/plot_edges.py does not read here: dm, x east and y north; a wall's height first. */
