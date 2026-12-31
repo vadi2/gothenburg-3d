@@ -1,6 +1,7 @@
 // Buses, cars and vans on two bus depots and a car park of gravel near the inner city, read by eye off the city's aerial photo of 2025 (CC0), to about half a metre. As in depots.js; placed by src/features/standing-lorries.js.
 // Most of these buses are articulated, 18 m long; the game's own bus of 12 m stands in the middle of the place of each. The marked bays: pipeline/inner_car_parks.py.
 import { CARS, LORRIES, VANS } from '../yards/steel-yards.js';
+import { VANS as CRANE_VANS } from '../yards/crane-yard.js';
 import { LORRIES as QUAY_LORRIES } from '../yards/ringon-quays.js';
 
 const BLUE = '#2f8fbb', WHITE = '#e4e5e1';
@@ -37,5 +38,5 @@ export const INNER_CARS = [
   [[0.45, -0.89], [[-3966, 2454.6], [-3968.4, 2453], [-3974, 2446.6]]],
   [[0.45, 0.89], [[758.7, -1638.9], [763, -1641.1], [777.3, -1636.3], [782.2, -1634], [773.3, -1628], [775.5, -1629.8], [764.3, -1628.3], [768, -1625.6]]],
 ];
-export const INNER_VANS = [...VANS, [[0.45, 0.89], [[745.7, -1671], [751.5, -1682.3], [755.9, -1663.7], [775, -1655.5], [764.3, -1687]]]];
+export const INNER_VANS = [...VANS, ...CRANE_VANS, [[0.45, 0.89], [[745.7, -1671], [751.5, -1682.3], [755.9, -1663.7], [775, -1655.5], [764.3, -1687]]]];
 export const INNER_LORRIES = [[756.3, -1627.7, 752, -1637.7, WHITE], ...QUAY_LORRIES, ...LORRIES]; // the first at the same place, by the hall; the others on Ringön and in the steel yard north of it

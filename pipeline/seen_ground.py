@@ -224,11 +224,11 @@ def rings(p):
     return [[round(v * 10) for xy in r.coords[:-1] for v in xy] for r in (p.exterior, *(h for h in p.interiors if Polygon(h).area > 0.5))]
 
 
-def main(out="public/data"):
+def main(out="public/data", ground=GROUND, no_pond=NO_POND):
     out = pathlib.Path(out)
     read = lambda name: json.loads((out / f"{name}.json").read_text(encoding="utf-8"))
     laid, taken = [], Polygon()
-    for pieces in GROUND.values():
+    for pieces in ground.values():
         for mark, points in pieces:
             g = Polygon([(x, -z) for x, z in points]).buffer(0)
             laid.append((mark, g.difference(taken)))
@@ -262,7 +262,7 @@ def main(out="public/data"):
         (out / "car-parks.json").write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in kept) + "\n]}\n", encoding="utf-8")
 
     water = read("water")
-    ponds = [w for w in water["water"] if not (w["c"] == "pond" and any(shape(w["r"]).covers(Polygon([(x, -z), (x + 0.1, -z), (x, 0.1 - z)])) for x, z in NO_POND))]
+    ponds = [w for w in water["water"] if not (w["c"] == "pond" and any(shape(w["r"]).covers(Polygon([(x, -z), (x + 0.1, -z), (x, 0.1 - z)])) for x, z in no_pond))]
     if len(ponds) < len(water["water"]):
         water["water"] = ponds
         pack.write_layer(out / "water.json", water)
