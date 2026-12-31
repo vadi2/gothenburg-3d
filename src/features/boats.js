@@ -15,6 +15,7 @@ import { inMarina } from '../landmarks/bommen-marina.js';
 import { byPassengerBoats } from '../landmarks/passenger-boats.js';
 import { byBooms } from '../bridges/dock-booms.js';
 import { BERTHS as BY_HOUSEBOATS, byHouseboats } from '../landmarks/ringon-houseboats.js';
+import { ABOVE_WATER, depthAt } from '../landmarks/lion-steps.js';
 import { byPlanks } from '../bridges/plank-shore.js';
 import { KERB, pillarQuay } from '../bridges/pillar-quays.js';
 import { noBerth } from '../bridges/slipway.js';
@@ -71,7 +72,7 @@ export default {
         dummy.updateMatrix();
         const a = dummy.matrix.elements, from = beam * 0.2, to = beam / 2 + 0.95;
         const px = boat.x + to * a[0], pz = boat.z + to * a[2], pier = ctx.bridges?.pierAt?.(px, pz) ?? null; // a pier has no granite edge
-        const shore = pier ?? Math.max(level + 0.2, ctx.heightAt(px + 0.3 * a[0], pz + 0.3 * a[2]) + (moatSide(px, pz) === 'wall' ? SLABS : onNewEdge(px - 0.35 * a[0], pz - 0.35 * a[2]) ? 0.01 : pillarQuay(px - 0.35 * a[0], pz - 0.35 * a[2], 1.5) ? KERB : QUAY)); // Packhuskajen's edge lies flush, that by Lindholmen's dock is low
+        const shore = pier ?? (depthAt(px, pz) !== null ? level + ABOVE_WATER : null) ?? Math.max(level + 0.2, ctx.heightAt(px + 0.3 * a[0], pz + 0.3 * a[2]) + (moatSide(px, pz) === 'wall' ? SLABS : onNewEdge(px - 0.35 * a[0], pz - 0.35 * a[2]) ? 0.01 : pillarQuay(px - 0.35 * a[0], pz - 0.35 * a[2], 1.5) ? KERB : QUAY)); // Packhuskajen's edge lies flush, that by Lindholmen's dock is low
         for (const end of [-1, 1]) {
           const ox = end * len * 0.51 * a[8], oz = end * len * 0.51 * a[10];
           posts.push({ matrix: new THREE.Matrix4().makeTranslation(px + ox, shore, pz + oz), x: px, z: pz, tint: WHITE });
@@ -456,7 +457,7 @@ function bollard(THREE) {
 
 function rowingBoat(THREE) {
   const k = kit(THREE);
-  k.hull([[-2.1, 0.5, 0.5], [-1, 0.75, 0.42], [0.6, 0.78, 0.42], [1.6, 0.4, 0.52], [2.1, 0.04, 0.6]], { below: 0.2, deck: 0.05, band: '#8a5f36', deckHex: '#a8794a' });
+  k.hull([[-2.1, 0.5, 0.5], [-1, 0.75, 0.42], [0.6, 0.78, 0.42], [1.6, 0.4, 0.52], [2.1, 0.015, 0.6]], { below: 0.2, deck: 0.16, band: '#8a5f36', deckHex: '#a8794a' });
   for (const z of [-1.4, -0.2, 0.9]) k.box(1.2, 0.05, 0.28, 0, 0.27, z, '#c79a64');
   for (const s of [-1, 1]) k.pole(0.03, [s * 0.35, 0.36, -1.6], [s * 0.3, 0.4, 1.0], '#d9b98a');
   return k.done();

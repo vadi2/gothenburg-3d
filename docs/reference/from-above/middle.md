@@ -34,16 +34,14 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-1610, 4030) 60 x 220 m: hillside above the motorway: in the game bright green ground with small scattered trees; in the photo close pines and birches between many grey rock outcrops.
 - (-1040, 3690) 80 x 130 m: in the game very small conifers (2-3 m across) in loose rows on a green ground, no rock; in the photo pines of 5-7 m with long bare grey rocks between them.
 
-## T07: houses and yards in no district, and shared roof code (25)
+## T07: houses and yards in no district, and shared roof code (21)
 - (1085, -1335) 8 x 5 m: the red-brown hipped roof of the corner house by the motorway has a small sunken court on top in the photo; in the game it is whole.
-- **(1385, -845)** 15 x 50 m: in the game the new railway bridge ends in a bare pink-brown slab, like a plank, that hangs over a lawn with a dark hole at its top; in the photo the deck ends in a round grey wall and a long gravel slope goes down from it.
 - **(60, -170)** 100 x 100 m: in the game one flat grey roof with a scatter of boxes; in the photo a large glass-walled court (25 x 18 m), long white rows of rooflights and parked cars on the roof.
 - **(215, -190)** 100 x 95 m: in the game one flat grey roof with boxes; in the photo bright grey hipped roofs round six deep courtyards, and a 90 m long green copper roof with solar panels along the station side.
 - **(1605, 1300)** 110 x 90 m: in the game the children's part of Liseberg is bare pink paving with a few green roofs and a few things on it; in the photo it is full of small rides, gardens, fences and trees.
 - **(1615, 1345)** 40 x 20 m: in the game a plain grey sheet roof; in the photo orange tile with copper parts.
 - **(1628, 1652)** 21 x 21 m: in the game there is an empty lawn inside the loop of the roller coaster; in the photo a big eight-sided red tent roof stands there.
 - **(1692, 1580)** 55 x 40 m: in the game one large pale green roof of about 55 x 40 m; in the photo a pile of rock with a small dark house, a sandy scene inside the coaster's bend and one long narrow grey roof in the south.
-- (865, -1110) 40 x 45 m: in the game one small lilac roof inside a loop of road; in the photo a filling station: three pump islands with canopies and a white technical building at 877,-1095.
 - (-1395, -228) 60 x 40 m: in the game two bright pale-green roofs; in the photo dark grey-green ones. The school playground and terraces at (-1385,-215) are missing too.
 - (-1276, -192) 110 x 80 m: in the game six short rooflights lie across the hall; in the photo a long ridge structure and two rooflights of about 100 m run lengthwise.
 - (-1066, -31) 70 x 60 m: in the game a dark flat roof with a green rectangle and small cones; in the photo a round planted opening about 25 m across and about 1500 m2 of solar panels.
@@ -54,8 +52,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-1664, 55) 30 m across: in the game the top of the round tower Kuggen is pale beige; in the photo dark grey with a glass dome and panels.
 - (-1531, 190) 90 x 70 m: in the game one flat pale slab with straight edges; in the photo white wings divided by long glazed gaps, with terraces and glazed courts.
 - (-1058, 8) 40 m high: in the game a lone big tree on the quay; in the photo a large orange harbour crane on red legs. The next crane, at about (-1000,38), is in both.
-- (-711, 509) 25 x 55 m: in the game the curved east part of the power station has a flat brick-red roof; in the photo brown-green sedum with a strip of glass along its inner edge.
-- (-670, 351) 35 x 28 m: in the game a pale beige barrel roof with stepped sheds beside it; in the photo an angled old house with orange tiles and dormers, a beige-green wing and a grey flat part.
 - (1412, 1282) 30 x 35 m: in the game the low house by the Liseberg tower is white; in the photo its roof is brown sedum.
 - (1548, 1222) 42 x 20 m: in the game the big square in Liseberg is bare grey paving; in the photo a green lawn of artificial grass with seats.
 - (1572, 1330) 30 x 25 m: in the game an empty lawn inside the roller coaster; in the photo a round ride with garden and small houses.
@@ -87,19 +83,14 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 ## T10: trams (1)
 - (-1390, 3090) 45 x 100 m: tram depot: in the game about ten tracks in brown ballast that fan out to the full width; in the photo the tracks lie sunk in a reddish paved yard and are hardly seen, and only the two running tracks have ballast. The steel portals over the yard are bigger in the photo.
 
-## T36: Nordstan, by Hisingsbron, Kvillebäcken (19)
+## T36: Nordstan, by Hisingsbron, Kvillebäcken (14)
 - **(335, -1420)** 25 x 110 m: in the game a bare quay; in the photo about 60 parked cars, boats on land and a dozen boats at stern moorings along the west side.
 - (-790, -2455) 100 x 90 m: in the game scrub on bare ground with a loop of road in it; in the photo an asphalt yard packed with bright green lifting machines, without the loop.
-- (-1939, -1865) 45 x 45 m: in the game lawn with bits of paving; in the photo a car park.
-- (-1553, -1832) 45 x 20 m: in the game plain lawn; in the photo a playground of green rubber and sand circles. The worn oval track of about 70 x 40 m north of it is missing too.
-- (-1417, -1890) 60 x 35 m: in the game bright lawn with solid dark brown beds; in the photo a large reddish-brown oval of bare play ground. The sand circles of the preschool at (-1420,-1845) are missing as well.
-- (-1302, -1872) 50 x 38 m: in the game a plain dark grey roof; in the photo a broad skirt of green copper round a dark flat middle with a copper box.
 - (-955, -2321) 45 x 40 m: in the game a nearly empty yard; in the photo three rows of blue containers 35 to 45 m long.
 - (-369, -2354) 100 m patches: in the game bright green lawns with lobed, map-like edges lie on waste ground; in the photo rough grass or gravel without such edges. The same at (-725,-1201), (-560,-2090) and (-10,-2110).
 - (150, -1920) 300 x 60 m: in the game the goods yard is completely empty; in the photo five or six long goods trains stand on the tracks, some 250 m long.
 - (690, -2015) 130 x 80 m: in the game the yard north of the long shed is paving with little on it; in the photo a steel yard with stacks of rusty beams, concrete blocks and pipes, and a pale gravel surface.
 - (715, -2030) 50 x 50 m: in the game a wild meadow and lawn; in the photo a storage yard with a dark shed (7 x 28 m at 707,-2043) and concrete blocks.
-- (-1019, -1770) 60 x 25 m and 30 x 25 m: in the game two playgrounds are scruffy brown patches; in the photo orange, sand and blue-green rubber with paths and hedges, at (-1019,-1794) and (-1023,-1743).
 - (-250, -1705) tram depot yard: in the game patches of lawn between the tracks; in the photo asphalt all over, and a brown gravel strip of 100 m on the north side.
 - (-160, -1479) 45 x 65 m: in the game paving with four leaf-shaped scraps of green; in the photo a fenced field of grass.
 - (35, -1370) 80 x 90 m: in the game slabs with odd wheel tracks and a few containers; in the photo a hire yard with rows of diggers, trailers, containers and small machines.
@@ -112,15 +103,11 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-1440, 990) 15 x 12 m: in the game the part of a roof that lies in shadow is pure black, like a hole: the terrace roof here is black from the shadow line on; in the photo shaded roofs stay grey-blue and readable. Same at (-1584,1095), (-1405,960).
 - (-2015, 1710) 90 x 90 m: top of the hill: in the game a flat green and red-brown meadow; in the photo grey bare rock and heather with scattered trees.
 
-## T40: Inom Vallgraven, Vasastaden, Heden, Avenyn (23)
+## T40: Inom Vallgraven, Vasastaden, Heden, Avenyn (16)
 - **(205, -95)** 110 x 50 m: in the game one flat grey roof; in the photo a U of dark pitched roofs with two deep courtyards and a white pyramid roof between them.
 - **(230, -60)** 90 x 40 m: in the game grey flat bands and one orange roof with a mint rectangle; in the photo green copper roofs to the west and dark red tile roofs with courtyards to the east.
 - **(500, -80)** 75 x 95 m: in the game the courtyard has a blank grey floor and a black tower block stands at its north-east; in the photo a lower grey block with a bright blue pool, a glass roof and a second open court; roof edges are copper green all round.
-- **(452, 310)** 35 x 55 m: in the game the park's playground is dry weedy earth with little equipment; in the photo two bright red rubber surfaces, green ground and play equipment.
-- **(760, 120)** 125 x 160 m: in the game the football stadium has a cream roof with a dark brown outer rim; in the photo the whole ring is blue-grey.
 - **(1230, 105)** 270 x 230 m: in the game the arena's roof is dark brown planks; in the photo it is dark blue-grey, and on the west side it hangs from white masts with thick white stays, with ULLEVI GÖTEBORG in big white letters.
-- **(1262, 538)** 55 x 50 m: in the game a smooth empty grey patch, partly under trees; in the photo a big concrete skate park with bowls, banks and steps.
-- **(835, 1087)** 75 x 60 m: in the game the roof of Stadsteatern is brown tiles (only the top of the stage tower green); in the photo it is green copper, with a black flat roof on the low east wing.
 - **(1354, 645)** 15 x 115 m: in the game the football ground's west stand has a black roof over only 40 m, with open grass and loose rows of seats at both ends; in the photo a curved blue-grey roof covers the full length of the pitch.
 - **(1350, 1300)** 110 x 60 m: in the game Universeum has a glass field of 45 x 45 m in the middle and bare grey plates either side; in the photo the saw-tooth glass roof is the west third, the middle is a dark flat roof, the east a tilted smooth triangle, pale (its blue is a shadow), with rust-brown roofs along the south.
 - **(1385, 1328)** 26 x 26 m: in the game the ball of Wisdome at Universeum is missing: flat roof with panels there; in the photo a dome of pale triangles about 27 m across (cedar shingles, not glass: [row 196](../lejonet-universeum-roofs.md)).
@@ -130,12 +117,9 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-108, 92) 28 x 18 m: in the game open canal; in the photo a floating restaurant terrace beside the bridge in front of the German church.
 - (-84, 291) 65 x 25 m: in the game the cathedral has a brown nave roof and a dark round dome in a dark square on the tower; in the photo the nave is green copper to the west and grey sheet to the east, and the tower is light green copper. The game has lawn close round it, the photo mostly gravel.
 - (350, 415) 15 x 45 m: in the game trees and two small huts; in the photo an open-air restaurant with a long white roof and terraces runs from the path to the moat.
-- (490, 510) 65 x 50 m: in the game the bus station has seven diagonal stone platforms; in the photo one open sheet of asphalt with a single short island in the middle.
 - (1310, 90) 60 x 150 m: in the game the lower east stand is plain yellow-green and the upper one plain blue; in the photo the seats are a red, blue and yellow mosaic with the name ULLEVI, and a dark roof band runs between the two tiers.
 - (487, 805) 45 x 75 m: in the photo a closed roof with plant covers the northern third of the yard behind Avenyn 21 and 23; in the game that part of the yard is open.
-- (830, 1185) 75 x 30 m: in the game the roof of the art museum is brown-grey stone slabs; in the photo smooth light grey metal with a long glass roof light along it.
 - (930, 1115) 60 x 70 m: in the game the hill behind Götaplatsen is a flat yard with a patch of grass and grey spots; in the photo a ridge of bare rock with deep cuts, 60 m long.
-- (1078, 1435) 70 x 75 m: in the game the roof of Humanisten is bare with a dozen boxes; in the photo it carries fields of solar panels (about 1000 m2) and three rows of glass roof lights.
 
 ## T41: Gårda, Olskroken, Lunden, Gamlestaden (56)
 - **(1775, -2538)** 80 x 60 m: in the game wild scrub with stone patches; in the photo the asphalt depot goes on to the water, with about 35 blue and white buses in rows.

@@ -6,7 +6,7 @@ import { hall, row } from './gotaverken.js';
 const E0 = -729.4, N0 = -428, TURN = (56.73 * Math.PI) / 180;
 const TEAL = '#86a8ab', TEAL_DEEP = '#4d6b70', PALE = '#a6bdbd', PALE_DEEP = '#7b9696', SHAFT = '#a3b9bd', HIGH = '#b4c5c8', RING = '#596a6c', STRAKE = '#93aeb1', FLUE = '#34383a';
 const BLUE = '#8a9ca8', PANEL_SEAM = '#728591', WAVE = '#5d7f96', BASE = '#9b9a95', BRICK = '#a99e84', FAWN = '#7c786e', FAWN_RIB = '#67635a', GREY = '#b6babb', GREY_RIB = '#a3a8aa';
-const PIPE = '#92979a', STEEL = '#7d8385', TAR = '#46474a', DECK = '#6f4c47', RUST = '#64493b', RUST_SEAM = '#4e392e', DOOR = '#3f4548', FRAME = '#d6d5cf', BAY = '#a34a35', CONCRETE = '#b3b0a8';
+const PIPE = '#92979a', STEEL = '#7d8385', TAR = '#66696f', DECK = '#5f5238', RUST = '#64493b', RUST_SEAM = '#4e392e', DOOR = '#3f4548', FRAME = '#d6d5cf', BAY = '#a34a35', CONCRETE = '#b3b0a8', SHED = '#c3c9c7', LEDGE = '#b9b8b0';
 const PANE = { hex: '#36424a', g: 0.9, lit: 0.16 }, HALL = { hex: '#3a4548', g: 0.9, lit: 0.3 }, FINS = { hex: '#3b4143', g: 0.7, lit: 0.5 };
 const TAU = Math.PI * 2;
 const DRUM = 18.5, CONE = 31.2, TALL = 98, ROOF = 17; // heights above the ground
@@ -146,6 +146,8 @@ function streetSide(s) {
     for (let i = 0; i <= n; i++) q.face(Math.max(0, (i * q.l) / n - 0.05), Math.min(q.l, (i * q.l) / n + 0.05), 4.8, 6.65, FRAME, 0.2);
     if (q.l > 20) { q.face(q.l * 0.42, q.l * 0.42 + 5, 0, 4.7, FRAME, 0.09); for (let i = 0; i < 4; i++) q.face(q.l * 0.42 + 0.1 + i * 1.22, q.l * 0.42 + 1.18 + i * 1.22, 0.1, 4.6, HALL, 0.13); }
   }
+  // Between the halls and the sedum on the car park: a pale upper part, the head of a stair, and a low strip of pale sheet along the turbine hall
+  s.box(-54.6, -32.3, -57.9, -53.1, 6.9, 12.9, SHED, SHED); s.box(-59.3, -54.6, -56.6, -53.1, 6.9, 23, BRICK, TAR); s.box(-81.6, -59.3, -54.7, -53.1, 6.9, 7.8, LEDGE, LEDGE);
   // The yard round the big chimney, behind a wall of rusted steel
   for (const i of [0, 1, 3, 4]) {
     const a = COURT[i], b = COURT[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 2.4)), du = (b[0] - a[0]) / l, dv = (b[1] - a[1]) / l, P = (t, o, y) => [a[0] + du * t - dv * o, a[1] + dv * t + du * o, y];
@@ -187,7 +189,7 @@ const U = -18.6, V = -51; // axis of the tall chimney: the middle of its outline
 
 const heatPlant = (tips) => (s, ring, ground, extra) => {
   if (!ring) return;
-  s.finish([TEAL, TEAL_DEEP, PALE, PALE_DEEP, SHAFT, HIGH, STRAKE, BLUE, WAVE, PANEL_SEAM, FAWN, FAWN_RIB, GREY, GREY_RIB, BAY, FRAME, RING], 0.68); s.finish([TAR, DECK, RUST, RUST_SEAM], 0.9);
+  s.finish([TEAL, TEAL_DEEP, PALE, PALE_DEEP, SHAFT, HIGH, STRAKE, BLUE, WAVE, PANEL_SEAM, FAWN, FAWN_RIB, GREY, GREY_RIB, SHED, LEDGE, BAY, FRAME, RING], 0.68); s.finish([TAR, DECK, RUST, RUST_SEAM], 0.9);
   s.finish([PIPE, STEEL], 0.5, true); s.photo([BRICK], 'brick-yellow'); s.photo([BASE, CONCRETE], 'concrete');
   s.at(E0, N0, TURN);
   const c = Math.cos(TURN), d = Math.sin(TURN);

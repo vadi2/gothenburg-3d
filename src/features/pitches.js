@@ -63,6 +63,8 @@ import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
 import { CARE_GROUND } from '../yards/care-home-court.js';
 import { KAGGELED_GROUND, KAGGELED_SQUARE } from '../yards/kaggeledstorget.js';
 import { KEILLERS_GROUND } from '../yards/keillers-pond-ground.js';
+import { CREEK_PLAY_GROUND } from '../yards/kvillebacken-play.js';
+import { FJARDINGS_GROUND } from '../yards/fjardings-play.js';
 import { DANCE_FLOOR } from '../yards/kvillebacken-dance.js';
 import { LUNDBY_GROUND } from '../yards/lundby-grounds.js';
 import { WILD_GROUND } from '../yards/lundby-wild.js';
@@ -76,6 +78,7 @@ import { OVERAS_GROUND } from '../yards/overas-grounds.js';
 import { WEST_GROUND } from '../yards/west-play.js';
 import { DELSJO_GROUND } from '../yards/delsjo-grounds.js';
 import { HAGA_PLAY_GROUND } from '../yards/haga-play.js';
+import { KUNGSPARKEN_PLAY_GROUND } from '../yards/kungsparken-play.js';
 import { SLAB_FLOORS } from '../yards/slab-floors.js';
 import { MASTHUGG_GARDEN, MASTHUGG_GROUND } from '../yards/masthuggstorget.js';
 import { MASTHUGGET_PLAY_GROUND, MASTHUGGET_PLAY_KEPT } from '../yards/masthugget-play.js';
@@ -96,6 +99,7 @@ const SURFACES = {
   dustyturf: ['#485e49', LAWN, '#ffffff', 0], // on Heden: pipeline/pitch_looks.py
   scrub: ['#77705a', LAWN, '#ffffff', 0], scrubgreen: ['#6a6b46', LAWN, '#ffffff', 0], // beside the railway in Mölndal: river-scrub.js
   yardgrey: ['#84888c', ASPHALT, '#ffffff', 0], yardstone: ['#8c877e', ASPHALT, '#ffffff', 0], // yards/allotment-square.js, masthugg-terrace-yard.js: every path ends at them, see yards/laid-ground.js
+  storegravel: ['#757574', GRAVEL, '#ffffff', 0], // yards/rail-store.js
   dogwood: ['#4f342f', LAWN, '#ffffff', 0], // yards/lundby-wild.js
   roughgrass: ['#8b8650', LAWN, '#ffffff', 0], // as the meadows beyond the edge of the map: riding-ground.js
   oldgrass: ['#5f7a3c', LAWN, '#ffffff', 0.06], // football fields whose lines have all but grown out
@@ -122,10 +126,12 @@ const SURFACES = {
   paddock: ['#a99e8e', SOIL, '#ffffff', 0], // a riding ground: yards/karralund-grounds.js
   painted: ['#cfcec6', ASPHALT, '#ffffff', 0], // the lines of a game, there too
   playstone: ['#9e9690', ASPHALT, '#ffffff', 0], // smooth floor of play places in Vasaparken: yards/park-ground.js
+  playcoral: ['#bd5a5b', ASPHALT, '#ffffff', 0], playsage: ['#73886f', ASPHALT, '#ffffff', 0], // rubber: yards/kungsparken-play.js
   playrim: ['#a6857c', ASPHALT, '#ffffff', 0], avenyn: ['#968b86', ASPHALT, '#ffffff', 0], // there too: round those floors, and the paving by Avenyn
   parkgravel: ['#5d4e4a', GRAVEL, '#ffffff', 0], // porphyry: yards/keillers-pond-ground.js
   schoolslab: ['#968a86', ASPHALT, '#ffffff', 0], schoolline: ['#b0b1ab', ASPHALT, '#ffffff', 0], // yards/slab-floors.js
   schoolasphalt: ['#3b3b40', ASPHALT, '#ffffff', 0], // the yard of Rambergsskolan: yards/ramberg-yard-ground.js
+  coral: ['#c0614f', ASPHALT, '#ffffff', 0], seafoam: ['#58b0ac', ASPHALT, '#ffffff', 0], leafrubber: ['#5a8250', ASPHALT, '#ffffff', 0], // rubber: yards/kvillebacken-play.js, fjardings-play.js
   dancepurple: ['#8a4a8c', ASPHALT, '#ffffff', 0], // yards/kvillebacken-dance.js
   grating: ['#2d2f30', ASPHALT, '#ffffff', 0], // yards/frihamnen-paint.js
   gridstone: ['#6f6860', ASPHALT, '#ffffff', 0], playred: ['#b0354c', ASPHALT, '#ffffff', 0], // painted games: yards/ramberg-yard-ground.js
@@ -142,6 +148,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ['gravel', [[1250.8, 345], [1281.2, 341.3], [1284, 341], [1284, 352], [1279, 354], [1276.6, 356], [1273, 357], [1272.6, 360], [1271, 359.6], [1266, 359.6], [1262.8, 361], [1260.6, 357.5], [1259.8, 361.8], [1252.5, 362.6], [1251.6, 352]]],
   ...KARRALUND_GROUND,
   ...BRUNNSBO_GROUND,
+  ...CREEK_PLAY_GROUND, ...FJARDINGS_GROUND,
   ...DELSJON_GROUND, ...ZOO_CAFE_GROUND,
   // The painted ball court south of Björkekärr's slabs, after the aerial photo of 2025 (pipeline/painted_court.py), without its butterflies.
   ['teal', [[2636.9, 2545.3], [2638.2, 2544.9], [2636.6, 2554.7], [2634.3, 2554.8]]],
@@ -170,6 +177,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ...GRIMMERED_PRESCHOOL_GROUND,
   ...MOSSE_SCHOOL_GROUND, ...KARL_GUSTAV_GROUND, ...KARL_GUSTAV_COURT, ...NORDOST_GROUND, ...SEEN_GROUND, ...HAGA_PLAY_GROUND,
   ...TOLTORP_WEST_GROUND, ...OLOFSHOJD_GROUND,
+  ...KUNGSPARKEN_PLAY_GROUND,
   ...GARDEN_GROUND,
   ...GRIMMERED_GROUND,
   ...BLACK_ROW_GROUND,
