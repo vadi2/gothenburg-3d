@@ -104,13 +104,13 @@ CROSSED = [[(1371.5, -572.5), (1366, -577), (1352, -588), (1344, -594.4), (1335,
            [(542.4, 108.5), (547.4, 113.3), (559.3, 105.3), (561.2, 103.9), (564.3, 103.5), (565.8, 102.7), (572, 99.6)]]
 BIRCHES = [(-1655, 3090), (-1640, 3070), (-1613, 3066), (-1600, 3086), (-1613, 3114), (-1636, 3118)]  # weeping birches round the basin, older than the park
 MORE = [(-1649.8, 3090.2)]
-FELLED = [(-2074.4, 922.4), (-2029.6, 921.6), (-2024.4, 921.2), (-2025.2, 913.6), (-2033.6, 898.4), (-2027.6, 899.2), (-2025.2, 905.2), (-3305.6, 1751.6), (-3282.4, 1756.4), (-621.6, -1063.6), (-624.4, -1142.4), (-620, -1129.6), (-570.4, -1151.2), (-617.2, -1156.4), (-607.6, -1186), (-602, -1181.2), (-565.6, -1160), (-563.6, -1160),  # on the open lawns before the maritime museum and at Klippan, on sand and asphalt in Jubileumsparken
+FELLED = [(-9.2, 758), (-2074.4, 922.4), (-2029.6, 921.6), (-2024.4, 921.2), (-2025.2, 913.6), (-2033.6, 898.4), (-2027.6, 899.2), (-2025.2, 905.2), (-3305.6, 1751.6), (-3282.4, 1756.4), (-621.6, -1063.6), (-624.4, -1142.4), (-620, -1129.6), (-570.4, -1151.2), (-617.2, -1156.4), (-607.6, -1186), (-602, -1181.2), (-565.6, -1160), (-563.6, -1160),  # on the open lawns before the maritime museum and at Klippan, on sand and asphalt in Jubileumsparken
           (-1579.2, 3100.4), (-1589.6, 3120.4), (-1620, 2363.6), (-1640, 2204.8), (-651.6, 2740.4), (-650, 2745.2),
           (2314.4, 2783.6), (2324.4, 2802.4), (2328.4, 2816.4), (2339.6, 2834.4), (2351.6, 2863.6), (2358.4, 2878.4), (3794.4, -510.4), (3799.2, -500.8), (564, 80), (568.4, 86.8),
           (114, 39.6), (123.2, 53.6), (133.6, 33.6), (136, 39.2), (145.2, 47.2), (147.2, 46.4), (148.4, 36.8), (150.4, 39.6), (152.4, 28.4), (153.6, 35.6), (170.8, 40),
           (126, 45.6), (161.6, 42), (170, 32.8), (182.8, 19.2), (184, 24.4), (134.8, 30.8), (-304.8, 993.2), (578.8, -38.4), (204.8, 470), (208, 472),
           (586.8, -38.8), (592.8, -38.8), (598.4, -38.8), (603.6, -38.8), (608.4, -38.8), (615.2, -38.8), (565.2, -38.4)]
-# On the lane and beside it, in the pens, on the lawn by Botaniska's glasshouses, on bare ground between railway and motorway, in a car park, by the channel in Trädgårdsföreningen, in the beds and on the paving of Brunnsparken, by Stora Teatern: nothing stands there. (134.8, 30.8), (-304.8, 993.2) and the ones on the canal bank by the station, all with z -38.4 or -38.8, stand beside that, in KINDS
+# On the lane and beside it, in the pens, on the lawn by Botaniska's glasshouses, on bare ground between railway and motorway, in a car park, by the channel in Trädgårdsföreningen, in the beds and on the paving of Brunnsparken, by Stora Teatern, on the mini-golf by Nya Allén: nothing stands there. (134.8, 30.8), (-304.8, 993.2) and the ones on the canal bank by the station, all with z -38.4 or -38.8, stand beside that, in KINDS
 
 # Woods up to the street and the plots, where the map's wood ends too early, and gaps in it. The western side of Sanna is the edge of the map.
 WOODS = {
