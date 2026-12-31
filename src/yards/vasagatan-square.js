@@ -1,4 +1,4 @@
-// The car park on the square south of Vasagatan (68, 1035), after the city's aerial photo of 2025 (CC0), x east and z south in m, to about half a metre: broad clipped hedges, flat on top, across the lawn on either side.
+// The car park on the square south of Vasagatan (68, 1035), after the city's aerial photo of 2025 (CC0), x east and z south in m, to about half a metre: broad clipped hedges, flat on top, across the strip of lawn on either side and the paving south of it.
 // Still brown in the photo of April, as beech and hornbeam are then: which of them it is, is a guess. Their height is that of their shadows. The lawns: pipeline/seen_ground.py; the four rows of cars: pipeline/traced_bays.py.
 import { row } from './linnegatan-west-gardens.js';
 
