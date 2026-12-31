@@ -3,6 +3,7 @@
 // No three.js or ctx here: the workers for the ground run this too.
 import { SLOPE_HOLE } from '../bridges/eriksberg-slipway.js';
 import { HOLE } from '../bridges/moat-steps.js';
+import { HOLE as STAIR_HOLE } from '../landmarks/lion-steps.js';
 import { brookHoles } from '../bridges/park-brook-plan.js';
 import { moorings } from '../landmarks/afloat.js';
 import { pointInRing } from './geo.js';
@@ -26,7 +27,7 @@ export const pileFoot = (h) => Math.min(h, lowWater(h)) - 0.4;
 export function lowRings(water, buildings) {
   const at = moorings(buildings);
   return [...water.filter((w) => isLow(w) || isSunk(w)).map((w) => w.r.filter((r, k) => !k || !at.some(([x, y]) => pointInRing(x, y, r)))
-    .map((r) => Float64Array.from(r, (v, i) => (i % 2 ? -v : v) / 10))), [Float64Array.from(HOLE)], [Float64Array.from(SLOPE_HOLE)], ...brookHoles(water)];
+    .map((r) => Float64Array.from(r, (v, i) => (i % 2 ? -v : v) / 10))), [Float64Array.from(HOLE)], [Float64Array.from(STAIR_HOLE)], [Float64Array.from(SLOPE_HOLE)], ...brookHoles(water)];
 }
 
 /** Cuts the areas out of other shapes. */
