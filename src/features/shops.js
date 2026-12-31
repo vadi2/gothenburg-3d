@@ -208,7 +208,7 @@ vec3 shopRoom() {
 }
 `;
 
-const CLOTH = 1, WOOD = 2, BOARD = 3, METAL = 4, STONE = 5, STEP = 6, PAINTED = 7; // WOOD: grain runs up; BOARD: grain runs along the wall; PAINTED: joinery under gloss paint; 10 to 19: photographed deck boards, see Builder.board()
+const CLOTH = 1, WOOD = 2, BOARD = 3, METAL = 4, STONE = 5, STEP = 6, PAINTED = 7, SHEET = 8; // SHEET: painted aluminium in panels, see Builder.sheets(); WOOD: grain runs up; BOARD: grain runs along the wall; PAINTED: joinery under gloss paint; 10 to 19: photographed deck boards, see Builder.board()
 // Surface detail for woodwork, awnings and metal, in metres on the surface. Fades out before it is finer than a pixel.
 const SURFACE = `varying float vKind; varying vec3 vAt; varying vec3 vEye;
 varying vec2 vFace; // the two metres of the face itself: along and up, or along and out on top
@@ -236,6 +236,11 @@ vec3 shopSurface(vec3 c, vec3 at, float px) {
     float worn = smoothstep(0.66, 0.9, shopNoise(vec2(g.x * 60.0, g.y * 9.0) + 31.0)) * smoothstep(0.45, 0.0, at.y);
     c = mix(c, vec3(0.30, 0.23, 0.16), 0.4 * worn * close);
     c *= 0.72 + 0.28 * smoothstep(-0.1, 0.5, at.y);
+  } else if (vKind < 3.85) { // painted sheet: smooth, a dark joint of 6 mm between the panels, no two quite the same tone, and some shade at the foot
+    float side = abs(fract(vFace.x + 0.5) - 0.5), wide = fwidth(vFace.x);
+    c *= 0.98 + 0.04 * shopHash(vec2(floor(vFace.x), 3.0));
+    c *= 1.0 - 0.6 * close * smoothstep(0.0025 + wide, 0.0025, side) * min(1.0, 0.005 / max(wide, 1e-5));
+    c *= 0.88 + 0.12 * smoothstep(-0.1, 0.5, at.y);
   } else if (vKind < 4.5) c *= 0.9 + 0.2 * shopNoise(vec2(at.x * 260.0, at.y * 6.0)) * close; // brushed metal
   else if (vKind > 9.5) { // boards of a deck, 14 cm wide, two from each of the five in the photo (0.3 m), clear of the gaps between those
     float n = floor(vKind - 9.5);
@@ -370,7 +375,7 @@ vGlow = glow < 0.0 ? (shopNight ? 0.9 * shopStays : -glow * shopClosed) : glow;`
       Object.assign(sh.uniforms, granite.uniforms);
       sh.uniforms.shopShuts = shuts; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky; sh.uniforms.shopFine = { value: ctx.quality === 'cinematic' ? 1 : 0 };
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;\nattribute vec3 at;\nvarying float vKind;\nvarying vec3 vAt;\nvarying vec3 vEye;\nvarying vec2 vFace;\n' + AWAY_PARS + '\n' + LIT)
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + AWAY + '\n' + LIT_MAIN + '\nvKind = kind > 99.5 ? kind * 0.01 - 1.0 : kind == 7.0 ? 1.75 : kind; vAt = at; vFace = abs(normal.y) > 0.5 ? at.xz : abs(dot(normal.xz, away.xy)) > 0.5 ? at.xy : at.zy; vEye = position - cameraPosition;\nif (glow < -1.5) { vGlow = 0.5; if (shopClosed > 0.6) transformed -= normal * 0.06; }'); // -2: door sign, behind the glass until then
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + AWAY + '\n' + LIT_MAIN + '\nvKind = kind > 99.5 ? kind * 0.01 - 1.0 : kind == 7.0 ? 1.75 : kind == 8.0 ? 3.7 : kind; vAt = at; vFace = abs(normal.y) > 0.5 ? at.xz : abs(dot(normal.xz, away.xy)) > 0.5 ? at.xy : at.zy; vEye = position - cameraPosition;\nif (glow < -1.5) { vGlow = 0.5; if (shopClosed > 0.6) transformed -= normal * 0.06; }'); // -2: door sign, behind the glass until then
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float shopGlow;\nvarying float vGlow;\nvarying float vLit;\n' + granite.glsl + SURFACE)
         .replace('#include <color_fragment>', `#include <color_fragment>
 diffuseColor.rgb *= vLit;
@@ -379,7 +384,7 @@ hewnX = dFdx(vFace.yx); hewnY = dFdy(vFace.yx);
 if (vKind > 0.5 && shopPx < 0.06) diffuseColor.rgb = shopSurface(diffuseColor.rgb, vAt, shopPx);`)
         .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
 if (vKind > 4.5) roughnessFactor = mix(0.9, hewn.roughness, photoOn); // stone
-else if (vKind > 3.5) { roughnessFactor = 0.34; metalnessFactor = 0.85; }
+else if (vKind > 3.85) { roughnessFactor = 0.34; metalnessFactor = 0.85; }
 else if (vKind > 1.5) roughnessFactor = 0.42 + 0.3 * shopNoise(vAt.xy * vec2(5.0, 3.0)); // gloss paint, worn dull in places`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 if (photoOn > 0.0 && vKind > 4.5 && shopPx < 0.03) normal = photoBend(normal, -vViewPosition, hewnX, hewnY, hewn.tilt * photoOn);`)
@@ -390,7 +395,7 @@ if (vKind > 0.01 && vKind < 0.5) totalEmissiveRadiance += diffuseColor.rgb * vGl
 #ifndef STANDARD
 if (vKind > 1.5 && vKind < 4.5) { // gloss paint and metal pick up the sky at a slant
   float slant = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)));
-  totalEmissiveRadiance += shopSky * (vKind > 3.5 ? diffuseColor.rgb * (0.4 + 1.2 * slant * slant) : vec3(0.22 * slant * slant * slant * slant));
+  totalEmissiveRadiance += shopSky * (vKind > 3.85 ? diffuseColor.rgb * (0.4 + 1.2 * slant * slant) : vec3(0.22 * slant * slant * slant * slant));
 }
 #endif`);
     };
@@ -961,6 +966,8 @@ function streetSide(ctx, s, e, yards, square) {
 class Builder {
   constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = new NumberList(); this.nor = new NumberList(); this.uv = new NumberList(); this.col = new NumberList(); this.glow = new NumberList(); this.room = new NumberList(); this.door = [0, 0]; this.doorway = new NumberList(); this.kind = []; this.at = new NumberList(); this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.soft = null; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
   frame(s) { this.s = s; this.t = 0; this.fit = null; this.rx = s.nz; this.rz = -s.nx; }
+  /** SHEET runs over `run` metres round the middle of the front, in panels of about 1.3 m, all as wide. */
+  sheets(run) { this.run = run; this.panels = Math.max(1, Math.round(run / 1.3)); }
   /** Four [u, y, d] corners, counter-clockwise from the visible side (`soft`: their normals, for what is round). `uv`: a rectangle of the atlas, or the four corners one by one. */
   quad(p, color = '#ffffff', uv = this.white, glow = 0, room = 0) {
     const { s, rx, rz, c } = this, first = this.pos.length / 3;
@@ -978,7 +985,7 @@ class Builder {
       this.nor.push(rx * a0 + s.nx * a2, a1, rz * a0 + s.nz * a2);
       if (uv.length > 4) this.uv.push(uv[2 * i], uv[2 * i + 1]); else this.uv.push(i === 1 || i === 2 ? uv[2] : uv[0], i > 1 ? uv[3] : uv[1]);
       this.col.push(c.r, c.g, c.b);
-      this.glow.push(glow || this.lit); this.room.push(room); if (room) this.doorway.push(...this.door, Math.floor(hash01('people' + s.seed) * 500)); this.kind.push(this.k); this.at.push(u + s.seed % 97, y - this.off[0], d - this.off[1]); this.away.push(s.nx * 127, s.nz * 127, this.t * 127, hoursOf(s.type));
+      this.glow.push(glow || this.lit); this.room.push(room); if (room) this.doorway.push(...this.door, Math.floor(hash01('people' + s.seed) * 500)); this.kind.push(this.k); this.at.push(this.k === SHEET ? (u / this.run + 0.5) * this.panels : u + s.seed % 97, y - this.off[0], d - this.off[1]); this.away.push(s.nx * 127, s.nz * 127, this.t * 127, hoursOf(s.type));
     }
     // Coarse quads go first in the index, so a far tile can stop drawing after them.
     (this.coarse ? this.idx : this.fine).push(first, first + 1, first + 2, first, first + 2, first + 3);
@@ -1136,11 +1143,12 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
     else pavement(stand, s, atlas, T, shuts, h);
     return;
   }
-  const scheme = s.clad, clad = scheme?.color, metal = scheme?.kind === 'metal', SKIN = metal ? METAL : scheme?.kind === 'timber' ? BOARD : STONE;
+  const scheme = s.clad, clad = scheme?.color, metal = scheme?.kind === 'metal', SKIN = metal ? SHEET : scheme?.kind === 'timber' ? BOARD : STONE;
   const style = metal || s.slim || s.indoor || s.hall || s.flush !== null ? SLIM : clad ? PIERS : frontFor(s.type, h('y')), slim = style === SLIM, pick = picker(h);
+  if (metal) t.sheets(s.w + 0.3);
   t.fit = panes.fit = letters.fit = clad ? null : fitTo(s.top ?? FRONT);
   const crown = clad ? s.top ?? Math.max(FRONT, crownOf(s)) : FRONT, tall = crown > 4.5, lift = tall ? 0 : Math.min(0.5, (crown - 3.46) / 2);
-  const frame = metal ? (clad === '#2c2f32' ? '#7f8587' : '#26292c') : SKIN === BOARD ? clad : s.glazed ? '#4c4238' : slim || (clad && h('fm') < 0.6) ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : PAINTED, face = clad ? 0.22 : slim ? 0.13 : 0.27, pier = clad || pick(PIER, 'p'); // face: how far the sign board stands out
+  const frame = metal ? (clad === '#43484c' ? '#7f8587' : '#26292c') : SKIN === BOARD ? clad : s.glazed ? '#4c4238' : slim || (clad && h('fm') < 0.6) ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : PAINTED, face = clad ? 0.22 : slim ? 0.13 : 0.27, pier = clad || pick(PIER, 'p'); // face: how far the sign board stands out
 
   // Window and door, mirrored half of the time. On a slope the door is at the upper end, where you can walk in.
   const f = atlas.fronts[s.look], plain = isPlain(s), room = roomNumber(s, !plain, group);
@@ -1214,7 +1222,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
       for (const y of y1 - y0 > 1.5 ? [y0, (y0 + y1) / 2, y1 - 0.06] : [y0, y1 - 0.06]) t.bar(-e, e, y, y + 0.06, 0.07, 0.15, frame);
       t.k = SKIN;
     }
-    if (scheme.canopy && !s.dry) { t.k = METAL; t.box(-hw - 0.15, hw + 0.15, crown, crown + 0.16, 0, 1.35, '#8f9290'); }
+    if (scheme.canopy && !s.dry) { t.k = SHEET; t.box(-hw - 0.15, hw + 0.15, crown, crown + 0.16, 0, 1.35, '#8f9290'); }
     else t.box(-hw - 0.15, hw + 0.15, crown, crown + 0.1, 0, metal ? 0.22 : 0.28, clad);
     t.k = PAINTED; t.box(-signW - 0.03, signW + 0.03, 3.11 + lift - signH, 3.15 + lift + signH, 0.2, face + 0.015, T.bg, false, late);
   } else if (!s.glazed && s.flush !== null && Math.abs(s.flush - s.y) < 0.35 && h('sb') < 0.55) { // a shallow box on the wall, no longer than the name; it hides nothing, so only where no window of the house comes up behind it
