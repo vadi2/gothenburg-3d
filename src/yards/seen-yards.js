@@ -69,8 +69,8 @@ export const seenPlay = (ctx) => [
 
 /** Benches on the strip with birches on the edge of Heden, as doors.js takes them. That they look out over Heden is a guess. */
 export const HEDEN_BENCHES = [[545.9, 587.4], [552.2, 595.5], [558.6, 603.7], [567, 614.6], [571.2, 619.7]].map(([x, z]) => [x, z, 2.25]);
-/** Two long red-brown seats in the yard of Burgårdens gymnasium, each made of two benches. */
-export const BURGARDEN_BENCHES = [[1212, 704.05], [1213.9, 705.1], [1217.9, 707.3], [1219.8, 708.35]].map(([x, z]) => [x, z, -0.507]);
+/** Two long red-brown seats in the yard of Burgårdens gymnasium, each made of two benches; the first stands clear of the lamp behind it (1213.6, 705.1). */
+export const BURGARDEN_BENCHES = [[1212.05, 704.76], [1213.95, 705.81], [1217.9, 707.3], [1219.8, 708.35]].map(([x, z]) => [x, z, -0.507]);
 
 /** Rows of shrubs, as ctx.gardenHedges takes them (from x, z to x, z and how wide), in the beds before the red brick house in Annedal (-446, 1370). The last two of the first line lay in shadow on the photo: a guess.
  * The second line: along the eastern house of Burgårdens gymnasium. */
