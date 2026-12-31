@@ -437,6 +437,10 @@ SEEN = [
     {"ends": [(1574.7, -1409.7), (1483.1, -1426.2)], "at": {(1573.1, -1412.0): (1572.0, -1413.4)}},
     # the path behind the fence beside the motorway's third lane
     {"ends": [(2517.2, -1819.5), (2580.7, -1837.6)], "at": {(2523.0, -1822.5): (2523.5, -1821.0), (2561.0, -1835.3): (2561.5, -1833.8), (2564.8, -1836.6): (2565.3, -1835.1), (2579.2, -1841.0): (2579.7, -1839.5)}},
+    # and, further west, the cycle path by Svangatan and Ånäsvägen behind the fence against the noise
+    {"ends": [(2040.5, -1316.3), (2237.7, -1580.4)], "at": {(2070.2, -1372.8): (2070.4, -1372.6), (2078.8, -1386.3): (2079.3, -1385.9), (2085.6, -1396.1): (2086.5, -1395.4), (2090.5, -1402.5): (2091.4, -1401.8), (2095.6, -1408.6): (2096.3, -1408.1),
+        (2096.8, -1410.2): (2097.5, -1409.7)}},
+    {"ends": [(2237.7, -1580.4), (2325.3, -1666.7)], "w": 39, "at": {(2251.3, -1600.1): (2252.0, -1599.5), (2252.5, -1601.7): (2253.3, -1601.0), (2255.1, -1604.7): (2255.9, -1604.0), (2257.9, -1607.6): (2258.6, -1607.0)}},
     # Below Hisingsbron's ramp: a painted island with three posts, 6 m across, in the middle of a ring. Two lanes come from the south on either side of a long island, one goes on north, and the buses come down west of it.
     # Which way each goes is as in OpenStreetMap of December 2026. The bike path runs east of it all, over the way into the bus station.
     {"ends": [(259.9, -267.4), (246.3, -316.7)], "ow": 1, "w": 45, "line": [(259.9, -267.4), (259.2, -277.0), (256.6, -289.0), (253.2, -302.0), (250.9, -310.5), (249.9, -316.6)]},
