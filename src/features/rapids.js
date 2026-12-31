@@ -6,7 +6,7 @@ import { createSites, paint } from '../core/landmark-kit.js';
 import { parkOpen } from './landmarks-city/wheel-people.js';
 import { GREEN, OLIVE } from './water.js';
 
-const FINE = 1.3; // m: the longest edge in the water
+const CALM = 1.3, WILD = 0.8; // m: the longest edge in the water, and where it breaks
 const THICK = 0.3, OVER = 0.45, OVER_BAY = 0.28, FOOT = 1; // m: the walls, how far they rise above the water, and reach below it
 const ROCKS = 70, RAFTS = 14, TUNNEL = 26; // m a raft is out of sight, under the station's roof
 const INSIDE = 1.6; // m past the opening: there a raft is behind its dark
@@ -39,17 +39,23 @@ function waterMesh(ctx, course, where) {
     if (!corner.has(key)) {
       const { s, off } = where(x, z), white = whiteAt(s);
       // Waves that stand where they are, as behind a sill; lower towards the walls.
-      const wave = white * 0.13 * (Math.sin(s * 2.1 + Math.sin(off * 1.7)) + 0.5 * Math.sin(s * 4.3 + off * 2.2)) * Math.max(0.3, 1 - Math.abs(off) / 4);
+      const wave = white * 0.13 * (Math.sin(s * 2.1 + Math.sin(off * 1.7)) + 0.5 * Math.sin(s * 3.7 + off * 2.2)) * Math.max(0.3, 1 - Math.abs(off) / 4);
       corner.set(key, [levelAt(s) + wave, s, white, off]);
     }
     return corner.get(key);
   };
   while (todo.length) {
-    const t = todo.splice(-9), side = (i, j) => Math.hypot(t[i * 3] - t[j * 3], t[i * 3 + 2] - t[j * 3 + 2]), sides = [side(0, 1), side(1, 2), side(2, 0)], long = Math.max(...sides);
-    const [a, b, c] = [0, 1, 2].map((k) => { const i = (k + sides.indexOf(long)) % 3; return [t[i * 3], 0, t[i * 3 + 2]]; });
-    if (long > FINE) { const m = [(a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2]; todo.push(...a, ...m, ...c, ...m, ...b, ...c); continue; }
-    const bay = where((a[0] + b[0] + c[0]) / 3, (a[2] + b[2] + c[2]) / 3).s > PAINTED;
-    for (const [x, , z] of [a, b, c]) { const [y, s, white, off] = at(x, z); pos.push(x, y, z); kinds.push(...(bay ? BAY : RUNNING)); along.push(s, off, white); }
+    const t = todo.splice(-9), p = [0, 3, 6].map((i) => { const [y, s, white, off] = at(t[i], t[i + 2]); return { x: t[i], y, z: t[i + 2], s, white, off }; });
+    if (Math.abs((p[1].x - p[0].x) * (p[2].z - p[0].z) - (p[1].z - p[0].z) * (p[2].x - p[0].x)) < 1e-3) continue; // no area: three corners along a straight wall
+    // Each side against the longest allowed there. Only its own two ends decide, so the triangle beyond it is cut at the same place.
+    const sides = p.map((a, i) => { const b = p[(i + 1) % 3]; return Math.hypot(a.x - b.x, a.z - b.z) / (Math.max(a.white, b.white) > 0.4 ? WILD : CALM); }), long = Math.max(...sides);
+    if (long > 1) {
+      const i = sides.indexOf(long), [a, b, c] = [p[i], p[(i + 1) % 3], p[(i + 2) % 3]], m = [(a.x + b.x) / 2, 0, (a.z + b.z) / 2];
+      todo.push(a.x, 0, a.z, ...m, c.x, 0, c.z, ...m, b.x, 0, b.z, c.x, 0, c.z);
+      continue;
+    }
+    const bay = p[0].s + p[1].s + p[2].s > PAINTED * 3;
+    for (const v of p) { pos.push(v.x, v.y, v.z); kinds.push(...(bay ? BAY : RUNNING)); along.push(v.s, v.off, v.white); }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -77,7 +83,7 @@ function foamMaterial(ctx) {
       float cloud(vec2 p) { vec2 i = floor(p), f = p - i; f *= f * (3.0 - 2.0 * f); return mix(mix(spot(i), spot(i + vec2(1.0, 0.0)), f.x), mix(spot(i + vec2(0.0, 1.0)), spot(i + 1.0), f.x), f.y); }`)
       .replace('#include <color_fragment>', `
       float run = vAlong.x - uRun * ${FOAM_SPEED.toFixed(1)}, fine = 1.0 - smoothstep(0.15, 0.6, fwidth(vAlong.x)); // far away its grain is averaged
-      float torn = 0.4 * cloud(vec2(run * 1.1, vAlong.y * 2.1)) + 0.33 * cloud(vec2(run * 2.9 + 7.0, vAlong.y * 4.7)) + 0.27 * cloud(vec2(run * 7.1, vAlong.y * 9.3 + 3.0));
+      float torn = 0.36 * cloud(vec2(run * 1.1, vAlong.y * 2.1)) + 0.28 * cloud(vec2(run * 2.9 + 7.0, vAlong.y * 4.7)) + 0.2 * cloud(vec2(run * 7.1, vAlong.y * 9.3 + 3.0)) + 0.16 * cloud(vec2(run * 19.0 + 5.0, vAlong.y * 23.0));
       float edge = mix(0.74, 0.36, vAlong.z);
       diffuseColor.a *= 0.92 * mix(0.05 + 0.75 * vAlong.z * vAlong.z, smoothstep(edge - 0.05, edge + 0.13, torn), fine);
       diffuseColor.rgb *= 0.72 + 0.5 * mix(0.5, cloud(vec2(run * 9.0, vAlong.y * 11.0)), fine); // thick and thin`);

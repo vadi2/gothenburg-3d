@@ -34,13 +34,17 @@ export function alongRapids(w) {
 export function stations(line, rings) {
   const crosses = (ax, az, bx, bz) => rings.some((r) => {
     for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
-      const [px, pz, qx, qz] = [r[j], r[j + 1], r[i], r[i + 1]], side = (x, z, ux, uz, vx, vz) => (ux - x) * (vz - z) - (uz - z) * (vx - x);
+      const px = r[j], pz = r[j + 1], qx = r[i], qz = r[i + 1];
+      if (Math.max(px, qx) < Math.min(ax, bx) || Math.min(px, qx) > Math.max(ax, bx) || Math.max(pz, qz) < Math.min(az, bz) || Math.min(pz, qz) > Math.max(az, bz)) continue;
+      const side = (x, z, ux, uz, vx, vz) => (ux - x) * (vz - z) - (uz - z) * (vx - x);
       if (side(ax, az, bx, bz, px, pz) * side(ax, az, bx, bz, qx, qz) < 0 && side(px, pz, qx, qz, ax, az) * side(px, pz, qx, qz, bx, bz) < 0) return true;
     }
     return false;
   });
   return (x, z) => {
-    const near = line.map((p) => [Math.hypot(p.x - x, p.z - z), p]).filter(([d]) => d < 14).sort((a, b) => a[0] - b[0]);
+    const near = [];
+    for (const p of line) if (Math.abs(p.x - x) < 14 && Math.abs(p.z - z) < 14) near.push([Math.hypot(p.x - x, p.z - z), p]);
+    near.sort((a, b) => a[0] - b[0]);
     // A corner of the shore lies on it: look from a hand's breadth further in.
     const seen = near.find(([d, p]) => { const t = Math.min(1, 0.1 / (d || 1)); return !crosses(x + (p.x - x) * t, z + (p.z - z) * t, p.x, p.z); }) ?? near[0], p = seen[1];
     const on = Math.max(-1, Math.min(1, (x - p.x) * p.dx + (z - p.z) * p.dz)); // exact, not only to the metre
