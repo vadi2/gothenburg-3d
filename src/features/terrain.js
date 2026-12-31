@@ -34,11 +34,12 @@ export default {
     scene.add(buildMesh(ctx, T, head, buf, fine));
     mapWoods(ctx);
     ctx.materials.near('forest-floor', (x, z) => around(x, z, (a, b) => ctx.terrain.woodAt?.(a, b) > 0.4));
-    ctx.materials.near('rock', (x, z) => around(x, z, (a, b) => { // mapped, or steep enough for bare rock
+    const rocks = (x, z) => around(x, z, (a, b) => { // mapped, or steep enough for bare rock
       if (T.rockAt?.(a, b)) return true;
       const h = T.heightAt(a, b);
       return Math.hypot(T.heightAt(a + 6, b) - h, T.heightAt(a, b + 6) - h) > 6 * 0.25;
-    }));
+    });
+    for (const name of ctx.quality === 'cinematic' ? ['rock', FACE] : ['rock']) ctx.materials.near(name, rocks);
     ctx.stats.terrainBuildMs = Math.round(performance.now() - t0); // without waiting for the download
     const flat = scene.getObjectByName('ground');
     if (flat) flat.visible = false;
@@ -287,9 +288,14 @@ export function groundNoise(THREE) {
 
 // The photographed materials (src/core/materials.js) that lie over the drawn ground once they have arrived. What is drawn
 // decides which one a pixel gets, and keeps the colours, the wear and all that is larger than a picture.
-const PHOTOS = ['lawn', 'forest-floor', 'rock', 'gravel', 'asphalt-new', 'concrete-slabs', 'soil'];
+const PHOTOS = ['lawn', 'forest-floor', 'rock', 'gravel', 'asphalt-new', 'concrete-slabs', 'soil'], FACE = 'rock-face'; // FACE: the eighth, in Cinematic only
 const LAID = /* glsl */`
 const int G_LAWN = 0, G_WOOD = 1, G_ROCK = 2, G_GRAVEL = 3, G_ASPHALT = 4, G_SLABS = 5, G_SOIL = 6; // as in PHOTOS
+#ifdef FINE_ROCK
+const int G_FACE = 7;
+#else
+const int G_FACE = G_ROCK;
+#endif
 int groundPhoto = G_LAWN;       // which photo
 float groundPhotoOn = 1.0;    // how strongly; 0 on paint and setts
 vec2 groundPhotoAt;           // where in it, m, turned along the streets like the yards
@@ -473,7 +479,7 @@ vec3 rock(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, out vec2 tilt) {
   // In the aerial photo rock is 0.72 times as light as asphalt in the sun, and as grey: the asphalt here has 0.146 (core/asphalt-look.js).
   vec3 c = mix(vec3(0.128, 0.13, 0.126), vec3(0.108, 0.099, 0.093), smoothstep(-0.1, 0.35, mid.r + near.g * 0.3)); // grey to reddish gneiss
   c *= 1.0 + grit * 0.5 + near.r * 0.35 + mid.g * 0.3;
-  c = mix(c, vec3(0.19, 0.196, 0.172), smoothstep(0.16, 0.3, near.g + grit * 0.25) * 0.55); // pale lichen
+  c = mix(c, vec3(0.19, 0.196, 0.172), smoothstep(0.16, 0.3, near.g + grit * 0.25) * (0.55 - 0.3 * photoOn * groundReady(G_ROCK))); // pale lichen
   c = mix(c, vec3(0.06, 0.077, 0.034), smoothstep(0.1, 0.4, here.y * 0.7 - near.g * 0.8 - mid.g * 0.5)); // moss where it stays damp
   return c * (1.0 - 0.72 * here.y * (1.0 - 0.7 * smoothstep(0.02, 0.35, pixel)));
 }
@@ -526,7 +532,7 @@ const LAWN = ['#6a7744', '#717946'];
  * A wild mesh needs a `paved` attribute, vec2: x 0 = grass, 1 = paved, -1 = grass on a filled bank; y 0 = yard among houses, 1 = open land.
  */
 export function groundSurface(ctx, material, wild) {
-  const { THREE } = ctx, photo = ctx.materials.use(PHOTOS, { pick: 'ground' });
+  const { THREE } = ctx, photo = ctx.materials.use(ctx.quality === 'cinematic' ? [...PHOTOS, FACE] : PHOTOS, { pick: 'ground' });
   if (ctx.quality === 'cinematic') material.defines = { ...material.defines, FINE_ROCK: '' };
   const lawn = LAWN.map((c) => `vec3(${new THREE.Color(c).toArray().map((v) => v.toFixed(4))})`);
   material.onBeforeCompile = (s) => {
@@ -624,7 +630,7 @@ export function groundSurface(ctx, material, wild) {
           rockTilt += block.xy * 0.5 * broken;
           grass = mix(grass, bed, stone);
           rockTilt *= stone * natural;
-          if (stone * natural > 0.5) groundPhoto = G_ROCK;
+          if (stone * natural > 0.5) groundPhoto = broken + near.g * 0.5 > 0.4 ? G_FACE : G_ROCK;
         }
         if (mapped.b > 0.25 && heath < 0.5) { // a gravel yard: pale where people walk, damp in its hollows, grass creeping in from the sides
           float trodden = smoothstep(0.42, 0.54, mapped.b + mid.g * 0.3 + near.g * 0.22 + near.r * 0.1);
@@ -639,8 +645,9 @@ export function groundSurface(ctx, material, wild) {
           skin = groundPick(groundPhoto, groundPhotoAt, alongStreets(px), alongStreets(py));
           groundPhotoOn *= photoOn * groundReady(groundPhoto);
           // The rocks here are greyer than the one in the picture, and so are the fallen leaves.
-          if (groundPhoto == G_ROCK || groundPhoto == G_WOOD) skin.tint = mix(vec3(dot(skin.tint, vec3(0.3, 0.6, 0.1))), skin.tint, groundPhoto == G_ROCK ? 0.4 : 0.75);
-          if (groundPhoto == G_ROCK) groundPhotoOn *= mix(0.5, 0.85, broken); // worn smooth by the ice, the layers hardly show
+          bool rocky = groundPhoto == G_ROCK || groundPhoto == G_FACE;
+          if (rocky || groundPhoto == G_WOOD) skin.tint = mix(vec3(dot(skin.tint, vec3(0.3, 0.6, 0.1))), skin.tint, rocky ? 0.4 : 0.75);
+          if (rocky) groundPhotoOn *= 0.8;
           diffuseColor.rgb *= mix(vec3(1.0), skin.tint, groundPhotoOn);
           skin.tilt *= groundPhotoOn; skin.occlusion = mix(1.0, skin.occlusion, groundPhotoOn);
         }
