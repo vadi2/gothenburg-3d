@@ -237,7 +237,7 @@ for (const [s, ends] of pathJoints(segments)) {
   ends.forEach((next, end) => {
     if (!next) return;
     const x = xz.at(end ? -2 : 0), z = xz.at(end ? -1 : 1), wide = roadWidth(next.o) / 2;
-    const reach = Math.max(roadWidth(s) / 2, ...wedges.flatMap((w) => { const i = end ? w.halves.length - 1 : 0, far = Math.hypot(w.xz[2 * i] - x, w.xz[2 * i + 1] - z); return far < wide + 1 ? [far + w.halves[i]] : []; }));
+    const reach = Math.max(roadWidth(s) / 2, ...wedges.flatMap((w) => { const i = end ? w.halves.length - 1 : 0, far = Math.hypot(w.xz[2 * i] - x, w.xz[2 * i + 1] - z); return far < wide + 1 ? [far + w.halves[i] * Math.hypot(1, w.slants[i])] : []; }));
     const theirs = linesOf(next.o), off = Math.max(0, ...lines.at(end ? -1 : 0).map((l) => { const o = theirs.find((q) => !q.gap === !l.gap); return o && dividedPath(s) && dividedPath(next.o) && !s.s && !next.o.s ? Math.abs(Math.abs(end ? l.to : l.off) - Math.abs(o.off)) : 0; }));
     if (wide - reach > 0.16 || off > 0.16) gaps.push(`${x.toFixed(0)},${z.toFixed(0)}`);
   });

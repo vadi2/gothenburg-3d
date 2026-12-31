@@ -19,6 +19,7 @@ const EVERY = 0.35, ALONG = 1.5, FINE = 0.008; // m between two looks along the 
 const NARROW = 0.8, STONE = 0.2, UNDERLAP = 0.06; // m between a path and a kerb: more can be grass; as wide as the kerbstone, which covers a smaller gap; m that the filling reaches under the path
 const LEAST = 0.18, ALIKE = 0.87, STEEPEST = 1.5; // slant (m along the path for each metre across) from which its sections turn with the kerb; cosine between path and street from which it runs beside it; the most that they turn
 const TURN = 0.85, STRAIGHT = 0.9;     // m that the edge of a path may run ahead for each metre along it, or sections would cross; cosine up to which the next path goes straight on
+const ALIKE_WIDE = 0.05;                 // m: two paths of nearly one width can share a slanted section
 const LOOK = 2.5, SHORTEST = 1, BESIDE = 0.2; // m between two looks along the path, m of the shortest filling; sine of the angle up to which a street runs beside it
 
 /** m that a path lies higher, `over` m from the street's edge. level: beside a lane without a kerb, which it meets as high as the asphalt. */
@@ -122,6 +123,14 @@ export function pathRise(segments, owns = () => false, onGround = () => [], hidd
     return over > PAVED ? (best * (LEVEL - over)) / (LEVEL - PAVED) : best;
   }
 
+  /** The slant at the end `row` of a path that goes on in the direction vx, vz: both paths work it out from the direction half-way between them, or a gap would stay open where they meet. */
+  function sharedSlant({ x, z, ux, uz }, vx, vz) {
+    const l = Math.hypot(ux + vx, uz + vz), mx = (ux + vx) / l, mz = (uz + vz) / l, slant = slantAt(grid.at(x, z), x, z, mx, mz);
+    if (Math.abs(slant) <= LEAST) return 0;
+    const sx = mx * slant - mz, sz = mz * slant + mx; // along the section
+    return (sx * ux + sz * uz) / (sz * ux - sx * uz);
+  }
+
   /**
    * As shape(), where the path crosses a kerb at a slant: its sections lie along the kerb there, not square to the path, or one half of it would be down in the street already while the
    * other still lies behind the kerb, and the paving comes through. slants: of each section, as slantAt() gives them. Null where it crosses nothing so.
@@ -131,9 +140,9 @@ export function pathRise(segments, owns = () => false, onGround = () => [], hidd
     if (!spans.some((o) => o?.streets.some((q) => { const cos = Math.abs(q.ux * o.ux + q.uz * o.uz); return !q.lane && cos > LEAST && cos < ALIKE; }))) return null;
     let any = false, gone = 0;
     for (let i = 0; i + 3 < xz.length; i += 2) {
-      const x = xz[i], z = xz[i + 1], { ux, uz, len, streets, parts } = spans[i / 2], last = i + 5 > xz.length, at = [0];
+      const x = xz[i], z = xz[i + 1], { ux, uz, len, streets, parts, step } = spans[i / 2], last = i + 5 > xz.length, at = [0];
       if (len < 1e-6) continue;
-      for (let k = 0; k < parts.length; k += 2) { const n = Math.ceil((parts[k + 1] - parts[k]) / EVERY); for (let m = 0; m <= n; m++) at.push(parts[k] + ((parts[k + 1] - parts[k]) * m) / n); }
+      for (let k = 0; k < parts.length; k += 2) { const n = Math.ceil((parts[k + 1] - parts[k]) / step); for (let m = 0; m <= n; m++) at.push(parts[k] + ((parts[k + 1] - parts[k]) * m) / n); }
       if (last) at.push(len);
       at.forEach((t, k) => {
         if (k && t - at[k - 1] < 0.01) { if (t < len || !last) return; rows.pop(); }
@@ -145,8 +154,10 @@ export function pathRise(segments, owns = () => false, onGround = () => [], hidd
       gone += len;
     }
     if (!any || rows.length < 2) return null;
-    // Square where another path meets it from the side.
-    for (const [row, way] of [[rows[0], -1], [rows.at(-1), 1]]) if (!ends.goesOn(row.x, row.z, row.ux * way, row.uz * way)) row.slant = 0;
+    for (const [row, way] of [[rows[0], -1], [rows.at(-1), 1]]) {
+      const next = ends.next(row.x, row.z, row.ux * way, row.uz * way, width);
+      row.slant = next ? sharedSlant(row, next.ux * way, next.uz * way) : 0;
+    }
     const calm = (a, b) => { const most = (TURN * Math.abs(b.m - a.m)) / h; b.slant = Math.max(a.slant - most, Math.min(a.slant + most, b.slant)); };
     const from = rows[0].slant;
     for (let i = rows.length - 1; i > 0; i--) calm(rows[i], rows[i - 1]);
@@ -279,15 +290,21 @@ export function pathRise(segments, owns = () => false, onGround = () => [], hidd
   return { at, shape, strips };
 }
 
-/** Where cycle paths end on the map: goesOn(x, z, ux, uz): does one run straight on there in that direction, or nothing meet it? */
+/**
+ * Where cycle paths end on the map: next(x, z, ux, uz, width): the direction { ux, uz } in which another path takes over the slanted section of one of this width that arrives there in the direction ux, uz.
+ * Null where the section has to be square: nothing goes straight on there, or a deck, a tunnel or a path of another width.
+ */
 function pathEnds(segments) {
   const nodes = new Map(), key = (x, z) => `${Math.round(x * 10)},${Math.round(z * 10)}`;
-  for (const { t, c, w, tu, p } of segments) if (t === 'road' && !tu && (c === 'cycleway' || (c === 'path' && w))) {
-    const n = p.length;
+  for (const s of segments) if (s.t === 'road' && (s.c === 'cycleway' || (s.c === 'path' && s.w))) {
+    const { p } = s, n = p.length;
     for (const [i, j] of [[0, 2], [n - 2, n - 4]]) {
-      const k = key(p[i] / 10, -p[i + 1] / 10), dx = p[j] - p[i], dz = p[i + 1] - p[j + 1], len = Math.hypot(dx, dz) || 1;
-      if (nodes.has(k)) nodes.get(k).push([dx / len, dz / len]); else nodes.set(k, [[dx / len, dz / len]]);
+      const k = key(p[i] / 10, -p[i + 1] / 10), dx = p[j] - p[i], dz = p[i + 1] - p[j + 1], len = Math.hypot(dx, dz) || 1, arm = { ux: dx / len, uz: dz / len, onGround: !s.br && !s.tu, width: roadWidth(s) };
+      if (nodes.has(k)) nodes.get(k).push(arm); else nodes.set(k, [arm]);
     }
   }
-  return { goesOn(x, z, ux, uz) { const arms = nodes.get(key(x, z)); return !arms || arms.length < 2 || arms.some(([vx, vz]) => vx * ux + vz * uz > STRAIGHT); } };
+  return { next(x, z, ux, uz, width) {
+    const on = (nodes.get(key(x, z)) ?? []).filter((a) => a.ux * ux + a.uz * uz > STRAIGHT);
+    return on.length === 1 && on[0].onGround && Math.abs(on[0].width - width) < ALIKE_WIDE ? on[0] : null;
+  } };
 }

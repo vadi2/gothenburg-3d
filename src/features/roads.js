@@ -57,18 +57,20 @@ export default {
     ctx.laidAt = (x, z) => laidAt(x, z) || slipwayFloor(x, z) || shoreFloor(x, z) || waterPlayFloor(x, z) || onStrip(x, z); // or bike and people sink in as deep as bare ground is drawn
     const strips = new Grid(10), joints = pathJoints(segments); // between a kerb and a cycle path, and where one widens
     const wedgesOf = (s, line) => {
-      const wedges = joints.has(s) ? slopedPath(s, line, joints.get(s)).wedges : [], a = [0, 0, 0, 0];
+      const wedges = joints.has(s) ? slopedPath(s, line, joints.get(s)).wedges : [];
       return wedges.map((wedge) => {
-        const { xz, halves } = wedge, lifts = halves.flatMap((h, k) => {
-          const i = Math.min(k, halves.length - 2), [nx, nz] = miter(xz, k);
-          a.splice(0, 4, ...xz.subarray(2 * i, 2 * i + 4));
-          return [-h, h].map((o) => rise.at(xz[2 * k] + nx * o, xz[2 * k + 1] + nz * o, ...a, h));
+        const { xz, halves, slants } = wedge, lifts = halves.flatMap((h, k) => {
+          const [nx, nz] = miter(xz, k), i = 2 * Math.min(k, halves.length - 2);
+          return [h, -h].map((o) => { const x = xz[2 * k] + (nx + nz * slants[k]) * o, z = xz[2 * k + 1] + (nz - nx * slants[k]) * o; return rise.at(x, z, xz[i], xz[i + 1], xz[i + 2], xz[i + 3], h); });
         });
         return { ...wedge, lifts };
       });
     };
     const onStrip = (x, z) => {
-      for (const s of strips.at(x, z)) if (distSqToSegment(x, z, s.ax, s.az, s.bx, s.bz) < s.half * s.half) return s.y;
+      for (const { ax, az, bx, bz, half, y, up } of strips.at(x, z)) if (distSqToSegment(x, z, ax, az, bx, bz) < half * half) {
+        const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (l * l))), o = 0.5 + ((z - az) * dx - (x - ax) * dz) / (2 * half * l); // o: 1 at the edge that lifts has first
+        return y + (up[0] + (up[2] - up[0]) * k) * o + (up[1] + (up[3] - up[1]) * k) * (1 - o);
+      }
       return 0;
     };
     ctx.pathRise = rise.at; // how much higher a cycle path lies by a kerb
@@ -124,7 +126,7 @@ export default {
                 if (walked) paths.push({ ...strip, y, colors: pieces(strip, kind) });
                 for (let i = 0; i + 3 < p.length; i += 2) {
                   const [ax, az, bx, bz] = p.subarray(i, i + 4), half = Math.max(strip.halves[i / 2], strip.halves[i / 2 + 1]);
-                  strips.insert({ ax, az, bx, bz, half, y: y + strip.lifts[i] }, Math.min(ax, bx) - half, Math.min(az, bz) - half, Math.max(ax, bx) + half, Math.max(az, bz) + half);
+                  strips.insert({ ax, az, bx, bz, half, y, up: strip.lifts.slice(i, i + 4) }, Math.min(ax, bx) - half, Math.min(az, bz) - half, Math.max(ax, bx) + half, Math.max(az, bz) + half);
                 }
               }
             }
