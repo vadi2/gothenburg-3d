@@ -11,6 +11,8 @@ import { HAND } from './luggage.js';
 import { withKit, KIT_VERTEX, KIT_FRAGMENT, PHONE, PACK, BAG, TOTE, UMBRELLA, DOWN } from './kit.js';
 import { DRINK_TALL } from './tableware.js';
 import { FACE_TEXELS, FACE_VERTEX, createFace, faceAt, lookFrom, moveFace } from './face.js';
+import { HELMET, HELMET_VERTEX, RIDES, createHelmets, helmetPlace } from './helmets.js';
+import { BIKE } from '../../cyclists/pose.js';
 import { overLamplight } from '../../core/over-lamplight.js';
 
 const SETS = {
@@ -20,6 +22,7 @@ const SETS = {
   cinematic: { dir: 'cinematic/people/', rows: 256, room: 48, shapes: [['level0', 13], ['level1', 32], ['level2', 75]], often: [25, 45], walks: 5, idles: 4, talks: 3, listens: 2, sits: 3 },
   standard: { dir: 'models/people/', rows: 160, room: 24, shapes: [['level1', 9], ['level2', 60]], often: [10, 26], walks: 3, idles: 2, talks: 2, listens: 1, sits: 2 },
 };
+const RIDERS = 60;                      // on bikes at once, as in cyclists.js
 const STRIDE = 1.42;                    // as in people.js: metres per turn of g.phase
 
 // What can be dyed without looking odd. look: [hair style, top, legs] of the built figure,
@@ -89,7 +92,7 @@ mat4 scanBone(float j) {
   return mat4(a.x, b.x, c.x, 0.0, a.y, b.y, c.y, 0.0, a.z, b.z, c.z, 0.0, a.w, b.w, c.w, 1.0);
 }
 mat4 scanPose() { return scanBone(aJoint.x) * aWeight.x + scanBone(aJoint.y) * aWeight.y + scanBone(aJoint.z) * aWeight.z + scanBone(aJoint.w) * aWeight.w; }
-${KIT_VERTEX}`;
+${KIT_VERTEX}${HELMET_VERTEX}`;
 
 // Arms and trunk hide the sky from each other, and how much depends on the pose. people_shade.mjs knows the pose at rest: here comes what is hidden
 // more than then. Each limb is a stick with round ends: [bone, where its other end is, radius in m].
@@ -193,7 +196,7 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
       varying vec2 vEye; varying float vHidden; varying vec4 vScan; varying vec3 vTop, vLegs, vLamp, vBag, vHair; varying vec2 vKit; varying float vUmbrella; ${darkHands ? 'varying float vHand;' : ''}
       vec3 scanUnpack(float v) { return pow(vec3(floor(v / 65536.0), floor(mod(v, 65536.0) / 256.0), mod(v, 256.0)) / 255.0, vec3(2.2)); }`)
       .replace('#include <beginnormal_vertex>', `mat4 pose = scanPose();
-        vec3 objectNormal = kitNormal(pose, ${lives ? 'faceNormal()' : 'normal'}), scanAt = kitAway() ? vec3(0.0) : kitPlace(pose, ${lives ? 'facePlace()' : 'position'});
+        vec3 objectNormal = kitNormal(pose, ${lives ? 'faceNormal()' : 'normal'}), scanAt = kitAway() ? vec3(0.0) : kitPlace(pose, underHelmet(${lives ? 'facePlace()' : 'position'}));
         vScan = vec4(position.y, aWho.y, aDye.xy);
         vEye = ${lives ? 'faceEyeball()' : 'vec2(0.0)'};
         vHidden = 0.0;
@@ -297,7 +300,7 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
   depth.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, grips, { uBones: bones });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${HEAD_GLSL}\nvarying float vThing;`)
-      .replace('#include <begin_vertex>', 'vec3 transformed = kitAway() ? vec3(0.0) : kitPlace(scanPose(), position); vThing = aKit.x;');
+      .replace('#include <begin_vertex>', 'vec3 transformed = kitAway() ? vec3(0.0) : kitPlace(scanPose(), underHelmet(position)); vThing = aKit.x;');
     // Hair is cut out of the shadow by the picture (three does that with alphaToCoverage); an umbrella is not in it.
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vThing;').replace('#include <alphatest_fragment>', 'if (vThing < 0.5) {\n#include <alphatest_fragment>\n}');
   };
@@ -366,10 +369,10 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     material.map.anisotropy = 4;
     const rest = new Map(skeleton.bones.map((b, i) => [b.name, [order.get(b.name), new THREE.Matrix4().copy(skeleton.boneInverses[i]).invert()]]));
     const grip = (side) => ({ value: new THREE.Vector3(0.085, 0.024, 0).applyMatrix4(rest.get(`Bip01_${side}_Hand`)[1]) }); // where fingers close
-    const foot = { value: null }, joint = (name) => new THREE.Vector3().setFromMatrixPosition(rest.get(name)[1]);
+    const foot = { value: null }, helmet = { value: null }, joint = (name) => new THREE.Vector3().setFromMatrixPosition(rest.get(name)[1]);
     const limbs = { uLimbA: { value: LIMBS.map(([bone]) => new THREE.Vector4(...joint(bone), rest.get(bone)[0])) }, uLimbB: { value: LIMBS.map(([, end, r]) => new THREE.Vector4(...joint(end), r)) } };
     const lives = !!parts[0].geometry.attributes._ways;
-    const { mat, depth } = materials(ctx, person, lives, shapes[0][1], material, bones, night, wet, { ...limbs, uHairs: { value: hairs }, uFoot: foot, uGripL: grip('L'), uGripR: grip('R') }, photo, joints);
+    const { mat, depth } = materials(ctx, person, lives, shapes[0][1], material, bones, night, wet, { ...limbs, uHairs: { value: hairs }, uFoot: foot, uHelmet: helmet, uGripL: grip('L'), uGripR: grip('R') }, photo, joints);
     if (photo) ctx.sky?.reflect?.(mat);
     clearLens(mat);
     const index = skeleton.bones.map((b) => order.get(b.name)), offset = new Float32Array(J * 3), inverse = new Float32Array(J * 16);
@@ -379,9 +382,10 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       for (let i = 0; i < own.length; i++) own[i] = index[joint.getComponent(i >> 2, i & 3)];
       return { ...from.attributes, index: from.index, joint: new THREE.BufferAttribute(own, 4), weight: from.attributes.skinWeight };
     });
+    helmet.value = helmetPlace(THREE, plain[0].position, person.tall);
     const levels = [];
     for (const [l, body] of plain.entries()) { // all levels of a person in one go: a pause in between can take half a second
-      const geo = withKit(THREE, body, plain[0], (name) => rest.get(name), { child: person.child, detail: shapes.length - 1 - l });
+      const geo = withKit(THREE, body, plain[0], (name) => rest.get(name), { child: person.child, detail: shapes.length - 1 - l, helmet: helmet.value });
       const who = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage), dye = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage);
       const hair = new THREE.InstancedBufferAttribute(new Float32Array(ROOM), 1).setUsage(THREE.DynamicDrawUsage);
       geo.setAttribute('aWho', who); geo.setAttribute('aDye', dye); geo.setAttribute('aHair', hair);
@@ -396,18 +400,24 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       levels.push({ mesh, who, dye, hair, n: 0 });
     }
     const own = CAST[person.name];
-    everybody.push({ ...person, top: 0, legs: 0, hair: 0, photo: person, ...own, hairDyes: own?.hair && HAIR_DYES.filter((c) => lum(new THREE.Color(c)) < lum(new THREE.Color(own.hair[1])) * 5 + 0.01), offset, inverse, levels, lives, thigh: thighs(THREE, plain[0], joint, ['Bip01_L_Thigh', 'Bip01_R_Thigh', 'Bip01_L_Calf', 'Bip01_R_Calf'].map((n) => order.get(n))) });
+    everybody.push({ ...person, top: 0, legs: 0, hair: 0, photo: person, ...own, hairDyes: own?.hair && HAIR_DYES.filter((c) => lum(new THREE.Color(c)) < lum(new THREE.Color(own.hair[1])) * 5 + 0.01), offset, inverse, levels, lives, helmet: helmet.value, thigh: thighs(THREE, plain[0], joint, ['Bip01_L_Thigh', 'Bip01_R_Thigh', 'Bip01_L_Calf', 'Bip01_R_Calf'].map((n) => order.get(n))) });
     // To the graphics card, a few per frame.
     ctx.renderer.initTexture(material.map); if (photo) ctx.renderer.initTexture(material.normalMap);
     if (i % 3 === 2) await tools.frame();
   }
   overLamplight(group);
+  const helmets = await createHelmets(ctx, tools, { most: RIDERS, night, clearLens });
+  group.add(helmets.mesh);
   await ctx.renderer.compileAsync(group, ctx.camera, ctx.scene);
   ctx.scene.add(group);
 
   // ---------- Who plays whom: everybody has a turn before anyone comes back, so twins rarely meet.
-  const casts = { f: [], m: [], fc: [], mc: [], fs: [], ms: [] }, next = {};
-  for (const e of everybody) { casts[e.sex + (e.child ? 'c' : '')].push(e); if (e.sporty) casts[e.sex + 's'].push(e); }
+  const casts = { f: [], m: [], fc: [], mc: [], fs: [], ms: [], fr: [], mr: [] }, next = {}; // c: children, s: may run, r: may ride a bike
+  for (const e of everybody) {
+    casts[e.sex + (e.child ? 'c' : '')].push(e);
+    if (e.sporty) casts[e.sex + 's'].push(e);
+    if (!e.child && !e.scarf && e.look[2] !== 'SKIRT') casts[e.sex + 'r'].push(e);
+  }
   const int = (hex) => parseInt(hex.slice(1), 16);
   /** A colour of clothes as the shader shows it, where it lifts what is nearly black (see cloth_). */
   const worn = (hex) => {
@@ -415,8 +425,8 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     return dark < 0.11 ? new THREE.Color(dark, dark, dark).lerp(c, 0.25 + 0.75 * THREE.MathUtils.smoothstep(dark, 0.003, 0.05)).multiplyScalar((0.11 / dark) ** 0.42).getHex() : hex;
   };
   /** Gives p a body. Returns the size, colours and look of the built figure that stands in for it in the distance. */
-  function cast(p, running) {
-    const key = (p.woman ? 'f' : 'm') + (p.child ? 'c' : running ? 's' : ''), list = casts[key];
+  function cast(p, running, rides) {
+    const key = (p.woman ? 'f' : 'm') + (p.child ? 'c' : rides ? 'r' : running ? 's' : ''), list = casts[key];
     const i = (next[key] = (next[key] ?? 0) + 1), e = list[(i * (list.length % 7 ? 7 : 5)) % list.length]; // steps that reach everybody
     const r = (k) => (p.seed * k) % 1, pick = (l, k) => int(l[(r(k) * l.length) | 0]);
     const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1, hair = e.hair && r(6.17) < 0.65 ? pick(e.hairDyes, 8.53) : -1;
@@ -424,7 +434,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       walk: `${e.sex}_walk${1 + ((r(2.9) * set.walks) | 0)}`, dye: [top, legs, hair], bag: 0, bagColour: 0, carry: 0, say: 0, sip: 0, idle: 0, heeds: 0, bored: 0, turn: 0, face: null, raise: [-1, -1] }; // raise: how far the hands are lifted off the thighs (m), -1: not sitting
     // In the flags too, for the simple figure in the distance carries the same.
     if (e.scarf && p.flags & 5) p.flags = (p.flags & ~5) | 2;
-    if (e.hood && p.flags & 4) p.flags = (p.flags & ~4) | 1;
+    if (e.hood && p.flags & 4) p.flags = (p.flags & ~4) | (rides ? 0 : 1);
     p.scan.bag = running ? 0 : p.flags & 4 ? PACK : p.flags & 1 ? BAG : p.flags & 2 ? TOTE : 0;
     if (p.scan.bag) p.scan.bagColour = pick(BAGS[p.scan.bag], 13.7);
     const { photo } = e;
@@ -545,12 +555,14 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   }
   // How somebody sits on a bench, made from the recorded ways of sitting: hands on the thighs in all of them, which gives a row of benches away.
   const joint = (name) => joints.indexOf(`Bip01_${name}`), BACK = joint('Spine1'), NECK = joint('Neck'), KNEE = [joint('L_Calf'), joint('R_Calf')], THIGH = joint('R_Thigh'), HIP = [joint('L_Thigh'), THIGH], FEET = [joint('L_Foot'), joint('R_Foot')], FOOT = FEET[1];
-  const ancestry = (j) => { const up = []; for (; j >= 0; j = parent[j]) up.unshift(j); return up; }, SPINE = [BACK, NECK, joint('Spine')].map(ancestry), LEGS = [...new Set(KNEE.flatMap(ancestry))], X = V().set(1, 0, 0), Y = V().set(0, 1, 0);
-  /** Turns the upper body (i: 0), the head (1) or all from the hips up (2) about an axis of the body; everything above goes along. */
+  const ancestry = (j) => { const up = []; for (; j >= 0; j = parent[j]) up.unshift(j); return up; }, SPINE = [BACK, NECK, joint('Spine'), joint('Head')].map(ancestry), LEGS = [...new Set(KNEE.flatMap(ancestry))], X = V().set(1, 0, 0), Y = V().set(0, 1, 0);
+  /** Turns the upper body (i: 0), the head and with it the shoulders (1), all from the hips up (2) or the head alone (3) about an axis of the body; everything above goes along. */
   function bend(q, h, { offset }, i, axis, angle) {
     for (const j of SPINE[i]) locate(j, q, h, offset);
     swing.setFromAxisAngle(axis, angle); settle(SPINE[i].at(-1), q);
   }
+  /** Looks to the side: the skull does most of it. The shoulders hang from the neck and turn only a little. */
+  function turnHead(q, h, e, yaw) { bend(q, h, e, 1, Y, 0.3 * yaw); bend(q, h, e, 3, Y, 0.7 * yaw); }
   const chance = (p, k) => (p.seed * k) % 1;
   const crosses = (p, e) => e.look[2] !== 'SKIRT' && !e.child && chance(p, 17.3) < 0.4, texting = (g, p) => g.members.length < 2 && chance(p, 23.9) < 0.42;
   const bowed = (g, p, e) => g.members.length < 2 && !crosses(p, e) && !texting(g, p) && chance(p, 41.7) < 0.5; // forearms on the thighs
@@ -601,7 +613,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     for (const i of [0, 1]) { for (const j of lineage[i]) locate(j, q, h, offset); lap[i].copy(at[LIMB[i].list[2]]); }
     if (g.members.length > 1) { // towards each other; model and member count their sides the opposite way
       const to = Math.sign(p.side);
-      bend(q, h, e, 0, Y, to * (0.12 + 0.2 * chance(p, 9.1))); bend(q, h, e, 1, Y, to * 0.42);
+      bend(q, h, e, 0, Y, to * (0.12 + 0.2 * chance(p, 9.1))); turnHead(q, h, e, to * 0.42);
     } else if (bowed(g, p, e)) { bend(q, h, e, 0, X, 0.62 + 0.16 * chance(p, 9.1)); bend(q, h, e, 1, X, -0.45); }
     else bend(q, h, e, 0, X, -0.16 * chance(p, 9.1)); // against the back of the bench
     for (const j of LEGS) locate(j, q, h, offset);
@@ -740,20 +752,58 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     moveFace((s.face ??= createFace()), step, look, talks ? 1 : 0, friendly, data, faceAt(s.row, J));
   }
 
-  let frame = 0, dt = 0, moved = false;
+  // On a bike (cyclists.js): hips on the saddle, feet on the pedals, hands on the grips, in the measures the bike is built in.
+  const PEDAL = 0.02, BALL = 0.13, HIPS = [BIKE.saddle.y + 0.085, BIKE.saddle.z - 0.04], soles = [V(), V()].map((ankle) => ({ ankle, turn: new THREE.Quaternion() })); // m: half a pedal; from the ankle to the ball of the foot; the hip joints, up and ahead
+  function riding(q, h, r, e, yaw) { // yaw: how far the head is turned
+    const { offset } = e, k = e.tall / 1.75, { stand, sport } = r, lerp = THREE.MathUtils.lerp, lean = lerp(0.19 + 0.3 * sport, 0.22, stand);
+    for (const j of LEGS) locate(j, q, h, offset);
+    for (const i of [0, 1]) { locate(FEET[i], q, h, offset); soles[i].ankle.copy(at[FEET[i]]); soles[i].turn.copy(turned[FEET[i]]); } // flat on the ground, here
+    swing.setFromAxisAngle(X, 0.5 * lean); own.fromArray(q, 0).premultiply(swing).toArray(q, 0); // the whole pelvis tips on the saddle
+    const round = 0.14 * (1 - stand); // no straight back
+    bend(q, h, e, 2, X, 0.2 * lean); bend(q, h, e, 0, X, 0.3 * lean + round);
+    bend(q, h, e, 1, X, -0.85 * (lean + round)); // the head stays up
+    turnHead(q, h, e, yaw); // before the hands take hold: the shoulders go along
+    for (const j of LEGS) locate(j, q, h, offset);
+    hips.addVectors(at[HIP[0]], at[HIP[1]]).multiplyScalar(0.5);
+    h[0] += 0.008 * Math.sin(r.crank) * (1 - stand) - hips.x; h[1] += lerp(HIPS[0], 0.89, stand) * k - hips.y; h[2] += lerp(HIPS[1], 0.02, stand) * k - hips.z;
+    for (const i of [0, 1]) {
+      const out = i ? -1 : 1, a = r.crank + i * Math.PI, down = i ? 0 : stand, pitch = (0.16 + 0.14 * Math.cos(a - 0.9)) * (1 - down), { ankle, turn } = soles[i], c = Math.cos(pitch), s = Math.sin(pitch);
+      goal.set(out * BIKE.pedal * k, (BIKE.crank.y + BIKE.crank.r * Math.cos(a) + PEDAL) * k + ankle.y * c + BALL * k * s, (BIKE.crank.r * Math.sin(a) - BALL * c) * k + ankle.y * s);
+      if (down) goal.lerp(from.set(0.2 * k, ankle.y, 0.06 * k), down); // the left one on the ground
+      for (const j of LEGS) locate(j, q, h, offset);
+      locate(FEET[i], q, h, offset);
+      side.set(out * 0.1, 0, 1);
+      fold(q, h, offset, HIP[i], KNEE[i], FEET[i]);
+      sole.setFromAxisAngle(X, pitch).multiply(turn);
+      own.copy(turned[KNEE[i]]).invert().multiply(sole).toArray(q, FEET[i] * 4);
+      reach(q, h, e, i, () => goal.set(out * BIKE.grip.x, BIKE.grip.y + 0.04, BIKE.grip.z - 0.075).multiplyScalar(k), 1.2);
+    }
+  }
+  const ALONE = { members: [null] }, onHead = new THREE.Matrix4(), helmetAt = new THREE.Matrix4();
+
+  let frame = 0, dt = 0, moved = false, open = false; // open: this frame's people are drawn, riders may join them
   // sky-contact.js puts a soft shadow under everybody listed here, and traffic.js stops for them.
   const feet = Object.assign(new THREE.Object3D(), { name: 'people-scanned', count: 0, instanceMatrix: { array: new Float32Array(ROWS * 16), count: ROWS } });
-  feet.userData.bones = { joints, data, stride: WIDE * 4 }; // for tests/people-feet.mjs
+  feet.userData.bones = { joints, data, stride: WIDE * 4, get frame() { return frame; } }; // for tests/people-feet.mjs and cyclists.mjs
+  /** Takes a row of bones for s, or keeps its own. Returns whether it has one. */
+  function board(s) {
+    if (s.row < 0) { if (!free.length) return false; s.row = free.pop(); s.raise[0] = s.raise[1] = -1; s.clip = null; holders.add(s); }
+    s.seen = frame; s.wait += dt;
+    return true;
+  }
+  const upload = (list, n) => { for (const a of list) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = n > 0; } };
+  const levelAt = (e, d) => e.levels[Math.max(0, shapes.findIndex(([, far]) => d < far))];
+  function clothe(level, i, s, gone, lx, lz) {
+    const w = level.who.array; w[i * 4] = s.row; w[i * 4 + 1] = gone; w[i * 4 + 2] = lx; w[i * 4 + 3] = lz;
+    const c = level.dye.array; c[i * 4] = s.dye[0]; c[i * 4 + 1] = s.dye[1]; c[i * 4 + 2] = s.carry; c[i * 4 + 3] = s.bagColour; level.hair.array[i] = s.dye[2];
+  }
   return {
     everybody, cast, feet, reach: shapes.at(-1)[1],
     begin(step) { frame++; dt = step; moved = false; feet.count = 0; for (const e of everybody) for (const l of e.levels) l.n = 0; },
     /** Draws p, or returns false if there is no room (the built figure is drawn then). d: metres from the camera. */
     draw(g, p, x, y, z, h, d) {
-      const s = p.scan, { e } = s, level = e.levels[Math.max(0, shapes.findIndex(([, far]) => d < far))];
-      if (level.n === ROOM) return false;
-      const fresh = s.row < 0;
-      if (fresh) { if (!free.length) return false; s.row = free.pop(); s.raise[0] = s.raise[1] = -1; holders.add(s); }
-      s.seen = frame; s.wait += dt;
+      const s = p.scan, { e } = s, level = levelAt(e, d), fresh = s.row < 0;
+      if (level.n === ROOM || !board(s)) return false;
       const every = d < set.often[0] ? 1 : d < set.often[1] ? 2 : 3;
       if (fresh || (frame + s.row) % every === 0) {
         const want = stance(g, p, e.sex), step = s.wait; s.wait = 0;
@@ -810,7 +860,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         if (p.luggage) pull(A, ha, e, p.size / s.scale, p.luggage.stand);
         const phone = texts || (s.clip.endsWith('phone1') && go < 0.5);
         s.carry = (s.bag ? 1 << (s.bag - 1) : 0) | (g.mode === 'sit' && up < 0.5 ? DOWN : 0) | (rain ? 1 << (UMBRELLA - 1) : phone ? 1 << (PHONE - 1) : 0) | (((p.seed * 3.3) % 1) * 8 << 6);
-        if (d < NOTICE + 6) { heed(s, step, phone || s.sip || rain ? null : riderSeen(x, z, h), g.looks); if (Math.abs(s.turn) > 0.004) bend(A, ha, e, 1, Y, s.turn); }
+        if (d < NOTICE + 6) { heed(s, step, phone || s.sip || rain ? null : riderSeen(x, z, h), g.looks); if (Math.abs(s.turn) > 0.004) turnHead(A, ha, e, s.turn); }
         // The arms hang from the neck: who has turned it to the phone or the rider puts the hands back on the table.
         if (g.table && p.glass && up < 1) for (const i of [0, 1]) if (palms[i] && !(texts && i)) rest(A, ha, e, i, 1 - up, 0);
         if (g.mode === 'sit' && up < 1) onThighs(A, ha, e, 1 - up, s, step); else s.raise[0] = s.raise[1] = -1;
@@ -820,8 +870,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       const m = level.mesh.instanceMatrix.array, i = level.n++, o = i * 16, sin = Math.sin(h) * s.scale, cos = Math.cos(h) * s.scale;
       m[o] = cos; m[o + 1] = 0; m[o + 2] = -sin; m[o + 3] = 0; m[o + 4] = 0; m[o + 5] = s.scale; m[o + 6] = 0; m[o + 7] = 0;
       m[o + 8] = sin; m[o + 9] = 0; m[o + 10] = cos; m[o + 11] = 0; m[o + 12] = x; m[o + 13] = y; m[o + 14] = z; m[o + 15] = 1;
-      const w = level.who.array; w[i * 4] = s.row; w[i * 4 + 1] = 1 - g.shown * (1 - p.gone); w[i * 4 + 2] = g.lx - x; w[i * 4 + 3] = g.lz - z;
-      const c = level.dye.array; c[i * 4] = s.dye[0]; c[i * 4 + 1] = s.dye[1]; c[i * 4 + 2] = s.carry; c[i * 4 + 3] = s.bagColour; level.hair.array[i] = s.dye[2];
+      clothe(level, i, s, 1 - g.shown * (1 - p.gone), g.lx - x, g.lz - z);
       if (feet.count < ROWS) { const f = feet.instanceMatrix.array, q = feet.count++ * 16; for (let k = 0; k < 16; k++) f[q + k] = m[o + k]; }
       return true;
     },
@@ -831,9 +880,40 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       let n = 0;
       for (const e of everybody) for (const l of e.levels) {
         l.mesh.count = l.n; n += l.n;
-        for (const a of [l.mesh.instanceMatrix, l.who, l.dye, l.hair]) { a.clearUpdateRanges(); a.addUpdateRange(0, l.n * a.itemSize); a.needsUpdate = l.n > 0; }
+        upload([l.mesh.instanceMatrix, l.who, l.dye, l.hair], l.n);
       }
+      open = true;
       return n;
+    },
+    /** Draws r of cyclists.js, whom cast() has given a body, after end(); or returns false, and the built figure is drawn. matrix: of the bike, whose size r.size is. */
+    ride(r, matrix, d) {
+      const s = r.scan, { e } = s, level = levelAt(e, d), fresh = s.row < 0;
+      if (!open || d >= shapes.at(-1)[1] || level.n === ROOM || !board(s)) return false;
+      const every = d < set.often[1] ? 1 : 2; // legs that go round show every step
+      if (fresh || (frame + s.row) % every === 0) {
+        const step = s.wait, t = seconds.value + r.seed * 7; s.wait = 0; s.clip = 'ride';
+        sample(clips[`${e.sex}_idle1`], t, A, ha, e.leg);
+        if (d < NOTICE + 6) heed(s, step, riderSeen(r.x, r.z, r.h), 0);
+        riding(A, ha, r, e, Math.max(-0.9, Math.min(0.9, s.turn + 0.4 * Math.sin((t + r.seed) * 0.4) * Math.sin((t + r.seed) * 0.17)))); // round them now and then
+        s.carry = (s.bag ? 1 << (s.bag - 1) : 0) | (r.helmet ? HELMET : 0) | RIDES;
+        write(s.row, A, ha, e); moved = true;
+        if (e.lives && d < shapes[0][1] + 1) express(s, ALONE, r, r.x, r.height, r.z, r.h, step, false);
+      }
+      const i = level.n++, k = s.scale / r.size, m = level.mesh.instanceMatrix.array, o = i * 16;
+      for (let c = 0; c < 16; c++) m[o + c] = matrix.elements[c] * (c < 12 ? k : 1);
+      clothe(level, i, s, 1 - r.shown, r.lx - r.x, r.lz - r.z);
+      if (r.helmet) {
+        const b = s.row * WIDE * 4 + HEAD * 12;
+        onHead.set(...data.subarray(b, b + 12), 0, 0, 0, 1);
+        helmets.put(helmetAt.fromArray(m, o).multiply(onHead).multiply(onHead.makeTranslation(e.helmet)), r.seed, matrix.elements, 1 - r.shown, r.lx - r.x, r.lz - r.z);
+      }
+      return true;
+    },
+    /** After the last ride() of this frame. */
+    rode() {
+      if (moved) tex.needsUpdate = true;
+      for (const e of everybody) for (const l of e.levels) if (l.mesh.count !== l.n) { l.mesh.count = l.n; upload([l.mesh.instanceMatrix, l.who, l.dye, l.hair], l.n); }
+      helmets.end(); open = false;
     },
   };
 }
