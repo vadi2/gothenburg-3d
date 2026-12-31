@@ -14,7 +14,7 @@ const FLUSH = { depth: 0.07, sill: 0.4 }; // dormers of a roof so steep that a d
 const BOARDS = paint('#4b372f', 'wood'), STRIP = paint('#3a2a25', 0), PLASTER = paint('#d9d5ca', 'ochre'), DUSK = paint('#6a5550', 'tile');
 function mellgren(p, f, drop, ground) {
   const X0 = -5.45, X1 = 8.1, Z0 = -7.7, Z1 = 8.2, EAVE = 6.6, FLOOR = 2.75, M = sides(X0, X1, Z0, Z1), ring = rect(X0, X1, Z0, Z1), mid = (X0 + X1) / 2, RIDGE = 12.1, win = windows(f, ground, { ...SASH, fw: 0.1, out: 0.04, bars: [2, 2] });
-  f.walls(ring, footing(ground, ring), FLOOR, PLASTER); f.walls(ring, FLOOR, EAVE, BOARDS); f.band(ring, FLOOR - 0.12, FLOOR + 0.06, 0.1, STRIP);
+  f.walls(ring, footing(ground, ring), FLOOR, PLASTER); f.walls(ring, FLOOR, EAVE - 0.05, BOARDS); f.band(ring, FLOOR - 0.12, FLOOR + 0.06, 0.1, STRIP);
   const R = roof(f, CROSS, { t0: Z0, t1: Z1, d0: X0, d1: X1, y0: EAVE, ridge: [mid, RIDGE], over: 0.55, verge: 0.45, tile: DUSK, wall: BOARDS });
   // Upright boards: a strip over every joint, which stops at the windows. In the gables they end under the roof.
   const upper = (P, a, b, holes, top) => {
@@ -38,7 +38,7 @@ function mellgren(p, f, drop, ground) {
 const RED = paint('#8a4238', 'ochre'), PALE = paint('#cfc6b6', 0), LID = paint('#55454b', 0), ORANGE = paint('#b8683f', 'tile'), LEAF = { ...SASH, frame: paint('#8fb0a6', 0) };
 function ekman(p, f, drop, ground) {
   const X0 = -9.8, X1 = 10, Z0 = -7.7, Z1 = 8.05, EAVE = 8.6, KNEE = 12.2, IN = 1.45, M = sides(X0, X1, Z0, Z1), ring = rect(X0, X1, Z0, Z1), mid = (Z0 + Z1) / 2, k = (KNEE - EAVE) / IN, win = windows(f, ground, LEAF);
-  f.walls(ring, footing(ground, ring), EAVE, RED);
+  f.walls(ring, footing(ground, ring), EAVE - 0.05, RED);
   const [, , a, b] = skirt(f, [X0, X1, Z0, Z1], EAVE, KNEE, 0, IN, { over: 0.35, rise: 0.05, hex: RED, tile: ORANGE });
   roof(f, LENGTH, { t0: X0, t1: X1, d0: a, d1: b, y0: KNEE + 0.02, ridge: [mid, 15.6], over: 0.22, tile: ORANGE, wall: RED });
   const S = { y: (d) => EAVE + (Z1 - d) * k, k: () => k }, N = { y: (d) => EAVE + (d - Z0) * k, k: () => k };
@@ -61,7 +61,7 @@ function ekman(p, f, drop, ground) {
 
 function beyer(p, f, drop, ground) {
   const X0 = -9.4, X1 = 9.35, Z0 = -7.45, Z1 = 7.05, EAVE = 10, DECK = 1.7, M = sides(X0, X1, Z0, Z1), ring = rect(X0, X1, Z0, Z1), mid = (Z0 + Z1) / 2, win = windows(f, ground);
-  f.walls(ring, footing(ground, ring), EAVE, BRICK);
+  f.walls(ring, footing(ground, ring), EAVE - 0.05, BRICK);
   const R = roof(f, LENGTH, { t0: X0, t1: X1, d0: Z0, d1: Z1, y0: EAVE, ridge: [mid, 15.8], hips: [6.7, 6.7], over: 0.55 });
   for (const [t, w, r] of [[-6, 1.3, 0.45], [0, 2.5, 0.8], [5.6, 1.3, 0.45]]) lucarne(f, R, LENGTH, t, 5.6, [0, 1], w, w > 2 ? 1.2 : 1.05, PIPE, PIPE, { round: r, bars: [w > 2 ? 3 : 2, 2], depth: 0.1 });
   lucarne(f, { y: (d) => EAVE + (d - X0) * 0.86, k: () => 0.86 }, CROSS, mid, X0 + 1.6, [-1, 0], 1.1, 1.05, PIPE, GREEN, { round: 0.35, depth: 0.1 }); stack(f, -2.7, mid, 14.4, 17.6, 1.2, 1); stack(f, 2.7, mid, 14.4, 17.6, 1.2, 1);

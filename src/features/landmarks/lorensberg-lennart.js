@@ -18,7 +18,7 @@ const end = (eave, at, s, k) => ({ y: (d) => eave + (at - d) * s * k, k: () => k
 function arlen(p, f, drop, ground) {
   const X0 = -9.25, X1 = 3.55, Z0 = -10.1, Z1 = 9.5, LOW = 4.6, EAVE = 7.2, IN = 1.25, M = sides(X0, X1, Z0, Z1), ring = rect(X0, X1, Z0, Z1), win = windows(f, ground, { ...SASH, bars: [0, 0], fw: 0.1 }), GW = 5.2, WX = X0 - 0.35; // GW = half the gable
   f.walls(ring, footing(ground, ring), LOW, BRICK); const A = X0 + IN, B = X1 - IN, mid = (A + B) / 2;
-  const up = rect(A, B, Z0, Z1); f.walls(up, LOW - 0.1, EAVE, BRICK);
+  const up = rect(A, B, Z0, Z1); f.walls(up, LOW - 0.1, EAVE - 0.05, BRICK);
   roof(f, CROSS, { t0: Z0, t1: Z1, d0: A, d1: B, y0: EAVE, ridge: [mid, 11.4], hips: [5.6, 5.6], over: 0.45 });
   // The steep lower slopes with a flared foot, and the brick at their ends.
   for (const s of [-1, 1]) {
@@ -63,7 +63,7 @@ function arlen(p, f, drop, ground) {
 
 function sten(p, f, drop, ground) {
   const X0 = -14.4, X1 = 15.5, Z0 = -7.6, Z1 = 7.45, EAVE = 8.25, M = sides(X0, X1, Z0, Z1), ring = rect(X0, X1, Z0, Z1), mid = (Z0 + Z1) / 2, win = windows(f, ground, { ...SASH, bars: [1, 0], fw: 0.11 }), k = 6.9 / 7.5;
-  f.walls(ring, footing(ground, ring), EAVE, BRICK);
+  f.walls(ring, footing(ground, ring), EAVE - 0.05, BRICK);
   const R = roof(f, LENGTH, { t0: X0, t1: X1, d0: Z0, d1: Z1, y0: EAVE, ridge: [mid, 15.15], hips: [4.6, 7.2], over: 0.6, tile: WARM }), ts = [-11.6, -7.3, -3, 1.3, 5.6, 9.9];
   // Green dormers: a large one over every second window, and a row of small ones between them higher up.
   for (const s of [-1, 1]) {
@@ -77,14 +77,15 @@ function sten(p, f, drop, ground) {
   // The lower wing in the north-west, with a bay of two floors at its end.
   const W = rect(-17.15, X0, -5.05, 4.3), V = sides(-17.15, X0, -5.05, 4.3); f.walls(W, footing(ground, W), EAVE - 0.35, BRICK); roof(f, LENGTH, { t0: -17.15, t1: -10.5, d0: -5.05, d1: 4.3, y0: EAVE - 0.35, ridge: [-0.4, 11.9], hips: [4.2, 0], over: 0.55, tile: WARM, wall: null });
   bay(f, V.W, -2.6, 1.8, 1.1, 3, footing(ground, [[-17.2, -3], [-18.4, -0.4], [-17.2, 2]]), 7.2, [[4.9, 1.6], [1.7, 1.8]], { lid: GREEN, sash: { ...SASH, bars: [1, 0] } });
+  for (const P of [V.S, V.N]) win(P, -15.8, 5, 1.2, 1.5), win(P, -15.8, 1.8, 1.2, 1.5);
   // The garages along the back.
   const G = rect(-7.65, 8.2, -10.75, Z0), Q = board([0, -10.75], [1, 0], [0, -1]); f.walls(G, footing(ground, G), 0.85, BRICK); f.quad(STEP, ...G.map(([x, z]) => [x, 0.85, z]), UP); f.band(G, 0.7, 0.92, 0.08, STEP); for (const t of [-5.6, -2.4, 0.8, 4, 6.9]) { const [x, , z] = Q(t, 0, 0.4), y = ground(x, z); f.window(t, -10.75, 0, -1, y + 0.05, 2.4, Math.min(2.1, 0.5 - y), { glass: PIPE, frame: WHITE, fw: 0.08, out: 0.02, bars: [0, 2], lit: 0 }); }
-  for (const [P, a, b] of [[M.S, X0, X1], [M.E, Z0, Z1], [M.N, X0, -7.65], [M.N, 8.2, X1], [V.S, -17.15, X0], [V.N, -17.15, X0]]) plinth(f, ground, P, a, b, 0.4);
+  for (const [P, a, b] of [[M.S, X0, X1], [M.E, Z0, Z1], [M.N, X0, -7.65], [M.N, 8.2, X1], [V.S, -17.15, X0], [V.N, -17.15, X0], [V.W, -5.05, 4.3], [M.W, 4.3, Z1], [M.W, Z0, -5.05]]) plinth(f, ground, P, a, b, 0.4);
 }
 
 function zetterstrom(p, f, drop, ground) {
   const X0 = -11.75, X1 = 11.8, Z0 = -6.65, Z1 = 6.25, EAVE = 6.5, M = sides(X0, X1, Z0, Z1), ring = rect(X0, X1, Z0, Z1), mid = (Z0 + Z1) / 2, win = windows(f, ground, { ...SASH, bars: [2, 2] }), B = -1.4;
-  f.walls(ring, footing(ground, ring), EAVE, BRICK); roof(f, LENGTH, { t0: X0, t1: X1, d0: Z0, d1: Z1, y0: EAVE, ridge: [mid, 10.8], hips: [6.6, 6.6], over: 0.6, tile: DULL });
+  f.walls(ring, footing(ground, ring), EAVE - 0.05, BRICK); roof(f, LENGTH, { t0: X0, t1: X1, d0: Z0, d1: Z1, y0: EAVE, ridge: [mid, 10.8], hips: [6.6, 6.6], over: 0.6, tile: DULL });
   stack(f, -5.2, mid, 9.6, 12.5, 1.3, 1); stack(f, 5.2, mid, 9.6, 12.5, 1.3, 1);
   // The street: a balcony on two posts before a glass door, a wide window under it.
   const ts = [-9.7, -6.2, 3.4, 6.6, 9.7]; win(M.S, ts, 3.95, 1.15, 1.6); win(M.S, ts.filter((t) => t !== 3.4), 0.65, 1.2, 1.75); f.window(B, Z1, 0, 1, 3.33, 1.4, 2.3, { ...SASH, bars: [2, 3] }); for (const t of [-1.35, 0, 1.35]) f.window(B + t, Z1, 0, 1, 0.35, 1.05, 2.1, { ...SASH, bars: [1, 3] });
@@ -97,7 +98,7 @@ function zetterstrom(p, f, drop, ground) {
 
 function bengtsson(p, f, drop, ground) {
   const X0 = -10.2, X1 = 11.65, Z0 = -7.35, Z1 = 7.95, EAVE = 9.35, M = sides(X0, X1, Z0, Z1), ring = rect(X0, X1, Z0, Z1), mid = (Z0 + Z1) / 2, cx = (X0 + X1) / 2, win = windows(f, ground, { ...SASH, bars: [1, 2] }), k = 5.9 / 7.65;
-  f.walls(ring, footing(ground, ring), EAVE, DARKER); f.band(ring, EAVE - 0.3, EAVE - 0.05, 0.14, CREAM);
+  f.walls(ring, footing(ground, ring), EAVE - 0.05, DARKER); f.band(ring, EAVE - 0.5, EAVE - 0.22, 0.14, CREAM);
   const R = roof(f, LENGTH, { t0: X0, t1: X1, d0: Z0, d1: Z1, y0: EAVE, ridge: [mid, 15.25], hips: [6.2, 6.2], over: 0.55, tile: WARM });
   for (const s of [-1, 1]) {
     for (const t of [-5.4, -2.7, 0, 2.7, 5.4]) lucarne(f, R, LENGTH, cx + t, s > 0 ? Z1 - 1.7 : Z0 + 1.7, [0, s], 1.25, 1.2, SHEET, SHEET, { round: 0.3 });
