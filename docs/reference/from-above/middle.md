@@ -227,8 +227,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(58, -2196)** 3 m gap: in the game the road is cut across by a strip of grass and the two pieces are slightly out of line; in the photo it runs on.
 - **(1070, -1865)** 40 x 35 m: in the game the tunnel mouth is two narrow slots in a lawn; in the photo a wide portal with a grey ribbed roof (40 x 25 m) right beside the street.
 - **(1745, -2065)** 70 x 50 m: in the game two separate narrow trenches with a brown patch between them; in the photo one wide asphalt tunnel mouth with four to five lanes, curved walls and an orange rim.
-- **(2060, -2080)** 85 x 12 m: in the game the road bridge is a flat slab with pavements; in the photo it hangs between two white steel arches with a lattice above the road.
-- **(2090, -2095)** 120 x 20 m: in the game the railway crosses the river on two plain slabs; in the photo it runs through two long steel lattice bridges, one white and one green (the lifting bridge), the tallest things here.
 - **(1375, -1430)** 35 x 30 m: in the game two narrow trenches end in the lawn as the tunnel mouth; in the photo one wide portal under a black ribbed roof on steel beams, right at the street.
 - **(1400, -1390)** 60 x 100 m: in the game the tunnel approach is two 8 m wide strips with lawn between and beside; in the photo about 45 m of continuous asphalt with seven lanes, plus the access lanes on both sides.
 - **(1578, -1377)** 90 m long: in the game a curved bridge ramp simply ends in the air over the lawn, beside the motorway; in the photo it goes on under the motorway to the other side.
@@ -240,7 +238,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-353, -2205) 45 m across: in the game a small teardrop junction at (-331,-2212) and a separate T-junction; in the photo one roundabout 45 m across.
 - (-181, -2292) 75 x 14 m: in the game the car park is broken into eight separate patches with lawn between them, one car; in the photo it is one continuous strip of asphalt with about 25 marked bays along its south side.
 - (1950, -2185) 120 x 25 m: in the game two carriageways with pale pavements and islands between them, 25 m of stripes; in the photo one asphalt road of about 14 m with white hatching.
-- (2095, -2160) 30 x 20 m: in the game the railway runs over the river bank on a plain slab; in the photo the green steel truss towers of the lifting bridge begin here.
 - (-209, -1306) 140 m: in the game brown rails lie in the carriageway of the main road; in the photo the carriageway has no rails.
 - (565, -1640) 110 x 5 m: in the game an unused railway track lies through the car park and crosses the street; in the photo a strip of asphalt with parked cars, no rails to be seen.
 - (1365, -1290) 12 x 5 m: in the game an oblong hole with black walls in the motorway deck, between lanes; in the photo the deck is closed, with hatching painted on it. Two more at 1385,-1282 and 1500,-1300.

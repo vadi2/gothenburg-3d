@@ -24,7 +24,7 @@ export const inSteelBox = (x, z, past = -INNER) => BOXES.some((box) => {
   return s > -past && s < f.length + past && Math.abs(o) < box.wide / 2;
 });
 
-/** deckY(x, z, rail): how high the railway or the street lies there. Returns what stops a rider: the feet of the arches and the piers of the boxes, as rings of x, z. `below`: how high a pier's foot lies, for whoever is not on the railway above it. */
+/** deckY(x, z, rail): how high the railway or the street lies there. Returns what stops a rider: the feet of the arches, the kerb between them and the piers of the boxes, as rings of x, z. `below`: how high a pier's foot lies, for whoever is not on the railway above it. */
 export function drawMarieholmSteel(structure, deckY, ground) {
   return [...BOXES.flatMap((box) => drawBox(box, structure, deckY, ground)), ...drawArches(structure, deckY)];
 }
@@ -65,8 +65,9 @@ function drawArches(structure, deckY) {
   const y0 = floor(0), y1 = floor(f.length), base = (t) => y0 + (y1 - y0) * t, up = (t) => base(t) + 4 * rise * t * (1 - t);
   const bar = (a, b, w) => structure.beam(a, b, w, w, 'white'), on = (t, o, y = up(t)) => at(f, t * f.length, o, y);
   for (const o of sides) {
+    const lift = o > 0 ? 0.08 : -0.25; // a kerb between the street and the path; at the other side it hangs beyond the railing
     for (let i = 0; i < PARTS; i++) bar(on(i / PARTS, o), on((i + 1) / PARTS, o), TUBE);
-    for (let i = 0; i < PARTS; i++) bar(on(i / PARTS, o, floor(i / PARTS * f.length) - 0.25), on((i + 1) / PARTS, o, floor((i + 1) / PARTS * f.length) - 0.25), 0.2); // the beam that hangs from it
+    for (let i = 0; i < PARTS; i++) bar(on(i / PARTS, o, floor(i / PARTS * f.length) + lift), on((i + 1) / PARTS, o, floor((i + 1) / PARTS * f.length) + lift), 0.2); // the beam that hangs from it
     for (let i = 1; i < HANGERS; i++) bar(on(i / HANGERS, o, floor(i / HANGERS * f.length) - 0.2), on(i / HANGERS, o), 0.05);
     for (const s of [0, f.length]) {
       const ring = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([l, w]) => at(f, s + l * BASE[0], o + w * BASE[1], 0)), y = floor(s) + 0.35;
@@ -77,6 +78,7 @@ function drawArches(structure, deckY) {
       feet.push({ ring: [[from, -TUBE], [from, TUBE], [to, TUBE], [to, -TUBE]].flatMap(([l, w]) => { const [x, , z] = at(f, l, o + w, 0); return [x, z]; }) });
     }
   }
+  feet.push({ ring: [[BASE[0], -0.2], [BASE[0], 0.2], [f.length - BASE[0], 0.2], [f.length - BASE[0], -0.2]].flatMap(([l, w]) => { const [x, , z] = at(f, l, sides[1] + w, 0); return [x, z]; }) });
   for (let i = 1; i < HANGERS; i++) {
     const t = i / HANGERS, next = (i + 1) / HANGERS, [a, b] = sides;
     bar(on(t, a), on(t, b), 0.11);

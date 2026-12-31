@@ -1,4 +1,4 @@
-// The steel over the bridges at Marieholm: the railway runs inside its two boxes, and neither their piers nor the feet of the arches stand in a street or on a path. The tracks into the yard's
+// The steel over the bridges at Marieholm: the railway runs inside its two boxes, and neither their piers nor the arches stand in a street or on a path. The tracks into the yard's
 // sheds lie on the ground. Needs no browser: node tests/marieholm-steel.mjs
 import { readFileSync } from 'node:fs';
 import { drawMarieholmSteel, inSteelBox } from '../src/bridges/marieholm-steel.js';
@@ -10,7 +10,7 @@ const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${nam
 const { segments } = JSON.parse(readFileSync(new URL('../public/data/roads.json', import.meta.url)));
 const lines = (s) => Array.from({ length: s.p.length / 2 - 1 }, (_, i) => [s.p[2 * i] / 10, -s.p[2 * i + 1] / 10, s.p[2 * i + 2] / 10, -s.p[2 * i + 3] / 10]);
 const nothing = () => {}, solid = drawMarieholmSteel({ beam: nothing, quad: nothing }, () => 0, () => 0);
-check('four piers and four feet stop a rider', solid.filter((s) => s.below !== undefined).length === 4 && solid.length === 8, `${solid.length} in all`);
+check('four piers, four feet and a kerb stop a rider', solid.filter((s) => s.below !== undefined).length === 4 && solid.length === 9, `${solid.length} in all`);
 
 let room = Infinity, where = '';
 for (const s of segments) if (s.t === 'road') for (const [ax, az, bx, bz] of lines(s)) for (const { ring } of solid) for (let i = 0; i < 8; i += 2) for (let k = 0; k < 8; k++) {
