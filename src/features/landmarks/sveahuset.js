@@ -34,8 +34,8 @@ function roundel(f, x, z, n, y, r, hex, rim) {
   for (let i = 0; i < 12; i++) { f.quad(rim, P(r * 0.68, i, 0.1), P(r * 0.68, i + 1, 0.1), P(r, i + 1, 0.1), P(r, i, 0.1), F); f.tri(hex, P(0, 0, 0.04), P(r * 0.7, i, 0.04), P(r * 0.7, i + 1, 0.04), F); }
 }
 /** Awning shaped like half a dome, cream or another colour. */
-export function dome(f, x, z, n, w, y, h, out, hex = CLOTH) {
-  const K = 10, M = 4, on = onto(x, z, n), P = (i, j) => { const a = (i / K) * Math.PI, b = (j / M) * (Math.PI / 2); return on(-Math.cos(a) * (w / 2) * Math.cos(b), y + Math.sin(b) * h, Math.sin(a) * out * Math.cos(b) + 0.16); };
+export function dome(f, x, z, n, w, y, h, out, hex = CLOTH, K = 10) {
+  const M = 4, on = onto(x, z, n), P = (i, j) => { const a = (i / K) * Math.PI, b = (j / M) * (Math.PI / 2); return on(-Math.cos(a) * (w / 2) * Math.cos(b), y + Math.sin(b) * h, Math.sin(a) * out * Math.cos(b) + 0.16); };
   for (let i = 0; i < K; i++) for (let j = 0; j < M; j++) { const c = ((i + 0.5) / K) * Math.PI, m = onto(0, 0, n)(-Math.cos(c), 0.3 + j / M, Math.sin(c)); for (const s of [1, -1]) f.quad(hex, P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), m.map((v) => v * s)); }
 }
 /** Rough blocks in courses, leaving `open` ([middle, half width, top] of the arches) free. */

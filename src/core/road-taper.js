@@ -1,10 +1,12 @@
 // Where a highway or a ramp goes on wider or narrower (a lane more, a bridge without hard shoulders), its edges run over to the new
 // width along a slope, as they are painted, instead of in a square step. Asphalt (roads.js), lines and guard rails
-// (street-index.js) ask here. No three.js.
+// (street-index.js) ask here. A city street does the same where its kerbs come closer, at a tram stop or a crossing. No three.js.
+import { settStreet } from './street-stone.js';
 import { highwayLanes, isHighway, isRamp, KERBED, linesOf, roadWidth } from './road-width.js';
 
 const PER_METRE = 26, LEAST = 14, MOST = 46; // m along the road for each metre sideways
 const PIECE = 8; // m: guard rails follow in steps of this
+const JUMP = 1, KERB_PER_METRE = 5, KERB_LEAST = 3, KERB_PIECE = 2; // m, of a street with kerbs: a smaller change stays a step in the kerb
 const cache = new WeakMap();
 
 /** The places where a highway or a ramp goes on in another width, with or without a ramp beside it: [{ wide, slim }], each { s, end: 0 first, 1 last }.
@@ -41,9 +43,31 @@ function straightOn(stem, arms) {
   const [x, y] = away(stem), turn = (a) => { const [u, v] = away(a); return x * u + y * v; }; // -1: straight on
   return arms.filter((a) => a !== stem).reduce((a, b) => (turn(b) < turn(a) ? b : a));
 }
+/** The same where a street with kerbs goes on in another width: only two of one class meet, and nothing else for cars but drives. */
+function kerbChanges(segments) {
+  const nodes = new Map(), out = [];
+  for (const s of segments) if (s.t === 'road' && !DRIVES.has(s.c)) for (const end of [0, 1]) {
+    const k = key(s, end);
+    if (nodes.has(k)) nodes.get(k).push({ s, end }); else nodes.set(k, [{ s, end }]);
+  }
+  for (const arms of nodes.values()) {
+    if (arms.length !== 2 || !arms.every(({ s }) => hasKerbs(s) && !s.br && !s.tu && !settStreet(s))) continue;
+    const [wide, slim] = arms.sort((a, b) => roadWidth(b.s) - roadWidth(a.s));
+    if (wide.s !== slim.s && wide.s.c === slim.s.c && !wide.s.ow === !slim.s.ow && roadWidth(wide.s) - roadWidth(slim.s) > JUMP) out.push({ wide, slim });
+  }
+  return out;
+}
+const DRIVES = new Set(['service', 'cycleway', 'footway', 'path', 'steps', 'track', 'bridleway', 'unknown']);
+const hasKerbs = (s) => KERBED.has(s.c) && s.c !== 'layby' && !isHighway(s) && !isRamp(s);
 /** How long the slope is, m, for an edge that moves sideways by `by` where there is room for `room`. */
 export const slopeLength = (by, room) => Math.min(room, MOST, Math.max(LEAST, by * PER_METRE));
-
+const kerbSlope = (by, room) => Math.min(room, Math.max(KERB_LEAST, by * KERB_PER_METRE));
+/** Does the street change its width at the point i of its line, or so near that a corner there would lie on the slope? ends: as roadTapers has them. */
+export function onSlope({ p }, ends, i) {
+  const reach = (from, step) => { let l = 0; for (let k = from; k !== i; k += step) l += Math.hypot(p[2 * (k + step)] - p[2 * k], p[2 * (k + step) + 1] - p[2 * k + 1]) / 10; return l; };
+  return !!ends && ((!!ends[0] && reach(0, 1) < CORNER) || (!!ends[1] && reach(p.length / 2 - 1, -1) < CORNER));
+}
+const CORNER = 20; // m
 /**
  * Which streets on the ground change their width towards an end: Map of segment → [the one it meets at its first end, at its
  * last], either of them null. fixed(s): drawn as a deck or in a cutting, where the sides stand already; there the other one
@@ -52,7 +76,7 @@ export const slopeLength = (by, room) => Math.min(room, MOST, Math.max(LEAST, by
 export function roadTapers(segments, fixed = () => false) {
   if (cache.has(segments)) return cache.get(segments);
   const out = new Map();
-  for (const { wide, slim, branch } of widthChanges(segments)) {
+  for (const { wide, slim, branch } of [...widthChanges(segments), ...kerbChanges(segments)]) {
     const mine = branch ? (!branch.s.tu && !fixed(branch.s) ? branch : null) : !wide.s.tu && !fixed(wide.s) ? wide : !slim.s.tu && !fixed(slim.s) ? slim : null;
     if (!mine) continue;
     if (!out.has(mine.s)) out.set(mine.s, [null, null]);
@@ -65,16 +89,16 @@ const key = ({ p }, end) => (end ? `${p[p.length - 2]},${p[p.length - 1]}` : `${
 
 /**
  * The line xz of street s with more points where it tapers: { xz, halves (half the width at each point), lines (per piece, as
- * linesOf gives them, with `to`: the offset at the end of the piece), lanes (per piece, as highwayLanes; null on a ramp) }.
+ * linesOf gives them, with `to`: the offset at the end of the piece), lanes (per piece, as highwayLanes; null on a ramp), index (of each point of xz in the new line) }.
  */
 export function tapered(s, xz, ends) {
   const own = roadWidth(s) / 2, n = xz.length / 2, cum = [0];
   for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(xz[2 * i] - xz[2 * i - 2], xz[2 * i + 1] - xz[2 * i - 1]));
-  const all = cum[n - 1], room = all * (ends[0] && ends[1] ? 0.45 : 0.9);
-  const slopes = ends.map((o) => o && { half: roadWidth(o) / 2, o, long: slopeLength(Math.abs(roadWidth(o) / 2 - own), room) });
+  const all = cum[n - 1], kerbs = hasKerbs(s), room = all * (ends[0] && ends[1] || kerbs ? 0.45 : 0.9), long = kerbs ? kerbSlope : slopeLength;
+  const slopes = ends.map((o) => o && { half: roadWidth(o) / 2, o, long: long(Math.abs(roadWidth(o) / 2 - own), room) });
   const cuts = [...cum];
   slopes.forEach((q, end) => {
-    if (q) for (let k = 1, m = Math.ceil(q.long / PIECE); k <= m; k++) { const d = (q.long * k) / m, at = end ? all - d : d; if (cum.every((c) => Math.abs(c - at) > 0.5)) cuts.push(at); }
+    if (q) for (let k = 1, m = Math.ceil(q.long / (kerbs ? KERB_PIECE : PIECE)); k <= m; k++) { const d = (q.long * k) / m, at = end ? all - d : d; if (cum.every((c) => Math.abs(c - at) > 0.5)) cuts.push(at); }
   });
   cuts.sort((a, b) => a - b);
   // How far along the slope (1: at the end of the road), and on which.
@@ -94,7 +118,7 @@ export function tapered(s, xz, ends) {
     // Between the edges its own dashes; with another number of lanes ahead, those of the next road for the second half.
     lines.push((same || far < 0.5 ? mine : linesOf(q.o)).map((l) => (l.gap ? l : { ...l, off: at(l, cuts[k - 1]), to: at(l, cuts[k]) })));
   }
-  return { xz: line, halves, lines, lanes };
+  return { xz: line, halves, lines, lanes, index: cum.map((c) => cuts.indexOf(c)) };
 }
 /** Half the width of a tapered street where it passes x, z. */
 export function halfAt({ xz, halves }, x, z) {

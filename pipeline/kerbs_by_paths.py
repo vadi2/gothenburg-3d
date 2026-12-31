@@ -74,8 +74,8 @@ def path_edges(segs):
     return beside
 
 
-def edges_of(segs, kerbs):
-    """{index of a street: how far its edges are from its middle, to the left and to the right, m}, for those that lie over a path beside them."""
+def edges_of(segs, kerbs, only=None):
+    """{index of a street: how far its edges are from its middle, to the left and to the right, m}, for those that lie over a path beside them. only: the id() of these alone."""
     sure = Lines([line_of(g) for code, _, g in kerbs if str(code) == EDGE])
     kerbs = Lines([line_of(g) for code, _, g in kerbs if str(code) in EDGES])
     streets = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "road" and s["c"] in USUAL and not s.get("tu")])
@@ -90,7 +90,7 @@ def edges_of(segs, kerbs):
         return sum(len(kerbs.tree.query(Point(m[:2]), predicate="dwithin", distance=SURVEYED)) > 0 for m in at) >= SHARE * len(at)
 
     for k, s in enumerate(segs):
-        if s["t"] != "road" or s["c"] not in USUAL or above(s) or s.get("sc") == "link" or s.get("n") in KNOWN:
+        if s["t"] != "road" or s["c"] not in USUAL or above(s) or s.get("sc") == "link" or s.get("n") in KNOWN or only is not None and id(s) not in only:
             continue
         line = line_of(s["p"], 0.1)
         if line.length < SHORT or ring(s, line):
@@ -123,9 +123,9 @@ def edges_of(segs, kerbs):
     return out
 
 
-def fix(segs, kerbs, solid=()):
+def fix(segs, kerbs, solid=(), only=None):
     """Moves the edges. Returns {index of a street: its new edges, as edges_of()}, and the function of street_middles.move()."""
-    new = edges_of(segs, kerbs)
+    new = edges_of(segs, kerbs, only)
     mine = {p for k in new for p in points(segs[k])}
     stay = {p for s in segs if s["t"] == "road" and not (s["c"] in USUAL and "w" not in s) for p in points(s)} - mine
     was = {k: (line_of(segs[k]["p"], 0.1), segs[k].pop("w", None)) for k in new}  # with "w", move() would leave them where they are
