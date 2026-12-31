@@ -44,9 +44,9 @@ Game: 30,455 facing yaw 60; 60,480 from 25 m up facing yaw 20; 45,455 from 187 m
   - before the glass-fronted hotel, x 88 to 117, z 367 to 343;
   - along the house east of the car lane, from (106,380) to (139,425), 3 to 4 m deep; the game has three small sets there.
   - In the middle of the square orange seats and tables with planters round them, x 66 to 82, z 457 to 468.
-- **West of the hall**, x 18 to 43, z 416 to 457, the game has a grey field of asphalt; real the same setts as the rest, `#9e9699`. The lane between the two arcs of cars is grey in reality too (`#959698`, like the carriageway), so the grey one of the game may stay.
+- **West of the hall**, x 18 to 43, z 416 to 457, the game has a grey field of asphalt; real the same setts as the rest, `#9e9699`. The lane between the two arcs of cars is grey in reality too (`#959698`, like the carriageway), so the grey one of the game may stay (in the photo of 2023 it has the colour of the square: more likely setts).
 - **Pale square fields** in the setts, `#aaa7a2`, about 5 m wide, in rows along the hall between x 60 and 95, z 430 to 460.
-- **Trees**: none on the open square. Eight stand close together in the half-ring east of the cars, about (120,443), (130,447), (119,457), (117,467), (126,470), (122,480), (113,475) and (113,492), on gravel or setts of brown-pink `#908985` with low walls and benches; about eight more between the cars in the south, x 60 to 100, z 475 to 500. The game's four at (75,442), (80,452), (90,454) and (87,461) are not there.
+- **Trees**: none on the open square. Eight stand close together in the half-ring east of the cars, about (120,443), (130,447), (119,457), (117,467), (126,470), (122,480), (113,475) and (113,492), on gravel or setts of brown-pink `#908985` with low walls and benches; about eight more between the cars in the south, x 60 to 100, z 475 to 500 (counted again on 31 December over four years: [some 25 in two rows](flat-roofs-and-kungstorget.md#kungstorgets-half-ring-of-trees-row-181)). The game's four at (75,442), (80,452), (90,454) and (87,461) are not there.
 
 ## Liseberg's gate (row 182: roofs built since, the floor not)
 Game: 1440,1120 facing yaw 205; 1420,1110 from 22 m up facing yaw 190. Towers, screen, columns and the places of the booths are right ([from the street](parks-and-liseberg.md)).

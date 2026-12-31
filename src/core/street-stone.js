@@ -81,7 +81,7 @@ const TORGET = [-43, -4, 33, -25, 48, 28, -28, 50];
 export const onTorget = (x, z) => pointInRing(x, z, TORGET);
 
 /** The middles of Bältespännarparken, Brunnsparken, the square by the fish market, Slussplatsen with its quay and Masthuggstorget: grey setts in arcs. */
-export const GREY_ARCS = [[300.5, 461], [141.2, 43.1], [-651.7, 536.3], [400.2, -12.5], [-1405.4, 918.6]];
+export const GREY_ARCS = [[314.2, 449.8], [141.2, 43.1], [-651.7, 536.3], [400.2, -12.5], [-1405.4, 918.6]];
 /** Liseberg's paving as the map has it, a middle per piece: the floor between the houses, that before the gate, that on the hill and three small ones south of the pool. */
 const LISEBERG = [[1558.4, 1384.6], [1444.5, 1136.7], [1506.2, 1498.3], [1591.8, 1248.7], [1568.5, 1250.5], [1605.4, 1262.6]];
 /** Lindholmsplatsen round Kuggen has dark slabs with white lines, Kungstorget has setts in arcs, Gustaf Adolfs torg, Packhuskajen with the square behind it and the end of Stora Nygatan by the moat have red-brown setts, Bältespännarparken, Brunnsparken and the square by the fish market grey ones, Stenpiren slabs with dark bands, the floor in front of Scandinavium long narrow slabs, Kronhuset's yard setts and cobbles, Stigbergstorget setts with squares of cobbles, round its kiosks and before the park hotel plain slabs, Liseberg pinkish pavers, the round place at Vasaplatsen setts in rows. ring: the outline of a square, x, z in metres. */

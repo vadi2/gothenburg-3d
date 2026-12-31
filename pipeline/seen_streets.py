@@ -61,6 +61,8 @@ SEEN = [
     {"ends": [(897.9, 81.3), (994, 104.9)], "line": [(897.9, 81.3), (905, 82.4), (985, 82.4), (990.4, 84), (992.4, 98.3), (994, 104.9)], "c": "pedestrian", "w": 60},
     {"ends": [(978.4, 1242.3), (986.1, 1149.4)], "split": (982.8, 1229.0)},
     {"ends": [(982.8, 1229.0), (986.1, 1149.4)], "drop": True},
+    # and the lane with a turning loop on the hill behind the concert hall: rock and crushed stone, where lorries drive as they come
+    {"ends": [(848.5, 1127.9), (852.8, 1143.0)], "drop": True},
     # The two paths of slabs along the south-western edge of Heden (the gravel, birches and benches between them: seen_ground.py, yard_trees.py, src/yards/seen-yards.js)
     {"ends": [(576.8, 632.7), (510.4, 559.6)],
      "line": [(576.8, 632.7), (568.3, 625.0), (563.8, 620.2), (559.8, 616.0), (555.2, 612.0), (543.0, 600.2), (532.0, 590.2), (522.0, 580.6), (516.3, 574.0), (513.0, 569.6), (510.9, 564.8), (510.4, 559.6)]},
