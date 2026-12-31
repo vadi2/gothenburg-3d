@@ -59,9 +59,9 @@ function kineum(p, f, drop) {
   const bar = paint('#94603f', 'enamel'), ROW = 110 / 14, o = { bar };
   const lens = [[26.5, 13.1], [-12.6, 13.1], [-26.4, 3.6], [-26.5, -13.1], [12.1, -11.2], [27.7, -0.5]], top = (x) => 110 - 0.15 * (x + 26.5);
   edges(lens).forEach((e, i) => { wall(f, e, -drop, 0, DARK); net(f, e, Math.max(2, Math.round(e.len / 5.57)), 0, top, ROW, i, o); wall(f, { ...e, a: at(e, 0), b: at(e, e.len) }, (x) => top(x) - 0.25, (x) => top(x) + 0.35, bar); });
-  // The roof: a field of solar cells, a paler slope in the east, a sunken yard for the plant and the crane of the window cleaners.
-  const roof = (x) => top(x) - 0.3, on = (x, z, up = 0.05) => [x, roof(x) + up, z], UP = [0, 1, 0], SLOPE = paint('#66717b', 'roofing'), CELLS = paint('#2f5078', 0);
-  lid(f, lens, [0, 0], roof, SHEET); parapet(f, lens, roof, 0.65, PLANT); f.tri(SLOPE, on(12, -10.8), on(27.3, -0.5), on(26.2, 12.8), UP);
+  // The roof: a field of solar cells, a darker slope in the east, a sunken yard for the plant and the crane of the window cleaners.
+  const roof = (x) => top(x) - 0.3, on = (x, z, up = 0.05) => [x, roof(x) + up, z], UP = [0, 1, 0], DEEP = paint('#43515d', 'roofing'), SLOPE = paint('#36434e', 'roofing'), CELLS = paint('#213f66', 0);
+  lid(f, lens, [0, 0], roof, DEEP); parapet(f, lens, roof, 0.65, PLANT); f.tri(SLOPE, on(12, -10.8), on(27.3, -0.5), on(26.2, 12.8), UP);
   const mix = (a, b, t) => a.map((q, i) => q + (b[i] - q) * t), cell = (u, v) => on(...mix(mix([-24.5, -9.8], [-11.9, 8], v), mix([-15.9, -10.2], [-4.7, 5.4], v), u), 0.16);
   for (let i = 0; i < 3; i++) for (let k = 0; k < 10; k++) f.quad(CELLS, cell(i / 3 + 0.01, k / 10 + 0.005), cell((i + 1) / 3 - 0.01, k / 10 + 0.005), cell((i + 1) / 3 - 0.01, (k + 1) / 10 - 0.005), cell(i / 3 + 0.01, (k + 1) / 10 - 0.005), UP);
   const yard = [[-5, -4.6], [7.6, -4], [7, 4.6], [-4.8, 3.8]], brim = p.grow(yard, 0.35);
