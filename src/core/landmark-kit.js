@@ -313,10 +313,11 @@ vec3 sBlocks(vec3 c, vec2 p, vec2 size, float joint, float vary, vec3 mortar, ve
 // What a pane mirrors at street level: the photographed houses 17 m away that those of buildings.js mirror too, the road and parked cars
 // before them. They shift as you pass. rgb = their colour, a = 0 where the sky shows above them.
 vec4 across(vec3 r, vec3 n) {
+  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)) * 2.0;
   vec3 Y = viewMatrix[1].xyz;
   vec2 hit = vSurf + vec2(dot(r, cross(Y, n)), dot(r, Y)) * 17.0 / max(dot(r, n), 0.06);
+  if (hit.y > 15.3) return vec4(0.0); // above the tallest of them: most of what a tower mirrors
   hit += (vec2(sNoise(vSurf * 2.1 + vPane * 7.0), sNoise(vSurf * 1.7 + vPane * 3.0 + 30.0)) - 0.5) * 0.4; // old glass is never flat
-  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)) * 2.0;
   vec4 house = fAcross(hit, 0.37, px + 0.02);
   if (px < 2.6 && hit.y < 2.2) house.rgb = fStreet(house.rgb, vSurf, hit, max(vSurf.y, 0.1), 0.37, px);
   return house;
