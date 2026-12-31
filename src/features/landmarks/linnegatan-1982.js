@@ -96,7 +96,7 @@ function build(p, f, drop) {
       else axis(q, t, j % 4 ? 1.8 : SINGLE, 7, up, low);
       if (i === 9) arch(q, t, 1.4);
     }
-    if (i === 9) for (const y of BAND) q.block(span / 2, span, y + 0.03, y + 0.4, 0.05, WHITE);
+    if (i === 9) for (const y of BAND) q.block((e.len - 3) / 2, e.len - 3, y + 0.03, y + 0.4, 0.05, WHITE);
     q.drain(0.3, p.ground(...at(e, 0.3)) + 0.1, EAVE + up - 0.2, PIPE, 0.12);
   }
 
@@ -117,13 +117,14 @@ function build(p, f, drop) {
         f.quad(ROOF, D(-w - 0.1, 1.65, 0.02), D(w + 0.1, 1.65, 0.02), D(w + 0.1, 1.65, -0.75), D(-w - 0.1, 1.65, -0.75), [0, -1, 0]);
         for (const q of [-1, 1]) { const side = [(e.b[0] - e.a[0]) * q, 0, (e.b[1] - e.a[1]) * q], x = w * q, o = (w + 0.1) * q; f.tri(ROOF, D(x, 0.55, 0), D(x, 1.75, -0.42), D(x, 1.75, -0.8), side); f.quad(ROOF, D(o, 1.65, 0.02), D(o, 1.75, 0.02), D(o, 1.85, -0.85), D(o, 1.65, -0.75), side); } }
     }
-    for (const [k, s, floor] of caps) { // the end of the part, from `floor` up; s = which way it looks along the street
+    for (const [k, s, floor] of caps) { // the end of the part, from `floor` up, or without it only that of the eaves, where a higher part closes the rest; s = which way it looks along the street
       const i = street[k], e = edge(PLAN[street[0]], PLAN[street[1]]), l = [V(PLAN[i], floor), V(PLAN[i], y[0]), V(A[i], y[0]), V(B[i], y[1]), V(C[i], y[2]), V(PLAN[yard[k]], y[3]), V(PLAN[yard[k]], floor)], u = [(e.b[0] - e.a[0]) * s, 0, (e.b[1] - e.a[1]) * s];
+      if (floor === undefined) { f.tri(TAN, l[1], l[2], V(PLAN[i], y[0] + 0.59), u); continue; }
       for (const [a, b, c] of [[0, 1, 3], [1, 2, 3], [0, 3, 4], [0, 4, 6], [4, 5, 6]]) f.tri(TAN, l[a], l[b], l[c], u);
     }
   };
-  part([9, 0, 1], [4, 3, 2], 0, [[2, 1, EAVE - 0.12]]); // round the corner
-  part([8, 9], [5, 4], 2.6, [[1, 1, EAVE - 0.12]]); part([7, 8], [6, 5], 5.2, [[0, -1, EAVE + 5.08], [1, 1, EAVE + 2.48]]);
+  part([9, 0, 1], [4, 3, 2], 0, [[0, -1], [2, 1, EAVE - 0.12]]); // round the corner
+  part([8, 9], [5, 4], 2.6, [[0, -1], [1, 1, EAVE - 0.12]]); part([7, 8], [6, 5], 5.2, [[0, -1, EAVE + 5.08], [1, 1, EAVE + 2.48]]);
   for (const [x, z] of [[-893.5, 1452], [-889, 1470], [-898, 1489.5], [-915, 1490.5]].map(L)) f.chimney(x, z, RIDGE - 1, RIDGE + (x < -28 ? 3.9 : 1.3), 0.6, 1.4, ROOF);
 
   // The corner block, a floor higher, under a rounded roof with a railing on top

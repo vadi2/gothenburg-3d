@@ -8,13 +8,6 @@ const field = (x, z, w, d) => ({ x, z, w, d });
 
 // Middle of the house on the map, `by`, the fields, chimneys as x and z in turn.
 const ROOFS = [
-  // Linnégatan's red house of 1981: both slopes, the wings at its ends.
-  [-883, 1560, [2.5, 2.7], [
-    field(-879.9, 1516, 11, 2.2), field(-878.1, 1525.5, 5, 2.2), field(-876.9, 1537.5, 15, 2.2), field(-875.8, 1549.2, 5.5, 2.2), field(-874.8, 1561, 14.5, 2.2),
-    field(-874.2, 1573, 6, 2.2), field(-873.9, 1584, 14, 2.2), field(-873.7, 1596.3, 5.5, 2.2),
-    field(-882.2, 1527, 5.5, 1.7), field(-880, 1538.5, 14, 1.7), field(-878.8, 1550, 6.5, 1.7), field(-878.2, 1561.5, 14, 1.7), field(-877.3, 1573, 6.5, 1.7), field(-877, 1585.5, 14, 1.7),
-    field(-891.7, 1509.5, 16.5, 3.2), field(-890, 1512, 10, 1.7), field(-889.5, 1608.5, 18, 4), field(-889, 1605, 20, 1.7),
-  ]],
   // The brown pair of the 1970s and their arm.
   [-791.5, 1409.5, [0, 3.4], [field(-797.8, 1387, 23.5, 3.3), field(-791.6, 1418, 36, 3.3), field(-787.3, 1410, 50, 3)]],
   [-784, 1454.5, [0, 3.4], [field(-789.3, 1443.6, 9.5, 3.8), field(-787.3, 1462, 16, 4.5)]],

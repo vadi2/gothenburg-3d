@@ -30,7 +30,7 @@ const STEP = [5.4, 4.5]; // the roof: so far in, so high
 /** Where z = `z` (in the world) lies along wall `e` of the long front. */
 const along = (e, z) => ((z - O[1] - e.a[1]) / (e.b[1] - e.a[1])) * e.len;
 /** Between the bays, from south to north: wall, from, to. In each the windows stand two and two on either side of a rain pipe. */
-const FOURS = [[1, 0, 0, 0], [2, 1577.2, 1565.4], [4, 1554.1, 1541.9]].slice(1).map(([i, a, b]) => ({ e: E[i], m: (along(E[i], a) + along(E[i], b)) / 2 }));
+const FOURS = [[2, 1577.2, 1565.4], [4, 1554.1, 1541.9]].map(([i, a, b]) => ({ e: E[i], m: (along(E[i], a) + along(E[i], b)) / 2 }));
 const SINGLES = [[1, 1583.4], [3, 1560], [5, 1536.6]].map(([i, z]) => ({ e: E[i], t: along(E[i], z) }));
 const LAST = E[6], FIRST = E[0], last = (t) => LAST.len - t; // t counted from the northern corner
 const WIDE = 0, SLIM = 1;
@@ -88,25 +88,25 @@ function build(p, f, drop) {
     shop(H, 5.4, 11, BANDS[1], 0.3); shop(H, 12.6, 18, BANDS[0], 0.3); shop(H, 19.3, a - 2.5, BANDS[1], 0.3); }
 
   // Side streets
-  { const H = F[7], n = 9; for (let i = 0; i < n; i++) axis(H, 3.4 + (i * (NORTH.len - 5.2)) / (n - 1), 1.4); for (const t of [NORTH.len / 3, (NORTH.len * 2) / 3]) H.drain(t, 0.4, EAVE - 0.15, PIPE, 0.13);
+  { const H = F[7], n = 9; for (let i = 0; i < n; i++) axis(H, 3.4 + (i * (NORTH.len - 5.2)) / (n - 1), 1.4); for (const i of [2.5, 5.5]) H.drain(3.4 + (i * (NORTH.len - 5.2)) / (n - 1), 0.4, EAVE - 0.15, PIPE, 0.13);
     for (let i = 0; i < n; i++) { const t = 3.4 + (i * (NORTH.len - 5.2)) / (n - 1), y = p.ground(...at(NORTH, t)) + 1.1; if (SIGN[0] - y > 1.2) H.window(t, y, 1.6, Math.min(2.2, SIGN[0] - y), { frame: SASH, fw: 0.06, out: 0.02, bar: SASH, bars: [1, 0], depth: 0.12, lit: 0.4 }); } }
   { const H = F[15];
     for (const x of [-874.9 - 0.7]) axis(H, side(x), 0.75);
     for (const x of [-884.6, -887]) axis(H, side(x), 1.4);
     H.drain(side(-871), 0.4, EAVE - 0.15, PIPE, 0.13); H.drain(side(-876.5), 0.4, EAVE - 0.15, PIPE, 0.13);
     patch(f, SOUTH, WHITE, side(-877), side(-869.5), 4.9, 5.5, 0.05);
-    for (const x of [-894, -889.5, -885.8, -880, -875.6, -872.6]) { const t = side(x), y = p.ground(...at(SOUTH, t)) + 0.9; H.window(t, y, 1.8, 4.2 - y, { frame: SASH, fw: 0.06, out: 0.02, bar: SASH, bars: [1, 0], depth: 0.12, lit: 0.6 }); } }
+    for (const [x, w] of [[-889.5, 1.8], [-885.8, 1.8], [-880, 1.8], [-875.72, 0.9]]) { const t = side(x), y = p.ground(...at(SOUTH, t)) + 0.9; H.window(t, y, w, 4.2 - y, { frame: SASH, fw: 0.06, out: 0.02, bar: SASH, bars: [1, 0], depth: 0.12, lit: 0.6 }); } }
 
   // Bays
   /** Storeys of glass between white panels on the faces of a bay or corner tower. `ring` runs as the walls do, its last side stands in the house. */
   const stack = (ring, kind, y0, top, arched = false) => {
     const S = loop(ring).slice(0, -1), foot = SILL[0] - 0.85, n = top > EAVE + 1 ? 8 : 7;
-    f.walls(ring, y0, foot, kind === WIDE ? CREAM : BRICK); f.walls(ring, foot, top, CREAM); p.prism(ring, foot - 0.05, foot, WHITE); // its underside, where the foot stands back
+    f.walls(ring, y0, foot, kind === WIDE ? CREAM : BRICK); f.walls(ring, foot, top, CREAM);
     for (const e of S) {
       for (let k = 0; k <= n; k++) { const a = k ? HEAD[k - 1] + (arched && k === 8 ? 0.93 : 0.08) : foot, b = k < n ? SILL[k] - 0.08 : top; if (b - a > 0.05) f.block(...at(e, e.len / 2), ...e.n, e.len + 0.05, a, b, 0.05, WHITE); }
       const w = kind === WIDE ? e.len - 0.18 : Math.min(e.len * 0.62, 1), H = front(f, e);
       if (w > 0.3) for (let k = 0; k < n; k++) { const last = arched && k === 7; H.window(e.len / 2, SILL[k], w, last ? TALL + 0.85 : TALL, { frame: CREAM, fw: 0, out: 0, bar: CREAM, bars: [kind === WIDE && w > 0.5 ? 1 : 0, 0], depth: 0, lit: 0.35, arch: last ? Math.min(w / 2, 0.45) : false }); if (!last) patch(g, e, CREAM, e.len / 2 - w / 2, e.len / 2 + w / 2, SILL[k] + 0.36, SILL[k] + 0.42, 0.05); }
-      if (kind === WIDE) H.window(e.len / 2, 0.7, e.len - 0.3, 3.5, { frame: CREAM, fw: 0, out: 0, bar: CREAM, bars: [0, 0], depth: 0, lit: 0.8 });
+      if (kind === WIDE) { const y = Math.max(0.7, p.ground(...at(e, e.len / 2)) + 0.3); H.window(e.len / 2, y, e.len - 0.3, 4.2 - y, { frame: CREAM, fw: 0, out: 0, bar: CREAM, bars: [0, 0], depth: 0, lit: 0.8 }); }
     }
     const lip = p.grow(ring, 0.12); f.band(ring, top - 0.12, top, 0.12, WHITE); const [cx, cz] = ring.reduce(([a, b], [x, z]) => [a + x / ring.length, b + z / ring.length], [0, 0]);
     lip.forEach((a, i) => { const b = lip[(i + 1) % lip.length], e = edge(a, b); f.tri(ROOFWHITE, [a[0], top, a[1]], [b[0], top, b[1]], [cx, top + 0.55, cz], [e.n[0], 2, e.n[1]]); });
@@ -140,7 +140,8 @@ function build(p, f, drop) {
   // Yard
   for (const i of [9, 10, 11, 12, 13]) { const e = E[i], n = Math.max(1, Math.round(e.len / 3.2)); for (let k = 0; k < 7; k++) f.row(e, n, SILL[k], 1.3, TALL, { frame: SASH, fw: 0.05, out: 0.015, bar: SASH, bars: [1, 0], lit: 0.4, depth: 0 }); }
 
-  // Roof: a dark slot of windows behind the gutter, solar panels, terraces on the yard's side
+  // Roof: a dark slot of windows behind the gutter, solar panels, terraces on the yard's side, whose floor meets the slope 2.3 m in
+  const DECK = EAVE + 1.9;
   const slope = (e, t, s, up) => { const [x, z] = off(at(e, t), e.n, -s); return [x, EAVE + (s * STEP[1]) / STEP[0] + up, z]; }, N = (e) => [e.n[0], 1.2, e.n[1]];
   const field = (e, t0, t1, s0, s1, hex = CELL, up = 0.09) => { const n = Math.max(1, Math.round((t1 - t0) / 3.1)); for (let i = 0; i < n; i++) { const a = t0 + ((t1 - t0) * i) / n + 0.03, b = t0 + ((t1 - t0) * (i + 1)) / n - 0.03; f.quad(hex, slope(e, a, s0, up), slope(e, b, s0, up), slope(e, b, s1, up), slope(e, a, s1, up), N(e)); } };
   for (const { e, m } of FOURS) field(e, m - 5.4, m + 5.4, 0.35, 0.8, DARK, 0.05);
@@ -150,7 +151,7 @@ function build(p, f, drop) {
   field(NORTH, 6.5, 24.5, 1.4, 4.6); field(SOUTH, 2, 20, 1, 4.8);
   for (const [i, z0, z1] of [[11, 1532, 1541.5], [12, 1556, 1565.5], [12, 1579, 1588.5]].map(([i, a, b]) => [i, along(E[i], a), along(E[i], b)])) {
     const e = E[i], [a, b] = [Math.min(z0, z1), Math.max(z0, z1)], A = off(at(e, a), e.n, -0.25), B = off(at(e, b), e.n, -0.25), ring = [A, B, off(B, e.n, -2.9), off(A, e.n, -2.9)];
-    p.prism(ring, EAVE, EAVE + 0.75, WHITE, PAVED); for (const h of [1.25, 1.75]) for (const [q, r] of [[A, B], [B, ring[2]], [ring[3], A]]) rod(g, [q[0], EAVE + h, q[1]], [r[0], EAVE + h, r[1]], 0.025, IRON);
-    for (let k = 0; k <= 4; k++) { const [x, z] = at(edge(A, B), ((b - a) * k) / 4); rod(g, [x, EAVE + 0.75, z], [x, EAVE + 1.75, z], 0.025, IRON); }
+    p.prism(ring, EAVE, DECK, WHITE, PAVED); for (const h of [0.5, 1]) for (const [q, r] of [[A, B], [B, ring[2]], [ring[3], A]]) rod(g, [q[0], DECK + h, q[1]], [r[0], DECK + h, r[1]], 0.025, IRON);
+    for (let k = 0; k <= 4; k++) { const [x, z] = at(edge(A, B), ((b - a) * k) / 4); rod(g, [x, DECK, z], [x, DECK + 1, z], 0.025, IRON); }
   }
 }
