@@ -382,7 +382,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Valhalla: bath, halls, football ground | 1492,905; 1325,775; 1330,1010 | Right since #713 and #737; the west stand's roof covers only its middle (row 277) | valhalla |
 | Trädgårdsföreningen | 520,150; 470,330; 655,335 | Houses right since #719, the restaurant since #815, the Palm House since #1087; belts of trees closed since #1300 except along Nya Allén; the thicket east of the greenhouse since #2608 | tradgardsforeningen, parks-and-yards-from-above |
 | Gamla Ullevi | 690,95; 560,130, 80 m up | Right since #761, but for the roof: cream and brown, real blue-grey (row 311) | landmarks-compared |
-| The district court, Ullevigatan | 945,-12; 985,115, 75 m up | Two cream floors, real eight in white over dark stone (row 310) | centre-from-above |
+| The district court, Ullevigatan | 945,-12; 985,115, 75 m up | Right since 31 December: eight floors in white over dark stone, the chequered tower beside it | centre-from-above |
 | Sveahuset, Västra Hamngatan | -203,221 | Right since #1157 | sveahuset |
 | Dicksonska palatset | 398,506; 413,456 | Right since #1287: porch and glass verandas (towards Södra Vägen), iron fence | sveahuset |
 | Victoriapassagen, Vallgatan | -76,382 | Right since #1157; the plaster a little grey | sveahuset |
@@ -552,9 +552,9 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | The red-and-white tower at Lilla Bommen | -90,-560, 90 m up; 40,-680, 186 m up | Outline, storeys and height right; its red shoulders cut off flat by pale lids, the low wing's roof empty, no pond (row 349) | landmarks-from-above |
 | Masthuggskyrkan | -2010,1355, 45 m up; -2620,550 | Shape and height right since #1031; the hood nearly black instead of grey-green, the parish house plain (row 350), lawns and pale pavements round it (row 352) | landmarks-from-above, landmarks-compared |
 | Nordstan from Brunnsparken's side, from the air | 160,60, 110 m up | Large roofs right since #2481; the copper roofs by the canal smooth, one court cut in two (row 351) | landmarks-from-above |
-| The moat below Kungsportsbron | 185,500; 235,420 | The restaurant boat is right since #1020; the block behind it has other walls and roofs (row 333) | moat-boat-and-the-book, moat-bridge-and-vasaplatsen |
+| The moat below Kungsportsbron | 185,500; 235,420 | The restaurant boat is right since #1020; the block behind it right since 31 December | moat-boat-and-the-book, moat-bridge-and-vasaplatsen |
 | Kungsportsbron from the east | 262,362; 268,378 | The bridge is right since T17's round of 31 December; the trees on the bank are missing (row 331), the moving boats are old ones (row 332) | moat-bridge-and-vasaplatsen |
-| Vasaplatsen 1 and its neighbour, from Parkgatan | 0,776; 38,776 | The west front was a guess: yellow brick, one stone gable; the neighbour has mixed brick and green windows (rows 330, 329) | moat-bridge-and-vasaplatsen |
+| Vasaplatsen 1 and its neighbour, from Parkgatan | 0,776; 38,776 | The west front was a guess: yellow brick, one stone gable (row 330); the neighbour's mixed brick and green window pairs right since 31 December | moat-bridge-and-vasaplatsen |
 | The Book, Lisebergsgatan | 1665,1775 | Built since (#964) | moat-boat-and-the-book |
 | Gathenhielmska huset | -1935,985; -1920,943 | Shape right since #994, roof too even an orange; the garden south of it is open lawn, real under old trees (row 188) | moat-boat-and-the-book, stigbergstorget, gotaplatsen-drottningtorget-from-above |
 | Linnégatan from Järntorget | -889,930 | Right since #854 and #880, Viktoriahuset at the end has its red roof; limes on both sides since #1405, their crowns apart and too bright (row 165) | linnegatan |
