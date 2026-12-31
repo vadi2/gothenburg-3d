@@ -81,12 +81,12 @@ function main(p, f) {
   for (let c = N + 0.35, i = 0; c < S - 0.2; c += 0.5, i++) { if (Math.abs(c - M) < 1.4) continue; if (i % 2) p.disc(0.13, SHADE, ...at(c)(0, 8.68, 0), ...n, 0.06); else for (const u of [-0.12, -0.04, 0.04, 0.12]) g.block(E, c + u, ...n, 0.035, 8.52, 8.84, 0.04, SHADE); }
   // Second floor.
   for (const a of AXES) {
-    const c = M + a; blind(f, E, c, n, 1.25, 9.3, 9.72); cross(f, E, c, n, 9.96, 1.2, 2.15, { ...wood, fw: 0.15 }); f.block(E, c, ...n, 1.7, 9.76, 9.88, 0.16, TRIM);
+    const c = M + a; blind(f, E, c, n, 1.4, 9.3, 9.72); cross(f, E, c, n, 9.96, 1.2, 2.15, { ...wood, fw: 0.15 }); f.block(E, c, ...n, 1.7, 9.76, 9.88, 0.16, TRIM);
     bow(f, E, c, n, 0.92, 12.34, 0.36, 0.24, 0.1, TRIM, SHADE); f.block(E, c, ...n, 1.84, 12.26, 12.36, 0.22, TRIM); p.ball(0.1, SHADE, ...at(c)(0, 12.76, 0.12));
     for (const u of [-1.02, 1.02]) if (c + u > N + 0.3 && c + u < S - 0.3) pillar(f, E, c + u, n, 9.9, 13.02, 0.12);
   }
   // The middle: herms carry a slab with a shell below it; over it an arched window between pillars.
-  cross(f, E, M, n, 5.8, 1.25, 2.1, wood); blind(f, E, M, n, 1.3, STRING + 0.1, 5.55, 0.12); for (const s of [-1, 1]) { f.block(E, M + s * 1.2, ...n, 0.6, STRING, 5.7, 0.3, TRIM); herm(p, E, M + s * 1.2, n, 5.72, s > 0); f.block(E, M + s * 1.2, ...n, 0.46, 7.98, 8.4, 0.34, TRIM); for (let i = 0; i < 3; i++) f.block(E, M + s * 1.2, ...n, 0.4, 8.4 + i * 0.16, 8.56 + i * 0.16, 0.36 + i * 0.13, TRIM); }
+  cross(f, E, M, n, 5.8, 1.4, 2.1, wood); blind(f, E, M, n, 1.3, STRING + 0.1, 5.55, 0.12); for (const s of [-1, 1]) { f.block(E, M + s * 1.2, ...n, 0.6, STRING, 5.7, 0.3, TRIM); herm(p, E, M + s * 1.2, n, 5.72, s > 0); f.block(E, M + s * 1.2, ...n, 0.46, 7.98, 8.4, 0.34, TRIM); for (let i = 0; i < 3; i++) f.block(E, M + s * 1.2, ...n, 0.4, 8.4 + i * 0.16, 8.56 + i * 0.16, 0.36 + i * 0.13, TRIM); }
   for (let i = 0; i < 9; i++) { const a = (i / 8 - 0.5) * 2, q = Math.sqrt(1 - a * a * 0.8); p.limb(at(M)(a * 0.68, 8.84, 0.3 * q + 0.06), at(M)(a * 0.2, 8.4, 0.06), 0.075, 0.03, TRIM, 5); }
   f.block(E, M, ...n, 3.05, 8.88, 9.06, 0.66, TRIM); f.block(E, M, ...n, 3.2, 9.06, 9.18, 0.76, TRIM);
   f.block(E, M, ...n, 2.75, 9.18, 9.9, 0.18, ROSE); blind(f, E, M, n, 1.35, 9.32, 9.72, 0.18); f.block(E, M, ...n, 1.7, 9.76, 9.9, 0.3, TRIM);
@@ -132,11 +132,11 @@ function yard(p, f, drop) {
     wallTo(f, OCHRE, a, b, -drop, EAVES, n); belt(f, n[0] ? (n[0] > 0 ? [a, b] : [b, a]) : [b, a], EAVES - 0.3, EAVES, 0.3, PALE);
     for (let i = 0; i < k; i++) { const t = (i + 0.5) / k, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; if (n[1] && i === k - 1) continue; if (n[0] < 0 && !i) continue; if (n[1] && i === 1) f.door(x, z, ...n, 4.2, 2.6, { frame: OCHRE, fw: 0.06, out: 0.02, glass: LEAF, fan: false, arch: 0.5, bars: [3, 1], depth: 0.4 }); else cross(f, x, z, n, 2.1, 1.35, 2, o); for (const y of [5.8, 9.95]) cross(f, x, z, n, y, 1.3, 2.1, o); }
   }
-  // The round stair in the corner, with a tall window of coloured lights at its top.
+  // The round stair in the corner, standing free above the eaves, with a tall window of coloured lights at its top.
   const c = [YX1 - 0.2, YZ0 + 0.2], r = 2.3, K = 8, P = (i, q = r) => { const a = Math.PI - (i / K) * (Math.PI / 2); return [c[0] + Math.cos(a) * q, c[1] + Math.sin(a) * q]; };
-  for (let i = 0; i < K; i++) { const a = P(i), b = P(i + 1), m = ((i + 0.5) / K) * (Math.PI / 2), n = [-Math.cos(m), Math.sin(m)], a2 = P(i, r + 0.25), b2 = P(i + 1, r + 0.25); wallTo(f, OCHRE, a, b, -drop, 16.2, n); wallTo(f, WHITE, a2, b2, 16.2, 17.6, n); f.quad(PALE, [a[0], 16.2, a[1]], [b[0], 16.2, b[1]], [b2[0], 16.2, b2[1]], [a2[0], 16.2, a2[1]], DOWN); f.tri(WHITE, [c[0] + 1.5, 17.75, c[1] - 1.5], [a2[0], 17.6, a2[1]], [b2[0], 17.6, b2[1]], UP); }
+  for (let i = 0; i < 4 * K; i++) { const a = P(i), b = P(i + 1), m = ((i + 0.5) / K) * (Math.PI / 2), n = [-Math.cos(m), Math.sin(m)], a2 = P(i, r + 0.25), b2 = P(i + 1, r + 0.25); wallTo(f, OCHRE, a, b, i < K ? -drop : 13.9, 16.2, n); wallTo(f, WHITE, a2, b2, 16.2, 17.6, n); f.quad(PALE, [a[0], 16.2, a[1]], [b[0], 16.2, b[1]], [b2[0], 16.2, b2[1]], [a2[0], 16.2, a2[1]], DOWN); f.tri(WHITE, [c[0], 18, c[1]], [a2[0], 17.6, a2[1]], [b2[0], 17.6, b2[1]], UP); }
   { const n = [-Math.SQRT1_2, Math.SQRT1_2], q = [c[0] + n[0] * r * 0.995, c[1] + n[1] * r * 0.995]; f.window(q[0], q[1], ...n, 12.9, 1.5, 2.9, { ...o, bars: [2, 2], fw: 0.08, out: 0.06, lit: 0.8, depth: 0.05 }); for (const y of [3.9, 7.9]) f.window(q[0], q[1], ...n, y, 0.9, 1.9, { ...o, out: 0.06, depth: 0.05 }); }
-  f.quad(SETTS, [YX0, 1.25, YZ0], [YX1, 1.25, YZ0], [YX1, 1.25, YZ1], [YX0, 1.25, YZ1], UP);
+  f.quad(SETTS, [YX0, 1.4, YZ0], [YX1, 1.4, YZ0], [YX1, 1.4, YZ1], [YX0, 1.4, YZ1], UP);
 }
 
 function roofs(p, f) {
@@ -157,7 +157,7 @@ function roofs(p, f) {
   // Dormers: two on each side of a broad one on the main front, one over each window on the other, wide ones to the yard.
   for (const c of [-7.6, -4.2, 4.2, 7.6]) roundDormer(f, E + 0.4, M + c, EAST, 14.3, 1.4, 1.78, 1.6, [0], SHEET); roundDormer(f, E + 0.45, M, EAST, 14.3, 3.05, 1.8, 1.7, [-0.72, 0.72], SHEET);
   for (let i = 0; i < 11; i++) if (i) roundDormer(f, E - ((E - X9) * (i + 0.5)) / 11, N - 0.4, NORTH, 14.3, 1.4, 1.78, 1.6, [0], SHEET);
-  for (const x of [-26.2, -21.4]) f.dormer(x, YZ0 - 0.1, 0, 1, 14.55, 2.2, 1.55, 1.1, WHITE, WHITE, { rise: 0, trim: 0.3, frame: PALE, bar: PALE, bars: [2, 0], fw: 0.05 });
+  for (const x of [-26.2, -21.4]) f.dormer(x, YZ0 + 0.25, 0, 1, 14.4, 2.2, 1.7, 1.7, WHITE, WHITE, { rise: 0, trim: 0.3, frame: PALE, bar: PALE, bars: [2, 0], fw: 0.05 });
   for (const [x, z] of [[-3.4, 14.5], [-3.4, 18.6]]) skylight(f, x, KNEE + 0.1 + ((E - a - x) * (RIDGE - KNEE - 0.1)) / (E - a - mx), z, [-1, 0], (RIDGE - KNEE - 0.1) / (E - a - mx), 0.6, 0.8, BLACK);
   for (const [x, z] of [[-7.6, 19.4], [-9.5, 6.6], [-20.5, 7.6], [-31.6, 9.5]]) f.chimney(x, z, KNEE, 19.2, 0.75, 1.1, WHITE);
 }

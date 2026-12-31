@@ -54,17 +54,18 @@ function gate5(p, f, drop) {
 // ---- Number 3 ----
 
 function store3(p, f, drop) {
-  const line = [[W, S], A, B, [X, N]], g = f.fine, STRING = 7.05;
+  const line = [[W, S], A, B, [X, N]], g = f.fine, STRING = 7.15;
   const street = [{ a: A, b: [W, S], n: WEST, k: 9, from: 0.6 }, { a: A, b: B, n: DIAG, k: 1, from: 0 }, { a: B, b: [X, N], n: NORTH, k: 3, from: 0.3 }];
   for (const e of street) {
     e.len = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]); const u = [(e.b[0] - e.a[0]) / e.len, (e.b[1] - e.a[1]) / e.len], P = (t) => [e.a[0] + u[0] * t, e.a[1] + u[1] * t], step = (e.len - 2 * e.from) / e.k, big = e.n === DIAG, mids = Array.from({ length: e.k }, (_, i) => e.from + step * (i + 0.5));
     wallTo(f, STONE, e.a, e.b, -drop, STRING, e.n); wallTo(f, YELLOW, e.a, e.b, STRING, EAVES, e.n);
-    const w = big ? 1.9 : 1.45, top = big ? 5.75 : 5.45, r = w / 2, spring = top - r, foot = 2.75;
+    const w = big ? 1.9 : 1.45, top = big ? 6 : 5.65, r = w / 2, spring = top - r;
     for (const [i, t] of mids.entries()) {
-      const [x, z] = P(t), door = e.n === WEST && (i === 1 || i === 4);
-      if (door) f.door(x, z, ...e.n, top, w, { frame: STONE, fw: 0.08, out: 0.05, glass: LEAF, panes: true, fan: true, arch: true, bars: [1, 1], depth: 0.4 }); else f.window(x, z, ...e.n, foot + 0.3, w, top - foot - 0.3, { frame: STONE, bar: PLUM, fw: 0.08, out: 0.05, arch: true, bars: [0, 1], lit: 1, depth: 0.4 });
+      const [x, z] = P(t), door = e.n === WEST && (i === 1 || i === 4), sill = f.threshold(x, z, ...e.n, w) + 0.32, a0 = i ? e.from + step * i : 0, b0 = i + 1 < e.k ? a0 + step + (i ? 0 : e.from) : e.len;
+      for (const [a, b] of door ? [[a0, t - r - 0.1], [t + r + 0.1, b0]] : [[a0, b0]]) f.block(...P((a + b) / 2), ...e.n, b - a, -drop, sill - 0.04, 0.12, FOOT); // the foot climbs with the street
+      if (door) f.door(x, z, ...e.n, top, w, { frame: STONE, fw: 0.08, out: 0.05, glass: LEAF, panes: true, fan: true, arch: true, bars: [1, 1], depth: 0.4 }); else f.window(x, z, ...e.n, sill, w, top - sill, { frame: STONE, bar: PLUM, fw: 0.08, out: 0.05, arch: true, bars: [0, 1], lit: 1, depth: 0.4 });
       arch(f, STONE, [x, z, ...e.n], spring, r + 0.06, 0.12, 0.1, 12); archivolt(f, x, z, e.n, spring, r + 0.2, 0.62, 0.09, 9, BLOCK, 0.12, 0.03);
-      for (const [y, h] of [[7.65, 1.55], [10.95, 1.25]]) { f.window(x, z, ...e.n, y, big ? 1.35 : 1.12, h, { frame: YELLOW, bar: PLUM, fw: 0.06, out: 0.02, bars: [1, 0], thick: 0.04, lit: 0.45, depth: 0.16 }); f.block(x, z, ...e.n, (big ? 1.35 : 1.12) + 0.12, y - 0.08, y, 0.08, PLUM); g.block(x, z, ...e.n, 0.02, y + h + 0.06, y + h + 0.55, 0.008, LINE); for (const s of [-1, 1]) for (const c of [0.3, 0.62]) { const q = onto(x, z, e.n), v = s * c; f.fine.quad(LINE, q(v - 0.012, y + h + 0.07, 0.008), q(v + 0.012, y + h + 0.07, 0.008), q(v * 1.22 + 0.012, y + h + 0.52, 0.008), q(v * 1.22 - 0.012, y + h + 0.52, 0.008), [e.n[0], 0, e.n[1]]); } }
+      for (const [y, h] of [[7.65, 1.55], [10.95, 1.25]]) { f.window(x, z, ...e.n, y, big ? 1.35 : 1.12, h, { frame: YELLOW, bar: PLUM, fw: 0.06, out: 0.02, bars: [1, 0], thick: 0.04, lit: 0.45, depth: 0.16 }); f.block(x, z, ...e.n, (big ? 1.35 : 1.12) + 0.12, y - 0.08, y, 0.08, PLUM); g.block(x, z, ...e.n, 0.02, y + h + 0.06, y + h + 0.55, 0.02, LINE); for (const s of [-1, 1]) for (const c of [0.3, 0.62]) { const q = onto(x, z, e.n), v = s * c; f.fine.quad(LINE, q(v - 0.012, y + h + 0.07, 0.02), q(v + 0.012, y + h + 0.07, 0.02), q(v * 1.22 + 0.012, y + h + 0.52, 0.02), q(v * 1.22 - 0.012, y + h + 0.52, 0.02), [e.n[0], 0, e.n[1]]); } }
     }
     // Blocks of the ground floor between the arches: they end on the ring of wedges.
     const H1 = 0.5, ring = r + 0.86;
@@ -73,9 +74,8 @@ function store3(p, f, drop) {
       if (!hw) { const m = Math.max(1, Math.round(e.len / 1.3)); for (let k = 0; k < m; k++) { const a = Math.max(0, (e.len * (k + (c % 2 ? 0.5 : 0))) / m) + 0.02, b = Math.min(e.len, (e.len * (k + 1 + (c % 2 ? 0.5 : 0))) / m) - 0.02; if (b - a > 0.2) f.block(...P((a + b) / 2), ...e.n, b - a, y + 0.03, y + H1 - 0.03, 0.07, BLOCK); } continue; }
       for (let k = 0; k + 1 < ends.length; k++) { const a = ends[k] + (k ? hw : 0) + 0.02, b = ends[k + 1] - (k + 2 < ends.length ? hw : 0) - 0.02; if (b - a > 0.12) f.block(...P((a + b) / 2), ...e.n, b - a, y + 0.03, y + H1 - 0.03, 0.07, BLOCK); }
     }
-    // The foot, open at the doors; joints cut into the ochre wall between the windows.
-    { let a = 0; for (const t of [...(e.n === WEST ? [mids[1], mids[4]] : []), null]) { const b = t === null ? e.len : t - r - 0.1; f.block(...P((a + b) / 2), ...e.n, b - a, -drop, 2.96, 0.12, FOOT); a = (t ?? 0) + r + 0.1; } }
-    for (let y = STRING + 0.55; y < 13.2; y += 0.5) { const row = [[7.65, 1.55], [10.95, 1.25]].find(([s, h]) => y > s - 0.12 && y < s + h + 0.02), hw = row ? (big ? 0.76 : 0.64) : 0, ends = hw ? [0, ...mids, e.len] : [0, e.len]; for (let k = 0; k + 1 < ends.length; k++) { const a = ends[k] + (k ? hw : 0), b = ends[k + 1] - (k + 2 < ends.length ? hw : 0), [p0, p1] = [P(a), P(b)], d = 0.006; g.quad(LINE, [p0[0] + e.n[0] * d, y, p0[1] + e.n[1] * d], [p1[0] + e.n[0] * d, y, p1[1] + e.n[1] * d], [p1[0] + e.n[0] * d, y + 0.022, p1[1] + e.n[1] * d], [p0[0] + e.n[0] * d, y + 0.022, p0[1] + e.n[1] * d], [e.n[0], 0, e.n[1]]); } }
+    // Joints cut into the ochre wall between the windows.
+    for (let y = STRING + 0.55; y < 13.2; y += 0.5) { const row = [[7.65, 1.55], [10.95, 1.25]].find(([s, h]) => y > s - 0.12 && y < s + h + 0.02), hw = row ? (big ? 0.76 : 0.64) : 0, ends = hw ? [0, ...mids, e.len] : [0, e.len]; for (let k = 0; k + 1 < ends.length; k++) { const a = ends[k] + (k ? hw : 0), b = ends[k + 1] - (k + 2 < ends.length ? hw : 0), [p0, p1] = [P(a), P(b)], d = 0.02; g.quad(LINE, [p0[0] + e.n[0] * d, y, p0[1] + e.n[1] * d], [p1[0] + e.n[0] * d, y, p1[1] + e.n[1] * d], [p1[0] + e.n[0] * d, y + 0.022, p1[1] + e.n[1] * d], [p0[0] + e.n[0] * d, y + 0.022, p0[1] + e.n[1] * d], [e.n[0], 0, e.n[1]]); } }
     corbels(f, e, EAVES - 0.26, SAND, { pitch: 0.36, w: 0.16, h: 0.18, d: 0.34 }); corbels(g, e, EAVES - 0.52, SAND, { pitch: 0.16, w: 0.08, h: 0.09, d: 0.13 });
   }
   belt(f, line, STRING - 0.3, STRING - 0.14, 0.14, STONE); belt(f, line, STRING - 0.14, STRING, 0.28, STONE); belt(f, line, 13.2, 13.3, 0.08, SAND); belt(f, line, EAVES - 0.52, EAVES - 0.44, 0.16, SAND); belt(f, line, EAVES - 0.26, EAVES - 0.14, 0.4, SAND); belt(f, line, EAVES - 0.14, EAVES, 0.52, SAND, RED);
@@ -97,7 +97,7 @@ function back(p, f, drop) {
   // Roof lights in pairs, dark square ones, and chimneys on the ridge.
   for (const x of [-38.4, -43.2, -45, -50.6, -52.6, -58.4, -61]) skylight(f, x, EAVES + 2.6 * s, N - o + 2.6, [0, 1], s, 0.8, 1, IRON); for (const z of [9.5, 13.6, 17.4, 21.5, 25.4, 29.6]) skylight(f, W - o + 2.8, EAVES + (2.8 * (r - EAVES)) / (xm - W + o), z, [1, 0], (r - EAVES) / (xm - W + o), 0.9, 1.1, IRON);
   for (const [x, z] of [[-41.5, zm + 0.9], [-49.5, zm - 0.9], [xm + 0.8, 15.5], [xm - 0.8, 25]]) f.chimney(x, z, 15.6, 18.6, 0.8, 1.2, RED);
-  f.quad(SETTS, [YX0, 1.75, YZ0], [YX1, 1.75, YZ0], [YX1, 1.75, WZ], [YX0, 1.75, WZ], UP);
+  f.quad(SETTS, [YX0, 2.24, YZ0], [YX1, 2.24, YZ0], [YX1, 2.24, WZ], [YX0, 2.24, WZ], UP);
 }
 
 export default [{ name: 'Drottninggatan 3-5', at: [-272, 266], ...LEVGREN, solids: [[[W, S], A, B, [E5, N], [E5, WZ], [YX1, WZ], [YX1, YZ0], [YX0, YZ0], [YX0, S]]], build(p, f, drop) { gate5(p, f, drop); store3(p, f, drop); back(p, f, drop); } }];
