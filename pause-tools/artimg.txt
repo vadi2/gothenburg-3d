@@ -1,0 +1,285 @@
+-1660.3 2432.7 artwork None near 5.7 {}
+-1665.1 2524.4 artwork None near 22.3 {'artwork_type': 'sculpture', 'material': 'metal'}
+-1559.8 2471.6 viewpoint None near 66.2 {}
+-1440.9 2347.7 artwork None near 52.2 {'artwork_type': 'sculpture', 'material': 'wood'}
+-1438.5 2422.4 drinking_water None near 2.5 {}
+-949.5 2698.4 artwork Botaniskas Vänner near 26.2 {'artist_name': 'Kjell Friberg', 'artwork_type': 'sculpture', 'start_date': '2011'}
+-1123.9 2652.1 artwork Saturnus near 10.6 {'website': 'https://www.gnm.se/besok-oss/omgivningarna/rymdpromenaden/', 'description': 'Part of the exibition Rymdpromenaden, a model of the solar system, opened in 1978.', 'artwork_type': 'sculpture', 'wikimedia_commons': 'File:Planetpromenaden saturnus.jpg', 'material': 'metal;stone', 'start_date': '1978'}
+-1127.5 2556.5 artwork None near 15.9 {'artwork_type': 'sculpture'}
+-997.0 2690.2 artwork Botaniska Trädgårdens Store Donator near 3.0 {'artwork_type': 'sculpture', 'material': 'metal'}
+-967.9 2686.7 artwork None near 18.3 {'artwork_type': 'statue'}
+-1247.4 2603.2 artwork None near 31.8 {'artwork_type': 'fountain'}
+-1222.4 2570.9 artwork None near 13.0 {'artwork_type': 'sculpture'}
+-1345.6 2555.6 artwork August Kobb near 38.0 {'artist_name': 'Christian Eriksson', 'artwork_type': 'stone', 'material': 'stone', 'start_date': '1905'}
+-1293.1 2432.4 drinking_water None near 12.7 {}
+-1324.0 2146.3 viewpoint None near 20.2 {}
+-1376.2 2160.1 viewpoint None near 31.1 {}
+-1220.7 1998.2 artwork None near 6.0 {'artwork_type': 'sculpture', 'material': 'wood'}
+-1243.5 1966.8 artwork None near 6.5 {'artwork_type': 'sculpture', 'description': 'Sculpture depicting a seal, laying on the ground.', 'material': 'stone'}
+-1243.4 1964.7 artwork None near 6.0 {'artwork_type': 'sculpture', 'description': 'Sculpture depicting a seal, laying on the ground.', 'material': 'stone'}
+-1242.1 1965.1 artwork None near 7.4 {'artwork_type': 'sculpture', 'description': 'Sculpture depicting a seal, laying on the ground.', 'material': 'stone'}
+-1169.6 1924.2 drinking_water None near 14.9 {}
+-1191.3 2043.6 artwork Mul near 23.7 {'artist_name': 'Per Agélii', 'artwork_type': 'sculpture', 'material': 'granite', 'start_date': '1998', 'website': 'https://goteborgkonst.se/artwork/mul'}
+-1147.5 2126.4 artwork None near 33.0 {'artwork_type': 'statue'}
+-1117.7 2116.4 artwork Det som håller mig kvar, bär mig vidare near 34.0 {'artist_name': 'Klara Kristalova', 'artwork_type': 'sculpture', 'material': 'bronze', 'start_date': '2018', 'website': 'https://goteborgkonst.se/artwork/det-som-haller-mig-kvar-bar-mig-vidare'}
+-988.6 2062.7 artwork Shoreline-Stenen near 18.4 {'artwork_type': 'sculpture', 'inscription': 'Spela Shoreline', 'material': 'stone', 'start_date': '2014', 'wikimedia_commons': 'File:ShorelineMemorial.jpg'}
+-943.4 2075.6 artwork None near 5.9 {'material': 'wood', 'artist_name': 'Mika Karhu', 'artwork_type': 'sculpture'}
+-905.9 2007.3 fountain None near 21.3 {}
+-952.9 1955.6 artwork None near 25.4 {'artwork_type': 'sculpture'}
+-907.5 1914.9 artwork Gemenskap near 23.5 {'website': 'https://goteborgkonst.se/artwork/gemenskap-drakslingan', 'material': 'concrete', 'artist_name': 'Ralph Lundquist', 'artwork_type': 'sculpture', 'start_date': '1995'}
+-1019.7 1969.9 artwork Merkurius near 29.3 {'website': 'https://www.gnm.se/besok-oss/omgivningarna/rymdpromenaden/', 'description': 'Part of the exibition Rymdpromenaden, a model of the solar system, opened in 1978.', 'artwork_type': 'sculpture', 'wikimedia_commons': 'File:Rymdpromenaden Merkurius.jpg', 'material': 'metal;stone', 'start_date': '1978'}
+-1029.6 1944.0 artwork Solen near 23.6 {'website': 'https://www.gnm.se/besok-oss/omgivningarna/rymdpromenaden/', 'description': 'Part of the exibition Rymdpromenaden, a model of the solar system, opened in 1978.', 'artwork_type': 'sculpture', 'material': 'metal;stone', 'start_date': '1978'}
+-1024.4 1995.9 artwork Venus near 10.8 {'artwork_type': 'sculpture', 'description': 'Part of the exibition Rymdpromenaden, a model of the solar system, opened in 1978.', 'material': 'metal;stone', 'start_date': '1978', 'website': 'https://www.gnm.se/besok-oss/omgivningarna/rymdpromenaden/', 'wikimedia_commons': 'File:Rymdpromenaden Venus.jpg'}
+-1075.9 2047.9 artwork Mars near 20.1 {'website': 'https://www.gnm.se/besok-oss/omgivningarna/rymdpromenaden/', 'description': 'Part of the exibition Rymdpromenaden, a model of the solar system, opened in 1978.', 'artwork_type': 'sculpture', 'wikimedia_commons': 'File:Rymdpromenaden Mars.jpg', 'material': 'metal;stone', 'start_date': '1978'}
+-1056.7 2015.5 artwork Jorden near 10.6 {'artwork_type': 'sculpture', 'description': 'Part of the exibition Rymdpromenaden, a model of the solar system, opened in 1978.', 'material': 'metal;stone', 'start_date': '1978', 'website': 'https://www.gnm.se/besok-oss/omgivningarna/rymdpromenaden/', 'wikimedia_commons': 'File:Rymdpromenaden.jpg'}
+-1115.0 2069.6 artwork Labyrintens öga near 0.1 {'artist_name': 'Lisa Larsdotter Petersson', 'artwork_type': 'mosaic', 'start_date': '2000', 'website': 'https://goteborgkonst.se/artwork/labyrintens-oga'}
+-1115.8 2049.5 artwork None near 8.8 {'artwork_type': 'sculpture'}
+-1026.9 1889.5 fountain None near 24.9 {}
+-1146.3 1561.8 fountain None near 11.5 {}
+-1389.9 1781.0 artwork Makemake near 5.2 {'artist_name': 'Katja Lindblom', 'artwork_type': 'sculpture', 'start_date': '2017'}
+-1353.5 1748.0 artwork Jupiter near 43.5 {'website': 'https://www.gnm.se/besok-oss/omgivningarna/rymdpromenaden/', 'description': 'Part of the exibition Rymdpromenaden, a model of the solar system, opened in 1978.', 'artwork_type': 'sculpture', 'wikimedia_commons': 'File:Rymdpromenaden Merkurius.jpg', 'material': 'metal;stone', 'start_date': '1978'}
+-1280.1 1560.1 viewpoint August Kobbs Stigs Utsiktsplats near 33.0 {}
+-1489.1 2162.1 viewpoint None near 25.1 {}
+-1693.9 2160.5 viewpoint None near 19.1 {}
+-1681.7 2286.8 viewpoint None near 19.0 {}
+-1714.9 2234.1 viewpoint None near 40.8 {}
+-1793.3 1119.7 viewpoint None near 5.4 {}
+-1406.4 916.3 artwork Masterna near 6.6 {'artist_name': 'Erling Torkelsen', 'artwork_type': 'sculpture'}
+-1695.8 1067.8 viewpoint None near 11.6 {}
+-1871.6 984.8 artwork Artspace: MaryQ near 1.4 {'artwork_type': 'mural'}
+-1813.3 237.8 fountain None near 10.5 {}
+-1729.8 -27.6 artwork Arkipelag near 9.6 {'artist_name': 'Claes Hake', 'artwork_type': 'sculpture', 'material': 'stone', 'start_date': '1990'}
+-1723.8 150.3 artwork Gränslös tanke near 3.4 {'artwork_type': 'sculpture'}
+-1689.0 260.8 artwork Di-edersekvensen near 83.2 {'artist_name': 'Gert Marcus', 'artwork_type': 'installation'}
+-1471.3 32.4 artwork Tempel för tvivel och hopp near 16.0 {'artist_name': 'Kent Karlsson', 'artwork_type': 'sculpture', 'start_date': '2004'}
+-1610.3 379.8 viewpoint None near 19.8 {}
+-878.0 1469.4 artwork Solens Fågel near 2.5 {'artist_name': 'Gino Scarpa', 'artwork_type': 'sculpture', 'material': 'metal', 'start_date': '1968'}
+-882.2 1175.6 artwork En generation i Haga near 16.2 {'artist_name': 'Pieter Hybbinette', 'artwork_type': 'sculpture'}
+-659.6 1090.5 artwork None near 23.5 {'artwork_type': 'sculpture'}
+-657.9 1228.9 viewpoint None near 5.0 {}
+-497.4 1332.5 artwork Artscape: Kalouf near 0.9 {'artwork_type': 'mural'}
+-501.3 1245.0 drinking_water None near 3.8 {}
+-606.4 977.7 artwork Hagavågen near 12.5 {'artwork_type': 'sculpture', 'start_date': '2019'}
+-570.8 978.9 artwork Hagas historia near 7.5 {'artist_name': 'Thord Tamming', 'artwork_type': 'sculpture', 'start_date': '1996'}
+-505.0 704.2 artwork None near 0.2 {'artwork_type': 'sculpture'}
+-822.8 1071.4 fountain None near 5.8 {}
+-886.4 1083.0 artwork Mitt hjärtas tupp near 20.1 {'artwork_type': 'sculpture'}
+-796.7 836.3 artwork Dan Andersson near 4.3 {'artist_name': 'Britt-Marie Jern', 'artwork_type': 'bust', 'inscription': '…bed för dem som staden kväver|att de länge må bli unga|och om troll och högland drömma|up', 'material': 'bronze', 'start_date': '1990'}
+-803.4 828.5 fountain None near 11.0 {}
+-815.9 834.5 artwork None near 3.5 {'artwork_type': 'statue'}
+-818.2 832.1 fountain Järntorgsbrunnen near 0.2 {'artist_name': 'Tore Strindberg', 'material': 'bronze', 'start_date': '1927', 'website': 'https://goteborgkonst.se/konstkartan/?aid=11007', 'wikimedia_commons': 'File:Goteborg fontanna Piec Kontynentow 2.jpg'}
+-815.5 830.4 artwork None near 3.3 {'artwork_type': 'statue'}
+-819.1 828.6 artwork None near 3.5 {'artwork_type': 'statue'}
+-820.1 835.3 artwork None near 3.6 {'artwork_type': 'statue'}
+-821.9 831.6 artwork None near 3.5 {'artwork_type': 'statue'}
+-800.3 741.7 artwork Charles Lindley near 14.3 {'artwork_type': 'bust', 'inscription': 'Sjöman Agitator Arbetarledare'}
+-796.6 721.2 artwork Göteborgs Arbetarförening 1866-1966 near 26.6 {'artwork_type': 'bust', 'inscription': 'Så lades grunden till det verk som danats'}
+-789.8 719.5 artwork Hjalmar Branting near 19.8 {'artwork_type': 'bust', 'inscription': 'Hjalmar Branting 1860-1925'}
+-839.9 738.4 artwork Genom arbete i arbete near 10.9 {'artist_name': 'Sam Westerholm', 'artwork_type': 'sculpture', 'material': 'metal', 'start_date': '1986-09'}
+-870.8 736.3 artwork None near 19.8 {'artwork_type': 'bust'}
+-546.3 95.5 artwork None near 0.9 {'artwork_type': 'stone'}
+-603.7 87.4 artwork Kalmar Nyckel near 13.1 {'artwork_type': 'sculpture', 'website': 'https://goteborgkonst.se/artwork/delawaremonumentet'}
+-403.5 636.0 viewpoint Bastion Christina Regina near 29.5 {}
+-294.9 524.9 artwork Möte near 14.7 {'artist_name': 'Inga-Louise Lindgren', 'artwork_type': 'sculpture', 'material': 'metal', 'start_date': '1985'}
+-256.7 487.1 artwork Artspace: 21 km Konst - Sophie Mess near 12.7 {'artwork_type': 'mural'}
+-161.9 369.6 drinking_water None near 2.6 {}
+-168.0 316.8 drinking_water None near 1.0 {}
+-198.8 -88.7 artwork Galleri Cosmopolitan near 19.2 {}
+-43.3 255.3 artwork Oraklet near 0.3 {'artwork_type': 'sculpture', 'website': 'https://sv.wikipedia.org/wiki/Lista_%C3%B6ver_offentlig_konst_i_G%C3%B6teborg'}
+-15.1 24.2 artwork Göteborg Anno 1644 near 0.8 {'artwork_type': 'mosaic'}
+53.7 58.6 artwork Lejon near 0.6 {'artist_name': 'Camilla Bergman-Skoglund', 'artwork_type': 'statue', 'material': 'metal'}
+57.6 72.2 artwork Lejon near 0.4 {'artist_name': 'Camilla Bergman-Skoglund', 'artwork_type': 'statue', 'material': 'metal'}
+81.6 432.7 drinking_water None near 12.8 {}
+6.4 580.7 artwork Flickan och sjötrollen near 4.0 {'artist_name': 'Ivar Johnsson', 'artwork_type': 'sculpture'}
+94.6 582.8 artwork Våren near 4.0 {'artist_name': 'Gunvor Svensson Lundkvist', 'artwork_type': 'statue'}
+51.0 650.4 artwork None near 29.6 {'artwork_type': 'sculpture'}
+46.7 741.1 artwork Ägget near 24.2 {'artist_name': 'Egon Möller-Nielsen', 'artwork_type': 'sculpture'}
+-307.7 980.7 artwork Raoul Wallenberg minnesmärke near 30.2 {'artist_name': 'Charlotte Gyllenhammar', 'artwork_type': 'sculpture', 'material': 'concrete', 'start_date': '2007', 'website': 'https://goteborgkonst.se/artwork/minnesmarke-raoul-wallenberg'}
+-323.5 1033.5 artwork Aktivisten near 7.5 {'artist_name': 'Johan Malmström', 'artwork_type': 'statue', 'material': 'bronze', 'start_date': '2021', 'website': 'https://goteborgkonst.se/artwork/aktivisten'}
+-295.4 1002.5 fountain None near 28.6 {}
+-262.6 1048.5 artwork S.A Hedlund near 29.8 {'artist_name': 'Per Hasselberg', 'artwork_type': 'bust', 'material': 'bronze', 'start_date': '1906', 'website': 'https://goteborgkonst.se/artwork/s-a-hedlund'}
+-112.3 1478.7 viewpoint None near 14.9 {}
+-28.5 1249.6 artwork Victoria near 22.8 {'artist_name': 'Gino Scarpa', 'artwork_type': 'sculpture', 'material': 'steel', 'start_date': '1990', 'website': 'https://goteborgkonst.se/artwork/victoria'}
+25.6 1279.8 artwork Stående near 6.2 {'artist_name': 'Margareta Ryndel', 'artwork_type': 'sculpture', 'material': 'bronze', 'start_date': '1972', 'website': 'https://goteborgkonst.se/artwork/staende'}
+3.8 1951.9 artwork Sommar near 0.9 {'artist_name': 'Nils Sjögren', 'artwork_type': 'statue', 'image': 'https://commons.m.wikimedia.org/wiki/File:Sommar_av_Nils_Sj%C3%B6gren_vid_Guldhedstorget_i', 'material': 'bronze', 'start_date': '1947', 'website': 'https://goteborgkonst.se/artwork/sommar'}
+7.5 2079.9 artwork None near 2.7 {}
+21.9 2071.5 artwork None near 15.0 {'artwork_type': 'stone'}
+88.5 2052.0 artwork Här near 27.1 {'artist_name': 'Ebba Matz', 'artwork_type': 'sculpture', 'start_date': '2006', 'website': 'https://goteborgkonst.se/artwork/har'}
+-64.9 2139.7 artwork None near 29.4 {'artwork_type': 'stone', 'material': 'stone'}
+-261.4 1758.4 viewpoint None near 56.9 {}
+-256.4 1745.4 viewpoint None near 47.3 {}
+-265.3 1688.7 viewpoint None near 27.3 {}
+-226.3 1653.2 viewpoint None near 29.5 {}
+-161.7 1560.1 viewpoint None near 7.5 {}
+-345.8 1549.8 artwork None near 3.7 {'artwork_type': 'sculpture', 'material': 'metal'}
+-636.2 1779.5 artwork Ruska near 19.4 {'artist_name': 'Anders Kappel', 'artwork_type': 'sculpture', 'material': 'metal', 'start_date': '2008'}
+-710.6 1636.6 artwork None near 18.8 {'artist_name': 'Gösta Sillén', 'artwork_type': 'mosaic', 'material': 'stone'}
+-728.1 1674.6 artwork None near 13.8 {'artwork_type': 'mosaic', 'description': 'Painting on the ground of a few frames of a classic film roll'}
+-731.0 1584.6 artwork None near 4.8 {'artwork_type': 'mural', 'description': 'A street-level sidewalk surface mosaic, made of sett stone, depicting the Eye of Providenc', 'material': 'stone'}
+-776.2 1823.3 artwork Sekvens near 18.4 {'artist_name': 'Ingela Palmertz', 'artwork_type': 'sculpture', 'material': 'steel', 'start_date': '1993', 'wikimedia_commons': 'File:Sekvens by Ingela Palmertz.jpg'}
+-677.9 1892.1 artwork Från klar himmel near 23.3 {'artwork_type': 'sculpture', 'material': 'metal', 'start_date': '1997'}
+-894.4 1893.4 drinking_water None near 1.7 {}
+-889.2 1928.5 artwork Badresorna till Askim near 31.6 {'artist_name': 'Jerd Mellander', 'artwork_type': 'sculpture', 'material': 'bronze', 'start_date': '1973', 'website': 'https://goteborgkonst.se/artwork/badresorna-till-askim'}
+-881.8 2027.6 fountain None near 16.0 {}
+-586.2 2359.7 viewpoint None near 13.9 {}
+-348.4 2525.4 fountain None near 12.4 {}
+322.9 2576.8 fountain None near 23.4 {}
+326.9 2572.4 fountain None near 28.4 {}
+321.5 2571.0 artwork Fina fisken near 29.0 {'website': 'https://www.goteborgkonst.se/?konstverk=fina-fisken', 'material': 'steel', 'artist_name': 'Palle Pernevi', 'artwork_type': 'sculpture'}
+316.2 2571.2 fountain None near 29.1 {}
+322.6 2566.7 fountain None near 33.4 {}
+403.0 2554.9 artwork Babianen och kråkan near 7.0 {'artist_name': 'Sture Collin', 'artwork_type': 'sculpture', 'material': 'bronze', 'start_date': '1998'}
+612.4 2332.1 artwork Bränt tegel near 2.1 {'artist_name': 'Lillemor Petersson', 'artwork_type': 'sculpture', 'material': 'brick', 'start_date': '1990'}
+920.4 2384.2 artwork Spel near 22.6 {'artwork_type': 'sculpture'}
+1170.1 2214.2 artwork None near 18.5 {'artwork_type': 'sculpture', 'material': 'stone'}
+1034.7 1618.1 viewpoint None near 75.8 {'description': 'Linbanefästet'}
+1111.2 1681.5 viewpoint None near 25.5 {}
+939.0 1654.2 viewpoint None near 46.6 {}
+568.2 1868.9 artwork Geniezeit apple near 19.0 {'artist_name': 'Bigert and Bergström', 'artwork_type': 'sculpture', 'material': 'metal'}
+818.6 2179.3 artwork None near 3.9 {}
+725.0 2238.3 artwork None near 9.3 {'artwork_type': 'sculpture'}
+680.7 1914.0 artwork None near 17.1 {'artwork_type': 'sculpture'}
+487.3 1997.9 fountain None near 6.1 {}
+516.9 1992.3 artwork Emil & Emilia near 13.8 {'artist_name': 'Rolf Allan Håkanson', 'artwork_type': 'sculpture', 'material': 'bronze', 'start_date': '1979'}
+509.2 2123.9 artwork Par på styltor near 5.8 {'artist_name': 'Stephan Balkenhol', 'artwork_type': 'sculpture', 'start_date': '2004', 'website': 'https://goteborgkonst.se/artwork/par-pa-styltor'}
+504.5 2100.6 artwork Chalmers ölpipeline near 15.9 {'artwork_type': 'installation'}
+524.5 2180.4 artwork None near 11.2 {}
+519.6 2171.1 artwork None near 19.5 {}
+513.3 2159.0 artwork None near 7.5 {'artwork_type': 'sculpture'}
+529.9 2168.1 fountain A-dammen near 16.1 {}
+542.0 2191.8 artwork Elementar­andar near 7.9 {'artist_name': 'Acke Janson', 'artwork_type': 'sculpture', 'material': 'steel', 'start_date': '1972', 'website': 'https://goteborgkonst.se/artwork/elementarandar'}
+544.2 2202.2 artwork None near 4.7 {'artwork_type': 'statue'}
+313.9 2259.0 fountain None near 22.1 {}
+280.3 1983.5 artwork None near 10.6 {}
+183.5 1801.1 artwork Glaserad grönska near 13.2 {'artist_name': 'Åsa Greaker', 'artwork_type': 'mural', 'material': 'ceramic', 'start_date': '2016', 'website': 'https://goteborgkonst.se/artwork/glaserad-gronska'}
+428.7 1805.1 viewpoint Epis near 16.3 {}
+528.1 1883.4 fountain None near 5.4 {'material': 'metal'}
+535.6 1762.3 artwork Rymdballerina near 14.5 {'artist_name': 'Göran Hägg', 'artwork_type': 'sculpture', 'material': 'aluminium', 'start_date': '2003', 'website': 'https://goteborgkonst.se/artwork/rymdballerina'}
+533.6 1735.7 artwork Fågelberget near 16.8 {'artist_name': 'Gunilla Bandolin', 'artwork_type': 'sculpture', 'material': 'wood', 'start_date': '2010', 'website': 'https://goteborgkonst.se/artwork/fagelberget-2'}
+458.5 1627.9 artwork Veras laboration near 9.7 {'artist_name': 'Jan Cardell', 'artwork_type': 'statue', 'material': 'bronze', 'start_date': '2019-06-13'}
+239.3 1535.5 artwork Arbetarhustru near 10.5 {'artist_name': 'Elma Oijens', 'artwork_type': 'sculpture', 'inscription': 'Med fast hand, stark av arbete, mjuk av kärlek, höll du samman hemmet.', 'material': 'bronze', 'start_date': '1980', 'website': 'https://goteborgkonst.se/artwork/arbetarhustru'}
+325.4 1599.7 artwork Första vårsolen near 10.9 {'artist_name': 'Margareta Ryndel', 'artwork_type': 'sculpture', 'material': 'bronze', 'start_date': '1976', 'website': 'https://goteborgkonst.se/artwork/forsta-varsolen'}
+278.4 1351.6 artwork Erik Dahlberg near 18.6 {'artist_name': 'Ninnan Santesson', 'artwork_type': 'sculpture', 'material': 'granite', 'start_date': '1916', 'website': 'https://goteborgkonst.se/artwork/erik-dahlberg'}
+455.6 1115.0 artwork None near 43.9 {'artwork_type': 'statue'}
+975.4 1281.6 drinking_water None near 26.0 {}
+955.3 1243.0 artwork Incantatio near 61.2 {'artist_name': 'Roland_Borén', 'artwork_type': 'sculpture'}
+817.2 1136.7 artwork None near 18.5 {'artwork_type': 'statue'}
+760.8 1115.5 fountain Poseidonbrunnen near 0.0 {}
+760.7 1115.7 artwork Poseidon near 0.2 {'artist_name': 'Carl Milles', 'artwork_type': 'statue', 'material': 'bronze'}
+777.7 1166.3 artwork I am the camera near 25.8 {'artist_name': 'Ulf Celen'}
+594.0 1221.4 artwork None near 46.3 {'artwork_type': 'statue'}
+680.1 972.0 artwork Artspace: Rubin near 13.4 {}
+733.9 1021.7 artwork J. A. Wadman near 24.9 {}
+717.0 1001.4 artwork Artspace: Rubin near 35.6 {'artwork_type': 'mural'}
+718.9 1019.7 artwork Karin Boye near 33.0 {'artist_name': 'Peter Linde', 'artwork_type': 'statue', 'material': 'bronze'}
+723.5 1067.3 fountain None near 1.3 {}
+729.9 760.8 drinking_water None near 8.0 {}
+264.8 943.3 artwork Lejon near 27.5 {'artist_name': 'Johan Axel Wetterlund', 'artwork_type': 'sculpture', 'website': 'https://goteborgkonst.se/artwork/lejon'}
+250.8 954.0 artwork Lejon near 29.7 {'artist_name': 'Johan Axel Wetterlund', 'artwork_type': 'sculpture', 'website': 'https://goteborgkonst.se/artwork/lejon'}
+267.8 1066.1 artwork Acceleration near 26.9 {'artist_name': 'Ida Isaksson-Sillén', 'artwork_type': 'sculpture', 'material': 'bronze;stone', 'start_date': '1993'}
+179.7 918.0 drinking_water None near 26.7 {}
+172.9 878.0 fountain None near 0.4 {}
+117.5 733.0 artwork Krokusflickan near 29.0 {'artist_name': 'Tore Strindberg', 'artwork_type': 'statue', 'start_date': '1964'}
+131.3 596.5 artwork None near 15.9 {'artwork_type': 'sculpture'}
+135.6 533.6 artwork Prometheus near 2.2 {'artist_name': 'Vassil Simittchiev', 'artwork_type': 'statue', 'website': 'http://www.goteborgkonst.com/?post_type=konstverk&p=1812'}
+351.3 548.3 artwork None near 17.1 {'artwork_type': 'statue'}
+350.5 524.4 drinking_water None near 4.2 {}
+333.3 500.9 artwork Olof Wijk near 12.3 {'artist_name': 'Artur Johansson', 'artwork_type': 'bust', 'material': 'stone', 'start_date': '1956', 'website': 'https://goteborgkonst.se/artwork/olof-wijk'}
+377.0 419.5 artwork Våren near 15.2 {'artist_name': 'Gunnar Nilsson', 'artwork_type': 'statue', 'material': 'marble', 'start_date': '1950', 'website': 'https://goteborgkonst.se/artwork/varen-3'}
+465.8 291.9 artwork None near 4.6 {'artwork_type': 'sculpture'}
+469.5 290.1 artwork None near 0.5 {'artwork_type': 'sculpture'}
+458.5 289.2 artwork None near 11.5 {'artwork_type': 'sculpture'}
+457.8 287.6 artwork None near 12.4 {'artwork_type': 'sculpture'}
+457.0 287.7 artwork None near 13.2 {'artwork_type': 'sculpture'}
+450.1 287.6 artwork None near 16.0 {'artwork_type': 'sculpture'}
+401.9 297.5 artwork None near 14.6 {'artwork_type': 'sculpture'}
+302.6 458.9 fountain None near 0.2 {}
+288.4 470.6 artwork Bältespännarna near 8.8 {'artist_name': 'Johan Peter Molin', 'artwork_type': 'sculpture', 'material': 'bronze', 'start_date': '1914', 'website': 'https://goteborgkonst.se/artwork/baltespannarna'}
+290.4 443.9 drinking_water None near 9.4 {}
+190.5 402.1 ferry_terminal Paddan near 6.2 {'description': 'påstigning/onboarding'}
+157.1 450.4 ferry_terminal Paddan near 3.3 {'description': 'avstigning/offboarding'}
+125.3 463.0 fountain None near 2.9 {}
+151.0 346.4 artwork Artspace: Koralie Och Supakitch near 9.6 {}
+172.9 378.2 drinking_water None near 19.3 {}
+160.2 284.7 artwork None near 5.2 {'artwork_type': 'mural'}
+120.6 334.3 artwork Nike's Göteborg near 5.9 {'artwork_type': 'statue'}
+106.3 49.7 fountain None near 0.0 {}
+106.3 49.8 artwork Johanna near 0.1 {'artist_name': 'Per Hasselberg', 'artwork_type': 'statue'}
+109.5 41.3 drinking_water None near 2.9 {}
+351.7 -2.2 fountain None near 0.1 {'image': 'https://photos.app.goo.gl/5HfKsH7hST1phDdk9'}
+409.1 -105.8 drinking_water None near 3.8 {}
+420.6 -98.0 artwork Dröm near 11.8 {'artwork_type': 'sculpture'}
+423.1 -92.7 artwork None near 16.3 {'artwork_type': 'sculpture', 'image': 'https://photos.app.goo.gl/qU3rLGdkst191MEi8'}
+423.9 -95.7 artwork None near 15.6 {'artwork_type': 'sculpture', 'image': 'https://photos.app.goo.gl/qU3rLGdkst191MEi8'}
+426.1 -90.2 artwork None near 20.2 {'artwork_type': 'sculpture', 'image': 'https://photos.app.goo.gl/qU3rLGdkst191MEi8'}
+456.5 66.0 artwork Mandala near 9.6 {'artist_name': 'Takashi Naraha', 'artwork_type': 'sculpture', 'image': 'https://photos.app.goo.gl/7FAKdrgtMK3YZSY6A'}
+437.9 140.7 artwork De svarta near 4.9 {'artist_name': 'Stina Ekman', 'artwork_type': 'sculpture', 'material': 'metal', 'start_date': '1995'}
+410.5 186.9 artwork Den hemlighetsfulla porten near 11.7 {'artist_name': 'Pål Svensson'}
+396.1 271.7 artwork Pan near 11.5 {'artist_name': 'Dieter Matzner'}
+413.7 258.5 artwork None near 11.7 {}
+496.9 257.4 fountain None near 0.0 {}
+452.4 259.4 artwork None near 24.4 {'artwork_type': 'bust'}
+499.1 225.5 artwork None near 3.3 {'artwork_type': 'sculpture', 'material': 'wood'}
+664.6 232.7 artwork None near 0.3 {'artwork_type': 'statue'}
+664.7 233.0 fountain None near 0.0 {}
+575.2 171.5 artwork None near 12.5 {'artwork_type': 'statue'}
+561.0 87.6 fountain None near 0.1 {}
+569.3 81.5 fountain None near 0.0 {}
+572.1 79.5 fountain None near 0.1 {}
+583.5 71.7 fountain None near 0.1 {}
+580.5 73.8 fountain None near 0.0 {}
+577.8 75.7 fountain None near 0.0 {}
+574.8 77.7 fountain None near 0.0 {}
+599.0 61.3 artwork Vattensnäcka near 0.1 {'artist_name': 'Carl Magnus', 'artwork_type': 'fountain', 'start_date': '1987'}
+589.7 67.5 fountain None near 0.0 {}
+586.6 69.6 fountain None near 0.0 {}
+593.3 -56.0 artwork None near 13.1 {'artist_name': 'Anna Asklund', 'artwork_type': 'mural', 'image': 'https://photos.app.goo.gl/tGJeiA5Ts4Sk59ZM8'}
+724.1 29.9 artwork Gunnar Gren near 29.6 {'artist_name': 'Jan Steen', 'artwork_type': 'statue', 'material': 'bronze'}
+590.0 644.3 drinking_water None near 32.8 {}
+1091.6 605.6 artwork None near 15.4 {}
+1114.1 271.9 artwork None near 32.9 {'artwork_type': 'sculpture'}
+1120.8 33.7 artwork Ingo - the Champ near 33.0 {'artist_name': 'Peter Linde', 'artwork_type': 'statue', 'material': 'bronze'}
+1817.3 272.2 viewpoint None near 2.3 {}
+1910.7 580.2 viewpoint None near 26.6 {}
+1468.7 1076.9 artwork None near 7.3 {'artwork_type': 'sculpture'}
+1520.4 967.1 drinking_water None near 7.5 {}
+1409.3 1081.5 drinking_water None near 11.9 {}
+1251.0 1112.4 artwork None near 16.5 {'artwork_type': 'sculpture', 'material': 'metal'}
+1237.7 1106.0 artwork None near 15.9 {'artwork_type': 'sculpture'}
+1020.5 1236.6 artwork Liggande kvinna near 4.6 {'artist_name': 'Eric Grate', 'artwork_type': 'sculpture'}
+1057.6 1334.7 fountain None near 0.5 {}
+1061.8 1349.4 artwork Solringen near 0.5 {'artist_name': 'Claes Hake', 'artwork_type': 'sculpture', 'material': 'metal'}
+1686.8 1437.1 fountain Hoppande Vatten near 34.6 {}
+1570.7 1375.2 artwork Sten-Åke Cederhök near 15.5 {'artwork_type': 'statue'}
+1533.1 1348.4 fountain None near 16.4 {}
+1829.9 1391.4 viewpoint None near 34.7 {}
+-1805.2 -806.4 viewpoint None near 35.5 {}
+-1472.0 -192.7 artwork Orädd resa 3 near 17.5 {'artwork_type': 'sculpture', 'material': 'brick', 'artist_name': 'Vanna Bowles'}
+-1506.2 -139.2 artwork Orädd resa 1 near 21.6 {'artwork_type': 'sculpture', 'material': 'brick', 'artist_name': 'Vanna Bowles'}
+-1476.7 -146.0 artwork Orädd resa 2 near 13.6 {'artwork_type': 'sculpture', 'material': 'bronze', 'artist_name': 'Vanna Bowles'}
+-1444.3 -757.7 viewpoint None near 99.9 {}
+-1580.6 -880.5 artwork None near 50.3 {}
+-1408.9 -986.0 viewpoint None near 79.8 {}
+-1042.6 -1628.4 artwork Micaela Molitor near 18.3 {'artwork_type': 'bust', 'start_date': '2012'}
+-1029.4 -1696.9 artwork None near 16.3 {}
+-749.1 -1513.6 drinking_water None near 50.4 {}
+-989.4 -1316.1 artwork Hising Island near 18.4 {'artist_name': 'Berit Lindfeldt', 'artwork_type': 'sculpture'}
+-657.9 -1006.8 fountain None near 4.0 {}
+-34.9 -498.8 artwork None near 36.8 {'artwork_type': 'street_art'}
+-178.8 -513.2 artwork Evert Taube near 76.4 {'artist_name': 'Eino Hanski', 'artwork_type': 'statue', 'material': 'bronze'}
+-181.8 -485.2 artwork Källan near 72.0 {'artist_name': 'Bård Breivik', 'artwork_type': 'sculpture'}
+-111.8 -408.3 artwork Snäckan near 21.5 {'artist_name': 'Lenny Clarhäll', 'artwork_type': 'sculpture', 'material': 'steel', 'start_date': '1994'}
+29.7 -685.8 viewpoint Götheborgsutkiken near 12.1 {}
+116.7 -278.2 drinking_water None near 5.1 {}
+95.1 -250.7 drinking_water None near 10.8 {}
+310.8 -166.6 artwork Bohuslän near 30.1 {'artist_name': 'Claes Hake', 'artwork_type': 'sculpture', 'material': 'bronze', 'start_date': '2009'}
+337.0 -157.0 artwork None near 8.6 {'artwork_type': 'coat_of_arms', 'wikimedia_commons': 'File:Centralstn_Gbg_ute_vast_riksvapen.jpg'}
+1070.0 -269.1 fountain None near 0.1 {}
+1348.5 -788.8 defensive Skansen Lejonet near 0.5 {}
+1875.6 -841.1 drinking_water None near 12.3 {}
+1539.7 -1032.7 artwork bLINK near 45.8 {'artist_name': 'Katharina Grosse', 'artwork_type': 'sculpture', 'material': 'metal', 'website': 'https://statenskonstrad.se/konst/blink/'}
+1982.2 -363.5 viewpoint None near 52.7 {}
+2061.4 -1017.8 viewpoint None near 69.8 {'description': 'Redbergsparken, utsiktsplats'}
+2078.6 -1053.5 artwork Ut near 65.4 {'artist_name': 'Alina Chaiderov', 'material': 'metal', 'start_date': '2016'}
+2149.2 -821.1 artwork Elementens kamp near 2.9 {'artist_name': 'Anders Jönsson', 'artwork_type': 'sculpture'}
+2249.9 -989.4 artwork None near 3.0 {'artwork_type': 'sculpture'}
