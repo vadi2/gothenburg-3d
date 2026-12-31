@@ -46,13 +46,16 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
   root.hidden = true;
   root.setAttribute('aria-label', t('Clue hunt'));
   say.setAttribute('role', 'status');
-  texts.setAttribute('aria-live', 'polite'); // a new clue, a hint and a find are read out
+  const aloud = el('p'); // for a screen reader, which reads out what is new in it: a new clue, a hint, a find. There before its first words, or they are missed
+  aloud.id = 'clue-hunt-aloud';
+  aloud.setAttribute('role', 'status');
   const fold = button('fold', '', '', () => { unfolded = root.classList.contains('folded'); shut = !unfolded; }); // on a phone only: see update()
   fold.append(title);
   head.append(fold, count);
   root.append(head, texts, acts, say, more);
-  document.body.append(root);
+  document.body.append(root, aloud);
   keepToItself(root);
+  root.addEventListener('keydown', (e) => { if (e.repeat && e.code === 'Enter') e.preventDefault(); }); // held down, it does not press the next button, too
 
   let on = false, clue = null, won = null, offer = null; // the clue one is at; the one just found { clue, x, z }; one that is far away
   let from = null, last = NaN, stood = 0, wait = 0, passed = Infinity, answered = 0, unfolded = false, shut = false, pad = null, note = 0;
@@ -82,6 +85,8 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
   addEventListener('resize', room);
   new ResizeObserver(() => requestAnimationFrame(room)).observe(texts); // shown again after a story lay over it, or an answer of three lines
   const link = (text, run) => button('link', text, '', run);
+  const words = (b) => b.firstChild.textContent; // without its key, which is another on a gamepad
+  const read = (text) => { if (aloud.textContent !== text) aloud.textContent = text; };
   function draw() {
     const keys = root.querySelector(':focus-visible'); // somebody who uses the keyboard: the button they pressed is about to go
     pad = !!ctx.pad;
@@ -109,7 +114,8 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
       acts.replaceChildren(act(t('Look at the album'), 'J', '☰', () => page.open(), true));
       more.replaceChildren(link(t('Just explore'), leave));
     }
-    if (keys && !keys.isConnected) acts.querySelector('button').focus();
+    if (keys && !keys.isConnected) ([...root.querySelectorAll('.acts button, .more button')].find((b) => words(b) === words(keys)) ?? acts.querySelector('button')).focus();
+    read(clue ? clue[lang][album.hints(clue.id) - 1] : [...texts.querySelectorAll('p, strong')].map((e) => e.textContent).join(' '));
     room();
   }
   const left = () => known.filter(({ id }) => !album.has(id)).length;
@@ -118,7 +124,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
     const n = album.hints(clue.id);
     title.textContent = t('Clue');
     texts.replaceChildren(...clue[lang].slice(0, n).map((words, i) => el('p', i ? 'hint' : '', words)));
-    if (n > 1) texts.append(Object.assign(el('p', 'where'), { ariaLive: 'off' })); // it changes all the time
+    if (n > 1) texts.append(el('p', 'where'));
     acts.replaceChildren(act(t('This is it'), 'X', 'LB', guess, true));
     if (n < HINTS) acts.append(act(t('Hint'), 'I', 'RS', hint));
     more.replaceChildren(...others(), link(t('Just explore'), leave));
@@ -322,6 +328,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
         texts.replaceChildren(el('p', '', t('The clues are off. “Clues” in the menu brings them back.')));
         note = setTimeout(() => { root.hidden = true; }, NOTE * 1000);
       }
+      read(saying ? texts.textContent : '');
       if (on && from) draw();
       if (!on) page.close();
     },

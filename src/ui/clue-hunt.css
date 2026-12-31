@@ -145,3 +145,4 @@ html:not(.touch) #clue-hunt { top: var(--clue-top); max-height: calc(100dvh - va
 
 /* On the start screen. */
 #explore-link { position: absolute; bottom: 22px; left: 0; right: 0; margin: auto; width: max-content; max-width: calc(100vw - 32px); color: #dfe4e8; font-size: 15px; text-underline-offset: 3px; }
+#clue-hunt-aloud { position: absolute; top: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; } /* heard, not seen */

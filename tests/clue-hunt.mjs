@@ -510,6 +510,16 @@ async function first() { // Somebody who has never seen it
   await page.focus('#clue-hunt .acts button');
   await page.keyboard.press('Enter');
   same('who presses its button with the keyboard stays on the card', await at(), 'This is it');
+  const aloud = () => page.textContent('#clue-hunt-aloud'), hints = () => page.evaluate(() => [...document.querySelectorAll('#clue-hunt .texts p:not(.where)')].map((e) => e.textContent));
+  same('and hears the clue', await aloud(), (await hints())[0]);
+  await page.focus('#clue-hunt .acts button:nth-child(2)');
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  same('Enter held down asks for one hint, not for all, and the focus stays on that button', [(await hints()).length, await at()], [2, 'Hint']);
+  await page.keyboard.up('Enter');
+  same('of the clue only the new hint is read out', await aloud(), (await hints())[1]);
+  await page.evaluate(() => { window.heard = 0; new MutationObserver(() => { heard++; }).observe(document.getElementById('clue-hunt-aloud'), { childList: true, characterData: true, subtree: true }); const { ctx } = window.__game, line = document.querySelector('#clue-hunt .where').textContent; ctx.player.position.x += 400; ctx._update(0.3); window.moved = document.querySelector('#clue-hunt .where').textContent !== line; });
+  same('how far it is changes on the way without being read out', await page.evaluate(() => [moved, heard, !!document.querySelector('#clue-hunt [aria-live]')]), [true, 0, false]);
   same('its count is read out, too', await page.getAttribute('#clue-hunt .count', 'aria-label'), `0 of ${clues.length}. Open the album (J)`);
   check('then the first clue', !!await placeOf(page) && (await card(page)).includes('This is it') && !(await card(page)).includes('How well'), await card(page));
   await open('&hunt', false);
