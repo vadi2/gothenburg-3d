@@ -188,7 +188,7 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   (`sky-ridges.js`, `sky-far-city.js`); the ground was not drawn at all, and both threw every pixel away, as their shaders do without three's fog. Now both are drawn, from the same distance on (`fogFar`), with our light and air (`glsl/kinds.js`), the houses in rain too: three.js hides them there, but our rain lets one see further. Water on that map is a mirror like the river (from Masthugget's hill in rain it broke off along a line 1 km away).
 - **Leaves without streaks** (31 December, Götaplatsen, Liseberg, Avenyn at 1280 x 720): a card of leaves seen at a flat angle drew its leaves out up to five times as long, like strokes of a brush. The game drops it below 11 degrees; here it
   thins out from 33 degrees on, leaf by leaf (`glsl/kinds.js`).
-- **Dry streets had one roughness everywhere** in the built game since the start: that change went by a comment in the feature's shader, and the build takes comments out. Now it goes by a line of code, and `tests/webgpu-patches.mjs` looks up every such line in the build.
+- **Dry streets had one roughness everywhere** in the built game since the start (in Standard; in Cinematic only the trams' rails were no metal): that change went by a comment in the feature's shader, and the build takes comments out. Now it goes by a line of code, and `tests/webgpu-patches.mjs` looks up every such line in the build.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
