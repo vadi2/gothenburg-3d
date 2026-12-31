@@ -8,19 +8,32 @@ import { yacht } from './ringon-ships.js';
 import { distSqToSegment } from '../core/geo.js';
 
 const NAVY = '#27476e', BLUE = '#2f6fb0', RED = '#8f3f3c', VIOLET = '#5b639c', TARP = '#6f7f88', SLATE = '#4b5c70', PALE = '#d3d6d2';
-const ROOF = '#e9e8e2', WALL = '#d9d8d0', TRIM = '#8d9291', FLOAT = '#5f6464', SOLAR = '#26385c', STEEL = '#b4bcbf', BUOY = '#d9d9d3', DECKING = '#8f8a80';
+const ROOF = '#e9e8e2', WALL = '#d9d8d0', TRIM = '#8d9291', FLOAT = '#5f6464', SOLAR = '#26385c', STEEL = '#8d979b', BUOY = '#b9bab4', DECKING = '#8f8a80';
 const PANE = { hex: '#3f5a68', g: 1, lit: 0.4 };
 
 /** What lies here in the map's own boats gives way, also along the river side, where nobody moors: x, z. */
 export const inMarina = (x, z) => x > -217 && x < -25 && z > -600 && z < -400;
 
 const BIG = { deck: 1.7, bow: 0.9, transom: 0.86, fine: 2.8 }, MIDDLE = { deck: 1.25, bow: 0.6, transom: 0.84, fine: 2.7 }, LOW = { deck: 0.8, bow: 0.4 };
+const DARK = '#26323a', FENDER = '#2c4a70';
+/** A motor yacht with dark windows in its side, a grey line under the rail and fenders on both sides. */
+function big(m, cloth) {
+  yacht(m, cloth);
+  const { s, L, deck, plate } = m, on = (t, y, d, out) => { const [u, v] = plate(t, y); return [u, d * (v + out), y]; };
+  const strip = (t0, t1, y0, y1, d, k) => { const n = Math.max(1, Math.round((t1 - t0) / 0.06)); for (let i = 0; i < n; i++) { const a = t0 + ((t1 - t0) * i) / n, b = t0 + ((t1 - t0) * (i + 1)) / n, r = [on(a, y0(a), d, 0.02), on(b, y0(b), d, 0.02), on(b, y1(b), d, 0.02), on(a, y1(a), d, 0.02)]; s.quad(...(d < 0 ? r : r.reverse()), k); } };
+  const top = (t) => deck(t * L);
+  for (const d of [-1, 1]) {
+    strip(-0.97, 0.9, (t) => top(t) - 0.2, (t) => top(t) - 0.13, d, TRIM);
+    if (top(0) > 1.5) for (const [a, b] of [[-0.42, -0.24], [-0.12, 0.06], [0.18, 0.36]]) strip(a, b, (t) => top(t) - 0.85, (t) => top(t) - 0.5, d, DARK);
+    for (const t of [-0.7, -0.2, 0.25]) { const [u, v, y] = on(t, top(t) - 0.35, d, 0.13); s.beam([u, v, y], [u, v, y - 0.6], 0.1, 0.1, FENDER, 7, true); }
+  }
+}
 /** Bow and stern [x, z], beam, what stands on deck; the rest as in eriksberg-pier.js. */
 const BOATS = [
   // along the walkway by the opera's quay, and the three western piers from the river inwards
   { bow: [-150.1, -530.4], stern: [-145.2, -524.1], beam: 2.8, build: sailer, high: 11 },
   { bow: [-141, -471.7], stern: [-147.2, -482], beam: 3.4, build: sailer, high: 14, hood: TARP },
-  { bow: [-137.7, -468.9], stern: [-128.7, -453.9], beam: 4.8, build: yacht, spec: { ...BIG, hull: '#d9d6cc', floor: '#8f9492' } },
+  { bow: [-137.7, -468.9], stern: [-128.7, -453.9], beam: 4.8, build: big, spec: { ...BIG, hull: '#d9d6cc', floor: '#8f9492' } },
   { bow: [-122, -504.1], stern: [-126.5, -510.1], beam: 2.4, build: day, cloth: BLUE, spec: LOW },
   { bow: [-113.4, -464], stern: [-120, -473.2], beam: 3.4, build: sailer, high: 15, spec: { floor: '#c9b48c' } },
   { bow: [-124.1, -451.9], stern: [-120.1, -445.2], beam: 2.5, build: sailer, high: 10 },
@@ -33,12 +46,12 @@ const BOATS = [
   { bow: [-88.1, -427], stern: [-91.4, -435.3], beam: 2.4, build: sailer, high: 10, hood: TARP },
   // the eastern piers, from the north
   { bow: [-44.5, -491.8], stern: [-54.5, -489.2], beam: 2.9, build: motor, cloth: NAVY, spec: MIDDLE },
-  { bow: [-68.2, -475], stern: [-45.8, -481.3], beam: 5, build: yacht, spec: { ...BIG, deck: 2, bow: 1.2 } },
-  { bow: [-53.6, -470.6], stern: [-42.2, -473.9], beam: 3.6, build: (m) => yacht(m, NAVY), spec: MIDDLE },
-  { bow: [-67.8, -466], stern: [-53.8, -470], beam: 4.1, build: yacht, spec: BIG },
-  { bow: [-40.1, -466.5], stern: [-50.9, -463.8], beam: 3.3, build: yacht, spec: MIDDLE },
+  { bow: [-68.2, -475], stern: [-45.8, -481.3], beam: 5, build: big, spec: { ...BIG, deck: 2, bow: 1.2 } },
+  { bow: [-53.6, -470.6], stern: [-42.2, -473.9], beam: 3.6, build: (m) => big(m, NAVY), spec: MIDDLE },
+  { bow: [-67.8, -466], stern: [-53.8, -470], beam: 4.1, build: big, spec: BIG },
+  { bow: [-40.1, -466.5], stern: [-50.9, -463.8], beam: 3.3, build: big, spec: MIDDLE },
   { bow: [-53.8, -462.8], stern: [-64.8, -459.8], beam: 3.4, build: motor, cloth: RED, spec: MIDDLE },
-  { bow: [-53, -446.3], stern: [-36.5, -452], beam: 4.7, build: yacht, spec: BIG },
+  { bow: [-53, -446.3], stern: [-36.5, -452], beam: 4.7, build: big, spec: BIG },
   { bow: [-55.7, -445.2], stern: [-66.3, -442], beam: 3.3, build: motor, cloth: NAVY, spec: MIDDLE },
   { bow: [-52, -432], stern: [-54.3, -440.5], beam: 2.8, build: day, cloth: BLUE, spec: LOW },
   { bow: [-48.2, -432.2], stern: [-51.2, -441.5], beam: 2.6, build: sailer, high: 11 },
@@ -92,9 +105,9 @@ function boom(s, [ax, az, bx, bz]) {
   const foot = [p.x + p.nx * (HALF - 0.1), p.z + p.nz * (HALF - 0.1)], tx = -p.nz, tz = p.nx, fork = Math.min(1.8, l * 0.25), knee = [ax + ux * fork, az + uz * fork];
   for (const d of [-0.9, 0.9]) {
     const [x, z] = [foot[0] + tx * d, foot[1] + tz * d];
-    s.beam([x, -z, y], [knee[0], -knee[1], y], 0.06, 0.06, STEEL, 6, true); s.beam([x, -z, -0.4], [x, -z, PIER_TOP - 0.3], 0.07, 0.07, STEEL, 6, true); // on the pier's side
+    s.beam([x, -z, y], [knee[0], -knee[1], y], 0.045, 0.045, STEEL, 6, true); s.beam([x, -z, -0.4], [x, -z, PIER_TOP - 0.3], 0.05, 0.05, STEEL, 6, true); // on the pier's side
   }
-  s.beam([knee[0], -knee[1], y], [bx, -bz, y], 0.07, 0.06, STEEL, 6, true);
+  s.beam([knee[0], -knee[1], y], [bx, -bz, y], 0.055, 0.045, STEEL, 6, true);
   s.beam([bx - ux * 1, -(bz - uz * 1), 0.12], [bx, -bz, 0.12], 0.2, 0.2, BUOY, 8, true); // the float that carries its end
 }
 
@@ -118,7 +131,11 @@ function floating(s, { ends: [[x0, z0], [x1, z1]], wide, from, to, solar }) {
 /** From bow and stern to the pier beside them, where there is one. */
 function ropes(s, { bow, stern, spec: { deck = 1, bow: up = 0.45 } = {} }) {
   s.at(0, 0, 0);
-  for (const [[x, z], y] of [[bow, deck + up], [stern, deck]]) { const p = nearest(x, z); if (p.d < 6 && p.d > HALF) s.rope([x, -z, y], [p.x + p.nx * (HALF - 0.15), -(p.z + p.nz * (HALF - 0.15)), PIER_TOP]); }
+  for (const [[x, z], y] of [[bow, deck + up], [stern, deck]]) { 
+    const p = nearest(x, z), e = p.x + p.nx * (HALF - 0.12), n = -(p.z + p.nz * (HALF - 0.12)), foot = PIER_TOP + 0.1; // on the kerb
+    if (p.d > 6 || p.d < HALF) continue;
+    s.beam([e, n, foot], [e, n, foot + 0.24], 0.06, 0.08, DARK, 6, true); s.rope([x, -z, y], [e, n, foot + 0.16]);
+  }
 }
 
 /** Its middle is in the water, where the ground of the map is as high as the quay. */
