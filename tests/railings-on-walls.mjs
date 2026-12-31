@@ -9,7 +9,7 @@ const check = (ok, text) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}`); if
 function place(grid, p, high = 1) {
   for (let i = 0; i + 3 < p.length; i += 2) {
     const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], L = Math.hypot(dx, dz), many = Math.max(1, Math.round(L / 0.2));
-    if (L) for (let a = 0; a <= many; a++) { const x = p[i] + (dx * a) / many, z = p[i + 1] + (dz * a) / many; grid.insert([x, z, high, dx / L, dz / L, p], x, z, x, z); }
+    if (L) for (let a = 0; a <= many; a++) { const x = p[i] + (dx * a) / many, z = p[i + 1] + (dz * a) / many; grid.insert([x, z, high, dx / L, dz / L], x, z, x, z); }
   }
   return grid;
 }
@@ -26,6 +26,7 @@ const bent = [0, 0, 5, 0.6, 10, 0], straight = [0, 0.1, 10, 0.1], on = ontoWall(
 check(off(bent, on) < 0.11 && on.length >= 6, 'a straight railing goes along with the bend of its wall');
 const beside = [0, 0.6, 10, 0.6];
 check(ontoWall(beside, wall(0, 0, 10, 0)) === beside, 'a railing beside a wall stays there');
+check(ontoWall(beside, wall(0, 0, 8, 0, 10, 0.6)) === beside, 'also where that wall touches it at one end');
 check(ontoWall(straight, wall(0, 0, 10, 0)) === straight, 'one that stands on its wall all the way stays as it is');
 check(ontoWall(straight, wall(5, -5, 5, 5)) === straight, 'one that crosses a wall, too');
 

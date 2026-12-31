@@ -181,7 +181,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
             if (len >= Math.min(SHORTEST, L)) {
               Object.assign(add(ax + dx * m, az + dz * m, dx, dz, len, look, 'survey', luck, high), h ? { tall: h, rough, planks: h > 1.4 && inBox(LINKED, at[0], at[1]) && plankPaint(at[0], at[1]) } : { up }, line && { line }, given);
               if (line) line.cut -= len;
-              for (let a = from; a <= n; a += 0.25) mine.push([ax + dx * a * step, az + dz * a * step, h, dx, dz, mine]);
+              for (let a = from; a <= n; a += 0.25) mine.push([ax + dx * a * step, az + dz * a * step, h, dx, dz]);
             }
             from = null;
           }
