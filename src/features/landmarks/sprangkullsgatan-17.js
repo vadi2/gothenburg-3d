@@ -107,7 +107,8 @@ function house(p, f, drop) {
 
   // The other walls. The one to the north stands over the neighbour's roof, the brick one stands free before Dragonen.
   const [nw, sw] = YARD, [lnw, lsw] = LOW, wall = (hex, a, b, y0, y1, n) => f.quad(hex, V(a, y0), V(b, y0), V(b, y1), V(a, y1), n);
-  wall(PLASTER, A, nw, low, EAVE, [0, 0, -1]); for (const [q, r, n] of [[lnw, nw, -1], [lsw, sw, 1]]) { wall(PLASTER, q, r, low, 5, [0, 0, n]); f.tri(PLASTER, V(q, 5), V(r, 5), V(r, 6.2), [0, 0, n]); }
+  const lean = (q, r) => 4.95 + (1.25 * 0.3) / (0.3 + edge(q, r).len); // the strip's roof where it passes over the wall below
+  wall(PLASTER, A, nw, low, EAVE, [0, 0, -1]); for (const [q, r, n] of [[lnw, nw, -1], [lsw, sw, 1]]) { wall(PLASTER, q, r, low, 5, [0, 0, n]); f.quad(PLASTER, V(q, 5), V(r, 5), V(r, 6.2), V(q, lean(q, r)), [0, 0, n]); }
   const back = L(-373.9, 1038.35); wall(STONE, B, back, low, 3.97, [0, 0, 1]); wall(BRICK, B, back, 3.97, EAVE, [0, 0, 1]);
   const yard = edge(nw, sw), strip = edge(lnw, lsw), glass = { frame: GREEN, bar: GREEN, bars: [1, 0], fw: 0.06, out: 0.02, lit: 0.35, depth: 0 };
   wall(PLASTER, nw, sw, 5.9, EAVE, [-1, 0, 0]); wall(PLASTER, lnw, lsw, low, 5, [-1, 0, 0]);
@@ -116,6 +117,7 @@ function house(p, f, drop) {
   f.quad(SOFFIT, V(lnw, 4.85), V(lsw, 4.85), V(off(lsw, strip.n, 0.3), 4.85), V(off(lnw, strip.n, 0.3), 4.85), DOWN);
   f.quad(SHEET, V(off(lnw, strip.n, 0.3), 4.95), V(off(lsw, strip.n, 0.3), 4.95), V(sw, 6.2), V(nw, 6.2), [-0.3, 1, 0]);
   wall(RIM, off(lnw, strip.n, 0.3), off(lsw, strip.n, 0.3), 4.85, 4.95, [-1, 0, 0]);
+  { const o = off(lnw, strip.n, 0.3); f.quad(RIM, V(o, 4.85), V(o, 4.95), V(lnw, lean(lnw, nw)), V(lnw, 4.85), [0, 0, -1]); } // the northern end of its eaves
 
   // Roof: steep sheet on three sides up to a break, then nearly flat. `s` = metres from the north end along the street or the yard.
   const slope = (BREAK - y) / (IN + over), E = (t, d, h) => P(t, h, d), end = PLAIN - 0.4, W = (t, d, h) => { const [x, z] = off([nw[0] + ((sw[0] - nw[0]) * t) / yard.len, nw[1] + ((sw[1] - nw[1]) * t) / yard.len], yard.n, d); return [x, h, z]; };
@@ -131,7 +133,7 @@ function house(p, f, drop) {
   f.quad(SHEET, [s0[0], EAVE - 1, s0[2]], [s1[0], EAVE - 1, s1[2]], s1, s0, [0, 0, 1]);
   face(sun, E(end, over, y), E(len + 0.3, over, y), E(len + 0.3, -2.4, rise(-2.4)), E(end, -2.4, rise(-2.4)));
   f.tri(BRICK, V(B, EAVE), V(B, rise(0)), V(back, rise(-2.2)), [0, 0, 1]); f.tri(BRICK, V(B, EAVE), V(back, rise(-2.2)), V(back, EAVE), [0, 0, 1]); f.quad(RIM, E(len + 0.3, over, y - 0.1), E(len + 0.3, over, y), E(len + 0.3, -2.4, rise(-2.4)), E(len + 0.3, -2.4, rise(-2.4) - 0.1), w.A);
-  f.quad(RIM, E(len + 0.3, over, EAVE - 0.06), E(len + 0.3, over, y - 0.1), E(len + 0.3, 0, y - 0.1), E(len + 0.3, 0, EAVE - 0.06), w.A); f.quad(RIM, E(len + 0.3, 0, EAVE - 0.06), E(len + 0.3, 0, rise(0) - 0.1), E(len, 0, rise(0) - 0.1), E(len, 0, EAVE - 0.06), w.N.map((v) => -v));
+  f.quad(RIM, E(len + 0.3, over, EAVE - 0.02), E(len + 0.3, over, y - 0.1), E(len + 0.3, 0, rise(0) - 0.1), E(len + 0.3, 0, EAVE - 0.02), w.A); f.quad(RIM, E(len + 0.3, 0, EAVE - 0.02), E(len + 0.3, 0, rise(0) - 0.1), E(len, 0, rise(0) - 0.1), E(len, 0, EAVE - 0.02), w.N.map((v) => -v));
   f.quad(SOFFIT, E(len - 0.05, over, y - 0.1), E(len + 0.3, over, y - 0.1), E(len + 0.3, -2.4, rise(-2.4) - 0.1), E(len - 0.05, -2.4, rise(-2.4) - 0.1), DOWN);
   // Undersides of the eaves to the north and the yard
   const n0 = [e0[0], e0[2]], n1 = [w0[0], w0[2]], w1 = W(yard.len, over, y); wall(RIM, n0, n1, EAVE - 0.03, y, [0, 0, -1]); wall(RIM, n1, [w1[0], w1[2]], EAVE - 0.03, y, [-1, 0, 0]);
