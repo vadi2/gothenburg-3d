@@ -608,19 +608,18 @@ export function groundSurface(ctx, material, wild) {
         float stone = max(smoothstep(0.7, 0.82, bare), outcrop);
         // On a steep side turf and heather hold on in the hollows and on ledges, less of it the steeper the side.
         float side = smoothstep(0.05, 0.09, slope);
-        vec4 block = vec4(0.0);
+        // Steeper than the ice left it (from about 42 degrees, in full at 57): blasted or broken off along its joints, a little darker and browner.
+        float broken = smoothstep(0.26, 0.46, slope);
+        vec4 block = broken * stone > 0.0 ? rockBlock(p, max(length(px), length(py)), near, mid) : vec4(0.0);
         if (side * stone > 0.0) {
-          block = rockBlock(p, max(length(px), length(py)), near, mid);
           float holds = mid.g * 1.1 + mid.r * 0.5 + near.g * 0.45 + near.r * 0.2 - wide * 0.3 - smoothstep(0.12, 0.45, slope) * 0.3;
-          holds = mix(holds, max(rockShape(p, near, mid).y * 0.45, block.w * 0.4) + near.g * 0.35 - 0.24, smoothstep(0.15, 0.3, slope)); // a face is bare but for its cracks
+          holds = mix(holds, max(rockShape(p, near, mid).y * 0.45, block.w * broken * 0.4) + near.g * 0.35 - 0.24, smoothstep(0.15, 0.3, slope)); // a face is bare but for its cracks
           vec3 heath = mix(vec3(0.185, 0.17, 0.08), vec3(0.1, 0.085, 0.055), smoothstep(-0.12, 0.2, near.b + mid.b)) * (1.0 + near.r * 1.1);
           grass = mix(grass, heath, side * stone * 0.85);
           stone *= 1.0 - side * smoothstep(0.05, 0.12, holds);
         }
         if (stone * natural > 0.0) {
           vec3 bed = rock(p, px, py, near, mid, rockTilt);
-          // Steeper than the ice left it (from about 42 degrees, in full at 57): blasted or broken off, a little darker and browner, with a breath of rust.
-          float broken = smoothstep(0.26, 0.46, slope);
           bed = mix(bed, mix(bed * vec3(0.95, 0.91, 0.85), vec3(0.15, 0.12, 0.09), smoothstep(0.1, 0.24, mid.b + near.g * 0.3) * 0.3) * (0.84 + 0.32 * block.z) * (1.0 - 0.75 * block.w), broken);
           rockTilt += block.xy * 0.5 * broken;
           grass = mix(grass, bed, stone);
