@@ -13,4 +13,4 @@ Read off pictures on 31 December 2026 (T10). None of the pictures is in the repo
 **Guesses:** the colour of the gates everywhere but in Sävenäs (blue on Ringön comes from the model, not from a photo), the height of all gates except those on Ringön, and the walls of the halls at Skansen
 Lejonet, by the engine shed in Gamlestaden (3162, -2031) and in Backaplan (-367, -1608).
 
-The tracks into the hall in Olskroken were taken for tunnels, because they run on under a roof. `pipeline/shed_tracks.py` lists such tracks and puts them back on the ground.
+The tracks into the two halls below Skansen Lejonet were taken for tunnels, because they run on under a roof. `pipeline/shed_tracks.py` lists such tracks and puts them back on the ground.

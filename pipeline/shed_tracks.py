@@ -13,7 +13,7 @@ TRACKS = {  # their first points, dm
     (31208, 20191), (31723, 20351),                                  # beside the round engine shed
     (32869, 20739), (32850, 20809), (35152, 20730), (35174, 20656),  # the large halls
     (36692, 21355), (36671, 21429),                                  # the brick shed
-    (12683, 6692), (12737, 6581), (12660, 6739), (12716, 6626), (12981, 6156),  # Olskroken, below Skansen Lejonet: the long hall and the narrow one
+    (12683, 6692), (12737, 6581), (12660, 6739), (12716, 6626), (12981, 6156),  # the two halls below Skansen Lejonet
 }
 
 

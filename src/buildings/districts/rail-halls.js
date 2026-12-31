@@ -9,7 +9,7 @@ export const TRACKS = {
   wash: [[1736.1, -1159.5], [1742.2, -1154.4], [1746.6, -1150.7], [1752.5, -1145.7], [1756.9, -1142.1], [1762.9, -1137.1], [1883.7, -1334.7], [1888.3, -1330.9], [1894.2, -1326], [1899.3, -1321.7], [1903.4, -1318.2], [1909.5, -1313.1]],
   long: [[1266.1, -673.9], [1268.3, -669.2], [1271.6, -662.6], [1273.7, -658.1], [1343.7, -698], [1345.9, -693.3]],
   narrow: [[1298, -615.5], [1339.1, -660.5]],
-  engines: [[3151.9, -2032.3], [3172.3, -2035.1]],
+  engines: [[3172.3, -2035.1]], // the track's other end, (3151.9, -2032.3), lies behind the house next door
   backa: [[-404.4, -1607.6], [-342.5, -1649.1], [-334, -1648.1], [-331.2, -1643.9]],
 };
 const gates = (hall, wall, hex, more) => [{ kind: 'trackGates', tracks: TRACKS[hall], wall, hex, min: 0.5, ...more }];
@@ -18,9 +18,9 @@ const gates = (hall, wall, hex, more) => [{ kind: 'trackGates', tracks: TRACKS[h
 export const DEPOT_WALLS = { blind: 1, gable: CONCRETE, art: gates('ringon', CONCRETE, BLUE, { slits: 13 }) };
 
 const shed = (wall, more) => ({ style: INDUSTRY, hall: 1, walls: [wall], roof: 'flat', noPlant: 1, ...more });
-/** The arched rooflights of the hall in Olskroken: one every 6 m on a line, with a wider gap where two parts of the roof meet. */
+/** The arched rooflights of the hall in Olskroken: one every 6 m on a line. */
 const ROOFLIGHTS = Array.from({ length: 36 }, (_, i) => {
-  const x = 1896.6 + ((1761.8 - 1896.6) * i) / 35, z = -1311.5 + ((-1149.4 - -1311.5) * i) / 35, [ux, uz] = [-0.64, 0.77], [vx, vz] = [0.77, 0.64], a = 1.2, b = 1.9; // half across the line of them, half along it
+  const x = 1896.6 + ((1761.8 - 1896.6) * i) / 35, z = -1311.5 + ((-1149.4 - -1311.5) * i) / 35, [ux, uz] = [-0.64, 0.77], [vx, vz] = [0.77, 0.64], a = 1.2, b = 1.9; // half along the line of them, half across it
   return { skin: 'glass', arch: 'light', walls: 0.3, rise: 0.8, at: [[-a, -b], [a, -b], [a, b], [-a, b]].flatMap(([p, q]) => [x + vx * q + ux * p, z + vz * q + uz * p].map((v) => +v.toFixed(1))) };
 });
 const { LOOKS, named } = nameLooks('railHall', [

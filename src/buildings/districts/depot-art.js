@@ -6,8 +6,8 @@ const DOOR = [0.5, 2.1]; // half the width and the height of a door for people
 
 export const DEPOT = {
   /** A smooth wall in slabs of `slab` metres with a folding gate over every track. `tracks`: where they meet the walls of this house, [x east, z south]; a wall without any gets `slits`: every so many metres
-   * a pair of tall narrow windows, or stays as it is. `hex`: the gates' colour, `w`, `h`: their size at most, `bricks`: the wall is of brick, `ends`: the colour of the strip that closes a long side without tracks at both ends. */
-  trackGates({ paint, plaster, brick, quad, flat, pane, box }, { tracks, wall, bricks, hex, w = 3.8, h = 5.2, slab = 6, slits, ends }, { ax, ay, ux, uy, L, foot, eaves, ground }) {
+   * a pair of tall narrow windows, or stays as it is. `hex`: the gates' colour, `w`, `h`: their size at most, `bricks`: the wall is of brick, `ends`: the colour of the strip on both outer corners of a long side without tracks. */
+  trackGates({ paint, plaster, brick, quad, flat, pane, box }, { tracks, wall, bricks, hex, w = 3.8, h = 5.2, slab = 6, slits, ends }, { ax, ay, ux, uy, L, foot, eaves, ground, turns }) {
     const gates = [];
     for (const [x, z] of tracks) {
       const dx = x - ax, dy = -z - ay, u = dx * ux + dy * uy;
@@ -15,7 +15,7 @@ export const DEPOT = {
     }
     gates.sort((a, b) => a.u - b.u);
     if (!gates.length && !slits) {
-      if (ends && L > 60) { paint(ends); for (const [a, b] of [[0, 4.5], [L - 4.5, L]]) box(a, b, foot, eaves - 0.2, 0.5); }
+      if (ends && L > 60) { paint(ends); [[0, 4.5], [L - 4.5, L]].forEach(([a, b], i) => { if (turns[i]) box(a, b, foot, eaves - 0.2, 0.5); }); }
       return;
     }
     gates.forEach((g, i) => { // no wider than leaves half a metre of wall beside the next one
@@ -45,7 +45,8 @@ export const DEPOT = {
       paint('#2c3033'); for (let i = 1; i < 4; i++) flat(a + i * leaf - 0.02, a + i * leaf + 0.02, y0, y1, 0.045);
       paint('#33373a'); flat(a, b, y0 - 0.4, y0 + 0.1, 0.045); // the rubber at the foot
       paint(FRAME); box(a - 0.14, a, y0 - 0.4, y1 + 0.14, 0.1); box(b, b + 0.14, y0 - 0.4, y1 + 0.14, 0.1); box(a, b, y1, y1 + 0.14, 0.1);
-      paint('#2c3033'); box(u - 0.13, u + 0.13, y1 + 0.3, y1 + 0.78, 0.22); // its signal
+      if (y1 + 0.78 > eaves - 0.4) continue; // no room for a signal under the eaves
+      paint('#2c3033'); box(u - 0.13, u + 0.13, y1 + 0.3, y1 + 0.78, 0.22);
       paint('#5fae6b'); flat(u - 0.07, u + 0.07, y1 + 0.38, y1 + 0.52, 0.23);
     }
     paint('#8f8f8a'); // the plinth, between the gates
