@@ -11,11 +11,13 @@ const TIMES = 2;     // that an array is folded at most: who asks again and agai
  *  page stops until the card has answered. Who writes through a subarray keeps the array itself too, else what they wrote is lost.
  *  again(geometry): somebody has read them and is done; without a geometry, everybody is, and whatever is asked for from now on stays.
  *  unfold(geometry): it will be drawn soon, so what is folded of it is made now, not in the frame that shows it.
- *  foldNext(): folds one array of those that still wait, or says false: none is left. Behind the loading screen of the start, when most of them have been read for the last time. */
+ *  foldNext(): folds one array of those that still wait, or says false: none is left. Behind the loading screen of the start, when most of them have been read for the last time.
+ *  enough(): the start is over, nothing is folded any more. */
 export function oneCopy(gl) {
   const known = new WeakSet(), held = new WeakSet(), left = new WeakSet(); // attributes; buffers with the only copy; those that three.js no longer wants
   const waiting = new Map(); // attribute that is not on the card yet -> [its name, numbers a corner, how often it may still be folded]
   const folded = new WeakSet(); // attributes
+  let folding = true;
   let back = new Map(); // attribute whose array somebody has asked for -> its buffer
   const { deleteBuffer } = gl;
   // Told to forget a geometry, three.js deletes its buffers, also those that others share: it uploads these again. The only copy must outlive that.
@@ -47,6 +49,7 @@ export function oneCopy(gl) {
       return array;
     });
   }
+  function enough() { folding = false; waiting.clear(); }
   function foldNext() {
     const [next] = waiting;
     if (!next) return false;
@@ -60,7 +63,7 @@ export function oneCopy(gl) {
       const array = own.deref() ?? unfold();
       folded.delete(attribute);
       become(attribute, array);
-      if (back && times > 1) waiting.set(attribute, [name, stride, times - 1]); // read once more while loading
+      if (folding && times > 1) waiting.set(attribute, [name, stride, times - 1]); // read once more while loading
       return array;
     });
     return true;
@@ -71,7 +74,7 @@ export function oneCopy(gl) {
     if (a.isInstancedBufferAttribute || own.version || own.usage !== gl.STATIC_DRAW || Object.hasOwn(own, 'onUploadCallback')) return; // it changes, or somebody else waits for its upload
     if (own.array.byteLength < LEAST) return;
     known.add(own);
-    if (back) waiting.set(own, [name, own.stride ?? own.itemSize, TIMES]);
+    if (folding) waiting.set(own, [name, own.stride ?? own.itemSize, TIMES]);
     own.onUpload(() => { delete own.onUploadCallback; release(own, gl.getParameter(binding)); });
   }
   return {
@@ -86,8 +89,9 @@ export function oneCopy(gl) {
         const buffer = back.get(a);
         if (buffer && back.delete(a)) release(a, buffer);
       }
-      if (!geometry) { back = null; waiting.clear(); }
+      if (!geometry) { back = null; enough(); }
     },
+    enough,
     unfold({ attributes, index }) {
       for (const a of [index, ...Object.values(attributes)]) if (folded.has(a?.data ?? a)) void (a.data ?? a).array;
     },

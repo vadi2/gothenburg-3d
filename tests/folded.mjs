@@ -79,4 +79,13 @@ for (const Type of [Uint16Array, Uint32Array]) {
   once.keep(late);
   say(!once.foldNext() && !folded(late.index), 'what comes after that is not folded');
 }
+{
+  // A start in which a download was given up: nobody says again(), and all the same nothing is folded or kept waiting
+  const gl = { deleteBuffer() {}, STATIC_DRAW: 35044 }, once = oneCopy(gl), list = Uint32Array.from({ length: 30000 }, (_, i) => i);
+  const make = () => ({ attributes: {}, index: { array: list.slice(), itemSize: 1, version: 0, usage: 35044, onUpload() {} } }), early = make(), late = make();
+  once.keep(early);
+  once.enough();
+  once.keep(late);
+  say(!once.foldNext() && [early, late].every((g) => g.index.array.length === 30000 && !Object.getOwnPropertyDescriptor(g.index, 'array').get), 'once the start is over nothing waits to be folded');
+}
 process.exit(failed ? 1 : 0);

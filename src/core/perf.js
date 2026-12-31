@@ -300,7 +300,7 @@ export function optimiseScene(ctx, warm) {
     if (once) {
       const { active } = ctx.loading, landed = !standing && !active && ctx.mode === 'ride'; // from the air too much is in reach
       if (landed || (standing && active && !preparing)) for (const { object } of culled) if (object.layers.mask) near.add(object); // also what was in reach before, but behind you
-      standing ||= !active;
+      if (!standing && !active) { standing = true; once.enough(); } // also if a download was given up: then whenBuilt() never comes
       preparing = standing && active;
       if (near.size) ctx.spare(unfoldNext);
     }
