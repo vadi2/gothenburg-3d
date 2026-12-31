@@ -148,6 +148,9 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45 # usually 10 to 16
+    outputs:
+      standard: ${{ steps.standard.outcome }}
+      cinematic: ${{ steps.cinematic.outcome }}
     permissions:
       contents: read
       actions: read
@@ -193,6 +196,7 @@ jobs:
           mv "$RUNNER_TEMP/web/film" site/film
       # A minute less to load for every visitor. Last, because it opens the site as it goes out. If it fails, the site goes out as it is and every browser works these things out itself.
       - name: Work out once what every browser would work out while loading
+        id: standard
         continue-on-error: true
         timeout-minutes: 20 # usually 6 to 10
         run: |
@@ -206,6 +210,7 @@ jobs:
           BASE_PATH: /${{ github.event.repository.name }}/
       # From the job below, which usually ends a few minutes after this one gets here. Without them the site goes out, and who plays in Cinematic waits a minute longer.
       - name: Add the same for Cinematic
+        id: cinematic
         continue-on-error: true
         timeout-minutes: 15
         run: |
@@ -215,6 +220,7 @@ jobs:
             if [ "$state" = completed ]; then gh run download "$GITHUB_RUN_ID" -n baked-cinematic -D "$RUNNER_TEMP/cinematic" && break; exit 1; fi
             sleep 15
           done
+          rm -rf baked # what is left if the step before failed must not go out
           cp -r site baked
           node scripts/add-baked.mjs baked "$RUNNER_TEMP/cinematic"
           rm -r site
@@ -266,7 +272,7 @@ jobs:
   unstable:
     name: Note unstable tests
     continue-on-error: true # the site is out: no reason for a red main
-    needs: test
+    needs: [test, site]
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -280,6 +286,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: bash scripts/note-unstable.sh "Failed on main, and passed when run again alone" "$UNSTABLE"
+      - if: ${{ !cancelled() && needs.site.result == 'success' && (needs.site.outputs.standard != 'success' || needs.site.outputs.cinematic != 'success') }}
+        run: bash scripts/note-unstable.sh "The live site takes longer to load than it should" "scripts/bake.mjs or the handover failed in this run (Standard $STANDARD, Cinematic $CINEMATIC). See its jobs 'Build the site' and 'Work out Cinematic'. T99 repairs it."
+        env:
+          STANDARD: ${{ needs.site.outputs.standard }}
+          CINEMATIC: ${{ needs.site.outputs.cinematic }}
       - if: ${{ !cancelled() }}
         run: ONCE=1 bash scripts/note-unstable.sh "A count has come to its limit, or to one below it, and the next house may turn main red" "$NEAR"
 
