@@ -157,7 +157,7 @@ Photo balte; game 430,575 from 70 m up facing yaw 312. **A large round paved pla
 - Lawn is right between the walk and that path, and on the south-eastern side of the square.
 
 **The seats along Avenyn (row 341)**, read off the same two aerial photos on 31 December. Game: Standard on 4255c2b0d, 290,455 from 179 m up, straight down.
-- Between the row of trees by the roadway and the lawn stand **six tall clipped hedges in a line**, four north-west of the square and two south-east of it, each 8 to 10 m long and 1.5 to 2 m wide, with gaps of 2 to 3 m. They are brown in April of both years, so beech or hornbeam that keeps its leaves (a); green in summer (a). Their shadows are long: about
+- Between the row of trees by the roadway and the lawn stand **six tall clipped hedges in a line**, four north-west of the square and two south-east of it, each 7.5 to 11.5 m long and 1.5 to 2 m wide, with gaps of 1.5 to 2.5 m. They are brown in April of both years, so beech or hornbeam that keeps its leaves (a); green in summer (a). Their shadows are long: about
   1.5 to 2.5 m high (a). From end to end: (249.4,419.4) to (254.8,424.8); (256,427) to (262,435); (263,436) to (269.5,444); (270.5,445.5) to (277.5,454.5); and (299,484) to (306,491.5); (307,493.5) to (313,501).
 - **Along the street side of each hedge a white line about half a metre wide**, broken in places: benches or a row of seats (a).
 - **Across from each, about 3 m nearer the street, a low narrow bed**, 7 to 9 m long and just under 1 m wide, dark earth in April. The floor between is of blue-grey slabs, not the pink-grey stones of the square.
