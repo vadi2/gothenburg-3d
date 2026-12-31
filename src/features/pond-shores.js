@@ -1,21 +1,28 @@
 // The edge between still water and land: wet earth, sedge and reeds round ponds and lakes, a stone rim round pools.
-// Where the reeds round the water stand is made up; the outlines of the water are from the map, those of REED_BEDS from the photo.
+// Where the reeds round the water stand is made up; the outlines of the water are from the map, those of REED_BEDS from the photo. In Slottsskogen, where many people walk, the shores are
+// as the city's aerial photo of 2025 (CC0) has them (T46): trodden earth and a row of stones, tufts of sedge, and reeds in the east of Ödledammen alone.
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { isSunk } from '../core/low-water.js';
 import { poolWater } from '../bridges/harbour-pool.js';
 import { PLASKIS } from './paddling-pool.js';
 import { NACKROS_BEACH } from '../yards/nackros-play.js';
-import { REED_BEDS } from '../yards/park-ground.js';
+import { REED_BEDS, WATER_REEDS } from '../yards/park-ground.js';
 import { gardenPool } from '../yards/pools.js';
 
 const NATURAL = new Set(['pond', 'lake', 'reservoir']), BUILT = new Set(['reflecting_pool', 'swimming_pool']);
+const SEALS = 'Säldammen'; // a pond on the map, but a basin of concrete
+// No reeds: how many out of ten of the stones along the water are there. Näckrosdammen is the one by Näckrosen: that of the same name in Änggårdsbergen is a lake on the map.
+const TRODDEN = { 'Stora dammen': 8, Hjorthagsdammen: 8, 'Lilla dammen': 8, Fågeldammen: 6, Karlsrodammen: 0, Alpdammen: 0, 'August Kobbs damm': 5, Hästhagsdammen: 0, Ödledammen: 3, Näckrosdammen: 0 };
+const isMire = (w) => w.n === 'Näckrosdammen' && w.c === 'lake'; // its islands are sedge from shore to shore
+const troddenOf = (w) => (isMire(w) ? undefined : TRODDEN[w.n]);
+const STONES = 0.9; // m from one stone to the next
 export const UP = 0.05; // m that the water of the city lies above the ground
 const STEP = 2.2;       // m between points along the shore
 const BEACH = NACKROS_BEACH.flat(); // no reeds here
 const CLUMPS = 0.75;    // m from one clump to the next in a bed away from the shore
 const RIM = 0.35, RIM_UP = 0.1, HIGH_RIM = { Spegeldammen: 0.2, Hagabassängen: 0.35 }; // m, width and height of a stone rim
 // Across the wet edge, from the water to the land: [m outwards, how much it hides, brightness].
-const ACROSS = [[-0.8, 0, 0.55], [-0.08, 0.6, 0.6], [0.16, 0.7, 0.95], [0.7, 0, 1.25]];
+const ACROSS = [[-0.8, 0, 0.55], [-0.08, 0.6, 0.6], [0.16, 0.7, 0.95], [0.7, 0, 1.25]], WORN = [[-0.8, 0, 0.55], [-0.08, 0.7, 0.6], [0.9, 0.75, 1.1], [2.6, 0, 1.35]];
 const PLANTS = [
   { name: 'reeds', blades: 9, tall: 1.7, wide: 0.02, lean: 0.22, spread: 0.32, colour: '#8d9a4c', heads: 1 },
   { name: 'sedge', blades: 14, tall: 0.62, wide: 0.012, lean: 0.75, spread: 0.16, colour: '#76903c', heads: 0 },
@@ -26,7 +33,7 @@ export default {
   order: 45, // roads and paths are known by now
   async init(ctx) {
     const { THREE } = ctx, { water } = await ctx.load('water');
-    const wet = { pos: [], col: [], idx: [] }, stone = [], stands = PLANTS.map(() => []);
+    const wet = { pos: [], col: [], idx: [] }, stone = [], stands = PLANTS.map(() => []), boulders = [];
     const rnd = random(11);
     for (const w of water) {
       // Stora dammen is plain "water" on the map; the small ones of that kind are fountains.
@@ -34,18 +41,15 @@ export default {
       if (w.n === PLASKIS || gardenPool(w) || isSunk(w)) continue; // have a rim of their own
       w.r.forEach((ring, hole) => {
         const shore = walk(flatToXZArray(ring), hole > 0);
-        if (BUILT.has(w.c)) rim(ctx, shore, HIGH_RIM[w.n] ?? RIM_UP, stone);
-        else overgrow(ctx, shore, wet, stands, rnd);
+        if (BUILT.has(w.c) || w.n === SEALS) rim(ctx, shore, HIGH_RIM[w.n] ?? RIM_UP, stone);
+        else overgrow(ctx, shore, wet, stands, rnd, false, troddenOf(w) !== undefined);
+        if (troddenOf(w)) boulders.push(stonesAlong(ctx, shore, troddenOf(w) / 10));
+        if (hole && isMire(w)) fill(ctx, flatToXZArray(ring), stands[1], rnd);
       });
     }
 
-    for (const ring of REED_BEDS.map((p) => p.flat())) {
-      const { minx, minz, maxx, maxz } = ringBounds(ring);
-      for (let x = minx; x < maxx; x += CLUMPS) for (let z = minz; z < maxz; z += CLUMPS) {
-        const px = x + rnd() * CLUMPS, pz = z + rnd() * CLUMPS;
-        if (pointInRing(px, pz, ring)) stands[0].push([px, ctx.heightAt(px, pz), pz, 0.7 + 0.5 * rnd()]);
-      }
-    }
+    for (const ring of [...REED_BEDS, ...WATER_REEDS]) fill(ctx, ring.flat(), stands[0], rnd);
+    stonesOf(ctx, boulders);
 
     const { edge, plants } = growth(ctx);
     add(ctx, edge(wet), 'pond-edge');
@@ -60,11 +64,11 @@ export default {
   },
 };
 
-/** What grows along `shore`, points as walk() gives them: added to wet and stands, for growth(). open: it is a part of a shore, and does not end where it began. */
-export function overgrow(ctx, shore, wet, stands, rnd, open = false) {
+/** What grows along `shore`, points as walk() gives them: added to wet and stands, for growth(). open: it is a part of a shore, and does not end where it began. trodden: bare earth and tufts of sedge. */
+export function overgrow(ctx, shore, wet, stands, rnd, open = false, trodden = false) {
   for (const p of shore) { p.path = pathNear(ctx, p.x, p.z); p.cut ||= atEdge(p); }
-  wetEdge(ctx, shore, wet, rnd, open);
-  plant(ctx, shore, stands, rnd);
+  wetEdge(ctx, shore, wet, rnd, open, trodden ? WORN : ACROSS);
+  plant(ctx, shore, stands, rnd, trodden);
 }
 
 /** The meshes for that: edge(wet) and plants(stands, rnd), one mesh each of reeds and of sedge. All made here share their materials and shapes. */
@@ -150,12 +154,12 @@ function pathNear(ctx, x, z) {
   return near;
 }
 
-function wetEdge(ctx, shore, { pos, col, idx }, rnd, open) {
-  const first = pos.length / 3, w = ACROSS.length, n = shore.length;
+function wetEdge(ctx, shore, { pos, col, idx }, rnd, open, across) {
+  const first = pos.length / 3, w = across.length, n = shore.length;
   const from = idx.length;
   shore.forEach((p, i) => {
     const wide = 0.7 + 0.6 * rnd(), clear = p.path < 0.4 ? 0 : 0.8 + 0.2 * rnd();
-    for (const [out, hides, light] of ACROSS) {
+    for (const [out, hides, light] of across) {
       const x = p.x + p.nx * out * wide, z = p.z + p.nz * out * wide;
       pos.push(x, ctx.heightAt(x, z) + 0.02, z);
       col.push(light, light, light, p.cut ? 0 : hides * clear);
@@ -194,13 +198,54 @@ function rim(ctx, shore, up, out) {
   }
 }
 
+/** Clumps all over a ring. */
+function fill(ctx, ring, stand, rnd) {
+  const { minx, minz, maxx, maxz } = ringBounds(ring);
+  for (let x = minx; x < maxx; x += CLUMPS) for (let z = minz; z < maxz; z += CLUMPS) {
+    const px = x + rnd() * CLUMPS, pz = z + rnd() * CLUMPS;
+    if (pointInRing(px, pz, ring)) stand.push([px, ctx.heightAt(px, pz), pz, 0.7 + 0.5 * rnd()]);
+  }
+}
+
+/** Stones along the water, `share` of them there, as [x, z, half its width, luck]. */
+function stonesAlong(ctx, shore, share) {
+  const spots = [], rnd = random(29);
+  for (const p of shore) for (const along of [-0.5 * STONES, 0.5 * STONES]) {
+    const out = 0.25 * (rnd() - 0.4), x = p.x + p.nx * out - p.nz * along, z = p.z + p.nz * out + p.nx * along, size = 0.16 + 0.24 * rnd() ** 2, luck = rnd();
+    if (rnd() < share && p.path > 0.8 && !ctx.blockedAt(p.x + p.nx, p.z + p.nz)) spots.push([x, z, size, luck]);
+  }
+  return spots;
+}
+
+/** One mesh a pond, so that those behind the eye cost nothing. */
+function stonesOf(ctx, ponds) {
+  const { THREE } = ctx, shape = new THREE.IcosahedronGeometry(1, 1), at = shape.attributes.position;
+  for (let i = 0; i < at.count; i++) { // no two sides alike; a corner moves the same way in all its triangles
+    const [x, y, z] = [at.getX(i), at.getY(i), at.getZ(i)], k = 0.85 + 0.25 * Math.abs(Math.sin(Math.round(x * 50) * 7 + Math.round(y * 50) * 131 + Math.round(z * 50) * 1009));
+    at.setXYZ(i, x * k, Math.max(-0.6, Math.min(0.7, y * k)), z * k);
+  }
+  shape.computeVertexNormals();
+  const material = ctx.materials.cover(new THREE.MeshLambertMaterial({ name: 'shore stones' }), 'rock');
+  const m = new THREE.Matrix4(), turn = new THREE.Quaternion(), tilt = new THREE.Euler(), tint = new THREE.Color(), place = new THREE.Vector3(), scale = new THREE.Vector3();
+  for (const spots of ponds) {
+    const mesh = new THREE.InstancedMesh(shape, material, spots.length);
+    spots.forEach(([x, z, r, luck], i) => {
+      turn.setFromEuler(tilt.set(0.3 * (luck - 0.5), luck * 40, 0.3 * ((luck * 7) % 1 - 0.5)));
+      mesh.setMatrixAt(i, m.compose(place.set(x, ctx.heightAt(x, z) + 0.02, z), turn, scale.set(r * (1 + 0.5 * ((luck * 13) % 1)), r * 0.7, r)));
+      mesh.setColorAt(i, tint.set('#8f877a').multiplyScalar(0.65 + 0.45 * ((luck * 17) % 1)));
+    });
+    mesh.castShadow = true;
+    add(ctx, mesh, 'shore-stones');
+  }
+}
+
 /** Reeds stand in the water in long beds, sedge fringes the bank between them, and some of the shore is left open. */
-function plant(ctx, shore, stands, rnd) {
+function plant(ctx, shore, stands, rnd, trodden) {
   const phase = rnd() * 6.283, around = shore.length * STEP;
   if (around < 25) return; // a garden pond
   shore.forEach((p, i) => {
     const m = i * STEP, bed = Math.sin(m * 0.11 + phase) + 0.7 * Math.sin(m * 0.043 + 2 * phase) + 0.3 * Math.sin(m * 0.7);
-    const kind = bed > 0.75 ? 0 : bed > -0.45 ? 1 : -1;
+    const kind = trodden ? (bed > 0.4 ? 1 : -1) : bed > 0.75 ? 0 : bed > -0.45 ? 1 : -1;
     if (kind < 0 || p.path < 1.3 || pointInRing(p.x + p.nx * 0.5, p.z + p.nz * 0.5, BEACH)) return;
     for (let k = kind ? 2 : 7; k > 0; k--) {
       if (kind && rnd() < 0.35) continue;
