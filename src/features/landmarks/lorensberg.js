@@ -3,7 +3,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { board, DOWN, field, ledge, range, UP } from './boards.js';
 
-export const BRICK = paint('#8b4c3d', 'brick'), DARKER = paint('#7a4437', 'brick'), HEAD = paint('#7d3f32', 0), TILE = paint('#b5654a', 'tile'), GRANITE = paint('#a08a82', 'rubble'), STEP = paint('#a89c96', 'step');
+export const BRICK = paint('#8b4c3d', 'brick'), DARKER = paint('#7c4f44', 'brick'), HEAD = paint('#7d3f32', 0), TILE = paint('#b5654a', 'tile'), GRANITE = paint('#a08a82', 'rubble'), STEP = paint('#a89c96', 'step');
 export const WHITE = paint('#d8d3c6', 0), CREAM = paint('#d2c9b4', 0), GREEN = paint('#7fa593', 'copper'), PIPE = paint('#5a4a42', 0), OAK = paint('#5b3d2a', 'wood'), IRON = paint('#26282a', 0);
 export const SASH = { frame: WHITE, fw: 0.08, out: 0.02, bars: [2, 3], thick: 0.022, lit: 0.4 };
 
@@ -14,7 +14,7 @@ export const sides = (x0, x1, z0, z1) => ({ S: board([0, z1], [1, 0], [0, 1]), N
 export function windows(f, ground, base = SASH) {
   return (P, ts, y, w, h, o = {}) => {
     for (const t of [ts].flat()) {
-      const [x, , z] = P(t, 0), hex = o.head ?? HEAD;
+      const [x, , z] = P(t, 0), hex = 'head' in o ? o.head : HEAD;
       if (y < ground(x + P.n[0] * 0.4, z + P.n[2] * 0.4) + 0.2) continue;
       f.window(x, z, P.n[0], P.n[2], y, w, h, { ...base, ...o });
       if (!hex) continue;
@@ -110,4 +110,36 @@ export function gardenWall(p, f, ground, a, b, { high = 2.1, thick = 0.36, gates
     else { for (const v of [0.12, 1.45]) box(t - w / 2 + 0.08, t + w / 2 - 0.08, y + v, y + v + 0.05, 0.025, IRON); const k = Math.round(w / 0.14); for (const i of range(k)) { const s = t - w / 2 + 0.12 + ((w - 0.24) * i) / (k - 1); box(s - 0.012, s + 0.012, y + 0.1, y + 1.65, 0.012, IRON); } }
   }
   return [[P(0, 0, h), P(len, 0, h), P(len, 0, -h), P(0, 0, -h)].map(([x, , z]) => [x, z])];
+}
+
+/** A plinth of rough red granite along `P` from t0 to t1, which follows the ground. */
+export function plinth(f, ground, P, t0, t1, high = 0.55, out = 0.05) {
+  const n = Math.ceil((t1 - t0) / 4), at = (t) => { const [x, , z] = P(t, 0, 0.2); return ground(x, z); };
+  for (const i of range(n)) { const a = t0 + ((t1 - t0) * i) / n, b = t0 + ((t1 - t0) * (i + 1)) / n; ledge(f, P, GRANITE, a, b, Math.min(at(a), at(b)) - 0.6, Math.max(at(a), at(b)) + high, out); }
+}
+
+/** An oak door under a round arch of bricks, three steps over the ground. Returns the height of its sill. */
+export function door(f, P, t, w = 1.15, h = 2.5) {
+  const [x, , z] = P(t, 0), y = f.threshold(x, z, P.n[0], P.n[2], w + 0.5);
+  for (const i of range(3)) ledge(f, P, STEP, t - w / 2 - 0.35, t + w / 2 + 0.35, y - 0.4, y + 0.15 * (i + 1), 1.05 - i * 0.35);
+  f.window(x, z, P.n[0], P.n[2], y + 0.45, w, h, { glass: OAK, frame: HEAD, fw: 0.2, out: 0.03, arch: true, depth: 0.35 });
+  return y + 0.45;
+}
+
+/** The lowest ground round a ring, and a little deeper: where its walls begin. */
+export const footing = (ground, ring) => Math.min(...ring.map((v) => ground(...v))) - 0.6;
+
+/** A terrace of masonry before a house: `line` = its outer edge, [x, z] from left to right seen from the garden, starting and ending at the house. Returns its ring. */
+export function terrace(f, ground, line, y, { wall = GRANITE, floor = STEP, rim = STEP, rail = null, post = null } = {}) {
+  const foot = footing(ground, line);
+  for (const i of range(line.length - 1)) {
+    const [a, b] = [line[i], line[i + 1]], len = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], P = board(a, u, [-u[1], u[0]]);
+    ledge(f, P, wall, 0, len, foot, y, 0); ledge(f, P, rim, -0.05, len + 0.05, y - 0.02, y + 0.12, 0.06, -0.3); f.quad(rim, P(0, y - 0.02, -0.3), P(len, y - 0.02, -0.3), P(len, y + 0.12, -0.3), P(0, y + 0.12, -0.3), P.n.map((v) => -v));
+    if (rail) {
+      ledge(f, P, rail, 0, len, y + 0.98, y + 1.03, -0.09, -0.14); const n = Math.max(2, Math.round(len / 0.16)); for (const j of range(n)) { const t = (len * (j + 0.5)) / n; f.quad(rail, P(t - 0.012, y + 0.12, -0.11), P(t + 0.012, y + 0.12, -0.11), P(t + 0.012, y + 0.98, -0.11), P(t - 0.012, y + 0.98, -0.11), P.n); f.quad(rail, P(t - 0.012, y + 0.12, -0.112), P(t + 0.012, y + 0.12, -0.112), P(t + 0.012, y + 0.98, -0.112), P(t - 0.012, y + 0.98, -0.112), P.n.map((v) => -v)); }
+    }
+    if (post) for (const t of i ? [0] : []) { const [x, , z] = P(t, 0, -0.18), r = [[x - 0.24, z - 0.24], [x + 0.24, z - 0.24], [x + 0.24, z + 0.24], [x - 0.24, z + 0.24]]; f.walls(r, y, y + 1.08, post); f.band(r, y + 1.02, y + 1.14, 0.06, rim); f.quad(rim, ...r.map(([p, q]) => [p, y + 1.14, q]), UP); }
+  }
+  const m = [(line[0][0] + line.at(-1)[0]) / 2, line[0][1]]; for (const i of range(line.length - 1)) f.tri(floor, [m[0], y, m[1]], [line[i][0], y, line[i][1]], [line[i + 1][0], y, line[i + 1][1]], UP);
+  return line;
 }
