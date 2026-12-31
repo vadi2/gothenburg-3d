@@ -45,6 +45,7 @@ import { GULDHEDEN } from './guldheden-art.js';
 import { BIFROST } from './bifrost-art.js';
 import { WORKS } from './grimmered-works-art.js';
 import { RYA } from './rya-art.js';
+import { BROSTROM } from './brostrom-art.js';
 import { GODHEM } from './godhems-art.js';
 import { BORGEN } from './borgen-art.js';
 import { FIXFABRIKEN } from './fixfabriken-art.js';
@@ -150,6 +151,7 @@ const KINDS = {
       paint(c); const r = R * 0.2; quad([[u - r, y], [u, y - r], [u + r, y], [u, y + r]], out + 0.0012);
     }
   },
+  ...BROSTROM,
   ...BAGAREGARDEN, ...SKF, ...MARGARINE, ...ANAS, ...KVILLETORGET, ...SVANGATAN, ...RENEN, ...BANERS, ...GARDA, ...DEPOT, ...OLSKROKEN, ...GODHEM, ...BORGEN, ...FIXFABRIKEN, ...SPANJOLETTEN, ...PARKING, ...MAJNABBE, ...JAKOBSDAL,
   ...FRISKVADER,
   /** Straight flight of steel up along the wall to a door on the first floor. */

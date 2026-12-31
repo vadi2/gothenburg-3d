@@ -71,13 +71,11 @@ export const LOOKS = {
   // Round a yard the roofs run on from house to house and round the corners.
   ...Object.fromEntries(ALL.map(([wall, seed], i) => [`kungsladugard${i}`, { style: LANDSHOVDING, walls: [WALLS[wall]], seed, roof: 'gabled', tiles: 1, ...(i < BLOCKS.length && { joined: [8, 0.62, 4.4] }) }])),
   kungsladugardShed: { style: PLAIN, walls: ['#8a5a48', '#a39a88', '#7f8078'], roof: 'gabled', pitch: 0.3 },
-  // Broströmska stiftelsen, 1924, homes for seamen: one block of red brick, three floors under a slate roof.
-  brostrom: { style: LAMELLA, walls: ['#7d4a3c'], brick: 1, roof: 'gabled', tiles: 1, plain: 1, dormers: { col: '#7d898e', every: 7 } },
 };
 
 export function settle(buildings) {
   return settleHouses(buildings, [
     ...ALL.flatMap(([, , ...houses], i) => houses.map(([x, z]) => [x, z, `kungsladugard${i}`, undefined, undefined, undefined, 3])),
-    ...SHEDS.map(([x, z]) => [x, z, 'kungsladugardShed', 30, 1]), [-2450, 2568, 'brostrom', undefined, undefined, undefined, 3],
+    ...SHEDS.map(([x, z]) => [x, z, 'kungsladugardShed', 30, 1]),
   ], LOOKS);
 }

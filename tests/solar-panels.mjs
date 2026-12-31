@@ -17,6 +17,7 @@ import { FLOORS as FLOORS_SKANSTORGET } from '../src/buildings/districts/skansto
 import { FLOORS as FLOORS_OTTERHALLAN } from '../src/buildings/districts/otterhallan.js';
 import { FLOORS as FLOORS_SOLVADERSBYN } from '../src/buildings/districts/svarte-mosse.js';
 import { FLOORS as FLOORS_MORS_BACKE } from '../src/buildings/districts/mors-backe.js';
+import { FLOORS as FLOORS_BROSTROM } from '../src/buildings/districts/brostrom.js';
 import { FLOORS as FLOORS_GODHEMS_BACKE } from '../src/buildings/districts/godhems-backe.js';
 import { FLOORS as FLOORS_BORGEN } from '../src/buildings/districts/borgen.js';
 import { FLOORS as FLOORS_KAPTENSGATAN } from '../src/buildings/districts/amiralitetsgatan.js';
@@ -163,6 +164,7 @@ FLOORS.push(...FLOORS_KAPTENSGATAN); // the row on Kaptensgatan (T39)
 FLOORS.push(...FLOORS_MAJNABBE); // Majnabbe's terminal, Paradisgatan (T39)
 FLOORS.push(...FLOORS_HANGMATTAN); // Hoppet, Ankaret and Sågängen (T39)
 FLOORS.push(...FLOORS_MASTHUGGET, ...FLOORS_FIXFABRIKEN, ...FLOORS_LINNEFABRIKEN, ...FLOORS_MAJORNA, ...FLOORS_MEASURED, ...FLOORS_SPANJOLETTEN); // houses too high or too low, by the survey (T39)
+FLOORS.push(...FLOORS_BROSTROM); // Broströmska stiftelsen (T39)
 FLOORS.push(...FLOORS_GODHEMS_BACKE); // Godhems Backe (T39)
 FLOORS.push(...FLOORS_SKAR_NORTH, ...FLOORS_KRISTINEDAL); // Skår north of z 1700, Kristinedal (T64)
 FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)

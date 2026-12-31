@@ -138,6 +138,7 @@ import * as kalltorp from './kalltorp.js';
 import * as karlJohanstorget from './karl-johanstorget.js';
 import * as mariaplan from './mariaplan.js';
 import * as morsBacke from './mors-backe.js';
+import * as brostrom from './brostrom.js';
 import * as godhemsBacke from './godhems-backe.js';
 import * as borgen from './borgen.js';
 import * as masthuggetHeights from './masthugget-heights.js';
@@ -762,6 +763,7 @@ const DISTRICTS = [
   pustervik,
   langstromsgatan,
   majberget,
+  brostrom,
   majorna,
   majornaParts,
   masthuggetBend, masthuggetRoofs, majornaRoofs, sandarnaWorks, majornaSolar, spanjoletten, fixfabriken, linnefabriken, majornaMeasured,
