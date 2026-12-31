@@ -149,6 +149,7 @@ OWN_FENCES += [STADIUM, [2733, 2757, 2752.5, 2757, 2752.5, 2786, 2733, 2786], [2
 OWN_FENCES += [[-4228.0, -6302.0, -4207.0, -6337.2, -4212.3, -6340.4, -4233.3, -6305.1], [-4255.3, -6317.8, -4233.3, -6355.3, -4238.7, -6358.5, -4260.6, -6320.9], [-4282.2, -6333.4, -4260.7, -6371.2, -4266.1, -6374.2, -4287.6, -6336.4], [-4309.8, -6348.9, -4287.2, -6388.3, -4292.3, -6391.3, -4315.0, -6351.8]]
 # Called fences there, but white garden walls in the city's aerial photo: from the sheds to the homes of Grimmereds by, in m east and north (src/yards/traced-fences.js)
 WHITE_WALLS = shapely.MultiLineString([((-4445.3, -4756.6), (-4439.9, -4754.2)), ((-4439.5, -4766.4), (-4437.3, -4765.4)), ((-4470.1, -4806), (-4467.9, -4814), (-4466.7, -4814.6), (-4464, -4814)), ((-4354.8, -4713), (-4352.2, -4717.6)), ((-4361.1, -4681.8), (-4360.1, -4684.8)), ((-4351.8, -4674.2), (-4350.4, -4678.2)), ((-4461.4, -4796.5), (-4462, -4794.5)), ((-4449.9, -4795.6), (-4450.7, -4792.5)), ((-4435.2, -4777.1), (-4432.6, -4775.8))]).buffer(0.5)
+GONE = shapely.Polygon([(2003.5, 1058), (2015, 1058), (2015, 1071.5), (2003, 1071.5), (2002, 1077), (1999, 1077), (1999, 1071), (2001.4, 1066), (2003.5, 1064)])  # walls of the old garden behind the long house in Olskroken: the photo of 2025 has a pavilion and new beds there
 IRON = shapely.box(-1700, -3440, -1555, -3178)  # m east and north: Slottsskogsvallen, whose fences are railings of iron
 NO_PICKETS = shapely.union_all([shapely.box(1640, -2300, 2010, -1560), shapely.box(1400, -1945, 1640, -1690), shapely.box(1575, -2140, 1640, -1945)])  # Krokslätt's offices, brewery and blocks of flats: what would be a garden's fence is one of iron, thin and dark in the photo of 2025
 PARK_HOTEL = shapely.box(1525, -1775, 1590, -1705)  # m east and north: the forecourt of the hotel on Södra Vägen: railings of iron round its terraces; the rims of its beds are drawn by src/features/landmarks/liseberg-forecourt.js
@@ -429,6 +430,8 @@ def district(raw, out, name, land, houses, survey, next_door):
         lines = cut(lines, land & gardens if kind == "fence" and setting in (VILLAS, CLEARED) else land, True)
         if kind == "fence":
             lines = cut(lines, shapely.union_all([shapely.Polygon(np.reshape(o, (-1, 2))) for o in OWN_FENCES]) | WHITE_WALLS, False)
+        if kind == "wall":
+            lines = cut(lines, GONE, False)
         lines = once(cut([g.simplify(0.2) for g in lines], walls_of_houses | LEFT_OUT, False), APART.get(name, 0.8), setting == INNER)
         if kind == "fence" and setting in (VILLAS, CLEARED):  # on top of a wall it would stand in the middle of the stones
             lines = cut(lines, shapely.union_all(data["wall"]).buffer(0.5), False)

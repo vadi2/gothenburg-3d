@@ -79,4 +79,4 @@ Game: -3290,565 from 93 m up, straight down, and -3290,605 from 3 m up facing ya
 - **The hill east of Annedal (-285,1720)**, on Guldheden's side (its wood is Team A's, houses and yards there Team B's): thin low trees with grey rock and heather between them everywhere. The game has a closed wood of large crowns down to z 1735 and rock only south of that. Game: -285,1720 from 149 m up.
 - **The U-shaped house at (-550,1738)** has a slate-grey roof (`#485964` to `#58666b`), clearly darker than the house north of it; in the game both long wings are light blue-grey like that one. Game: -520,1720 from 149 m up.
 - **The building site north of Eriksberg's new slabs (-3060,360)**: bare earth and gravel all the way to the houses (2025). In the game the gravel ends in a slanting line from (-3106,359) to (-3001,224) and the rest is lawn with patches of slabs.
-- **Lundby nya kyrkogård (-3090,-100)**: as in row 297, ragged fields of sand under the graves; real rows close together on grass.
+- **Lundby nya kyrkogård (-3090,-100)**: as Västra kyrkogården had until #2758, ragged fields of sand under the graves; real rows close together on grass.
