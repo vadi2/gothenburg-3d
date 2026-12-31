@@ -26,10 +26,15 @@ const WORDS = {
   '#FFA500': { brick: 1, walls: ['#ab745b', '#a98b66', '#8f5c49'] },
   '#FFFF00': { walls: ['#d3bd78', '#d9c491', '#dfc67d', '#dccb93'] },
 };
-/** What a wall of the colour `word` on the map is made of, `{ brick, walls }`, or undefined where the word is taken as it stands: on boards, sheds, halls and glass. */
-export function wordedWall(word, style) {
+const MASONRY = new Set([STONE, LAMELLA, CHURCH]);
+/**
+ * What a wall of the colour `word` on the map is made of, `{ brick, walls }`, on a house `h` metres high. Undefined where the word is only
+ * toned down, in extrude.js: brown, red and orange on boards, halls, glass, landshövdingehus and houses up to 6 m, where few were brick; yellow on all of
+ * those but boards.
+ */
+export function wordedWall(word, style, h) {
   const wall = WORDS[word];
-  return wall && (style === STONE || style === LAMELLA || style === CHURCH || (style === WOOD && !wall.brick)) ? wall : undefined;
+  if (wall?.brick ? MASONRY.has(style) && h > 6 : MASONRY.has(style) || style === WOOD) return wall;
 }
 export const BRICK = ['#9c6a57', '#8c5b4b', '#ab7a60', '#b59c74', '#bea986', '#a98f6c']; // red and Gothenburg-yellow brick
 // What the photos in docs/reference show: next-door houses in Haga hardly ever share a colour, and a third of them are dark.

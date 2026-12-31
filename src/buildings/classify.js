@@ -30,6 +30,7 @@ export const ARENAS = new Set(['sports_centre', 'sports_hall', 'stadium', 'grand
 const CHURCHES = new Set(['church', 'cathedral', 'chapel']);
 const OFFICES = new Set(['office', 'commercial', 'hospital', 'hotel', 'retail', 'supermarket']);
 export const DWELLINGS = new Set(['apartments', 'residential', 'dormitory']);
+const BLACK = '#000000'; // walls on the map: an office like that is a new one, as Lynk & Co (-1214,-426) and the foot of Gröna Skrapan (1590,267)
 const FLATS = new Set([undefined, null, ...DWELLINGS]);
 
 export function classify(b, h, area, dist) {
@@ -42,8 +43,7 @@ export function classify(b, h, area, dist) {
   if (HOUSES.has(c)) return WOOD;
   if (INDUSTRIAL.has(c)) return INDUSTRY;
   if (h > 27 && h < 60 && c && FLATS.has(c)) return LAMELLA; // homes have walls and windows, however high they are
-  if (b.fc === '#000000' && !DWELLINGS.has(c)) return MODERN; // black all over: nothing here was, before this century
-  if (h > 27 || (OFFICES.has(c) && (area > 4000 || dist > 1500))) return MODERN;
+  if (h > 27 || (OFFICES.has(c) && (area > 4000 || dist > 1500 || b.fc === BLACK))) return MODERN;
   if (FLATS.has(c)) {
     if (h > 4.5 && area > TOWN_HOUSE && inside(STONE_TOWN, b.r[0][0] / 10, b.r[0][1] / 10)) return STONE;
     if (h < 8.5) return area < 260 ? WOOD : LAMELLA;
@@ -63,6 +63,7 @@ export function luckOf({ r: [at] }) { return Math.abs(at[0] * 31 + at[1] * 17 + 
 export function settleHeights(ctx, buildings) {
   let outbuildings = 0, cottages = 0, haga = 0, huts = 0;
   for (const b of buildings) if (b.e) b.e = b.h; // see isMeasured
+  for (const b of buildings) if (b.fc === BLACK && !b.c && b.h > 60) b.c = 'commercial'; // not flats, which an outline without a use is taken for
   const homes = new Grid(GARDEN * 10);
   for (const b of buildings) if (HOUSES.has(b.c)) homes.insert(b, b.r[0][0], b.r[0][1], b.r[0][0], b.r[0][1]);
   const garden = ([x, y]) => homes.near(x, y, GARDEN * 10).some((o) => Math.abs(o.r[0][0] - x) < GARDEN * 10 && Math.abs(o.r[0][1] - y) < GARDEN * 10);
