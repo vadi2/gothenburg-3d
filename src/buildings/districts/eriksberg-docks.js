@@ -6,6 +6,7 @@ import { chequered, chequeredStep, headSlab, headTower, N, E, S, W } from './eri
 import { PANELS } from './eriksberg-panels.js';
 import { PLATEAU } from './eriksberg-solar.js';
 import { BLUE_ROOF, EAST_SLAB_ROOF, EAST_SLAB_TOP, RED_HOUSES, RED_ROOFS, WEST_SLAB_ROOF } from './eriksberg-row.js';
+import { on } from './eriksberg-roofs.js';
 import { all, keepDecks } from './settle.js';
 import { LOOKS as ROW_LOOKS, HOUSES as ROWS } from './eriksberg-rows.js';
 
@@ -138,11 +139,14 @@ const TERRACES = {
   '-3292,-860': [[-3299, -848.9], [-3290.8, -870.3]], '-3288,-896': [[-3282.1, -907.9]], '-3304,-725': [[-3308.7, -757.8], [-3307.6, -739.2]],
 };
 
+/** The two hatches between the panels of one roof, in the photo of 2025. */
+const HATCHES = { '-3221,-860': [on([-3225.8, 851.5], [0.97, 0.26])('zinc', 0, 2.8, 0, 2, 0.4), on([-3220.6, 871.3], [0.97, 0.26])('zinc', 0, 2.8, 0, 2, 0.4)] };
+
 // The strips lie where the photo has them, so each roof with panels gets its house's look under a name of its own.
 const seats = HOUSES.flatMap(([x, y, look, ...height]) => {
   const key = `${x},${y}`, at = PANELS[key], terraces = TERRACES[key] ?? [], name = `${look} ${key}`;
   if (!at) return [[x, y, look, ...height]];
-  LOOKS[name] = { ...LOOKS[look], noPlant: 1, overlook: 1, solar: { at } }; // windows onto its terraces
+  LOOKS[name] = { ...LOOKS[look], noPlant: 1, overlook: 1, solar: { at }, works: HATCHES[key] }; // windows onto its terraces
   if (terraces.length) LOOKS[`${name} terrace`] = { ...LOOKS[look], clad: LOOKS[look].clad && { ...LOOKS[look].clad, faces: [{ to: N }, { to: S }] }, balcony: stacks(LOOKS[look].balcony.cols[0], 2, 5.5), noPlant: 1, shut: 1, deck: ['#a39c90', '#948b7d'] };
   return [[x, y, name, ...height], ...terraces.map((place) => [...place, `${name} terrace`])];
 });
