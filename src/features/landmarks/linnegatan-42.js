@@ -7,22 +7,24 @@ import { paint } from '../../core/landmark-kit.js';
 import { at } from './facade.js';
 import { front } from './haga-corners.js';
 import { gateway } from './haga-dragonen.js';
-import { back, door, garden, low, plot, shell, solids } from './linne-east.js';
+import { back, door, low, shell } from './linne-east.js';
 import { bay, edge, gable, off } from './linne-row.js';
+import { BRICKS, frontGardens, wallRings } from './linnegatan-gardens.js';
 import { corbels } from './masonry.js';
 import { arch, field, on } from './two-bricks.js';
+import { BRICK_WALLS } from '../../yards/linnegatan-east-gardens.js';
 
 const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), flat = (h) => paint(h, 0);
 const BRICK = brick('#6a5f57'), YARD = brick('#7d7168'), FOOT = plaster('#82736a'), CHIMNEY = brick('#8d6a5e'), RED = sheet('#94493b'), DORMER = sheet('#8a4035'), HOOD = sheet('#c0302a'), TILES = paint('#b06a3d', 'tile');
-const SASH = flat('#4b3d35'), WHITE = flat('#d9d6cc'), CREAM = plaster('#a88e74'), PINK = plaster('#a57f70'), GREY = plaster('#8d8480'), PIPE = flat('#5d4238'), LEAD = sheet('#5f4a42'), OAK = paint('#4f382a', 'wood'), CAP = paint('#8c8d8a', 'granite');
+const SASH = flat('#4b3d35'), WHITE = flat('#d9d6cc'), CREAM = plaster('#a88e74'), PINK = plaster('#a57f70'), GREY = plaster('#8d8480'), PIPE = flat('#5d4238'), LEAD = sheet('#5f4a42'), OAK = paint('#4f382a', 'wood');
 
 const O = [-853.1, 1389.3], L = ([x, z]) => [x - O[0], z - O[1]], PLAN = [O, [-842.4, 1436.2], [-830.2, 1433.5], [-840.4, 1386.3]].map(L), M = edge(PLAN[0], PLAN[1]);
 const WINGS = [[[-820.7, 1392], [-838.7, 1395.5], [-836.1, 1409.2], [-818, 1405.7]], [[-831.7, 1433.8], [-813, 1429.8], [-814.2, 1423.8], [-833.1, 1427.4]]].map((r) => r.map(L));
 /** Sill of each floor over the ground floor, height of the windows, eaves; joints of the three houses along the front; the footways through them on the map; middle of the gable. */
 const SILLS = [0, 1, 2, 3].map((k) => 4.71 + k * 3.43), TALL = 1.85, EAVE = 17.7, JOINTS = [16.1, 32.2], GATES = [4, 32.1], TIP = 24.1, HEAD = 2.88;
-const G = plot(PLAN, 3, [[17.1, 20.9], [23.6, 29.4], [34.5, 36.5]]), mirror = (t) => M.len - t;
+const mirror = (t) => M.len - t;
 
-export default [{ name: 'Linnégatan 42 to 46', at: [-845, 1395], also: [[-841, 1418]], origin: O, heading: 0, door: at(M, 22.5), sea: 12, build, fine: true, solids: solids(G) }];
+export default [{ name: 'Linnégatan 42 to 46', at: [-845, 1395], also: [[-841, 1418]], origin: O, heading: 0, door: at(M, 22.5), sea: 12, build, fine: true, fences: wallRings(BRICK_WALLS, O) }];
 
 function build(p, f, drop) {
   const F = front(f, M), small = { frame: SASH, bar: SASH, fw: 0.08, out: 0.02, depth: 0.2, lit: 0.42 }, three = { ...small, bars: [2, 1] }, two = { ...small, bars: [1, 1] }, one = { ...small, bars: [0, 1] };
@@ -73,7 +75,7 @@ function build(p, f, drop) {
   for (const t of [6.4, 10.2, 14.35]) for (const u of [t, mirror(t)]) box(u, 1.6, 0.45, 1.8, 1.3); box(mirror(2.4), 1.6, 0.45, 1.8, 1.3); for (const t of [17.95, mirror(17.95)]) box(t, 2, 0.45, 2.6, 1.6);
   for (const [t, b] of [[0.7, 6], [16.1, 5.6], [32.2, 5.6], [47.3, 6]]) f.chimney(...off(at(M, t), M.n, -b), EAVE + 6, EAVE + 9.6, 1.9, 0.8, CHIMNEY);
   for (const t of [0.25, 16.1, 28.45, M.len - 0.3]) F.drain(t, -drop, EAVE - 0.4, PIPE, 0.11);
-  garden(p, f, G, brick('#7d5c4e'), CAP, 3);
+  frontGardens(p, f, BRICK_WALLS, O, BRICKS);
 
   /** Small oriel at t on a pointed foot of brick, with windows from y0 to y1 and a red hood that swings out. */
   function oriel(t, w, y0, y1) {

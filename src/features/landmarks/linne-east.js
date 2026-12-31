@@ -1,5 +1,5 @@
 // Linnégatan 52, on the east side: a house in pale brick with stepped gables. Its neighbours to the north are in linnegatan-50.js, -48.js and -42.js, which
-// take the plan, yard walls, doors and garden walls from here. Read off the city museum's black and white photographs: the order of windows, gables,
+// take the plan, yard walls and doors from here. Read off the city museum's black and white photographs: the order of windows, gables,
 // balconies, the tower. Heights are scaled in them by the widths on the map. Guesses: what trees hide of the lower floors, the shop windows, and the yard.
 // Names and signs are left out.
 import { paint } from '../../core/landmark-kit.js';
@@ -7,17 +7,13 @@ import { awning, onto } from './corner-turrets.js';
 import { front } from './haga-corners.js';
 import { bay, curve, edge, gable, ledge, off, rail } from './linne-row.js';
 import { corbels } from './masonry.js';
-import { shrub } from './planters.js';
 import { at } from './school-jarntorget.js';
 
 const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), granite = (h) => paint(h, 'granite'), wood = (h) => paint(h, 'wood'), flat = (h) => paint(h, 0);
-const RED = sheet('#8c4f47'), OAK = wood('#5a3a2a'), IRON = flat('#26282a'), CHIMNEY = brick('#8d6a5e'), PIPE = flat('#4a4442'), UP = [0, 1, 0];
+const RED = sheet('#8c4f47'), OAK = wood('#5a3a2a'), IRON = flat('#26282a'), CHIMNEY = brick('#8d6a5e'), PIPE = flat('#4a4442');
 
 // Every plan starts at the front's north end and runs south along the street, then round the back.
 const P52 = [[0.27, 1.78], [4.1, 27.7], [16.6, 25.85], [14.25, 10], [25.2, 7.9], [22.9, -4.6], [1.77, -0.35]];
-/** Garden walls in front of a house, `d` out from it: pieces [from, to] along the front. */
-export const plot = (ring, d, pieces) => { const e = edge(ring[0], ring[1]); return pieces.map(([a, b]) => ({ a: off(at(e, a), e.n, d), b: off(at(e, b), e.n, d), n: e.n })); };
-export const solids = (walls) => walls.map(({ a, b, n }) => [a, b, off(b, n, -0.4), off(a, n, -0.4)]);
 
 export default [
   { name: 'Linnégatan 52', at: [-820, 1503], origin: [-829.4, 1496.9], heading: 0, door: [2, 13], build: no52, fine: true },
@@ -49,20 +45,6 @@ export const back = (f, E, list, sills, o) => { for (const i of list) for (const
 /** Street level: from `top` down to wherever the pavement leaves room. */
 export const low = (p, e, t, y = 0.5) => Math.max(y, p.ground(...at(e, t)) + 0.4);
 export const door = (p, F, t, w, top, o) => { const y = p.ground(...off(at(F.e, t), F.e.n, 0.6)) + 0.12; F.window(t, y, w, top - y, { glass: OAK, bar: OAK, door: true, panes: true, bars: [1, 2], ...o }); F.block(t, w + 0.7, y - 0.9, y - 0.005, 0.9, granite('#8b8680')); };
-/** Low walls round the front gardens, with capped posts, and bushes behind them. */
-export function garden(p, f, walls, hex, cap, seed) {
-  walls.forEach(({ a, b, n }, w) => {
-    const e = edge(a, b), k = Math.max(1, Math.round(e.len / 2.6)), M = (t, d) => off(at(e, t), n, d), g = (t) => p.ground(...at(e, t));
-    const post = (t) => { const [x, z] = M(t, -0.2), y = g(t); f.walls([[x - 0.24, z - 0.24], [x + 0.24, z - 0.24], [x + 0.24, z + 0.24], [x - 0.24, z + 0.24]], y - 0.8, y + 1.02, hex); p.box(0.6, 0.16, 0.6, cap, x, y + 1.1, z); };
-    for (let i = 0; i < k; i++) {
-      const t0 = (e.len * i) / k, t1 = (e.len * (i + 1)) / k, top = Math.max(g(t0), g(t1)) + 0.55, r = [M(t0, 0), M(t1, 0), M(t1, -0.4), M(t0, -0.4)], c = [M(t0, 0.05), M(t1, 0.05), M(t1, -0.45), M(t0, -0.45)];
-      f.walls(r, top - 1.9, top, hex); f.walls(c, top, top + 0.09, cap); f.quad(cap, ...c.map(([x, z]) => [x, top + 0.09, z]), UP);
-      for (let j = 0; j < 2; j++) { const v = Math.abs(Math.sin(seed + w * 31 + i * 7.3 + j * 12.9)), [x, z] = M(t0 + (t1 - t0) * ((j + 0.3 + v * 0.4) / 2), -1 - v * 0.7); if (v > 0.12) shrub(f, [x, p.ground(x, z) - 0.05, z], 0.7 + v * 0.9, 0.45 + v * 0.3, [0, 3, 2, 0][(w + i + j) % 4], seed + w * 100 + i * 10 + j); }
-    }
-    post(0); post(e.len);
-    for (const t of [0.2, e.len - 0.2]) { const q = edge(M(t, 0), M(t, -2.6)), y = g(t); f.block(...at(q, 1.5), ...q.n, 2.2, y - 0.8, y + 0.6, 0.18, hex); f.block(...at(q, 1.5), -q.n[0], -q.n[1], 2.2, y - 0.8, y + 0.6, 0.18, hex); }
-  });
-}
 
 /* ---------- 52: buff brick with stepped gables; its colours and the portal as in photographs of 2024 ---------- */
 /** White portal: a round arch in a steep gable with shoulders and a ball, a dark green shield over the arch. */

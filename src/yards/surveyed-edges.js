@@ -3,6 +3,7 @@
 import { MAZE_BOX } from './masthugget-play.js';
 import { RIM } from './keillers-pond-ground.js';
 import { SILL_WALLS } from '../bridges/park-brook-plan.js';
+import { WALLED } from './linnegatan-east-gardens.js';
 import { BRICKWORK } from './ramberg-yard-ground.js';
 import { byRails } from './karralund-paddocks.js';
 import { ontoWall, wallUnder } from './on-wall.js';
@@ -139,7 +140,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
       if (kind === 'wall' && at.every((v, i) => i % 2 || inBox(SILL_WALLS, v, at[i + 1]))) continue; // features/park-brook.js builds them
       if (kind === 'wall' && at.every((v, i) => i % 2 || wideStop(v, at[i + 1], 1, 0))) continue; // the kerb of a broad platform: features/tram-platforms.js builds it
       if ((look === 'railing' || kind === 'wall') && at.every((v, i) => i % 2 || inBox(MAZE_BOX, v, at[i + 1]))) continue; // hedges there
-      if (kind === 'wall' && BRICKWORK.some((b) => at.every((v, i) => i % 2 || inBox(b, v, at[i + 1])))) continue;
+      if (kind === 'wall' && [...BRICKWORK, ...WALLED].some((b) => at.every((v, i) => i % 2 || inBox(b, v, at[i + 1])))) continue;
       let luck = hash(at[0], at[1], 41);
       for (let i = 0; i < at.length; i += 2) luck = corners.near(at[i], at[i + 1], MEET).find((c) => Math.hypot(c.x - at[i], c.z - at[i + 1]) < MEET)?.luck ?? luck;
       for (let i = 0; i < at.length; i += 2) corners.insert({ x: at[i], z: at[i + 1], luck }, at[i], at[i + 1], at[i], at[i + 1]);

@@ -2,20 +2,22 @@
 // an eight-sided bay at the corner that ends in a cream turret with round windows under a low black dome and spire, a curved gable on either side of it.
 // Plan: the map's outline. Eaves: the open base map (metres over the sea, less 2). The middle of the front with the portal: an estate agent's photograph, heights scaled in it; turret and gables: a photograph
 // on Commons (docs/reference/linnegatan.md). The roof has been dark grey with skylights since the attic became flats in 2019 to 2020 (the city's aerial photo of 2025).
-// Guesses: how low the corner bay begins, the front to Djupedalsgatan, which repeats Linnégatan's, and the yard. The front garden with its rubble wall is left out. Shops have no names.
+// Guesses: how low the corner bay begins, the front to Djupedalsgatan, which repeats Linnégatan's, and the yard. Front garden: linnegatan-gardens.js. Shops have no names.
 import { paint } from '../../core/landmark-kit.js';
 import { around, awning, onto } from './corner-turrets.js';
 import { at, UNLIT } from './facade.js';
 import { front } from './haga-corners.js';
 import { door, low, shell } from './linne-east.js';
 import { curve, gable, ledge, off, plate, rail } from './linne-row.js';
+import { frontGardens, openGate, STONES, wallRings } from './linnegatan-gardens.js';
+import { GATES, STONE_WALLS } from '../../yards/linnegatan-east-gardens.js';
 
 const flat = (h) => paint(h, 0), plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper');
 const BRICK = brick('#cdae8e'), STRIPE = brick('#b4633f'), CREAM = plaster('#e6d9b9'), TRIM = plaster('#dccfad'), ROOF = sheet('#4a5057'), BLACK = sheet('#2a2c31'), SASH = flat('#3d2a27'), DOOR = flat('#8c1f22'), CLOTH = flat('#27282c'), IRON = flat('#262829'), CHIMNEY = brick('#a9805f');
 const O = [-847, 1372], PLAN = [[-837.1, 1357.6], [-859.2, 1362.6], [-857.3, 1372.2], [-859.7, 1372.6], [-857.9, 1382], [-854.9, 1381.3], [-853.1, 1389.3], [-840.4, 1386.3], [-843.6, 1371.8], [-834.6, 1369.8]].map(([x, z]) => [x - O[0], z - O[1]]);
 const BASE = 16.1, EAVE = 31, FIRST = 13.35, S = [16.8, 20.1, 23.4, 26.7];
 
-export default [{ name: 'Linnégatan 40, corner of Djupedalsgatan', at: [-847, 1374], origin: O, heading: 0, sea: 2, door: [-11.4, 7.4], fine: true, build }];
+export default [{ name: 'Linnégatan 40, corner of Djupedalsgatan', at: [-847, 1374], origin: O, heading: 0, sea: 2, door: [-11.4, 7.4], fine: true, build, fences: wallRings(STONE_WALLS, O) }];
 
 function build(p, f, drop) {
   const E = shell(p, f, PLAN, BASE, EAVE, [[1.1, 2.4], [3.4, 3.7]], { wall: BRICK, roof: ROOF, over: 0.45, party: [6, 9], yard: [7, 8] }), [N, W, , M, , R] = E;
@@ -82,4 +84,5 @@ function build(p, f, drop) {
   // Yard.
   for (const [e, ts] of [[E[7], [2, 4.9, 7.8, 10.7, 13.4]], [E[8], [2.2, 4.8, 7.4]]]) { for (const t of ts) for (const y of [low(p, e, t, 10.4), FIRST, ...S]) f.window(...at(e, t), ...e.n, y, 1.05, 1.65, { ...o, bars: [1, 1], depth: 0 }); for (const t of [3.4, 7.6]) gentle(e, t); }
   for (const [e, t, b] of [[N, 7, 6], [N, 15, 6], [R, 4, 6]]) f.chimney(...at(e, t, -b), EAVE + 3.5, EAVE + 5.1, 1.4, 0.8, CHIMNEY);
+  frontGardens(p, f, STONE_WALLS, O, STONES); for (const g of GATES) openGate(p, f, g, O, STONES);
 }
