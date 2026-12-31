@@ -1,0 +1,1 @@
+for i in "$@"; do [ -s p$i.jpg ] || { u=$(curl -s https://api.kartaview.org/2.0/photo/$i | python3 -c "import json,sys;print(json.load(sys.stdin)['result']['data']['imageProcUrl'])"); curl -s -o p$i.jpg "$u"; sleep 1; }; done

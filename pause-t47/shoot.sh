@@ -1,0 +1,3 @@
+# usage: shoot.sh prefix views...
+S=/tmp/claude-0/s/356840402887/scratchpad; cd $S/wt; p=$1; shift
+npm run build 2>&1 | grep -iE "error" ; timeout 900 node ../shotc.mjs ../shots/${p}_ "$1" "$@" 2>&1 | grep -v "^[0-9] "; python3 $S/sheet4.py $S/shots/$p
