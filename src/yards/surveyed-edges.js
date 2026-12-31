@@ -5,6 +5,7 @@ import { RIM } from './keillers-pond-ground.js';
 import { SILL_WALLS } from '../bridges/park-brook-plan.js';
 import { BRICKWORK } from './ramberg-yard-ground.js';
 import { byRails } from './karralund-paddocks.js';
+import { ontoWall, wallUnder } from './on-wall.js';
 import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 import { byPlanks } from '../bridges/plank-shore.js';
 import { plankPaint } from './linked-fences.js';
@@ -40,7 +41,7 @@ const CONCRETE = new Set(['Heden', 'Stampen']); // the same walls: smooth, also 
 const LONE = 3, GAP = 1, AT_HOUSE = 0.6; // m: a railing shorter than this goes without a door too, if nothing stands within GAP of its ends and no house within AT_HOUSE: what is left beyond a path that the game leads through it. Pickets may stand between a gate and a drive
 const TO_GATE = 3.5, STUB = 0.6; // m from where it was thought to be to the surveyed line; of a row beside a gate, at least
 const ROUND = Array.from({ length: 8 }, (_, k) => [0.9 * Math.cos((k * Math.PI) / 4), 0.9 * Math.sin((k * Math.PI) / 4)]); // m; further than ASIDE
-const ORDER = { wall: ['wall', 'blocks'], hedge: ['hedge'], fence: ['fence', 'steel', 'railing'] }, ASIDE = [0, 0.35, -0.35, 0.65, -0.65], ON_WALL = 0.45; // what stands there first counts; m
+const ORDER = { wall: ['wall', 'blocks'], hedge: ['hedge'], fence: ['fence', 'steel', 'railing'] }, ASIDE = [0, 0.35, -0.35, 0.65, -0.65]; // what stands there first counts; m
 
 /** Does this point lie in the box [x0, z0, x1, z1]? */
 const inBox = (b, x, z) => x > b[0] && z > b[1] && x < b[2] && z < b[3];
@@ -133,7 +134,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
     for (const [look, row, given, inner, made] of edges.flatMap((d) => looks.flatMap((name) => d[name].map((line) => [name, line, d.look, d.inner, d.made])))) {
       const h = kind === 'wall' ? row[0] / 10 : 0, at = flatToXZArray(h ? row.slice(1) : row), onRock = h > 1 && inBox(RIBBED, at[0], at[1]);
       if (onRock) for (let i = 0; i < at.length; i += 2) at[i] -= ONTO_ROCK;
-      const p = beside(ctx, at, kind, inner && kind !== 'hedge'), mine = []; // m, how high a wall stands
+      const free = beside(ctx, at, kind, inner && kind !== 'hedge'), p = look === 'railing' ? ontoWall(free, stone) : free, mine = []; // m, how high a wall stands
       if (kind === 'wall' && at.every((v, i) => i % 2 || inBox(RIM, v, at[i + 1]))) continue; // features/keillers-pond.js builds it
       if (kind === 'wall' && at.every((v, i) => i % 2 || inBox(SILL_WALLS, v, at[i + 1]))) continue; // features/park-brook.js builds them
       if (kind === 'wall' && at.every((v, i) => i % 2 || wideStop(v, at[i + 1], 1, 0))) continue; // the kerb of a broad platform: features/tram-platforms.js builds it
@@ -171,7 +172,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
           if (free === many) break;
         }
         // A fence stands on the wall that runs under it.
-        const base = (n) => (kind === 'fence' ? stone.near(ax + dx * n * step, az + dz * n * step, ON_WALL).reduce((top, q) => (Math.hypot(q[0] - ax - dx * n * step, q[1] - az - dz * n * step) < ON_WALL && Math.abs(q[3] * dx + q[4] * dz) > 0.8 ? Math.max(top, q[2]) : top), 0) : 0);
+        const base = (n) => (kind === 'fence' ? wallUnder(stone, ax + dx * n * step, az + dz * n * step, dx, dz) : 0);
         let from = null, up = 0;
         for (let n = 0; n <= many; n++) {
           const on = n < many && ok[n], under = on ? base(n + 0.5) : 0;

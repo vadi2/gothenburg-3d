@@ -475,6 +475,10 @@ RINGON = [
 # Östra Hamngatan at Kungsportsplatsen turns after its first 10 cm: no pavement on the outside of those, for it was a torn fan with nothing beyond (T16)
 SEEN.append({"ends": [(149.6, 334.0), (127.8, 351.6)], "np": [0, 5, 1, 0]})
 SEEN += [{"ends": ends, "np": [0, 7]} for ends in RINGON]
+# Panoramavägen up Ramberget: asphalt between rock, a railing and the wood, nowhere a pavement (T25)
+SEEN += [{"ends": ends, "np": [0, 7]} for ends in (
+    [(-1884.1, -1003.6), (-1806.4, -1051.3)], [(-1943.8, -1049.4), (-1884.1, -1003.6)], [(-2008.5, -902.5), (-1884.1, -1003.6)],
+    [(-1766.0, -830.1), (-2008.5, -902.5)], [(-2008.5, -902.5), (-1766.0, -830.1)], [(-1803.3, -843.0), (-1766.0, -830.1)])]
 # The path behind the long house in Olskroken runs over the garden's own gravel in the north (T42)
 SEEN += [{"ends": [(2021.8, -1120.5), (2030.6, -985.8)], "split": (2019.8, -1105.8)},
          {"ends": [(2019.8, -1105.8), (2030.6, -985.8)], "split": (1996.2, -1052.5), "line": [(2019.8, -1105.8), (2001.2, -1084.0), (1992.5, -1071.6), (1991.8, -1067.2), (1991.0, -1062.7), (1996.2, -1052.5), (2009.5, -1026.6), (2030.6, -985.8)]},

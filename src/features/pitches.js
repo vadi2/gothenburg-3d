@@ -48,6 +48,7 @@ import { KARL_GUSTAV_GROUND } from '../yards/karl-gustavsgatan-yard.js';
 import { KARL_GUSTAV_COURT } from '../yards/karl-gustavsgatan-court.js';
 import { NORDOST_GROUND } from '../yards/nordost-deck.js';
 import { MUSEUM_GARDEN, MUSEUM_GROUND } from '../yards/museum-forecourt.js';
+import { near } from '../yards/near.js';
 import { SEEN_GROUND, SEEN_KEPT } from '../yards/seen-yards.js';
 import { GRIMMERED_PRESCHOOL_GROUND } from '../yards/grimmered-preschool.js';
 import { MOSSE_SCHOOL_GROUND } from '../yards/mosse-school-yard.js';
@@ -95,6 +96,7 @@ const PHOTOS = ['lawn', 'gravel', 'asphalt-worn', 'soil'], LAWN = 0, GRAVEL = 1,
 const NONE = 0, FOOTBALL = 1, SMALL_FOOTBALL = 2, BASKETBALL = 3, TENNIS = 4, BEACH = 5, HOCKEY = 6, MULTI = 7, PADEL = 8, PLAIN_FOOTBALL = 9, TRACK = 10; // TRACK + the number of lanes
 // Colour, photo, colour of the lines and how much is left of them.
 // The ball court on Heden (ballcourt) shows none from the air.
+// New ground is a file in yards/near/, with COLOURS of its own if none of these is right: no line here (yards/near.js).
 const SURFACES = {
   hogsbogravel: ['#75736f', GRAVEL, '#d6d2c8', 0],
   turf: ['#5c7040', LAWN, '#e4e6de', 0.9], grass: ['#667a3c', LAWN, '#dfe2d8', 0.75], asphalt: ['#6a6a68', ASPHALT, '#d6d5cd', 0.75], concrete: ['#8f8d86', ASPHALT, '#e0dfd8', 0.7],
@@ -146,10 +148,15 @@ const SURFACES = {
   ballcourt: ['#5088a6', ASPHALT, '#ffffff', 0], pink: ['#ae7b71', ASPHALT, '#ffffff', 0], teal: ['#3f9a82', ASPHALT, '#ffffff', 0], blue: ['#2b78ab', ASPHALT, '#ffffff', 0], sea: ['#4f8a80', ASPHALT, '#ffffff', 0], sky: ['#86a9b5', ASPHALT, '#ffffff', 0], lime: ['#95ad4d', ASPHALT, '#ffffff', 0], orange: ['#c98b50', ASPHALT, '#ffffff', 0], rubber: ['#50664f', ASPHALT, '#ffffff', 0], court: ['#968a79', ASPHALT, '#ffffff', 0], slab: ['#77766f', ASPHALT, '#ffffff', 0], rubble: ['#6e6b62', GRAVEL, '#ffffff', 0], mud: ['#6b6153', GRAVEL, '#ffffff', 0], grit: ['#5f6061', GRAVEL, '#ffffff', 0], straw: ['#85754c', LAWN, '#ffffff', 0],
   pale: ['#b5a98f', GRAVEL, '#ffffff', 0], stone: ['#98958a', ASPHALT, '#ffffff', 0], bark: ['#8a6a45', SOIL, '#ffffff', 0], red: ['#8e4735', ASPHALT, '#ecdfd4', 0.8], faded: ['#785652', ASPHALT, '#d9cfca', 0.6],
 };
+const PHOTO = { lawn: LAWN, gravel: GRAVEL, asphalt: ASPHALT, soil: SOIL };
+for (const [name, [colour, photo]] of near('COLOURS').flatMap(Object.entries)) {
+  if (SURFACES[name] || !(photo in PHOTO)) throw new Error(`yards/near/: ${SURFACES[name] ? `there is a surface ${name} already` : `${name} has no photo ${photo}`}`);
+  SURFACES[name] = [colour, PHOTO[photo], '#ffffff', 0];
+}
 // What the map does not say.
 const USUAL = { football: 'grass', basketball: 'asphalt', tennis: 'clay', beach: 'sand', hockey: 'turf', multi: 'asphalt', boules: 'gravel', skate: 'concrete', athletics: 'gravel', padel: 'turf' };
 const TORPA_COURT = [[4435.3, -1750.6], [4442.8, -1746.9], [4433.4, -1732.8], [4427.4, -1736.9]]; // the ball court between the long houses of Östra Torpa (pipeline/torpa_play.py)
-// Ground that the map does not have as what it is, seen on photos. World metres.
+// Ground that the map does not have as what it is, seen on photos. World metres. A new place is a file in yards/near/, not a line here: yards/near.js.
 export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ['stone', [[-3648.8, 2045.0], [-3679.0, 2002.3], [-3677.0, 2000.8], [-3646.7, 2043.5]]], // from the brick flats at Klippan to the pavement: no lawn there on the aerial photos
   // The yard of the manor Stora Katrinelund, between the main house and its wings (docs/reference/stora-katrinelund.md).
