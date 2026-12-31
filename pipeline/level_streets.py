@@ -732,7 +732,7 @@ def main(data, raw):
 
 def all_patches(data, raw):
     """The whole of terrain-fine.bin, with what other files add to it."""
-    import far_cuttings, kvarnberget, skate_park, sharp_steps  # they import this file, so not at the top; and before main(), so that a missing package stops it before anything is written
+    import far_cuttings, kvarnberget, skate_park, sharp_steps, under_bridges  # they import this file, so not at the top; and before main(), so that a missing package stops it before anything is written
     main(data, raw)
     far_cuttings.main(data, raw)
     skate_park.main(data, raw)
@@ -740,6 +740,7 @@ def all_patches(data, raw):
     kvarnberget.heap(data)
     sharp_steps.main(data, raw)
     kvarnberget.foot_path(data)
+    under_bridges.main(data, raw)
 
 
 if __name__ == "__main__":
