@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { onSharp } from '../src/core/height-field.js';
 import { PAVED_FACE, drape } from '../src/core/drape.js';
-import { footpathColor } from '../src/core/ribbons.js';
+import { footpathColor, packRibbons } from '../src/core/ribbons.js';
 import * as THREE from 'three';
 import drops from '../src/features/terrain-drops.js';
 import ledges from '../src/features/terrain-ledges.js';
@@ -141,22 +141,50 @@ for (let i = 0; i < p.length; i += 9) {
   }
 }
 check('streets and paths follow them', whole > 5e4 && under < 0.0005 * whole, `${under.toFixed(1)} of ${whole.toFixed(0)} m² under the ground that is drawn`);
-// But no paving stands up along the face of a wall or a rock, where it was a row of pale spikes, as beside Nordhemsgatan. A stair keeps all of its treads.
-const laid = (kind, position = strips) => {
-  const { r, g, b } = footpathColor(0, 0, 1, 0, 2.4, kind);
-  return drape({ position: Float32Array.from(position), color: Float32Array.from(position, (_, i) => [r, g, b][i % 3]), lift: 0.06, tol: 0.05, steepest: PAVED_FACE }, T).position;
+// But no paving stands up along the face of a wall or a rock, where it was a row of pale spikes, as beside Nordhemsgatan. What goes over such a step stays whole, and so do the treads of a stair.
+const ways = JSON.parse(readFileSync(new URL('roads.json', data))).segments.filter((s) => !s.br && !s.tu && s.t !== 'rail').map((s) => ({ s, xz: Float64Array.from(s.p, (v, i) => (i % 2 ? -v : v) / 10), width: roadWidth(s) }))
+  .filter(({ xz, width }) => { for (let i = 0; i + 3 < xz.length; i += 2) for (let k = 0, n = Math.ceil(Math.hypot(xz[i + 2] - xz[i], xz[i + 3] - xz[i + 1]) / 2); k <= n; k++) if ([-1, 0, 1].some((a) => [-1, 0, 1].some((b) => onSharp(T, xz[i] + (xz[i + 2] - xz[i]) * k / n + a * width / 2, xz[i + 1] + (xz[i + 3] - xz[i + 1]) * k / n + b * width / 2)))) return true; return false; });
+const laid = ({ xz, width }, kind, steepest) => {
+  const colors = Array.from({ length: xz.length / 2 - 1 }, (_, i) => footpathColor(...xz.subarray(2 * i, 2 * i + 4), width, kind));
+  return drape({ ribbons: packRibbons([{ xz, width, colors, y: 0.06 }]), lift: 0, tol: 0.05, steepest }, T).position;
 };
-/** m² seen from above of those triangles, and of the ones that rise more than PAVED_FACE. */
-const areas = (p) => {
-  let all = 0, steep = 0;
+/** m² seen from above of the triangles that rise more than PAVED_FACE on such a step. */
+const steep = (p) => {
+  let sum = 0;
   for (let i = 0; i < p.length; i += 9) {
     const [ux, uy, uz, vx, vy, vz] = [3, 4, 5, 6, 7, 8].map((k) => p[i + k] - p[i + (k % 3)]), flat = Math.abs(ux * vz - uz * vx);
-    all += flat / 2;
-    if (Math.hypot(uy * vz - vy * uz, vy * ux - uy * vx) > PAVED_FACE * 1.01 * flat && onSharp(T, (p[i] + p[i + 3] + p[i + 6]) / 3, (p[i + 2] + p[i + 5] + p[i + 8]) / 3)) steep += flat / 2;
+    if (Math.hypot(uy * vz - vy * uz, vy * ux - uy * vx) > PAVED_FACE * flat && onSharp(T, (p[i] + p[i + 3] + p[i + 6]) / 3, (p[i + 2] + p[i + 5] + p[i + 8]) / 3)) sum += flat / 2;
   }
-  return { all, steep };
+  return sum;
 };
-const before = areas(p), slabs = areas(laid(1)), treads = areas(laid(2));
-check('no paving climbs the face of a wall', before.steep > 500 && slabs.steep < 1 && slabs.all > 0.93 * whole, `${slabs.steep.toFixed(1)} m² of it, ${before.steep.toFixed(0)} if all were laid; ${((1 - slabs.all / whole) * 100).toFixed(1)}% left out`);
-check('but a stair stays whole', Math.abs(treads.all - whole) < 0.001 * whole, `${treads.all.toFixed(0)} of ${whole.toFixed(0)} m²`);
+/** Places in the middle of the way that no triangle of p covers. */
+const holes = ({ xz }, p) => {
+  const cells = new Map(), key = (x, z) => `${Math.floor(x / 4)},${Math.floor(z / 4)}`, out = [];
+  for (let i = 0; i < p.length; i += 9) {
+    const xs = [p[i], p[i + 3], p[i + 6]], zs = [p[i + 2], p[i + 5], p[i + 8]];
+    for (let x = Math.floor(Math.min(...xs) / 4); x <= Math.max(...xs) / 4; x++) for (let z = Math.floor(Math.min(...zs) / 4); z <= Math.max(...zs) / 4; z++) { const k = `${x},${z}`; if (cells.has(k)) cells.get(k).push(i); else cells.set(k, [i]); }
+  }
+  for (let i = 0; i + 3 < xz.length; i += 2) for (let k = 0, n = Math.ceil(Math.hypot(xz[i + 2] - xz[i], xz[i + 3] - xz[i + 1]) / 0.3); k < n; k++) {
+    const x = xz[i] + (xz[i + 2] - xz[i]) * (k + 0.5) / n, z = xz[i + 1] + (xz[i + 3] - xz[i + 1]) * (k + 0.5) / n;
+    if (!(cells.get(key(x, z)) ?? []).some((q) => {
+      const [a, b, c] = [[0, 3], [3, 6], [6, 0]].map(([u, v]) => (p[q + v] - p[q + u]) * (z - p[q + u + 2]) - (p[q + v + 2] - p[q + u + 2]) * (x - p[q + u]));
+      return Math.min(a, b, c) > -1e-3 || Math.max(a, b, c) < 1e-3;
+    })) out.push(`${x.toFixed(0)},${z.toFixed(0)}`);
+  }
+  return out;
+};
+let climbing = 0, left = 0, treads = 0;
+const cut = [], nordhem = ways.find(({ s }) => s.c === 'footway' && s.p[0] === -9600 && s.p[1] === -13782);
+for (const way of ways) {
+  const p = laid(way, 1, PAVED_FACE), before = steep(laid(way, 1));
+  climbing += before; left += steep(p); 
+  const whole = new Set(holes(way, laid(way, 1))); // a sharp bend has one in any case
+  cut.push(...holes(way, p).filter((at) => !whole.has(at)));
+  if (before) treads = Math.max(treads, Math.abs(steep(laid(way, 2, PAVED_FACE)) - before));
+}
+const [spikes, now] = nordhem ? [steep(laid(nordhem, 1)), steep(laid(nordhem, 1, PAVED_FACE))] : [0, 0];
+check('no paving climbs the wall beside Nordhemsgatan', spikes > 25 && now < 0.3 * spikes, `${now.toFixed(1)} m² of it, ${spikes.toFixed(1)} if all were laid`);
+check('and much less in the whole city', climbing > 500 && left < 0.65 * climbing, `${left.toFixed(0)} m², where ways go over a step and in their middle, ${climbing.toFixed(0)} if all were laid, on ${ways.length} ways`);
+check('no way is cut in two by that', !cut.length, `${cut.length} holes in the middle of one${cut.length ? `, such as ${cut.slice(0, 5).join(' ')}` : ''}`);
+check('a stair keeps all of its treads', treads < 1e-6, `${treads.toFixed(1)} m² missing at most`);
 process.exit(failed ? 1 : 0);
