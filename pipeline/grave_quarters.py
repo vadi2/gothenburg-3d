@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/grave_quarters.py [RAW_DIR] [DATA_DIR]    (defaults: 
 Run it after crowns.py, whose woods and rocks it leaves out.
 Source: Ortofoto 2025 by Göteborgs Stad, CC0, no account needed, taken before the leaves came out.
 Writes cemetery-quarters.json: {cell, yards: [{x, y, rows}]}. x, y: the north-western corner in m, y north; rows from north to south, a
-letter for each square of `cell` m: "." outside, a wood, rock, or nothing to tell from, "-" no graves (NO_GRAVES), "s" stones in a lawn, "f" frames in a lawn, "g" frames on gravel.
+letter for each square of `cell` m: "." outside, a wood, rock, or nothing to tell from, "-" no graves (NO_GRAVES), "s" stones in a lawn, "f" frames in a lawn, "d" the same, frame against frame, "g" frames on gravel.
 src/yards/graves.js sets the graves after it, src/features/terrain.js lays the gravel.
 """
 import json, pathlib, sys
@@ -34,6 +34,9 @@ NO_FRAMES = shapely.Polygon([(-2795, -3060), (-2600, -3060), (-2600, -3520), (-3
 NO_GRAVES = shapely.union_all([shapely.box(1333, 103, 1375, 142), shapely.box(1350, 142, 1375, 168),
                                shapely.Polygon([(-2699, -2934), (-2640, -2934), (-2640, -2992), (-2699, -2992)]),
                                shapely.Polygon([(-3061, -3009), (-2992, -3019), (-3012, -3138), (-3078, -3130)])])
+
+# Västra and Mariebergs kyrkogård: frame stands against frame there, and what is left between them is grass, though from above it looks like gravel (row 297 of worst-first.md).
+LAWN_BETWEEN = shapely.union_all([shapely.box(-3370, -3530, -2590, -2550), shapely.box(-2630, -1690, -2440, -1520)])
 
 
 def shape(rings):
@@ -84,6 +87,7 @@ def quarters(yard, ways, woods, tiles):
     letters = np.where(alone, np.array(list("gfs"))[count.argmax(0)], letters)
     column, line = np.meshgrid(np.arange(letters.shape[1]) + 0.5, np.arange(letters.shape[0]) + 0.5)
     letters = np.where((letters != ".") & shapely.contains_xy(NO_FRAMES, x0 + column * CELL, y1 - line * CELL), "s", letters)
+    letters = np.where((letters == "g") & shapely.contains_xy(LAWN_BETWEEN, x0 + column * CELL, y1 - line * CELL), "d", letters)
     letters = np.where(shapely.contains_xy(NO_GRAVES & yard, x0 + column * CELL, y1 - line * CELL), "-", letters)
     return x0, y1, np.where(squares(np.asarray(open_ground)) > 0.2 * step * step, letters, ".")
 

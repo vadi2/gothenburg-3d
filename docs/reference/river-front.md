@@ -93,9 +93,10 @@ The same river, sampled off five views, near the camera and far out:
 | Even cloud | **neutral grey** `#969695` | `#a8aaaa` |
 | Evening, blue sky with clouds | dark blue-grey `#58636c` | `#6b7a85` |
 | Bright sun and wind, from Eriksberg | **deep blue** `#436083` with small sharp waves, dark troughs | `#59759b` |
-| *Game*, half clear, 13:00 | **green** `#556559` | `#8a9997` |
+| From high above, sun, by Eriksberg (photo; the city's aerial photos of 2021 and 2025) | nearly black blue-green `#232f33`; `#2d3a30`, `#273c35` | |
+| *Game* until 25 December (from the air until 30 December), half clear, 13:00 | **green** `#556559` | `#8a9997` |
 
-It takes the sky's colour every time and is never green in these photos. (The sheltered water at Klippan is, [klippan](klippan-karl-johansgatan-hotel.md); from the air the river is green-grey, [water](water-and-quays.md).)
+It takes the sky's colour every time and is never green in these photos. (The sheltered water at Klippan is, [klippan](klippan-karl-johansgatan-hotel.md); from high above it is nearly black, see the photo row above the game's.)
 
 ## How far one sees (T18)
 From Hisingsbron (24,-822 facing yaw 235), under cloud: **Masthuggskyrkan, 2.6 km away, is dark and sharp**: `#48434d` in its darkest parts, the green of its cap and the red of its roof can be told apart. Below it stand the whole wooded hill, rows of white slabs with their windows, and two white ferries as high as the houses.
