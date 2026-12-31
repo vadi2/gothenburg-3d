@@ -3,8 +3,8 @@
 // chimneys and turret from the city's aerial photo of 2025. The bays are read off the street photo and fit the city's outline of 142.6 m: the front is the same on both sides of its middle.
 // Not known: the doors of 21, 25 and 27 up close, drawn like 17 and 19 on the other side; what the loggias are like inside; the pilasters of the end wall past its first eight metres.
 // Metres along the wall from its southern corner, and up from the house's base.
-const LONG = 142.6, MIDDLE = LONG / 2, SECTION = 17, INWARD = 6.3; // INWARD: from the front to the ridge
-const DOORS = [-51, -17, 17, 51], GATES = [-34, 34], PIPES = [-59.5, -42.5, -25.5, -8.9, 8.9, 25.5, 42.5, 59.5];
+const LONG = 142.6, MIDDLE = LONG / 2, INWARD = 5.95, RISE = 3.98; // from the front to the ridge, and from the eaves up to it
+const DOORS = [-51, -17, 17, 51], GATES = [-34, 34], PIPES = [-59.5, -42.5, -25.5, -8.65, 8.65, 25.5, 42.5, 59.5];
 const PILASTERS = [-9.15, -5.55, -1.7, 1.7, 5.55, 9.15], END = [2, 5, 8, 11]; // from the middle, and from either corner
 const LOGGIA = 6.5;
 const CHIMNEYS = [[11, 1.5], [18.8, 1.2], [26, 1.9], [34.5, 1.2], [43, 1.9], [52, 1.2], [61, 2]]; // from the middle, and how long
@@ -67,14 +67,14 @@ function parts(p) {
     for (let i = 0; i < n; i++) { const u = ((i + 0.5) * L) / n; box(u - 0.17, u + 0.17, TOP - 0.28, TOP - 0.16, 0.44, 0.12); }
   };
   const cellar = (u) => { paint(DARK_STONE); flat(u - 0.26, u + 0.26, 0.16, 0.7, 0.09); pane(u - 0.2, u + 0.2, 0.22, 0.64, 0.1); };
-  return { ring, half, ball, casement, pilaster, edges, cellar, brick };
+  return { ring, half, ball, casement, pilaster, edges, cellar };
 }
 
 /** Pillars on both sides of an opening `w` wide; returns where the arch begins. */
 function pillars({ plaster, box }, u, w, wide, low, high) {
   for (const s of [-1, 1]) {
     const m = u + s * (w / 2 + wide / 2), h = wide / 2;
-    plaster(STONE); box(m - h, m + h, low, high, 0.2); plaster(DARK_STONE); box(m - h - 0.05, m + h + 0.05, low, 0.35, 0.25); box(m - h - 0.06, m + h + 0.06, high - 0.14, high, 0.28);
+    plaster(STONE); box(m - h, m + h, low, high - 0.14, 0.2); plaster(DARK_STONE); box(m - h - 0.05, m + h + 0.05, low, 0.35, 0.25); box(m - h - 0.06, m + h + 0.06, high - 0.14, high, 0.28);
   }
 }
 
@@ -83,7 +83,7 @@ export const BROSTROM = {
     const { t, paint, brick, plaster, quad, back, flat, pane, box } = pens, { ring, half, ball, casement, pilaster, edges, cellar } = parts(pens);
     const k = L / LONG, mid = MIDDLE * k, low = Math.min(ground(0), ground(0.5), ground(1)) - 0.2, from = (m) => mid + m * k;
     brick(BRICK); flat(0, L, PLINTH - 0.1, FRIEZE + 0.1, 0.02);
-    edges(L, low, [...[...DOORS, 0].map((m) => [from(m), 0.6]), ...GATES.map((m) => [from(m), 1.05])].sort((a, b) => a[0] - b[0]));
+    edges(L, low, [...[...DOORS, 0].map((m) => [from(m), 0.75]), ...GATES.map((m) => [from(m), 1.2])].sort((a, b) => a[0] - b[0]));
 
     // Windows: four to a section on every floor, two each side of the door; between the pilasters of the middle; and in the end bays.
     const middles = [...DOORS, ...GATES].flatMap((m) => [-6.6, -2.4, 2.4, 6.6].map((d) => from(m + d))).concat([-7.4, -3.55, 3.55, 7.4].map(from), [3.45, 9.5].flatMap((d) => [d * k, L - d * k]));
@@ -142,8 +142,9 @@ export const BROSTROM = {
         paint(TEAL); flat(u - w, u + w, floor, floor + 1.95, 0.04); paint('#23383f'); flat(u - w, u + w, floor + 1.35, floor + 1.95, 0.05);
         pane(u - 0.4, u + 0.3, floor + 0.1, floor + 1.35, 0.055);
         brick(BRICK); t.setNormal(pens.nx * 0.8, -0.6, -pens.ny * 0.8);
-        for (const [a, b, o] of [[u - w, u + w, out]]) { pens.at(a + 0.35, floor - 0.72, 0.03); pens.at(b - 0.35, floor - 0.72, 0.03); pens.at(b, floor - 0.14, o); pens.at(a, floor - 0.14, o); t.quad(); }
-        for (const s of [-1, 1]) { const e = u + s * w, i = u + s * (w - 0.35); t.setNormal(pens.ux * s, 0, -pens.uy * s); const q = [[i, floor - 0.72, 0.03], [e, floor - 0.14, 0.03], [e, floor - 0.14, out]]; for (const [a, b, c] of s > 0 ? [q[0], q[0], q[1], q[2]].reverse() : [q[0], q[0], q[1], q[2]]) pens.at(a, b, c); t.quad(); }
+        for (const [x, y, o] of [[u - w + 0.35, floor - 0.72, 0.03], [u + w - 0.35, floor - 0.72, 0.03], [u + w, floor - 0.14, out], [u - w, floor - 0.14, out]]) pens.at(x, y, o);
+        t.quad();
+        for (const s of [-1, 1]) { const e = u + s * w, i = u + s * (w - 0.35); t.setNormal(pens.ux * s, 0, -pens.uy * s); const q = [[i, floor - 0.72, 0.03], [e, floor - 0.14, 0.03], [e, floor - 0.14, out]]; for (const [a, b, c] of s < 0 ? [q[0], q[0], q[1], q[2]].reverse() : [q[0], q[0], q[1], q[2]]) pens.at(a, b, c); t.quad(); }
         plaster(DARK_STONE); box(u - w - 0.06, u + w + 0.06, floor - 0.14, floor, out + 0.05);
         paint(IRON); for (const x of [-w, -0.03, w - 0.06]) box(u + x, u + x + 0.06, floor, floor + 1.95, out, out - 0.06);
         box(u - w, u + w, floor + 0.86, floor + 0.92, out, out - 0.05); for (let x = -w + 0.12; x < w - 0.05; x += 0.13) box(u + x, u + x + 0.02, floor, floor + 0.86, out - 0.01, out - 0.03);
@@ -152,16 +153,16 @@ export const BROSTROM = {
     }
 
     // On the ridge: wide chimneys where two sections meet, narrower ones over the doors, all with a lid of red-brown sheet, and the turret with its gallery and mast.
-    const ridge = eaves + INWARD * 0.7, block = (a, b, y0, y1, half_) => { box(a, b, y0, y1, half_ - INWARD, -half_ - INWARD); back([[b, y0], [a, y0], [a, y1], [b, y1]], -half_ - INWARD); };
+    const ridge = eaves + RISE, block = (a, b, y0, y1, half_) => { box(a, b, y0, y1, half_ - INWARD, -half_ - INWARD); back([[b, y0], [a, y0], [a, y1], [b, y1]], -half_ - INWARD); };
     for (const [m, long] of CHIMNEYS) for (const s of [-1, 1]) {
       const u = from(s * m);
-      brick(CHIMNEY); block(u - long / 2, u + long / 2, ridge - 0.7, ridge + 1.15, 0.6);
+      brick(CHIMNEY); block(u - long / 2, u + long / 2, ridge - 0.9, ridge + 1.15, 0.6);
       paint(SHEET); block(u - long / 2 - 0.12, u + long / 2 + 0.12, ridge + 1.15, ridge + 1.25, 0.72);
     }
     // A spike with a ball where the hip of each end meets the ridge.
-    for (const u of [INWARD, L - INWARD]) { paint(GREEN); for (const [w, y0, y1] of [[0.07, -0.2, 0.6], [0.24, 0.6, 0.95], [0.07, 0.95, 1.35], [0.17, 1.35, 1.55], [0.035, 1.55, 2.6]]) block(u - w, u + w, ridge + y0, ridge + y1, w); }
+    for (const u of [INWARD, L - INWARD]) { paint(GREEN); for (const [w, y0, y1] of [[0.07, -0.4, 0.6], [0.24, 0.6, 0.95], [0.07, 0.95, 1.35], [0.17, 1.35, 1.55], [0.035, 1.55, 2.6]]) block(u - w, u + w, ridge + y0, ridge + y1, w); }
     const foot = ridge + 0.7, body = foot + 2.8, h = 1.1;
-    paint(SHEET); block(mid - 1.25, mid + 1.25, ridge - 1, foot, 1.25); block(mid - h + 0.1, mid + h - 0.1, foot, body, h - 0.1);
+    paint(SHEET); block(mid - 1.25, mid + 1.25, ridge - 1.4, foot, 1.25); block(mid - h + 0.1, mid + h - 0.1, foot, body, h - 0.1);
     for (const a of [-1, 1]) for (const o of [-1, 1]) { // posts at its corners, with spikes
       const x = mid + a * (h - 0.1), z = o * (h - 0.1) - INWARD, post = (w, y0, y1) => { box(x - w, x + w, y0, y1, z + w, z - w); back([[x + w, y0], [x - w, y0], [x - w, y1], [x + w, y1]], z - w); };
       paint(SHEET); post(0.17, foot, foot + 0.75); post(0.12, foot + 0.75, body); paint(GREEN); post(0.09, body + 0.12, body + 0.22); post(0.035, body + 0.22, body + 1.2);
@@ -180,13 +181,12 @@ export const BROSTROM = {
     lattice((a, b, y0, y1, o) => back([[mid + b, y0], [mid + a, y0], [mid + a, y1], [mid + b, y1]], -face - o - INWARD));
     for (const s of [-1, 1]) lattice((a, b, y0, y1, o) => { t.setNormal(pens.ux * s, 0, -pens.uy * s); const x = mid + s * (face + o), [p, q] = s > 0 ? [b, a] : [a, b]; pens.at(x, y0, p - INWARD); pens.at(x, y0, q - INWARD); pens.at(x, y1, q - INWARD); pens.at(x, y1, p - INWARD); t.quad(); });
   },
-  /** The walls to Oxhagsgatan, the yard and the north, not seen on any photo: the same windows and a plain oak door at each way in. `doors`: x, z, … of the house's doors, which stand on the ground before them. */
-  brostromPlain(pens, { doors = [] }, { L, ground, ax, ay, ux, uy }) {
-    const { brick, paint, flat, pane } = pens, { casement, edges, cellar } = parts(pens), n = Math.round(L / 4.2), ways = [];
-    for (let i = 0; i < doors.length; i += 2) {
-      const e = doors[i] - ax, s = -doors[i + 1] - ay, u = e * ux + s * uy;
-      if (Math.abs(e * uy - s * ux) < 1.5 && u > 1 && u < L - 1) ways.push(u);
-    }
+  /** The walls to Oxhagsgatan, the yard and the north, not seen on any photo: the same windows and a plain oak door at each way in. `doors`: x, z, … of the house's doors, which stand on the ground before them; `clear`: x, z and half the width of a tower on the wall, no window there. */
+  brostromPlain(pens, { doors = [], drop = 0, clear }, { L, ground: soil, ax, ay, ux, uy }) {
+    const { brick, paint, flat, pane } = pens, { casement, edges, cellar } = parts(pens), n = Math.round(L / 4.2), ways = [], ground = (s) => soil(s) + drop;
+    const along = (x, z) => (x - ax) * ux + (-z - ay) * uy, off = (x, z) => Math.abs((x - ax) * uy - (-z - ay) * ux);
+    for (let i = 0; i < doors.length; i += 2) { const u = along(doors[i], doors[i + 1]); if (off(doors[i], doors[i + 1]) < 1.5 && u > 1 && u < L - 1) ways.push(u); }
+    const tower = clear && off(clear[0], clear[1]) < clear[2] ? [along(clear[0], clear[1]), clear[2]] : [0, -9];
     ways.sort((a, b) => a - b);
     const low = Math.min(ground(0), ground(0.5), ground(1)) - 0.2;
     brick(BRICK); flat(0, L, PLINTH - 0.1, FRIEZE + 0.1, 0.02);
@@ -195,6 +195,7 @@ export const BROSTROM = {
     for (const u of ways) { const y = foot(u); paint(STONE); flat(u - 0.62, u + 0.62, low, y + 2.32, 0.05); paint(OAK); flat(u - 0.5, u + 0.5, y, y + 2.2, 0.06); pane(u - 0.34, u + 0.34, y + 1.1, y + 2.05, 0.07); }
     for (let i = 0; i < n; i++) {
       const u = ((i + 0.5) * L) / n, g = ground(u / L), door = ways.find((d) => Math.abs(d - u) < 1.6);
+      if (Math.abs(u - tower[0]) < tower[1] + 0.85) continue;
       if (g < 0.1 && door === undefined) cellar(u);
       for (const [y0, y1] of FLOORS) if (y0 > g + 0.15 && !(door !== undefined && y0 < foot(door) + 2.5)) casement(u, y0, y1);
     }

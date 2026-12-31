@@ -22,11 +22,11 @@ const round = (from, to, n, ...radii) => radii.flatMap((r, i) => Array.from({ le
 const tower = [{ ring: round(0, 330, 12, 1.9), h: ROOF, ground: 1, wall: '#9a6e60', brick: 1, cap: PALE, deck: '#a9968c', blind: 1, noPlant: 1 },
   ...[0, 60, 120, 180, 240, 300].map((a) => ({ ring: round(a, a + 34, 3, 1.95, 1.55), h: ROOF + 0.9, from: ROOF, wall: PALE, cap: PALE, deck: PALE, blind: 1, noPlant: 1 }))];
 const look = (art, more) => ({ style: LAMELLA, walls: ['#9a6e60'], brick: 1, joined: [8, 0.7, 4], felt: '#565f66', upright: '#9a6e60', plain: 1, sober: 1, stack: 0, soffit: '#b9b196', art, ...more });
-/** Walls that look this way, [east, north], with the windows of the front and nothing else; the wing along Oxhagsgatan is 30 cm less high. */
+/** Walls that look this way, [east, north], with the windows of the front, and plain doors where `doors` has them; the wing along Oxhagsgatan is 30 cm less high. */
 const plain = (to, more) => ({ kind: 'brostromPlain', to, ...more });
 
 export const LOOKS = {
-  brostromFront: look([{ kind: 'brostromFront', to: [0.88, 0.47], min: 100 }, { kind: 'brostromEnd', to: [0.47, -0.88], min: 25 }, plain([-0.88, -0.47]), plain([-0.44, 0.9]), plain([0.38, -0.92], { max: 20 })], { tower }),
+  brostromFront: look([{ kind: 'brostromFront', to: [0.88, 0.47], min: 100 }, { kind: 'brostromEnd', to: [0.47, -0.88], min: 25 }, plain([-0.88, -0.47]), plain([-0.44, 0.9], { clear: [...TOWER, 1.9] }), plain([0.38, -0.92], { max: 20 })], { tower }),
   brostromBack: look([[-0.96, -0.26], [0.47, -0.88], [0.96, 0.26], [-0.47, 0.88]].map((to) => plain(to, { drop: 0.3, min: 3, doors: BACK_DOORS }))),
 };
 
