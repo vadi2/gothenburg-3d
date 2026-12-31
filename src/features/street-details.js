@@ -32,6 +32,7 @@ import { MERGE_LINE } from '../core/road-width.js';
 import { offPath, onFoot } from './furniture.js';
 import { onBikeWay } from '../core/bike-ways.js';
 import { elbowRoom } from './elbow-room.js';
+import { frontGarden } from '../yards/front-gardens.js';
 import { cadParts } from './cad-parts.js';
 import { parkBikes, placeHoops } from './street-bikes.js';
 import { pathSign, pathSignFine, placePathSigns } from './street-path-signs.js';
@@ -414,6 +415,7 @@ const SIDE_STREETS = new Set(['residential', 'unclassified']), FLATS = new Set([
  * flats in a side street if they stand further back than one strip of slabs (k) and the map has no shop there, by the wall at x,z.
  */
 function hasGarden(streets, { ring, data }, p, k, x, z) {
+  if (frontGarden(x, z)) return true;
   if (Math.hypot(ring[0], ring[1]) <= SUBURBS) return false;
   return GARDENS.has(data?.c) || (SIDE_STREETS.has((p.street ?? p).cls) && k > 1 && FLATS.has(data?.c) && !streets.shops.near(x, z, SHOP).some((s) => Math.hypot(s[0] - x, s[1] - z) < SHOP));
 }
@@ -507,7 +509,11 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
 function framesOf(p, side) {
   const e0 = miter(p.xz, p.i / 2), e1 = miter(p.xz, p.i / 2 + 1);
   const lerp = (a, b, t) => a + (b - a) * t;
-  return (t) => [lerp(p.ax, p.bx, t), lerp(p.az, p.bz, t), side * lerp(e0[0], e1[0], t), side * lerp(e0[1], e1[1], t)];
+  const [f0, f1] = p.flare ?? [0, 0]; // where the street gets narrower, the point moves instead of the kerb: all that is laid along it follows
+  return (t) => {
+    const ex = side * lerp(e0[0], e1[0], t), ez = side * lerp(e0[1], e1[1], t), more = lerp(f0, f1, t);
+    return [lerp(p.ax, p.bx, t) + ex * more, lerp(p.az, p.bz, t) + ez * more, ex, ez];
+  };
 }
 
 /**
@@ -662,7 +668,14 @@ function stateBeyond(ctx, streets, crossings, p, side, end) {
   if (q) return sideState(ctx, streets, crossings, q, ...framesOf(q, side)(end ? Math.min(0.02 / q.len, 0.5) : 1 - Math.min(0.02 / q.len, 0.5)));
   const x = end ? p.bx : p.ax, z = end ? p.bz : p.az, out = end ? 1 : -1;
   const arm = streets.armsAt(x, z).find((a) => a.p !== p && a.p.kerb && (a.ux * p.ux + a.uz * p.uz) * out > 0.9995); // where it turns, bend() slopes on the outside; on the inside the two lie over each other
-  return arm ? sideState(ctx, streets, crossings, arm.p, x + arm.ux * 0.1, z + arm.uz * 0.1, -arm.uz * side * out, arm.ux * side * out) : NONE;
+  return arm ? sideAt(ctx, streets, crossings, arm, x, z, -arm.uz * side * out, arm.ux * side * out) : NONE;
+}
+/** How much wider than hw the street is where this arm begins, at x,z: on a slope to another width. */
+const moreAt = ({ p, ux, uz }) => p.flare?.[ux * p.ux + uz * p.uz > 0 ? 0 : 1] ?? 0;
+/** What stands beside an arm just where it begins, at x,z. */
+function sideAt(ctx, streets, crossings, arm, x, z, ex, ez) {
+  const more = moreAt(arm);
+  return sideState(ctx, streets, crossings, arm.p, x + arm.ux * 0.1 + ex * more, z + arm.uz * 0.1 + ez * more, ex, ez);
 }
 
 /**
@@ -859,9 +872,9 @@ function bend(ctx, streets, crossings, p, x, z, out) {
   if (!found) return;
   const next = found.a, gap = found.turn - Math.PI, q = next.p;
   if (gap < 0.03 || gap > 1.75 || q.xz === p.xz || q.setts || !q.kerb) return;
-  const side = ({ p: s, ux, uz }, ex, ez) => {
-    const st = sideState(ctx, streets, crossings, s, x + ux * 0.1, z + uz * 0.1, ex, ez), kind = st & 3, low = kind === DROPPED;
-    return { kind, open: !!(st & OPEN), hw: s.hw, ky: low ? DROP_Y + 0.01 : KERB_Y, py: low ? DROP_Y : PAVE_Y, width: kind === KERB_ONLY ? 0 : paveW(s, ex, ez) + (st >> 3) * STEP_W };
+  const side = (arm, ex, ez) => {
+    const s = arm.p, st = sideAt(ctx, streets, crossings, arm, x, z, ex, ez), kind = st & 3, low = kind === DROPPED;
+    return { kind, open: !!(st & OPEN), hw: s.hw + moreAt(arm), ky: low ? DROP_Y + 0.01 : KERB_Y, py: low ? DROP_Y : PAVE_Y, width: kind === KERB_ONLY ? 0 : paveW(s, ex, ez) + (st >> 3) * STEP_W };
   };
   const a = side(me, -me.uz, me.ux), b = side(next, next.uz, -next.ux);
   if (a.kind === NONE || b.kind === NONE) return;

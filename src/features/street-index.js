@@ -76,8 +76,9 @@ function* indexStreets(segments, bridges, corners) {
         if (kind === CYCLE && onWalk((ax + bx) / 2, (az + bz) / 2)) { from += len; continue; } // there it has no asphalt or paint of its own, see roads.js
         const half = taper ? (taper.halves[i / 2] + taper.halves[i / 2 + 1]) / 2 : hw;
         const p = Object.assign(new Piece(ax, az, bx, bz, len, (bx - ax) / len, (bz - az) / len, half, from), { kind, xz, i, cls: s.c, id: count, ramp, lines: taper?.lines[i / 2] ?? lines, lanes: taper?.lanes[i / 2] ?? lanes, driven: taper && driven ? { at: driven.at.map((d) => d * half / hw), w: driven.w * half / hw } : driven, ow: s.ow ?? 0, setts, stone: !!setts || !!carriagewayRed(s), shared: sharedStreet(s), wide: kind === MAJOR && WIDE.has(s.n) });
+        if (taper) p.flare = [taper.halves[i / 2] - half, taper.halves[i / 2 + 1] - half]; // how much wider than hw it is at both ends, to each side
         if (taper) { const n = (k) => taper.lanes[k]?.lanes ?? p.lanes?.lanes; p.newLanes = n(i / 2 - 1) !== p.lanes?.lanes; p.lastLanes = n(i / 2 + 1) !== p.lanes?.lanes; }
-        for (const [c, k, o] of round.get(s) ?? []) if (o.i === i / 2 + (o.dir > 0 ? 0 : 1)) { // t: the share of it where its straight kerb begins, or ends if atEnd
+        for (const [c, k, o] of round.get(s) ?? []) if ((taper ? taper.index[o.i] : o.i) === i / 2 + (o.dir > 0 ? 0 : 1)) { // t: the share of it where its straight kerb begins, or ends if atEnd
           const lean = (e) => o.side * half * (e[0] * p.ux + e[1] * p.uz), l0 = lean(miter(xz, i / 2)), l1 = lean(miter(xz, i / 2 + 1)); // m that its edge is ahead of its middle at both ends, where the street bends
           const t = Math.min(1, Math.max(0, ((o.dir > 0 ? o.to : len - o.to) - l0) / (len + l1 - l0)));
           c.pieces[k] = p;
@@ -94,7 +95,8 @@ function* indexStreets(segments, bridges, corners) {
           walkGrid.insert(p, Math.min(ax, bx) - hw, Math.min(az, bz) - hw, Math.max(ax, bx) + hw, Math.max(az, bz) + hw);
           continue;
         }
-        grid.insert(p, Math.min(ax, bx) - half, Math.min(az, bz) - half, Math.max(ax, bx) + half, Math.max(az, bz) + half);
+        const most = half + Math.max(0, ...p.flare ?? []);
+        grid.insert(p, Math.min(ax, bx) - most, Math.min(az, bz) - most, Math.max(ax, bx) + most, Math.max(az, bz) + most);
         if (s.c === 'layby') bays.push(p);
         p.deck = k >= ground && !!bridges.deckUnder((ax + bx) / 2, (az + bz) / 2); // the low runs hold those on the ground once more
         if (s.sunk || k >= ground) continue;
@@ -128,7 +130,8 @@ function* indexStreets(segments, bridges, corners) {
     covering(x, z, mask, inset = 0, but = null, round = true) {
       for (const p of grid.at(x, z)) {
         if (!(mask & (1 << p.kind)) || (but && p.xz === but.xz)) continue;
-        const r = p.hw - inset;
+        if (p.flare && pastJoint(p, x, z)) continue;
+        const r = halfOf(p, x, z) - inset;
         if (distSq(p, x, z) < r * r) return p;
       }
       return (round && mask & M_MAJOR && this.cornerAt(x, z, inset)?.pieces[0]) || null;
@@ -210,6 +213,19 @@ export function bareSide(p, x, z, ex, ez) {
 }
 export function along(p, x, z) {
   return Math.max(0, Math.min(p.len, (x - p.ax) * p.ux + (z - p.az) * p.uz));
+}
+/** Half the width of piece p beside x,z: hw, but on a slope to another width what it is there. */
+function halfOf(p, x, z) {
+  if (!p.flare) return p.hw;
+  const t = along(p, x, z) / p.len;
+  return p.hw + p.flare[0] * (1 - t) + p.flare[1] * t;
+}
+/** Does x,z lie beyond an end of p where the street goes on in its next piece? On a slope that one is narrower or wider: it says itself how far it reaches. Not in the wedge outside a bend, which is beside neither. */
+function pastJoint(p, x, z) {
+  const t = (x - p.ax) * p.ux + (z - p.az) * p.uz, k = t < 0 ? p.i - 2 : p.i + 4; // k: the far end of that next piece
+  if ((t >= 0 && t <= p.len) || k < 0 || k >= p.xz.length) return false;
+  const ex = t < 0 ? p.ax : p.bx, ez = t < 0 ? p.az : p.bz;
+  return (x - ex) * (p.xz[k] - ex) + (z - ez) * (p.xz[k + 1] - ez) > 0;
 }
 function distSq(p, x, z) {
   const t = along(p, x, z), dx = p.ax + p.ux * t - x, dz = p.az + p.uz * t - z;
