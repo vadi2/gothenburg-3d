@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/extract_overture.py data-raw land land_cover land_use
        python3 -I pipeline/build_trees.py data-raw public/data
 
 Writes trees.json and its packed twin trees.bin:
-  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple", "poplar" (by hand: HORNBEAMS, MAPLES, POPLARS) | "pollard", "low", "gean", "lime", "avenue" (ROWS) | "old" (ANCIENT) | "willow" (WILLOWS) | "alder" (at the very edge of water: alders(), RIVERSIDE) | "quay" (QUAY) | "bank" (KINDS in small_parks.py) | "any" (not mapped)
+  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple", "poplar" (by hand: HORNBEAMS, MAPLES, POPLARS) | "pollard", "low", "gean", "lime", "avenue" (ROWS) | "old" (ANCIENT) | "willow" (WILLOWS) | "smallwillow" (GOLDEN) | "alder" (at the very edge of water: alders(), RIVERSIDE) | "quay" (QUAY) | "bank" (KINDS in small_parks.py) | "any" (not mapped)
   woods: [{r: rings}]               forest and wood, which are only partly mapped tree by tree. After the mapped ones come
                                     those that only satellites have seen (ESA WorldCover 2021, 10 m), see seen_from_space()
 Mapped tree rows become single trees where nobody has drawn those one by one.
@@ -139,8 +139,12 @@ ANCIENT += [(1487.5, -1062), (1491.5, -1064), (1496.3, -1064.5), (1501.8, -1061.
 CHURCH = [(-300.5, -551.6), (-316.4, -589.8), (-304.8, -587.6), (-293.2, -584.4), (-283.6, -577.6), (-303.2, -578)]
 ANCIENT += CHURCH
 ANCIENT += [(555.2, -253.2), (430, -396)]  # two on the lawns of Trädgårdsföreningen, crowns of 10 to 14 m in that photo; low in the canopy map too
+# Its fence to Nya Allén, where the crowns close in that photo and the canopy map has next to none, so that the belt was left open
+ANCIENT += [(627, -187), (621.5, -192.5), (619.6, -198.4), (613.6, -202.4), (608.3, -199.7)]
 # Göteborgs moské: two old weeping willows outside the fence, wide, with several thick leaning limbs, about as high as the hall's dome
 WILLOWS = [(-1332.4, 818.4), (-1351.2, 799.6)]  # as surveyed
+# Trädgårdsföreningen, beside the round fountain: a golden weeping willow, its crown 10 m across in the city's photo of 2025
+GOLDEN = [(469.8, -275.6)]
 # Plaskis: six limes behind the low rail on the long side of the pool, 8.7 m apart
 LIMES = [(-2793.1 + 6.33 * i, -2382 - 5.96 * i) for i in range(6)]
 # The canal's south side at Drottningtorget: 13 limes 1.5 m from the edge of the quay, among the parked bicycles; the map has them up to 1.4 m further inland, on the
@@ -308,11 +312,11 @@ def main(raw, out):
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not any(g.contains(shapely.Point(p)) for g in THICKETS)]))
     here = shapely.MultiPoint(LIMES + ANCIENT)
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.dwithin(shapely.Point(p), 4)]))
-    here = shapely.MultiPoint(WILLOWS)
+    here = shapely.MultiPoint(WILLOWS + GOLDEN)
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.dwithin(shapely.Point(p), 5)]))
     here = shapely.MultiPoint(CHERRIES).buffer(2.9).union(TRAINED)
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.contains(shapely.Point(p))]))
-    pts += PINES + OLD + LIMES + ANCIENT + YARD + CHERRIES + WILLOWS; kinds += ["pine"] * len(PINES) + ["broad"] * (len(OLD) + len(LIMES)) + ["old"] * len(ANCIENT) + ["birch"] * len(YARD) + ["cherry"] * len(CHERRIES) + ["willow"] * len(WILLOWS)
+    pts += PINES + OLD + LIMES + ANCIENT + YARD + CHERRIES + WILLOWS + GOLDEN; kinds += ["pine"] * len(PINES) + ["broad"] * (len(OLD) + len(LIMES)) + ["old"] * len(ANCIENT) + ["birch"] * len(YARD) + ["cherry"] * len(CHERRIES) + ["willow"] * len(WILLOWS) + ["smallwillow"] * len(GOLDEN)
 
     bank = alders(out) + RIVERSIDE  # in the place of what is mapped right beside them
     here = shapely.MultiPoint(bank)
