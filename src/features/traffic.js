@@ -226,8 +226,8 @@ export default {
     }
     /** Is somebody beside v in that lane, or would have to brake hard for it? A car that comes up fast needs more room. */
     function taken(v, side) {
-      const beside = (l, start) => l.vehicles.some((o) => { // start: metres from v to the beginning of l
-        if (o === v || o.side !== side) return false;
+      const beside = (l, start, all = false) => l.vehicles.some((o) => { // start: metres from v to the beginning of l; all: whatever lane they are in
+        if (o === v || (o.side !== side && !all)) return false;
         const d = start + o.s, closing = Math.max(0, (d < 0 ? 1 : -1) * (o.speed - v.speed));
         return Math.abs(d) < (o.type.length + v.type.length) / 2 + 9 + closing * closing / 4;
       });
@@ -235,7 +235,14 @@ export default {
       if (!v.lane.highway) return false;
       // Also on the pieces of road before and after this one, or two who are side by side where they meet change places through each other.
       let d = v.lane.length - v.s;
-      for (const l of v.route) { if (!l.highway || d > BESIDE_US) break; if (beside(l, d)) return true; d += l.length; }
+      const joins = (l) => l.lanes && l.to.in.some((m) => m.ramp && m !== l && rampSide(m) === side && beside(m, d - m.length, true)); // a ramp that comes into that lane at the end of l, d metres on
+      if (d < BESIDE_US && joins(v.lane)) return true;
+      for (const l of v.route) {
+        if (!l.highway || d > BESIDE_US) break;
+        if (beside(l, d)) return true;
+        d += l.length;
+        if (d < BESIDE_US && joins(l)) return true;
+      }
       const behind = (l, d) => d < BESIDE_US && l.from.in.some((m) => m.highway && (beside(m, -d - m.length) || behind(m, d + m.length)));
       return behind(v.lane, v.s);
     }
@@ -297,15 +304,7 @@ export default {
       inFront(v, out);
       // Where the road ahead forks, those on the other branch are in the way for as long as they are not clear of ours.
       for (let k = -1, n = v.lane, d = -v.s; n && d < (n.highway ? TAPER : MERGE); d += n.length, n = v.route[++k]) {
-        if (n.from.out.length > 1) for (const m of n.from.out) if (m !== n && m !== n.reverse && !m.highway === !n.highway) for (let i = m.vehicles.length - 1; i >= 0; i--) {
-          const o = m.vehicles[i], tail = o.s - o.type.length / 2, gap = d + tail - v.type.length / 2;
-          if (tail > 40) break;
-          if (o === v || d + o.s <= 0 || gap >= out.gap || o.heading === null) continue;
-          const p = pointOnLane(n, Math.max(0, tail), n.highway ? laneOffset(v) + v.lane.offset - n.offset : offsetOn(v, n), BESIDE), h = Math.max(0, tail) - o.s; // our way, beside its tail
-          const x = o.x + Math.sin(o.heading) * h - p.x, z = o.z + Math.cos(o.heading) * h - p.z;
-          if (Math.abs(x * p.dz - z * p.dx) > (o.type.width + v.type.width) / 2 + 0.15 || Math.abs(x * p.dx + z * p.dz) > 4) continue; // the second: a branch may lead back the way we came
-          out.gap = gap; out.speed = o.speed; out.who = o;
-        }
+        if (n.from.out.length > 1) for (const m of n.from.out) if (m !== n && m !== n.reverse && !m.highway === !n.highway) onBranch(v, m, 0, k, d, out);
       }
       // Where a ramp or a second carriageway joins a highway, one after the other: whoever is nearer to the joint is in front of the rest.
       let l = v.lane, d = l.length - v.s;
@@ -323,6 +322,21 @@ export default {
           }
         }
       }
+    }
+    /** Those on m, a branch that is not ours, up to 40 m from the fork; start: metres from there to m; our branch begins d metres ahead, at place k of our route. Motorways fork in pieces of a few metres: also on those behind it. */
+    function onBranch(v, m, start, k, d, out) {
+      for (let i = m.vehicles.length - 1; i >= 0; i--) {
+        const o = m.vehicles[i], tail = start + o.s - o.type.length / 2, gap = d + tail - v.type.length / 2;
+        if (tail > 40) return;
+        if (o === v || d + start + o.s <= 0 || gap >= out.gap || o.heading === null) continue;
+        let n = v.route[k] ?? v.lane, s = Math.max(0, tail);
+        for (let j = k + 1; n.highway && s > n.length && v.route[j]?.highway; j++) { s -= n.length; n = v.route[j]; }
+        const p = pointOnLane(n, s, n.highway ? laneOffset(v) + v.lane.offset - n.offset : offsetOn(v, n), BESIDE), h = Math.max(0, tail) - start - o.s; // our way, beside its tail
+        const x = o.x + Math.sin(o.heading) * h - p.x, z = o.z + Math.cos(o.heading) * h - p.z;
+        if (Math.abs(x * p.dz - z * p.dx) > (o.type.width + v.type.width) / 2 + 0.15 || Math.abs(x * p.dx + z * p.dz) > 4) continue; // the second: a branch may lead back the way we came
+        out.gap = gap; out.speed = o.speed; out.who = o;
+      }
+      if (m.highway && start + m.length < 40) for (const l of m.to.out) if (l.highway && l !== v.lane && !v.route.includes(l)) onBranch(v, l, start + m.length, k, d, out);
     }
     /** Two carriageways become one: -1 for the left one, 1 for the right one, 0 where there is no such thing at the end of l. */
     function joinSide(l) {
@@ -1371,7 +1385,7 @@ function wayAcross(from, to, v) {
   return wayAlong([from, ...v.route.slice(next, v.route.indexOf(to, next) + 1)], v);
 }
 function wayAlong(lanes, v) {
-  const from = lanes[0], to = lanes.at(-1), side = to.wide || from.wide ? v.side || (v.looks < 0.5 ? 0.5 : -0.5) : 0; // from the middle there are two ways on, see sideOn
+  const from = lanes[0], to = lanes.at(-1), side = lanes.some((l) => l.wide) ? v.side || (v.looks < 0.5 ? 0.5 : -0.5) : 0; // from the middle there are two ways on, see sideOn
   const known = (from.ways ??= []).find((w) => w.side === side && w.lanes.length === lanes.length && w.lanes.every((l, i) => l === lanes[i]));
   if (known) return known;
   const p = {}, pts = [], at = []; // at: metres along the way
@@ -1388,7 +1402,7 @@ function wayAlong(lanes, v) {
 }
 /** Do two ways over a crossing merge or come so close that only one vehicle can go at a time? big: one of them is a bus or lorry. */
 function meet(a, b, big) {
-  if (a.to === b.to || a.lanes.some((l, i) => i && !l.wide && l !== a.to && b.lanes.includes(l))) return true; // the second: both take the same short piece in the middle
+  if (a.to === b.to) return true;
   let near = a.meets.get(b);
   if (near === undefined) {
     near = Infinity;
