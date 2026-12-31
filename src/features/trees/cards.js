@@ -87,6 +87,18 @@ export const CARD_LEAVES = leavesFrom('uCards');
 /** The same on the crowns of above.js, whose own pictures are three times as coarse: their shader has the upright ones as uUpright. */
 export const ABOVE_LEAVES = leavesFrom('uUpright');
 
+/**
+ * There the stem is as smooth as clay too: the photographed bark goes over it, the same as on the full model. Only over the stem, on limbs it would run across them.
+ * Goes at the end of cardFragment() for the upright pictures; needs vMetres and the library's bark().
+ */
+export const CARD_BARK = `
+  vec2 barkX = dFdx(vMetres.xy), barkY = dFdy(vMetres.xy);
+  float barked = photoOn * smoothstep(0.9, 0.45, min(px.x, px.y)) * smoothstep(1.0, 0.6, abs(vMetres.x)) * smoothstep(1.0, 1.06, tone.r / max(tone.g, 1e-3)); // bark has more red than green
+  if (barked > 0.0 && (vKind < 0.5 || vKind > 1.5)) { // not the white of a birch
+    Photo b = bark(vMetres.xy + vMetres.z, barkX, barkY);
+    diffuseColor.rgb *= mix(vec3(1.0), b.tint * b.occlusion, barked);
+  }`;
+
 /** The sun as the picture has it, in the place of what the normal gave. Against the sun, leaves glow yellower. */
 export const CARD_SUN = `#include <lights_fragment_end>
   #ifdef SUN_COLOR
