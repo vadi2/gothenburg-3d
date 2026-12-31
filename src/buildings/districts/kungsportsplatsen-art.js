@@ -1,14 +1,5 @@
-// Pieces of front read off two photos (docs/reference/moat-bridge-and-vasaplatsen.md): the chequered slope by Kungsportsplatsen, and the windows of the brick house at Parkgatan and Erik Dahlbergsgatan.
+// Pieces of front read off a photo (docs/reference/moat-bridge-and-vasaplatsen.md): the windows of the brick house at Parkgatan and Erik Dahlbergsgatan.
 export const CHECKS = {
-  /** Small checks in `hex` over the steep lower slope of a roof with a `skirt`, whose sheet starts `over` metres out from the wall and 0.2 m under its top, and ends `inset` metres in and `rise` metres up. */
-  checks({ t, at: put, nx, ny, paint }, { hex, inset, rise, over, size = 0.5 }, { L, eaves }) {
-    const run = inset + over, up = rise + 0.2, m = Math.round(up / size), h = up / m, l = Math.hypot(run, up), n = Math.round((L + 2 * over) / size), w = (L + 2 * over) / n, out = (y) => over + 0.03 - (run * y) / up;
-    paint(hex); t.setNormal((nx * up) / l, run / l, (-ny * up) / l);
-    for (let k = 0; k < m; k++) for (let i = k % 2; i < n; i += 2) {
-      const y0 = k * h, y1 = y0 + h, edge = (run * y1) / up, a = Math.max(i * w, edge) - over, b = Math.min((i + 1) * w, L + 2 * over - edge) - over; if (b - a < 0.1) continue; // the slope runs in at its corners
-      for (const [u, y] of [[a, y0], [b, y0], [b, y1], [a, y1]]) put(u, eaves - 0.2 + y, out(y)); t.quad();
-    }
-  },
   /** On floor `floor` two windows and two make pairs with round tops under one stepped arch of brick, a chequered field with a round pale stone between; `pairs`: the first window of each, from 0; before each a black balcony of bulging iron. */
   paired({ paint, brick, quad, flat, pane, box }, { hex, rings, frame, light, dark, iron, floor, pairs }, { L, eaves, floors, bays }) {
     const g0 = Math.min(4, (eaves / floors) * 1.25), fh = (eaves - g0) / (floors - 1), y = g0 + (floor - 1) * fh, bay = L / bays, N = 12, R = 1.4, S = y + 1.95, sill = y + 0.35, half = 0.52;
