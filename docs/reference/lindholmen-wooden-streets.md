@@ -1,6 +1,6 @@
 # Wooden Lindholmen: Slottsberget's lanes, Förmansgatan, Aftonstjärnan (T43, T16, T46, T01)
 
-Source: [lindholmsplatsen-report], the city's report on what new offices would do to the view of old Lindholmen, 18 June 2024. Fifteen of its photos, all from January 2024, most in thin snow and low sun, two on a wet grey day, with a map of the viewpoints (its page 36).
+Sources: [slottsberget-lane], April 2025, for Plåtslagaregatan; for all the rest [lindholmsplatsen-report], the city's report on what new offices would do to the view of old Lindholmen, 18 June 2024. Fifteen of its photos, all from January 2024, most in thin snow and low sun, two on a wet grey day, with a map of the viewpoints (its page 36).
 The map was laid over the outlines in the game's data and fits to about 5 m. **Seen** unless marked: (w) = written there, (a) = assumed. White transparent towers in some views are only planned: leave them out.
 *Game* = Standard on 7d0ab112, at 13:00; the first two views and the one on Förmansgatan again on 5e39bdfd (since #1375 the city's survey gives this area garden walls, but no fences). Colours in shade are bluish; those in sun are marked.
 
@@ -8,7 +8,7 @@ The map was laid over the outlines in the game's data and fits to about 5 m. **S
 and there are picket fences before many of the houses, while the game has none.**
 
 **Built since** (T43; what is called *Game* below is from before): Slottsberget's houses in their own colours, roofs and window frames, the glazed porch of the pink house (set back 1.4 m: the game's lane is wider), the fences along the lane; on Förmansgatan and round it
-windows in pairs with the low row under the eaves, porches to the yard, the small gable, red sheds, the pale green fence; Aftonstjärnan with its tower, the red fences on Gjutaregatan, the house with the mansard gable on Bonnabacken.
+windows in pairs with the low row under the eaves, porches to the yard, the small gable, red sheds, the pale green fence; Aftonstjärnan with its tower, the red fences on Gjutaregatan, a mansard on Bonnabacken (on the wrong house, see there).
 Still open: the strip of garden behind the pale green fence, the triangle of grass on Bonnabacken, the long stair at Plejadgatan (its bank has its brush and evergreen now, T02).
 
 ## Slottsberget, the lane on top (z about 312, x -2230 to -2155)
@@ -59,11 +59,24 @@ Seen from -2141,160 facing yaw 117, and across Lindholmstorget from about -2128,
 **Lindholmstorget** is a playground and garden, not a lawn: reddish brown gravel `#846e60`, a climbing tower of brown wood, stumps and logs to walk on, tables with benches, tall clumps of ornamental grass, a bench with red-brown slats, thick bushes all round. East of it the block of flats (-2065,215): pale boards (a), and a **high mansard roof that comes down on the short side too**, dark red sheet `#532125`.
 *Game*: open lawn with daisies, a swing, a few small trees; the block has a low roof.
 
+## Plåtslagaregatan from the square, April 2025 (row 335)
+Photo [slottsberget-lane], first filed under Slottsberget; it is this lane. It stands near -2087,55 facing yaw 52 (a), `fov=50`: Karlatornet at the end of the lane, and the mansard house, the tree and the green fence are those of the report's photo below. Standard only, on 39cc13fd9.
+| House | Real | *Game* |
+|---|---|---|
+| **Left, (-2080,40)** | **Boards in light grey, upright, with cover strips; white windows** with a slim sill and a small ledge over them, two rows of four or more along the lane; between lane and boards **a foot of rough brown-grey granite**, up to the height of a man (a), with small cellar windows in pale plastered surrounds. White gutter and downpipe. Its end to the square carries **the mansard**, and its roof is red sheet (aerial photo of 2025) | white, dark red window frames, a plain gable, a smooth grey foot of half a metre, a porch with stairs to the lane |
+| Between it and the next | a **dark red wall of upright planks**, higher than a man (a) | nothing |
+| **Behind it, (-2067,25)** | **yellow boards**, `#d9ae5c` in sun, two rows of windows along the lane, a plain saddle roof of red tiles (aerial photos of 2021 and 2025), a white eaves board | cream-grey with the mansard roof that belongs to its neighbour |
+| **Right, (-2066,52)** | upright boards in a **pale pinkish white**, dark windows, small ones under the eaves, red-orange tiles, a brick-red chimney | white, dark red frames; form, porches and tiles about right |
+| Its garden towards the square | a **dark green picket fence**, about 1.2 m, along the pavement (a), a fruit tree in white flower, bushes against the wall | slabs and asphalt up to the wall |
+
+Pavement on the right only, dark asphalt behind a low granite kerb. *Game*: large slabs.
+
 ## Bonnabacken (-2110,69 facing yaw 52)
+**Corrected on 31 December:** this page had the mansard on the wrong house, and the game followed it: in `HOUSES` in `src/buildings/districts/skatberget.js` the look `workersMansard` stands at -2067,-25 and belongs at -2080,-40 (north is plus there); `MANSARD` in the same file only places the doors. The photo was looked at again beside [slottsberget-lane] and the aerial photos.
 - In the fork of the two streets a **triangle of grass** with a young tree, a round bench round a tree, a trodden path across it, red fence behind. *Game*: paved with slabs, cars.
 - Left (-2096,26, a): cream boards, two floors, two brick chimneys, small windows under the eaves here too, a part built out to full height with its own roof. *Game*: dark red.
-- Middle (-2067,25, a): cream-grey boards, `#a89e8c` in half shade, gable to the square with a **mansard roof** (steep below, flat above), two small windows in the top of the gable, white corners. *Game*: white, plain gable.
-- Right a long house of two floors with cream boards, small windows under the eaves and two chimneys, and nearest a pale grey one; clipped lime trees, dark green and red fences.
+- Middle **(-2080,40)**: cream-grey boards, `#a89e8c` in half shade, gable to the square with a **mansard roof** (steep below, flat above) edged in red, two small windows in the top of the gable and two larger ones below, white frames, white corners. Left of it a low yellow part with a lean-to roof, against the yellow house (-2067,25). *Game*: white, plain gable; the mansard sits on (-2067,25).
+- Right a long house (-2066,52) of two floors with cream boards, small windows under the eaves and two chimneys, a small pale shed before it, and nearest a pale grey one; clipped lime trees, a dark green fence before the long house, red fences on the left.
 - Karlatornet stands just over the mansard house. In the game it stands in the gap to the right of it.
 
 ## Gjutaregatan and Aftonstjärnan (-2042,-28 facing yaw 163)
