@@ -1,13 +1,14 @@
 // What stands in four yards in Sandarna and Majorna (T39): the broad steps to sit on and the ledges under the blasted rock, the cloth and the parasols in the care home's yard, the garden house behind the wall by the
-// slip road, and the loader in the materials yard. Where: src/yards/sandarna-yards.js; how high they are, is a guess.
-import { ConeGeometry, CylinderGeometry, Mesh, MeshLambertMaterial } from 'three';
+// slip road, the glass house in a yard by Bruksgatan, and the loader in the materials yard. Where: src/yards/sandarna-yards.js; how high they are, is a guess.
+import { ConeGeometry, CylinderGeometry, ExtrudeGeometry, Mesh, MeshLambertMaterial, Shape, Vector2 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { kit, loader } from '../yards/machines.js';
+import { GLASS_HOUSE } from '../yards/linnefabriken-yards.js';
 import { ARBOUR, CLOTH, LEDGES, PARASOLS, SANDARNA_LOADER, SEATS } from '../yards/sandarna-yards.js';
 
 const SEEN = 420; // m: from how far away they are drawn
-const CAST = '#aaa79d', LEDGE = '#b9b5a8', STEEL = '#6f7476', LINEN = '#d9d8d2', CREAM = '#d8c7a8', TIMBER = '#6d5a47', TILES = '#4b4a4a', TABLE = '#9a8468';
+const CAST = '#aaa79d', LEDGE = '#b9b5a8', STEEL = '#6f7476', LINEN = '#d9d8d2', CREAM = '#d8c7a8', TIMBER = '#6d5a47', TILES = '#4b4a4a', TABLE = '#9a8468', PANES = '#8ea3aa', BARS = '#3c4144';
 
 function seats(ctx) {
   const { at: [x, z], along: [ax, az], long, deep, high, n } = SEATS, k = kit(x, 0, z, Math.atan2(ax, az)); // z of the frame along the steps, -x up the slope
@@ -51,6 +52,17 @@ function arbour(ctx) {
   k.block(ctx, -b, -a, b, a);
   return k.parts;
 }
+/** A small glass house in dark bars, its ridge to the south. How high it is, is a guess. */
+function glassHouse(ctx) {
+  const [x, z, w, l] = GLASS_HOUSE, k = kit(x, ctx.heightAt(x, z), z, 0), eaves = 2, top = 3, bays = 5;
+  const front = (grow, foot) => new Shape([[-w / 2 - grow, foot], [w / 2 + grow, foot], [w / 2 + grow, eaves], [0, top + grow], [-w / 2 - grow, eaves]].map(([u, v]) => new Vector2(u, v)));
+  const slab = (grow, foot, from, long, col) => k.part(new ExtrudeGeometry(front(grow, foot), { depth: long, bevelEnabled: false }).translate(0, 0, from), col);
+  slab(0, -0.3, -l / 2, l, PANES);
+  for (let i = 0; i <= bays; i++) slab(0.03, -0.3, -l / 2 + (i * (l + 0.06)) / bays - 0.06, 0.06, BARS); // a hoop of bars round each bay
+  k.box(w + 0.08, 0.6, l + 0.08, 0, 0, 0, BARS); // the plinth
+  k.block(ctx, -w / 2, -l / 2, w / 2, l / 2);
+  return k.parts;
+}
 const machine = (ctx) => { const [x, z, turn] = SANDARNA_LOADER, k = kit(x, ctx.heightAt(x, z), z, turn, 0.75); loader(ctx, k); return k.parts; };
 
 export default {
@@ -59,7 +71,7 @@ export default {
   init(ctx) {
     const material = new MeshLambertMaterial({ vertexColors: true, name: 'sandarna-yards' }), concrete = new MeshLambertMaterial({ vertexColors: true, name: 'sandarna-concrete' }), meshes = [];
     ctx.materials?.cover(concrete, 'concrete');
-    for (const [name, make] of Object.entries({ 'rock-yard': (c) => [...seats(c), ...ledges(c)], 'care-yard': shades, arbour, loader: machine })) {
+    for (const [name, make] of Object.entries({ 'rock-yard': (c) => [...seats(c), ...ledges(c)], 'care-yard': shades, arbour, 'glass-house': glassHouse, loader: machine })) {
       const parts = make(ctx).map((g) => (g.index ? g.toNonIndexed() : g)), mesh = new Mesh(mergeGeometries(parts), name === 'rock-yard' ? concrete : material);
       mesh.name = `sandarna-${name}`;
       mesh.castShadow = mesh.receiveShadow = true;

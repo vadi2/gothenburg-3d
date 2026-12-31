@@ -96,6 +96,8 @@ SEEN = [
     {"ends": [(2393.1, 594.7), (2394.8, 637.0)], "at": {(2394.8, 635.9): (2394.8, 633.0), (2394.8, 637.0): (2394.8, 634.0)}},
     # the lane through the brewery's yard, through the middle of both gates (src/features/landmarks/lyckholms.js)
     {"ends": [(1885.7, 2040.9), (1889.3, 2195.0)], "at": {(1885.0, 2163.5): (1884.5, 2163.0), (1886.4, 2176.1): (1887.7, 2176.1)}, "w": 37},
+    # the railway's store by Malmsjögatan: open gravel with bundles of rails, no lane across it (T28, src/yards/rail-store.js)
+    {"ends": [(2893.2, -2015.7), (2825.8, -1997.3)], "drop": True},
     # an aisle on the roof of a parking deck in Högsbo, drawn on the ground under it
     {"ends": [(-2181.8, 4228.0), (-2159.3, 4172.6)], "drop": True},
     # Högsbo sjukhus: the lane north of the row of cars, between their bonnets and the kerb of the car park
