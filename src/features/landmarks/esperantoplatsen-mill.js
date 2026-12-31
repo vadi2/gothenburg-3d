@@ -1,0 +1,175 @@
+// Esperantoplatsen 7-9: store and office of the Rosenlund spinning mill, 1849-59, all that is left of the factory. Bare yellow brick, green windows, small attic windows under the eaves, a tiled roof with two gables.
+// Outline and height are the city's base map, the roof is read off its aerial photos of 2021, 2023 and 2025, the bays off photographs of the street side, the east end and the yard: good to half a metre or so.
+// Guesses: the long side to the west and the south end, which no photograph shows, have the windows of the yard; the hatches in the two gables, which are seen from the air only. See docs/reference/esperantoplatsen.md.
+// Local frame: x along the street side from west to east, z towards the yard, y = 0 the paving round the house, which rises 0.7 m along it.
+import { paint } from '../../core/landmark-kit.js';
+import { along, DOWN, field, ledge, moved, range, UP } from './boards.js';
+import { at, eaves, edges, LIT } from './facade.js';
+import { rod } from './on-wall.js';
+import { shrub } from './planters.js';
+
+const BRICK = paint('#a3916f', 'brick'), HEAD = paint('#a08a63', 0), STONE = paint('#b7b1a3', 'granite'), TILE = paint('#b5704f', 'tile');
+const GREEN = paint('#3c6b52', 0), BOARDS = paint('#23503a', 'wood'), GUTTER = paint('#8fa596', 0), PIPE = paint('#7d8d92', 0), BLACK = paint('#222527', 0), SHEET = paint('#34383a', 0), WHITE = paint('#d8dad6', 0), RAIL = paint('#b9b2a4', 0), GREY = paint('#8d8f8c', 0), PLANKS = paint('#7d7668', 'wood'), SOIL = paint('#3d342b', 0), LAMP = paint('#efe6c8', 'paneLit'), GLASS = paint('#46545c', 'pane');
+const RING = [[0, 0], [28.97, 0], [29.14, 10.5], [7.26, 11.16], [4.92, 12.48], [-7.87, 31.5], [-17.24, 25.3]];
+const [STREET, EAST, NORTH_YARD, CORNER, WEST_YARD, SOUTH, WEST] = edges(RING);
+const EAVE = 8.95, RIDGE = 11.95, IN = 5.5, K = (RIDGE - EAVE) / IN; // m; half the depth of a wing, and how steep the roof is
+const BEND = [3, 5.45], HIP_EAST = [23.5, 5.35], HIP_SOUTH = [-9.45, 23.85]; // the ridge: where it turns, and where it stops
+const GROUND = { y: 1.1, w: 1.12, h: 2.2 }, UPPER = { y: 4.85, w: 1.12, h: 2.15 }, ATTIC = { y: 7.8, w: 1.0, h: 0.62 };
+const SASH = { frame: GREEN, fw: 0.06, out: 0.012, sill: 0.05, bars: [1, 2], thick: 0.03, lit: 0.35 };
+
+/** Tools for wall `e`: windows by metres along it, each under a flat arch of upright bricks. */
+function tools(f, e) {
+  const P = along(e), put = (t, { y, w, h }, o = {}) => f.window(...at(e, t), ...e.n, y, w, h, { ...SASH, ...o });
+  const head = (t, w, y) => field(f, P, HEAD, t - w / 2 - 0.12, t + w / 2 + 0.12, y + 0.06, y + 0.36, 0.012);
+  const tall = (t) => { put(t, UPPER); head(t, UPPER.w, UPPER.y + UPPER.h); };
+  return {
+    P, head,
+    lower: (...ts) => ts.forEach((t) => { put(t, GROUND, { bars: [0, 1] }); head(t, GROUND.w, GROUND.y + GROUND.h); }),
+    upper: (...ts) => ts.forEach((t) => { tall(t); put(t, ATTIC, { bars: [2, 1], sill: 0 }); }),
+    tall,
+    /** A field set back into the wall, square or with a round head. */
+    blind: (t, y, w, h, arch = false) => f.window(...at(e, t), ...e.n, y, w, h, { glass: BRICK, frame: BRICK, fw: 0.02, out: 0.004, bars: [0, 0], depth: 0.18, arch }),
+    /** A white bell on an arm, as they hang between the windows. */
+    lamp(p, t, y, out = 1.1) {
+      rod(f, P(t, y + 0.25), P(t, y + 0.25, out), 0.025, BLACK); rod(f, P(t, y - 0.45), P(t, y + 0.2, out * 0.6), 0.018, BLACK);
+      const [x, , z] = P(t, 0, out); p.cyl(0.07, 0.24, 0.22, 10, WHITE, x, y + 0.11, z); p.cyl(0.2, 0.2, 0.03, 10, LAMP, x, y - 0.01, z);
+    },
+  };
+}
+
+/** Capital of a pilaster: a slab over a splayed block over a thin moulding, from t0 to t1. */
+function capital(f, P, t0, t1) {
+  ledge(f, P, BRICK, t0, t1, 3.0, 3.09, 0.16); ledge(f, P, BRICK, t0 + 0.05, t1 - 0.05, 2.78, 3.0, 0.1); ledge(f, P, BRICK, t0 + 0.02, t1 - 0.02, 2.62, 2.69, 0.07);
+}
+
+/** A blind arch between two capitals, with two slots over it. `t` = its middle, `side` = -1 or 1: where the corner of the house is. */
+function blindArch(f, W, t, side) {
+  const r = 1.2, w = { t, c: t + side * 1.8, i: t - side * 1.75 };
+  W.blind(t, 0.35, r * 2, 2.74 + r, true);
+  const c = 3.09, q = (i, k) => W.P(t + Math.cos((i * Math.PI) / 12) * k, c + Math.sin((i * Math.PI) / 12) * k, 0.014);
+  for (const i of range(12)) f.quad(HEAD, q(i, r + 0.02), q(i + 1, r + 0.02), q(i + 1, r + 0.36), q(i, r + 0.36), W.P.n);
+  capital(f, W.P, Math.min(w.c, w.c - side * 0.55), Math.max(w.c + side * 0.5, w.c)); capital(f, W.P, w.i - 0.5, w.i + 0.5);
+  for (const s of [-1, 1]) W.blind(t + s * 0.65, 4.85, 0.16, 1.95);
+}
+
+/** A gable in the roof over wall `P`: its front `s0` metres in from the wall, `half` wide to each side, its ridge at `top`. No cheeks: its foot is the slope itself. */
+function gable(f, P, t, s0, half, top, hatch) {
+  const y = (s) => EAVE + s * K, back = (top - EAVE) / K, s1 = s0 - 0.18, w1 = (half * (top - y(s1))) / (top - y(s0)), u = P.u, slope = [top - y(s0), half];
+  f.tri(BRICK, P(t - half, y(s0), -s0), P(t + half, y(s0), -s0), P(t, top, -s0), P.n);
+  for (const s of [-1, 1]) {
+    const foot = P(t + s * w1, y(s1), -s1), tip = P(t, top, -s1), n = [u[0] * s * slope[0], slope[1], u[2] * s * slope[0]];
+    f.tri(TILE, foot, tip, P(t, top, -back), n);
+    f.quad(GREEN, foot, tip, P(t, top - 0.17, -s1), P(t + s * (w1 - 0.17), y(s1), -s1), P.n);
+    f.tri(GREEN, foot, tip, P(t, top - 0.02, -s0), n.map((v) => -v));
+  }
+  const [x, , z] = P(t, 0, -s0); f.window(x, z, P.n[0], P.n[2], y(s0) + 0.12, ...hatch, { glass: BOARDS, frame: GREEN, fw: 0.07, out: 0.02, bars: [0, 0], depth: 0.06 });
+}
+
+function roof(p, f) {
+  const lip = p.grow(RING, 0.35), low = EAVE - 0.35 * K, J = [BEND[0], RIDGE, BEND[1]], H = [HIP_EAST[0], RIDGE, HIP_EAST[1]], T = [HIP_SOUTH[0], RIDGE, HIP_SOUTH[1]];
+  const E = edges(RING), slope = (i, ...top) => { const a = [lip[i][0], low, lip[i][1]], b = [lip[(i + 1) % 7][0], low, lip[(i + 1) % 7][1]], n = [E[i].n[0], 1.8, E[i].n[1]]; f.tri(TILE, a, b, top[0], n); if (top[1]) f.tri(TILE, a, top[0], top[1], n); };
+  eaves(p, f, RING, low, 0.35, GUTTER);
+  slope(0, H, J); slope(1, H); slope(2, J, H); slope(3, J); slope(4, T, J); slope(5, T); slope(6, J, T);
+  for (const [a, b] of [[J, H], [J, T]]) { // ridge tiles, and the rail one walks along on the street side
+    const l = Math.hypot(b[0] - a[0], b[2] - a[2]), u = [(b[0] - a[0]) / l, (b[2] - a[2]) / l], m = b === H ? [0, -1] : [-0.827, -0.563];
+    const q = (t, d, y) => [a[0] + u[0] * t + m[0] * d, RIDGE + y, a[2] + u[1] * t + m[1] * d];
+    for (const s of [-1, 1]) f.quad(TILE, q(-0.1, s * 0.16, -0.05), q(l, s * 0.16, -0.05), q(l, 0, 0.1), q(-0.1, 0, 0.1), [m[0] * s, 1, m[1] * s]);
+    f.quad(RAIL, q(1.2, 0.75, -0.2), q(l - 1.2, 0.75, -0.2), q(l - 1.2, 1.15, -0.2), q(1.2, 1.15, -0.2), UP); f.quad(RAIL, q(1.2, 1.15, -0.27), q(l - 1.2, 1.15, -0.27), q(l - 1.2, 1.15, -0.2), q(1.2, 1.15, -0.2), [m[0], 0, m[1]]);
+    for (let t = 1.6; t < l - 1; t += 2.4) rod(f, q(t, 1, -0.55), q(t, 1, -0.2), 0.03, RAIL);
+  }
+  /** A roof window flat on the slope over wall `e`, `s` metres in from it. */
+  const pane = (e, t, s, w = 0.8, h = 1.15) => {
+    const P = along(e), q = (a, b, up) => P(t + a, EAVE + (s + b) * K + up, -s - b), n = [e.n[0] * K, 1, e.n[1] * K], box = (a, b, c, d, up, hex) => f.quad(hex, q(a, c, up), q(b, c, up), q(b, d, up), q(a, d, up), n);
+    box(-w / 2 - 0.09, w / 2 + 0.09, -h / 2 - 0.09, h / 2 + 0.09, 0.09, SHEET); box(-w / 2, w / 2, -h / 2, h / 2, 0.115, GLASS);
+    for (const [c, m] of [[-h / 2 - 0.09, 1], [h / 2 + 0.09, -1]]) f.quad(SHEET, q(-w / 2 - 0.09, c, -0.02), q(w / 2 + 0.09, c, -0.02), q(w / 2 + 0.09, c, 0.09), q(-w / 2 - 0.09, c, 0.09), e.n.map((v) => v * m).toSpliced(1, 0, 0));
+    for (const m of [-1, 1]) f.quad(SHEET, q(m * (w / 2 + 0.09), -h / 2, -0.02), q(m * (w / 2 + 0.09), h / 2, -0.02), q(m * (w / 2 + 0.09), h / 2, 0.09), q(m * (w / 2 + 0.09), -h / 2, 0.09), P.u.map((v) => v * m));
+  };
+  for (const x of [12.3, 17.6, 22.5]) { pane(STREET, x, 3); pane(NORTH_YARD, NORTH_YARD.len - (x - 7.26), 2.6); }
+  for (const t of [9.8, 14.5, 19.4, 24.6]) pane(WEST, WEST.len - t, 2.9);
+  for (const t of [13.2, 18.2]) pane(WEST_YARD, t, 3);
+  gable(f, along(NORTH_YARD), NORTH_YARD.len - 1.75, 0, 1.35, EAVE + 1.8, [0.8, 1]); // over the wall beside the door
+  gable(f, along(WEST_YARD), 9.4, 2.7, 1.5, RIDGE, [0.7, 0.72]);
+}
+
+/** The café's frame of black steel before the yard side of the north wing: beams, a low grey front, strings of bulbs. */
+function pergola(p, f, ground) {
+  const P = along(NORTH_YARD), L = NORTH_YARD.len, [t0, t1, deep, top] = [L - 14.2, L - 1.9, 3.9, 2.75], n = 4, at4 = (i) => t0 + ((t1 - t0) * i) / n;
+  const low = (t, d) => { const [x, , z] = P(t, 0, d); return ground(x, z); };
+  for (const i of range(n + 1)) {
+    ledge(f, P, BLACK, at4(i) - 0.05, at4(i) + 0.05, top - 0.14, top, deep);
+    for (const d of [deep, 0.1]) { const [x, , z] = P(at4(i), 0, d - 0.05), g = low(at4(i), d) - 0.2; p.box(0.1, top - g, 0.1, BLACK, x, (top + g) / 2, z); }
+  }
+  for (const d of [0.12, 1.4, 2.65, deep]) ledge(f, moved(P, d - 0.1), BLACK, t0 - 0.05, t1 + 0.05, top - 0.1, top + 0.03, 0.1);
+  const front = moved(P, deep);
+  for (const i of range(n)) { // the way in is at the second bay from the door
+    if (i === n - 2) continue;
+    const g = Math.min(low(at4(i), deep), low(at4(i + 1), deep)); ledge(f, front, GREY, at4(i) + 0.05, at4(i + 1) - 0.05, g - 0.2, g + 0.95, 0, -0.06); f.quad(GREY, front(at4(i), g - 0.2, -0.06), front(at4(i + 1), g - 0.2, -0.06), front(at4(i + 1), g + 0.95, -0.06), front(at4(i), g + 0.95, -0.06), front.n.map((v) => -v));
+  }
+  for (const d of [1.4, deep + 0.04]) for (let t = t0 + 0.3, i = 0; t < t1; t += 0.55, i++) { const [x, y, z] = P(t, top - 0.2 - 0.12 * Math.abs(Math.sin(i * 0.45)), d); p.box(0.07, 0.1, 0.07, LAMP, x, y, z); }
+}
+
+/** A box of weathered planks with a shrub in it, `d` metres before wall `P`. */
+function plantBox(f, ground, P, t, d, seed) {
+  const [x, , z] = P(t, 0, d), g = ground(x, z), Q = moved(P, d), h = 0.34;
+  ledge(f, Q, PLANKS, t - h, t + h, g - 0.15, g + 0.5, h, -h); f.quad(PLANKS, Q(t - h, g - 0.15, -h), Q(t + h, g - 0.15, -h), Q(t + h, g + 0.5, -h), Q(t - h, g + 0.5, -h), P.n.map((v) => -v));
+  f.quad(SOIL, Q(t - h + 0.05, g + 0.51, h - 0.05), Q(t + h - 0.05, g + 0.51, h - 0.05), Q(t + h - 0.05, g + 0.51, 0.05 - h), Q(t - h + 0.05, g + 0.51, 0.05 - h), UP);
+  shrub(f, [x, g + 0.5, z], 0.45 + 0.1 * (seed % 3), 0.42, seed % 4, seed * 17);
+}
+
+/** The low pale foot of wall `e`, which climbs with the paving. */
+function foot(f, ground, e, y0) {
+  const P = along(e), n = Math.ceil(e.len / 3), a = -0.06, l = e.len + 0.12, y = (t) => { const [x, , z] = P(t, 0, 0.3); return ground(x, z) + 0.28; };
+  for (const i of range(n)) {
+    const t0 = a + (l * i) / n, t1 = a + (l * (i + 1)) / n, h0 = y(t0), h1 = y(t1);
+    f.quad(STONE, P(t0, y0, 0.06), P(t1, y0, 0.06), P(t1, h1, 0.06), P(t0, h0, 0.06), P.n); f.quad(STONE, P(t0, h0, 0.06), P(t1, h1, 0.06), P(t1, h1), P(t0, h0), UP);
+  }
+}
+
+function build(p, f, drop, ground) {
+  f.walls(RING, -drop, EAVE, BRICK); f.band(RING, 7.42, 7.5, 0.05, BRICK); for (const e of edges(RING)) foot(f, ground, e, -drop);
+  roof(p, f);
+  const street = tools(f, STREET), G = STREET.len, east = tools(f, EAST), north = tools(f, NORTH_YARD), B = NORTH_YARD.len, corner = tools(f, CORNER), M = CORNER.len / 2, west = tools(f, WEST_YARD), D = WEST_YARD.len, back = tools(f, WEST), south = tools(f, SOUTH);
+
+  // The street side: a blind arch at each end, three windows to the pavement and blind fields between them.
+  blindArch(f, street, G - 2.3, 1); blindArch(f, street, 2.3, -1);
+  street.upper(...[7.3, 11.2, 13, 15.2, 19.6, 22].map((t) => G - t)); street.lower(...[10.9, 14.6, 21.3].map((t) => G - t));
+  for (const t of [6, 12.75, 16.5, 22.9]) { street.blind(G - t, 0.75, 1.15, 2.2); ledge(f, street.P, BRICK, G - t - 0.7, G - t + 0.7, 3, 3.09, 0.09); }
+  for (const t of [4.85, 23.7]) f.drain(STREET, G - t, 0.1, EAVE - 0.3, { hex: PIPE });
+  for (const t of [9.2, 17.4]) street.lamp(p, G - t, 7.1);
+
+  // The east end, nearly blank: one window over a door of boards.
+  capital(f, east.P, 0, 0.55);
+  east.tall(3.8); f.door(...at(EAST, 3.8), ...EAST.n, 2.55, 1.35, { glass: BOARDS, frame: GREEN, fw: 0.05, out: 0.012, bars: [1, 0], planks: true, fan: false, depth: 0.14 });
+  f.window(...at(EAST, 3.8), ...EAST.n, 2.62, 1.35, 0.6, { ...SASH, bars: [2, 0], sill: 0 }); east.head(3.8, 1.35, 3.22);
+  east.lamp(p, 2.2, 7.3, 1.6);
+
+  // The yard: the north wing behind the café's frame, the door in the cut corner, the west wing.
+  north.upper(...range(7).map((i) => B - 2.3 - i * 2.95)); north.lower(...[2.9, 5.85, 11.75, 14.7, 17.65].map((t) => B - t));
+  const cafe = B - 8.8; f.door(...at(NORTH_YARD, cafe), ...NORTH_YARD.n, 3.3, 1.5, { glass: BOARDS, frame: GREEN, fw: 0.07, out: 0.012, bars: [1, 1], panes: true, depth: 0.14 });
+  north.head(cafe, 1.5, 3.3); f.drain(NORTH_YARD, B - 4.05, 0.1, EAVE - 0.3, { hex: PIPE });
+  pergola(p, f, ground);
+  f.door(...at(CORNER, M), ...CORNER.n, 3.05, 1.8, { glass: BOARDS, frame: GREEN, fw: 0.08, out: 0.012, arch: 0.3, bars: [1, 1], panes: true, depth: 0.2 });
+  corner.upper(M);
+  for (const i of range(8)) { // a shallow curved roof of black sheet on four posts
+    const q = (j, d, y = 0) => { const v = j / 4 - 1; return corner.P(M + v * 1.45, 3.14 + 0.3 * (1 - v * v) + y, d); }, n = [corner.P.u[0] * (i / 4 - 0.875) * 0.4, 1, corner.P.u[2] * (i / 4 - 0.875) * 0.4];
+    f.quad(BLACK, q(i, 0, 0.07), q(i + 1, 0, 0.07), q(i + 1, 1.5, 0.07), q(i, 1.5, 0.07), n); f.quad(BLACK, q(i, 0), q(i + 1, 0), q(i + 1, 1.5), q(i, 1.5), DOWN); f.quad(BLACK, q(i, 1.5), q(i + 1, 1.5), q(i + 1, 1.5, 0.07), q(i, 1.5, 0.07), corner.P.n);
+  }
+  for (const s of [-1.35, 1.35]) for (const d of [0.12, 1.4]) { const [x, , z] = corner.P(M + s, 0, d), g = ground(x, z) - 0.2; p.box(0.08, 3.2 - g, 0.08, BLACK, x, (3.2 + g) / 2, z); }
+
+  [[B - 2.4, 4.5], [B - 4.6, 4.5], [B - 10.9, 4.5], [B - 13.4, 4.5]].forEach(([t, d], i) => plantBox(f, ground, north.P, t, d, i + 1));
+  plantBox(f, ground, corner.P, M - 1.9, 0.5, 5); plantBox(f, ground, west.P, 2.6, 0.5, 6);
+
+  west.upper(3.9, 6.3, 9.4, ...[7.8, 4.9, 2.1].map((t) => D - t)); west.lower(3.9, 6.3, ...[11.3, 7.8, 4.9, 2.1].map((t) => D - t).filter((t) => Math.abs(t - 9.4) > 2.2));
+  f.door(...at(WEST_YARD, 1.55), ...WEST_YARD.n, 3.3, 0.95, { glass: BOARDS, frame: GREEN, fw: 0.05, out: 0.012, bars: [1, 1], panes: true, depth: 0.14 }); west.head(1.55, 0.95, 3.3);
+  const wide = f.door(...at(WEST_YARD, 9.4), ...WEST_YARD.n, 3.45, 2.35, { glass: LIT, frame: GREEN, fw: 0.09, out: 0.012, arch: 0.35, bars: [2, 1], depth: 0.22, shop: false }), [x, , z] = west.P(9.4, 0, -0.12);
+  f.block(x, z, ...WEST_YARD.n, 2.3, wide, wide + 0.38, 0.06, GREEN);
+  { const q = (i, k) => { const v = i / 5 - 1; return west.P(9.4 + v * (1.27 + k * 0.6), 3.2 + (0.37 + k * 0.25) * (1 - v * v) + k * (1 - Math.abs(v) * 0.45), 0.014); }; for (const i of range(10)) f.quad(HEAD, q(i, 0), q(i + 1, 0), q(i + 1, 0.36), q(i, 0.36), west.P.n); }
+  f.drain(WEST_YARD, 0.12, 0.1, EAVE - 0.3, { hex: PIPE }); f.drain(WEST_YARD, D - 3.55, 0.1, EAVE - 0.3, { hex: PIPE }); west.lamp(p, D - 9.4, 7.1);
+
+  const every = range(10).map((i) => 2 + i * 2.95); back.upper(...every); back.lower(...every); for (const t of [0.5, 15.25, WEST.len - 0.5]) f.drain(WEST, t, 0.1, EAVE - 0.3, { hex: PIPE });
+  south.upper(2.2, 5.6, 9); south.lower(2.2, 5.6, 9);
+}
+
+export default [
+  { name: 'Esperantoplatsen 7-9', at: [-675.8, 532.5], origin: [-680.2, 527.2], heading: 15.6, sea: 3.15, fine: true, build },
+];
