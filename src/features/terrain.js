@@ -34,11 +34,12 @@ export default {
     scene.add(buildMesh(ctx, T, head, buf, fine));
     mapWoods(ctx);
     ctx.materials.near('forest-floor', (x, z) => around(x, z, (a, b) => ctx.terrain.woodAt?.(a, b) > 0.4));
-    ctx.materials.near('rock', (x, z) => around(x, z, (a, b) => { // mapped, or steep enough for bare rock
+    const rocks = (x, z) => around(x, z, (a, b) => { // mapped, or steep enough for bare rock
       if (T.rockAt?.(a, b)) return true;
       const h = T.heightAt(a, b);
       return Math.hypot(T.heightAt(a + 6, b) - h, T.heightAt(a, b + 6) - h) > 6 * 0.25;
-    }));
+    });
+    for (const name of ctx.quality === 'cinematic' ? ['rock', FACE] : ['rock']) ctx.materials.near(name, rocks);
     ctx.stats.terrainBuildMs = Math.round(performance.now() - t0); // without waiting for the download
     const flat = scene.getObjectByName('ground');
     if (flat) flat.visible = false;
@@ -287,9 +288,14 @@ export function groundNoise(THREE) {
 
 // The photographed materials (src/core/materials.js) that lie over the drawn ground once they have arrived. What is drawn
 // decides which one a pixel gets, and keeps the colours, the wear and all that is larger than a picture.
-const PHOTOS = ['lawn', 'forest-floor', 'rock', 'gravel', 'asphalt-new', 'concrete-slabs', 'soil'];
+const PHOTOS = ['lawn', 'forest-floor', 'rock', 'gravel', 'asphalt-new', 'concrete-slabs', 'soil'], FACE = 'rock-face'; // FACE: the eighth, in Cinematic only
 const LAID = /* glsl */`
 const int G_LAWN = 0, G_WOOD = 1, G_ROCK = 2, G_GRAVEL = 3, G_ASPHALT = 4, G_SLABS = 5, G_SOIL = 6; // as in PHOTOS
+#ifdef FINE_ROCK
+const int G_FACE = 7;
+#else
+const int G_FACE = G_ROCK;
+#endif
 int groundPhoto = G_LAWN;       // which photo
 float groundPhotoOn = 1.0;    // how strongly; 0 on paint and setts
 vec2 groundPhotoAt;           // where in it, m, turned along the streets like the yards
@@ -447,6 +453,15 @@ float rockAt(vec2 p, vec2 px, vec2 py) {
     textureGrad(groundNoise, rockTurn(p) * 0.027, rockTurn(px) * 0.027, rockTurn(py) * 0.027).rgb - 0.5).x;
 }
 #endif
+/** A steep face is split into blocks of 2 to 4 m by two sets of joints: how far this block leans (xy), its tone from 0 to 1 (z), how deep in a joint this is (w). */
+vec4 rockBlock(vec2 p, float pixel, vec3 n, vec3 m) {
+  vec2 q = vec2(dot(p, vec2(0.28, 0.1)), dot(p, vec2(-0.17, 0.36))) + m.rg * 0.9 + n.gr * 0.07;
+  q.x += floor(q.y) * 0.37;
+  vec2 cell = floor(q), off = min(q - cell, 1.0 - q + cell) * vec2(3.4, 2.5); // metres to the nearest joint
+  vec3 own = fract(sin(vec3(dot(cell, vec2(12.99, 78.23)), dot(cell, vec2(39.35, 11.14)), dot(cell, vec2(73.16, 52.24)))) * 437.58);
+  float wide = 0.05 + 0.1 * own.z, seen = 1.0 - smoothstep(0.4, 1.6, pixel); // from afar all blocks are alike, or they would sparkle
+  return vec4((own.xy - 0.5) * seen, mix(0.5, own.z, seen), (1.0 - smoothstep(wide * 0.3, wide + pixel, min(off.x, off.y))) * wide / (wide + pixel));
+}
 /** Colour of the rock; tilt = its slope along x and z, for the light. */
 vec3 rock(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, out vec2 tilt) {
   float pixel = max(length(px), length(py));
@@ -513,7 +528,7 @@ vec3 forestFloor(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
  * A wild mesh needs a `paved` attribute, vec2: x 0 = grass, 1 = paved, -1 = grass on a filled bank; y 0 = yard among houses, 1 = open land.
  */
 export function groundSurface(ctx, material, wild) {
-  const { THREE } = ctx, photo = ctx.materials.use(PHOTOS, { pick: 'ground' });
+  const { THREE } = ctx, photo = ctx.materials.use(ctx.quality === 'cinematic' ? [...PHOTOS, FACE] : PHOTOS, { pick: 'ground' });
   if (ctx.quality === 'cinematic') material.defines = { ...material.defines, FINE_ROCK: '' };
   const lawn = LAWN.map((c) => `vec3(${new THREE.Color(c).toArray().map((v) => v.toFixed(4))})`);
   material.onBeforeCompile = (s) => {
@@ -595,20 +610,23 @@ export function groundSurface(ctx, material, wild) {
         float stone = max(smoothstep(0.7, 0.82, bare), outcrop);
         // On a steep side turf and heather hold on in the hollows and on ledges, less of it the steeper the side.
         float side = smoothstep(0.05, 0.09, slope);
+        // Steeper than the ice left it (from about 42 degrees, in full at 57): blasted or broken off along its joints, a little darker and browner.
+        float broken = smoothstep(0.26, 0.46, slope);
+        vec4 block = broken * stone > 0.0 ? rockBlock(p, max(length(px), length(py)), near, mid) : vec4(0.0);
         if (side * stone > 0.0) {
           float holds = mid.g * 1.1 + mid.r * 0.5 + near.g * 0.45 + near.r * 0.2 - wide * 0.3 - smoothstep(0.12, 0.45, slope) * 0.3;
+          holds = mix(holds, max(rockShape(p, near, mid).y * 0.45, block.w * broken * 0.4) + near.g * 0.35 - 0.24, smoothstep(0.15, 0.3, slope)); // a face is bare but for its cracks
           vec3 heath = mix(vec3(0.185, 0.17, 0.08), vec3(0.1, 0.085, 0.055), smoothstep(-0.12, 0.2, near.b + mid.b)) * (1.0 + near.r * 1.1);
           grass = mix(grass, heath, side * stone * 0.85);
           stone *= 1.0 - side * smoothstep(0.05, 0.12, holds);
         }
         if (stone * natural > 0.0) {
           vec3 bed = rock(p, px, py, near, mid, rockTilt);
-          // Steeper than the ice left it (from about 42 degrees, in full at 57): blasted or broken off, dark and brown, with rust where water runs down.
-          float broken = smoothstep(0.26, 0.46, slope);
-          bed = mix(bed, mix(bed * vec3(0.66, 0.61, 0.54), vec3(0.17, 0.115, 0.07), smoothstep(0.1, 0.24, mid.b + near.g * 0.3) * 0.45), broken);
+          bed = mix(bed, mix(bed * vec3(0.95, 0.91, 0.85), vec3(0.15, 0.12, 0.09), smoothstep(0.1, 0.24, mid.b + near.g * 0.3) * 0.3) * (0.84 + 0.32 * block.z) * (1.0 - 0.75 * block.w), broken);
+          rockTilt += block.xy * 0.5 * broken;
           grass = mix(grass, bed, stone);
           rockTilt *= stone * natural;
-          if (stone * natural > 0.5) groundPhoto = G_ROCK;
+          if (stone * natural > 0.5) groundPhoto = broken + near.g * 0.5 > 0.4 && groundReady(G_FACE) > 0.0 ? G_FACE : G_ROCK;
         }
         if (mapped.b > 0.25 && heath < 0.5) { // a gravel yard: pale where people walk, damp in its hollows, grass creeping in from the sides
           float trodden = smoothstep(0.42, 0.54, mapped.b + mid.g * 0.3 + near.g * 0.22 + near.r * 0.1);
@@ -623,8 +641,9 @@ export function groundSurface(ctx, material, wild) {
           skin = groundPick(groundPhoto, groundPhotoAt, alongStreets(px), alongStreets(py));
           groundPhotoOn *= photoOn * groundReady(groundPhoto);
           // The rocks here are greyer than the one in the picture, and so are the fallen leaves.
-          if (groundPhoto == G_ROCK || groundPhoto == G_WOOD) skin.tint = mix(vec3(dot(skin.tint, vec3(0.3, 0.6, 0.1))), skin.tint, groundPhoto == G_ROCK ? 0.4 : 0.75);
-          if (groundPhoto == G_ROCK) groundPhotoOn *= 0.8;
+          bool rocky = groundPhoto == G_ROCK || groundPhoto == G_FACE;
+          if (rocky || groundPhoto == G_WOOD) skin.tint = mix(vec3(dot(skin.tint, vec3(0.3, 0.6, 0.1))), skin.tint, rocky ? 0.4 : 0.75);
+          if (rocky) groundPhotoOn *= 0.8;
           diffuseColor.rgb *= mix(vec3(1.0), skin.tint, groundPhotoOn);
           skin.tilt *= groundPhotoOn; skin.occlusion = mix(1.0, skin.occlusion, groundPhotoOn);
         }
