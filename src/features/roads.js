@@ -156,8 +156,8 @@ export default {
             });
           }
           else {
-            const lay = (xz, low = 0) => roads.push({ xz, halves: taper?.halves, width: w, y: top - low, color, tips: s.e });
-            if (taper || s.br || deck) lay(taper?.xz ?? line);
+            const lay = (xz, low = 0) => roads.push({ ...(taper && xz === line ? { xz: taper.xz, halves: taper.halves } : { xz }), width: w, y: top - low, color, tips: s.e });
+            if ((taper && (isHighway(s) || isRamp(s))) || s.br || deck) lay(line);
             else later.push(() => layCut(ctx, s, line, w, lay, isStoneStreet));
             if ((isHighway(s) || (isRamp(s) && s.w)) && !s.br) verge(ctx, taper?.xz ?? line, w, taper?.halves, paths);
           }

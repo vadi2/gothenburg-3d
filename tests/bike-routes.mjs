@@ -13,7 +13,7 @@ import { underStreets } from './lib/under-streets.mjs';
 // Over all routes together: metres for what goes on for a while, places for the rest. The limits are what is left today and some room; a fix lowers them.
 const LIMITS = { missing: 290, narrow: 50, step: 20, wall: 12, post: 16 };
 const IN_WALLS = 850; // m, see edges
-const UNDER_STREETS = 13800; // m of cycle path in the whole city that a street beside it covers: 11.4 km on 30 December, 18.5 before pipeline/streets_off_paths.py
+const UNDER_STREETS = 11600; // m of cycle path in the whole city that a street beside it covers: 9.7 km on 31 December, 11.6 before it, 18.5 before pipeline/streets_off_paths.py
 const IN_METRES = new Set(['missing', 'narrow']);
 const SAYS = {
   missing: 'no path or lane within 5 m of the real one', narrow: 'path narrower than 2 m, or 1.5 m where nobody comes the other way', step: 'a step of over 6 cm across the way',

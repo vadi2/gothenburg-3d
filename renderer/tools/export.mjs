@@ -180,14 +180,7 @@ const info = await page.evaluate(async ({ x, z, radius, sinkPort, rooms }) => {
   }
   { // photographs of rooms like these (src/features/shops/rooms.js): the first 28, 4 beside each other as the renderer wants them; after the rooms come only goods
     const im = await createImageBitmap(await (await fetch('cinematic/shops/rooms.webp')).blob()), w = im.width / rooms.across, h = w * 0.625, c = new OffscreenCanvas(w * 4, h * 7), g = c.getContext('2d');
-    // The alpha of a room is how far away things are, 128 at least. A JPEG has none: without this, what is near would come out dark. (Of goods, in the other cells, it is what one sees through.)
-    for (let k = 0; k < 28; k++) {
-      const x = k % 4 * w, y = Math.floor(k / 4) * h; g.drawImage(im, k % rooms.across * w, Math.floor(k / rooms.across) * h, w, h, x, y, w, h);
-      const cell = g.getImageData(x, y, w, h), a = cell.data;
-      let room = true;
-      for (let i = 3; i < a.length && room; i += 4) room = a[i] >= 128;
-      if (room) { for (let i = 3; i < a.length; i += 4) a[i] = 255; g.putImageData(cell, x, y); }
-    }
+    for (let k = 0; k < 28; k++) g.drawImage(im, k % rooms.across * w, Math.floor(k / rooms.across) * h, w, h, k % 4 * w, Math.floor(k / 4) * h, w, h);
     await fetch(`http://localhost:${sinkPort}/shop-photos.jpg`, { method: 'POST', body: await c.convertToBlob({ type: 'image/jpeg', quality: 0.9 }) });
   }
   const groundAt = await send(ground);
