@@ -26,7 +26,8 @@ PLACES = {                 # x, z in m
     "Gullbergsvass and the bank of Gullbergså": [(1335, -1390), (925, -1302), (607, -1110)],
     "Gamlestaden, the bank of Säveån": [(1557, -1572), (1509, -1572), (1637, -1560)],
     "Backaplan and Kvillebäcken": [(-843, -2450), (-1065, -2228), (-791, -2344), (-143, -1476), (-177, -1496), (85, -1570)],
-    "Rambergsstaden": [(-2615, -846), (-2603, -800), (-2435, -818), (-2459, -834), (-2533, -740), (-2497, -762), (-2541, -690), (-2527, -856), (-2563, -436), (-1905, -594), (-1175, -938)],
+    "Rambergsstaden": [(-2615, -846), (-2603, -800), (-2435, -818), (-2459, -834), (-2527, -856), (-2563, -436), (-1905, -594), (-1175, -938)],
+    "Rambergsstaden, the wood on the hill": [(-2533, -740), (-2497, -762), (-2541, -690)],
     "Lindholmen": [(-1135, -724), (-2089, -234), (-1975, 422), (-901, -294), (-849, -818)],
 }
 NOT = [(-829, -2500, -760, -2400), (105, -1556, 135, -1534), (-2615, -412, -2580, -390), (-2472, -795, -2453, -766), (-2113, -260, -2096, -240)]
@@ -36,6 +37,7 @@ GREEN, STRAW, RED = 0.035, 0.2, 0.1  # (green - the mean of red and blue), (red 
 LIGHT = 0.24, 0.62         # brightness: darker the photo tells nothing, lighter is a roof or a wall
 LEAST = 60                 # m2
 SEAM = 1.2                 # m: half the width of a strip of paving between two lawns that is no path, only the gap between two outlines
+WOOD = 4                   # m: the same in a wood, where the photo has dead leaves and shade between the grass
 USES = {"residential", "commercial", "retail", "industrial", "construction", "brownfield", "greenfield", "railway", "school", "university", "education", "religious", "kindergarten"}  # say what a place is for, not what lies there
 
 
@@ -78,11 +80,12 @@ def main(raw, data):
     grass = shapely.STRtree([shape(o) for o in rest if o["c"] == "grass"])
     laid = []
     for name, places in PLACES.items():
+        seam = WOOD if "wood" in name else SEAM
         found = shapely.union_all([g for x, z in places for g in lawns(raw, data, x, z, kept, layers)])
-        beside = grass.geometries[grass.query(found, predicate="dwithin", distance=2 * SEAM)]
-        others = shapely.union_all(taken.geometries[taken.query(found.buffer(2 * SEAM), predicate="intersects")])
-        joined = shapely.union_all([found, *beside]).buffer(SEAM, join_style="mitre").buffer(-SEAM, join_style="mitre")
-        found = shapely.get_parts(shapely.set_precision(joined.intersection(found.buffer(2 * SEAM)).difference(others), 0.1))
+        beside = grass.geometries[grass.query(found, predicate="dwithin", distance=2 * seam)]
+        others = shapely.union_all(taken.geometries[taken.query(found.buffer(2 * seam), predicate="intersects")])
+        joined = shapely.union_all([found, *beside]).buffer(seam, join_style="mitre").buffer(-seam, join_style="mitre")
+        found = shapely.get_parts(shapely.set_precision(joined.intersection(found.buffer(2 * seam)).difference(shapely.union_all([others, *laid])), 0.1))
         found = [g for g in found if g.geom_type == "Polygon" and g.area >= LEAST]
         print(f"{name}: {len(found)} pieces, {sum(g.area for g in found):.0f} m2")
         laid += found
