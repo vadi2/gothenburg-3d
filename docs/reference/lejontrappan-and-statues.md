@@ -3,10 +3,13 @@
 From photos on Flickr (linked in [photos.md](photos.md)), the city's aerial photos of 2021 and April 2025 (Ortofoto, CC0), and the game in Standard on 99aea72a0, 14:00.
 **Seen** unless marked (a) = assumed, (m) = measured in the aerial photos, about half a metre exact, (d) = in our map data, (w) = written in the source named. Places in metres, x east, z south.
 
-## Lejontrappan at Brunnsparken (53,65; row 212)
+## Lejontrappan at Brunnsparken (53,65; was row 212)
 The stone stairs down to Stora Hamnkanalen west of the trams at Brunnsparken, where people sit in the sun by the dozen. Photos [lejontrappan-front], [lejontrappan-corner], [lejontrappan-side], [lejontrappan-crowd].
 
-*Game*: the outline of the quay is right, but it is one flat place at the height of the street, asphalt with pale strips, with a railing along the water, two dustbins and a moored blue rowing boat (keep both: they belong down on or at the low quay). No stairs, no lions, nobody can sit.
+*Built on 31 December* (T08): stair, low quay, lions, pedestals, wall, railing and bins, in `src/landmarks/lion-steps.js`, `src/features/lejontrappan.js` and `pipeline/statues/stair-lions.mjs`. The canal lies only
+1.55 m below the street in the game, so the twelve steps are 11 cm high and the quay lies 0.3 m above the water. Still missing: the people who sit there, and the two fluted lamp masts at the top.
+
+*Game before*: the outline of the quay is right, but it is one flat place at the height of the street, asphalt with pale strips, with a railing along the water, two dustbins and a moored blue rowing boat (keep both: they belong down on or at the low quay). No stairs, no lions, nobody can sit.
 
 - **A low quay along the water**, 25 m long from its rounded north-western corner at (47.6,54.4) to (54,79.4) (m), of large smooth granite slabs, pale grey `#aeaba8`. **No railing**: people sit on the edge with their legs over the water. It lies about 1 m above the water and about 1.9 m below the street (a).
   Its front is two courses of long granite blocks, the upper one with a rounded edge, `#aeaea7`. A few low mushroom-shaped **bollards**, green, on the edge.

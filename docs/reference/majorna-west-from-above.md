@@ -19,7 +19,7 @@ Game: -3190,1440 from 4 m up facing yaw 325; -3215,1335 from 298 m up, straight 
 - Orange lifeboats hang along the sides towards the stern, two or three together.
 - **(a)** the height, about 30 m from the water to the top of the bridge; the rows of windows; white sides. No name, no company's colours or letters on it.
 
-## The block east of Spanjoletten (-3312,2291; row 294)
+## The block east of Spanjoletten (-3312,2291; was row 294)
 Game: -3345,2235 from 14 m up facing yaw 145; -3311,2290 from 149 m up, straight down.
 - *Game*: right since the PR of T39 on 30 December: seven parts with heights of their own, tiles, dormers and roof windows. The yard is paved, with beds, lawn, a sand pit and the glass house; what lay in shadow on the photo is guessed.
 - **Real, 2025: bright orange tiles on three sides, brown on the fourth.** In 2021 it was a building pit. Across Bruksgatan, which runs along its south-western side, stand Spanjoletten (at the western corner) and Sannaparken.
@@ -29,7 +29,7 @@ Game: -3345,2235 from 14 m up facing yaw 145; -3311,2290 from 149 m up, straight
 - **Yard**: about 35 m from corner to corner of the open floor, paved pale grey, with planting beds, a small lawn of about 4 x 4 m in the north, and a glass house of about 5 x 3.5 m at (-3307,2289). Walls to the yard are pale blue and white with rows of balconies.
 - **Seen from the air only, at a slant**: the outer wall in the south-east has pale bays or balconies one above the other between red-brown strips.
 
-## The long house on Karl Johansgatan by the tram depot (-3336,2007; row 295)
+## The long house on Karl Johansgatan by the tram depot (-3336,2007; was row 295)
 Game: -3275,1990 from 5 m up facing yaw 290; -3325,2010 from 149 m up, straight down.
 - *Game*: right since the PR of T39 on 30 December, but for the wall towards the motorway: by the city's survey its eaves lie at 22 m above the sea, 2.4 m higher than those at the south-western gable; the game draws both sides alike.
 - **Real, in both years**:
@@ -44,13 +44,13 @@ Game: -3435,1650 from 8 m up facing yaw 235; -3480,1705 from 149 m up, straight 
 - **Alongside** lie only the large ones: a green and wood-coloured cutter of about 18 m at the outer corner (-3517,1674), a pale green one of about 17 m on the outer side (-3472,1732), and six or so along the cross jetty and the northern arm.
 - The jetties are weathered grey, 3 to 4 m wide. Outside the long jetty there is only that one large boat until close to land.
 
-## The cemeteries' ground and rows (-3265,2790 and -2550,1580; row 297)
-Game: -3265,2790 from 149 m up, straight down, and -3262,2832 from 2.5 m up facing yaw 330; -2550,1580 from 149 m up, straight down.
+## The cemeteries' ground and rows (-3265,2790 and -2550,1580; row 297, fixed since)
+Game: -3265,2790 from 149 m up, straight down, and -3262,2832 from 2.5 m up facing yaw 330; -2550,1580 from 149 m up, straight down. Since #2758 the sand and the loose rows are gone (ae57f21ab). The colour of the avenues and the parked cars are still as described, and Mariebergs still lacks some graves and frames ([Worst first](worst-first.md), "Waiting for a row").
 - **Västra kyrkogården.** *Game*: the graves stand apart on fields of bare sand, and the sand ends in the grass in a ragged line wherever a field stops. The hedges between the rows are right. **Real: there is hardly any ground between the graves.** Each strip between path and hedge, about 2.5 m deep, is filled by the graves' own frames, one against the next: seven or eight in ten with pale brown gravel inside, the others grass. A gap is grass, not sand.
 - The small paths are asphalt, blue-grey and about 1.2 m wide; the game's are 1.7 m. The two avenues that cross at about (-3252,2793) are paler than they are and 5 to 6 m wide; in the game they are the same dark asphalt.
-- **Mariebergs kyrkogård.** *Game*: stones and frames strewn thinly over a lawn. **Real**: rows as close as above, but on grass, back to back, north to south between two pale paths. On the bend of the street east of it a full row of cars stands slanting along the cemetery's wall, about fifteen; the game has none.
+- **Mariebergs kyrkogård.** *Game*: stones and frames strewn thinly over a lawn. **Real**: rows on grass with a gap here and there, not quite as close as above, back to back, north to south between two pale paths. On the bend of the street east of it a full row of cars stands slanting along the cemetery's wall, about fifteen; the game has none.
 
 ## Smaller ones (row 298)
 - **Vegetable beds (-2985,2375)**, both years: about 20 x 25 m of narrow beds with trodden paths between them, some twenty or thirty, a shed at the western corner, old trees round it. The game has an empty lawn with somebody on a striped picnic blanket.
 - **Allotments (-2240,2310)**: near by the game is good: hedges, gates, greenhouses (the hedges are not drawn from above 60 m, so don't judge them from there). Real: more beds, shrubs and paths between the plots, with lawns of about 10 x 10 m in many of them; the lanes are grey asphalt or stone dust, not pinkish sand. T77 has the density for other allotments.
-- **The hotel in the old brewery at Klippan (-3539,1878)**: its roofs are the right red, but lie in shifted pieces with a dark hollow in the front at (-3540,1870). Real: one straight ridge from the west end to the gable in the east; the pointed roofs of the two river towers, at (-3582,1874) and (-3530,1857), run back until they meet it; a third, larger one lies across the east end, and a smaller hipped one faces the land at (-3493,1867). The long roof light, about 15 m, is just south of the ridge, in the game north of it. [Klippan](klippan.md) has the walls.
+- **The hotel in the old brewery at Klippan (-3539,1878)**: its roofs are the right red, but lie in shifted pieces with a dark hollow in the front at (-3540,1870). Real: one straight ridge from the west end to the gable in the east; the pointed roofs of the two river towers, at (-3582,1874) and (-3530,1857), run back until they meet it; a third, larger one lies across the east end, and a smaller hipped one faces the land at (-3493,1867). The long roof light, about 15 m, is just south of the ridge, in the game north of it. **Built (T39, 31 December)**: the one ridge with its two river gables, the hipped east end, the wing in the west and the small one towards the land, the roof light south of the ridge. Heights stay estimates. Left: the flat terrace with machines at the north-western corner, the two glazed strips along the east end. [Klippan](klippan.md) has the walls.

@@ -381,3 +381,4 @@ export const bather = (THREE) => standing(THREE, { hair: 'bun', skirt: true, loo
 export { johanna, lion, swan } from './johanna.mjs';
 export { dreamerCurled, dreamerSky, dreamerKneeling } from './dreamers.mjs';
 export { donor } from './donor.mjs';
+export { stairLionNorth, stairLionSouth } from './stair-lions.mjs';
