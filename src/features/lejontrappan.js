@@ -1,6 +1,6 @@
 // Lejontrappan at Brunnsparken: what the wheels, the ground and the map have to know of the stair and the low quay. They are drawn by landmarks-river.js (src/landmarks/lion-steps.js),
 // the lions by landmarks-city.js; low-water.js cuts the ground open, bridges.js leaves out the walls along the shore.
-import { WALLS, depthAt } from '../landmarks/lion-steps.js';
+import { BINS, BOLLARDS, WALLS, depthAt, lampOffRailing, world } from '../landmarks/lion-steps.js';
 
 export default {
   name: 'lejontrappan',
@@ -8,8 +8,10 @@ export default {
   async init(ctx) {
     const { points } = await ctx.load('furniture');
     if (points.waste_basket) points.waste_basket = off(points.waste_basket); // drawn down on the quay
+    lampOffRailing(points.street_lamp);
     ctx.addPassRule((x, z, c) => c.kind === 'water' && depthAt(x, z) !== null); // the quay reaches out over the water of the map
     ctx.posts.push({ kind: 'fence', items: WALLS.map(([ax, az, bx, bz]) => ({ x: (ax + bx) / 2, z: (az + bz) / 2, half: [(bx - ax) / 2, (bz - az) / 2] })), shade: [], parts: ({ half: [x, z] }) => [[-x, -z, x, z, 0.12]] });
+    for (const [kind, spots, r] of [['bin', BINS, 0.25], ['bollard', BOLLARDS, 0.14]]) ctx.posts.push({ kind, items: spots.map(([u, v]) => { const [x, z] = world(u, v); return { x, z, rot: 0 }; }), shade: [], parts: [[0, 0, 0, 0, r]] });
     let lowered = false; // from the first frame on, when all has been laid on the ground of the map
     ctx.onUpdate(() => {
       if (lowered) return;

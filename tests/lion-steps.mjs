@@ -2,7 +2,7 @@
 // from the street down to the water without a jump.
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { BINS, HOLE, LIONS, WALLS, depthAt, lionSteps, local, openShore, world } from '../src/landmarks/lion-steps.js';
+import { BINS, DROP as HERE, HOLE, LIONS, WALLS, depthAt, lampOffRailing, lionSteps, local, openShore, world } from '../src/landmarks/lion-steps.js';
 import { clearShips } from '../src/landmarks/afloat.js';
 import { DROP } from '../src/core/low-water.js';
 import { pointInRing } from '../src/core/geo.js';
@@ -50,6 +50,10 @@ openShore(shore);
 const here = shore.edges.filter((e) => Math.hypot(e.mx - 52, e.mz - 66) < 40), low = here.filter((e) => depthAt(e.mx + e.nx * 0.5, e.mz + e.nz * 0.5) !== null);
 const south = world(22, 0), gap = Math.min(...here.flatMap((e) => [[e.ax, e.az], [e.bx, e.bz]]).map(([x, z]) => Math.hypot(x - south[0], z - south[1])));
 check('The walls beside it end where it begins', before > here.length && here.length > 2 && !low.length && gap < 0.1, `${low.length} run through it, ${gap.toFixed(3)} m to its southern end`);
+check('The shore finds the cut pieces too, or they get no railing', here.every((e) => shore.edgesNear(e.mx, e.mz, 10).includes(e)), `${here.length} pieces`);
+check('It starts from the same height as the water', HERE === DROP, `${HERE} and ${DROP}`);
+const lamps = [600, -777, 593, -822]; lampOffRailing(lamps);
+check('The lamp in the railing steps back onto the street, its neighbour stays', depthAt(lamps[0] / 10, -lamps[1] / 10) === null && local(lamps[0] / 10, -lamps[1] / 10)[0] > 22.9 && lamps[2] === 593 && lamps[3] === -822, lamps.join());
 check('The bins stand on it, the lions on their blocks', BINS.every(([u, v]) => depthAt(...world(u, v)) !== null) && LIONS.every(({ x, z }) => solids.some((r) => pointInRing(x, -z, r.flat()))), `${BINS.length} and ${LIONS.length}`);
 const { segments } = readLayer('roads'), stairs = () => segments.filter((s) => s.c === 'steps' && s.p.some((_, i) => i % 2 === 0 && depthAt(s.p[i] / 10, -s.p[i + 1] / 10) !== null)).length, had = stairs();
 clearShips({ buildings: [], water: [], segments });

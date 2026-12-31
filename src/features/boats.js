@@ -456,7 +456,7 @@ function bollard(THREE) {
 
 function rowingBoat(THREE) {
   const k = kit(THREE);
-  k.hull([[-2.1, 0.5, 0.5], [-1, 0.75, 0.42], [0.6, 0.78, 0.42], [1.6, 0.4, 0.52], [2.1, 0.04, 0.6]], { below: 0.2, deck: 0.05, band: '#8a5f36', deckHex: '#a8794a' });
+  k.hull([[-2.1, 0.5, 0.5], [-1, 0.75, 0.42], [0.6, 0.78, 0.42], [1.6, 0.4, 0.52], [2.1, 0.015, 0.6]], { below: 0.2, deck: 0.16, band: '#8a5f36', deckHex: '#a8794a' });
   for (const z of [-1.4, -0.2, 0.9]) k.box(1.2, 0.05, 0.28, 0, 0.27, z, '#c79a64');
   for (const s of [-1, 1]) k.pole(0.03, [s * 0.35, 0.36, -1.6], [s * 0.3, 0.4, 1.0], '#d9b98a');
   return k.done();
