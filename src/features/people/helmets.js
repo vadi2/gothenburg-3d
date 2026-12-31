@@ -51,7 +51,7 @@ export async function createHelmets(ctx, tools, { most, night, clearLens }) {
   mat.customProgramCacheKey = () => 'cyclists-helmets';
   clearLens(mat, { foot: 'aUnder.xyz' });
   const mesh = new THREE.InstancedMesh(geo, mat, most);
-  mesh.name = 'cyclists-helmets'; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true;
+  mesh.name = 'cyclists-helmets'; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = mesh.userData.moves = true;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const paints = COLOURS.map((c) => new THREE.Color(c));
   mesh.setColorAt(0, paints[0]); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage); mesh.count = 0;
