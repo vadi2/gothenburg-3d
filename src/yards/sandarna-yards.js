@@ -1,6 +1,8 @@
 // Four yards in Sandarna and Majorna (T39), after the city's aerial photo of 2025 (CC0), to about half a metre: the play yard under the blasted rock by Fixfabrikens gata with its broad steps to sit on, the yard of
 // Sandarna's care home, the garden behind the wall by the slip road to Älvsborgsbron, and the materials yard on Guldkällegatan. Seen from above only: heights, and what lies in a stack, are guesses.
 // The ground goes to features/pitches.js, the goods to terrain-yards.js, the cars and the rest to features/sandarna-yards.js, the bare rock to placed-rocks.js. Metres, x east and z south.
+import { LINNE_GROUND } from './linnefabriken-yards.js';
+
 const ring = (x, z, r, n = 20) => Array.from({ length: n }, (_, i) => { const a = (-i / n) * 2 * Math.PI; return [+(x + r * Math.cos(a)).toFixed(2), +(z + r * Math.sin(a)).toFixed(2)]; });
 const OVER_PATH = 1.6; // dm above the ground: over the map's footways
 /** A painted grid of `n` by `m` fields, `u` by `v` m each, from its corner along two directions. */
@@ -27,9 +29,9 @@ const GARDEN = [
 ];
 /** The lawn of the garden by the slip road, flat for pointInRing: terrain-tall-grass.js leaves it short, as it lies behind a wall. */
 export const SANDARNA_MOWN = [-2211, 988.6, -2181, 970.6, -2175, 982, -2184, 1004, -2206, 1001];
-export const SANDARNA_GROUND = [...CUT, ...CARE, ...GARDEN, ...grid([-3424.8, 2433.4], [0.98, -0.2], [0.2, 0.98], 2, 2, 1.25, 1.5), ...grid([-3436, 2419.8], [0.98, -0.2], [0.2, 0.98], 2, 3, 1, 1.1)];
+export const SANDARNA_GROUND = [...CUT, ...CARE, ...GARDEN, ...LINNE_GROUND, ...grid([-3424.8, 2433.4], [0.98, -0.2], [0.2, 0.98], 2, 2, 1.25, 1.5), ...grid([-3436, 2419.8], [0.98, -0.2], [0.2, 0.98], 2, 3, 1, 1.1)];
 /** What invented bushes and people keep out of. */
-export const SANDARNA_KEPT = [...CUT, ...CARE, ...GARDEN.slice(1)].map(([, r]) => r);
+export const SANDARNA_KEPT = [...CUT, ...CARE, ...GARDEN.slice(1), ...LINNE_GROUND].map(([, r]) => r);
 
 /** The blasted rock between the wall and the steps, for placed-rocks.js: x, z, half its length, turn, shape. */
 export const CUT_ROCKS = [
