@@ -368,7 +368,12 @@ export default {
     for (const pit of PITS) { // so do the camera and the rider at a house that is being built, and at a closed way, which stands out over the pit's edges
       const { at } = plan(pit);
       if (pit.rooms) ctx.addCollider(Float64Array.from(pit.quad), 'landmark');
-      if (pit.roofed) { const [a, b] = pit.roofed, [from, to] = WAY; ctx.addCollider(Float64Array.from([at(a, from), at(b, from), at(b, to), at(a, to)].flat()), 'landmark'); }
+      if (pit.roofed) { // as wide as it is drawn
+        const [a, b] = pit.roofed, mid = (a + b) / 2, [from, to] = WAY.map((v) => at(mid, v)), [left, right] = [at(a, 0), at(b, 0)];
+        const half = Math.hypot(right[0] - left[0], right[1] - left[1]) / 2, long = Math.hypot(to[0] - from[0], to[1] - from[1]);
+        const [u, w] = [(-(to[1] - from[1]) / long) * half, ((to[0] - from[0]) / long) * half];
+        ctx.addCollider(Float64Array.of(from[0] + u, from[1] + w, from[0] - u, from[1] - w, to[0] - u, to[1] - w, to[0] + u, to[1] + w), 'landmark');
+      }
     }
     for (const { quad } of PITS) { (ctx.groundHoles ??= []).push(quad); ctx.addCollider(Float64Array.from(quad), 'pit', { h: 0 }); }
     const material = ctx.materials.cover(new MeshLambertMaterial({ vertexColors: true, name: 'station-pits' }), 'concrete');
