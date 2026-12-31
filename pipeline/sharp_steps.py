@@ -1,6 +1,6 @@
 """Where a wall holds the ground back, the step in the ground lies behind the wall: adds patches with steps of 1 m to terrain-fine.bin.
 
-Usage: python3 -I pipeline/sharp_steps.py [DATA_DIR [RAW_DIR]]   (default: public/data data-raw). level_streets.py runs it as its last step.
+Usage: python3 -I pipeline/sharp_steps.py [DATA_DIR [RAW_DIR]]   (default: public/data data-raw). level_streets.py runs it after the others.
 Steps of 3.2 m make a slope of an upright wall, and half of that slope lay on the pavement in front of it: slabs climbed up the houses, walls stood in the middle of a bank.
 Looks for such places beside streets, along the walls of the city's survey and along the houses (in the centre, and at a few places outside it), and gives the cells round them the scanned ground, one value a metre.
 Round a few rocks drawn by hand it does the same, and on the hills in HILLS all the ground is the scanned one.
