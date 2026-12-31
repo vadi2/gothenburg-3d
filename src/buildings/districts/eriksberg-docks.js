@@ -33,7 +33,7 @@ const steppedSlab = (wall, h, long, deep, top) => ({ ...redSlab(northEast, chequ
 
 /** The white slabs east of the dock, each pair of end walls in a colour of its own. */
 const eastPlain = home(WHITE, { deck: PALE_ROOF, cap: '#c9cbca', balcony: stacks('#d9dcdb', 3) });
-const gabled = (col) => ({ ...eastPlain, clad: { col, faces: [{ to: N, min: 4 }, { to: S, min: 4 }] } }); // not the narrow walls where the long sides step back
+const gabled = (col) => ({ ...eastPlain, clad: { col, faces: [{ to: N, min: 3 }, { to: S, min: 3 }] } }); // not the narrow walls where the long sides step back
 const slate = home(SLATE, { set: [2.9, 1.6, SLATE], balcony: stacks('#a9b0b3', 3) });
 /** Brick up to `foot` metres towards the streets, pale above it and round the yard. */
 const plateau = (foot, more) => home('#bfbdb4', { foot: [foot, '#796c66', 1], streetFoot: 1, balcony: stacks(STEEL, 4), ...more });
@@ -139,7 +139,7 @@ const seats = HOUSES.flatMap(([x, y, look, ...height]) => {
   const key = `${x},${y}`, at = PANELS[key], terraces = TERRACES[key] ?? [], name = `${look} ${key}`;
   if (!at) return [[x, y, look, ...height]];
   LOOKS[name] = { ...LOOKS[look], noPlant: 1, overlook: 1, solar: { at } }; // windows onto its terraces
-  if (terraces.length) LOOKS[`${name} terrace`] = { ...LOOKS[look], clad: LOOKS[look].clad && { ...LOOKS[look].clad, faces: [{ to: N }, { to: S }] }, balcony: stacks(LOOKS[look].balcony.cols[0], 2, 6), noPlant: 1, shut: 1, deck: ['#a39c90', '#948b7d'] };
+  if (terraces.length) LOOKS[`${name} terrace`] = { ...LOOKS[look], clad: LOOKS[look].clad && { ...LOOKS[look].clad, faces: [{ to: N }, { to: S }] }, balcony: stacks(LOOKS[look].balcony.cols[0], 2, 5.5), noPlant: 1, shut: 1, deck: ['#a39c90', '#948b7d'] };
   return [[x, y, name, ...height], ...terraces.map((place) => [...place, `${name} terrace`])];
 });
 
