@@ -100,7 +100,7 @@ export const LOOKS = {
   hallsHigh: { ...hallsPale, cap: '#a9b1b6', deck: ['#4c5a66'], set: [3, 1.8, '#a9b5bd'], works: HALLS_ROOF, balcony: { cols: ['#d5d8d6'], every: 3, min: 20, to: [-0.34, -0.94] } },
   hallsLow: { ...hallsPale, plain: 1, cap: '#c9cfd2', deck: ['#c3cacd'], noPlant: 1 },
   hallsTerrace: { ...hallsPale, plain: 1, cap: '#b9b4a8', deck: ['#a08f77'], planted: 1, noPlant: 1 },
-  // A brick house of the old yard: a steep dark roof, three white boxes on its north side.
+  // A brick house of the old yard: a steep dark roof; what stands on it: eriksberg-quay-tops.js.
   boxedOffice: { style: LAMELLA, plain: 1, walls: ['#87604f'], brick: 1, roof: 'gabled', pitch: 0.75, sheet: '#4c5355' },
   // By Sannegården's park: a white tower and a long white house with balconies from end to end to the south, and four rows of homes with red gables under grey sheet.
   greenTower: { style: LAMELLA, fresh: 1, walls: ['#e2e0d9'], roof: 'flat', cap: '#e6e4de', balcony: { cols: ['#e8e6de'], every: 1, wide: 1, from: 0, min: 20, to: [0.25, -0.97] } },

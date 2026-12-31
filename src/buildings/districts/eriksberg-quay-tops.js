@@ -28,7 +28,7 @@ export const UMBER_ROOF = [
 
 /** `tops` for ../slope-works.js: middle of the house [x, z], then its rows. */
 export const QUAY_TOPS = [
-  [-2996, 602, [ // two heads of shafts and four chimneys by the ridge, two white hoods on the northern slope
+  [-2996, 602, [ // two heads of shafts and two chimneys by the ridge, a chimney on each wing, two white hoods on the northern slope
     { kind: 'stack', w: 1.2, d: 3, up: 2, col: SHEET, at: [-2985.7, 597.1, -3007.1, 603.2] },
     { kind: 'stack', w: 1.1, d: 0.8, up: 1.5, col: PALE, at: [-3001, 600.3, -2993.3, 598.2, -3012.5, 615, -2974.4, 600] },
     { kind: 'stack', w: 1.2, d: 1.3, up: 0.8, col: WHITE, at: [-2985.6, 593.4, -3009.5, 600.5] },

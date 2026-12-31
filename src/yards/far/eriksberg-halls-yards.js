@@ -43,7 +43,7 @@ export const COURTS = [
   // The turning place before the school: asphalt, and a round place to sit
   ...inlaid([ASPHALT, [[-2894.9, 447], [-2893.6, 455], [-2889.8, 465.7], [-2885.8, 475.8], [-2880.2, 482.5], [-2869.5, 482.1], [-2868.1, 472.4], [-2867.1, 460.4], [-2868.1, 436.9], [-2879.8, 438.9], [-2885.8, 444.6]]],
     [PALE, disc(-2880.4, 461, 6)]),
-  // The garden in the corner of the brown block behind the quay: two lawns, three beds of shrubs, a dark terrace. Its low walls are in plot-edges.json; the game moves the eastern one a metre in, off its pavement, and lawn and bed end there
+  // The garden in the corner of the brown block behind the quay: two lawns, three beds of shrubs, a dark terrace. Its walls are in plot-edges.json; the game moves the eastern one a metre in, off its pavement, and lawn and bed end there
   [LAWN, [[-3088.7, 603.8], [-3084.0, 605.0], [-3084.3, 609.2], [-3088.5, 610.7], [-3090.9, 609.5], [-3090.7, 607.1]]],
   [LAWN, [[-3078.0, 613.5], [-3075.4, 613.3], [-3072.5, 611.7], [-3070.8, 613.4], [-3077.6, 614.9]]],
   [SOIL, [[-3083.6, 605.3], [-3078.9, 606.5], [-3083.7, 608.7]]],
