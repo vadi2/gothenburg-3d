@@ -178,6 +178,9 @@ import * as vallgraven from './vallgraven.js';
 import * as kvarteretJohanna from './johanna.js';
 import * as kvarteretVarnamo from './varnamo.js';
 import * as storaNygatan from './stora-nygatan.js';
+import * as tradgardsgatan from './tradgardsgatan.js';
+import * as kungsgatanRoofs from './kungsgatan-roofs.js';
+import * as hedenRoofs from './heden-roofs.js';
 import * as opalen from './opalen.js';
 import * as violetOffice from './violet-office.js';
 import * as kristusNeighbours from './kristus-neighbours.js';
@@ -436,6 +439,7 @@ import * as tofta from './tofta.js';
 import * as hogsboWorks from './hogsbo-works.js';
 import * as hogsboRoofs from './hogsbo-roofs.js';
 import * as ryaDepots from './rya-depots.js';
+import * as railHalls from './rail-halls.js';
 // T62
 import * as biskopDeck from './biskop-deck.js';
 import * as eklandaWest from './eklanda-west.js';
@@ -742,7 +746,8 @@ const DISTRICTS = [
   kiosks, cityHuts,
   vallgraven,
   kvarteretJohanna,
-  kvarteretVarnamo, storaNygatan, opalen, violetOffice, kristusNeighbours, artisten, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, kanold, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, kvarnberget, sanktEriksgatan, vasaplatsen, kungshojd, otterhallan, vasagatanSouth, foreningsgatan, gotabergsgatan, bryggaregatan, fairHall,
+  kvarnberget, sanktEriksgatan,
+  kvarteretVarnamo, storaNygatan, tradgardsgatan, kungsgatanRoofs, hedenRoofs, opalen, violetOffice, kristusNeighbours, artisten, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, kanold, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, otterhallan, vasagatanSouth, foreningsgatan, gotabergsgatan, bryggaregatan, fairHall,
   humanisten,
   newTown,
   lindholmen, bjurslatt, fyrklover, lundbypark, lundbyWorks, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
@@ -860,6 +865,7 @@ const DISTRICTS = [
   entrancesSouthEast, // the same
   krokslattDoors, // the same, for houses that still have none
   pathDoors, // the same, only on walls where a path ends
+  railHalls, // before the guess for industrial land
   gropegardsgatan, // before the guess for industrial land
   works,
   annedalSlabs,

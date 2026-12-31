@@ -34,14 +34,16 @@ Game: 650,60 from 110 m up facing yaw 105, pitch -25; 793,104 from 224 m up, str
 - **Real, both years: one even blue-grey**, `#8f9ea5` to `#adb6bb` in sun, `#65777b` on the slope in shade (2021), `#688895` to `#768c99` (2025); the folds show only by their light. T77 saw the same.
 - Along the inner edge a thin pale rim, and on each side a slim bridge for the lamps.
 
-## The red corner house at Kungsportsplatsen has a round turret (262,258; row 312)
-Game: 215,215 from 45 m up facing yaw 130, pitch -35; 285,256 from 149 m up, straight down.
-- *Game*: a plain hipped roof in the right red, its corner cut off flat; no yard.
-- **Real**: at the corner to the square, about (258,258), a **round turret about 8 m across with a pointed cap of the same red sheet**, the first thing one sees from Kungsportsplatsen. Five long box dormers on the slope to the square, six on the slope to Fredsgatan, a row of roof windows above each, and a **yard with five corners**, about 8 x 9 m, at (269,257).
-- The two houses south-east of it: *game* pink sheet beside a pale flat piece. Real: the first (285,267) has an open terrace (293,258) and a deep yard (288,265) behind its red front; the second, pale grey sheet, has a small yard of its own at (298,277).
-- The orange house (300,235) has **flat** roofs, brown-orange, with two round stair tops by the yard, about 7 and 4 m across; the game gives it pitched ones. Its neighbour's yard (280,225) is right.
+## The red corner house at Kungsportsplatsen has a round turret (262,258; row 312, built)
+Built in `src/buildings/districts/tradgardsgatan.js`; the outlines were cut in `pipeline/blocks/tradgardsgatan.py`. The street south-west of it is **Trädgårdsgatan** (this page said Fredsgatan), the square in front Harry Hjörnes plats.
+- **Roof** (aerials 2021 and 2025): at the corner to the square a **round turret about 8 m across with a low pointed cap of the same red sheet**, standing some 2 m over the eaves (from how far the photo leans). Five long box dormers on the slope to the square and five on that to Trädgårdsgatan, a row of roof windows above each. The city's base map has the **yard with five corners** (corners 268.1,254.4 to 278.5,255.7) and eaves at 19.4 m above the sea.
+- **Walls** (photo 7 in the city's report on the south-east of the old town, `Antikvariskt underlag Sydöstra City`, 2015, p. 22; the photo is the city's, so only looked at): pale warm yellow plaster over a grey-green foot (in the game only the round corner has it higher than half a metre); the ground floor, 5 m high, has tall round arches joined by a ledge at their springing, over it a heavy ledge on small brackets and a band of panels; tall first-floor windows under hoods. *Guesses*: the front to the square (the photo shows only Trädgårdsgatan), how many windows each floor has, all above the second floor.
+- **(285,267)**: cream plaster, three floors, about 11 m to the eaves by the photo; five windows. The base map draws one line from the corner house to Stora Nygatan, so its 22 m there means nothing: that is where the 17.6 m came from. Behind the red front roof an open yard and a low white terrace; the terrace's height, 5 m, is a guess.
+- **(290,287)**: a red front, about 9.5 m, dark below, with the bare wall of the next house high above it; pale grey sheet that rises to a small yard. How many windows, and how the ground floor looks behind the plants, is a guess.
+- **(308,238)**, whose walls are in `stora-nygatan.js`: clay-coloured sheet that rises from the eaves at Stora Nygatan (16.1) to the yard (19.4), a red slope to the lane in the north, and two round stair tops by the yard, about 7 and 4 m across.
 
 ## Blocks under one lid (row 313)
+**Built** in `src/buildings/districts/kungsgatan-roofs.js`, all but Lilla Torget, which has models. *Guesses*: how high each level stands over the eaves, read only off the shadows. On this aerial photo roofs of 11 m lean about 2.5 m to the north; the pieces are shifted back by that.
 Game: each from 149 m up, straight down.
 
 | Block | Real | Game |
@@ -54,6 +56,7 @@ Game: each from 149 m up, straight down.
 | **Lilla Torget to Magasinsgatan (-268,220)** | Green, with **three yards**, at (-296,219), (-285,220) and (-263,228), a **curved glass roof** about 25 x 7 m at (-260,215) and a sunk one of about 24 x 6 m at (-257,231) | Right since the models of T23, 31 December: [lilla-torget.md](lilla-torget.md). Left: the dormers in the north and east are brown-red; in the photo the eastern ones are green sheet like the roof |
 
 ## A black slate house at Vallgatan (-212,409; row 314)
+**Built** in the same file, with the pyramid of glass and seven round-topped dormers. Not built: the slope of glass at (-220,392), which would need the green house's own roof drawn in parts, and the machines by the yard at (-203,389). Heights over the eaves are guesses.
 Game: -212,409 from 149 m up, straight down.
 - *Game*: a light blue-grey mass, `#6B7C83` in the data, with one short yard and a flat pale piece at the north-eastern corner.
 - **Real: nearly black slate or sheet**, in several houses with ridges of their own. A **yard about 30 x 8 m** lies along the middle of it (-209,409), a small square one at (-232,415). Along Vallgatan a row of about ten **dormers with round tops**; at the corner to Västra Hamngatan a steep roof like a tower's.
@@ -65,18 +68,21 @@ Game: -152,61 from 149 m up, straight down.
 - **Real**: green copper only about 15 m deep, **round a yard that is open to the church**, with sheds and machines in it. (The point above lies in that yard, on a shed the map has as a house of its own; the big house is at (-165,60).) The front to the canal has mauve-grey sheet and a flat top.
 
 ## Ullevi's tennis hall has three long roofs (830,221; row 316)
+**Built** in `src/buildings/districts/heden-roofs.js`; the ridges, 4.4 m and 2 m over the eaves, are a guess.
 Game: 760,300 from 40 m up facing yaw 45, pitch -22; 830,221 from 149 m up, straight down.
 - *Game*: one flat sheet of 67 x 90 m, blue-grey with paler clouds, 3.7 m high.
 - **Real: three shallow roofs side by side, ridges running east and west**, each with a pale line along the ridge: the northern one z about 181 to 216, a narrower and lower one 216 to 232 with a few small hatches on its ridge, the southern one 232 to 266. Dark green-grey in 2021 (sun `#5f6c6b`), blue-grey in 2025; even, no clouds.
 - How high the ridges stand can't be read off. A hall for tennis needs more than 3.7 m under its ridge (a); that figure is probably the eaves (a).
 
 ## The cinema by Burgården has a lawn on its roof (1188,540; row 317)
+**Built** in the same file, flat: how the lawn slopes is not known. The walls are as before.
 Game: 1185,630 from 55 m up facing north, pitch -30; 1200,540 from 149 m up, straight down.
 - *Game*: one flat lid of ribbed olive sheet with a dozen boxes, on brick walls with rows of windows.
 - **Real**: the large middle part is a **roof of living grass that people walk and sit on** (seen in 2025), like a slope of the park; where one gets up was not made out. On the wing at the street a **round dark cap about 21 m across** with six skylights, in a field of brown sedum, along its curve an edge of glass or metal; in the east strips of brown sedum in steps; two pale hatches in the south.
 - Walls were not looked at.
 
 ## The design school's hall has a pyramid ringed with glass (426,857; row 318)
+**Built** in the same file: the pyramid 2.8 m high (a guess). The old house in front is as before.
 Game: 435,855 from 149 m up, straight down. That it is the design school's is from memory (a).
 - *Game*: one flat pale beige lid with two boxes behind a pale grey roof with small roof windows.
 - **Real**: pale grey sheet, and on it at about (432,847) a **low pyramid of about 24 m with a round knob on top and a band of roof windows all round its foot**; a lower grey roof in the north-east.
@@ -100,13 +106,14 @@ Game: 540,1092 from 60 m up, straight down. The walls are on [Arkivgatan's page]
 - **Real, both years**: along the whole row, x 482 to 561, **small lawns behind low hedges**, 5 to 6 m deep, with a paved way to each door between them; at the eastern end a terrace, under a white tent in 2021.
 
 ## Smaller ones (row 322)
+Built since: Parkgatan's church house (its flat roof red-brown in a red rim; the copper is the cladding of its top floor) and Katrinelundsgymnasiet (Skånegatan 14; this file called it Burgårdens gymnasium, which stands at 1165,700), cut into its two wings and the hall behind them in `pipeline/blocks/katrinelundsgymnasiet.py`; light yellow brick and a dark roof on both wings after a photo from the air in the [city museum's report](https://www5.goteborg.se/prod/fastighetskontoret/etjanst/planobygg.nsf/vyFiler/Heden%20-%20Detaljplaneprogram%20f%C3%B6r%20del%20av%20evenemangsomr%C3%A5det-Program%20-%20samr%C3%A5d-Kulturmilj%C3%B6%20-%20%C3%B6versiktlig/$File/Kulturmilj%C3%B6underlag%20%C3%B6versiktligt.pdf) of 2023, page 44.
 
 | Place | Real | Game |
 |---|---|---|
 | The old stable on Magasinsgatan (-250,505) | Between the hall and the orange roof lie **a sunk dark strip with a long narrow skylight and a hall under a curved roof**, dusky pink, with two pale skylights end to end; the hall's sheet is brick red to pink; the western part is flat and red with machines | The long skylights are there, but in one dark wine-red sheet over all of it |
 | The school yard south of it (-247,552) | A yard of pale sand with trees and a fence | Asphalt and slabs |
 | Parkgatan's church house (-190,879) | Red sheet with a dozen vents, a lower red-brown hall beside it ([more](viktoriagatan.md)) | Pale mint with a cream rim |
-| Burgårdens gymnasium, wing by Skånegatan (1121,412) | One even dark blue-grey gable, `#4d626f`, vents and hatches in a row along the ridge | Pale blue, hatches at the eaves |
+| Katrinelundsgymnasiet, wing by Skånegatan (1121,412) | One even dark blue-grey gable, `#4d626f`, vents and hatches in a row along the ridge | Pale blue, hatches at the eaves |
 
 **Not wrong, though it looks so in one year**: the grey-brown field round Heden's pitches (dry grass in spring), the open ground at Kungshöjd (-440,255), which lies in shade in both.
 **Left**: what stands on the building sites south of the canal changes every month: [Station sites](station-sites.md) has what matters.

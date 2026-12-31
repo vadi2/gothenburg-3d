@@ -21,7 +21,7 @@ MOST = 5  # m: a greater difference may be another house than the one on the map
 LEAVE = {  # where the map is no help, by the middle of the house (x, z)
     (-4628, 37), (-4626, 68),  # workshops built after the map, which has only a slab there: the hall is 6.5 m high by its shadow in the photo of 2025
     (-4474, -2079),  # Sjumilaskolan's arcade: the map has the roof of what stands over it
-    (-2984, -2433), (-3749, 618),  # end homes 1.5 and 2 m off their row, whose roof goes straight on over them in the photo
+    (-3749, 618),  # an end home 2 m off its row, whose roof goes straight on over it in the photo
 }
 LEAST = 22  # dm: less has no room for a door
 

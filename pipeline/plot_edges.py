@@ -199,6 +199,7 @@ LEFT_OUT = shapely.union_all([
     # Gamlestaden: gates to the nursery's yard and to its small pen, where the survey has none; a long table; and rows of bays that the game has a little nearer to a fence
     shapely.MultiPoint([(2457.5, 2982.5), (2454, 2992.5)]).buffer(1.6), shapely.LineString([(2753.4, 2761), (2753.4, 2780)]).buffer(1),
     shapely.union_all([shapely.LineString(p) for p in ([(2733, 2709.4), (2751.8, 2711.2)], [(2561.2, 2747.3), (2558.2, 2733)], [(2134.4, 2741.4), (2137.6, 2741.4)], [(2793.8, 2849), (2791.8, 2836)], [(2854, 2875.6), (2864.4, 2873.4)], [(2880, 2839), (2882.4, 2839)], [(2601, 2992), (2603.8, 2992)], [(2668, 2920.4), (2681, 2916.2)])]).buffer(2.7),
+    shapely.Polygon([(37, -1013), (47, -1011), (60, -1068), (51.5, -1068)]) | shapely.Polygon([(84, -1001), (93.7, -999), (112, -1061), (102, -1064)]),  # the hedges on the square south of Vasagatan: src/yards/vasagatan-square.js
     shapely.box(-2960, -1180, -2725, -1040),  # the quay with containers west of Masthugget: no garden fences
     shapely.box(2080, -2030, 2270, -1740),  # by Kallebäcksmotet, where the city blurs its aerial photo, and the works yard beside it: nothing is added there (docs/reference/skar.md)
     shapely.box(2594, -2534, 2633, -2490),  # a parking deck whose wall stands in src/features/kalleback-decks.js
