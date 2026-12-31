@@ -1,0 +1,15 @@
+import { execSync } from 'node:child_process'; import { createRequire } from 'node:module'; import fs from 'node:fs';
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:300,height:200}});
+await p.goto(`http://localhost:${process.env.PORT}/?ride&x=-200&z=-450`);await p.waitForFunction(()=>window.__game?.ready,null,{timeout:500000});
+await p.evaluate(()=>{__game.ctx.scene.visible=false});await p.waitForTimeout(15000);
+const loop=JSON.parse(fs.readFileSync('wt72/src/features/boats.data.json')).loop;
+const pts=[];const C=[[-232,-143],[212,-404],[-59.5,-594.5]];C.forEach(([e,n],u)=>{for(let a=-22;a<=22;a+=0.5)for(let b=-22;b<=22;b+=0.5)pts.push([e+a,-(n+b),u,a,b])});
+const r=await p.evaluate(pts=>{const cell=new Map();pts.forEach((q,i)=>{const k=Math.floor(q[0]/4)+','+Math.floor(q[1]/4);(cell.get(k)??cell.set(k,[]).get(k)).push(i)});const out=pts.map(()=>[]);
+const level=__game.ctx.boats.level;
+__game.ctx.scene.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||!m.visible)return;const G=m.geometry.attributes.position,I=m.geometry.index;if(!G||(G.data??G).array===null||(I&&I.array===null))return;const n=I?I.count:G.count;m.updateWorldMatrix(true,false);const e=m.matrixWorld.elements;const g=i=>{const k=I?I.getX(i):i,a=G.getX(k),b=G.getY(k),c=G.getZ(k);return [e[0]*a+e[4]*b+e[8]*c+e[12],e[1]*a+e[5]*b+e[9]*c+e[13],e[2]*a+e[6]*b+e[10]*c+e[14]]};
+const name=m.name||m.parent?.name||'?';if(!name.startsWith('bridge'))return;
+for(let i=0;i+2<n;i+=3){const A=g(i),B=g(i+1),C=g(i+2);const x0=Math.min(A[0],B[0],C[0]),x1=Math.max(A[0],B[0],C[0]),z0=Math.min(A[2],B[2],C[2]),z1=Math.max(A[2],B[2],C[2]);if(x1<-900||x0>600||z1<-200||z0>900||(x1-x0)>300)continue;
+for(let cx=Math.floor(x0/4);cx<=Math.floor(x1/4);cx++)for(let cz=Math.floor(z0/4);cz<=Math.floor(z1/4);cz++){const l=cell.get(cx+','+cz);if(!l)continue;for(const q of l){const [x,z]=pts[q];const d=(B[2]-C[2])*(A[0]-C[0])+(C[0]-B[0])*(A[2]-C[2]);if(Math.abs(d)<1e-9)continue;const u=((B[2]-C[2])*(x-C[0])+(C[0]-B[0])*(z-C[2]))/d,v=((C[2]-A[2])*(x-C[0])+(A[0]-C[0])*(z-C[2]))/d;if(u<0||v<0||u+v>1)continue;const y=u*A[1]+v*B[1]+(1-u-v)*C[1]-level;if(y>-0.5&&y<12)out[q].push([+y.toFixed(2),name])}}}});
+return {level,out:out.map(l=>l.sort((a,b)=>a[0]-b[0]))}},pts);
+fs.writeFileSync('r72/grid.json',JSON.stringify({level:r.level,pts:pts.map((q,i)=>[...q,r.out[i]])}));await b.close();process.exit(0);
