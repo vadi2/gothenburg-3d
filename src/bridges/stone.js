@@ -89,7 +89,7 @@ export function drawStone(sides, structure) {
     }
     // Pier and abutments: a smooth trunk in the water, over it rough blocks up to the cornice.
     for (const [from, to] of [[0, TRUNK], [L / 2 - PIER, L / 2 + PIER], [L - TRUNK, L]]) {
-      quad(at(from, foot, -JOINT), at(to, foot, -JOINT), at(to, spring, -JOINT), at(from, spring, -JOINT), 'red-joint');
+      quad(at(from, foot, -JOINT), at(to, foot, -JOINT), at(to, spring + GAP, -JOINT), at(from, spring + GAP, -JOINT), 'red-joint');
       const mid = (foot + spring) / 2 + 0.25, m = (from + to) / 2, rows = Math.max(1, Math.round((under(m) - spring) / COURSE)), h = (Math.min(under(from), under(to), under(m)) - spring) / rows;
       for (const [lo, hi, o] of [[foot, mid, 0.24], [mid + GAP, spring - 0.1, 0.2], [spring - 0.09, spring, 0.27]]) {
         block([[from, lo], [to, lo], [to, hi], [from, hi]], o);
@@ -100,7 +100,7 @@ export function drawStone(sides, structure) {
         block([[a(low), spring + i * h + GAP], [b(low), spring + i * h + GAP], [b(high), spring + (i + 1) * h], [a(high), spring + (i + 1) * h]], 0.08, 0.09);
       }
     }
-    // Cornice, plinth and rail: [height over the deck, how far out], in stones of 0.9 m, each in two pieces to follow the deck. The rail ends inside the pedestals.
+    // Cornice, plinth and rail: [height over the deck, how far out], in stones of 1.7 m, each in two pieces to follow the deck. The rail ends inside the pedestals.
     const N = 28, IN = -2 * HALF;
     let colour;
     for (let i = 0; i < N; i++) {
@@ -119,15 +119,17 @@ export function drawStone(sides, structure) {
       for (const s of [a, b]) quad(at(s, y(s, PLINTH), -0.03), at(s, y(s, PLINTH), IN + 0.03), at(s, y(s, RAIL), IN + 0.03), at(s, y(s, RAIL), -0.03), colour);
     };
     const field = (L / 2 - 3 * PEDESTAL - 2 * FLANK - 2 * CLOSED) / 3;
+    const INTO = 0.12; // m that a block reaches into the pedestal beside it, which tapers
     for (const turned of [false, true]) {
       const span = (a, b) => (turned ? [L - b, L - a] : [a, b]);
       let s = 2 * PEDESTAL;
-      solid(...span(s, s += FLANK));
+      solid(...span(s - INTO, s += FLANK));
       for (let i = 0; i < 3; i++) {
         const count = Math.round(field / PITCH);
         for (let j = 0; j < count; j++) { const u = s + ((j + 0.5) / count) * field, t = turned ? L - u : u; balusters.push(...at(t, deck(t) + PLINTH, -HALF), 1); }
         s += field;
-        solid(...span(s, s += i < 2 ? CLOSED : FLANK));
+        solid(...span(s, i < 2 ? s + CLOSED : s + FLANK + INTO));
+        s += CLOSED;
       }
     }
     for (const s of [PEDESTAL, L / 2, L - PEDESTAL]) {
