@@ -17,6 +17,7 @@ for outlines and roofs. Used as reference only. Shades of brick and render are o
 **Not certain.** In blocks 3, 8 and 13 the programme says how many houses are rendered or brick, not which: the choice house by house is ours.
 So are the walls of the houses of 1956, 1971, 1973 to 1979 and 1981, and of the yard houses. The slab on Vegagatan is pale yellow where the aerial photo shows a bit of wall.
 **Roofs that differ from the red round them** (aerial photo of 2025): grey-brown at -1046,1643, -912,1638 and the yard house -1014,1246; orange at -930,1676 and -938,1638.
-Two-coloured there, one colour in the game: -1010,1227, -1008,1266, -986,1321 and -978,1260.
+Two-coloured there, one colour in the game: -1010,1227, -1008,1266 and -978,1260. The yard house at -993,1314 is red, its lower wing to the east (-985,1326) grey: two houses in
+the data since 30 December, eaves 41 and 35 m above the sea as in the city's base map.
 **Not built.** Corner towers, bays, front gables, iron balconies.
 **Wrong on the map.** Block 7 is one outline for a dozen houses and a slab: it gets one wall and one roof until it is cut up.

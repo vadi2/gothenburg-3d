@@ -18,6 +18,8 @@ Walls round the square from a panorama of all fronts and seven street views (s);
 |---|---|---|
 | East side of the square, from Vasagatan (122,996) to Engelbrektsgatan (157,1108) | White palace under a pale mansard with round dormers; cream, white and white under red and brown sheet; then yellow | Which of the two last is the paler yellow |
 | West side, from Vasagatan (7,1031) to (19,1100) | Stone below and red brick in upright fields above at the corner; white; yellow; ochre | The corner's front towards Vasagatan is as the one towards the square |
+| Vasagatan's south side, from the same strip of fronts ([vasa-report](photos.md), printed p. 34) | At Viktoriagatan (-41,1046) golden yellow with a small pointed tower on the corner and balconies; beside it (-20,1033) white; at Aschebergsgatan (155,985) yellow under its green dome | How far the yellow goes down Viktoriagatan |
+| Corner of Engelbrektsgatan (-7,1161) | Cream, ornate, a stack of green balconies (the same report, printed p. 33) | |
 | West side of Viktoriagatan, north from Vasagatan: (-12,970), (-12,949), (-26,930) | Yellow stone with heavy hoods over a grey cellar; pale pink; white (s) | |
 | Corner of Vasagatan east of the church (106,942), in `vasaplatsen.js` | Pale stone below, red brick between pale courses above (s) | How far up the stone goes |
-| All other houses: Viktoriagatan, Aschebergsgatan, south of Engelbrektsgatan | Roofs (o) | **Colour of the street fronts**: cream, white or pale yellow in turn, as most of the street has it. Their eaves are measured (h) |
+| All other houses: Viktoriagatan, Aschebergsgatan (those on Engelbrektsgatan: [gotabergsgatan.md](gotabergsgatan.md)) | Roofs (o) | **Colour of the street fronts**: cream, white or pale yellow in turn, as most of the street has it. Their eaves are measured (h) |
