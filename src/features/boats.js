@@ -26,8 +26,9 @@ import { wildShore } from '../bridges/frihamnen-shore.js';
 import { byBeach } from '../bridges/sannegarden-beach.js';
 import { hull as ferry, glass, gangway, gate } from '../ferries/model.js';
 import { placeGates } from '../ferries/gates.js';
+import { TOUR, tourBoat } from '../ferries/tour-boat.js';
 
-const TOUR_LEN = 15, FERRY_LEN = 30; // keep in sync with build_boats.py
+const TOUR_LEN = TOUR.long, FERRY_LEN = 30; // build_boats.py plans the ferries with 30 m and the tours with 15 x 3.6 m: tests/tour-boat.mjs checks the course for the longer boat
 const QUAY = 0.35; // m, the granite edge of a quay above the street, as COPING in bridges.js
 const SEE = { tour: 1400, ferry: 1800 }; // m, beyond this a boat is a few pixels in the fog
 const FURTHER = CLEAR / 1600; // all distances here are for the haze of Standard
@@ -139,7 +140,7 @@ export default {
     const nTours = data.loop.boats, nFerries = data.ferries.length;
     const ferries = data.ferries.map((f) => ({ ...f, line: polyline(f.p, false) }));
     const hide = new THREE.InstancedBufferAttribute(new Float32Array(nTours * 4), 4).setUsage(THREE.DynamicDrawUsage);
-    const tourGeo = tourBoat(THREE).setAttribute('aHide', hide);
+    const tourGeo = tourBoat(THREE, kit(THREE)).setAttribute('aHide', hide);
     const tours = instances(tourGeo, boatMaterial(THREE, time, night, 0.5, { cut: true, lit: 1 }), nTours);
     const ferryMesh = instances(ferry(kit(THREE)), boatMaterial(THREE, time, night, 0.15, { lit: 1 }), nFerries);
     const panes = instances(glass(kit(THREE)), Object.assign(boatMaterial(THREE, time, night, 0.15, { lit: 1 }), { transparent: true, opacity: 0.24, depthWrite: false }), nFerries);
@@ -153,7 +154,6 @@ export default {
       vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
     }), nTours + nFerries);
     ferryMesh.castShadow = ferryMesh.receiveShadow = true; // tours lie flat on the water, and their shadow would show on the bridges hiding them
-    const tourTints = ['#f4f2ec', '#b5432f', '#2f5a7a'].map((c) => new THREE.Color(c));
     for (let i = 0; i < nFerries; i++) ferryMesh.setColorAt(i, colour.set('#1f5f8f'));
     for (let i = 1; i < nTours + nFerries; i++) wakes.setColorAt(i, colour.set('#ffffff'));
 
@@ -204,8 +204,7 @@ export default {
         pose(loop, s, TOUR_LEN, list[i]);
         if (!inView(list[i], SEE.tour)) continue;
         const n = shownTours++;
-        tours.setColorAt(n, tourTints[i % 3]);
-        place(tours, n, list[i], w++, TOUR_LEN, 3.6);
+        place(tours, n, list[i], w++, TOUR_LEN, TOUR.beam);
         // City bridges lie almost at water level, so cut away whatever part of the boat is beneath one.
         let k = 0;
         for (let u = 0; u < under.length && k < 2; u++) {
@@ -238,7 +237,7 @@ export default {
       tours.visible = shownTours > 0; ferryMesh.visible = shownFerries > 0; wakes.visible = w > 0;
       glow.count = w; glow.visible = w > 0 && night.value > 0; glow.material.opacity = 0.4 * night.value;
       if (glow.visible) glow.instanceMatrix.needsUpdate = true;
-      tours.instanceColor.needsUpdate = tours.instanceMatrix.needsUpdate = ferryMesh.instanceMatrix.needsUpdate = wakes.instanceMatrix.needsUpdate = hide.needsUpdate = true;
+      tours.instanceMatrix.needsUpdate = ferryMesh.instanceMatrix.needsUpdate = wakes.instanceMatrix.needsUpdate = hide.needsUpdate = true;
     }
     update(0);
     ctx.onUpdate(update);
@@ -355,6 +354,7 @@ export function kit(THREE) {
     parts.push(g);
   }
   return {
+    add,
     box: (w, h, d, x, y, z, hex, tint) => add(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z), hex, tint),
     pole: (r, a, b, hex) => { // cylinder from a to b
       const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), d = q.clone().sub(p);
@@ -364,11 +364,6 @@ export function kit(THREE) {
     },
     /** A flat piece with these corners, one after the other, counterclockwise from the side one sees. */
     quad: (a, b, c4, d, hex, tint) => add(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c4, ...a, ...c4, ...d], 3)), hex, tint),
-    person: (x, y, z, hex, skin, hair) => {
-      add(new THREE.BoxGeometry(0.4, 0.52, 0.26).translate(x, y + 0.26, z), hex);
-      add(new THREE.IcosahedronGeometry(0.13, 0).translate(x, y + 0.66, z), skin);
-      add(new THREE.BoxGeometry(0.2, 0.08, 0.2).translate(x, y + 0.77, z - 0.02), hair);
-    },
     /** Hull from stations [z, halfWidth, topY]: flared sides, bottom paint up to `bottom` [y, colour], coloured band at the gunwale, deck at `deck` (y or null = top). */
     hull: (st, { below = 0.4, flare = 0.78, band = '#ffffff', deck = null, deckHex = '#b08a5a', tint = 1, bottom = null }) => {
       const side = [], rim = [], floor = [], paint = [];
@@ -411,32 +406,6 @@ export function kit(THREE) {
     },
     done: () => mergeGeometries(parts),
   };
-}
-
-function tourBoat(THREE) {
-  const k = kit(THREE);
-  // Long, flat and open: nobody sits higher than the canal bridges allow.
-  k.hull([[-7.5, 1.45, 0.62], [-5, 1.75, 0.58], [2, 1.8, 0.58], [5, 1.5, 0.66], [6.7, 0.8, 0.78], [7.5, 0.05, 0.85]], { deck: 0.08, band: '#e8e2d2', deckHex: '#8a6a45' });
-  k.box(2.0, 0.5, 1.2, 0, 0.1, 5.2, '#e8e2d2'); // foredeck locker
-  const coats = ['#c0392b', '#2e5e8c', '#e0b43c', '#4d7a52', '#8c5a86', '#d9d4c7', '#37424d', '#d9763a'];
-  const skins = ['#e8bd9b', '#c98f68', '#8a5a3c', '#f0cdb0'], hairs = ['#3a2a1e', '#a9814d', '#1d1a18', '#8c8a86'];
-  let n = 3;
-  for (let r = 0; r < 9; r++) {
-    const z = 3.7 - r * 1.1;
-    k.box(2.9, 0.08, 0.42, 0, 0.36, z, '#a8794a');
-    k.box(2.9, 0.34, 0.06, 0, 0.44, z - 0.24, '#a8794a');
-    for (const x of [-1.05, -0.38, 0.38, 1.05]) {
-      n = (n * 73 + 41) % 1009;
-      if (n % 5) k.person(x, 0.42, z, coats[n % 8], skins[(n >> 3) % 4], hairs[(n >> 5) % 4]);
-    }
-  }
-  k.box(0.8, 0.55, 0.5, 0.5, 0.1, -6.35, '#37424d'); // helm
-  k.person(0.4, 0.45, -6.9, '#1f3a55', skins[0], '#f4f2ec');
-  k.pole(0.02, [0, 0.6, -7.4], [0, 1.25, -7.6], '#d9d4c7');
-  k.box(0.13, 0.13, 0.13, 0, 1.22, -7.6, '#fff4dc', 3); // stern light; red to port (+x), green to starboard
-  k.box(0.12, 0.12, 0.2, 0.75, 0.72, 6.3, '#ff2a1c', 3); k.box(0.12, 0.12, 0.2, -0.75, 0.72, 6.3, '#17d04a', 3);
-  for (const s of [-1, 1]) for (let z = -5; z < 4; z += 1.1) k.box(0.07, 0.07, 0.14, s * 1.62, 0.55, z, '#ffd38a', 3); // lamps along the gunwale
-  return k.done();
 }
 
 /** Bow and stern line from the gunwale (x 0) to the bollards (x 1), bent over the edge of the quay, for a boat of unit half-length. */

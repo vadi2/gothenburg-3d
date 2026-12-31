@@ -18,8 +18,7 @@ Photo [moat-paddan], July; game 262,362 from 2 m up facing yaw 222, fov 38, and 
 Same photo, and [canal]; game 268,378 facing yaw 232, or any quay when one passes (`src/features/boats.js`).
 - **Seen**: a long, low, open boat, white, with a black rim, a thin black line under the edge and **a broad yellow stripe along the whole side**; a number near the bow. **Blue seats in rows, thirty to sixty people** close together in summer clothes, heads and
   shoulders over the side. The guide is at the bow, the skipper stands at the stern in a white shirt and a cap behind a dark console, on a flat pale grey deck with an orange life ring and white drums (life rafts, a). A few orange life jackets on children.
-- *Game*: the **moored** ones are right since T08 built them ([restaurant boat](moat-boat-and-the-book.md)): white, blue seats, 17 m long. The nine that **move** (`tourTints` in `boats.js`) are older: white, red or blue like big rowing boats, 15 m long, brown benches, and **people made of boxes**.
-  The moored hull and seats could be used for them, and seated people like those in the trams.
+- **Built on 31 December** (T08, `src/ferries/tour-boat.js`): the nine that move are 16.8 m long, white with the yellow stripe, with blue seats and about 45 seated people. The skipper sits, so that nothing is higher than the canal's bridges allow. Left out: the number near the bow.
 
 ## The block between Kungsportsplatsen and the moat (row 333)
 Photo [moat-boat], from the path about 25 m further back than filed before: 185,500 facing yaw 352, fov 38; game also 178,440 from 14 m up facing yaw 320, and 178,398 facing yaw 300. Left to right:

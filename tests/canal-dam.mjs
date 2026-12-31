@@ -5,7 +5,7 @@ import { BRIDGE, CANAL_DAM, FILL, PIT, TROUGH, world } from '../src/landmarks/ca
 import { DROP } from '../src/core/low-water.js';
 import { openCity, readLayer } from './lib/sense.mjs';
 
-const HALF = 1.8, LONG = 15, TALL = 1.55; // m, the sightseeing boat of features/boats.js with the people in it
+const HALF = 2.1, LONG = 16.8, TALL = 1.55; // m, the sightseeing boat of features/boats.js with the people in it
 const city = openCity({ buildings: readLayer('buildings').buildings, segments: readLayer('roads').segments, water: readLayer('water').water });
 const { loop, moored } = JSON.parse(readFileSync('src/features/boats.data.json', 'utf8'));
 let failed = 0;
