@@ -4,16 +4,21 @@
 import { STONE } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 import { houseAt } from './settle.js';
+import { dormers, foot } from './viktoriagatan.js';
 
+// The black house's walls: to Kungsportsplatsen, to its northern end, to the moat.
+const SIDES = [[0.79, 0.61], [-0.61, 0.8], [0.61, -0.79]];
+// The white house by the moat over its shops: tall windows under small hoods, small square ones above. How many is a guess.
+const tallAndSmall = (to, min, at) => ({ kind: 'rows', to, min, wall: '#e6e2d8', foot: 4.1, frame: '#5a4a40', rows: [{ y: 6.1, w: 1.1, h: 2.1, at, head: 1, trim: ['#f0ede6', 0.14] }, { y: 9, w: 1, h: 1, cross: 1, at, trim: ['#f0ede6', 0.12] }], ledges: [[4.05, 0.2, 0.12, '#d8d3c7'], [10.35, 0.3, 0.3, '#f0ede6']] });
 const MINT = '#a3c2b5', stone = (wall, hall, more) => ({ style: STONE, walls: [wall], plain: 1, seed: 110, hall, ...more });
 
 export const LOOKS = {
   // Kungstorget's east side: a long yellow-grey house under a hipped copper roof, a white corner of three floors with a steep green one, and behind it a small house with an orange gable.
-  squareLong: stone('#c8bb9c', 3, { roof: 'hipped', sheet: MINT, dormers: 0 }),
+  squareLong: stone('#d0ab85', 3, { brick: 1, seed: 24, roof: 'hipped', sheet: MINT, dormers: 0, ...foot('#d9c4a4', 0, 4), art: [{ kind: 'course', min: 9, hex: '#e4d6bd', at: [[10.5, 0.55]], out: 0.12 }] }),
   squareWhite: stone('#dedbd3', 3, { roof: 'mansard', sheet: MINT, dormers: 1 }),
-  squareTiles: stone('#dcd6c8', 3, { roof: 'gabled', sheet: undefined, tiled: 1, tiles: 1, felt: '#c0703f', dormers: 0 }),
+  squareTiles: stone('#e6e2d8', 3, { roof: 'flat', noPlant: 1, art: [[[0.97, -0.25], 18, 20.2, 8], [[0.76, 0.64], 6, 6.7, 3]].map(([to, min, long, n]) => tallAndSmall(to, min, Array.from({ length: n }, (_, i) => ((i + 0.5) * long) / n))) }),
   squareYard: stone('#d9bd80', 2, { roof: 'flat', felt: '#a9544f' }),
-  squareBlack: stone('#d8d2c4', 3, { roof: 'flat', skirt: [3.5, 2.6, '#93a493', 1], sheet: '#3b444b', dormers: 1, noPlant: 1 }),
+  squareBlack: stone('#eed9bc', 2, { roof: 'flat', skirt: [1.1, 2.5, '#b7c4b0', 0], sheet: '#e6dfda', eaves: 0.25, dormers: 0, stack: 0, noPlant: 1, art: [...SIDES.map((to) => ({ kind: 'checks', to, min: 12, hex: '#846c70', inset: 1.1, rise: 2.5, over: 0.25 })), ...SIDES.map((to) => dormers(to, '#3a4046', 3.9, { back: 0.35, deep: 1.6, w: 1.2, h: 1.25, y: 0.65, arch: 0.45 }))] }),
   // Molinsgatan: a low extension along a house, under one slope of the same red sheet.
   leanRed: stone('#d8d2c4', 1, { roof: 'lean_to', falls: [60000, -80000], sheet: '#b5605a', dormers: 0, sober: 1, shut: 1 }),
 };
@@ -35,6 +40,9 @@ const ROOFS = [
     box('drab', 0.12, [-572.2, 427.8, -562.7, 427.8, -562.7, 440, -572.2, 440]), box('glass', 2.3, [-566.4, 431.2, -562.7, 431.2, -562.7, 438, -566.4, 438], { rise: 0.3 })] }],
   // East of it the long tiled house: glass at the northern end of its slope to the street, then solar panels.
   [PANELS[0][0], PANELS[0][1], { solar: PANELS[0][2] }],
+  // By the moat: a low ridge of orange tiles over the white house, and black slopes round a narrow yard on the house at Kungsportsplatsen.
+  [148.4, 406, { rc: '#b9a48c', works: [box('tanTile', 0.05, [149.9, 417.3, 154.3, 399.6, 146.6, 397, 142.5, 411.7], { rise: 1.7 })] }],
+  [146.2, 374.2, { works: [box('soot', 3.2, [142.7, 356.4, 162.5, 382.2, 157.4, 386.2, 137.5, 360.4], { rise: 2.7, ridge: 0.62, hip: [0.12, 0.12] }), box('soot', 3.2, [130, 366, 142.7, 356.4, 145.6, 360.3, 132.9, 370], { rise: 2.5, ridge: 0.6, hip: [0.25, 0.25] }), box('soot', 3.2, [162.5, 382.2, 150.3, 391.8, 146.9, 387.4, 159.1, 377.8], { rise: 2.5, ridge: 0.6, hip: [0.25, 0.25] })] }],
   [390.75, 1469.2, { rc: '#c4714b', rs: 'hipped' }], // the wooden house in the yard on Lorensberg
 ];
 
