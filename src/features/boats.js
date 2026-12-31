@@ -85,7 +85,7 @@ export default {
     });
     // The motor boats between the booms of Sannegårdshamnen (../bridges/pontoons.js), bow to the pontoon, those by Feskekörka and two between the houseboats on Ringön; those in the basin there (../bridges/ringon-basin.js).
     const berths = [...(ctx.bridges?.berths ?? []), ...CANAL_BOATS, ...BY_HOUSEBOATS, ...BASIN_BERTHS];
-    [coveredBoat, windscreenBoat, cabinBoat, yacht].forEach((build, k) => {
+    [coveredBoat, windscreenBoat, cabinBoat, (T) => yacht(T, '#dedbd1')].forEach((build, k) => {
       const here = berths.filter((b) => b.kind === k);
       if (!here.length) return;
       const boats = here.map((b) => {
@@ -517,9 +517,9 @@ function cabinBoat(THREE) {
   return k.done();
 }
 
-function yacht(THREE) {
+function yacht(THREE, deckHex = '#c2a071') {
   const k = kit(THREE);
-  k.hull([[-5, 1.05, 1.0], [-2.5, 1.5, 0.95], [0.5, 1.6, 1.0], [3, 1.0, 1.15], [5, 0.04, 1.35]], { band: '#f4f2ec', deckHex: '#c2a071' });
+  k.hull([[-5, 1.05, 1.0], [-2.5, 1.5, 0.95], [0.5, 1.6, 1.0], [3, 1.0, 1.15], [5, 0.04, 1.35]], { band: '#f4f2ec', deckHex });
   k.box(1.7, 0.45, 4, 0, 0.95, 0.4, '#f4f2ec');
   k.box(1.74, 0.16, 3, 0, 1.12, 0.4, '#2a3b47', 2);
   k.box(1.5, 0.1, 2, 0, 0.97, -3, '#6b4f35');

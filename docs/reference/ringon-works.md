@@ -32,7 +32,7 @@ outlines cut in `pipeline/blocks/ringon.py`. How high the ridges rise and the co
 Read off the city's aerial photo of 2025, on a grid of 5 m, to about half a metre. Drawn by `src/yards/ringon-quays.js` (yards), `src/bridges/ringon-basin.js` (jetties, booms and boats in the water),
 `pipeline/boat_yards.py` (boats on land). How high things are, and what lies on a pallet, is a guess.
 
-- **The basin (320, -1370)** is the small boat harbour of the boatyard: a T of concrete in the north, 29 m out from the quay with an arm of 17 m to the south; a jetty of 62 m along the west side, 10 m out from the land, with a cross piece of 19 m
+- **The basin (320, -1370)** is the small boat harbour of the boatyard: a T of concrete in the north, 27 m out from the quay with an arm of 17 m to the south; a jetty of 62 m along the west side, 10 m out from the land, with a cross piece of 19 m
   at its south end; thin booms every 3 m along the east quay, square to it. Twenty-one boats lie there on the photo, half of them motor yachts of 9 to 12 m, a quarter with masts. A raft with grey sheets over it by the quay in the south-east.
 - **Boats on land**: fourteen in a row on both sides of the lane at (325, -1455), twelve in the yard between the halls and the quay at (340, -1408), bows to the south-east.
 - **The car park (365, -1375)**: grey asphalt without marks, about forty cars and a dozen white vans, nearly all with the nose east-north-east, in crooked rows.

@@ -4,7 +4,7 @@ import { pointInRing } from '../core/geo.js';
 
 /** As BY_HISINGSBRON: closed rings, decimetres east and north. */
 export const BASIN_PIERS = [
-  { colour: 'concrete', p: [3299, 14088, 3281, 14122, 3026, 13982, 3044, 13948, 3098, 13978, 3173, 13822, 3207, 13839, 3132, 13996, 3299, 14088] },
+  { colour: 'concrete', p: [3273, 14074, 3255, 14108, 3026, 13982, 3044, 13948, 3098, 13978, 3173, 13822, 3207, 13839, 3132, 13996, 3273, 14074] },
   { colour: 'wood', p: [2763, 13985, 2743, 13975, 3030, 13407, 2977, 13382, 2987, 13360, 3175, 13449, 3165, 13471, 3050, 13417, 2763, 13985] },
 ];
 /** As AFLOAT_THERE: a raft with grey sheets over it. */

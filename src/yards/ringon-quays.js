@@ -24,9 +24,8 @@ export const WORKS = [
   [[482, -1371], [522, -1395], [533, -1398], [545, -1376], [538, -1369], [530, -1366], [532, -1361], [499, -1344], [486, -1350]],
 ].map((r) => r.flat());
 
-const pairs = (r) => r.reduce((out, v, i) => (i % 2 ? out : [...out, [v, r[i + 1]]]), []);
-/** For features/pitches.js: asphalt under the cars, stone dust, worn asphalt twice. */
-export const QUAY_GROUND = [['asphalt', pairs(WORKS[0])], ['stone', pairs(WORKS[1])], ['gridstone', pairs(WORKS[2])], ['asphalt', pairs(WORKS[3])]];
+/** For features/pitches.js: stone dust in the north-west of the stone yard. The rest is gravel and asphalt as grey as the ground that is there. */
+export const QUAY_GROUND = [['stone', [[146, -1252], [168, -1245], [186, -1250], [199, -1255], [209, -1262], [221, -1246], [231, -1228], [222, -1222], [211, -1216], [202, -1206], [191, -1195], [180, -1190], [170, -1184], [158, -1180], [150, -1176], [140, -1188], [130, -1204]]]];
 
 const STONES = [
   [[197.8, -1258], [206.6, -1260.6], [211, -1249.5], [209.5, -1245.5], [205.5, -1248], [201.5, -1254]],
