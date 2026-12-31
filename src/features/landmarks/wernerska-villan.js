@@ -17,13 +17,13 @@ const FLOOR = 6.5, ARCHITRAVE = 11.2, EAVES = 14.05, TOP = 2.4, SLOPE = 0.3, BOW
 const RING = [[Y0, YZ], [Y0, S], [WS, S], [WS, 3.9], [W, 3.9], [W, -12.7], [W1, -12.7], [W1, N], [A0, N], [A0, N1], [A1, N1], [A1, N], [E, N], [E, -7.4], [E1, -7.4], [E1, -0.8], [E2, -0.8], [E2, S], [Y1, S], [Y1, YZ], [Y0, YZ]];
 
 /** A wall from `a` to `b`, the street to its left: u along it, d out of it. */
-function face(f, a, b) {
+export function face(f, a, b) {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], n = [t[1], -t[0]], N3 = [n[0], 0, n[1]];
   const P = (u, d = 0) => [a[0] + t[0] * u + n[0] * d, a[1] + t[1] * u + n[1] * d], at = (u, y, d = 0) => { const q = P(u, d); return [q[0], y, q[1]]; };
   return { a, b, n, len, P, at, N3, bl: (u, w, y0, y1, d, hex) => f.block(...P(u), ...n, w, y0, y1, d, hex), fi: (u, w, y0, y1, d, hex) => f.fine.block(...P(u), ...n, w, y0, y1, d, hex), out: (u, w, y0, y1, d, d1, hex) => { f.block(...P(u, d), ...n, w, y0, y1, d1 - d, hex); f.back(...P(u, d), ...n, w, y0, y1, hex); } };
 }
 /** The parts of 0..len that `holes` ([middle, half width]) leave. */
-const between = (len, holes) => { const l = [...holes].sort((a, b) => a[0] - b[0]), r = []; let u = 0; for (const [m, h] of l) { if (m - h > u + 0.05) r.push([u, m - h]); u = Math.max(u, m + h); } if (len > u + 0.05) r.push([u, len]); return r; };
+export const between = (len, holes) => { const l = [...holes].sort((a, b) => a[0] - b[0]), r = []; let u = 0; for (const [m, h] of l) { if (m - h > u + 0.05) r.push([u, m - h]); u = Math.max(u, m + h); } if (len > u + 0.05) r.push([u, len]); return r; };
 
 /** A pier of long and short cut stones, over the corner at u = 0 or at the end with `corner` -1 or 1. */
 function quoins(w, u, y0, y1, corner = 0, o = {}) {
