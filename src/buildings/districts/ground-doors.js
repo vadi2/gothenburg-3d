@@ -1,9 +1,10 @@
 // Doors for looks with `grounded`: a long wall can cross a hollow between its corners, and then a door at the height of the ground floor hangs in the air.
 // The wall is told the real ground at every bay, so the shader draws a door only where a few steps lead up to it. The other stairwells get their door here,
 // down at the ground with stairs up or down behind it (at most a flight, unless `grounded` is 2), as in most blocks of the 1950s and 1960s on a slope.
-import { DOOR_SHIFT, ENTRANCES, F_BRICK, F_RAISED, LAMELLA, MODERN } from '../styles.js';
+import { DOOR_SHIFT, ENTRANCES, F_BRICK, F_RAISED, LAMELLA, MODERN, STONE } from '../styles.js';
 
 const STEPS = [-0.13, 0.66]; // m the ground may lie below the ground floor at a door of the shader's, see `stairs` there
+const STOREY = 2; // m: a foot lower than this is a plinth, and the window over it belongs to the wall
 const REACH = [-1.2, 2.7];   // and at one of these; at any height with `steep`
 const TALL = 2.5, WIDE = 1.9, FRESH = 2.5, BAY = 3.3; // m: the piece of wall with a door in it, a wider one over the wide windows of `fresh` houses, and one bay to the shader
 const LAST = 62; // bays: the shader's door number has six bits
@@ -35,13 +36,24 @@ export function levelBay(door, bays, rise, clear) {
   return free.length ? free.reduce((p, q) => (cost(q) < cost(p) ? q : p)) + 1 : door;
 }
 
-/** How high a door down at the ground reaches when it stands at `y`: no strip of a window is left over it. */
-export const lowDoorTop = (y, fh) => (y + TALL > 0.7 ? Math.max(y + TALL, fh - 0.2) : y + TALL);
+/**
+ * Up to where the piece of wall round such a door covers the window over it: just under what facade-shader.js draws at the top of the ground floor.
+ * `fh`: a floor; `foot`: the look's, where the wall has one, with the height it really gets.
+ */
+export function coverTop(style, floors, fh, foot) {
+  const cornice = style === STONE ? 0.76 : 0.32; // of a wall of one storey, with its shadow
+  if (foot?.[4] && foot[0] > STOREY) return foot[0] - cornice; // drawn as a wall of one storey
+  if (floors === 1) return fh - cornice;
+  return (style === STONE && floors > 2 ? Math.min(4, fh * 1.25) : fh) - 0.2; // half the band between two floors, with its shadow
+}
+
+/** How high a door down at the ground reaches when it stands at `y`: no strip of a window is left over it. `cover`: see coverTop(). */
+export const lowDoorTop = (y, cover) => (y + TALL > 0.7 ? Math.max(y + TALL, cover) : y + TALL);
 
 /** Such a door, at `u` metres along the wall and `y` above the ground floor: the shader's own, on a piece of wall just before the real one. */
-export function lowDoor(t, { ax, ay, ux, uy, base, fh, seed, brick, fresh }, u, y) {
+export function lowDoor(t, { ax, ay, ux, uy, base, cover, seed, brick, fresh }, u, y) {
   const wide = fresh ? FRESH : WIDE;
-  const top = lowDoorTop(y, fh), H = top - y + 0.4;
+  const top = lowDoorTop(y, cover), H = top - y + 0.4;
   t.setDepth(0); t.setNormal(uy, 0, ux); t.setFac(LAMELLA, seed, 1, F_RAISED | (brick ? F_BRICK : 0) | (1 << DOOR_SHIFT));
   for (const [side, h] of [[-1, 0], [1, 0], [1, top - y], [-1, top - y]]) {
     const s = u + (side * wide) / 2;

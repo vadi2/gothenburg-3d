@@ -64,6 +64,7 @@ import { addLamps, balusterGeometry, clearLamps, drawStone, isStone } from '../b
 import { drawIron, isIron, railGeometries } from '../bridges/iron.js';
 import { drawLattice } from '../bridges/lattice.js';
 import { isLattice } from '../bridges/lattice-place.js';
+import { drawMarieholmSteel, inSteelBox, steelDecks } from '../bridges/marieholm-steel.js';
 import { addKampe, drawKampe, isKampe, kampeBaluster } from '../bridges/kampe.js';
 import { addVasa, drawVasa, isVasa, stoneTop, vasaGeometries } from '../bridges/vasa.js';
 import { byShed } from '../landmarks/moat-boat.js';
@@ -193,6 +194,7 @@ export default {
       points.street_lamp.push(...iron.lamps.map((v) => Math.round(v * 10)));
     }
     drawLattice(latticeSides, structure, bars);
+    for (const { ring, kind, y } of drawMarieholmSteel(structure, steelDecks(decks), ground)) ctx.addCollider(Float64Array.from(ring), kind, y);
     const kampe = drawKampe(kampeSides, structure);
     const vasa = drawVasa(vasaSides, structure), masts = vasa.places.filter((p) => p.mast);
     for (const ring of vasa.walls) ctx.addCollider(ring, 'landmark');
@@ -424,13 +426,14 @@ const C = {
   ...RAIL_COLOURS, asphalt: '#4b4e53', paving: '#a8a194', cycle: CYCLE_PAINT, red: '#6f4540', plaza: '#968b81', setts: '#968b81', steel: '#3a3530', gap: '#0d0d0d', wood: '#7d7568', plank: '#c1ad8e',
   concrete: '#b4b3ac', pier: '#8b8a83', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', sage: '#717b72', moss: '#5b7353', line: '#d9d9d2', earth: '#566a35',
   redstone: '#8d7467', 'red-pale': '#9a8172', 'red-dark': '#7c6457', 'red-joint': '#40322b', // Kungsportsbron (../bridges/stone.js)
+  cream: '#d9d8cc', 'pale-teal': '#8fb9ae', // ../bridges/marieholm-steel.js
   pylon: '#a39b91', truss: '#88bbb6', cable: '#d3e4ea', hull: '#efe9da', // the two great bridges (../bridges/great.js)
   post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', slip: '#84827e', worn: '#8d8a84', 'old-rust': '#7a4f3f', shade: '#1b231e', pane: '#3d484f', chain: '#26282a', alu: '#a3a5a3', buoy: '#d06e4c', faded: '#d8a48c', rubble: '#6b6258', riprap: '#736e66', shingle: '#7a7772', gravel: '#857e75', turf: '#6d7f43', gneiss: '#888680', 'damp-gneiss': '#74736c', 'wet-gneiss': '#55564d', sand: '#c0b193', 'pipe-blue': '#6d9bb8', 'pale-green': '#9cc79d', rusty: '#9d8068', fresh: '#d3d0c7', 'lift-glass': '#64808b', // along the water (../bridges/edges.js)
 };
 
 // Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
 const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8, EARTH = 9, TOWER = 10;
-const MADE_OF = { redstone: GRANITE, 'red-pale': GRANITE, 'red-dark': GRANITE, 'red-joint': GRANITE, asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, fresh: TOWER, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, sand: EARTH, gravel: EARTH, gneiss: COLUMN, 'damp-gneiss': COLUMN, 'wet-gneiss': COLUMN, 'pipe-blue': PAINT, 'pale-green': PAINT, rusty: PAINT, pylon: TOWER, truss: PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, shingle: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, 'old-rust': PAINT, chain: PAINT, alu: PAINT };
+const MADE_OF = { redstone: GRANITE, 'red-pale': GRANITE, 'red-dark': GRANITE, 'red-joint': GRANITE, asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, fresh: TOWER, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, sand: EARTH, gravel: EARTH, gneiss: COLUMN, 'damp-gneiss': COLUMN, 'wet-gneiss': COLUMN, 'pipe-blue': PAINT, 'pale-green': PAINT, rusty: PAINT, pylon: TOWER, truss: PAINT, cream: PAINT, 'pale-teal': PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, shingle: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, 'old-rust': PAINT, chain: PAINT, alu: PAINT };
 
 // Photographed walls, coping stones, concrete, what the streets are paved with, and the banks (core/materials.js); "sort" in the shader is the place in this list.
 const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts', 'lawn', 'soil', 'rubble'];
@@ -1231,7 +1234,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (!major && !pier && !d.land && !rail && h < 0.6 && [0.3, 1].every((g) => !inWater((a.x + b.x) / 2 + a.nx * (o + side * g), (a.z + b.z) / 2 + a.nz * (o + side * g)))) continue;
       if (pier && platforms.at((a.x + b.x) / 2 + a.nx * (o + side * 0.5), (a.z + b.z) / 2 + a.nz * (o + side * 0.5)) !== null) continue; // straight on to the platform
       if (!slim) for (const [p, e, clear] of parts) {
-        if (!clear) continue;
+        if (!clear || (rail && inSteelBox(p.x, p.z))) continue;
         const iron = major ? 'white' : pier ? 'wood' : 'iron', last = e !== pts[i + 1] || !e.piece;
         const draw = () => {
           for (const y of pier ? [1] : [0.24, 1.05]) structure.wall(p, e, r, y - 0.05, y, iron);
@@ -1391,7 +1394,7 @@ function supports(g, structure, columns, ground, segments, owned) {
       if (!c.off && distSqToSegment(c.x, c.z, p[i] / 10, -p[i + 1] / 10, p[i + 2] / 10, -p[i + 3] / 10) < r * r) c.off = true;
   }
   for (const c of found) {
-    if (c.off) continue;
+    if (c.off || inSteelBox(c.x, c.z, 6)) continue;
     const y0 = c.wet ? -DROP - 1 : ground(c.x, c.z) - 1;
     if (g.lift) { wedgePier(structure, c.b, y0, c.hw * 0.8); continue; }
     columns.push(c.x, y0, c.z, c.y - 1.2 - y0);

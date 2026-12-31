@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { drawPiers, pieces, planPiers } from '../src/bridges/piers.js';
 import { HARBOUR_MOUTH } from '../src/bridges/harbour-mouth.js';
 import { BELLEVUE_JETTIES } from '../src/bridges/bellevue-jetties.js';
+import { inBasin } from '../src/bridges/ringon-basin.js'; // the boats there are not drawn: tests/ringon-basin.mjs
 import { BY_HISINGSBRON } from '../src/bridges/by-hisingsbron.js';
 import { ERIKSBERG_DECK } from '../src/bridges/eriksberg-deck.js';
 import { inDock, planPontoons } from '../src/bridges/pontoons.js';
@@ -32,7 +33,7 @@ check('Most piers touch a quay or each other', loose.length < piers.length * 0.3
 
 const { moored, loop, ferries } = JSON.parse(readFileSync(new URL('../src/features/boats.data.json', import.meta.url))), LONG = [4.2, 7, 10, 18], kind = (t) => t & 3; // as kindOf in features/boats.js
 let hits = 0, dry = 0;
-for (let i = 0; i < moored.length; i += 4) for (let d = -0.45; d <= 0.46; d += 0.15) {
+for (let i = 0; i < moored.length; i += 4) if (!inBasin(moored[i + 1] / 10, -moored[i + 2] / 10)) for (let d = -0.45; d <= 0.46; d += 0.15) {
   const h = moored[i + 3] / 100, l = LONG[kind(moored[i])] * d, x = moored[i + 1] / 10 + Math.sin(h) * l, z = -moored[i + 2] / 10 - Math.cos(h) * l;
   if (piers.some((p) => pointInRing(x, z, p.edge))) hits++;
   if (!shore.inWater(x, z)) dry++;

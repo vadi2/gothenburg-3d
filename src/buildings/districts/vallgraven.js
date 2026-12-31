@@ -29,8 +29,6 @@ export const LOOKS = {
   squareStore: { style: STONE, walls: ['#d9ceb4'], plain: 1, seed: 85, hall: 5, sheet: '#a9cdb6', roof: 'flat', skirt: [5, 2, '#a3c9bf'], deck: ['#bcd3bf'], dormers: 0, noPlant: 1, works: [
     { at: [-30.5, 448.8, -5, 435.6, -2.9, 439.6, -28.4, 452.8], skin: 'panel', walls: 2.9, rise: 0.4 }, { at: [-28.4, 453.2, -2.9, 440, 0.2, 446.4, -25, 459.6], skin: 'white', walls: 2.9, rise: 0.3 },
     { at: [-0.5, 454, 6.3, 451.6, 9.2, 459.8, 2.4, 462.4], skin: 'dark', walls: 3.2 }, { at: [-14.5, 456.6, -8, 453, -5, 458.4, -11.5, 462], skin: 'steel', walls: 3.6 }, { at: [-9, 462, -4.8, 460.4, -2.8, 465.8, -7.2, 467.4], skin: 'steel', walls: 3.6 }] },
-  // Beside Sveahuset: white, that is all the photo shows of it.
-  besideSveahuset: { style: STONE, walls: ['#e3e0d8'], seed: 76, hall: 5 },
   // Victoriapassagen, and the east end of the house beside it clad in black slabs.
   victoria: { style: STONE, walls: ['#f0dfc4'], seed: 85, hall: 3, art: [{ kind: 'frieze', to: [-0.27, 0.96] }, { kind: 'lattice', to: [-0.27, 0.96] }] },
   victoriaNext: { style: STONE, walls: ['#d2c7b2'], seed: 76, hall: 3, art: [{ kind: 'slabs', to: [-0.27, 0.96], wide: 6 }] },
@@ -94,7 +92,6 @@ export const LOOKS = {
 const HOUSES = [
   [-281, -465, 'yardPink'], [-249, -447, 'yardCream'],
   [-70, -488, 'moatHotel', 17.5, 2], [-110, -480, 'moatNeighbour', 17.5, 2], [-75, -461, 'moatLow', 12.7, 2], [-48, -472, 'basarWhite', 11.2, 2], [-10, -430, 'squareStore', 15.8, 2], [5, -500, 'squareStoreCorner', 18, 2],
-  [-248, -205, 'besideSveahuset'],
   [-68, -392, 'victoria'], [-90, -399, 'victoriaNext'],
   [-460, -704, 'barredGlass'],
   [120, -115, 'arkaden', 16.7, 2], [185, -80, 'arkadenBack', 16.2, 2], [185, -110, 'arkadenLow', 11.3, 2],
