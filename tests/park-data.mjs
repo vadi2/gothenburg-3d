@@ -185,6 +185,12 @@ const birches = forest.trees.birch.filter((v, i, l) => i % 2 === 0 && Math.hypot
 check('Birches stand round its basin', birches >= 12, `${birches} of them`);
 const top = (x, z) => { const here = landuse.filter((l) => !['flowerbed', 'dog_park'].includes(l.c) && on(10 * x, -10 * z, l)); return (here.findLast((l) => l.new) ?? here.at(-1))?.c; }; // what is new goes on top (pack.py); a dog park has no ground of its own
 for (const [name, x, z, c] of [['The triangle at Slottsskogsvallen', -1610, 3070, 'gravel'], ['The basin in it', -1650, 3091, 'grass'], ['The pitch beyond the eastern edge', 4304, -290, 'gravel']]) check(`${name}: ${c}`, top(x, z) === c, `${top(x, z)}`);
+// Yards and grounds that were one lawn in the game and are hard in the city's aerial photo of 2025 (pipeline/seen_ground.py).
+for (const [name, x, z, c] of [["The yard of Kyrkbyn's school", -3585, 262, 'asphalt'], ['The drive to it', -3556, 300, 'asphalt'], ['The trees beside the drive', -3572, 291, undefined], ["The preschool's sand in Kyrkbyn", -3540, 140, 'sand'],
+  ["The yard of Eriksberg's school", -3868, 950, 'plaza'], ['The green court in it', -3890, 955, undefined], ['The car park on Ramberget', -1975, -797, 'asphalt'], ["The yard of Lunden's old school", 2550, -40, 'asphalt'],
+  ["The dogs' ground in Olskroken", 1945, -1115, 'gravel'], ["The dogs' ground in Annedal", -675, 1326, 'gravel']]) check(`${name}: ${c ?? 'lawn'}`, top(x, z) === c || (!c && ['school', 'grass'].includes(top(x, z))), `${top(x, z)}`);
+const upRamberget = readLayer('roads').segments.filter((s) => s.n === 'Panoramavägen');
+check('Panoramavägen has no pavement', upRamberget.length >= 6 && upRamberget.every((s) => s.np?.join() === '0,7'), `${upRamberget.length} pieces`);
 // Fjärdingsparken's meadow and beds, with the path between them and not through them (small_parks.py).
 const beds = landuse.filter((l) => l.c === 'flowerbed'), [meadow] = landuse.filter((l) => l.c === 'meadow' && on(-14200, 18980, l));
 check('Fjärdingsparken has its meadow with three islands of plants', !!meadow && [[-14300, 18890], [-14155, 18900], [-14070, 18880]].every(([x, y]) => beds.some((b) => on(x, y, b))), 'landuse.json');
