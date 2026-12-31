@@ -141,7 +141,7 @@ export default {
         off: 0,                                    // metres to the right of the middle of a highway's lanes; eases towards its lane
         paint: new ctx.THREE.Color(pickPaint(type, random)),
         x: p.x, y: 0, z: p.z, heading: null, pitch: 0, tilt: 0, braking: 0,
-        held: [], wait: 0, yielded: 0, askAgain: 0, paused: false, stopDone: null, stuck: 0, gone: false,
+        held: [], wait: 0, yielded: 0, yieldedAt: Infinity, askAgain: 0, paused: false, stopDone: null, stuck: 0, gone: false,
         roll: random() * 6, blink: 0, steer: 0, looks, grow: anywhere ? 1 : 0,
         bikeWait: 0, squeeze: 0, dodge: 0,               // dodge: metres to the right of the normal path
         push: 0, courtesy: 0, since: 0, room: Infinity, onFoot: Infinity, creep: 0, waits: null, blocker: null, eyes: Infinity, aside: 0, turn: vehicles.length % 3, // see 'looking out'
@@ -241,12 +241,16 @@ export default {
     }
     /** Somebody is beside v all the way to its exit: it drives on. */
     function missExit(v, exit) {
-      const on = exit.from.out.find((m) => m.highway && !m.ramp);
-      if (!on) return;
-      const k = v.route.indexOf(exit), from = v.route[k - 1] ?? v.lane, x = exit.from.crossing;
+      const on = []; // the way on, to the far side of the crossing
+      for (let at = exit.from; !on.length || on.at(-1).internal; at = on.at(-1).to) {
+        const l = at.out.find((m) => m.highway && !m.ramp);
+        if (!l || on.includes(l)) return;
+        on.push(l);
+      }
+      const k = v.route.indexOf(exit), from = v.route[k - 1] ?? v.lane, x = exit.from.crossing, to = on.at(-1);
       v.route.length = k;
-      v.route.push(on);
-      if (x?.holders.has(v)) x.holders.set(v, { from, to: on, path: wayAcross(from, on, v) }); // it keeps its place at the fork
+      v.route.push(...on);
+      if (x?.holders.has(v)) x.holders.set(v, { from, to, path: wayAcross(from, to, v) }); // it keeps its place at the fork
     }
 
     function moveTo(v, side) {
@@ -464,10 +468,13 @@ export default {
 
       // How far we get before we have to stop.
       let room = lead.speed > 3 && lead.who.braking < 0.5 ? lead.gap + lead.who.room : lead.gap + lead.speed ** 2 / (2 * BRAKE);
-      const giveWay = (stop, o) => { // not for ever: two may wait for each other
+      let yields = false;
+      if (!v.yielded || v.s > v.yieldedAt) { v.yielded = 0; v.yieldedAt = Infinity; } // past that place: the next one counts anew
+      const giveWay = (at, stop, o) => { // at: metres along the lane; not for ever: two may wait for each other
         a = Math.min(a, follow(v, stop + MIN_GAP, 0, desired)); room = Math.min(room, Math.max(0, stop));
         v.waits = o;
-        if (v.speed < 0.5) v.yielded += dt;
+        if (!v.yielded) v.yieldedAt = Math.min(v.yieldedAt, at);
+        if (v.speed < 0.5 && lead.gap > stop + MIN_GAP) yields = true; // not while we stand in the queue behind whoever gives way
       };
       // A hairpin: slowly, and one at a time. Whoever is nearer goes first.
       for (const s of (lane.bends ??= bendsOf(lane))) {
@@ -478,7 +485,7 @@ export default {
         for (const o of on ? [...on.reverse.vehicles, ...lane.reverse.vehicles] : lane.reverse.vehicles) {
           const far = (on && o.lane === on.reverse ? on.reverse.length : lane.length - s) - o.s;
           if (far > 18 || far < -o.type.length / 2 - 5 || far > d || (far === d && o.looks > v.looks)) continue;
-          giveWay(stop, o);
+          giveWay(s, stop, o);
         }
       }
       // The end of a street that others come into by a one-way street: whoever has to turn round there lets them by first.
@@ -487,9 +494,10 @@ export default {
         if (stop > -1 && stop < (v.speed * v.speed) / (2 * 2.2) + 8) {
           let first = next.vehicles.find((o) => o.s < o.type.length / 2 + 8);
           for (const m of lane.to.in) if (m !== lane) first ??= m.vehicles.find((o) => m.length - o.s < Math.max(12, o.speed * 6));
-          if (first) giveWay(stop, first);
+          if (first) giveWay(lane.length, stop, first);
         }
       }
+      if (yields) v.yielded += dt;
       // Junction: stop at the line unless it is ours.
       const line = toEnd - (lane.stopBack ??= stopLine(lane, net.laneGrid)) - v.type.length / 2;
       if (next && line < (v.speed * v.speed) / (2 * 2.2) + 8) {
