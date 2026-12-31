@@ -10,15 +10,23 @@ import { openCity, readLayer } from './lib/sense.mjs';
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 
+const quads = [];
 // The boat, drawn with a kit that only collects the shapes.
-const shapes = [], put = (g) => { const p = g.index ? g.toNonIndexed() : g; shapes.push(new THREE.BufferGeometry().setAttribute('position', p.attributes.position)); };
+const shapes = [], colours = new Map(), put = (g, hex) => { colours.set(hex, [...(colours.get(hex) ?? []), g.clone()]); const p = g.index ? g.toNonIndexed() : g; shapes.push(new THREE.BufferGeometry().setAttribute('position', p.attributes.position)); };
 const flat = (points) => put(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(points.flat(), 3)));
-const boat = tourBoat(THREE, { add: put, quad: (a, b, c, d) => flat([a, b, c, a, c, d]), box: (w, h, d, x, y, z) => put(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z)), pole: (r, a, b) => flat([a, b, a]), done: () => mergeGeometries(shapes) });
+const boat = tourBoat(THREE, { add: put, quad: (a, b, c, d) => { quads.push([a, b, c]); flat([a, b, c, a, c, d]); }, box: (w, h, d, x, y, z, hex) => put(new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z), hex), pole: (r, a, b) => put(new THREE.CylinderGeometry(r, r, 1, 5, 1, true).translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2)), done: () => mergeGeometries(shapes) });
 boat.computeBoundingBox();
 const { min, max } = boat.boundingBox, triangles = boat.attributes.position.count / 3;
-check('As long and wide as it says', Math.abs(max.z - min.z - TOUR.long) < 0.1 && Math.abs(max.x - min.x - TOUR.beam) < 0.2, `${(max.z - min.z).toFixed(1)} x ${(max.x - min.x).toFixed(1)} m`);
+check('As long and wide as the moored ones', Math.abs(TOUR.long - 16.8) < 0.5 && Math.abs(TOUR.beam - 4.2) < 0.3 && Math.abs(max.z - min.z - TOUR.long) < 0.1 && Math.abs(max.x - min.x - TOUR.beam) < 0.2, `${(max.z - min.z).toFixed(1)} x ${(max.x - min.x).toFixed(1)} m`);
 check('Low enough for the canal', max.y <= 1.55, `${max.y.toFixed(2)} m over the water`);
 check('Cheap enough for nine of them', triangles < 10000, `${triangles} triangles`);
+
+const lamp = (hex) => { const g = colours.get(hex)[0]; g.computeBoundingBox(); return (g.boundingBox.min.x + g.boundingBox.max.x) / 2; };
+check('Red to port, green to starboard', lamp('#ff2a1c') > 0.5 && lamp('#17d04a') < -0.5, 'bow towards +z, so port is +x');
+const heads = [...colours.values()].flat().filter((g) => g.type === 'LatheGeometry').length; // one body each
+check('Thirty to sixty people aboard', heads >= 30 && heads <= 60, `${heads}`);
+const normal = ([a, b, c]) => new THREE.Vector3(...b).sub(new THREE.Vector3(...a)).cross(new THREE.Vector3(...c).sub(new THREE.Vector3(...a))), level = quads.filter((q) => normal(q).normalize().y ** 2 > 0.8), outer = quads.filter((q) => q.every((p) => p[1] < 0.63 && Math.abs(p[0]) > 0.9 * TOUR.beam / 2));
+check('Decks face up, the hull outwards', level.length > 5 && level.every((q) => normal(q).y > 0) && outer.length > 20 && outer.filter((q) => normal(q).x * q[0][0] > 0).length > outer.length * 0.8, `${level.length} level pieces, ${outer.length} at the sides`);
 
 // Its course, as features/boats.js steers it: bow and stern both ride on the line.
 const { loop, ferries, period, lapPeriods } = JSON.parse(readFileSync('src/features/boats.data.json', 'utf8'));

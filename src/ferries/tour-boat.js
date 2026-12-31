@@ -11,7 +11,7 @@ const L = TOUR.long / 2, W = TOUR.beam / 2;
 const PLAN = [[-1, 0.86], [-0.85, 0.98], [-0.4, 1], [0.35, 1], [0.55, 0.94], [0.7, 0.82], [0.82, 0.65], [0.92, 0.4], [1, 0.05]]; // along, half width
 const FLAT = 0.18, BENCH = 0.52, SIDE = 0.66; // m over the water: floor, seats, the edge amidships
 
-/** One seated person facing the bow, hips at height y: `lean` turns the head, `r` picks the clothes. */
+/** One seated person facing the bow, hips at height y; `r` picks clothes, hair and where they look. */
 function sitter(THREE, k, x, y, z, r, { top = TOPS[r % TOPS.length], legs = LEGS[(r >> 5) % LEGS.length], hat = null, size = 1 } = {}) {
   const at = (g) => g.scale(size, size, size).translate(x, y, z), skin = SKINS[(r >> 3) % SKINS.length];
   const body = [[0.15, 0], [0.185, 0.36], [0.15, 0.48], [0.055, 0.53], [0.05, 0.6]].map((p) => new THREE.Vector2(...p));
@@ -20,7 +20,7 @@ function sitter(THREE, k, x, y, z, r, { top = TOPS[r % TOPS.length], legs = LEGS
   k.add(at(new THREE.SphereGeometry(0.108, 6, 4).scale(0.92, 1.18, 1).translate(0, 0.69, 0.02)), skin);
   const long = (r >> 4) % 3 === 0; // hair to the shoulders
   k.add(at(new THREE.SphereGeometry(0.123, 6, 3, 0, Math.PI * 2, 0, long ? 2 : 1.5).scale(0.94, long ? 1.3 : 1.15, 1).rotateX(-0.5).rotateY(turn).translate(0, 0.705, 0)), hat ?? HAIRS[(r >> 6) % HAIRS.length]);
-  if (hat) k.add(at(new THREE.BoxGeometry(0.17, 0.02, 0.12).translate(0, 0.745, 0.13)), hat); // the peak of the cap
+  if (hat) k.add(at(new THREE.BoxGeometry(0.17, 0.02, 0.12).translate(0, 0, 0.13).rotateY(turn).translate(0, 0.745, 0)), hat); // the peak of the cap
   for (const s of [-1, 1]) {
     const limb = (r0, r1, a, b, hex) => { const p = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(p); k.add(at(new THREE.CylinderGeometry(r1, r0, d.length(), 4, 1, true).translate(0, d.length() / 2, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())).translate(p.x, p.y, p.z)), hex); };
     limb(0.055, 0.045, [s * 0.2, 0.42, 0], [s * 0.2, 0.15, 0.1], top); limb(0.045, 0.035, [s * 0.2, 0.16, 0.08], [s * 0.1, 0.13, 0.32], skin);
@@ -38,10 +38,10 @@ export function tourBoat(THREE, k) {
     for (const t of [-0.6, -0.2, 0.2, 0.5]) k.pole(0.08, [d * W * 0.99, 0.08, L * t], [d * W * 1.01, 0.5, L * t], BLACK); // fenders
     for (let i = 0; i < 9; i++) k.box(0.07, 0.06, 0.14, d * W * 0.93, SIDE - 0.08, L * (-0.62 + i * 0.13), '#ffd38a', 3); // lamps along the edge
   }
-  const slab = (from, to, y, f, hex) => { const p = PLAN.filter(([t]) => t >= from && t <= to); for (let i = 0; i + 1 < p.length; i++) { const [[a, v], [b, w]] = [p[i], p[i + 1]], up = (t) => y(t); k.quad([-W * v * f, up(a), L * a], [W * v * f, up(a), L * a], [W * w * f, up(b), L * b], [-W * w * f, up(b), L * b], hex); } };
+  const slab = (from, to, y, f, hex) => { const p = PLAN.filter(([t]) => t >= from && t <= to); for (let i = 0; i + 1 < p.length; i++) { const [[a, v], [b, w]] = [p[i], p[i + 1]], up = (t) => y(t); k.quad([W * v * f, up(a), L * a], [-W * v * f, up(a), L * a], [-W * w * f, up(b), L * b], [W * w * f, up(b), L * b], hex); } };
   slab(-1, 0.55, () => FLAT, 0.88, FLOOR); slab(0.55, 1, (t) => SIDE - 0.02 + rise(t), 0.96, DECK); slab(-1, -0.85, () => BENCH, 0.9, DECK);
   k.quad([W * 0.72, -0.3, -L], [-W * 0.72, -0.3, -L], [-W * 0.86, SIDE, -L], [W * 0.86, SIDE, -L], WHITE);
-  k.box(W * 1.88, BENCH - FLAT, L * 0.13, 0, FLAT, -L * 0.785, DECK); // the stern deck's front
+  k.box(W * 1.8, BENCH - FLAT, L * 0.13, 0, FLAT, -L * 0.785, DECK); // the stern deck's front
   k.box(3.3, SIDE - FLAT, 0.04, 0, FLAT, L * 0.55, DECK); // and the bow's
 
   let n = 311;

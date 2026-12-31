@@ -549,7 +549,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Lilla Bommen's east quay, the boats | -38,-598; -110,-535 | Built since, after the aerial photo of 2025; the marina beside it too (#2805) | lilla-bommen-boats, busy-places-from-above |
 | Göteborgsoperan | -284,-500; -210,-440 | Outline and heights right; foot of the river front, struts, roof, flags, kiosks and arch missing, quay floor and boats wrong (rows 184, 346 to 348) | goteborgsoperan, busy-places-from-above |
 | The moat below Kungsportsbron | 185,500; 235,420 | The restaurant boat is right since #1020; the block behind it right since 31 December | moat-boat-and-the-book, moat-bridge-and-vasaplatsen |
-| Kungsportsbron from the east | 262,362; 268,378 | The bridge is right since T17's round of 31 December; the trees on the bank are missing (row 331), the moving boats are old ones (row 332) | moat-bridge-and-vasaplatsen |
+| Kungsportsbron from the east | 262,362; 268,378 | The bridge is right since T17's round of 31 December; the trees on the bank are missing (row 331); the moving boats are right since T08 built them on 31 December | moat-bridge-and-vasaplatsen |
 | Vasaplatsen 1 and its neighbour, from Parkgatan | 0,776; 38,776 | The west front was a guess: yellow brick, one stone gable (row 330); the neighbour's mixed brick and green window pairs right since 31 December | moat-bridge-and-vasaplatsen |
 | The Book, Lisebergsgatan | 1665,1775 | Built since (#964) | moat-boat-and-the-book |
 | Gathenhielmska huset | -1935,985; -1920,943 | Shape right since #994, roof too even an orange; the garden south of it is open lawn, real under old trees (row 188) | moat-boat-and-the-book, stigbergstorget, gotaplatsen-drottningtorget-from-above |

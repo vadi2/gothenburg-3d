@@ -19,7 +19,7 @@ import shapely
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import substring, unary_union
 
-TOUR = (15.0, 3.6)       # sightseeing boat length, beam (m); keep in sync with boats.js
+TOUR = (15.0, 3.6)       # sightseeing boat length, beam (m) the course was planned for; the boat drawn is 16.8 x 4.2 (tests/tour-boat.mjs)
 FERRY = (30.0, 8.0)      # double-ended: shuttles without turning
 MOORED = [(4.2, 1.6), (7.0, 2.5), (10.0, 3.2), (18.0, 5.4)]  # rowing boat, motorboat, sailing yacht, harbour tug
 PERIOD = 480.0           # s, ferry there-and-back
