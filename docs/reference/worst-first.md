@@ -178,7 +178,7 @@ Compared from the same positions in Standard. In Cinematic only the former row 9
 - Gamlestaden's factories: green window frames, setts, tables (T07): [Hotel, Artilleriet, old library](curiosa-artilleriet-old-library.md).
 - Eriksberg's thicket stands in separate round bushes (T02): [Eriksberg](eriksberg.md).
 - The museum quay: ships, floating decks and setts are built (#947, #984), the boats and other exhibits on the quay are left (T08); at the foot of Gothia Towers stands a white office of six floors (T40): both in [Torget, library, Kuggen](torget-library-kuggen.md).
-- The moat's stone wall by the theatre's garden: large field stones, no two alike, a pale coping, a landing with granite steps (T08, not compared yet); the café in the landshövdingehus at Mariagatan's corner (-2981,2521) has a long blue table outside (the photo shows several), but its door is not across the corner, because the house has no cut corner (T39): both in [Sveahuset, Dickson](sveahuset-dickson-auction-house.md).
+- The moat's stone wall by the theatre's garden: large field stones, no two alike, a pale coping, a landing with granite steps (T08, not compared yet); the café at Mariagatan's corner (-2981,2521) has its blue tables since 31 December, and the city's survey shows no cut corner there (T39): both in [Sveahuset, Dickson](sveahuset-dickson-auction-house.md).
 - Poseidon is too pale by day (T09; the lights at dusk are right since #875 and #1200): in [Götaplatsen, Pier, Scandinavium](gotaplatsen-pier-scandinavium.md).
 
 Struck off on 31 December, looked at in Standard on 39cc13fd9, those of #2766 on 642cecac1:
