@@ -555,12 +555,14 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   }
   // How somebody sits on a bench, made from the recorded ways of sitting: hands on the thighs in all of them, which gives a row of benches away.
   const joint = (name) => joints.indexOf(`Bip01_${name}`), BACK = joint('Spine1'), NECK = joint('Neck'), KNEE = [joint('L_Calf'), joint('R_Calf')], THIGH = joint('R_Thigh'), HIP = [joint('L_Thigh'), THIGH], FEET = [joint('L_Foot'), joint('R_Foot')], FOOT = FEET[1];
-  const ancestry = (j) => { const up = []; for (; j >= 0; j = parent[j]) up.unshift(j); return up; }, SPINE = [BACK, NECK, joint('Spine')].map(ancestry), LEGS = [...new Set(KNEE.flatMap(ancestry))], X = V().set(1, 0, 0), Y = V().set(0, 1, 0);
-  /** Turns the upper body (i: 0), the head (1) or all from the hips up (2) about an axis of the body; everything above goes along. */
+  const ancestry = (j) => { const up = []; for (; j >= 0; j = parent[j]) up.unshift(j); return up; }, SPINE = [BACK, NECK, joint('Spine'), joint('Head')].map(ancestry), LEGS = [...new Set(KNEE.flatMap(ancestry))], X = V().set(1, 0, 0), Y = V().set(0, 1, 0);
+  /** Turns the upper body (i: 0), the head and with it the shoulders (1), all from the hips up (2) or the head alone (3) about an axis of the body; everything above goes along. */
   function bend(q, h, { offset }, i, axis, angle) {
     for (const j of SPINE[i]) locate(j, q, h, offset);
     swing.setFromAxisAngle(axis, angle); settle(SPINE[i].at(-1), q);
   }
+  /** Looks to the side: the skull does most of it. The shoulders hang from the neck and turn only a little. */
+  function turnHead(q, h, e, yaw) { bend(q, h, e, 1, Y, 0.3 * yaw); bend(q, h, e, 3, Y, 0.7 * yaw); }
   const chance = (p, k) => (p.seed * k) % 1;
   const crosses = (p, e) => e.look[2] !== 'SKIRT' && !e.child && chance(p, 17.3) < 0.4, texting = (g, p) => g.members.length < 2 && chance(p, 23.9) < 0.42;
   const bowed = (g, p, e) => g.members.length < 2 && !crosses(p, e) && !texting(g, p) && chance(p, 41.7) < 0.5; // forearms on the thighs
@@ -611,7 +613,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     for (const i of [0, 1]) { for (const j of lineage[i]) locate(j, q, h, offset); lap[i].copy(at[LIMB[i].list[2]]); }
     if (g.members.length > 1) { // towards each other; model and member count their sides the opposite way
       const to = Math.sign(p.side);
-      bend(q, h, e, 0, Y, to * (0.12 + 0.2 * chance(p, 9.1))); bend(q, h, e, 1, Y, to * 0.42);
+      bend(q, h, e, 0, Y, to * (0.12 + 0.2 * chance(p, 9.1))); turnHead(q, h, e, to * 0.42);
     } else if (bowed(g, p, e)) { bend(q, h, e, 0, X, 0.62 + 0.16 * chance(p, 9.1)); bend(q, h, e, 1, X, -0.45); }
     else bend(q, h, e, 0, X, -0.16 * chance(p, 9.1)); // against the back of the bench
     for (const j of LEGS) locate(j, q, h, offset);
@@ -752,7 +754,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
 
   // On a bike (cyclists.js): hips on the saddle, feet on the pedals, hands on the grips, in the measures the bike is built in.
   const PEDAL = 0.02, BALL = 0.13, HIPS = [BIKE.saddle.y + 0.085, BIKE.saddle.z - 0.04], soles = [V(), V()].map((ankle) => ({ ankle, turn: new THREE.Quaternion() })); // m: half a pedal; from the ankle to the ball of the foot; the hip joints, up and ahead
-  function riding(q, h, r, e) {
+  function riding(q, h, r, e, yaw) { // yaw: how far the head is turned
     const { offset } = e, k = e.tall / 1.75, { stand, sport } = r, lerp = THREE.MathUtils.lerp, lean = lerp(0.19 + 0.3 * sport, 0.22, stand);
     for (const j of LEGS) locate(j, q, h, offset);
     for (const i of [0, 1]) { locate(FEET[i], q, h, offset); soles[i].ankle.copy(at[FEET[i]]); soles[i].turn.copy(turned[FEET[i]]); } // flat on the ground, here
@@ -760,6 +762,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const round = 0.14 * (1 - stand); // no straight back
     bend(q, h, e, 2, X, 0.2 * lean); bend(q, h, e, 0, X, 0.3 * lean + round);
     bend(q, h, e, 1, X, -0.85 * (lean + round)); // the head stays up
+    turnHead(q, h, e, yaw); // before the hands take hold: the shoulders go along
     for (const j of LEGS) locate(j, q, h, offset);
     hips.addVectors(at[HIP[0]], at[HIP[1]]).multiplyScalar(0.5);
     h[0] += 0.008 * Math.sin(r.crank) * (1 - stand) - hips.x; h[1] += lerp(HIPS[0], 0.89, stand) * k - hips.y; h[2] += lerp(HIPS[1], 0.02, stand) * k - hips.z;
@@ -857,7 +860,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         if (p.luggage) pull(A, ha, e, p.size / s.scale, p.luggage.stand);
         const phone = texts || (s.clip.endsWith('phone1') && go < 0.5);
         s.carry = (s.bag ? 1 << (s.bag - 1) : 0) | (g.mode === 'sit' && up < 0.5 ? DOWN : 0) | (rain ? 1 << (UMBRELLA - 1) : phone ? 1 << (PHONE - 1) : 0) | (((p.seed * 3.3) % 1) * 8 << 6);
-        if (d < NOTICE + 6) { heed(s, step, phone || s.sip || rain ? null : riderSeen(x, z, h), g.looks); if (Math.abs(s.turn) > 0.004) bend(A, ha, e, 1, Y, s.turn); }
+        if (d < NOTICE + 6) { heed(s, step, phone || s.sip || rain ? null : riderSeen(x, z, h), g.looks); if (Math.abs(s.turn) > 0.004) turnHead(A, ha, e, s.turn); }
         // The arms hang from the neck: who has turned it to the phone or the rider puts the hands back on the table.
         if (g.table && p.glass && up < 1) for (const i of [0, 1]) if (palms[i] && !(texts && i)) rest(A, ha, e, i, 1 - up, 0);
         if (g.mode === 'sit' && up < 1) onThighs(A, ha, e, 1 - up, s, step); else s.raise[0] = s.raise[1] = -1;
@@ -890,10 +893,9 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
       if (fresh || (frame + s.row) % every === 0) {
         const step = s.wait, t = seconds.value + r.seed * 7; s.wait = 0; s.clip = 'ride';
         sample(clips[`${e.sex}_idle1`], t, A, ha, e.leg);
-        riding(A, ha, r, e);
-        s.carry = (s.bag ? 1 << (s.bag - 1) : 0) | (r.helmet ? HELMET : 0) | RIDES;
         if (d < NOTICE + 6) heed(s, step, riderSeen(r.x, r.z, r.h), 0);
-        bend(A, ha, e, 1, Y, s.turn + 0.4 * Math.sin((t + r.seed) * 0.4) * Math.sin((t + r.seed) * 0.17)); // round them now and then
+        riding(A, ha, r, e, s.turn + 0.4 * Math.sin((t + r.seed) * 0.4) * Math.sin((t + r.seed) * 0.17)); // round them now and then
+        s.carry = (s.bag ? 1 << (s.bag - 1) : 0) | (r.helmet ? HELMET : 0) | RIDES;
         write(s.row, A, ha, e); moved = true;
         if (e.lives && d < shapes[0][1] + 1) express(s, ALONE, r, r.x, r.height, r.z, r.h, step, false);
       }
