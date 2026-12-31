@@ -34,7 +34,7 @@ const BOATS = [
   // the eastern piers, from the north
   { bow: [-44.5, -491.8], stern: [-54.5, -489.2], beam: 2.9, build: motor, cloth: NAVY, spec: MIDDLE },
   { bow: [-68.2, -475], stern: [-45.8, -481.3], beam: 5, build: yacht, spec: { ...BIG, deck: 2, bow: 1.2 } },
-  { bow: [-53.6, -470.6], stern: [-42.2, -473.9], beam: 3.6, build: yacht, cloth: NAVY, spec: MIDDLE },
+  { bow: [-53.6, -470.6], stern: [-42.2, -473.9], beam: 3.6, build: (m) => yacht(m, NAVY), spec: MIDDLE },
   { bow: [-67.8, -466], stern: [-53.8, -470], beam: 4.1, build: yacht, spec: BIG },
   { bow: [-40.1, -466.5], stern: [-50.9, -463.8], beam: 3.3, build: yacht, spec: MIDDLE },
   { bow: [-53.8, -462.8], stern: [-64.8, -459.8], beam: 3.4, build: motor, cloth: RED, spec: MIDDLE },
