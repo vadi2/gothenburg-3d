@@ -5,6 +5,7 @@ import { roadWidth } from '../src/core/road-width.js';
 import { Grid } from '../src/core/spatial.js';
 import { area, farCemeteries } from '../src/yards/far-cemeteries.js';
 import { hedgeParts, placeGraves, quarterAt, stoneParts } from '../src/yards/graves.js';
+import { mappedGraves } from '../src/yards/mapped-graves.js';
 import { barsOf, between } from '../src/features/elbow-room.js';
 import { readLayer } from './lib/sense.mjs';
 
@@ -45,7 +46,7 @@ for (const [name, x, z, r, least, most] of [['Örgryte gamla kyrkogård', 1820, 
   check(`${name}: ${least >= 0.5 ? 'most' : least ? 'many' : 'hardly any'} graves have a frame`, there.length > (r < 30 ? 50 : 100) && share >= least && share <= most, `${Math.round(share * 100)}% of ${there.length}`);
 }
 check('No grave where the photos show a car park and lawn', !graves.some((g) => quarter(g.x, g.z) === '-'), 'NO_GRAVES in grave_quarters.py');
-check('No frames outside the quarters that have them', framed.every((g) => g.share || 'fg'.includes(quarter(g.x, g.z))), `${framed.length} frames`);
+check('No frames outside the quarters that have them', framed.every((g) => g.share || g.mapped || 'fgd'.includes(quarter(g.x, g.z))), `${framed.length} frames`);
 
 /** A frame as a bar with round ends that lies inside it, 5 cm from its edge. */
 const barOf = ({ x, z, rot, frame: [long, wide], back }) => {
@@ -82,6 +83,21 @@ check('Hardly any row of graves lies on a path', metres.length > 40000 && wasted
 const close = graves.filter((g) => !('share' in g)).map((g) => [g, ctx.nearestRoad(g.x, g.z, 4)]).filter(([, road]) => road && road.dist < road.seg.width / 2 + 0.65);
 const askew = count(close, ([g, road]) => (ctx.nearestRoad(g.x + Math.sin(g.rot) * 0.2, g.z + Math.cos(g.rot) * 0.2, 4)?.dist ?? 4) < road.dist + 0.12);
 check('Graves close to a path have their backs to it', close.length > 500 && askew <= close.length * 0.02, `${askew} of ${close.length} have not`);
+// The graves that the map knows (src/yards/mapped-graves.js) stand where it has them, and no invented ones between them.
+const mapped = graves.filter((g) => g.mapped), knows = (x, z) => mapped.some((g) => Math.hypot(g.x + Math.sin(g.rot) * (g.frame[0] / 2 - g.back) - x, g.z + Math.cos(g.rot) * (g.frame[0] / 2 - g.back) - z) < 0.7);
+check('Nearly every grave of the map has its place', mapped.length > 6300, `${mapped.length} of about 6700`);
+check('Two of them in Västra and Mariebergs, read off the aerial photo of 2025', knows(-3279, 2776.7) && knows(-2599.5, 1562.5), 'frames within 0.7 m');
+const yards = readLayer('landuse').landuse.filter((l) => l.c === 'cemetery' || l.c === 'grave_yard').map((l) => area(l.r.map(flatToXZArray)));
+const asked = mappedGraves(readLayer('landuse').landuse, readLayer('graves-seen'), (x, z) => yards.some(({ has }) => has(x, z)), () => false, () => false);
+while (!(step = asked.next()).done);
+const { full } = step.value, within = count(graves, (g) => !g.mapped && full.some(({ has }) => has(g.x, g.z)));
+check('No invented grave in a lawn where the map has them all', full.length > 50 && !within, `${within} in ${full.length} lawns`);
+const dense = graves.filter((g) => !g.mapped && quarter(g.x, g.z) === 'd'), bare = count(dense, (g) => !g.frame);
+check('Where frame lies against frame most of the invented ones have one too', dense.length > 1000 && bare < dense.length * 0.5, `${dense.length - bare} of ${dense.length}`);
+const rows = new Grid(8);
+for (const g of mapped) rows.insert(g, g.x, g.z, g.x, g.z);
+const alone = count(mapped, (g) => { const next = rows.near(g.x, g.z, 3).filter((o) => o !== g && Math.hypot(o.x - g.x, o.z - g.z) < 3 && Math.abs(Math.sin(g.rot) * (o.x - g.x) + Math.cos(g.rot) * (o.z - g.z)) < 0.9); return next.length > 1 && next.every((o) => Math.cos(o.rot - g.rot) < 0.5); });
+check('They face the same way as their neighbours in the row', alone < 60, `${alone} do not`);
 const none = await farCemeteries({ load: async () => { throw new Error('on purpose'); } });
 check('Without the layer there are no cemeteries beyond the city, and nothing waits for them', Array.isArray(none) && !none.length, `${none.length}`);
 process.exit(failed ? 1 : 0);
