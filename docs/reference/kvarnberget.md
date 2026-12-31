@@ -25,7 +25,7 @@ The photos were only looked at, none is in the repository. The rest is a guess (
 ## Below
 | House | Walls | Roof |
 |---|---|---|
-| -178,-264 Sankt Eriksgatan 3 | About 1870. Grey-yellow brick, two floors over a high cellar, nine windows wide, dark red frames, round heads with terracotta over the upper ones, a toothed cornice (r, p) | Red, one long strip of windows (o, p) |
+| -178,-264 Sankt Eriksgatan 3 | About 1870. Grey-yellow brick, two floors over a high cellar, nine windows wide with the door under the middle one, dark red frames, round heads with terracotta over the upper ones, a toothed cornice (r, p) | Red, one long strip of windows (o, p) |
 | -163,-255 Nedre Kvarnbergsgatan 1-3 | The same brick, plainer (r) | Red (o) |
 | -143,-267 Sankt Eriksgatan 4 | 1871. Off-white plaster, ochre round the windows, nine windows wide, four pilasters round the middle ones (r, p) | Brown-red (o) |
 | -95,-264 Sankt Eriksgatan 5 | The camera maker's block, 1950s: seven floors, the two highest set back; bands of polished red granite between white-framed ribbons, glass below, a green edge (r, p), dark grey on both sides (p). How far the granite reaches (a) | Grey (o) |

@@ -17,7 +17,7 @@ const hill = (floors, low, more) => brick(YELLOW, floors, RED, { grounded: 2, se
 /** Iron balconies in stacks: before each of the windows `wins`, on the floors from `low` to `high`. */
 const stack = (to, min, wins, low, high, more) => wins.flatMap((win) => balconies(to, min, win, 1.9, Array.from({ length: high - low + 1 }, (_, i) => low + i), { hex: IRON, ...more }));
 
-const NINE = spread(1.7, 26.1, 9), THREES = [2, 4.4, 6.8, 9.15, 11.55, 13.95, 16.3, 18.7, 21.1];
+const NINE = spread(1.7, 26.1, 9), BESIDE = NINE.filter((_, i) => i !== 4), THREES = [2, 4.4, 6.8, 9.15, 11.55, 13.95, 16.3, 18.7, 21.1];
 const CLAY = '#a97b4a', OCHRE = '#bda683', OFF = '#d8d2c6';
 
 export const LOOKS = {
@@ -25,18 +25,19 @@ export const LOOKS = {
   kvaHigh: hill(5, foot('#b3a39d'), { art: [...stack(QUAY, 15, [3], 1, 4), ...stack(QUAY, 15, [6], 2, 4), { kind: 'course', to: QUAY, min: 10, hex: '#8b6f58', at: [[17.7, 0.5]], out: 0.05 }] }),
   kvaHighEnd: hill(5, foot('#b3a39d')),
   kvaGreen: hill(5, foot('#6f8577'), { art: stack(QUAY, 15, [2, 5], 1, 4, { hex: GREEN, front: '#3f6650' }) }),
-  kvaCorner: hill(4, foot('#8a5f4a', 1), { ...mansard(RED, RED, 3), art: [dormers(STREET, RED, 2.6, { y: 0.4, deep: 2.4 }), ...[STREET, [0.92, 0.17], [0.84, -0.54]].map((to) => ({ kind: 'course', to, min: 1.4, hex: '#5d4438', at: [[3.9, 0.3]], out: 0.16 }))] }),
+  kvaCorner: hill(4, foot('#8a5f4a', 1), { ...mansard(RED, RED, 3), art: [dormers(STREET, RED, 2.6, { y: 0.4, deep: 2.4 }), ...[STREET, [0.84, -0.54]].map((to) => ({ kind: 'course', to, min: 1.4, hex: '#5d4438', at: [[3.9, 0.3]], out: 0.16 }))] }),
   kvaCornerWest: hill(4, foot('#a9a59b'), { ...mansard(RED, RED, 3), art: [dormers(LOW, RED, 2.7, { y: 0.4, deep: 2.4 }), { kind: 'course', to: LOW, min: 12, hex: '#8b6f58', at: [[7.6, 0.25], [11.4, 0.25]], out: 0.05 }] }),
   kvaPoint: brick(YELLOW, 4, ORANGE, { grounded: 2, seed: BANDS, ...foot(YELLOW, 1) }),
   kvaPale: brick('#a8775a', 8, '#b9cfc2', { seed: PATTERN, ...foot('#a8775a', 1) }),
-  kvaJugend: plaster('#989f8a', 4, RED, { grounded: 2, seed: CORNERS, ...foot('#a08a72', 1), art: [gable([-0.27, 0.96], 10, 5.4, 5, '#989f8a', { up: 0.5 })] }),
+  kvaJugend: plaster('#989f8a', 4, RED, { grounded: 2, seed: CORNERS, ...foot('#a08a72', 1), art: [gable([-0.27, 0.96], 10, 5.4, 5, '#989f8a', { up: 0.5, sheet: RED })] }),
   kvaRough: plaster('#c9bda2', 3, ORANGE, { grounded: 2, seed: BARE }),
   kvaMixed: brick('#a87a5c', 3, TILE, { grounded: 2, seed: PATTERN, ...foot('#a87a5c', 1) }),
   kvaLight: plaster('#d4cbb8', 3, TILE, { grounded: 2, seed: BARE }),
   kvaCeramic: brick('#8d5a48', 3, TILE, { grounded: 2, seed: BANDS, ...mansard(TILE, TILE), ...foot('#8d8780', 0, 1.2) }),
   // Below, round Sankt Eriksgatan.
   kvaGreyBrick: brick('#aa9d82', 2, RED, { grounded: 2, seed: PATTERN, ...foot('#b0a48a', 0, 1.6), art: [
-    { kind: 'rows', to: NORTH, min: 25, wall: '#aa9d82', brick: 1, foot: 1.9, frame: '#6e1f28', rows: [row(3.7, 1.9, NINE.filter((_, i) => i !== 4), { arch: 1 }), row(7.2, 1.9, NINE, { arch: 1, trim: [CLAY, 0.2], sill: CLAY })], ledges: [[1.7, 0.25, 0.12, '#9c9384'], [5.35, 0.3, 0.1, '#8b6a48']] },
+    { kind: 'rows', to: NORTH, min: 25, wall: '#aa9d82', brick: 1, foot: -3, frame: '#6e1f28', rows: [row(0.95, 0.75, BESIDE, { cross: 1 }), row(3.7, 1.9, BESIDE, { arch: 1 }), row(7.2, 1.9, NINE, { arch: 1, trim: [CLAY, 0.2], sill: CLAY })], ledges: [[1.7, 0.25, 0.09, '#9c9384'], [5.35, 0.3, 0.1, '#8b6a48']] },
+    { kind: 'patch', to: NORTH, min: 25, at: [[0, null, -3, 1.75, '#a39c8f', 0.035]] }, // the wall of the cellar, behind its windows
     { kind: 'doorway', to: NORTH, min: 25, m: 13.9, w: 1.5, h: 3.3, hex: '#5d3a2a', stone: CLAY },
     { kind: 'brackets', to: NORTH, min: 25, hex: CLAY, dark: '#9a8a68', every: 0.55, h: 0.3 },
     { kind: 'lucarnes', to: NORTH, min: 25, hex: RED, every: 1.9, w: 1.7, h: 1.1, back: 1.8, y: 0.8, deep: 2.6, less: [2, 2] }] }),
