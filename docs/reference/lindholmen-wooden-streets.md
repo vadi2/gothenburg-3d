@@ -72,7 +72,7 @@ Photo [slottsberget-lane], first filed under Slottsberget; it is this lane. It s
 Pavement on the right only, dark asphalt behind a low granite kerb. *Game*: large slabs.
 
 ## Bonnabacken (-2110,69 facing yaw 52)
-**Corrected on 31 December:** this page had the mansard on the wrong house, and the game followed it (`MANSARD` in `src/buildings/districts/skatberget.js`). The photo was looked at again beside [slottsberget-lane] and the aerial photos.
+**Corrected on 31 December:** this page had the mansard on the wrong house, and the game followed it: in `HOUSES` in `src/buildings/districts/skatberget.js` the look `workersMansard` stands at -2067,-25 and belongs at -2080,-40 (north is plus there); `MANSARD` in the same file only places the doors. The photo was looked at again beside [slottsberget-lane] and the aerial photos.
 - In the fork of the two streets a **triangle of grass** with a young tree, a round bench round a tree, a trodden path across it, red fence behind. *Game*: paved with slabs, cars.
 - Left (-2096,26, a): cream boards, two floors, two brick chimneys, small windows under the eaves here too, a part built out to full height with its own roof. *Game*: dark red.
 - Middle **(-2080,40)**: cream-grey boards, `#a89e8c` in half shade, gable to the square with a **mansard roof** (steep below, flat above) edged in red, two small windows in the top of the gable and two larger ones below, white frames, white corners. Left of it a low yellow part with a lean-to roof, against the yellow house (-2067,25). *Game*: white, plain gable; the mansard sits on (-2067,25).
