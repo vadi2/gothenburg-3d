@@ -1,40 +1,37 @@
-// Black cloth flags with one white letter each, on wires from house to house across Haga Nygata (docs/reference/hisingen-compared.md).
+// Black cloth flags between two wires from house to house across Haga Nygata, every line the same (docs/reference/haga-nygata.md).
 import { flatToXZArray } from '../../core/geo.js';
 import { wireMaterial } from '../catenary.js';
 
-const STREETS = { 'Haga Nygata': ['HAGA', 'VÄLKOMMEN', 'KAFFE', 'HANTVERK', 'FIKA', 'BULLAR', 'HEMBAKAT', 'LOPPIS'] };
-const APART = 40, STEP = 2;                 // m between lines, m between the places tried
-const SIDE = 11, LOW = 65;                  // m from the middle of the street to a house; dm, lower houses do not hold a wire
-const HOOK = 5.75, SAG = 0.3;               // m: height of the ends of a wire, and how far its middle hangs below them
-const WIDE = 0.58, HIGH = 0.82, PITCH = 0.76, ROWS = 4, COLS = 4;
-const CLOTH = '#17181a', INK = '#e9e6de', VIEW = 260;
+const STREET = 'Haga Nygata', ENDS = ['HAGA GÖTEBORG', 'SINCE 1648'];
+const FLAGS = [...ENDS, ...'HAGA', ...ENDS], PRINTS = [...new Set(FLAGS)];
+const APART = 28, STEP = 2;                 // m between lines, m between the places tried
+const SIDE = 11, LOW = 70;                  // m from the middle of the street to a house; dm, lower houses do not hold a wire
+const HOOK = 6.5, SAG = 0.25;               // m: height of the ends of a wire, and how far its middle hangs below them
+const WIDE = 0.72, HIGH = 1, ROWS = 4, COLS = 4;
+const PITCH = [0.9, 1.5];                   // m from flag to flag, so that a line reaches from wall to wall: a narrower street gets none
+const CLOTH = '#252422', INK = '#d9d7d0', VIEW = 260;
 
 /** Hangs them all up as one mesh for the cloth and one for the wires. */
 export function hangFlags(ctx, segments) {
   const { THREE } = ctx, lines = [];
-  for (const [name, words] of Object.entries(STREETS)) {
-    const queue = [...words]; // each word goes to the back once it hangs, so neighbours differ
-    let next = APART / 2;
-    for (const s of segments) {
-      if (s.n !== name || s.c === 'layby' || s.tu || s.br || s.lv) continue;
-      const p = flatToXZArray(s.p);
-      for (let i = 0; i + 3 < p.length; i += 2) {
-        const len = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) || 1, ux = (p[i + 2] - p[i]) / len, uz = (p[i + 3] - p[i + 1]) / len;
-        for (; next < len; ) {
-          const line = across(ctx, p[i] + ux * next, p[i + 1] + uz * next, -uz, ux);
-          const k = line ? queue.findIndex((w) => w.length * PITCH < 2 * line.half - 1.2) : -1;
-          if (k >= 0) { const [word] = queue.splice(k, 1); queue.push(word); lines.push({ ...line, word }); }
-          next += k >= 0 ? APART : STEP;
-        }
-        next -= len;
+  let next = APART / 2;
+  for (const s of segments) {
+    if (s.n !== STREET || s.c === 'layby' || s.tu || s.br || s.lv) continue;
+    const p = flatToXZArray(s.p);
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const len = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) || 1, ux = (p[i + 2] - p[i]) / len, uz = (p[i + 3] - p[i + 1]) / len;
+      while (next < len) {
+        const line = across(ctx, p[i] + ux * next, p[i + 1] + uz * next, -uz, ux);
+        if (line) lines.push(line);
+        next += line ? APART : STEP;
       }
+      next -= len;
     }
   }
   if (!lines.length) return;
-  const letters = [...new Set(lines.flatMap((l) => [...l.word]))];
   const time = { value: 0 }, wire = wireMaterial(ctx), group = new THREE.Group();
   group.name = 'street-flags';
-  const cloth = new THREE.Mesh(sew(THREE, lines, letters), swaying(new THREE.MeshLambertMaterial({ map: print(ctx, letters) }), time));
+  const cloth = new THREE.Mesh(sew(THREE, lines), swaying(new THREE.MeshLambertMaterial({ map: print(ctx) }), time));
   cloth.castShadow = cloth.receiveShadow = true;
   group.add(cloth, new THREE.Mesh(string(THREE, lines, wire.quad), wire.material));
   for (const mesh of group.children) mesh.matrixAutoUpdate = false;
@@ -49,7 +46,7 @@ export function hangFlags(ctx, segments) {
   ctx.stats.streetFlags = lines.length;
 }
 
-/** The wire over x,z along the unit vector n, from wall to wall; null where a house is missing or too low. */
+/** The wire over x,z along the unit vector n, from wall to wall; null where a house is missing or too low, or the street too narrow. */
 function across(ctx, x, z, nx, nz) {
   const ends = [1, -1].map((k) => {
     const house = (d) => { const c = ctx.blockedAt(x + nx * k * d, z + nz * k * d); return c?.kind === 'building' ? c : null; };
@@ -62,17 +59,18 @@ function across(ctx, x, z, nx, nz) {
   });
   if (!ends[0] || !ends[1]) return null;
   const m = (ends[0] - ends[1]) / 2, cx = x + nx * m, cz = z + nz * m;
-  return { x: cx, z: cz, y: ctx.heightAt(cx, cz) + HOOK, nx, nz, half: (ends[0] + ends[1]) / 2 };
+  const half = (ends[0] + ends[1]) / 2, pitch = Math.min(PITCH[1], (2 * half - WIDE - 0.6) / (FLAGS.length - 1));
+  return pitch < PITCH[0] ? null : { x: cx, z: cz, y: ctx.heightAt(cx, cz) + HOOK, nx, nz, half, pitch };
 }
 const hang = (l, u) => l.y - SAG * (1 - (u / l.half) ** 2); // height of the wire u metres from its middle
 
-/** Both faces of every flag. Seen from either side the word reads from left to right, as with two cloths back to back. */
-function sew(THREE, lines, letters) {
+/** Both faces of every flag. Seen from either side the line reads from left to right, as with two cloths back to back. */
+function sew(THREE, lines) {
   const pos = [], nor = [], uv = [], sway = [], index = [];
-  lines.forEach(({ word, ...l }, n) => {
-    for (const f of [1, -1]) [...word].forEach((c, i) => {
-      const mid = (i - (word.length - 1) / 2) * PITCH * f, k = letters.indexOf(c), at = pos.length / 3;
-      const flag = f > 0 ? i : word.length - 1 - i, luck = (q) => ((Math.sin((n * 37 + flag) * 12.9898 + q * 78.233) * 43758.5453) % 1 + 1) % 1; // the same cloth from both sides
+  lines.forEach((l, n) => {
+    for (const f of [1, -1]) FLAGS.forEach((c, i) => {
+      const mid = (i - (FLAGS.length - 1) / 2) * l.pitch * f, k = PRINTS.indexOf(c), at = pos.length / 3;
+      const flag = f > 0 ? i : FLAGS.length - 1 - i, luck = (q) => ((Math.sin((n * 37 + flag) * 12.9898 + q * 78.233) * 43758.5453) % 1 + 1) % 1; // the same cloth from both sides
       const tilt = (luck(1) - 0.5) * 0.09, fold = 0.02 + 0.03 * luck(2), turn = luck(3) * 6.28, high = HIGH * (0.96 + 0.07 * luck(4));
       for (let r = 0; r <= ROWS; r++) for (let q = 0; q <= COLS; q++) {
         const e = q / COLS - 0.5, down = r / ROWS, along = e * f * 7 + turn; // folds run down from the wire and open towards the foot
@@ -80,7 +78,7 @@ function sew(THREE, lines, letters) {
         const slope = fold * down * Math.cos(along) * 7 / WIDE, size = f / Math.hypot(1, slope);
         pos.push(l.x + l.nx * u - l.nz * out, hang(l, mid + e * WIDE * f) - 0.02 - down * high, l.z + l.nz * u + l.nx * out);
         nor.push((-l.nz - l.nx * slope) * size, 0, (l.nx - l.nz * slope) * size);
-        uv.push((k + 0.5 + e) / letters.length, 1 - down);
+        uv.push((k + 0.5 + e) / PRINTS.length, 1 - down);
         sway.push(-l.nz, l.nx, down, n * 2.1 + mid * 0.9); // the way it swings, how much, and when
       }
       for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) { const a = at + r * (COLS + 1) + q, b = a + COLS + 1; index.push(a, b, a + 1, a + 1, b, b + 1); }
@@ -94,9 +92,9 @@ function sew(THREE, lines, letters) {
 
 function string(THREE, lines, quad) {
   const list = [], box = new THREE.Box3(), v = new THREE.Vector3();
-  for (const l of lines) for (let i = 0, n = 10; i < n; i++) for (const q of [i, i + 1]) {
+  for (const l of lines) for (const down of [0, HIGH]) for (let i = 0, n = 10; i < n; i++) for (const q of [i, i + 1]) {
     const u = l.half * (2 * q / n - 1);
-    list.push(l.x + l.nx * u, hang(l, u), l.z + l.nz * u);
+    list.push(l.x + l.nx * u, hang(l, u) - down, l.z + l.nz * u);
     box.expandByPoint(v.fromArray(list, list.length - 3));
     if (q > i) list.push(0.006);
   }
@@ -108,26 +106,37 @@ function string(THREE, lines, quad) {
   return g;
 }
 
-/** One cell per letter, side by side. */
-function print({ THREE }, letters) {
-  const W = 96, H = 136, c = document.createElement('canvas'), g = c.getContext('2d');
-  c.width = W * letters.length; c.height = H;
+/** One cell per print, side by side: a letter as high as the cloth allows, or two short lines. */
+function print({ THREE }) {
+  const W = 128, H = 178, c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = W * PRINTS.length; c.height = H;
   g.fillStyle = CLOTH; g.fillRect(0, 0, c.width, H);
-  g.fillStyle = INK; g.font = '600 78px Georgia, "DejaVu Serif", serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  letters.forEach((l, i) => g.fillText(l, (i + 0.5) * W, H * 0.54, W - 14));
-  g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(0, 7, c.width, 2); // the hem round the wire
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  /** One word in a box of w by h that stands on y: the lettering is narrow, whatever font is there. */
+  const set = (word, x, y, w, h) => {
+    g.font = '900 100px "Arial Black", Arial, "Liberation Sans", sans-serif';
+    const m = g.measureText(word);
+    g.save(); g.translate(x, y); g.scale(w / m.width, h / 72); g.fillText(word, 0, 0); g.restore();
+  };
+  PRINTS.forEach((text, i) => {
+    const x = (i + 0.5) * W, [top, foot] = text.split(' ');
+    if (!foot) set(top, x, 152, 72, 126);
+    else if (top === 'HAGA') { set(top, x, 104, 100, 44); set(foot, x, 128, 84, 16); }
+    else { set(top, x, 86, 64, 22); set(foot, x, 116, 52, 22); }
+  });
+  g.fillStyle = 'rgba(255,255,255,0.07)'; for (const y of [7, H - 9]) g.fillRect(0, y, c.width, 2); // the hems round the wires
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
   return map;
 }
 
-/** Hangs still at the wire and swings a little at the foot, each flag in its own time. */
+/** Held by both wires, the cloth fills in between, each flag in its own time; the lower wire gives a little. */
 function swaying(material, time) {
   material.onBeforeCompile = (sh) => {
     sh.uniforms.flagTime = time;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 sway;\nuniform float flagTime;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-      float swing = sway.z * sway.z * (0.07 * sin(flagTime * 1.3 + sway.w) + 0.035 * sin(flagTime * 2.9 + sway.w * 2.3) + 0.03);
+      float swing = sin(sway.z * 2.6) * (0.07 * sin(flagTime * 1.3 + sway.w) + 0.035 * sin(flagTime * 2.9 + sway.w * 2.3) + 0.03);
       transformed.xz += sway.xy * swing;`);
   };
   material.customProgramCacheKey = () => 'street-flags';

@@ -45,4 +45,4 @@ Photo [haga-banners]; game: -613,968, 4 m up, facing yaw 282. The model (`landma
 - The model's wide windows have the band of small panes already, so this corner gets it with the window.
 
 ## The flags across the street
-In the three photos of September 2023 every line of flags says **HAGA**, with two small-lettered ones at each end, and reaches from wall to wall. The game's lines also say HANTVERK, LOPPIS and other words, and hang close together in the middle.
+**Built (T15)**: `src/features/shops/street-flags.js`. In the three photos of September 2023 every line has the same eight flags of dark grey cloth, evenly from wall to wall at the height of the upper windows: HAGA GÖTEBORG, SINCE 1648, the four letters H A G A, then the first two again; one wire along the top and one along the foot. The lines hang about 28 m apart.
