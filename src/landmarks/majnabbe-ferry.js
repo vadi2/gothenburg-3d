@@ -4,11 +4,11 @@
 // Drawn with the sculptor of landmarks-river.js: u points to the bow, v to port, y up from the water. Shared with boats.js, so no three.js or ctx here.
 import { BLACK, STEEL, ensign, hull } from './ship-parts.js';
 
-const WHITE = '#e8eae8', BLUE = '#3f6da4', SKY = '#4f8cc0', BOOT = '#2b3f58', LINE = '#c9d0d2', TEAK = '#96704f', SEAT = '#4d3b32', ORANGE = '#d9702a', SEAM = '#9aa3a7', CASING = '#54626e', GRILLE = '#2a2e31', DOOR = '#cfd4d4', DARK = '#30373c', YELLOW = '#d8b23c';
+const WHITE = '#e8eae8', BLUE = '#41678f', SKY = '#4f83ad', BOOT = '#2b3f58', LINE = '#c9d0d2', TEAK = '#96704f', SEAT = '#4d3b32', ORANGE = '#d9702a', SEAM = '#9aa3a7', CASING = '#54626e', GRILLE = '#2a2e31', DOOR = '#cfd4d4', DARK = '#30373c', YELLOW = '#d8b23c';
 const GLASS = { hex: '#2f4350', g: 0.9, lit: 0.45 }, both = [-1, 1];
 const L = 119.5, B = 14.3, ANGLE = (36.2 * Math.PI) / 180, E = -3217, N = -1333.3;
 const CAR = 15.5, RAIL = 18, AFT = 24, TOP = 27, ROOF = 30.4; // m over the water: car deck and foredeck, the hull's edge, the sun deck, the upper deck, the bridge's roof
-const SPEC = { deck: CAR, bow: 1.6, stern: 0, bulwark: RAIL - CAR, hull: WHITE, boot: BOOT, floor: BLUE, transom: 0.91, fine: 9 };
+const SPEC = { deck: CAR, bow: 1.6, stern: 0, bulwark: RAIL - CAR, hull: WHITE, boot: BOOT, floor: BLUE, transom: 0.91, fine: 8, blunt: 0.5 };
 
 const world = ([u, v]) => [E + u * Math.cos(ANGLE) - v * Math.sin(ANGLE), N + u * Math.sin(ANGLE) + v * Math.cos(ANGLE)];
 /** Whether something at world x, z would lie in or right beside the ferry: the small boats of boats.data.json there give way. */
@@ -59,20 +59,20 @@ function ferry(s) {
   const { side, plate } = hull(s, L, B, SPEC), wide = (u) => side(u) - 0.12, on = sides(s, (u, y) => (y > RAIL ? wide(u) : side(u, y)));
   // The house from the car deck to the bridge: flush with the hull, its front leaning back; lower round the sun deck.
   const edge = (u0, u1, n) => Array.from({ length: n + 1 }, (_, i) => u0 + ((u1 - u0) * i) / n), along = (us, front = []) => [...us.map((u) => [u, -wide(u)]), ...front, ...us.toReversed().map((u) => [u, wide(u)])];
-  const us = [...edge(-29, 60, 3), ...edge(66, 98, 8)], body = (lean) => along(us, [[108 - lean, -4.5], [108 - lean, 4.5]]);
+  const us = [...edge(-29, 60, 3), ...edge(66, 98, 8)], body = (lean) => along(us, [[108 - lean, -6], [108 - lean, 6]]);
   s.loft([[body(0), CAR], [body(4), TOP]], WHITE, BLUE);
   s.prism(along(edge(-54, -29, 2)), CAR, AFT, WHITE, BLUE);
   for (const d of both) { const p = edge(-92, -54, 4), low = [...p.map((u) => [u, d * wide(u)]), ...p.toReversed().map((u) => [u, d * 8.6])]; s.prism(d < 0 ? low : low.reverse(), CAR, 21, WHITE, BLUE); }
 
   // The sides: cabins, saloons, doors, a strake, and a line where the house begins.
-  on.row(-96, 104, 200 / 60, 0, 4.7, 5.05, SEAM); on.row(-90, 98, 188 / 50, 0, 17.55, 17.8, LINE);
+  on.row(-114, 114, 228 / 70, 0, -0.2, 1.1, BOOT); on.row(-96, 104, 200 / 60, 0, 4.7, 5.05, SEAM); on.row(-90, 98, 188 / 50, 0, 17.55, 17.8, LINE);
   on.row(-24, 92, 3.1, 2.1, 12.2, 13.2); on.row(34, 95, 2.6, 0.45, 18.7, 20.3); on.row(-20, 12, 2.6, 0.45, 18.7, 20.3); on.row(-26, 95, 3.1, 2, 21.9, 23); on.row(34, 95, 3.1, 2, 24.7, 25.8); on.row(-26, 12, 3.1, 2, 24.7, 25.8);
   on.row(-88, -57, 7, 2.5, 15.9, 17.1, DARK); on.row(-46, -34, 12, 0, 6, 9.4, DOOR); on.row(-45.6, -34.4, 11.2, 0, 9.4, 9.55, DARK); on.row(70, 78, 8, 0, 6, 9.2, DOOR); on.row(110, 113, 3, 0, 9, 11, DARK);
   for (const [u0, u1] of [[-52, -27.5], [15, 31]]) on.row(u0, u1, 30, 0, 18.4, 23.2, SEAM);
   for (const d of both) for (const u of [-45.6, -33.6, 23]) lifeboat(s, u, d * (wide(u) + 1.5), d);
   // The front below the bridge, and what is behind it.
   const nose = (y) => 108 - (4 * (y - CAR)) / (TOP - CAR) + 0.06;
-  for (const [y0, y1] of [[19, 20.2], [22, 23.1], [24.8, 25.9]]) for (let v = -4; v < 3.5; v += 1.6) s.quad([nose(y0), v, y0], [nose(y0), v + 1.2, y0], [nose(y1), v + 1.2, y1], [nose(y1), v, y1], GLASS);
+  for (const [y0, y1] of [[19, 20.2], [22, 23.1], [24.8, 25.9]]) for (let v = -5.6; v < 5; v += 1.6) s.quad([nose(y0), v, y0], [nose(y0), v + 1.2, y0], [nose(y1), v + 1.2, y1], [nose(y1), v, y1], GLASS);
   const bridge = [[94.5, -17.4], [99.4, -17.4], [100.8, -8.5], [105, -4.8], [105, 4.8], [100.8, 8.5], [99.4, 17.4], [94.5, 17.4]];
   s.prism(bridge, TOP, ROOF, WHITE, WHITE, WHITE); s.windows(bridge, 28.3, 29.7, GLASS, { step: 1.5, gap: 0.14, out: 0.05 });
   s.beam([97.5, 0, ROOF], [96.8, 0, 38], 0.45, 0.22, WHITE, 8, true); for (const [y, w] of [[33, 2.6], [35.2, 1.8]]) { s.beam([97.2, -w, y], [97.2, w, y], 0.12, 0.12, WHITE, 5); s.box(97.5, 97.9, -w * 0.8, w * 0.8, y + 0.4, y + 0.65, WHITE); }
@@ -109,8 +109,8 @@ function ferry(s) {
   ensign(s, -L + 0.6, RAIL);
 
   // Foredeck: a raised hatch, winches, and the ropes to the quay.
-  const fore = CAR + 1.3; s.box(107.5, 114, -3, 3, CAR, fore + 0.4, TEAK);
-  for (const [u, v] of [[106, 6.4], [109, 5], [106, -6.4], [109, -5]]) { s.beam([u, v - 0.9, fore + 0.4], [u, v + 0.9, fore + 0.4], 0.5, 0.5, STEEL, 8, true); s.box(u - 0.4, u + 0.4, v + 0.9, v + 1.5, fore - 0.6, fore + 0.9, YELLOW); }
+  const fore = CAR + 1.3; s.box(109.5, 116, -3, 3, CAR, fore + 0.4, TEAK);
+  for (const [u, v] of [[110, 7], [113, 5], [110, -7], [113, -5]]) { s.beam([u, v - 0.9, fore + 0.4], [u, v + 0.9, fore + 0.4], 0.5, 0.5, STEEL, 8, true); s.box(u - 0.4, u + 0.4, v + 0.9, v + 1.5, fore - 0.6, fore + 0.9, YELLOW); }
   for (const [u, h, to] of [[111, 13, [100, -20]], [109, 13, [94, -20]], [60, 9, [66, -20]], [-6, 9, [-12, -20]], [-8, 9, [2, -20]]]) {
     const [a, b] = to; s.rope([u, -side(u, h), h], [a, b, 2]); s.beam([a, b, 1.5], [a, b, 2.1], 0.22, 0.28, BLACK, 7, true);
   }

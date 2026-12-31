@@ -27,14 +27,14 @@ export function axis(ring) {
 
 export const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
 /** Lofted hull with deck. Returns helpers: deck height and half beam at u. */
-export function hull(s, L, B, { deck, bow, stern, hull: paint, boot, floor, transom = 0.4, bulwark = 0, fine = 2.3, raised = null, coat = null }) {
-  // `raised` = [t, height]: forward of t the deck lies that much higher, behind a short curved step. `coat(row, column)`: camouflage.
+export function hull(s, L, B, { deck, bow, stern, hull: paint, boot, floor, transom = 0.4, bulwark = 0, fine = 2.3, raised = null, coat = null, blunt = 0 }) {
+  // `raised` = [t, height]: forward of t the deck lies that much higher, behind a short curved step. `coat(row, column)`: camouflage. `blunt` (0 to 0.6): a bow that is rounded seen from above, more so towards the deck.
   const step = (t) => (raised ? raised[1] * smooth((t - raised[0]) / 0.05) : 0);
   const sheer = (t) => deck + bulwark + step(t) + (t > 0 ? bow : stern) * t * t;
   const at = (t, y) => {
     const h = Math.max(0, Math.min(1, y / sheer(t))), a = Math.abs(t);
     const u = t * (L - (t > 0 ? 0.07 * L : 0.035 * L) * (1 - h));
-    const w = t > 0 ? 1 - a ** (fine + 0.9 * h) : 1 - (1 - transom * (0.55 + 0.45 * h)) * a ** 4;
+    const w = t > 0 ? Math.max(0, 1 - a ** (fine + 0.9 * h)) ** (1 - blunt * h) : 1 - (1 - transom * (0.55 + 0.45 * h)) * a ** 4;
     return [u, B * (0.9 + 0.1 * h) * Math.max(0, w)];
   };
   const T = Array.from({ length: 29 }, (_, i) => Math.sin(((i / 14 - 1) * Math.PI) / 2) * 0.7 + (i / 14 - 1) * 0.3);
