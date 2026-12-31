@@ -35,6 +35,17 @@ const beside = (to, part, at) => [{ kind: 'rows', to, part, wall: OLIVE, brick: 
   { kind: 'rows', to, part, wall: PINK, top: 3.7, frame: '#5a3a34', rows: [{ y: 2.1, w: 1.05, h: 1.8, at, trim: ['#c4aaa0', 0.12] }] }];
 const C = [435.3, -49.2], on = (e, w) => [C[0] - 0.277 * e - 0.964 * w, C[1] + 0.961 * e - 0.266 * w];
 
+// Towards Drottninggatan (docs/reference/drottninggatan.md). No 75: a high blank ground floor with a garage, two old floors, a top floor in sheet of our time.
+const BACK = [-0.28, 0.96], SEVEN = evenly(14.8, 7), HOODED = ['#c9c4ba', 0.14];
+const GARAGE = [
+  { kind: 'rows', to: BACK, min: 14, max: 15.6, wall: '#d6d1c8', top: 11, frame: '#7a3f33', rows: [{ y: 5.9, w: 1, h: 1.75, at: SEVEN, trim: HOODED, sill: '#c9c4ba', head: 1 }, { y: 9.2, w: 1, h: 1.7, at: SEVEN, trim: HOODED, sill: '#c9c4ba', head: 1 }], ledges: [[10.9, 0.2, 0.25, '#c9c4ba']] },
+  { kind: 'rows', to: BACK, min: 14, max: 15.6, wall: '#a9adab', foot: 11.1, frame: '#8a8f8e', rows: [{ y: 12.15, w: 0.7, h: 0.8, at: SEVEN, bars: 1, cross: 1 }] },
+  { kind: 'openings', to: BACK, min: 14, max: 15.6, hex: '#26282a', at: [[2.6, 8.6], [9.6, 13]], h: 2.7 }, { kind: 'openings', to: BACK, min: 14, max: 15.6, hex: '#4d2a26', at: [[13.4, 14.5]], h: 2 }];
+// No 77: light plaster in grooves, arched windows in red frames below, hoods above, brackets under the eaves.
+const corner = (to, L, n, door) => ({ kind: 'rows', to, min: L - 1, max: L + 1, wall: '#d0ccc2', frame: '#7d3a33', rows: [{ y: 2.75, w: 1.05, h: 1.5, arch: 1, at: evenly(L, n).filter((_, i) => i !== door), sill: '#c2bdb2', trim: ['#dad6cc', 0.14] }, ...[7, 10.9].map((y) => ({ y, w: 1.1, h: 1.95, at: evenly(L, n), sill: '#dad6cc', head: 1, trim: ['#dad6cc', 0.14] }))],
+  ledges: [...[0.95, 1.5, 2.05, 2.6, 3.15, 3.7, 4.25, 5.4, 6.1, 6.8, 7.5, 8.9, 9.6, 10.3, 11, 11.7].map((y) => [y, 0.035, 0.03, '#b1aca1']), [4.75, 0.3, 0.2, '#dad6cc'], [8.4, 0.12, 0.1, '#dad6cc']] });
+const DOOR77 = [{ kind: 'doorway', to: BACK, min: 38, hex: '#4a4442', stone: '#c2bdb2', w: 1.3, h: 2.7, m: 4.23, gabled: 1 }, ...[[BACK, 38], [[0.95, 0.3], 12]].map(([to, min]) => ({ kind: 'brackets', to, min, max: min + 2.5, hex: '#dad6cc', dark: '#c2bdb2', every: 0.7, h: 0.4 }))];
+
 export const LOOKS = {
   syDome: house('#dcdad2', '#8f554a', { seed: 76, foot: [4, '#80868b'], dormers: 1, cap: '#6f4542', towers: [[306.2, -336.6, 2.4, 'dome', 0.9, 1]] }),
   syOchre: house('#cba974', '#8f554a', { dormers: 1 }),
@@ -59,8 +70,8 @@ export const LOOKS = {
   syBalconies: house('#b8a680', COPPER, { brick: 1, art: [...stack([0.65, -0.76], 10.17, 3.4), ...stack([0.3, -0.95], 1.15, 2.3, [1, 2], { min: 2, near: [364.4, -140.4] }), ...stack([-0.3, -0.95], 1.35, 2.5, [1, 2], { min: 2, near: [362, -140.3] })] }),
   syCool: house('#dcdfde', COPPER, { roof: 'hipped', art: stack([0.65, -0.76], 9.1, 2.8) }),
   syBrown: house('#94806a', COPPER, { brick: 1, art: stack([0.63, -0.77], 9, 2.8) }),
-  syRedRoof: house('#d6d1c8', '#a0584d', { art: stack([0.666, -0.746], 4.46, 2.6) }),
-  syCream: house('#cbc2b2', '#a9c6b8', { seed: 76, art: [{ kind: 'lucarnes', to: [-0.269, 0.963], hex: '#a9c6b8', every: 3.1, w: 1.35, h: 1.7, back: 0.75, y: 0.9 }] }),
+  syRedRoof: house('#d6d1c8', '#a0584d', { art: [...stack([0.666, -0.746], 4.46, 2.6), ...GARAGE] }),
+  syCream: house('#cbc2b2', '#a9c6b8', { seed: 76, art: [{ kind: 'lucarnes', to: [-0.269, 0.963], hex: '#a9c6b8', every: 3.1, w: 1.35, h: 1.7, back: 0.75, y: 0.9 }, corner([-0.269, 0.963], 39.5, 14, 1), corner([0.95, 0.3], 13.1, 4), ...DOOR77] }),
   syTower: house(OLIVE, '#565c62', { brick: 1, tower: { ring: [...on(0, 0), ...on(7.6, 0), ...on(7.6, 6), ...on(0, 6)], h: 15.9, wall: OLIVE, brick: 1, cap: LIGHT, blind: 1, gable: OLIVE, noPlant: 1 }, art: [
     ...towerSide(E, [0, 0.369], 3.8, 0.95), ...beside(E, [0.369, 1], evenly(13, 5)), ...towerSide(S, [0, 1], 2.7, 0.95), { kind: 'turrets', to: E, hex: LIGHT, sheet: '#4a4f54', at: [0.4, 7.2], w: 0.8, top: 17.9 }] }),
   syTowerSide: house(OLIVE, '#565c62', { brick: 1, dormers: 1, pitch: 0.62, art: beside(S, [0, 1], evenly(19.5, 7)) }),

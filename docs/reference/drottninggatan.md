@@ -1,7 +1,7 @@
-# Drottninggatan between the two Hamngatan, and corners by the moat
+# Drottninggatan, the corners by the moat, and the brick houses at Packhusplatsen
 
 Read on 31 December 2026 from photos of the National Heritage Board (Riksantikvarieämbetet, bebyggelseregistret, CC BY), taken between November 2012 and March 2014, through `kulturarvsdata.se/ksamsok`; only looked at.
-**Seen** = in the photo or in the register's text, (o) = the city's aerial photo of 2025, (h) = height of the eaves in the city's base map, (a) = assumed. The built looks are in `src/buildings/districts/drottninggatan.js`.
+**Seen** = in the photo or in the register's text, (o) = the city's aerial photo of 2025, (h) = height of the eaves in the city's base map, (a) = assumed. The built looks are in `src/buildings/districts/drottninggatan.js` and `drottninggatan-east.js`; the fronts of no 75 and 77 in `stora-nygatan.js`.
 Shop fronts and signs may have changed since; the game's shops are invented anyway.
 
 | House | Where | Seen | Assumed |
@@ -18,6 +18,17 @@ Shop fronts and signs may have changed since; the game's shops are invented anyw
 | 33 | 18,183 | A savings bank of 1886: arches below, tall arches between half columns above, dark red frames, heavy door to the right; **no shops** | |
 | 35 | 38,175 | Light plaster, yellow and white, on a ground floor of dark rough granite | |
 | 69 | 346,88 | Grey blocks with pale green windows, slits under the eaves | the west side |
+| 71 | 364,92 | Pale yellow plaster in level courses, a darker ground floor with shop windows round a grey-blue arched door, five broad windows with wavy bars on the first floor, seven ordinary ones above | the bars are straight in the game |
+| 73 | 381,82 | Yellow-brown brick, seven windows a floor, arches below, slits under the eaves; red roof with five raised dormers (o) | |
+| 75 | 393,80 | White, a high blank ground floor with a garage and a low brown door, two floors with ledges over red-brown windows, on top a low floor in zinc | how wide the gates are |
+| 77 | 420,72 | Pale plaster with grooves, arched ground-floor windows in red frames, hoods, heavy brackets under the eaves; four windows towards the square | thirteen or fourteen windows on Drottninggatan |
+| Smedjegatan 6 | -240,37 | Dark red brick on a raised cellar, orange brick with grey stripes above, dark red frames, a cut corner, a door between white studded stones; two floors over the ground floor | the number of windows; the garlands of fruit are left out |
+| Köpmansgatan 4 to 6 | -217,30 | Yellow and red brick in stripes, low arched windows, four floors, a gate at the western end, dormers | nine windows a floor |
+| Postgatan 1 to 3 | -276,11 | Mottled brown brick on rough stone, wide shop windows, a carved door in the middle, a red roof with white glass dormers | the side towards Smedjegatan |
+| Its western neighbour | -297,14 | Orange-yellow brick, five windows in cream frames with curved hoods, a cream band over the shops, the same roof | |
+| Smedjegatan 3 | -268,28 | Dark yellow brick, pillars in level bands, 3 + 1 + 3 windows, plaster below, deep pale cornice, red dormers | the number of dormers |
+| Packhusplatsen 4 | -325,20 | Red brick ground floor with arches of rough stone, four floors of yellow brick in red bands, four broad balconies over a stone portal, green sheet with dormers | the southern side after the northern; the row of white diamonds under the eaves is a pale band in the game |
+| Södra Hamngatan 13 to 15 | -155,177 | An office house of 1980 in pinkish concrete, every third window a stack of glass that stands out, a dark top floor behind, a deep entrance at the western end. Eaves 15.3 m, top 18.5 m over the ground (h) | the back |
 | The insurance company's house | -190,245 | White, three floors, a gable with a round window over the middle, arched windows and a door with columns below; **no shops** | the lion heads are left out |
 | Västra Hamngatan 23 | -168,484 | White sheet since the marble went, six floors, the corner a storey higher with three broad windows a floor | the colour of the flat roof is (o) |
 | Its northern neighbour | -168,466 | Cream plaster, four floors, small windows, a green ledge under the roof (at the edge of the photo of no 23) | the rhythm of the windows, the shops |

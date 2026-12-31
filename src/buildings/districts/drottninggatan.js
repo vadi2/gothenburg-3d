@@ -11,12 +11,12 @@ const N = [-0.28, 0.96], S = [0.26, -0.97], E = [0.96, 0.28], W = [-0.96, -0.28]
 const RED = '#a5524f', TILES = '#b4573c';
 
 /** `n` windows spread evenly over a wall of `L` metres. */
-const even = (L, n, edge = 0) => Array.from({ length: n }, (_, i) => +(edge + ((i + 0.5) * (L - 2 * edge)) / n).toFixed(2));
+export const even = (L, n, edge = 0) => Array.from({ length: n }, (_, i) => +(edge + ((i + 0.5) * (L - 2 * edge)) / n).toFixed(2));
 /** The floors above the shops of one front of `L` metres: `rows` as [middle, width, height, more]. It is meant for that wall alone, so for walls of about its length. */
-const front = (to, L, n, { wall, from = 4, frame: hex, trim, ledges, brick }, rows) => ({
+export const front = (to, L, n, { wall, from = 4, frame: hex, trim, ledges, brick }, rows) => ({
   kind: 'rows', to, min: L - 1.2, max: L + 1.2, wall, foot: from, frame: hex, ledges, brick, rows: rows.map(([y, w, h, more]) => ({ y, w, h, at: even(L, n), trim, ...more })),
 });
-const stone = (wall, hall, more) => ({ style: STONE, walls: [wall], plain: 1, seed: 110, hall, dormers: 0, ...more });
+export const stone = (wall, hall, more) => ({ style: STONE, walls: [wall], plain: 1, seed: 110, hall, dormers: 0, ...more });
 
 const D15 = { wall: '#cdbfa7', frame: '#c9cbc6', trim: ['#dacdb6', 0.13], ledges: [[4, 0.3, 0.2, '#8c8478'], [7.4, 0.14, 0.1, '#dacdb6'], [10.35, 0.18, 0.14, '#dacdb6'], [12.2, 0.3, 0.4, '#dacdb6']] };
 const D15_ROWS = [[5.85, 1.15, 1.95, { frame: '#76878b' }], [8.95, 1.1, 1.9, { head: 1 }], [11.35, 1, 0.75, { bars: 1, cross: 1 }]];
