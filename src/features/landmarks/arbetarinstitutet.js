@@ -116,5 +116,5 @@ function institute(p, f, drop) {
 }
 export default [{
   name: 'Arbetarinstitutet', at: [-241, 583], origin: [-241, 583], heading: 16.2, sea: 4.9, fine: true, build: institute, open: true, covers: [[-254, 588]],
-  solids: [[[W, N], [C - BW, N], [C - BW, BN], [C + BW, BN], [C + BW, N], [E, N], [E, S], [C + HW, S], [C + HW, HS], [C + MW, HS], [C + MW, MS], [C - MW, MS], [C - MW, HS], [C - HW, HS], [C - HW, S], [W, S]], [[C - 2.8, BN - 1.8], [C + 2.8, BN - 1.8], [C + 2.8, BN], [C - 2.8, BN]]],
+  solids: [[[W, N], [-11.5, N], [-11.5, S], [W, S]], [[-11.5, N], [C - BW, N], [C - BW, BN], [C + BW, BN], [C + BW, N], [E, N], [E, S], [C + HW, S], [C + HW, HS], [C + MW, HS], [C + MW, MS], [C - MW, MS], [C - MW, HS], [C - HW, HS], [C - HW, S], [-11.5, S]], [[C - 2.8, BN - 1.8], [C + 2.8, BN - 1.8], [C + 2.8, BN], [C - 2.8, BN]]],
 }];
