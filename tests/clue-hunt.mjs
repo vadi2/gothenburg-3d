@@ -556,20 +556,31 @@ async function measure(name) {
   return bad.map((b) => `${innerWidth} x ${innerHeight}, ${name}: ${b}`);
 }
 
-/** In the page, with a find on the card: whether it would hold the names of all the others, too, in the window as it is now. */
-function names(all) {
+/** In the page, with a find on the card: whether it would hold the names of all the others, too, in the window as it is now, each with the longest lines
+ *  below it. Which house was found is chance, and most districts have a shorter name (31 December). */
+function names([all, below]) {
   const texts = document.querySelector('#clue-hunt.found .texts'), line = texts?.querySelector('strong'), own = line?.textContent;
   if (!line) return ['no find to put the names in'];
+  const old = [...texts.querySelectorAll('p')];
+  old.forEach((p) => p.remove());
+  line.after(...below.map((text, i) => { const p = document.createElement('p'); p.className = ['', 'district', 'district full'][i]; p.textContent = text; return p; }));
   const cut = all.filter((name) => {
     line.textContent = name;
     dispatchEvent(new Event('resize')); // the card makes room
     return Math.max(...[...texts.children].map((e) => e.offsetHeight)) - texts.clientHeight > 2;
   });
   line.textContent = own;
+  texts.querySelectorAll('p').forEach((p) => p.remove());
+  line.after(...old);
   dispatchEvent(new Event('resize'));
   return cut.map((name) => `${innerWidth} x ${innerHeight}: a find called ${name} is cut`);
 }
 const NAMES = clues.map(({ id }) => story.get(id).name.replace(/ \(.*\)$/, ''));
+/** The longest of each line below a name: how many hints, the district, and a theme that is complete with this find. */
+const BELOW = {
+  en: ['With all the hints: a bronze stamp.', 'Masthugget and Majorna: 28 of 28', 'Museums and learning: all 28 found'],
+  sv: ['Inte ett enda tips: ett märke i guld.', 'Masthugget och Majorna: 28 av 28', 'Kronan och försvaret: alla 28 hittade'],
+};
 
 /** On every size of phone, in both languages, with the longest clue, the news on and off: nothing over anything, and all of it readable. */
 async function sizes() {
@@ -637,7 +648,7 @@ async function sizes() {
     await look('a find');
     for (const [width, height] of [[360, 640], [412, 780], [780, 360], [667, 375]]) {
       await page.setViewportSize({ width, height });
-      faults.push(...await page.evaluate(names, NAMES));
+      faults.push(...await page.evaluate(names, [NAMES, BELOW[lang]]));
     }
     await page.setViewportSize({ width: 360, height: 640 });
     await page.evaluate(() => document.querySelector('#clue-hunt .main').click());
@@ -701,7 +712,7 @@ async function windows() {
     await look('a find');
     for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
-      faults.push(...await page.evaluate(names, NAMES));
+      faults.push(...await page.evaluate(names, [NAMES, BELOW[lang]]));
     }
     same(`nothing under the card in small windows, ${lang}`, faults, []);
     same('no errors', errors, []);
