@@ -16,8 +16,8 @@ export const pergolaFeet = ({ wide, frames }) => frames.map(([x, z], i) => {
   const [ax, az] = frames[Math.max(0, i - 1)], [bx, bz] = frames[Math.min(frames.length - 1, i + 1)], l = Math.hypot(bx - ax, bz - az), ox = (-(bz - az) / l) * (wide / 2), oz = ((bx - ax) / l) * (wide / 2);
   return [[x - ox, z - oz], [x + ox, z + oz]];
 });
-// The dome of iron in the middle of the playground, with roses climbing on it: after a photo and its shadow of 2021. Half as wide as r; high to the ring, top to where its ribs meet.
-const DOME = { at: [460.5, 305.2], r: 2.5, high: 2.45, top: 3.7, posts: 8 }, DARK = '#2b3136', LEAVES = ['#4b6238', '#3f552f', '#5c7443', '#526b3a'], FLAGS = '#8d8c86';
+// The dome of iron in the middle of the playground, with roses climbing on it: after a photo and its shadow of 2021. Half as wide as r; high to the ring, top to where its ribs meet; turn: rad, so that no post touches a bench of the map.
+const DOME = { at: [460.5, 305.2], r: 2.5, high: 2.45, top: 3.7, posts: 8, turn: 0.23 }, DARK = '#2b3136', LEAVES = ['#4b6238', '#3f552f', '#5c7443', '#526b3a'], FLAGS = '#8d8c86';
 const HEAD = 2.45; // m under a pergola's beams
 const SEEN = 260;  // m
 
@@ -102,9 +102,9 @@ function east(ctx, { post, beam, show }) {
 /** The dome: two rings on its posts, a rib from each to the crown, and there it curls outwards. */
 function dome(ctx, { post, beam, add, grow, show }) {
   const { THREE: T } = ctx;
-  const { at: [x0, z0], r, high, top, posts } = DOME, y0 = ctx.heightAt(x0, z0);
+  const { at: [x0, z0], r, high, top, posts, turn } = DOME, y0 = ctx.heightAt(x0, z0);
   const tufts = [];
-  const spot = (i, far, y) => { const a = (i / posts) * 2 * Math.PI; return [x0 + far * Math.cos(a), y0 + y, z0 + far * Math.sin(a)]; };
+  const spot = (i, far, y) => { const a = turn + (i / posts) * 2 * Math.PI; return [x0 + far * Math.cos(a), y0 + y, z0 + far * Math.sin(a)]; };
   for (let i = 0; i < posts; i++) {
     const [x, , z] = spot(i, r, 0);
     post(x, z, y0 + high, 0.045, DARK);
