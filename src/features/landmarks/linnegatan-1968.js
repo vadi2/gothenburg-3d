@@ -56,7 +56,9 @@ function build(p, f, drop) {
   for (const [walls, eave] of [[LOWS, LOW], [HIGHS, HIGH]]) walls.forEach((e, i) => {
     if (e === LOWS[27]) return; // where the wings meet; the higher one's wall there, HIGHS[26], has no windows
     if (i === 2) { balconies(e, walls === LOWS ? GREEN : YELLOW, eave, walls === LOWS ? UPPER : null); ledge(f, e, eave - 0.16, eave + 0.02, 0.16, walls === LOWS ? PATINA : BEIGE); return; }
-    f.quad(i === 3 || i === 1 ? (walls === LOWS ? TIN : YELLOW.strip) : BRICK, V(e.a, -drop), V(e.b, -drop), V(e.b, eave), V(e.a, eave), [e.n[0], 0, e.n[1]]);
+    const dark = walls === LOWS && i > 2 && i < 6, foot = dark ? UPPER : -drop, N = [e.n[0], 0, e.n[1]]; // the restaurant's walls are black below the canopy
+    f.quad(i === 3 || i === 1 ? (walls === LOWS ? TIN : YELLOW.strip) : BRICK, V(e.a, foot), V(e.b, foot), V(e.b, eave), V(e.a, eave), N);
+    if (dark) f.quad(BLACK, V(e.a, -drop), V(e.b, -drop), V(e.b, UPPER), V(e.a, UPPER), N);
     if (e.len < 3 || e === HIGHS[26]) return;
     const F = front(f, e), shops = walls === LOWS && (i < 6), n = Math.round(e.len / 2.85);
     if (i === 4) { for (let y = eave - 2; y > (shops ? UPPER : ground(e, 2) + 0.6); y -= FLOOR) F.window(2.05, y, 1.55, 1.6, white); ledge(f, e, eave - 0.16, eave + 0.02, 0.16, shops ? PATINA : BEIGE); return; }
@@ -83,8 +85,8 @@ function build(p, f, drop) {
   /** One balcony on wall `e` from `a` to `b`, its floor `y0` high and `inside` deep behind the wall. */
   function balcony(e, c, a, b, y0, inside) {
     const P = (t, y, d) => V(at(e, t, d), y), N = [e.n[0], 0, e.n[1]], S = [e.b[0] - e.a[0], 0, e.b[1] - e.a[1]], back = S.map((v) => -v), g = f.fine ?? f, mid = (a + b) / 2, rail = y0 + 1.02, l = a + 0.1, r = b - 0.1;
-    p.prism([at(e, a, -inside), at(e, a, 0), at(e, l, OUT), at(e, r, OUT), at(e, b, 0), at(e, b, -inside)].reverse(), y0 - 0.18, y0, CONCRETE);
-    f.quad(CONCRETE, P(a, y0 - 0.18, -inside), P(b, y0 - 0.18, -inside), P(r, y0 - 0.18, OUT), P(l, y0 - 0.18, OUT), [0, -1, 0]);
+    p.prism([at(e, a, -inside), at(e, a, 0), at(e, l, OUT - 0.03), at(e, r, OUT - 0.03), at(e, b, 0), at(e, b, -inside)].reverse(), y0 - 0.18, y0, CONCRETE);
+    f.quad(CONCRETE, P(a, y0 - 0.18, -inside), P(b, y0 - 0.18, -inside), P(r, y0 - 0.18, OUT - 0.03), P(l, y0 - 0.18, OUT - 0.03), [0, -1, 0]);
     // the front of sheets of glass in a frame, seen from both sides, and a rail over it
     for (const [q0, q1, n0] of [[[l, OUT], [r, OUT], N], [[l, 0], [l, OUT], back], [[r, 0], [r, OUT], S]]) for (const k of [1, -1]) f.quad(c.front, P(q0[0], y0 - 0.12, q0[1]), P(q1[0], y0 - 0.12, q1[1]), P(q1[0], rail - 0.12, q1[1]), P(q0[0], rail - 0.12, q0[1]), n0.map((u) => u * k));
     f.block(...at(e, mid, OUT - 0.03), ...e.n, r - l, rail - 0.03, rail + 0.02, 0.07, c.strip); f.quad(c.strip, P(l, rail - 0.03, OUT - 0.03), P(r, rail - 0.03, OUT - 0.03), P(r, rail + 0.02, OUT - 0.03), P(l, rail + 0.02, OUT - 0.03), N.map((v) => -v)); for (let k = 0, m = 8; k <= m; k++) { const q = at(e, l + ((r - l) * k) / m, OUT); g.block(...q, ...e.n, 0.04, y0 - 0.12, rail - 0.03, 0.05, c.strip); }
@@ -96,7 +98,7 @@ function build(p, f, drop) {
     const pairs = PAIRS.map((v) => [e.len - v - PAIR, e.len - v]).reverse(), sills = [];
     for (let y = eave - 2; base ? y > base : y - 0.9 > ground(e, e.len / 2); y -= FLOOR) sills.push(y);
     const foot = base ?? sills.at(-1) - 0.9;
-    f.quad(BRICK, P(0, -drop, 0), P(e.len, -drop, 0), P(e.len, foot, 0), P(0, foot, 0), N);
+    if (!base) f.quad(BRICK, P(0, -drop, 0), P(e.len, -drop, 0), P(e.len, foot, 0), P(0, foot, 0), N);
     let from = 0;
     for (const [a, b] of [...pairs, [e.len, e.len]]) {
       f.quad(c.sheet, P(from, foot, 0), P(a, foot, 0), P(a, eave, 0), P(from, eave, 0), N);
@@ -116,16 +118,20 @@ function build(p, f, drop) {
   // Linnégatan: a dark canopy over the offices, a second one over shops and doors.
   const F = front(f, STREET), top = CANOPY - 0.45;
   for (const e of [LOWS[0], STREET, LOWS[4], SOUTH]) { const deep = e === SOUTH ? 2 : 1.2; ledge(f, e, UPPER - 0.2, UPPER, deep, BLACK); ledge(f, e, UPPER, UPPER + 0.04, deep + 0.03, PATINA); }
-  const patch = (e, hex, t0, t1, y0, y1, d) => f.quad(hex, V(at(e, t0, d), y0), V(at(e, t1, d), y0), V(at(e, t1, d), y1), V(at(e, t0, d), y1), [e.n[0], 0, e.n[1]]);
-  { const n = 30, to = BLACK_FROM; patch(STREET, OFFICE, 0, to, CANOPY, UPPER - 0.2, 0.01); patch(STREET, WALNUT, 0, to, -drop, CANOPY, 0.01); for (const t of spread(0, to, n)) F.window(t, 12.75, to / n - 0.16, 1.15, { ...o, bars: [0, 0], fw: 0.05 });
+  for (const [y0, y1, o, hex] of [[UPPER - 0.2, UPPER, 0, BLACK], [UPPER, UPPER + 0.04, 0.03, PATINA]]) { // and round the corner
+    const ring = [at(SOUTH, 0, 0), at(SOUTH, 0, 2 + o), at(SOUTH, -1.2 - o, 2 + o), at(SOUTH, -1.2 - o, 0)]; p.prism(ring, y0, y1, hex); f.quad(hex, ...ring.map((q) => V(q, y0)), [0, -1, 0]);
+  }
+  const patch = (e, hex, t0, t1, y0, y1, d = 0) => f.quad(hex, V(at(e, t0, d), y0), V(at(e, t1, d), y0), V(at(e, t1, d), y1), V(at(e, t0, d), y1), [e.n[0], 0, e.n[1]]);
+  { const n = 30, to = BLACK_FROM; patch(STREET, OFFICE, 0, to, CANOPY, UPPER); patch(STREET, WALNUT, 0, to, -drop, CANOPY); for (const t of spread(0, to, n)) F.window(t, 12.75, to / n - 0.16, 1.15, { ...o, bars: [0, 0], fw: 0.05 });
     f.block(...at(STREET, to / 2), ...STREET.n, to, CANOPY - 0.2, CANOPY, 0.9, SHOP); }
   // The restaurant round the corner.
   for (const [e, t0, t1] of [[STREET, BLACK_FROM, STREET.len], [LOWS[4], 0, LOWS[4].len], [SOUTH, 0, 8.6]]) {
-    const G = front(f, e), n = Math.max(1, Math.round((t1 - t0) / 2.9)), w = (t1 - t0) / n; patch(e, BLACK, t0 - (e === STREET ? 0 : 0.012), t1 + (e === SOUTH ? SOUTH.len - t1 : 0.012), -drop, UPPER - 0.2, 0.012);
+    const G = front(f, e), n = Math.max(1, Math.round((t1 - t0) / 2.9)), w = (t1 - t0) / n; if (e === STREET) patch(e, BLACK, t0, t1, -drop, UPPER);
     for (let i = 0; i < n; i++) { const t = t0 + w * (i + 0.5), y = Math.max(ground(e, t - w / 2), ground(e, t + w / 2)) + 0.3; G.window(t, 12.35, w - 0.3, 1.5, { ...o, frame: BLACK, bar: BLACK, bars: [1, 0], lit: 0.9 }); if (e !== STREET && 11.4 - y > 0.9) G.window(t, y, w - 0.3, 11.4 - y, { ...o, frame: BLACK, bar: BLACK, bars: [1, 0], lit: 0.9 }); }
     { const to = e === SOUTH ? e.len : t1; G.block((t0 + to) / 2, to - t0, 11.55, 12.15, 0.1, BLACK); }
   }
   for (const t of SHOPS) { for (const s of [-GLASS, GLASS]) { const y = ground(STREET, t + s) + 0.4; F.window(t + s, y, 2.4, HEAD - y, { frame: SHOP, bar: SHOP, bars: [1, 0], fw: 0.09, out: 0.02, depth: 0.12, lit: 0.9 }); } door(p, F, t, 1.1, HEAD, { frame: SHOP, glass: SHOP, bar: SHOP, fw: 0.08 }); }
+  { const t = 64.9, y = Math.max(ground(STREET, t - 2.1), ground(STREET, t + 2.1)) + 0.3; F.window(t, y, 4.2, 11.4 - y, { ...o, frame: BLACK, bar: BLACK, bars: [2, 0], lit: 0.9 }); }
   for (const t of STAIRS) door(p, F, t, 1.5, Math.min(top, ground(STREET, t) + 3), { frame: SHOP, glass: SHOP, bar: SHOP, fw: 0.12 });
   // The doors of the eastern wing, each under a small roof of its own.
   for (const [e, u] of doors) { const g = ground(e, u); door(p, front(f, e), u, 1.5, g + 2.3, { frame: SHOP, glass: SHOP, bar: SHOP, fw: 0.1 }); f.block(...at(e, u), ...e.n, 2.6, g + 2.55, g + 2.75, 1.1, BEIGE); }
