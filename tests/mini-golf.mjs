@@ -35,6 +35,9 @@ for (let x = box.minx + 0.13; x < box.maxx; x += 0.7) for (let z = box.minz + 0.
 check('the turf has no gap and is seen from above', places > 800 && !missing, `${places} places, ${missing} without`);
 check('the bike rides on what one sees', off < 0.06, `at most ${off.toFixed(3)} m apart`);
 check('wheels and feet are not lowered to the ground of the map', ctx.sunkAt(-20, 766) === 0 && ctx.sunkAt(40, 766) === SUNK, `${ctx.sunkAt(-20, 766)} m on it`);
+let sheet = null;
+ctx.scene.traverse((m) => { if (m.name === 'landmark-steps' && m.layers.mask === 1 << 2) sheet = m; });
+check('terrain-grass.js sees no ground for grass there', sheet?.geometry === turf.geometry, 'a grey sheet on layer 2');
 const { array } = turf.geometry.attributes.position;
 let lowest = Infinity;
 for (let i = 0; i < array.length; i += 3) lowest = Math.min(lowest, array[i + 1] - field.heightAt(array[i], array[i + 2]));

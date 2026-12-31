@@ -27,7 +27,7 @@ export const GARDEN_PLAY_THINGS = [
 ];
 export const gardenPlay = (ctx) => playPlaces(ctx, [{ things: GARDEN_PLAY_THINGS, edge: [] }]);
 
-// x, z, how wide, how high: the belts towards the lawn and the avenue, evergreens and bamboo in the north and round the way in from the south, low ones on the turf and round the dome. None reaches over a path.
+// x, z, how wide, how high: the belts towards the lawn and the avenue, evergreens and bamboo in the north and round the way in from the south, low ones on the turf and round the dome. None reaches further over a path than two hands.
 const SHRUBS = [
   [440.4, 293.5, 1.9, 1.5], [440.3, 295.3, 1.7, 1.5], [440, 297.3, 2.1, 1.9], [440.5, 299.1, 1.7, 1.9], [440.3, 301, 1.9, 1.4], [440.4, 302.8, 1.9, 1.4], [440.1, 304.8, 2.2, 1.4], [440.3, 306.7, 2.1, 1.8], [442.1, 315.1, 1.8, 1.5],
   [443.2, 315.7, 1.7, 1.9], [444, 317.3, 1.9, 2.1], [444.9, 319, 2.3, 2.1], [445.9, 320.4, 1.8, 1.7], [447.5, 321.9, 1.9, 1.5], [448.8, 322.9, 2, 1.6], [449.9, 324.2, 2.1, 1.7], [451.3, 325.2, 1.8, 2], [452.3, 326.5, 2, 2],
