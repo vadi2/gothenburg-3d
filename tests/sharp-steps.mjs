@@ -107,6 +107,21 @@ fine.at.forEach((at, i) => {
     crack = Math.max(crack, Math.abs(T.heightAt(px - dx, pz - dz) - T.heightAt(px + dx, pz + dz)));
 });
 check('no crack round the cells with such steps', cells > 1000 && crack < 0.02, `${(crack * 100).toFixed(2)} cm at most, round ${cells} cells`);
+// The brink of a rock face that runs across the squares is a line, not a row of teeth: where three corners of a square are level and the fourth is far below or above, half of the square is level.
+const step = cell / fine.sharpN, uneven = [];
+let brinks = 0;
+fine.at.forEach((at, i) => {
+  if (at <= fine.sharpFrom) return;
+  for (let j = 0; j < fine.sharpN ** 2; j++) {
+    const x = x0 + (i % cols) * cell + (j % fine.sharpN) * step, z = z0 + Math.floor(i / cols) * cell + Math.floor(j / fine.sharpN) * step;
+    const [a, b, c, d] = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => T.heightAt(x + u * step, z + v * step)).sort((p, q) => p - q);
+    const level = b - a > 1.5 && d - b < 0.3 ? c : d - c > 1.5 && c - a < 0.3 ? b : NaN;
+    if (Number.isNaN(level)) continue;
+    brinks++;
+    if (Math.abs(T.heightAt(x + step / 2, z + step / 2) - level) > 0.31) uneven.push(`${x.toFixed(0)},${z.toFixed(0)}`);
+  }
+});
+check('the brink of a rock face has no teeth', brinks > 1000 && !uneven.length, `${uneven.length} of ${brinks} squares on a brink have a notch in it${uneven.length ? `, such as ${uneven.slice(0, 5).join(' ')}` : ''}`);
 // Streets and paths are laid over the steps, not through them: the drawn ground would show there.
 const strips = [], sink = groundSink(T);
 for (const s of JSON.parse(readFileSync(new URL('roads.json', data))).segments) for (let i = 0; !s.br && !s.tu && s.t !== 'rail' && i + 3 < s.p.length; i += 2) {
