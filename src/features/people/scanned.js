@@ -385,7 +385,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     helmet.value = helmetPlace(THREE, plain[0].position, person.tall);
     const levels = [];
     for (const [l, body] of plain.entries()) { // all levels of a person in one go: a pause in between can take half a second
-      const geo = withKit(THREE, body, plain[0], (name) => rest.get(name), { child: person.child, detail: shapes.length - 1 - l });
+      const geo = withKit(THREE, body, plain[0], (name) => rest.get(name), { child: person.child, detail: shapes.length - 1 - l, helmet: helmet.value });
       const who = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage), dye = new THREE.InstancedBufferAttribute(new Float32Array(ROOM * 4), 4).setUsage(THREE.DynamicDrawUsage);
       const hair = new THREE.InstancedBufferAttribute(new Float32Array(ROOM), 1).setUsage(THREE.DynamicDrawUsage);
       geo.setAttribute('aWho', who); geo.setAttribute('aDye', dye); geo.setAttribute('aHair', hair);

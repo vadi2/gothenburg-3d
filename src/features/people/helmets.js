@@ -1,6 +1,7 @@
-// Helmets for the photographed people who ride a bike (see `ride` in scanned.js): the scanned one of the player's rider, a colour each.
+// Helmets for the photographed people who ride a bike (see `ride` in scanned.js): the scanned one of the player's rider, a colour each. Its straps are in kit.js.
 // One instanced mesh, on the head as that is posed in this frame.
 import { overLamplight } from '../../core/over-lamplight.js';
+import { CHIN } from './kit.js';
 
 const COLOURS = ['#d9dad6', '#d9dad6', '#34363a', '#34363a', '#34363a', '#5d6469', '#35506b', '#6c7a5a', '#8a2f2c'];
 /** m, from the middle of the helmet at its front edge to the inside of its shell: hair is pressed in there (HELMET_VERTEX). */
@@ -25,7 +26,7 @@ vec3 underHelmet(vec3 p) {
   return mix(p, uHelmet + r * q / max(1.0, length(q)), smoothstep(-0.25, 0.1, q.y));
 }`;
 /** In aDye.z of whoever wears one, above the bits of what is carried (kit.js) and the seed of the umbrella. */
-export const HELMET = 512;
+export const HELMET = 1 << (CHIN - 1);
 
 export async function createHelmets(ctx, tools, { most, night, clearLens }) {
   const { THREE } = ctx, { scene } = await tools.model('models/helmet.glb'), from = scene.getObjectByName('helmet');

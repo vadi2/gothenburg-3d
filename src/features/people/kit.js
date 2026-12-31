@@ -1,10 +1,10 @@
-// What the photographed people carry (see scanned.js): phone, backpack, shoulder bag, tote bag, umbrella.
+// What the photographed people carry (see scanned.js): phone, backpack, shoulder bag, tote bag, umbrella; and the straps of a cyclist's helmet.
 // Everything is part of the person's own geometry, so it costs no extra draw call. Whoever does not carry a thing has it
 // folded into one point by the vertex shader. Straps are laid over each body in its rest pose, taut like a real strap
 // (a convex outline of the slice they lie in), and move with the skin below them.
 //
 // aKit: x = which thing (0: the body itself), y = what it is made of (8, 9: straps, 10, 11: a backpack and its pocket, 12, 13: a shoulder bag and its flap).
-export const PHONE = 1, PACK = 2, BAG = 3, TOTE = 4, UMBRELLA = 5;
+export const PHONE = 1, PACK = 2, BAG = 3, TOTE = 4, UMBRELLA = 5, CHIN = 10; // CHIN: the straps of a helmet (its bit: HELMET in helmets.js)
 const CLOTH = 1, WEBBING = 3, METAL = 4, GLASS = 5, SCREEN = 6, CANOPY = 7, STRAP = 8, TAIL = 9, SACK = 10, POCKET = 11, SATCHEL = 12, FLAP = 13; // strap: padded; tail: the webbing below its buckle
 /** With a backpack, shoulder bag or tote bag: it stands on the ground beside the feet of someone who sits. */
 export const DOWN = 32;
@@ -37,7 +37,7 @@ function reach(hull, c, a, b) {
  * The person's geometry with everything they may carry. body: { position, normal, uv, joint, weight, index } of this detail
  * level, shape: the same of the finest level (straps are measured on it), at(name): [joint number, rest matrix].
  */
-export function withKit(THREE, body, shape, at, { child, detail }) {
+export function withKit(THREE, body, shape, at, { child, detail, helmet }) {
   const V = (x, y, z) => new THREE.Vector3(x, y, z), out = { position: [], normal: [], uv: [], joint: [], weight: [], kit: [], index: [] };
   const P = Float32Array.from({ length: shape.position.count * 3 }, (_, i) => shape.position.getComponent((i / 3) | 0, i % 3)), U = shape.uv, height = (name) => at(name)[1].elements[13];
   const neck = height('Bip01_Neck'), waist = height('Bip01_Spine'), k = child ? 0.8 : 1, wide = 0.25 * (child ? 0.82 : 1);
@@ -283,6 +283,47 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
     if (detail) satchel(spot.clone().addScaledVector(face, 0.006 * k).add(V(0, 0.032 * k, 0)), [0.278 * k, 0.142 * k, 0.092 * k], FLAP);
   }
 
+  // ---------- The straps of a helmet: one from before the ears round under the jaw, taut; one from behind each ear down to it.
+  if (helmet && detail && !child) {
+    const head = at('Bip01_Head')[0], T = shape.index.array, on = Array.from({ length: shape.position.count }, (_, i) => {
+      let much = 0;
+      for (let e = 0; e < 4; e++) if (shape.joint.array[i * 4 + e] === head) much += shape.weight.getComponent(i, e);
+      return much > 0.5 && U.getX(i) > 0.6667 && U.getY(i) < 0.5; // the skin of the head: no collar, no hair
+    });
+    const from = V(0, helmet.y + 0.006, helmet.z + 0.03), down = V(0, helmet.y - 0.165, helmet.z + 0.064).sub(from).normalize(), ahead = V(0, -down.z, down.y).negate(), WIDTH = 0.013;
+    /** Where the head is cut by the plane that lies `off` ahead of the strap: its outline, as [x, m below from]. */
+    const cut = (off) => {
+      const pts = [], far = (i) => (P[i * 3 + 1] - from.y) * ahead.y + (P[i * 3 + 2] - from.z) * ahead.z - off, low = (i) => (P[i * 3 + 1] - from.y) * down.y + (P[i * 3 + 2] - from.z) * down.z;
+      for (let t = 0; t < T.length; t += 3) for (let e = 0; e < 3; e++) {
+        const i = T[t + e], j = T[t + ((e + 1) % 3)], a = far(i), b = far(j);
+        if (!on[i] || !on[j] || a * b > 0 || a === b) continue;
+        const f = a / (a - b), l = low(i) * (1 - f) + low(j) * f;
+        if (l > -0.03 && l < 0.22) pts.push([P[i * 3] * (1 - f) + P[j * 3] * f, l]);
+      }
+      return outline(pts);
+    };
+    const hulls = [cut(-WIDTH / 2), cut(WIDTH / 2)], STEPS = 32, centre = [0, 0.03];
+    const loop = Array.from({ length: STEPS + 1 }, (_, i) => {
+      const a = -0.35 + (i / STEPS) * (Math.PI + 0.7), x = Math.cos(a), y = Math.sin(a);
+      const [p, q] = hulls.map((hull, k) => { const r = reach(hull, centre, x, y) + 0.0012; return V(x * r, 0, 0).add(from).addScaledVector(down, centre[1] + y * r).addScaledVector(ahead, (k - 0.5) * WIDTH); });
+      return [p.clone().lerp(q, 0.5), q.sub(p)];
+    });
+    const path = loop.map(([p, across], i) => { // the way out: square to the strap and to its width
+      const o = V().subVectors(loop[Math.min(STEPS, i + 1)][0], loop[Math.max(0, i - 1)][0]).cross(across).normalize();
+      return [p, o.dot(p.clone().sub(from).addScaledVector(down, -centre[1])) < 0 ? o.negate() : o];
+    });
+    band(path, WIDTH, 0.0018, CHIN, WEBBING, rigid('Bip01_Head'));
+    for (const s of [1, -1]) {
+      const [end, out_] = path.reduce((best, q) => (q[0].x * s > 0 && Math.abs(q[0].y - helmet.y + 0.078) < Math.abs(best[0].y - helmet.y + 0.078) ? q : best), [V(0, 9, 0)]);
+      let wide = 0;
+      const y = helmet.y - 0.01, z = helmet.z - 0.045;
+      for (let i = 0; i < on.length; i++) if (on[i] && Math.abs(P[i * 3 + 1] - y) < 0.012 && Math.abs(P[i * 3 + 2] - z) < 0.012) wide = Math.max(wide, P[i * 3] * s);
+      const top = V(s * (wide + 0.002), y + 0.012, z);
+      band(Array.from({ length: 7 }, (_, i) => [top.clone().lerp(end, i / 6), V(s, 0, 0).lerp(out_, i / 6).normalize()]), WIDTH, 0.0018, CHIN, WEBBING, rigid('Bip01_Head'));
+      if (detail === 2) box(end.clone().addScaledVector(out_, 0.002), out_, V(0, 1, 0), [0.019, 0.016, 0.006], CHIN, GLASS, rigid('Bip01_Head'), 0.5);
+    }
+  }
+
   // ---------- Hanging from a hand or standing in it: measured from the grip, always upright (see kitPlace).
   const left = rigid('Bip01_L_Hand'), right = rigid('Bip01_R_Hand');
   const sheet = (r) => { const t = Math.min(1, r * 1.0); return [0.045 + 0.02 * Math.sin(t * Math.PI), 0.165 + 0.012 * t]; };
@@ -335,8 +376,8 @@ vec3 kitStand() {
   if (aKit.x < 2.5) p = vec3(-p.z, p.y, p.x);
   return p + vec3(0.29, 0.0, 0.27);
 }
-vec3 kitPlace(mat4 pose, vec3 at) { return kitDown() ? kitStand() : aKit.x < 3.5 ? (pose * vec4(at, 1.0)).xyz : (pose * vec4(aKit.x < 4.5 ? uGripL : uGripR, 1.0)).xyz + position; }
-vec3 kitNormal(mat4 pose, vec3 n) { return kitDown() ? (aKit.x < 2.5 ? vec3(-n.z, n.y, n.x) : n) : aKit.x < 3.5 ? mat3(pose) * n : n; }
+vec3 kitPlace(mat4 pose, vec3 at) { return kitDown() ? kitStand() : aKit.x < 3.5 || aKit.x > 9.5 ? (pose * vec4(at, 1.0)).xyz : (pose * vec4(aKit.x < 4.5 ? uGripL : uGripR, 1.0)).xyz + position; }
+vec3 kitNormal(mat4 pose, vec3 n) { return kitDown() ? (aKit.x < 2.5 ? vec3(-n.z, n.y, n.x) : n) : aKit.x < 3.5 || aKit.x > 9.5 ? mat3(pose) * n : n; }
 `;
 const dark = 'vec3(0.022, 0.022, 0.025)';
 /** For the fragment shader: colour and roughness of the things. vKit: aKit, then the colour of the bag; vCarry: the seed. photo: denim. */
@@ -398,7 +439,7 @@ void kitLook(vec2 uv, vec2 px, vec2 py, out vec3 colour, out float rough, out ve
       colour *= 1.0 - 0.4 * (1.0 - smoothstep(0.0, 0.03, abs(at.y + 0.092) - 0.115)) * step(abs(at.x), 0.13) * smoothstep(0.1, 0.12, abs(at.x)); // in the shade of the pocket
     }
   } else if (made < 1.5 || (made > 2.5 && made < 3.5)) {
-    if (made > 2.5) colour = vKit.x > 3.5 ? vBag * 0.8 : mix(vBag * 0.35, ${dark}, 0.6);
+    if (made > 2.5) colour = vKit.x > 9.5 ? ${dark} : vKit.x > 3.5 ? vBag * 0.8 : mix(vBag * 0.35, ${dark}, 0.6);
     Photo p = denimLoose(uv, px, py);
     colour *= mix(1.0, dot(p.tint, vec3(0.333)), 0.6 * photoOn); tilt = p.tilt * photoOn * (vKit.x > 3.5 ? 0.3 : 0.8);
     if (vKit.y > 7.5) {
