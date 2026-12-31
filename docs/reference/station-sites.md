@@ -68,18 +68,19 @@ Photo [liseberg-pits-2025], 12 June 2025, from the air.
 - **White tents**: 14 × 13 m at 1676,1112 and a narrow one at 1664,1115 (m); two yellow cranes at 1624,1116 and 1687,1134 (m), blue cabins, silos, containers close together.
 - **A second water pit** on the other bank, inside Liseberg, right at the trench's eastern end, about x 1590 to 1603, z 1151 to 1160 (m).
 - Divers were still digging in both at the end of 2026, and go on in 2027 (w), so the water is right for now.
-- *Game*: bare pale gravel.
+- *Built* (T42, December 2026, `src/yards/station-pits.js`): both pits here, tents, cranes, cabins, containers, fence, as they stood in 2025; how deep the pits are, the cranes' heights and which way their jibs point are assumed. The second water pit, inside Liseberg, is not.
 
 ## The music school ("Konstnärliga")
-Photo [artisten-pit-2026], 19 November 2026, from the air.
+Photo [artisten-pit-2026], 19 November 2026, from the air (solved from the house's corners and the crane: a few pixels near the cut, about 2 m).
 - **Pit along the east wall**, x 976 to 1000, z 1185 to 1217 in 2025 (m); in November 2026 a long open cut with about six **rusty steel tubes** as struts, sheet piles, leaves and mud at the bottom, an orange excavator on the street side (seen).
 - **Yellow tower crane** at about 977,1213 (m).
-- North of the old house the **ground floor of the new building**: grey concrete walls and slabs, props, blue sheets (seen).
+- In November 2026 the cut runs along x 975 to 992, z 1154 to 1191 (m, off the solved photo).
+- North of the old house, corners 907,1136 · 930,1120 · 967,1156 · 944,1176 (m), the **ground floor of the new building**: grey concrete walls and slabs, props, blue sheets (seen).
 - The old house's roof is pale grey sheet with standing seams and **six or more large fields of dark solar panels** on its east wing (seen).
 - (w): the first part of the entrance by the school is cast; the second, towards the new building, is blasted in spring 2027.
 - *Roof, wall and windows* are built (T40, `src/buildings/districts/artisten.js`): seven fields of panels on the eastern wing, placed by fitting the photo to the wing's outline (they fall into two columns 3.5 m wide, the wall's windows 2.7 m apart), two in the middle, three in the west (aerial photo of 2025), the glass over the inner street,
   three boxes for daylight. Not known: panels on the southern half of the eastern wing, hidden by the crane.
-- *Game, the site*: rock, gravel and grass.
+- *The site is built* (T42, December 2026, `src/yards/station-pits.js`) as in November 2026: the cut with its struts, the crane, the new ground floor, cabins and stacks. Depths, the crane's height and the places of the stacks are assumed.
 
 ## Sources
 The Swedish Transport Administration's project news: [Korsvägen in 2026](https://www.trafikverket.se/vara-projekt/projekt-i-vastra-gotalands-lan/vastlanken/nyheter-for-projekt-vastlanken/2026/december/arskronika-korsvagen-2026/),
