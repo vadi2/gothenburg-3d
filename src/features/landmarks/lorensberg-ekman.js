@@ -1,12 +1,12 @@
 // Three villas on the northern side of the hill in Lorensbergs villastad. Bengt Lidnersgatan 5 (1915, O Westerberg for O E Mellgren): dark boards over a white ground floor under a long saddle roof. Ekmansgatan 7 (1918, Karl Samuelsson for Johan Ekman, consul): red plaster,
 // a tall gable with a loggia of windows between pale columns under a mansard full of dormers. Viktor Rydbergsgatan 20 (1921, Arvid Bjerke for Henning Beyer, captain): a plain high block of brick on the edge of the hill.
-// After docs/reference/lorensbergs-villastad.md: photographs of the city's detailed plan, walls and eaves from the base map, ridges, chimneys and dormers from the aerial photo of 2025; the red of the plaster and the green of the windows from photographs of the house beside it.
+// After docs/reference/lorensbergs-villastad.md: photographs of the city's detailed plan, walls and eaves from the base map, ridges, chimneys and dormers from the aerial photo of 2025; the colours of no. 7 and 20 from photographs of the house between them.
 // Guesses: the sides the photographs do not show, how steep the roofs are, most doors.
 // Local frames: no. 5: x to the north-east, its street, z to the south-east; no. 7: x to the north, its street, z to the east; no. 20: x to the east, z to the south. y = 0 lies 32, 30 and 41 m over the sea.
 import { paint } from '../../core/landmark-kit.js';
 import { rect } from './facade.js';
 import { board, field, ledge, range } from './boards.js';
-import { balcony, BRICK, CREAM, door, footing, gardenWall, GRANITE, GREEN, HEAD, IRON, lucarne, PIPE, plinth, roof, SASH, sides, skirt, stack, STEP, terrace, TILE, WHITE, windows } from './lorensberg.js';
+import { balcony, CREAM, door, footing, gardenWall, GRANITE, GREEN, HEAD, IRON, lucarne, PIPE, plinth, roof, SASH, sides, skirt, stack, STEP, terrace, TILE, WHITE, windows } from './lorensberg.js';
 
 const LENGTH = (t, y, d) => [t, y, d], CROSS = (t, y, d) => [d, y, t], NO = { head: null };
 const FLUSH = { depth: 0.07, sill: 0.4 }; // dormers of a roof so steep that a deep window would lie behind its tiles
@@ -59,19 +59,20 @@ function ekman(p, f, drop, ground) {
   for (const [Q, s, e] of [[M.S, X0, X1], [M.N, X0, X1], [M.E, Z0, Z1], [M.W, Z0, Z1]]) plinth(f, ground, Q, s, e, 0.45);
 }
 
+const PLUM = paint('#7d625c', 'brick'), BROWN = { ...SASH, frame: paint('#5a4a40', 0) };
 function beyer(p, f, drop, ground) {
-  const X0 = -9.4, X1 = 9.35, Z0 = -7.45, Z1 = 7.05, EAVE = 10, DECK = 1.7, M = sides(X0, X1, Z0, Z1), ring = rect(X0, X1, Z0, Z1), mid = (Z0 + Z1) / 2, win = windows(f, ground);
-  f.walls(ring, footing(ground, ring), EAVE - 0.05, BRICK);
+  const X0 = -9.4, X1 = 9.35, Z0 = -7.45, Z1 = 7.05, EAVE = 10, DECK = 1.7, M = sides(X0, X1, Z0, Z1), ring = rect(X0, X1, Z0, Z1), mid = (Z0 + Z1) / 2, win = windows(f, ground, BROWN);
+  f.walls(ring, footing(ground, ring), EAVE - 0.05, PLUM);
   const R = roof(f, LENGTH, { t0: X0, t1: X1, d0: Z0, d1: Z1, y0: EAVE, ridge: [mid, 15.8], hips: [6.7, 6.7], over: 0.55 });
   for (const [t, w, r] of [[-6, 1.3, 0.45], [0, 2.5, 0.8], [5.6, 1.3, 0.45]]) lucarne(f, R, LENGTH, t, 5.6, [0, 1], w, w > 2 ? 1.2 : 1.05, PIPE, PIPE, { round: r, bars: [w > 2 ? 3 : 2, 2], depth: 0.1 });
   lucarne(f, { y: (d) => EAVE + (d - X0) * 0.86, k: () => 0.86 }, CROSS, mid, X0 + 1.6, [-1, 0], 1.1, 1.05, PIPE, GREEN, { round: 0.35, depth: 0.1 }); stack(f, -2.7, mid, 14.4, 17.6, 1.2, 1); stack(f, 2.7, mid, 14.4, 17.6, 1.2, 1);
   // Three floors towards the garden, the lowest behind a terrace; the wall to the steps in the west has only a few windows, and a balcony.
   const five = [-7.2, -3.6, 0, 3.6, 7.2];
-  win(M.S, five, 6.7, 1.2, 1.7); for (const t of five) f.window(t, Z1, 0, 1, DECK + 0.12, 1.35, 2.6, { ...SASH, bars: [2, 4] });
+  win(M.S, five, 6.7, 1.2, 1.7); for (const t of five) f.window(t, Z1, 0, 1, DECK + 0.12, 1.35, 2.6, { ...BROWN, bars: [2, 4] });
   win(M.N, five, 6.7, 1.2, 1.7); win(M.N, five, 3.1, 1.2, 1.9); win(M.N, [-7.2, -3.6, 3.6, 7.2], -0.5, 1.1, 1.5); door(f, M.N, 0, 1.3, 2.4);
   for (const [P, ts] of [[M.W, [-4.7, mid, 4.3]], [M.E, [-5, mid, 4.6]]]) { win(P, ts, 7.6, 1, 1.1); win(P, [ts[0], ts[2]], 3.2, 1.1, 1.8); win(P, ts, -0.6, 1, 1.4); }
-  f.window(X0, mid, -1, 0, 3.05, 1.3, 2.35, { ...SASH, bars: [2, 3] }); balcony(f, M.W, mid - 2.6, mid + 2.6, 2.95, 1.3); win(M.E, mid, 3.2, 1.1, 1.8);
-  terrace(f, ground, [[X0 + 0.4, Z1], [X0 + 0.4, 11.4], [X1 - 0.4, 11.4], [X1 - 0.4, Z1]], DECK, { wall: BRICK, rail: IRON });
+  f.window(X0, mid, -1, 0, 3.05, 1.3, 2.35, { ...BROWN, bars: [2, 3] }); balcony(f, M.W, mid - 2.6, mid + 2.6, 2.95, 1.3); win(M.E, mid, 3.2, 1.1, 1.8);
+  terrace(f, ground, [[X0 + 0.4, Z1], [X0 + 0.4, 11.4], [X1 - 0.4, 11.4], [X1 - 0.4, Z1]], DECK, { wall: PLUM, rail: IRON });
   const T = board([0, 11.4], [1, 0], [0, 1]); win(T, [-6.6, -3.3, 3.3, 6.6], -0.9, 1.5, 1.7); door(f, T, 0, 1.3, 2.1); field(f, T, HEAD, X0 + 0.4, X1 - 0.4, DECK - 0.24, DECK - 0.04, 0.012);
   for (const [P, a, b] of [[M.N, X0, X1], [M.E, Z0, Z1], [M.W, Z0, Z1], [T, X0 + 0.4, X1 - 0.4]]) plinth(f, ground, P, a, b, 0.5);
 }
