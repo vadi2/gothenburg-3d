@@ -75,6 +75,7 @@ html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; 
   #clue-hunt .texts { align-self: stretch; }
   #clue-hunt :is(.more, .say) { gap: 14px; margin: 0; }
   #clue-hunt.found .stamp { width: 84px; }
+  #clue-hunt.found .acts { grid-column: 1 / -1; flex-wrap: nowrap; white-space: nowrap; }
   html.touch #clue-hunt { left: calc(50% - 200px); right: auto; top: 56px; width: 380px; max-width: calc(100vw - 440px); min-width: 300px; max-height: calc(100dvh - 56px - 84px); }
   html.touch #clue-hunt.deep { max-height: calc(100dvh - 56px - 8px); font-size: 13.5px; line-height: 1.26; }
   #clue-hunt.deep p { margin-bottom: 5px; }
@@ -96,6 +97,15 @@ html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; 
   html.touch body:has(#clue-hunt.deep:not(.folded, [hidden])) #touch .stick { visibility: hidden; }
 }
 @media (max-height: 520px) and (min-width: 780px) { html.touch:not(:has(#hud[data-pad])) #clue-hunt .acts { flex-wrap: nowrap; white-space: nowrap; } } /* narrower, or with the names of keys, they need two lines */
+/* With a mouse the clock leaves no room at the top of a low window. In a narrow one it stands below the words of the menu (sky-controls.js): the card goes below it, or, if the window is
+   low as well (a page made larger), between it and the buttons on the left, where the list of keys is first. */
+@media (max-height: 520px) { html:not(.touch) #clue-hunt { top: 72px; max-height: calc(100dvh - 72px - 84px); } }
+@media (max-width: 920px) { html:not(.touch) { --clue-top: calc(60px + var(--menu, 40px)); } html:not(.touch) #clue-hunt { top: var(--clue-top); max-height: calc(100dvh - var(--clue-top) - 130px); } }
+@media (max-width: 920px) and (max-height: 520px) {
+  html:not(.touch) { --clue-top: calc(16px + var(--menu, 40px)); }
+  html:not(.touch) #clue-hunt { right: calc(var(--hud-gap) + 134px); max-width: calc(100vw - 310px); max-height: calc(100dvh - var(--clue-top) - 84px); }
+  html:not(.touch) body:has(#hud-help.shown) #clue-hunt { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { #clue-hunt.found :is(.stamp, .mark) { animation: none; } }
 
 #clue-album { box-sizing: border-box; width: min(940px, calc(100vw - 24px)); max-width: none; height: min(760px, calc(100dvh - 24px)); max-height: none; padding: 0 28px 28px; border: 0; background: #f3e8d0; color: #1d2b38; font: 16px/1.4 var(--type); overflow-y: auto; overscroll-behavior: contain; }

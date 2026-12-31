@@ -121,7 +121,7 @@ async function visitor({ person = false, storage = {}, met = true, news = false,
   await paceFrames(page);
   await startUndrawn(page);
   const open = async (query = '', houses = true, at = 'x=0&z=0') => { // most of it needs no houses, and is there sooner without
-    const only = `${houses ? 'roads,buildings,' : ''}histories,clue-hunt,touch-controls,look-around,map-gestures,minimap,audio,sky,skyline${news ? ',sky-controls,live-card' : ''}`;
+    const only = `${houses ? 'roads,buildings,' : ''}histories,clue-hunt,touch-controls,look-around,map-gestures,minimap,audio,sky,skyline${news ? ',sky-controls,live-card,quality-control' : ''}`;
     await page.goto(`http://localhost:${PORT}/?ride&${at}&t=14&only=${only}${query}${query.includes('lang=') ? '' : '&lang=en'}`, { waitUntil: 'commit' });
     await gameReady(page);
     await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); })); // the game is made in the first frame
@@ -629,6 +629,44 @@ async function sizes() {
   }
 }
 
+/** With a mouse, in small windows (or with the page made larger): the clock, the menu and the street stay free, and a find is seen whole. */
+async function windows() {
+  for (const lang of ['en', 'sv']) {
+    const { page, context, open, errors } = await visitor({ news: 'off' }), faults = [], sizes = [[640, 360], [683, 384], [780, 360], [844, 390], [932, 430], [640, 700], [800, 600], [1024, 600]];
+    await open(`&hunt&lang=${lang}`, false);
+    const look = async (what) => {
+      for (const [width, height] of sizes) {
+        await page.setViewportSize({ width, height });
+        faults.push(...await page.evaluate(async (name) => {
+          const { ctx } = window.__game, c = document.getElementById('clue-hunt'), keys = document.getElementById('hud-help'), low = innerHeight <= 520 && innerWidth <= 920, bad = [];
+          const frames = () => new Promise((r) => { let n = 0; ctx.onUpdate(() => { if (++n === 3) r(); }); });
+          const settle = async () => { await frames(); document.documentElement.style.setProperty('--menu', `${document.getElementById('hud-menu').offsetHeight}px`); for (let i = 0; i < 6; i++) ctx._update(0.3); dispatchEvent(new Event('resize')); await frames(); };
+          keys.classList.add('shown');
+          if (c.checkVisibility() === low) bad.push(low ? 'it lies on the list of keys' : 'it is gone with the list of keys');
+          keys.classList.remove('shown');
+          await settle();
+          const r = c.getBoundingClientRect(), texts = c.querySelector('.texts');
+          for (const e of document.querySelectorAll('#hud-menu button, #sky-ui .sun i, #sky-ui .sun b, #hud-speed, #credits-link, #contact-link, #hud-travel button')) {
+            const q = e.getBoundingClientRect();
+            if (e.checkVisibility({ visibilityProperty: true }) && q.width && r.left < q.right - 1 && r.right > q.left + 1 && r.top < q.bottom - 1 && r.bottom > q.top + 1) bad.push(`it lies on ${e.id || e.textContent || 'the sun'}`);
+          }
+          if (!r.width || r.left < 0 || r.right > innerWidth || r.bottom > innerHeight) bad.push('it sticks out');
+          if (c.classList.contains('found') && Math.max(...[...texts.children].map((e) => e.offsetHeight)) - texts.clientHeight > 2) bad.push('the stamp is cut');
+          return bad.map((b) => `${innerWidth} x ${innerHeight}, ${name}: ${b}`);
+        }, what));
+      }
+    };
+    await look('a clue');
+    await page.evaluate(([x, z]) => { const { ctx } = window.__game; ctx.player.position.set(x + 5, 0, z); ctx.hunt.guess(); }, story.get(await placeOf(page)).at[0]);
+    same(`found in a small window, ${lang}`, await placeOf(page), null);
+    await page.evaluate(() => document.querySelector('#histories .card:not([hidden]) .close, #histories .card:not([hidden]) button')?.click()); // its story lies in the same place
+    await look('a find');
+    same(`nothing under the card in small windows, ${lang}`, faults, []);
+    same('no errors', errors, []);
+    await context.close();
+  }
+}
+
 async function phone() { // On a phone, where nothing can be stored
   const { page, context, open, errors } = await visitor({ storage: null, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await open('&hunt');
@@ -691,7 +729,7 @@ async function phone() { // On a phone, where nothing can be stored
   await context.close();
 }
 
-await Promise.all([game(), without(), phone(), first().then(sizes)]);
+await Promise.all([game(), without(), phone(), first().then(sizes).then(windows)]);
 await browser.close();
 server.kill();
 console.log(failed ? `${failed} FAILED` : 'clue hunt ok');
