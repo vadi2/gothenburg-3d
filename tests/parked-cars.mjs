@@ -5,6 +5,8 @@
 import { STONE_RED, squareRed } from '../src/core/street-stone.js';
 import { distSqToSegment, flatToXZArray, pointInRing } from '../src/core/geo.js';
 import { fillKey } from '../src/traffic/car-park-fill.js';
+import { Grid } from '../src/core/spatial.js';
+import { TRACED } from '../src/yards/traced-fences.js';
 import { cityPage } from './lib/city-page.mjs';
 import { closedFinder, STREET_LINES } from './lib/closed-at.mjs';
 import { readLayer } from './lib/sense.mjs';
@@ -77,10 +79,26 @@ try {
       return { at: `${Math.round(x)} ${Math.round(z)}`, ends, room, inside: ends.some(([ex, ez]) => ctx.blockedAt(ex, ez) || ctx.parkedAt(ex, ez, ctx.heightAt(ex, ez))) };
     });
     const { x0, z0, cols, rows, cell } = ctx.terrain, ground = [x0, z0, x0 + (cols - 1) * cell, z0 + (rows - 1) * cell];
-    return { ground, motorcycles, air, deck, roofs, cars: standing.map((c) => [Math.round(c.x * 100) / 100, Math.round(c.z * 100) / 100]), quay: standing.filter((c) => c.quay).length, raised, lined, square: ctx.stats.skanstorget?.cars ?? 0, market: ctx.stats.kungstorget?.cars ?? 0 };
+    return { bodies: standing.map(({ x, z, rot, kerb, type: { width, length } }) => ({ x, z, rot, kerb, type: { width, length } })), ground, motorcycles, air, deck, roofs, cars: standing.map((c) => [Math.round(c.x * 100) / 100, Math.round(c.z * 100) / 100]), quay: standing.filter((c) => c.quay).length, raised, lined, square: ctx.stats.skanstorget?.cars ?? 0, market: ctx.stats.kungstorget?.cars ?? 0 };
   });
   const closedAt = closedFinder(STREET_LINES), amid = r.cars.flatMap(([x, z]) => { const on = closedAt(x, z); return on ? `${on} ${Math.round(x)} ${Math.round(z)}` : []; });
   check('no car is parked on a closed street', r.cars.length > 500 && !amid.length, amid.slice(0, 30).join('; '));
+  // The survey's walls, fences and hedges make way for what stands on them: a car across one leaves a hole in it. Those at a kerb are drawn behind the pavement.
+  const bodies = r.bodies.filter((c) => !c.kerb), cells = new Grid(8), across = new Set();
+  for (const c of bodies) cells.insert(c, c.x - 4, c.z - 4, c.x + 4, c.z + 4);
+  for (const district of Object.values({ ...readLayer('plot-edges'), ...TRACED })) for (const kind of ['wall', 'blocks', 'fence', 'hedge', 'steel', 'railing']) for (const row of district[kind] ?? []) {
+    const p = flatToXZArray(kind === 'wall' || kind === 'blocks' ? row.slice(1) : row); // those begin with the height
+    for (let i = 0; i + 3 < p.length; i += 2) for (let k = 0, m = Math.ceil(Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 0.2); k <= m; k++) {
+      const x = p[i] + ((p[i + 2] - p[i]) * k) / (m || 1), z = p[i + 1] + ((p[i + 3] - p[i + 1]) * k) / (m || 1);
+      for (const c of cells.at(x, z)) { // 0.3 and 0.4 m: a hedge brushes a car, and its place is known no better
+        const s = Math.sin(c.rot), e = Math.cos(c.rot), dx = x - c.x, dz = z - c.z;
+        if (Math.abs(dx * s + dz * e) < c.type.length / 2 - 0.4 && Math.abs(dx * e - dz * s) < c.type.width / 2 - 0.3) across.add(`${Math.round(c.x)} ${Math.round(c.z)}`);
+      }
+    }
+  }
+  check('no parked car stands across a wall, fence or hedge', bodies.length > 60000 && !across.size, `${across.size} of ${bodies.length}: ${[...across].slice(0, 20).join('; ')}`);
+  const near = (x, z, m) => r.bodies.filter((c) => Math.hypot(c.x - x, c.z - z) < m).length; // but right behind one they do
+  check('cars stand in front of the railing in Masthugget (-1370, 1150)', near(-1370, 1150, 25) >= 10, `${near(-1370, 1150, 25)}, at least 10`);
   check('Skanstorget is a nearly full car park', r.square >= 110, `${r.square} cars, at least 110`); // skanstorget.js, from the city's plan
   check('Kungstorget is full of cars', r.market >= 120, `${r.market} cars, at least 120`); // kungstorget.js, as on the aerial photo
   check('cars stand on the parking deck of Högsbohöjd, not under it', r.deck.length >= 33 && r.deck.every((d) => Math.abs(d) < 0.05), `${r.deck.length} cars, at least 33, ${Math.max(...r.deck.map(Math.abs)).toFixed(2)} m off its floor at most`); // hogsbo-deck.js
