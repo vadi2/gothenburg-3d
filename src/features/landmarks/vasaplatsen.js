@@ -1,13 +1,16 @@
 // The two houses with towers on the west side of Vasaplatsen, either side of Storgatan: no. 3 in yellow brick over a red foot, with a square
-// tower on the corner, and no. 1 in grey-pink brick with an eight-sided turret under a copper cap.
+// tower on the corner, and no. 1 in yellow brick with an eight-sided turret under a copper cap on each corner.
 // Read off one street photograph taken from the green, which shows the front of no. 3 from the door to the corner and the south-east corner of
 // no. 1. Heights are scaled in it by the widths on the map, plans are the map's, simplified in the yards.
+// The west front of no. 1 and its south-western tower after a second photograph from Parkgatan (October 2020s, long lens); the caps of its four
+// towers and the place of the two gables towards Parkgatan off the city's aerial photo of 2025. All looked at only.
 // Guesses: the southern half of no. 3's front (mirrored), both houses along Storgatan beyond the first windows, the yards, the middle of no. 1's
-// front, and that its other three corners look like the one in the picture (the map has the same bay on all four). Signs are left out.
+// front, its north-eastern corner, the ground floor in the west, and that the gables towards Parkgatan look like the one in the west. Signs are left out.
 import { paint } from '../../core/landmark-kit.js';
 import { around, awning, onto } from './corner-turrets.js';
 import { front, spread } from './haga-corners.js';
 import { back, door, low, shell } from './linne-east.js';
+import { climber } from './climber.js';
 import { bay, dormer, edge, gable, ledge, off, plate, rail } from './linne-row.js';
 import { corbels } from './masonry.js';
 import { at, balcony } from './school-jarntorget.js';
@@ -104,18 +107,20 @@ function no3(p, f, drop) {
 
 function no1(p, f, drop) {
   const plan = from(O1, [[107.1, 806], [97.9, 775.8], [58.1, 787], [66.9, 817.2], [82.8, 812.6], [79.5, 802.3], [75.7, 803.5], [72, 792.9], [89.1, 787.6], [92.6, 798], [88, 799.4], [91.4, 810]]);
+  const ROSE = brick('#b69f87'), PLUM = brick('#987861'), HOOD = brick('#c2ad96'), FOOT = brick('#8f6a57'), OX = flat('#6d332f'), RED = sheet('#994d45'), CARVED = stone('#77756d'), GOLD = paint('#b58a35', 'smooth');
   const EAVE = 21, FT = 2.95, FLOOR = [3.55, 7.15, 10.75, 14.4, 17.95], HIGH = [2, 2.1, 2.1, 2, 1.95];
   const E = shell(p, f, plan, -drop, EAVE, [[2.3, 2.7], [3.6, 3.1]], { wall: ROSE, foot: FOOT, footTop: FT, roof: RED, top: FLAT, yard: [4, 5, 6, 7, 8, 9, 10], over: 0.55 });
-  const o = { frame: ROSE, bar: OX, bars: [1, 1], fw: 0.07, out: 0.03, depth: 0.22, lit: 0.42 };
+  const o = { frame: OX, bar: OX, bars: [1, 1], fw: 0.1, out: 0.03, depth: 0.22, lit: 0.42 };
   /** One axis: a round shop window, a keystone, small brick hoods, stone lintels, segment arches; `g` false leaves out the ground floor. */
-  const axis = (F, t, w = 1.05, { g = true, two = false } = {}) => {
+  const axis = (F, t, w = 1.05, { g = true, two = false, west = false } = {}) => { // `west`: every arch in plain brick with a grey keystone
     const e = F.e, bars = [w > 1.3 ? 2 : 1, 1];
     if (g) { const y = low(p, e, t, 0.75), W = Math.max(w, 1.5); F.window(t, y, W, 2.55 - y, { ...o, arch: 0.7, frame: TRIM, fw: 0.24, out: 0.07, lit: 0.8, bars: [1, 0] }); const q = p.ground(...at(e, t)); if (q < -0.7) F.window(t, q + 0.35, 0.9, 0.5, { frame: PLINTH, bar: IRON, glass: DARK, door: false, fw: 0.05, out: 0.02, bars: [2, 0], lit: false }); }
     FLOOR.forEach((y, k) => {
       const pair = two && k > 2, h = HIGH[k];
       for (const s of pair ? [-0.72, 0.72] : [0]) {
-        const x = pair ? 0.95 : w; F.window(t + s, y, x, h, { ...o, bars: pair ? [1, 1] : bars, arch: k === 0 || k === 4 ? 0.3 : false });
+        const x = pair ? 0.95 : w; F.window(t + s, y, x, h, { ...o, bars: pair ? [1, 1] : bars, arch: west ? k !== 3 && 0.24 : k === 0 || k === 4 ? 0.3 : false });
         F.block(t + s, x + 0.2, y - 0.13, y - 0.02, 0.09, TRIM);
+        if (west && k !== 3) { arc(f, e, t + s, y + h - 0.2, x / 2 + 0.14, 0.32, 0.26, HOOD, 0.05); F.block(t + s, 0.24, y + h + 0.06, y + h + 0.52, 0.1, TRIM); for (const q of pair ? [] : [-1, 1]) F.block(t + q * (x / 2 + 0.27), 0.3, y + 1.3, y + 1.46, 0.05, TRIM); continue; }
         if (k === 0) { arc(f, e, t, y + h - 0.32, x / 2 + 0.2, 0.62, 0.13, PLUM); F.block(t, 0.34, y + h + 0.08, y + h + 0.72, 0.13, TRIM); }
         if (k === 1 || k === 2) { arc(f, e, t, y + h - 0.02, x / 2 + 0.24, 0.42, 0.16, TRIM, 0.14); arc(f, e, t, y + h - 0.02, x / 2 + 0.04, 0.24, 0.18, ROSE, 0.05); }
         if (k === 3) F.block(t + s, x + 0.3, y + h + 0.1, y + h + 0.34, 0.07, TRIM);
@@ -130,37 +135,64 @@ function no1(p, f, drop) {
   for (const e of streets) { trim(null, e); beads(e); }
 
   // Corners: a bay with a cut-off edge, over it an attic, the eight-sided turret and its copper cap.
-  const corner = (c, u, v) => { // u = out of the front the bay stands on, v = out of the side street
+  const corner = (c, u, v, west) => { // u = out of the front the bay stands on, v = out of the side street
     const P = (a, b) => [c[0] + u[0] * a + v[0] * b, c[1] + u[1] * a + v[1] * b], raw = [P(-0.6, 0.04), P(0.85, 0.04), P(2.95, -1.9), P(2.95, -6), P(-0.6, -6)], turn = u[0] * v[1] - u[1] * v[0] > 0, ring = turn ? raw : [...raw].reverse();
     const W = ring.map((a, i) => edge(a, ring[(i + 1) % ring.length])), face = W.find((e) => e.n[0] * u[0] + e.n[1] * u[1] > 0.95), cut = W.find((e) => { const k = e.n[0] * u[0] + e.n[1] * u[1]; return k > 0.3 && k < 0.9; });
     f.walls(ring, -drop, FT, FOOT); f.walls(ring, FT, EAVE, ROSE); trim(ring); beads(face); beads(cut);
-    const F = front(f, face), K = front(f, cut); axis(F, face.len / 2, 1.55, { two: true }); bands(F); bands(K);
+    const F = front(f, face), K = front(f, cut); axis(F, face.len / 2, 1.55, { two: true, west }); bands(F); bands(K);
     for (const e of W) if (e !== face && e !== cut && e.len > 2 && e.len < 5) bands(front(f, e));
     f.walls(p.grow(ring, -0.1), EAVE, 22.05, ROSE); f.band(p.grow(ring, -0.1), 21.95, 22.1, 0.12, GREEN); p.prism(p.grow(ring, -0.1), 22.02, 22.08, GREEN);
-    { const A = onto(...at(face, face.len / 2), face.n), n = [face.n[0], 0, face.n[1]], R = 12, q = (i, k) => { const a = (i / R) * Math.PI; return [Math.cos(a) * (1.95 + k), EAVE + 0.02 + Math.sin(a) * (1.2 + k)]; }; for (let i = 0; i < R; i++) { const [a, b, g, h] = [q(i, 0), q(i + 1, 0), q(i + 1, 0.2), q(i, 0.2)]; f.tri(TRIM, A(0, EAVE, 0.08), A(...a, 0.08), A(...b, 0.08), n); f.quad(TRIM, A(...a, 0.3), A(...b, 0.3), A(...g, 0.3), A(...h, 0.3), n); f.quad(GREEN, A(...g, 0.32), A(...h, 0.32), A(...h, -0.6), A(...g, -0.6), [0, 1, 0]); f.quad(TRIM, A(...a, 0.3), A(...b, 0.3), A(...b, 0.08), A(...a, 0.08), [0, -1, 0]); }
-      for (const [x, y, r] of [[0, 0.62, 0.3], [-0.62, 0.5, 0.22], [0.62, 0.5, 0.22], [-1.12, 0.34, 0.16], [1.12, 0.34, 0.16]]) { plate(f, A, n, x, EAVE + y, r * 1.3, r, 0.14, ROSE, 9); plate(f, A, n, x, EAVE + y, r * 0.7, r * 0.55, 0.19, TRIM, 8); } }
+    { const A = onto(...at(face, face.len / 2), face.n), n = [face.n[0], 0, face.n[1]], R = 12, low = west ? 0.7 : 1, q = (i, k) => { const a = (i / R) * Math.PI; return [Math.cos(a) * (1.95 + k), EAVE + 0.02 + Math.sin(a) * (1.2 * low + k)]; }; for (let i = 0; i < R; i++) { const [a, b, g, h] = [q(i, 0), q(i + 1, 0), q(i + 1, 0.2), q(i, 0.2)]; f.tri(TRIM, A(0, EAVE, 0.08), A(...a, 0.08), A(...b, 0.08), n); f.quad(TRIM, A(...a, 0.3), A(...b, 0.3), A(...g, 0.3), A(...h, 0.3), n); f.quad(GREEN, A(...g, 0.32), A(...h, 0.32), A(...h, -0.6), A(...g, -0.6), [0, 1, 0]); f.quad(TRIM, A(...a, 0.3), A(...b, 0.3), A(...b, 0.08), A(...a, 0.08), [0, -1, 0]); }
+      if (west) for (let i = 0; i < 15; i++) { const x = (i - 7) * 0.22, top = 0.74 * Math.sqrt(1 - (x / 1.95) ** 2); for (const v of top > 0.55 ? [0.2, 0.52] : [0.24]) plate(f, A, n, x + (v > 0.4 ? 0.08 : 0), EAVE + v, 0.15, 0.14, 0.12 + (i % 3) * 0.025, CARVED, 7); }
+      else for (const [x, y, r] of [[0, 0.62, 0.3], [-0.62, 0.5, 0.22], [0.62, 0.5, 0.22], [-1.12, 0.34, 0.16], [1.12, 0.34, 0.16]]) { plate(f, A, n, x, EAVE + y, r * 1.3, r, 0.14, ROSE, 9); plate(f, A, n, x, EAVE + y, r * 0.7, r * 0.55, 0.19, TRIM, 8); } }
     const m = P(0.02, -2.95), A = around(p, { x: m[0], z: m[1], n: u }, 8), r = 2.95, y = 23.85;
     f.walls(A.ring(r), 21.9, y, ROSE); f.band(A.ring(r), 22.1, 22.3, 0.1, TRIM); f.band(A.ring(r), y - 0.42, y - 0.3, 0.08, TRIM); f.band(A.ring(r), y - 0.16, y, 0.3, TRIM);
     A.faces(r, -2, (e, k) => {
       const T = front(f, e), t = e.len / 2, main = Math.abs(k) > 0.9 || Math.abs(k) < 0.1; if (!main) { T.lines([22.95], 0.14, PLUM); return; }
       const xs = k > 0.9 ? [-0.68, 0, 0.68] : [-0.4, 0.4]; for (const x of xs) T.window(t + x, 22.38, 0.42, 1, { ...o, bars: [0, 0], fw: 0.05 }); for (const x of k > 0.9 ? [-1.02, -0.34, 0.34, 1.02] : [-0.78, 0, 0.78]) T.block(t + x, 0.15, 22.3, 23.45, 0.1, TRIM);
+      if (west) return; // only the towers on Vasaplatsen have a round gable on every main side
       const Q = onto(...at(e, t), e.n), n = [e.n[0], 0, e.n[1]], q = (i, g) => { const a = (i / 10) * Math.PI; return [Math.cos(a) * (0.72 + g), y + Math.sin(a) * (0.78 + g)]; };
       for (let i = 0; i < 10; i++) { const [a, b, c1, d1] = [q(i, 0), q(i + 1, 0), q(i + 1, 0.2), q(i, 0.2)]; f.tri(TRIM, Q(0, y, 0.12), Q(...a, 0.12), Q(...b, 0.12), n); f.quad(TRIM, Q(...a, 0.3), Q(...b, 0.3), Q(...c1, 0.3), Q(...d1, 0.3), n); f.quad(GREEN, Q(...c1, 0.32), Q(...d1, 0.32), Q(...d1, -1.5), Q(...c1, -1.5), [e.n[1] * d1[0], 1, -e.n[0] * d1[0]]); }
       plate(f, Q, n, 0, y + 0.3, 0.36, 0.24, 0.17, ROSE, 9);
     });
     A.stack([[r + 0.42, y], [r - 0.1, y + 0.4], [2.1, y + 0.95], [1.35, y + 1.3], [1, y + 1.42]], GREEN);
     f.walls(A.ring(0.92), y + 1.3, y + 2.4, GREEN); A.faces(0.92, -2, (e) => { const T = front(f, e); T.block(0.03, 0.12, y + 1.45, y + 2.35, 0.07, GREEN); const Q = onto(...at(e, e.len / 2), e.n); f.quad(paint('#4f6a60', 'copper'), Q(-0.2, y + 1.6, 0.015), Q(0.2, y + 1.6, 0.015), Q(0.2, y + 2.25, 0.015), Q(-0.2, y + 2.25, 0.015), [e.n[0], 0, e.n[1]]); });
+    if (west) { A.stack([[1.2, y + 2.38], [1.12, y + 2.5], [0.72, y + 2.72], [0.4, y + 3.05], [0.12, y + 3.4]], GREEN); p.lathe([[0.1, 0], [0.13, 0.12], [0.07, 0.3], [0.09, 0.42], [0.03, 0.62]], 8, GOLD, m[0], y + 3.36, m[1]); p.limb([m[0], y + 3.9, m[1]], [m[0], y + 4.7, m[1]], 0.025, 0.012, IRON, 4); return; }
     A.stack([[1.32, y + 2.38], [1.18, y + 2.6], [0.95, y + 3.1], [0.55, y + 3.45], [0.05, y + 3.55]], GREEN);
     p.limb([m[0], y + 3.5, m[1]], [m[0], y + 4, m[1]], 0.03, 0.02, IRON, 4);
   };
-  corner(plan[0], e0.n, se.n); corner(plan[1], e0.n, n0.n); corner(plan[2], w0.n, n0.n); corner(plan[3], w0.n, sw.n);
+  corner(plan[0], e0.n, se.n); corner(plan[1], e0.n, n0.n); corner(plan[2], w0.n, n0.n, true); corner(plan[3], w0.n, sw.n, true);
+
+  /** Narrow gable of brick and stone on the eaves: a pair of round-arched windows between pilasters, a round top, a shield and a tall vase. `ledged`: with the shallow arch on the wall below it. */
+  const crown = (e, F, t, ledged) => {
+    const y = EAVE + 0.72, N = [e.n[0], 0, e.n[1]], P = onto(...at(e, t), e.n), box = (u, w, a, b, d, hex) => F.block(t + u, w, a, b, d, hex);
+    gable(f, e, t, EAVE - 0.1, [[0, 2.55], [0.82, 2.55]], ROSE, ROSE, RED, 3); box(0, 5.1, EAVE - 0.55, y - 0.12, 0.64, ROSE); box(0, 5.3, y - 0.12, y, 0.78, TRIM); f.quad(TRIM, P(-2.65, y, 0.02), P(2.65, y, 0.02), P(2.65, y, -0.6), P(-2.65, y, -0.6), [0, 1, 0]); // in front of the edge of the roof
+    gable(f, e, t, y, [[0, 1.75], [1.9, 1.75], ...[0.2, 0.4, 0.6, 0.8, 0.95].map((q) => [1.9 + Math.sin((q * Math.PI) / 2) * 0.95, Math.cos((q * Math.PI) / 2) * 1.75]), [2.85, 0]], ROSE, HOOD, RED, 3.2);
+    for (const s of [-1, 1]) { f.window(...at(e, t + s * 0.42), ...e.n, y + 0.12, 0.52, 1.2, { ...o, arch: true, bars: [0, 1], fw: 0.06, proud: 0.03, depth: 0 }); arc(f, e, t + s * 0.42, y + 1.06, 0.36, 0.36, 0.13, HOOD, 0.09); for (const u of [1.2, 1.56]) { box(s * u, 0.24, y, y + 1.45, 0.16, HOOD); box(s * u, 0.3, y + 1.45, y + 1.82, 0.22, TRIM); box(s * u, 0.3, y, y + 0.16, 0.2, TRIM); } }
+    box(0, 0.2, y, y + 1, 0.14, TRIM); box(0, 3.6, y + 1.84, y + 1.96, 0.28, TRIM); arc(f, e, t, y + 1.96, 1.53, 0.76, 0.24, HOOD, 0.24, 14);
+    for (let i = 0; i < 14; i++) { const q = (j) => [Math.cos((j / 14) * Math.PI) * 1.53, y + 1.96 + Math.sin((j / 14) * Math.PI) * 0.76], a = q(i), b = q(i + 1); f.quad(HOOD, P(...a, 0.24), P(...b, 0.24), P(...b, 0.02), P(...a, 0.02), [0, -1, 0]); } // the arch from below
+    box(0, 0.78, y + 1.98, y + 3.3, 0.36, TRIM); plate(f, P, N, 0, y + 2.72, 0.26, 0.36, 0.4, CARVED, 9); box(0, 1.2, y + 3.3, y + 3.46, 0.48, TRIM);
+    for (const d of [0.46, -0.3]) f.tri(TRIM, P(-0.6, y + 3.46, d), P(0.6, y + 3.46, d), P(0, y + 3.88, d), d > 0 ? N : N.map((v) => -v)); for (const s of [-1, 1]) f.quad(TRIM, P(s * 0.62, y + 3.46, 0.48), P(0, y + 3.9, 0.48), P(0, y + 3.9, -0.32), P(s * 0.62, y + 3.46, -0.32), [e.n[1] * s, 1.4, -e.n[0] * s]);
+    for (const [a, b] of [[-0.39, y + 1.98], [0.39, y + 1.98]]) f.quad(TRIM, P(a, b, 0), P(a, b, -0.3), P(a, y + 3.46, -0.3), P(a, y + 3.46, 0), [e.n[1] * Math.sign(a), 0, -e.n[0] * Math.sign(a)]); f.quad(TRIM, P(-0.6, y + 2.4, -0.3), P(0.6, y + 2.4, -0.3), P(0.6, y + 3.46, -0.3), P(-0.6, y + 3.46, -0.3), N.map((v) => -v));
+    { const [x, , z] = P(0, 0, 0.1); p.lathe([[0.26, 0], [0.26, 0.42], [0.34, 0.46], [0.2, 0.6], [0.27, 0.78], [0.13, 0.95], [0.05, 1.5]], 8, TRIM, x, y + 3.7, z); }
+    if (ledged) for (const [a, w, d] of [[-0.5, 2.3, 0.84], [-0.52, 2.1, 0.74]]) arc(f, e, t, EAVE + a, w, w * 0.4, 0.16, HOOD, d, 14);
+  };
+  /** Small square window in the slope of the roof, in a box of red sheet. */
+  const hatch = (e, t) => { const P = onto(...at(e, t), e.n), y = EAVE + 0.35, h = 1.15; for (const s of [-1, 1]) f.quad(RED, P(s * 0.55, y - 0.2, -0.05), P(s * 0.55, y - 0.2, -1.6), P(s * 0.55, y + h, -1.6), P(s * 0.55, y + h, -0.05), [e.n[1] * s, 0, -e.n[0] * s]); f.quad(RED, P(-0.55, y - 0.2, -0.05), P(0.55, y - 0.2, -0.05), P(0.55, y + h, -0.05), P(-0.55, y + h, -0.05), [e.n[0], 0, e.n[1]]); f.quad(RED, P(-0.7, y + h, 0.12), P(0.7, y + h, 0.12), P(0.7, y + h + 0.12, -1.7), P(-0.7, y + h + 0.12, -1.7), [0, 1, 0]); f.quad(RED, P(-0.7, y + h - 0.12, 0.12), P(0.7, y + h - 0.12, 0.12), P(0.7, y + h, 0.12), P(-0.7, y + h, 0.12), [e.n[0], 0, e.n[1]]); f.window(...off(at(e, t), e.n, -0.05), ...e.n, y, 0.62, 0.95, { ...o, bars: [0, 0], fw: 0.07, proud: 0.03, depth: 0 }); };
+  /** Virginia creeper round the middle of the west front, over four floors, clear of the windows. */
+  const creeper = (F, m, axes) => {
+    const L = [[4, -8.1, 2.9], [10.5, -7.3, 2.6], [14.2, -6.2, 2.6], [15.9, -5, 4.2], [17.8, -4.6, 4.6], [19.8, -3.6, 2.9], [21.4, -2.3, 2.3]], spot = (t, y, d) => { const [x, z] = at(F.e, t); if (Math.abs(t - m) < 2.55) d += 0.62 * Math.min(1, Math.max(0, (y - EAVE + 1.35) / 0.8)); return [x + F.e.n[0] * d, y, z + F.e.n[1] * d]; };
+    const grows = (t, y) => { const u = t - m, [, a, b] = L.find((q) => y < q[0]) ?? L.at(-1), n = Math.sin(y * 1.7 + u) * 0.5 + Math.sin(y * 3.9 - u * 1.3) * 0.55; if (u < a + n || u > b + n || (y < 3 && Math.abs(u) < 1.2)) return false; return !axes.some((x) => Math.abs(t - x) < 0.74 + 0.12 * Math.sin(y * 5 + x) && FLOOR.some((q, k) => y > q - 0.12 && y < q + HIGH[k] + 0.2 + 0.2 * Math.sin(x * 3 + k * 2)) || (Math.abs(t - x) < 1.1 && y < 2.9)) && !(u < -7.4); };
+    climber(f, spot, [F.e.n[0], 0, F.e.n[1]], [m - 8.5, m + 5.5, low(p, F.e, m, -2) - 0.6, EAVE + 0.2], grows, ['#3f5230', '#4a5f36', '#597040', '#6b7f49', '#7d4434'].map((h) => flat(h)), 7);
+  };
 
   // Vasaplatsen and Erik Dahlbergsgatan: a window with small iron balconies next to each corner, a stone gable over the middle.
   for (const [e, F] of [[e0, fronts[0]], [w0, fronts[2]]]) {
-    const L = e.len, m = L / 2, side = [7.35, 9.85];
-    for (const t of [...side, ...side.map((v) => L - v)]) axis(F, t); for (const t of [m - 2.9, m, m + 2.9]) axis(F, t, t === m ? 1.5 : 1.05, { g: t !== m }); door(p, F, m, 1.5, 2.5, { arch: 0.7, frame: TRIM, fw: 0.3, out: 0.12 });
+    const L = e.len, m = L / 2, side = [7.35, 9.85], west = e === w0;
+    for (const t of [...side, ...side.map((v) => L - v)]) axis(F, t, 1.05, { west }); for (const t of [m - 2.9, m, m + 2.9]) axis(F, t, t === m && !west ? 1.5 : 1.05, { g: t !== m, west }); door(p, F, m, 1.5, 2.5, { arch: 0.7, frame: TRIM, fw: 0.3, out: 0.12 });
     for (const t of [side[0], L - side[0]]) for (const y of FLOOR.slice(1)) rail(f, e, t, y - 0.05, 0.75, 0.6);
     for (const t of [11.2, L - 11.2]) F.drain(t, p.ground(...at(e, t)), EAVE - 0.6, PALE, 0.16);
+    if (west) { bands(F, 5.6, L - 5.6); crown(e, F, m, true); for (const t of [...side, m - 2.9, m + 2.9, ...side.map((v) => L - v)]) if (Math.abs(t - m) > 3) hatch(e, t); creeper(F, m, [...side, m - 2.9, m, m + 2.9, ...side.map((v) => L - v)]); continue; }
     gable(f, e, m, EAVE, [[0, 2.9], [0.9, 2.9], [0.9, 2.3], [2.3, 1.9], [2.9, 1.35], [3.35, 0.75], [3.5, 0.1]], ROSE, TRIM, RED, 3); f.window(...at(e, m), ...e.n, EAVE + 0.75, 1.3, 1.45, { ...o, proud: 0.04, depth: 0, arch: 0.4, frame: TRIM, fw: 0.16 });
     for (const s of [-1, 1]) { const [x, z] = off(at(e, m + s * 3.3), e.n, -0.25), R = around(p, { x, z, n: e.n }, 8); f.walls(R.ring(0.55), EAVE - 0.2, EAVE + 1.7, TRIM); f.band(R.ring(0.55), EAVE + 1.5, EAVE + 1.7, 0.12, TRIM); R.stack([[0.7, EAVE + 1.7], [0.6, EAVE + 2.1], [0.35, EAVE + 2.5], [0.12, EAVE + 2.65]], GREEN); p.lathe([[0.1, 0], [0.18, 0.2], [0.07, 0.45], [0.13, 0.65], [0.02, 1]], 8, TRIM, x, EAVE + 2.6, z); }
     bands(F, 5.6, L - 5.6);
@@ -177,7 +209,7 @@ function no1(p, f, drop) {
   porch(se, fronts[4], se.len - 5.8, se.len - 1.95, spread(0.3, se.len - 8.6, 3)); bands(fronts[4], 0, se.len - 1);
   porch(sw, fronts[3], 6.2, 1.9, spread(9, sw.len - 0.3, 3)); bands(fronts[3], 1, sw.len);
   // Parkgatan side: windows between the corners, two iron balconies in the middle.
-  { const F = fronts[1], xs = spread(1.4, n0.len - 1.4, 14); xs.forEach((t, i) => axis(F, t, 1.05, { g: i !== 6 })); door(p, F, xs[6], 1.5, 2.5, { arch: 0.7, frame: TRIM, fw: 0.3, out: 0.12 }); for (const i of [4, 9]) for (const y of FLOOR.slice(1, 4)) rail(f, n0, xs[i], y - 0.05, 0.75, 0.6); bands(F); for (const i of [3, 6.5, 10]) dormer(p, f, n0, xs[0] + ((xs[13] - xs[0]) * i) / 13, EAVE, GREEN, OX, 1.7, 1.6); }
+  { const F = fronts[1], xs = spread(1.4, n0.len - 1.4, 14); xs.forEach((t, i) => axis(F, t, 1.05, { g: i !== 6 })); door(p, F, xs[6], 1.5, 2.5, { arch: 0.7, frame: TRIM, fw: 0.3, out: 0.12 }); for (const i of [4, 9]) for (const y of FLOOR.slice(1, 4)) rail(f, n0, xs[i], y - 0.05, 0.75, 0.6); bands(F); for (const t of [(xs[5] + xs[6]) / 2, xs[8]]) crown(n0, F, t); for (const i of [1, 3, 10, 12]) hatch(n0, xs[i]); }
   // Yard: plain windows and four round stair towers.
   back(f, E, [4, 5, 6, 7, 8, 9, 10], [0.7, ...FLOOR], { frame: OX, bar: OX });
   for (const [x, z] of from(O1, [[89.9, 799], [85.6, 789.2], [75.3, 792], [77.7, 802.8]])) { const A = around(p, { x, z, n: [0, 1] }, 10); f.walls(A.ring(1.9), -drop, EAVE + 0.6, ROSE); A.stack([[2.1, EAVE + 0.6], [0.05, EAVE + 2.2]], RED); A.faces(1.9, 0.9, (e) => { for (const y of FLOOR) f.window(...at(e, e.len / 2), ...e.n, y + 1.6, 0.6, 1.1, { ...o, bars: [0, 1], depth: 0 }); }); }

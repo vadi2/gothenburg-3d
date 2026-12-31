@@ -10,7 +10,11 @@ Compared in Standard on 0ec170b from -583,1095, 58 m up, yaw 215 (`t=18.5`) and 
 - The road up is **dark asphalt about 5 m wide in two long hairpins**, through a short tunnel mouth into the yard.
 - Single large trees, 10 to 20 m apart, on open slope; rock shows only on the steep side towards Linnégatan.
 - At the foot a small **pavilion with a pale hipped sheet roof and a round lantern on top**, by the road.
-- **Vaktstugan (-783,1184)**, the red house on the road up, from the air (aerial photos of 2021 and 2025): hipped roof, dark to pale green on the north slopes, grey-violet on the south ones, **all edges in pale green**, and over the round bay at its south corner **a small pale green dome**. *Game* on 39cc13fd9: dark grey slate all over, the bay under a flat slope. Small; T47.
+- **Vaktstugan (-785,1185)** on the road up. **Built (T47, 31 December, `src/features/landmarks/vaktstugan.js`)**; the game had a red wooden house under dark slate. Read off the owner's photo from the south ([Higab](https://www.higab.se/vara-hus/skansen-kronan-vaktmastarbostaden/), ©), the base map and the aerial photo of 2025:
+  - **Rock-faced red-brown granite** in courses of about 0.21 m, 6.8 m to the eaves; lintels, sills and a band above the foot in pale stone; windows, porch posts and doors dark green; pipes and the sheet on the porches maroon.
+  - An **eight-sided tower** on the south corner, eaves 8.1 m, under a green copper dome with a ball at 11.7 m; the cellar's green double door in its south-west side; a porch with steps on each side of it.
+  - Hipped sheet roof, ridge 10.7 m: green on the north slopes, grey-violet on the south ones, all edges pale green.
+  - Guesses: the walls towards north-west and north-east, and the doors inside the porches. The real ground there is about 1 m higher than the game's.
 
 ## The tower (-681,1246)
 | Part | Real | In the game |
