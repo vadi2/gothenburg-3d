@@ -120,7 +120,8 @@ def make_loop(water):
 
 def through_trough(loop):
     """Stora Hamnkanalen is dammed by Residenset: the boats keep to the north side there, through the trough and under the working bridge of
-    src/landmarks/canal-dam.js. u runs along the canal from the road bridge, v from its north quay to the south, as over there (which has v to the north)."""
+    src/landmarks/canal-dam.js. u runs along the canal from the road bridge, v from its north quay to the south, as over there (which has v to the north).
+    Before that, under Stora Bommens bro, they pass north of the wide drum it stands on (src/bridges/bommen.js)."""
     c, s, middle = math.cos(math.radians(16)), math.sin(math.radians(16)), 8
     ease = lambda t: (lambda k: k * k * (3 - 2 * k))(min(max(t, 0), 1))
     out = []
@@ -129,6 +130,10 @@ def through_trough(loop):
         if -52 < u < 95 and -5 < v < 38:
             v += (middle - v) * ease((u + 52) / 50) * ease((95 - u) / 48)
             x, y = -415.4 + u * c - v * s, -78.3 - u * s - v * c
+        north, town = (x + 475.1) * .533 + (y + 82.8) * .846, (x + 475.1) * .846 - (y + 82.8) * .533
+        if abs(town) < 36 and 0 < north < 20:
+            by = (12.7 + .14 * town - north) * ease((36 - abs(town)) / 24)
+            x, y = x + by * .533, y + by * .846
         out.append((x, y))
     return LineString(out)
 
@@ -218,6 +223,8 @@ def main(data):
         if not wet.intersects(l):
             continue
         w = 3.0 if s["t"] == "rail" else {"primary": 11, "secondary": 10, "tertiary": 8, "residential": 6.5}.get(s["c"], 5)
+        if s["c"] == "cycleway" and l.distance(Point(-475.1, -82.8)) < 3:
+            w = 13  # Stora Bommens bro: the map knows only the path in its middle (BOMMEN_HALF in src/bridges/bommen-place.js)
         # The gangways of the Stenpiren ferry berths are obstacles; everything else is passed under.
         (piers if l.distance(Point(-600, -128)) < 20 else bridges).append(l.buffer(w / 2, cap_style="flat"))
     solid = unary_union(blds + piers)

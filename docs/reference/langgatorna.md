@@ -53,6 +53,7 @@ Looking west with the north side on the right. **Placed on 31 December**: the oc
 and the line between the two parts to about x -952 (not -945); the plain one reaches to -971. Both have three storeys, about 5.8, 4.5 and 4.5 m high.
 
 ## Andra Långgatan 7 and 9, looking east ([lang-andra], October 2023, row 340)
+**Built (T47, #2837), looked at on 3a70d950e.** *Game* below is how it was; the four dormers on no. 9 are small roof lights now.
 Photo from the south pavement by the pub at no. 8 ([goteborg.com](https://www.goteborg.com/en/places/dansken) has the address), after rain. Placed by the slate mansard, the office at Järntorget and the length of the fronts: about -1012,886 facing yaw 80 (a).
 *Game*: Standard on 4255c2b0d, -1014,887 facing yaw 81, and -985,925 from 45 m up facing yaw 8. The office at the end of the street, the narrow line of houses and the three-part pavement (setts, slabs, setts) are right.
 - **No. 9, (-986,863), is yellow brick, not cream plaster**: `#dec7a5` in soft light, smooth joints, **three floors** (ground floor and two above). Tall narrow windows with flat arched tops, white frames, thick brown sills on small brick pieces, **no white surrounds**. A moulded brick band under the upper windows, and

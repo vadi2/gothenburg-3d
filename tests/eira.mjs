@@ -1,9 +1,11 @@
 // The ship "Eira" at Skeppsbron: afloat along its whole side, close to the quay, its gangways and ropes reaching dry ground, and the gravel beside it lies on land and off the path.
 // No browser or build needed: node tests/eira.mjs
 import { PLACE, eira, side } from '../src/landmarks/eira.js';
-import { BESIDE } from '../src/features/pitches.js';
+import { gameModule } from './lib/game-module.mjs';
 import { openCity, readLayer } from './lib/sense.mjs';
 import { DROP } from '../src/core/low-water.js';
+
+const { BESIDE } = await gameModule('/src/features/pitches.js');
 
 const layers = { buildings: readLayer('buildings').buildings, segments: readLayer('roads').segments, water: readLayer('water').water };
 const city = openCity(layers);

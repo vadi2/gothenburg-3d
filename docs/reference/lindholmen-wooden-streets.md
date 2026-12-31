@@ -57,7 +57,7 @@ Seen from -2141,160 facing yaw 117, and across Lindholmstorget from about -2128,
 - *Game*: not looked at.
 
 **Lindholmstorget** is a playground and garden, not a lawn: reddish brown gravel `#846e60`, a climbing tower of brown wood, stumps and logs to walk on, tables with benches, tall clumps of ornamental grass, a bench with red-brown slats, thick bushes all round. East of it the block of flats (-2065,215): pale boards (a), and a **high mansard roof that comes down on the short side too**, dark red sheet `#532125`.
-*Game*: open lawn with daisies, a swing, a few small trees; the block has a low roof.
+**Built, looked at on ee17d7976**: the reddish gravel. Before that *game*: open lawn with daisies, a swing, a few small trees; the block had a low roof (not looked at again).
 
 ## Plåtslagaregatan from the square, April 2025 (row 335)
 Photo [slottsberget-lane], first filed under Slottsberget; it is this lane. It stands near -2087,55 facing yaw 52 (a), `fov=50`: Karlatornet at the end of the lane, and the mansard house, the tree and the green fence are those of the report's photo below. Standard only, on 39cc13fd9.
