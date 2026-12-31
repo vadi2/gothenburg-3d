@@ -50,13 +50,16 @@ function gable(f, F, t) {
   const face = (i, d) => P(t + side[i][0], side[i][1], d), n = side.length;
   for (let i = 1; i + 1 < n; i++) if (i > 1 && i < n - 3) f.tri(PLASTER, P(t, y1, 0.08), face(i, 0.08), face(i + 1, 0.08), N(e));
   f.quad(BRICK, P(t - half, y0, 0.08), P(t + half, y0, 0.08), P(t + half, EAVE + 0.1, 0.08), P(t - half, EAVE + 0.1, 0.08), N(e)); f.quad(BRICK, P(t - half, EAVE + 0.1, 0.08), P(t + half, EAVE + 0.1, 0.08), P(t + wide, y1, 0.08), P(t - wide, y1, 0.08), N(e));
+  const slope = (i) => i === 1 || i === n - 3, normal = (i) => { const [a, b] = [side[i], side[i + 1]], len = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / len, (b[0] - a[0]) / len]; };
+  const mitre = (i, j) => { const o = normal(i); if (slope(i) || slope(j)) return o; const q = normal(j), c = 1 + o[0] * q[0] + o[1] * q[1]; return [(o[0] + q[0]) / c, (o[1] + q[1]) / c]; }; // pieces of the moulding share their corners
   for (let i = 1; i + 2 < n; i++) { // its upper edge: sheet on the slopes, a moulding of plaster round the top
-    const [a, b] = [side[i], side[i + 1]], len = Math.hypot(b[0] - a[0], b[1] - a[1]), o = [-(b[1] - a[1]) / len, (b[0] - a[0]) / len], steep = i === 1 || i === n - 3, hex = steep ? RIM : LEDGE, w = 0.12, out = 0.26;
-    const Q = (q, k, d) => P(t + q[0] + o[0] * k, q[1] + o[1] * k, d), dir = [(e.b[0] - e.a[0]) / e.len * o[0], o[1], (e.b[1] - e.a[1]) / e.len * o[0]];
+    const o = normal(i), steep = slope(i), hex = steep ? RIM : LEDGE, w = 0.12, out = steep ? 0.26 : 0.27, foot = ([x, y]) => [x, !steep && y === y1 ? y - 0.1 : y], a = [...foot(side[i]), mitre(i, i - 1)], b = [...foot(side[i + 1]), mitre(i, i + 1)]; // its feet go into the sheet
+    const Q = (q, k, d) => P(t + q[0] + q[2][0] * k, q[1] + q[2][1] * k, d), dir = [(e.b[0] - e.a[0]) / e.len * o[0], o[1], (e.b[1] - e.a[1]) / e.len * o[0]];
     f.quad(hex, Q(a, -0.04, out), Q(b, -0.04, out), Q(b, w, out), Q(a, w, out), N(e)); const deep = (q) => (steep ? -(q[1] - EAVE) / k - 0.1 : -0.3); f.quad(hex, Q(a, w, out), Q(b, w, out), Q(b, w, deep(b)), Q(a, w, deep(a)), dir); f.quad(hex, Q(a, -0.04, out), Q(b, -0.04, out), Q(b, -0.04, 0.08), Q(a, -0.04, 0.08), dir.map((v) => -v));
     if (!steep) f.quad(hex, Q(a, -0.04, -0.3), Q(b, -0.04, -0.3), Q(b, w, -0.3), Q(a, w, -0.3), N(e).map((v) => -v));
   }
-  f.quad(LEDGE, P(t - wide, EAVE + 0.2, -0.3), P(t + wide, EAVE + 0.2, -0.3), P(t + wide, y2, -0.3), P(t - wide, y2, -0.3), N(e).map((v) => -v)); for (let i = 3; i < n - 4; i++) f.tri(LEDGE, P(t, y2, -0.3), face(i, -0.3), face(i + 1, -0.3), N(e).map((v) => -v)); for (const s of [-1, 1]) f.quad(LEDGE, P(t + s * wide, EAVE + 0.2, 0.08), P(t + s * wide, EAVE + 0.2, -0.3), P(t + s * wide, y2, -0.3), P(t + s * wide, y2, 0.08), [((e.b[0] - e.a[0]) / e.len) * s, 0, ((e.b[1] - e.a[1]) / e.len) * s]);
+  f.quad(LEDGE, P(t - wide, y1, -0.3), P(t + wide, y1, -0.3), P(t + wide, y2, -0.3), P(t - wide, y2, -0.3), N(e).map((v) => -v)); for (let i = 3; i < n - 4; i++) f.tri(LEDGE, P(t, y2, -0.3), face(i, -0.3), face(i + 1, -0.3), N(e).map((v) => -v)); for (const s of [-1, 1]) f.quad(LEDGE, P(t + s * wide, EAVE + 0.2, 0.08), P(t + s * wide, EAVE + 0.2, -0.3), P(t + s * wide, y2, -0.3), P(t + s * wide, y2, 0.08), [((e.b[0] - e.a[0]) / e.len) * s, 0, ((e.b[1] - e.a[1]) / e.len) * s]);
+  f.quad(LEDGE, P(t - half, EAVE + 0.1, -0.3), P(t + half, EAVE + 0.1, -0.3), P(t + wide, y1, -0.3), P(t - wide, y1, -0.3), N(e).map((v) => -v));
   F.block(t, 0.16, y2 + hump + 0.1, y2 + hump + 0.34, 0.2, LEDGE);
   striped(f, e, t, EAVE + 0.36, 0.5, 0.25, 0.14, 9); F.block(t, 0.36, EAVE + 0.22, EAVE + 0.56, 0.12, RELIEF); F.block(t, 0.7, y1 + 0.05, y1 + 0.34, 0.12, RELIEF); // the round ornament and the relief above it
 }
@@ -66,6 +69,7 @@ function brow(f, e, t) {
   const P = on(e), y = EAVE - 0.22, w = 1.5, rise = 0.28, thick = 0.16, n = 4, out = 0.36, Q = (i, k, d) => { const a = Math.PI * (1 - i / n); return P(t + Math.cos(a) * (w / 2 + k), y + Math.sin(a) * (rise + k), d); };
   arch(f, e, t, y, w, rise, thick, LEDGE, out);
   for (let i = 0; i < n; i++) { f.quad(LEDGE, Q(i, thick, out), Q(i + 1, thick, out), Q(i + 1, thick, -0.25), Q(i, thick, -0.25), UP); f.quad(LEDGE, Q(i, 0, out), Q(i + 1, 0, out), Q(i + 1, 0, 0), Q(i, 0, 0), DOWN); }
+  for (const i of [0, n]) f.quad(LEDGE, Q(i, 0, out), Q(i, thick, out), Q(i, thick, 0), Q(i, 0, 0), DOWN);
 }
 
 function house(p, f, drop) {

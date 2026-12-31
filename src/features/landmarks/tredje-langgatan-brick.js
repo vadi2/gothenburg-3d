@@ -74,7 +74,7 @@ function build(p, f, drop) {
   for (const [a, b] of [[0.6, 15.6], [17, 25.8], [28, 39.4], [41.4, 51.2]]) for (let j = 0, n = Math.round((b - a) / 1.7), w = (b - a) / n; j < 3 * n; j++) { const d = 0.75 + Math.floor(j / n) * 1.2, u = a + (j % n) * w, v = u + w - 0.05; f.quad(CELLS, on(u, d, 0.1), on(v, d, 0.1), on(v, d + 1.1, 0.1), on(u, d + 1.1, 0.1), UP); }
   for (const t of [16.2, 27]) { const m = west.len / 2 + OUT; for (const s of [-1, 1]) f.quad(RIM, on(t + s * 0.14, 0.1), on(t + s * 0.14, m), on(t + s * 0.14, m, 0.25), on(t + s * 0.14, 0.1, 0.25), [street.n[1] * s, 0, -street.n[0] * s]); f.quad(RIM, on(t - 0.14, 0.1, 0.25), on(t + 0.14, 0.1, 0.25), on(t + 0.14, m, 0.25), on(t - 0.14, m, 0.25), UP); f.quad(RIM, on(t - 0.14, 0.1), on(t + 0.14, 0.1), on(t + 0.14, 0.1, 0.25), on(t - 0.14, 0.1, 0.25), N(street)); }
   // Raised edges: a low one all along the plain house, one with a pale top between the drainpipes.
-  for (const [a, b, y, hex, lid] of [[0, SPLIT, EAVE + 0.45, PINK, RIM], [PIPES[0], PIPES[1], EAVE + 0.55, PIER, LINE]]) {
+  for (const [a, b, y, hex, lid] of [[-0.03, SPLIT, EAVE + 0.45, PINK, RIM], [PIPES[0], PIPES[1], EAVE + 0.55, PIER, LINE]]) {
     const q = [at(street, a, OUT + 0.04), at(street, b, OUT + 0.04), at(street, b, OUT - 0.3), at(street, a, OUT - 0.3)]; f.walls(q, EAVE - 0.16, y, hex); f.quad(hex, ...q.map((c) => V(c, EAVE - 0.16)), DOWN);
     f.quad(lid, ...q.map((c) => V(c, y)), UP);
   }
