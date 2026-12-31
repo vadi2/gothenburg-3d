@@ -40,7 +40,7 @@ try {
     for (let i = 0; i < 6; i++) { step(100); seen.push(rafts()); }
     ctx.sky.setTime(3); step(6000); // five minutes after closing
     const night = rafts().filter(Boolean).length;
-    ctx.sky.setTime(13); step(1200);
+    ctx.sky.setTime(13); step(2400);
     const again = rafts().filter(Boolean), apart = Math.min(...again.flatMap((a, i) => again.slice(i + 1).map((b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]))));
     // Straight at the bay from the paving west of it.
     player.spawn(from[0], from[1], Math.atan2(to[0] - from[0], to[1] - from[1]));
@@ -58,7 +58,7 @@ try {
   check('the rafts stay in the course', !out && aside < 0.6, `${out} outside, at most ${m(aside)} m from its middle`);
   const moved = r.seen[0].filter((p, i) => p && r.seen[1][i] && Math.hypot(p[0] - r.seen[1][i][0], p[1] - r.seen[1][i][1]) > 2).length;
   check('and move', moved > 8, `${moved} of ${r.seen[0].length}`);
-  check('they are gone when the park is closed, and come back', r.night === 0 && r.again > 3, `${r.night} at night, ${r.again} a minute after opening`);
+  check('they are gone when the park is closed, and come back', r.night === 0 && r.again > 5, `${r.night} at night, ${r.again} two minutes after opening`);
   check('and do not stand in each other', r.apart > 2.9, `${m(r.apart)} m between the nearest two`);
   check('a bike stops at the water', !wet(...r.last) && r.near > 0.5 && r.near < 5, `${m(r.near)} m from a point in it`);
   const errors = await city.errors();
