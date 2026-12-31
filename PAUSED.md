@@ -18,3 +18,7 @@ If that branch has no pull request: the run did not pass or did not end. Then me
 - Game height is the real one above the sea less 2 m. Outlines of the survey lie about (0.7, 1.3) m off the game's.
 - Tools in `t39-pause/`: `shots.mjs` and `go8.sh`/`go9.sh` (types, build, pictures, one sheet), `ae.py` (aerial photo with a grid), `lines3d.py` (roof edges with heights), `ground.mjs` (game ground along a line), `one.mjs`/`pre.mjs` (build a look without a browser), `wind3.mjs` (faces that look the wrong way). Their paths are of the old machine. `state.md` is my log.
 - No second browser or build beside `run-all.mjs`: the memory runs out.
+
+## A note for T22 that never got onto main (30 December; look first whether it still holds)
+- `clue-hunt`, "a clue far away is only offered null": fails about every other time, also on `main`: on 9f9641b32 one of two runs alone failed, on 6057e218f (a branch of T39 that does not touch the clue hunt) three of four (30 December). The step before clicks `#clue-hunt-toggle`
+  to switch the game on again; `update()` in `src/ui/clue-hunt.js` shows the card only in the next frame, and the test reads it at once. Waiting there until the card is visible should do. (T39, 30 December)
