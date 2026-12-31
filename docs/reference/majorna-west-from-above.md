@@ -21,7 +21,7 @@ Game: -3190,1440 from 4 m up facing yaw 325; -3215,1335 from 298 m up, straight 
 
 ## The block east of Spanjoletten (-3312,2291; row 294)
 Game: -3345,2235 from 14 m up facing yaw 145; -3311,2290 from 149 m up, straight down.
-- *Game*: right since the PR of T39 on 30 December: seven parts with heights of their own, tiles, dormers and roof windows. The paved yard with its beds and glass house is still missing.
+- *Game*: right since the PR of T39 on 30 December: seven parts with heights of their own, tiles, dormers and roof windows. The yard is paved, with beds, lawn, a sand pit and the glass house; what lay in shadow on the photo is guessed.
 - **Real, 2025: bright orange tiles on three sides, brown on the fourth.** In 2021 it was a building pit. Across Bruksgatan, which runs along its south-western side, stand Spanjoletten (at the western corner) and Sannaparken.
 - **Tiles**: orange-red (`#ca7f72` in the sun, in the haze) in the north-west, north-east and south-east; dull brown (`#584c47`) along the south-west, where the dormers are orange boxes, five of them towards the street.
 - **Small dormers** break up most of the roof edge towards the streets; none on about 15 m in the north-west (x -3339 to -3328) nor on the south corner towards the south-east. Some 40 roof windows lie on the slopes, in one or two rows. Steps and thin walls across the roof divide the orange into six parts.
