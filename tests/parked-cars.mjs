@@ -6,11 +6,12 @@ import { STONE_RED, squareRed } from '../src/core/street-stone.js';
 import { distSqToSegment, flatToXZArray, pointInRing } from '../src/core/geo.js';
 import { fillKey } from '../src/traffic/car-park-fill.js';
 import { Grid } from '../src/core/spatial.js';
-import { TRACED } from '../src/yards/traced-fences.js';
 import { cityPage } from './lib/city-page.mjs';
 import { closedFinder, STREET_LINES } from './lib/closed-at.mjs';
+import { gameModule } from './lib/game-module.mjs';
 import { readLayer } from './lib/sense.mjs';
 
+const { TRACED } = await gameModule('/src/yards/traced-fences.js');
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
 
