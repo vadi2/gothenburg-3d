@@ -45,10 +45,11 @@ export function drawBank(structure, a, b, na, nb, foot, ground, walls) {
   if (walls[1]) close(last, b);
 }
 
+export const TOWN_FACE = 0.08; // m that its face stands out over the water
 /** One piece of the wall towards the town. ai, bi: the foot of its face; na, nb: towards land. */
 export function drawTownWall(structure, a, b, na, nb, foot, g) {
   const top = g + SLABS, low = top - SLAB, at = ([x, z], [p, q], d) => [x + p * d, z + q * d];
-  const face = -0.08, lip = -0.14, [ax, az] = at(a, na, face), [bx, bz] = at(b, nb, face), [lx, lz] = at(a, na, lip), [mx, mz] = at(b, nb, lip), [ix, iz] = at(a, na, SLAB_WIDTH + lip), [jx, jz] = at(b, nb, SLAB_WIDTH + lip);
+  const face = -TOWN_FACE, lip = -0.14, [ax, az] = at(a, na, face), [bx, bz] = at(b, nb, face), [lx, lz] = at(a, na, lip), [mx, mz] = at(b, nb, lip), [ix, iz] = at(a, na, SLAB_WIDTH + lip), [jx, jz] = at(b, nb, SLAB_WIDTH + lip);
   structure.quad(ax, foot, az, bx, foot, bz, bx, low, bz, ax, low, az, 'rubble');
   structure.quad(lx, low, lz, mx, low, mz, bx, low, bz, ax, low, az, 'shade');
   structure.quad(lx, low, lz, mx, low, mz, mx, top, mz, lx, top, lz, 'dressed');
