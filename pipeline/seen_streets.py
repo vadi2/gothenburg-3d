@@ -27,6 +27,12 @@ SEEN = [
     *({"ends": ends, "s": None} for ends in (
         [(494.3, 539.0), (517.7, 513.2)], [(482.9, 528.1), (509.3, 502.0)], [(487.7, 533.5), (513.2, 506.9)],
         [(479.3, 524.1), (505.5, 497.2)], [(472.6, 516.0), (499.2, 487.1)], [(475.7, 520.2), (501.4, 491.8)])),
+    # and the two lanes round the hall beside it: one field of reddish asphalt
+    {"ends": [(573.4, 471.4), (517.7, 513.2)], "s": None}, {"ends": [(573.5, 462.7), (514.0, 508.0)], "s": None},
+    # Vasagatan and Viktoriagatan: no kerb and paving in the asphalt between the tram's curve and its straight track
+    {"ends": [(-69.4, 1029.5), (18.8, 1001.9)], "np": [0, 5, 172, 0]},
+    # Götabergsgatan by Geijersgatan: cars stand between it and the lane beside it, where the game had a pavement that ran out into a point
+    {"ends": [(487.3, 1107.1), (515.5, 1146.2)], "np": [0, 6, 440, 0]},
     # Södra Sjöfarten beside the trunk road's ramp: no roundabout, one link of two lanes up to Norra Sjöfarten
     {"ends": [(24.4, -452.9), (11.2, -439.0)], "drop": True},
     {"ends": [(11.2, -439.0), (9.9, -421.2)], "drop": True},

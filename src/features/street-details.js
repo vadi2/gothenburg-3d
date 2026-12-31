@@ -93,11 +93,10 @@ export default {
       };
       state.pavementAt = pavements(streets, (x, z) => roundCorner(ctx, streets, crossings, x, z, true));
       const levels = { 1: new Map(), [-1]: new Map() }; // side -> piece of a street -> slopedRuns(), of those that were asked for
-      const levelAt = (p, side, t) => {
+      const runAt = (p, side, t) => {
         if (p.setts || ctx.baysComing) return null; // level everywhere; or the parking bays will still change it
         if (!levels[side].has(p)) levels[side].set(p, slopedRuns(ctx, streets, crossings, p, side));
-        const r = levels[side].get(p).find(([t0, t1, st]) => st !== NONE && t >= t0 && t <= t1);
-        return r && between(r[3], r[4], (t - r[0]) / (r[1] - r[0]));
+        return levels[side].get(p).find(([t0, t1, st]) => st !== NONE && t >= t0 && t <= t1);
       };
       const ramps = { 1: new Map(), [-1]: new Map() }; // the same of slantedBack(), on Avenyn
       const slantAt = (p, side, t) => {
@@ -118,9 +117,9 @@ export default {
           if (d < 0 || d > KERB_W + paveW(p, ex, ez) + (t > 0 && t < 1 || goesOn(streets, p, t >= 1) ? p.wide ? WIDE_STEPS : MAX_STEPS : 0) * STEP_W) continue;
           const st = sideState(ctx, streets, crossings, p, cx, cz, ex, ez), kind = st & 3;
           if (kind === NONE || (kind === KERB_ONLY && d >= KERB_W)) continue;
-          const shape = profile(p, st, ex, ez);
+          const run = runAt(p, side, t), shape = profile(p, run && st & run[2] & OPEN ? run[2] : st, ex, ez); // deeper across a gateway
           if (d >= KERB_W + shape.width + slantAt(p, side, t)) continue;
-          const level = levelAt(p, side, t) ?? shape.level;
+          const level = run ? between(run[3], run[4], (t - run[0]) / (run[1] - run[0])) : shape.level;
           top = Math.max(top, d < KERB_W ? level.ky : topAt(shape, level, d - KERB_W));
         }
         return top;
@@ -382,6 +381,7 @@ function photographed(mat, photo) {
 const NONE = 0, FULL = 1, DROPPED = 2, KERB_ONLY = 3;
 // state >> 3 = extra pavement steps needed to reach the wall behind it; OPEN: there is no wall.
 const OPEN = 4, STEP_W = 1.8, MAX_STEPS = 3, WIDE_STEPS = 8;
+const GATEWAY = 4.5; // m along the street, at most, of a passage between houses that the paving goes on across
 const AVENYN = [0.6, 0.8], TRACK_SIDE = 4; // the way it runs; m, how far a street across it keeps its paving from the trams
 const BACK_Y = 0.13, OPEN_Y = 0.05; // the back of a wide footway, just above the paths, also where it is let down the most (paving-steps.js); and where the paving ends in the open
 const SLOPE = 1.2; // m along the kerb, in which a pavement goes up or down to the next
@@ -566,6 +566,7 @@ function kerbRuns(ctx, streets, crossings, p, side) {
   const paved = pavedScraps(ctx, streets, crossings, p, side, runs);
   return runs.map((r, k) => {
     if (paved.has(r)) return [r[0], r[1], NONE];
+    if (r[2] & OPEN) return [r[0], r[1], acrossGateway(ctx, streets, p, side, runs, k)];
     if (r[2] !== KERB_ONLY) return r;
     let len = (r[1] - r[0]) * p.len;
     for (const [next, end] of [[runs[k - 1], 0], [runs[k + 1], 1]]) {
@@ -573,6 +574,18 @@ function kerbRuns(ctx, streets, crossings, p, side) {
     }
     return len < SCRAP ? [r[0], r[1], NONE] : r;
   });
+}
+
+/** The state of run k, which is open. Across a gateway no wider than GATEWAY the paving goes on as deep as before the houses at both sides of it. */
+function acrossGateway(ctx, streets, p, side, runs, k) {
+  const [t0, t1, state] = runs[k], sides = [runs[k - 1]?.[2], runs[k + 1]?.[2]];
+  if (p.wide || (t1 - t0) * p.len > GATEWAY || !sides.every((s) => (s & 3) === FULL && !(s & OPEN))) return state;
+  const [x, z, ex, ez] = framesOf(p, side)((t0 + t1) / 2), far = p.hw + KERB_W + paveW(p, ex, ez), deep = Math.min(...sides.map((s) => s >> 3));
+  for (let i = 1; i <= deep; i++) {
+    const d = far + i * STEP_W, at = [x + ex * d, z + ez * d];
+    if (streets.covering(...at, M_ALL, 0, null, false) || ctx.blockedAt(...at)) return state;
+  }
+  return state | (deep << 3);
 }
 
 /** The same for paving beside a tram track: the runs that belong to a pavement shorter than PAVED_SCRAP, or AVENYN_SCRAP, with the open street at both ends. */
