@@ -102,6 +102,15 @@ function glazed(w, len, foot, top, pitch, frame, edge) {
   for (let y = top - 0.55, k = 0; y > foot + 0.6; y -= k++ % 2 ? 2 : 1.05) w.quad(frame, 0, len, y, y + 0.1, 0.04);
   w.box(edge, 0, len, top - 0.5, top + 0.12, 0, 0.12);
 }
+const VEIL = paint('#4a5a63', 'enamel'), VEIL_LINE = paint('#5d6d75', 0), VEIL_PANE = paint('#26323a', 'enamel'), VEIL_FRAME = paint('#7f9096', 0), FOOT = paint('#22282c', 'enamel');
+/** The long house in the north: a skin of blue-grey glass before dark walls, so that floors and windows only shine through, over a black foot two floors high; a dark top floor under a thin pale slab. The northern end
+ * is read off a photo of 2010 (docs/reference/centre-from-above.md): between blank edges two windows, three, two. The same groups along the sides are a guess. */
+function veiled(w, len, foot, top) {
+  const low = Math.max(foot, top - 21.4), n = 5, s = (top - 2.9 - low - 0.5) / n, group = 11, m = Math.max(1, Math.round(len / 19)), part = len / m;
+  w.quad(FOOT, 0, len, foot, low); w.quad(VEIL, 0, len, low + 0.35, top - 2.9); w.quad(FOOT, 0, len, top - 2.9, top - 0.3); w.box(VEIL_FRAME, 0, len, low, low + 0.35, 0, 0.16); w.box(PALE, 0, len, top - 0.3, top + 0.1, 0, 0.5);
+  for (const k of range(n + 1)) { const y = low + 0.5 + s * k; if (k < n) for (const i of range(m)) { const c = part * (i + 0.5); for (const [a, q] of [[c - group / 2, 2], [c - 1.5, 3], [c + group / 2 - 1.9, 2]]) for (const j of range(q)) { const t = a + j * 1; w.quad(VEIL_FRAME, t - 0.06, t + 0.96, y + 0.9, y + 2.4, 0.02); w.quad(VEIL_PANE, t + 0.02, t + 0.88, y + 0.98, y + 2.32, 0.035); } } w.quad(VEIL_LINE, 0, len, y - 0.1, y + 0.1, 0.03); }
+  const posts = Math.max(1, Math.round(len / 2.95)); for (const i of range(posts + 1)) { const t = (len * i) / posts; w.quad(VEIL_LINE, Math.max(0, t - 0.025), Math.min(len, t + 0.025), low + 0.35, top - 0.3, 0.045); }
+}
 
 function porch(p, f, ground) {
   const [x0, x1, z0, z1] = PORCH, top = Y(19.45), len = z1 - z0, w = onWall(f, wallOf([x1 - X, z0 - Z], [x1 - X, z1 - Z], [x0 - X, 207 - Z]), 0, 71), n = 11, s = (len - 1) / n, tiers = [[3.75, 7.05], [8.15, 11.5]];
@@ -156,7 +165,8 @@ function build(p, f, drop, ground) {
       const how = !square ? (o.len < 13 ? 'end' : 'even') : e.n[0] ? 'mixed' : e.fixed === 189.8 ? 'narrow' : 'even';
       brick(f, w, o, foot, { near: square || east || (e.n[1] > 0 && e.from > 920), how, gallery: square && (e.n[0] ? [] : [1]), skip: square && e.n[0] ? [PORCH[2] - e.from - 0.1, PORCH[3] - e.from + 0.1, Y(19.45)] : null, earth });
     } else if (e.kind === 'white') white(w, o.len, foot, top);
-    else if (e.kind === 'glass') glazed(w, o.len, foot, top, e.fixed < 894 || (!e.n[0] && e.to < 894) ? 2.95 : 1.5, e.fixed < 894 || (!e.n[0] && e.to < 894) ? STEEL : GRID, PANEL);
+    else if (e.kind === 'glass' && (e.fixed < 894 && e.n[0] || !e.n[0] && e.to < 894)) veiled(w, o.len, foot, top);
+    else if (e.kind === 'glass') glazed(w, o.len, foot, top, 1.5, GRID, PANEL);
     else if (e.kind === 'link') glazed(w, o.len, foot, top, 1.5, GRID, PANEL);
     else { w.quad(BRICK, 0, o.len, foot, top); w.box(PALE, 0, o.len, top - 0.2, top + 0.06, 0, 0.1); }
   }
