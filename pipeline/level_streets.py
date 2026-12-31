@@ -739,6 +739,7 @@ def all_patches(data, raw):
     kvarnberget.ground(data)
     kvarnberget.heap(data)
     sharp_steps.main(data, raw)
+    kvarnberget.foot_path(data)
 
 
 if __name__ == "__main__":
