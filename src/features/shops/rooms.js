@@ -21,13 +21,13 @@ const CHOICES = 6; // so many numbers a shop may draw: each of one, two or three
 /** The room number of a pane, which its vertex shader takes apart again: metres wide, below 0 if the picture is the other way round, `group` of opening hours, in a hall or not, and which of the photos: STAIRS is none of them but the way up to the flats, drawn by shopStairs() in shops.js. */
 export const roomNumber = (s, mirrored, group) => (mirrored ? -1 : 1) * (s.w + 100 * group + (s.indoor ? 1000 : 0) + 10000 * (s.stairs ? STAIRS : Math.floor(hash01('photo' + s.seed) * CHOICES)));
 export const STAIRS = 9;
-const TABLES = 14, GUESTS = 17, INTERIOR = 19, LAST = 23; // cells after the rooms: the laid tables; the same with two people at each, and with two others; furniture, lamps and rugs; and the last
+const TABLES = 14, GUESTS = 17, LAST = 23; // cells after the rooms: the laid tables; the same with two people at each, and with two others; and the last
 // What stands in front of a room, from the cells after the rooms, see pipeline/shop_stands.mjs: which cell, how many stand side by side in it,
 // about how many metres from one to the next (they spread out over the window on each side of the doorway), metres behind the glass, and how many to go on in the picture from one to the next.
 const STANDS = { bikes: [0, 3, 1.3, 0.55, 1], clothes: [1, 6, 1.05, 0.55, 5], shoes: [1, 6, 1.35, 0.55, 5], salon: [2, 3, 1.8, 1.3, 1], barber: [2, 3, 1.6, 1.3, 2],
   grocery: [3, 3, 1.3, 0.6, 1], bread: [4, 3, 1.3, 0.6, 1], books: [5, 3, 1.4, 0.6, 1], flowers: [6, 3, 1.3, 0.6, 1],
   toys: [7, 3, 1.3, 0.6, 1], screens: [8, 3, 1.3, 0.6, 1], pharmacy: [9, 3, 1.25, 0.6, 1], glasses: [10, 3, 1.3, 0.6, 1],
-  home: [11, 3, 1.3, 0.6, 1], interior: [INTERIOR, 3, 1.35, 0.6, 1], footwear: [20, 3, 1.3, 0.6, 1], laundry: [21, 3, 1.3, 0.6, 1], music: [12, 3, 1.35, 0.6, 1], pets: [13, 3, 1.3, 0.6, 1],
+  home: [11, 3, 1.3, 0.6, 1], interior: [19, 3, 1.35, 0.6, 1], footwear: [20, 3, 1.3, 0.6, 1], laundry: [21, 3, 1.3, 0.6, 1], music: [12, 3, 1.35, 0.6, 1], pets: [13, 3, 1.3, 0.6, 1],
   office: [15, 2, 2, 1, 1], // desks and shelves of binders
   waiting: [16, 2, 2, 1, 1], // a reception desk and two armchairs
   gym: [22, 3, 1.4, 1, 1], lobby: [LAST, 2, 2.1, 1, 1], // dumbbells, an exercise bike and weights; a hotel's desk and its luggage
