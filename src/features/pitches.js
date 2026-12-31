@@ -46,6 +46,7 @@ import { TOLTORP_GROUND } from '../yards/toltorp-school-yard.js';
 import { KARL_GUSTAV_GROUND } from '../yards/karl-gustavsgatan-yard.js';
 import { KARL_GUSTAV_COURT } from '../yards/karl-gustavsgatan-court.js';
 import { NORDOST_GROUND } from '../yards/nordost-deck.js';
+import { MUSEUM_GARDEN, MUSEUM_GROUND } from '../yards/museum-forecourt.js';
 import { SEEN_GROUND, SEEN_KEPT } from '../yards/seen-yards.js';
 import { GRIMMERED_PRESCHOOL_GROUND } from '../yards/grimmered-preschool.js';
 import { MOSSE_SCHOOL_GROUND } from '../yards/mosse-school-yard.js';
@@ -73,6 +74,7 @@ import { RAMBERG_GROUND } from '../yards/ramberg-yard-ground.js';
 import { JOHANNEBERG_GROUND } from '../yards/johannebergsskolan-yard.js';
 import { RINGON_GROUND } from '../yards/ringon-park.js';
 import { YARD_GROUND as RINGON_YARD_GROUND } from '../yards/ringon-yards.js';
+import { GROUND as OLD_IRON_GROUND } from '../yards/steel-yards.js';
 import { QUAY_GROUND } from '../yards/ringon-quays.js';
 import { YARD_GROUND as GULLBERG_YARD_GROUND } from '../yards/gullberg-concrete.js';
 import { OVERAS_GROUND } from '../yards/overas-grounds.js';
@@ -100,7 +102,9 @@ const SURFACES = {
   mist: ['#8f99a3', ASPHALT, '#ffffff', 0], mustard: ['#b3913f', ASPHALT, '#ffffff', 0], palestone: ['#b3aea2', ASPHALT, '#ffffff', 0], cream: ['#c4b596', ASPHALT, '#ffffff', 0], // the entrance park, Slottsskogen: yards/entrance-ground.js, slottsskogen-ground.js
   dustyturf: ['#485e49', LAWN, '#ffffff', 0], // on Heden: pipeline/pitch_looks.py
   scrub: ['#77705a', LAWN, '#ffffff', 0], scrubgreen: ['#6a6b46', LAWN, '#ffffff', 0], // beside the railway in Mölndal: river-scrub.js
+  museumgravel: ['#a09084', GRAVEL, '#ffffff', 0], museumwalk: ['#b2ad9f', GRAVEL, '#ffffff', 0], museumslab: ['#a08d84', ASPHALT, '#ffffff', 0], museumlawn: ['#6c7a3f', LAWN, '#ffffff', 0], // yards/museum-forecourt.js: every path ends at them too
   yardgrey: ['#84888c', ASPHALT, '#ffffff', 0], yardstone: ['#8c877e', ASPHALT, '#ffffff', 0], // yards/allotment-square.js, masthugg-terrace-yard.js: every path ends at them, see yards/laid-ground.js
+  yardgravel: ['#7e7e79', GRAVEL, '#ffffff', 0], yardgrit: ['#686a6a', GRAVEL, '#ffffff', 0], ironyard: ['#686560', GRAVEL, '#ffffff', 0], // yards/steel-yards.js
   storegravel: ['#757574', GRAVEL, '#ffffff', 0], // yards/rail-store.js
   dogwood: ['#4f342f', LAWN, '#ffffff', 0], // yards/lundby-wild.js
   roughgrass: ['#8b8650', LAWN, '#ffffff', 0], // as the meadows beyond the edge of the map: riding-ground.js
@@ -170,10 +174,10 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
   ...LUNDEN_GROUND,
-  ...JOHANNEBERG_GROUND, ...RINGON_GROUND, ...RINGON_YARD_GROUND, ...QUAY_GROUND, ...GULLBERG_YARD_GROUND,
+  ...JOHANNEBERG_GROUND, ...RINGON_GROUND, ...RINGON_YARD_GROUND, ...OLD_IRON_GROUND, ...QUAY_GROUND, ...GULLBERG_YARD_GROUND,
   ...RAMBERG_GROUND, ...KEILLERS_GROUND, ...DANCE_FLOOR, ...QUAY_PAINT, ...LUNDBY_GROUND, ...WILD_GROUND,
   ...OVERAS_GROUND, ...DELSJO_GROUND, ...WEST_GROUND,
-  ...KAGGELED_GROUND, ...MASTHUGG_GROUND, ...MASTHUGGET_PLAY_GROUND,
+  ...KAGGELED_GROUND, ...MUSEUM_GROUND, ...MASTHUGG_GROUND, ...MASTHUGGET_PLAY_GROUND,
   ...CARE_GROUND, ...LUNDBY_SCHOOL_GROUND,
   ['mint', TORPA_COURT],
   ...GRIMMERED_PRESCHOOL_GROUND,
@@ -236,7 +240,7 @@ export default {
   },
 };
 
-const KEPT = [...SEEN_KEPT, SITE, HOGSBO_YARD, TORPA_COURT, KAGGELED_SQUARE, MASTHUGG_GARDEN, ...MASTHUGGET_PLAY_KEPT, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...BLACK_ROW_GROUND, ...ROW_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND, ...PLATFORM_GROUND, ...DELSJO_GROUND].map(([, ring]) => ring), ...PLACES].map((ring) => ring.flat());
+const KEPT = [...SEEN_KEPT, SITE, HOGSBO_YARD, TORPA_COURT, KAGGELED_SQUARE, MUSEUM_GARDEN, MASTHUGG_GARDEN, ...MASTHUGGET_PLAY_KEPT, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...BLACK_ROW_GROUND, ...ROW_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND, ...PLATFORM_GROUND, ...DELSJO_GROUND].map(([, ring]) => ring), ...PLACES].map((ring) => ring.flat());
 /** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard, in the yards by Delsjön, on Torpa's ball court, on a patio in Kålltorp or in a bed or on the paving of the new gardens of Kärralund and Kvillebäcken or of Härlanda's long rows, on its two small places, or in the gardens and yards of Änggården, on the cleared plot on Kilsgatan or on the platform of yards/hill-platform.js: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);

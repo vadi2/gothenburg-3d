@@ -1,17 +1,18 @@
 """Streets that lie over the cycle path beside them on a part of their length: which of the two is off there, and back to its place (T49).
 
-Usage: python3 -I pipeline/streets_off_paths.py data-raw public/data [--list]     moves them in place, once; then level_streets.py. --list: only say which
+Usage: python3 -I pipeline/streets_off_paths.py data-raw public/data [--list]     moves them in place, once; then seen_streets.py again, and level_streets.py. --list: only say which
 After ride_side.py and kerbs_by_paths.py. data-raw holds kerbs.json of extract_layout.py.
 
 street_middles.py moves a street by one distance, or leaves it, where it is off by less than 0.7 m, and kerbs_by_paths.py goes by the usual place of the kerb along the whole street. Where the middle
 wanders on the way, the street then still covers up to 3 m of a path that lies where the city measured it. Here every part of such a street goes to the middle between the kerbs there, or away
 from the path as far as it covers it, and keeps its width: fix(). Where the street then has its edge at the measured kerb and still covers the path, the path lies too far in: it moves out until
-it begins at that kerb, as far as the houses let it and no more than 0.3 m past its own measured edge: paths_out(). build_city.py calls both.
+it begins at that kerb, as far as the houses let it and no more than 0.3 m past its own measured edge: paths_out(). So does a path that begins on the carriageway, short of a kerb further out. build_city.py calls both.
+Streets that are too wide on a part of their length come first, in street_parts.py, and what seen_streets.py has drawn stays.
 """
 import json, pathlib, statistics, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import kerbs_by_paths, lay_bys, pack, path_edges, path_room
+import kerbs_by_paths, lay_bys, pack, path_edges, path_room, seen_streets, street_parts
 from cycle_paths import Lines, line_of
 from shapely import STRtree
 from shapely.geometry import LineString, Point
@@ -28,6 +29,7 @@ MOST = 4.0        # m
 WALL = 0.3        # m between the street and a house
 SLANT = 12.0      # m along the street for each metre that it moves to the side
 BAY = 3.0         # m from the edge of the street to the middle of a lay-by beside it
+HALF_BAY = 1.0    # m from that middle to where the cars stand, on the side of the street
 AT_KERB = 0.6     # m between a kerb and the edge of the street that lies right there
 OWN_EDGE = ("3071", "3072")  # the edges of footpaths and cycle paths in the city's survey
 PAST = 0.3        # m that a path may go past its own measured edge: the lines are no better than that
@@ -40,20 +42,26 @@ STEADY = 5        # places along a street of which the middle one counts
 
 def wishes(segs, kerbs, solid, rows=()):
     """{index of a street: [(m along it, m to the left)]} for those that cover a path. rows: of bays.json."""
-    was, kerbs = kerbs, Lines([line_of(g) for code, _, g in kerbs if str(code) in kerbs_by_paths.EDGES])
+    was, kerbs, own = kerbs, Lines([line_of(g) for code, _, g in kerbs if str(code) in kerbs_by_paths.EDGES]), Lines([line_of(g) for code, _, g in kerbs if str(code) in OWN_EDGE])
     streets = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "road" and s["c"] in USUAL and not s.get("tu")])
     rails = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "rail" and not s.get("tu")])
     walls = Lines([line_of(list(r) + list(r[:2]), 0.1) for r in solid if len(r) >= 6])
     bays = Lines([line_of(s["p"], 0.1) for s in segs if s["c"] == "layby"] or [line_of(s["p"], 0.1) for s in lay_bys.fix(list(segs), was, solid, rows)])
-    path, out = kerbs_by_paths.path_edges(segs), {}
+    path, out, stay = kerbs_by_paths.path_edges(segs), {}, seen_streets.by_eye(segs)
 
     def kerb(mark, side, begins):
         d, o = kerbs.beside(mark, side, REACH), beyond(streets, mark, side)
+        if begins is not None and (d is None or d > begins + MEETS):  # a kerb beyond the path is not this street's: that one may be in the survey as the edge of the path
+            x, y, nx, ny = mark
+            start = begins - MEETS
+            edge = own.beside((x + nx * side * start, y + ny * side * start, nx, ny), side, 2 * MEETS)
+            if edge is not None and (o is None or o > start + edge):
+                return start + edge
         lies = d and (d > kerbs_by_paths.NEAREST or begins is not None and abs(d - begins) <= MEETS)
         return d if lies and (o is None or o > d) else None
 
     for k, s in enumerate(segs):
-        if s["t"] != "road" or s["c"] not in USUAL or kerbs_by_paths.above(s) or s.get("n") in KNOWN:
+        if s["t"] != "road" or s["c"] not in USUAL or kerbs_by_paths.above(s) or s.get("n") in KNOWN or id(s) in stay:
             continue
         line = line_of(s["p"], 0.1)
         if line.length < kerbs_by_paths.SHORT or kerbs_by_paths.ring(s, line):
@@ -70,15 +78,21 @@ def wishes(segs, kerbs, solid, rows=()):
             # not over the kerb on the other side: there the street is drawn too wide
             left, right = (max(0, q - half + ALIKE / 2) if q else MOST for q in d)
             room.append((left, right))
-            if any(bays.beside(m, way, half + BAY) is not None for way in (1, -1)):
+            cars = [bays.beside(m, way, half + BAY) for way in (1, -1)]
+            bay = [v is not None for v in cars]
+            left, right = (min(q, max(0, v - HALF_BAY - half)) if v is not None else q for q, v in zip((left, right), cars))  # not onto the cars
+            room[-1] = left, right
+            if any(b and (o or not any(over)) for b, o in zip(bay, over)):
                 want.append(None)  # there the kerb is that of the lay-by
                 continue
-            if all(d) and abs(sum(d) - 2 * half) <= ALIKE:
+            if not any(bay) and all(d) and abs(sum(d) - 2 * half) <= ALIKE:
                 off = (d[0] - d[1]) / 2
             elif sum(over) == 1:
                 i = over.index(True)
-                far = half - (d[i] if d[i] and abs(d[i] - p[i]) <= MEETS else p[i])
-                if d[i] and abs(d[i] - p[i]) <= MEETS or not d[i] and far <= BLIND:
+                near = d[i] is not None and abs(d[i] - p[i]) <= MEETS
+                far = half - (d[i] if near else p[i])
+                # with the kerb on the other side it is known how much room there is. A kerb beyond the path is not this street's
+                if near or d[1 - i] and (not d[i] or d[i] > p[i]) or not d[i] and far <= BLIND:
                     off = min(far, left) if i else -min(far, right)
             if off is not None:
                 off = room_for_trams(max(-MOST, min(MOST, off)), half, [m], rails)
@@ -124,9 +138,14 @@ def paths_out(segs, kerbs, buildings, slid):
     kerbs = Lines([line_of(g) for code, _, g in kerbs if str(code) in kerbs_by_paths.EDGES])
     walls = Lines([q.boundary for q in outlines(buildings)])
     streets = [(s["w"] / 20, line_of(s["p"], 0.1)) for s in segs if s["t"] == "road" and s["c"] in USUAL and s.get("w") and not kerbs_by_paths.above(s)]
-    tree, plans, done = STRtree([line for _, line in streets]), {}, {}
+    tree, plans, done, stay = STRtree([line for _, line in streets]), {}, {}, seen_streets.by_eye(segs)
 
-    def beside(p, left):
+    def own_near(p, left, half, to):
+        """How far from the middle the path's own measured edge towards the street is, if it is drawn there."""
+        start = half - MEETS
+        return edges.beside((p.x + left[0] * to * start, p.y + left[1] * to * start, *left), to, 2 * MEETS)
+
+    def beside(p, left, w):
         """[(how far away the middle of a street along the path is, m to the left of it, half its width, does its edge lie at a kerb there, m from its middle to that kerb or its edge)]"""
         out, ray = [], LineString([(p.x - left[0] * REACH, p.y - left[1] * REACH), (p.x + left[0] * REACH, p.y + left[1] * REACH)])
         for i in tree.query(ray, predicate="intersects"):
@@ -138,16 +157,20 @@ def paths_out(segs, kerbs, buildings, slid):
             away = (q.x - p.x) * left[0] + (q.y - p.y) * left[1]
             to = -1 if away > 0 else 1  # from the street to the path, along `left`
             d = kerbs.beside((q.x, q.y, *left), to, REACH)
+            # the path begins on the carriageway, short of its kerb. If it ends there, it may be a lane on the carriageway, or the kerb is that of its far side
+            short = d is not None and d > half + AT_KERB and abs(abs(away) + w / 2 - d) > MEETS and own_near(p, left, w / 2, -to) is None
             # the kerb nearest to the edge counts: an island or a lay-by may lie nearer to the middle
             if d is not None and d < half - AT_KERB:
                 further = kerbs.beside((q.x + left[0] * to * (d + 0.1), q.y + left[1] * to * (d + 0.1), *left), to, REACH)
                 d = further and d + 0.1 + further
             right = d is not None and abs(d - half) <= AT_KERB
+            if short:
+                right, half = True, d
             out.append((away, half, right, d if right else half))
         return out
 
     for k, s in enumerate(segs):
-        if s["t"] != "road" or s["c"] != "cycleway" or not path_room.ground(s) or s.get("n") in ON_STREET:
+        if s["t"] != "road" or s["c"] != "cycleway" or not path_room.ground(s) or s.get("n") in ON_STREET or id(s) in stay:
             continue
         line, w = path_room.line_of(s), s.get("w", 24) / 10
         if line.length < 2 * path_room.STEP:
@@ -155,7 +178,7 @@ def paths_out(segs, kerbs, buildings, slid):
         at, rows = path_room.along_it(line)
         want, own = [], []
         for p, left in rows:
-            here = [(away, half + w / 2 - abs(away), right, edge) for away, half, right, edge in beside(p, left)]
+            here = [(away, half + w / 2 - abs(away), right, edge) for away, half, right, edge in beside(p, left, w)]
             over = [h for h in here if h[1] > COVERED]
             others = [-h[1] for h in here if h[1] <= COVERED and over and h[0] * over[0][0] < 0]  # room towards a street on the other side
             off = None
@@ -194,6 +217,13 @@ def main(raw, folder, only_list=False):
     rows = json.loads((folder / "bays.json").read_text(encoding="utf-8"))["rows"]
     segs, kerbs = roads["segments"], json.loads((raw / "kerbs.json").read_text(encoding="utf-8"))
     solid = rings(houses["buildings"], water["water"])
+    many = len(segs)
+    parts, along_parts = street_parts.fix(segs, kerbs, solid)
+    for k, (left, right) in parts.items():
+        p = line_of(segs[k]["p"], 0.1)
+        x, y = p.interpolate(0.5, normalized=True).coords[0]
+        print(f"part {segs[k].get('n')} ({x:.0f}, {-y:.0f}), {p.length:.0f} m: now {left + right:.1f} m wide")
+    print(f"{len(parts)} parts, {len(segs) - many} cuts")
     lines = {k: line_of(s["p"], 0.1) for k, s in enumerate(segs) if s["t"] == "road" and s["c"] in USUAL}
     off, along = fix(segs, kerbs, solid, rows)
     for k, v in sorted(off.items(), key=lambda i: -max(abs(q) for _, q in i[1])):
@@ -209,6 +239,7 @@ def main(raw, folder, only_list=False):
         return
     kerbs_by_paths.bays_along(segs, [k for k in off if segs[k].get("w")], kerbs, solid, rows)
     for name in ON_STREETS:
+        along_parts(furniture["points"].get(name, []))
         along(furniture["points"].get(name, []))
     path_edges.take_along(furniture["points"], slid)
     pack.write_layer(folder / "roads.json", roads)

@@ -2,6 +2,7 @@
 // street changes its width in a square step where nothing joins it, none that is wider than usual runs into a house, and the lines
 // and the traffic agree about the lanes. No browser, a second. Usage: node tests/street-widths.mjs
 import { driveAt, highwayLanes, isHighway, laneCount, linesOf, ROAD_WIDTH, roadWidth, wornLanes } from '../src/core/road-width.js';
+import { roadTapers } from '../src/core/road-taper.js';
 import { E6, STREETS } from '../src/core/beyond-edge.js';
 import { OPEN_CLASSES } from '../src/core/passage-search.js';
 import { paverStreet, stoneStreet } from '../src/core/street-stone.js';
@@ -40,11 +41,11 @@ for (const [key, least] of [['w', 300], ['ln', 75]]) { const l = km(streets.filt
 const bays = segments.filter((s) => s.c === 'layby'), LAY_BYS = 220; // 276 on 25 December
 check('lay-bys and bus bays (pipeline/lay_bys.py)', bays.length >= LAY_BYS && bays.every((s) => s.w > 25 && s.w < 55), `${bays.length}, at least ${LAY_BYS}`);
 
-// Highways have slopes there (road-taper.js), other streets have not.
-const ends = new Map(), steps = [], STEPS = 25; // 15 on 24 December, most where a lane ends; 48 when bridges kept the usual width
+// The kerb runs over to the new width along a slope there (road-taper.js).
+const sloped = roadTapers(segments), ends = new Map(), steps = [], STEPS = 23; // 13 on 31 December, without the 94 streets that slope; 48 when bridges kept the usual width
 for (const s of segments) if (s.t === 'road' && ROAD_WIDTH[s.c] >= 5) for (const e of [0, s.p.length - 2]) { const k = `${s.p[e]},${s.p[e + 1]}`; if (!ends.has(k)) ends.set(k, []); ends.get(k).push(s); }
 for (const [k, [a, b, more]] of ends) {
-  if (!b || more || a === b || !STREET.has(a.c) || a.c !== b.c || !a.ow !== !b.ow || Math.abs(roadWidth(a) - roadWidth(b)) <= 2) continue;
+  if (!b || more || a === b || !STREET.has(a.c) || a.c !== b.c || !a.ow !== !b.ow || Math.abs(roadWidth(a) - roadWidth(b)) <= 2 || sloped.get(a)?.includes(b) || sloped.get(b)?.includes(a)) continue;
   const [x, y] = k.split(',');
   steps.push(`${x / 10} ${-y / 10} ${a.n ?? a.c}: ${roadWidth(a)} and ${roadWidth(b)} m`);
 }
