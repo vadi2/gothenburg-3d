@@ -1,6 +1,6 @@
 // Övre Eriksberg, between Biskopsgatan and Säterigatan: plastered slabs and closed blocks in white, cream and yellow, none of them in brick.
 // Sources, and what is seen and what only assumed: docs/reference/ovre-eriksberg.md.
-import { LAMELLA } from '../styles.js';
+import { LAMELLA, PLAIN } from '../styles.js';
 import { nameLooks, settleHouses } from './settle.js';
 
 const WHITE = '#dad9d2', CREAM = '#dbd2b9', YELLOW = '#d6c594', STONE = '#8f8c85', RED = '#9c5a4c', ZINC = '#a3a8aa', BROWN = '#7b6052';
@@ -34,6 +34,7 @@ const HOUSES = [
   [-3543, -170, slab(WHITE, railed(['#8f8f8a'], { court: 1, every: 5 }))],
   // The two closed blocks east of the church, and what stands round the rock beside them.
   [-3134, -218, slab(WHITE)], [-3049, -219, slab(WHITE)],
+  [-3048, -244.3, { style: PLAIN, walls: ['#b9a58a'], roof: 'gabled', pitch: 0.4, tiles: 2, trim: 1, seed: 6, plain: 1 }], // the shed in the yard of the second
   [-2985, -259, slab(CREAM)], [-2931, -262, slab(YELLOW)], [-2931, -224, slab(YELLOW, railed(['#8d8b84'], { to: SOUTH, every: 4 }))],
   [-2946, -181, slab(YELLOW, { ...railed(['#a0604f'], { to: SOUTH }), roof: 'hipped' })], [-2934, -145, slab(YELLOW, railed(['#a0604f'], { to: SOUTH }))],
   [-2979, -135, slab(CREAM, { roof: 'hipped' })],

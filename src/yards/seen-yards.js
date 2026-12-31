@@ -6,6 +6,7 @@ import { REDBERG_GROUND, REDBERG_KEPT, redbergPlay } from './redbergslid-courts.
 import { KLIPPAN_KEPT } from './klippan-garden.js';
 import { TERRACE_YARD_GROUND, TERRACE_YARD_KEPT, terraceBenches } from './masthugg-terrace-yard.js';
 import { SLOPE_GROUND, SLOPE_KEPT, slopePlay } from './nursery-slope.js';
+import { ERIKSBERG_GROUND, ERIKSBERG_KEPT, eriksbergPlay } from './eriksberg-courts.js';
 import { onGround } from './skar-play.js';
 import { PARK_GROUND, PARK_KEPT, parkPlay } from './small-parks.js';
 
@@ -32,11 +33,13 @@ export const SEEN_GROUND = [
   ['blue', [[50.6, -576.8], [51.9, -576], [43.2, -560.6], [41.9, -561.3]]],
   ['blue', [[56.4, -593.4], [58.6, -593.8], [58.7, -589.5], [57.4, -585.8], [56.2, -586.2], [57.2, -589.8]]],
   ...ALLOTMENT_GROUND, ...TERRACE_YARD_GROUND, ...COURTYARD_GROUND, ...REDBERG_GROUND, ...SLOPE_GROUND, ...PARK_GROUND,
+  ...ERIKSBERG_GROUND,
 ];
 const TRAM_LOOP = [[1547.7, -411.8], [1552, -428], [1556, -442.6], [1562, -439], [1574.5, -431.8], [1589, -424], [1584, -408], [1581, -392]]; // the open yard before Gårdahallen's northern gates, where the trams turn
 /** Rings in which nothing is planted or set out by chance. */
 export const SEEN_KEPT = [TRAM_LOOP, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERRACE_YARD_KEPT, ...COURTYARD_KEPT, ...REDBERG_KEPT, ...SLOPE_KEPT, ...PARK_KEPT];
 
+SEEN_KEPT.push(...ERIKSBERG_KEPT);
 SEEN_KEPT.push(OLSKROKEN_GARDEN, HAGA_RUBBER); // a line of its own: many change the one above
 
 /** For placePlay(). */
@@ -49,6 +52,7 @@ export const seenPlay = (ctx) => [
     ['rocker', 41.6, -583.2, 0.8, 0.5], ['swings', 47.6, -580.6, 1.2, 0.5], ['rocker', 41.4, -576.6, 0.4, 0.6], ['bar', 29, -575.6, 1.2, 0.8], ['bar', 31, -566.6, 1.3, 0.8], ['rocker', 40.6, -569.2, 0.9, 0.4],
     ['rocker', 35, -566, 0.2, 0.8], ['swings', 39.2, -556, 0.52, 0.7]].map((thing) => [...thing, 'blue'])) },
   ...allotmentPlay(ctx), ...terraceBenches(ctx), ...courtyardPlay(ctx), ...redbergPlay(ctx), ...slopePlay(ctx), ...parkPlay(ctx),
+  ...eriksbergPlay(ctx),
 ];
 
 /** Benches on the strip with birches on the edge of Heden, as doors.js takes them. That they look out over Heden is a guess. */
