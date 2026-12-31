@@ -5,6 +5,7 @@
 import { C, KIND, paint } from '../../core/landmark-kit.js';
 import { ringBounds } from '../../core/geo.js';
 import { buildSquareDetails } from './square-details.js';
+import { TERRACE_GARDEN } from '../../yards/gotaplatsen-garden.js';
 
 export const GOTA = { x: 805.49, z: 1173.34, rot: Math.atan2(-0.6114, -0.7913), street: -7.4 }; // street: behind Poseidon
 const COS = Math.cos(GOTA.rot), SIN = Math.sin(GOTA.rot);
@@ -12,6 +13,7 @@ export const gotaWorld = (lx, lz) => [GOTA.x + lx * COS + lz * SIN, GOTA.z - lx 
 export const gotaLocal = (wx, wz) => [(wx - GOTA.x) * COS - (wz - GOTA.z) * SIN, (wx - GOTA.x) * SIN + (wz - GOTA.z) * COS];
 
 const PAVING = paint('#86847e', 'paving'), DARK = paint('#6f6c65', KIND.granite + 64), WALL = paint('#77736a', 'granite'), KERB = paint('#8d887d', 'step'), GNEISS = paint('#625f59', KIND.granite + 64);
+const GRAVEL = paint('#877f76', 'ochre'); // of the garden beside the stairs
 const PANE = paint('#33424e', 'paneLit'), PORT = paint('#24282c', 'pane');
 const LED = paint('#e9e4d8', KIND.rim + 32); // thin lines of light under the coping of the low walls
 const BRICK = '#bfab7e', ATTIC = paint('#beaa7d', KIND.brick + 192), DIM = paint(BRICK, KIND.brick + 224), LOGGIA = paint('#bfab7f', KIND.brick + 96); // at night: the attic washed with light, the wall dark, the loggia in yellow light
@@ -244,6 +246,7 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
     const left = [[-half, z0 - 0.28], [-half, bay[0]], [-side[1], bay[0]], [-side[1], bay[1]], [-half, bay[1]], ...curve(-1), [-43.2, 39.4], [-43.2, 33], [-51, 33], [-51, -0.4]];
     const right = [[half, z0 - 0.28], [half, bay[0]], [side[1], bay[0]], [side[1], bay[1]], [half, bay[1]], ...curve(1), [42, 39.4], [42, 37], [30, 37], [30, -0.4]].reverse();
     floor([...left, ...right], (_, z) => plaza(z));
+    floor(TERRACE_GARDEN.map(([x, z]) => gotaLocal(x, z)), (_, z) => plaza(z) + 0.03, GRAVEL);
     floor([[-half, z1 - 0.1], [-half, bay[0]], [-side[0], bay[0]], [-side[0], bay[1]], [-half, bay[1]], [-half, z2 - 0.28], [half, z2 - 0.28], [half, bay[1]], [side[0], bay[1]], [side[0], bay[0]], [half, bay[0]], [half, z1 - 0.1]], () => y);
     const flight = (n, ya, yb, put) => { for (let i = 0; i < n; i++) put(i, ya + ((yb - ya) * i) / n); };
     flight(4, plaza(z0), y, (i, h) => p.block(-half, half, y - 0.3, h, z0 - 0.3, z0 + ((z1 - z0) * i) / 3 + 0.02, i % 2 ? C.step : C.granite)); // from the entrance down into the court

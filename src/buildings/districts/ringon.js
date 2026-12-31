@@ -7,6 +7,7 @@
 import { INDUSTRY, LAMELLA, WOOD } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 import { TOPS, WORKS } from './ringon-roofs.js';
+import { DEPOT_WALLS } from './rail-halls.js';
 
 const FELT = ['#53585b', '#5f6568', '#484c4f'], SHEET = ['#5f676b', '#6d757a', '#555c60'];
 const PALE = '#cbc8bc', MIX = [PALE, '#d6d3c8', '#a9aeae', '#bfc3c2', '#8f999d', '#c9b98d', '#56707f', '#7a4a40', '#66786a'];
@@ -55,8 +56,8 @@ export const LOOKS = {
   ringEastHalls: { ...flat(['#8f999d']), works: WORKS.ringEastHalls }, ringMiddle: { ...flat(['#a9aeae']), works: WORKS.ringMiddle }, ringSouthWest: { ...flat(['#bfc3c2']), works: WORKS.ringSouthWest },
   ringBlueHall: ridge(['#7f9aa6'], { pitch: 0.1, sheet: '#8fa6b0' }), ringRedLean: ridge(['#7d3a32'], { pitch: 0.2, sheet: '#a84f49' }), ringBlack: ridge(['#8f999d'], { pitch: 0.08, sheet: '#3b434a' }),
   ringPairs: { ...flat(['#a9aeae']), works: WORKS.ringPairs }, ringThree: { ...flat(['#bfc3c2']), works: WORKS.ringThree }, ringTwoSheets: { ...flat(['#8f999d']), works: WORKS.ringTwoSheets }, ringSmall: { ...flat([PALE]), works: WORKS.ringSmall },
-  ringStore: { ...flat(['#a9aca9'], { deck: ['#8d9395'] }), works: WORKS.ringStore }, // the rail store by the goods yard
-  ringPark: flat(['#a9aca9'], { deck: ['#8d9395'] }), // the rail and tram depots
+  ringStore: { ...flat(['#c9c8c2'], { deck: ['#8d9395'] }), ...DEPOT_WALLS, works: WORKS.ringStore }, // the tram depot: where trams stand and are cleaned
+  ringPark: { ...flat(['#c9c8c2'], { deck: ['#8d9395'] }), ...DEPOT_WALLS }, // its workshop
 };
 
 const HOUSES = [

@@ -15,13 +15,13 @@ Game: -584,1565 from 149 m up, straight down; -660,1500 from 70 m up facing yaw 
 - The roof steps back by about 2 m where the two halves of the house meet, at about (-570,1555). This is right in the game.
 
 ## The yard of the block at Kastellgatan and Risåsgatan (-610,1395; row 300)
-Built by #2803, looked at on 0f4400227: bays, wing, low gabled row and chimneys are there. Left: the dark dormers along Kastellgatan. What follows about the game is from before.
-**Built (T47)**: the three round bays, the long narrow wing with the hipped one south of it and the low row with gables north of it, chimneys along Kastellgatan (`src/features/landmarks/kastellgatan.js`); the dark dormers are not.
+Built by #2803, looked at on 0f4400227: bays, wing, low gabled row and chimneys are there. What follows about the game is from before.
+**Built (T47)**: the three round bays, the long narrow wing with the hipped one south of it and the low row with gables north of it, chimneys along Kastellgatan (`src/features/landmarks/kastellgatan.js`). **There are no dark dormers** (T47, 31 December, the aerial photo at 40 pixels a metre): each dark shape is the shadow of a small box on the slope, about 2.5 m long and due north like every shadow in the photo. With the lean of the roofs taken off (about 1.4 m west and 4.7 m north at 20 m up) the boxes stand within about a metre of the model's chimneys.
 
 Game: -610,1395 from 93 m up, straight down; -590,1330 from 75 m up facing yaw 195, pitch -38. The fronts to the street are a model and right ([Kastellgatan](kastellgatan-haga-streets.md)); its yards are declared guesses, so this is what the photos show.
 - **The corner house has three round bays to the yard**, about 4 m across, up to the roof, which runs out over them in a half circle: at about (-630,1394), (-630,1402) and (-621,1402). The game has one with corners, at the last of these places.
 - **The wing eastwards from the pale houses is narrow**, one ridge about 9 m deep, with a hipped wing of its own to the south at about (-604,1395). Behind it to the north lies a second row of low roofs with small gables and stair houses. The game covers all this with one broad hipped roof about 20 m deep.
-- Dark dormers and chimneys stand along the slopes on Kastellgatan, one every 4 to 6 m. The game has one chimney for each house there.
+- Chimneys with dark shadows stand along the slopes on Kastellgatan, one every 4 to 6 m. The game has one chimney for each house there.
 
 ## Nilssonsberg: boxes on the roofs, play places in the garden (-410,1375; row 301)
 Game: -410,1375 from 149 m up, straight down.
@@ -38,15 +38,14 @@ Game: -385,1525 from 149 m up, straight down.
 - The school's yard east of the wing (-330,1504) is one floor of **pale sand-coloured gravel or asphalt**, with a low curved wall; south of it, at (-335,1531), rows of small clipped trees between play equipment. The game has asphalt with winding paths of slabs, and lawn in the south.
 - **Built (T47)**: the old house at (-355,1546) has bright orange tiles; in the game they are dark red with four roof windows, of which the photos show none.
 
-## Solar roofs at Eriksberg and Sannegården (rows 303 and 304)
-Built on 31 December 2026: the panels of the closed block, the curved house, its small wing, the row houses and the five white point blocks ([Eriksberg](eriksberg.md)). Left:
+## Solar roofs at Eriksberg and Sannegården
+Built on 31 December 2026: the panels and the garden (curved paths, lawns; #2817) of the closed block, the curved house, its small wing, the row houses and the five white point blocks ([Eriksberg](eriksberg.md)).
 
-- **The closed block's yard** (-3593,879) is a garden: curved paths round oval beds and lawns, shrubs along the walls. In the game it is a bare floor of slabs.
 - The four point blocks south of these five, at z 450 to 495, have dark hipped roofs without panels: right in the game.
 
 ## Two closed blocks on Douglasgatan, roof by roof (-3134,-218 and -3049,-219; row 305)
 The roofs are built since 31 December 2026, house by house ([Övre Eriksberg](ovre-eriksberg.md)). Left:
-- **Yards**: lawn with paths, hedged corners and old trees. In the eastern one, at (-3054,-231), **a play floor of coloured rubber**, blue, green, yellow and cream in curved fields, about 11 x 17 m (2025; sand in 2021); two linked small houses with pointed tiled roofs at (-3043,-199). The game has the two houses, but a floor of slabs round them, only patches of lawn in the north, and no play floor.
+- **Yards**: lawn with paths, hedged corners and old trees. In the eastern one, at (-3054,-231), **a play floor of coloured rubber**, blue, green, yellow and cream in curved fields, about 11 x 17 m (2025; sand in 2021); two linked small houses with pointed tiled roofs at (-3043,-199). **The eastern yard is built since #2817** (looked at on fb5039d15); the western one is still plain lawn.
 
 ## The harbour railway's tunnel has orange mouths (-3755,742 and -2917,110; row 306)
 Game: -3830,748 from 25 m up facing yaw 88, pitch -15; -2820,40 from 298 m up, straight down.
@@ -67,7 +66,7 @@ Game: -3290,565 from 93 m up, straight down, and -3290,605 from 3 m up facing ya
 
 ## Yards, strips and jetties at Eriksberg (row 308)
 - **The red-brown strip (-3550,870)**, about 17 m wide: closed planting that is red-brown in spring, with small trees in it, cut by **two long straight pale walks** that draw together towards the south. The game has the two walks, a little darker, but between them a lawn with loose rock and scattered trees. Game: -3595,870 from 149 m up.
-- **The yards between the white houses by the quay (-3240,860)**: along every house a planted strip 2 to 3 m wide, red-brown clipped hedges round small terraces; in the middle a strip of lawn about 12 m wide between two paved paths. The game has the lawn; from there to the walls it is one pale floor. Game: -3205,850 from 149 m up.
+- **The yards between the white houses by the quay (-3240,860)**: along every house a planted strip 2 to 3 m wide, red-brown clipped hedges round small terraces; in the middle a strip of lawn about 12 m wide between two paved paths. Beds along the walls, terraces and tables are built since #2817. Game: -3205,850 from 149 m up.
 - **The jetty in the dock (-3436,853)** has **twelve fingers**, six on each side, 7 to 9 m long and about 6.5 m apart, each braced at its foot; no boats in 2025, two in 2021. The game has a plain jetty with three boats alongside. Game: -3440,840 from 149 m up.
 
 ## Smaller ones (row 309)

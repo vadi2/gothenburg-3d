@@ -3,9 +3,9 @@ T29, 30 December. x -3620 to -1940, z 1120 to 2880, set beside the city's aerial
 **Most of this ground is right already:** the tiled roofs of Kungsladugård's and Majorna's blocks, the terraces, Mariaplan, the tram depot, the football pitches, the freight quay with its lorries and lane numbers, Spanjoletten and Sannaparken. Sizes are read off the aerial photos (o), good to about 1 m on the ground and 3 m on what stands high, which leans. Colours come from hazy pictures from the air: take them as the relation between two surfaces.
 I found no photo from the street of the block or of the long house below: their walls stay open. What T77 has here (bare rock, gangways, the empty lorry park, the pontoons at Klippan, the restaurant's deck) is in [the west](from-above/west-east.md) and not repeated.
 
-## The big ferry's berth at Majnabbe is empty (-3214,1335; row 293)
+## The big ferry's berth at Majnabbe (-3214,1335; row 293, built since: `src/landmarks/majnabbe-ferry.js`)
 Game: -3190,1440 from 4 m up facing yaw 325; -3215,1335 from 298 m up, straight down.
-- *Game*: no ship. The quay is there, and beyond its end the timber pier with two round platforms, where the real ones stand. Small boats lie where the ship should: at (-3132,1291), (-3221,1356) and (-3237,1371) in `boats.data.json`, and two more by the pier.
+- *Game before*: no ship. The quay is there, and beyond its end the timber pier with two round platforms, where the real ones stand. Small boats lie where the ship should: at (-3132,1291), (-3221,1356) and (-3237,1371) in `boats.data.json`, and two more by the pier.
 - **Real, in both years: a white passenger and car ferry**, a different ship each time. Her forward 140 m lie along the quay, the last 100 m along the pier. It is the largest thing on this shore, longer than any house in Klippan, and stands above the terminal beside it (a). Ferries come and go; one lies here in both photos.
 
 | | Size and place (o, 2025) |

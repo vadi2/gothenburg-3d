@@ -3,7 +3,7 @@
 // pp. 1 to 16), the city museum's conservation programme for the school (area 24:A, photo from the pool), the air photo of 2025 for the roofs.
 // Guesses: how many metres each coloured strip is wide, the stairs, which bays of Bangatan's long brown house are the dark ones.
 // The old cinema and the two kiosks on the square are models: features/landmarks/kaparen.js.
-import { LAMELLA } from '../styles.js';
+import { CASEMENTS, LAMELLA } from '../styles.js';
 import { houseAt, settleHouses } from './settle.js';
 
 const SOUTH = [0.47, -0.88], WEST = [-0.98, -0.2], YARD = [0.88, 0.47];
@@ -25,9 +25,18 @@ export const LOOKS = {
   vitaBjornPoint: { style: LAMELLA, walls: ['#e8e6de'], hall: 9, roof: 'flat', felt: FELT, cap: '#dedcd4', balcony: { cols: ['#d3d6d3'], min: 20, every: 2 } },
   // Kvarteret Signalen, 1966 to 1968: red-brown brick on the long sides, white panels with balconies towards the street, a top floor set back, shops below.
   signalen: { style: LAMELLA, walls: ['#775142'], brick: 1, hall: 6, roof: 'flat', felt: FELT, cap: '#c9cbc8', foot: [2.9, '#b9b2a4'], streetFoot: 1, clad: { col: '#e2e0d8', faces: [{ to: WEST }] }, set: [2.5, 2.4, '#775142'], balcony: { cols: ['#dcdad2'], to: WEST, min: 4, every: 2 } },
-  // The square. North side, both of the 1940s: yellow brick with an old cinema in it, and orange-brown brick down the slope.
-  stigbergNorth: { style: LAMELLA, plain: 1, walls: ['#c4a46a'], brick: 1, hall: 6, tight: 1, roof: 'gabled' },
-  stigbergsliden: { style: LAMELLA, plain: 1, walls: ['#b08a63'], brick: 1, hall: 6, roof: 'hipped' },
+  // The square. North side, both of the 1940s: yellow brick with the cinema Fyren of 1943 in it (./stigbergstorget-art.js), and orange-brown brick down the slope.
+  stigbergNorth: { style: LAMELLA, plain: 1, walls: ['#cba878'], brick: 1, hall: 6, tight: 1, seed: CASEMENTS, sober: 1, roof: 'gabled', art: [{ kind: 'fyren', to: [0.313, -0.95], min: 50 }] },
+  // On the photo of 2025 (page 30) the second one has white casements, four rounded balconies one above the other beside its western corner, and red sheet with box dormers of three sizes
+  // on the roof; where those stand is from the air photo. On the slope to the yard only the two widest are drawn, not the terraces between them. Its pitch is a guess, from how far the dormers reach in.
+  stigbergsliden: {
+    style: LAMELLA, plain: 1, walls: ['#b0906c'], brick: 1, hall: 6, seed: 5, roof: 'hipped', pitch: 0.6, sheet: '#a5605a', lights: 0, // 5: a seed with white casements
+    balcony: { cols: ['#a5a69e'], every: 1, from: 0, at: [0.87], min: 10, max: 16, to: [-0.95, 0.31], both: 1, round: 1 },
+    boxes: [
+      ...[[2, [0.216, 0.404]], [1, [0.505, 0.714]], [3, [0.626, 0.868]]].map(([wide, at]) => ({ at, wide, col: '#a5605a', sill: 0.7, to: [0.31, -0.95] })),
+      { at: [0.48, 0.67], wide: 5, col: '#a5605a', lid: '#d3c6b2', sill: 0.7, to: [-0.31, 0.95] },
+    ],
+  },
   // East side, 1960s, and down the slope: pale grey-white tiles, stacks of green balconies with glass over their fronts (in life closed up to the next one).
   stigbergEastSide: { style: LAMELLA, walls: ['#d6d7d0'], hall: 6, foot: [3.2, '#a3a096'], streetFoot: 1, cap: '#9c5443', stack: 0, glazed: 1, balcony: { cols: ['#6f9a83'], every: 4, min: 9, max: 60 }, art: [greenGlass([-0.32, 0.947], 106.9, 1, [16.3, 34.8, 53.3, 72, 90.7]), greenGlass([0.32, -0.947], 101.1, 2, [6.5, 25.1, 43.6, 62.4, 81, 99.1])] },
   // Stigbergsliden below Sjömanshuset: yellow brick over a dark shop floor under orange tiles, with brown box dormers.

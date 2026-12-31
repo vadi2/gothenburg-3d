@@ -43,6 +43,8 @@ const HOLLOWS = [
 ];
 // Banks grown over with low brush, read off the city's aerial photo of 2025, without trees of their own.
 const BANKS = [
+  // Eriksberg, the strip in the middle of the street: beside and between its two straight walks
+  [-3559, 833, -3558.2, 833, -3538.8, 929, -3548.6, 929], [-3556, 826, -3546.5, 826, -3543.2, 899, -3542.6, 903], [-3543.8, 815, -3542.6, 815, -3539.8, 846, -3533.2, 925, -3535.5, 925, -3539.6, 903],
   // Vasaparken, the steep edge above the cars parked on Götabergsgatan
   [358, 966, 366, 966.5, 383, 988, 399, 1006, 412, 1023, 423, 1040, 418, 1042, 405, 1030, 392, 1015, 378, 997, 366, 984],
   // Molinsgatan, along the top of the wall below the university house
@@ -52,7 +54,8 @@ const BANKS = [
   [-1943, 143, -1931, 141, -1929, 150, -1936, 162, -1942, 172, -1947, 179, -1954, 179, -1952, 172, -1946, 162, -1942, 152],
 ];
 // Between that street and the long hall: evergreen, close and even
-const EVERGREEN = [[-1949, 200, -1941, 203.5, -1934, 196, -1927, 182, -1921, 172, -1916, 160, -1909, 145.5, -1912, 146, -1922, 161, -1932, 174, -1942, 190]];
+const EVERGREEN = [[-3291.8, 559.2, -3288, 559.4, -3283.6, 563, -3281.4, 568, -3281.4, 573.4, -3283.6, 577, -3287.2, 578, -3291.6, 575.8, -3295.2, 571.4, -3296.6, 566.6, -3295.4, 562], // the roundabout at Eriksberg
+  [-1949, 200, -1941, 203.5, -1934, 196, -1927, 182, -1921, 172, -1916, 160, -1909, 145.5, -1912, 146, -1922, 161, -1932, 174, -1942, 190]];
 // Lilac left to grow, in the cathedral's yard: along the gravel to its front, and round the church (docs/reference/landmarks-compared.md).
 const LILACS = [
   [-164, 290, -163, 285, -158, 281.5, -153.5, 284, -153.5, 291, -158, 294, -163, 294], // north of the gravel

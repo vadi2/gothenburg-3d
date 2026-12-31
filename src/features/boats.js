@@ -12,6 +12,9 @@ import { CANAL_BOATS } from '../landmarks/rosenlund-canal.js';
 import { onNewEdge } from '../landmarks/flood-wall.js';
 import { atTourBoats } from '../landmarks/moat-boat.js';
 import { inMarina } from '../landmarks/bommen-marina.js';
+import { inYachtHarbour } from '../landmarks/lindholmen-yachts.js';
+import { inOldBoats } from '../landmarks/klippan-marina.js';
+import { byFerry } from '../landmarks/majnabbe-ferry.js';
 import { byPassengerBoats } from '../landmarks/passenger-boats.js';
 import { byBooms } from '../bridges/dock-booms.js';
 import { BASIN_BERTHS, inBasin } from '../bridges/ringon-basin.js';
@@ -58,9 +61,26 @@ export default {
     // ---------- moored: static instances, rocked by the vertex shader
     const m = data.moored, colour = new THREE.Color(), WHITE = new THREE.Color('#ffffff'), ropes = [], posts = [];
     const moatSide = ctx.bridges?.moatSide ?? (() => undefined);
+    // where a small boat may lie: not among the larger ones that other files draw, and nobody moors where the parks slope down to the moat
+    const berth = (x, z) => !atTourBoats(x, z)
+      && moatSide(x, z) !== 'bank'
+      && !byBooms(x, z)
+      && !byHouseboats(x, z)
+      && !inBasin(x, z)
+      && !inMarina(x, z)
+      && !inYachtHarbour(x, z)
+      && !inOldBoats(x, z)
+      && !byPassengerBoats(x, z)
+      && !byFirstPier(x, z)
+      && !byPlanks(x, z, 9)
+      && !noBerth(x, z)
+      && !byShips(x, z)
+      && !wildShore(x, z)
+      && !byBeach(x, z)
+      && !byFerry(x, z);
     const moored = KINDS.map(({ build, size: [len, beam, top], rock, see, tints = HULL_TINTS }, k) => {
       const at = [];
-      for (let i = 0; i < m.length; i += 4) if (kindOf(m[i]) === k && !atTourBoats(m[i + 1] / 10, -m[i + 2] / 10) && moatSide(m[i + 1] / 10, -m[i + 2] / 10) !== 'bank' && !byBooms(m[i + 1] / 10, -m[i + 2] / 10) && !byHouseboats(m[i + 1] / 10, -m[i + 2] / 10) && !inBasin(m[i + 1] / 10, -m[i + 2] / 10) && !inMarina(m[i + 1] / 10, -m[i + 2] / 10) && !byPassengerBoats(m[i + 1] / 10, -m[i + 2] / 10) && !byFirstPier(m[i + 1] / 10, -m[i + 2] / 10) && !byPlanks(m[i + 1] / 10, -m[i + 2] / 10, 9) && !noBerth(m[i + 1] / 10, -m[i + 2] / 10) && !byShips(m[i + 1] / 10, -m[i + 2] / 10) && !wildShore(m[i + 1] / 10, -m[i + 2] / 10) && !byBeach(m[i + 1] / 10, -m[i + 2] / 10)) at.push(i); // nobody moors where the parks slope down to the moat
+      for (let i = 0; i < m.length; i += 4) if (kindOf(m[i]) === k && berth(m[i + 1] / 10, -m[i + 2] / 10)) at.push(i);
       const mesh = instances(build(THREE), boatMaterial(THREE, time, night, rock), at.length); // no shadows: barely visible, and they double the cost
       const boats = at.map((i) => {
         dummy.position.set(m[i + 1] / 10, level, -m[i + 2] / 10);
