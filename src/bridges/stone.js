@@ -183,8 +183,17 @@ export function clearLamps(lamps, own) {
   if (lamps) lamps.length = out;
 }
 
-/** The lamps, 3.6 m high: a stout cast-iron foot with scrolls, two arms and three tapered lanterns with green caps. */
+/** The lamps, 3.6 m high: a stout cast-iron foot with scrolls, two arms and three tapered lanterns with green caps. single: with one lantern, a little lower, on the green bridges. */
 export function addLamps(ctx, group, lamps) {
+  for (const l of lamps) l.up ??= SINGLE * POST;
+  addKind(ctx, group, lamps.filter((l) => !l.single), false); addKind(ctx, group, lamps.filter((l) => l.single), true);
+  if (!lamps.length) return;
+  let told = false; // their glow, once furniture.js has listed the others
+  ctx.onUpdate(() => { if (!told && ctx.lampHeads) { told = true; announce(ctx, lamps); } });
+}
+
+const SINGLE = 0.86; // how high those are, a share
+function addKind(ctx, group, lamps, single) {
   if (!lamps.length) return;
   const { THREE } = ctx, IRON = '#5d6d65', CAP = '#33705a', GLASS = '#efeee8', parts = [];
   const lathe = (pts, n) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), n);
@@ -200,12 +209,14 @@ export function addLamps(ctx, group, lamps) {
     parts.push([lathe([[0.17, 0.42], [0.21, 0.44], [0.2, 0.5], [0.13, 0.58], [0.06, 0.62], [0.045, 0.68], [0.02, 0.72], [0, 0.78]], 8).translate(x, y, 0), CAP]);
   };
   lantern(0, 2.76);
-  for (const s of [-1, 1]) {
+  for (const s of single ? [] : [-1, 1]) {
     const arm = new THREE.CatmullRomCurve3([[0.08, 1.75], [0.35, 1.6], [0.62, 1.68], [0.72, 1.92], [0.72, 2.08]].map(([x, y]) => new THREE.Vector3(s * x, y, 0)));
     parts.push([new THREE.TubeGeometry(arm, 12, 0.04, 6), IRON], [new THREE.TorusGeometry(0.13, 0.022, 5, 14, 5).translate(s * 0.34, 1.78, 0), IRON]);
     lantern(s * 0.72, 2.06);
   }
-  const geo = model(THREE, parts), c = geo.attributes.color.array;
+  const geo = model(THREE, parts);
+  if (single) geo.scale(SINGLE, SINGLE, SINGLE);
+  const c = geo.attributes.color.array;
   for (let i = 0; i < c.length; i++) if (c[i - (i % 3)] > 0.5) c[i] *= 4; // what shines at night: see shining()
   // (red is scaled first, so the test above still holds for green and blue)
   const cinematic = ctx.quality === 'cinematic';
@@ -214,6 +225,4 @@ export function addLamps(ctx, group, lamps) {
   lamps.forEach((l, i) => im.setMatrixAt(i, m.makeRotationY(l.rot + Math.PI / 2).setPosition(l.x, l.y, l.z)));
   im.name = 'bridge-lamps'; im.castShadow = true;
   group.add(im);
-  let told = false; // their glow, once furniture.js has listed the others
-  ctx.onUpdate(() => { if (!told && ctx.lampHeads) { told = true; announce(ctx, lamps); } });
 }

@@ -10,6 +10,7 @@ import { openPassages } from './passages.js';
 import { levelTracks } from './tram-decks.js';
 import { AS_IS, BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
 import { BOMMEN_HALF, isBommen, isResidens } from './bommen-place.js';
+import { isLevelGreen } from './old-green-place.js';
 import { isLattice } from './lattice-place.js';
 import { findHoles, STREETS } from './holes.js';
 import { levelAsphalt } from './level-asphalt.js';
@@ -27,7 +28,7 @@ export const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridlew
 export const leans = (d) => d.land && !d.rail && !PATHS.has(d.s.c) && d.s.c !== 'cycleway';
 // slope at the start, height it levels out at, and how far inland the climb starts
 const CANAL = { slope: 0.12, top: 1.8, inland: 0, reach: 40 };
-const LEVEL_GIRDER = { slope: 0.1, top: 0.35, inland: 0, reach: 40 }; // nearly level: bridges/bommen.js, residens.js
+const LEVEL_GIRDER = { slope: 0.1, top: 0.35, inland: 0, reach: 40 }; // nearly level: bridges/bommen.js, residens.js, old-green.js
 const STRAIGHT = { slope: 0.12, top: 0.12, inland: 0, reach: 40 }; // a girder from bank to bank: bridges/lattice.js
 export const PIER = { slope: 0.1, top: 0.3, inland: 0, reach: 40 };
 /** Is this deck a wooden jetty? A street, or the few metres of a cycle path that cross the corner of a quay, only lies as low as one. */
@@ -172,7 +173,7 @@ function plan({ segments, shore, ground, tracks }) {
 
   // ---------- Height profile along each deck.
   const majors = decks.filter((d) => d.major);
-  for (const d of decks) if (isLattice(d)) d.profile = STRAIGHT; else if (isBommen(d) || isResidens(d)) d.profile = LEVEL_GIRDER;
+  for (const d of decks) if (isLattice(d)) d.profile = STRAIGHT; else if (isBommen(d) || isResidens(d) || isLevelGreen(d)) d.profile = LEVEL_GIRDER;
   for (const d of decks) sampleDeck(d, majors, shore, ground);
   levelMajors(majors.filter((d) => d.profile !== HIGH));
   for (const d of majors) if (!d.line) stayOnBank(d.pts);

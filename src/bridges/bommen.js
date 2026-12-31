@@ -16,7 +16,7 @@ const LAND = 0.35;                              // m that the girders go on over
 const inTo = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
 
 /** The part of an edge that is over the water, a little longer: the quays run at a slant to the bridge, so it may begin after the deck does, or before. */
-function overWater(pts, inWater) {
+export function overWater(pts, inWater) {
   const [a, b] = [pts[0], pts[pts.length - 1]], l = Math.hypot(b.x - a.x, b.z - a.z), x = (b.x - a.x) / l, z = (b.z - a.z) / l, line = lineOf(pts);
   const at = (m) => ({ x: a.x + x * m, y: line.at(Math.min(1, Math.max(0, m / l))).y, z: a.z + z * m }), wet = (m) => inWater(a.x + x * m, a.z + z * m);
   let from = l / 2, to = l / 2;

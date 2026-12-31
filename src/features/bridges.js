@@ -61,7 +61,7 @@ import { noRailAt, railParts } from '../bridges/clear-rails.js';
 import { loosePanels } from '../bridges/loose-rails.js';
 import { CELL, overHoles } from '../bridges/holes.js';
 import { addLamps, balusterGeometry, clearLamps, drawStone, isStone } from '../bridges/stone.js';
-import { drawIron, isIron, railGeometries } from '../bridges/iron.js';
+import { GREEN as OLD_GREEN, RAIL_GREEN, drawOldGreen, isOldGreen } from '../bridges/old-green.js';
 import { drawLattice } from '../bridges/lattice.js';
 import { GREEN as BOMMEN, addBommen, drawBommen } from '../bridges/bommen.js';
 import { besideBommen, isBommen, isBranch, isResidens, nearBommen } from '../bridges/bommen-place.js';
@@ -164,8 +164,8 @@ export default {
     let lit = null;
     for (const g of list) { g.lift = /Hisingsbron/.test(g.name); for (const d of g.decks) d.group = g; }
     const inStreet = streetsBeside(segments, owned, decks);
-    const sides = [], ironSides = [], vasaSides = [], kampeSides = [], latticeSides = [], bommenSides = [], residensSides = []; // the outer edges of Kungsportsbron, Tyska bron, Vasabron, Kämpebron, the lattice bridge by Liseberg, Stora Bommens bro and Residensbron
-    for (const d of decks) if (isStone(d)) d.sides = sides; else if (isIron(d)) d.sides = ironSides; else if (isVasa(d)) d.sides = vasaSides; else if (isKampe(d)) d.sides = kampeSides; else if (isLattice(d)) d.sides = latticeSides; else if (isBommen(d)) d.sides = bommenSides; else if (isResidens(d)) d.sides = residensSides;
+    const sides = [], greenSides = [], vasaSides = [], kampeSides = [], latticeSides = [], bommenSides = [], residensSides = []; // the outer edges of Kungsportsbron, the old green bridges, Vasabron, Kämpebron, the lattice bridge by Liseberg, Stora Bommens bro and Residensbron
+    for (const d of decks) if (isStone(d)) d.sides = sides; else if (isOldGreen(d)) d.sides = greenSides; else if (isVasa(d)) d.sides = vasaSides; else if (isKampe(d)) d.sides = kampeSides; else if (isLattice(d)) d.sides = latticeSides; else if (isBommen(d)) d.sides = bommenSides; else if (isResidens(d)) d.sides = residensSides;
     taperDecks(segments, decks);
     for (const g of list) if (g.lift) for (const d of g.decks) widenBikeDeck(d);
     const cuts = besideRoads(decks.filter((d) => d.land && !d.rail && !PATHS.has(d.s.c) && d.s.c !== 'cycleway'), inStreet);
@@ -189,13 +189,9 @@ export default {
     for (const d of decks) drawLines(d, lines, deckAt, starts.get(d.s));
     for (const d of decks) if (d.land && !d.rail) closeEnds(d, structure, bars, deckAt, coveredAt);
     const old = drawStone(sides, structure);
-    clearLamps(points.street_lamp, old.lamps);
-    const iron = drawIron(ironSides, structure);
-    for (let i = 0; i < iron.lamps.length; i += 2) iron.lamps[i + 1] *= -1; // furniture.js draws them: like the map's, in dm and north
-    if (iron.lamps.length && points.street_lamp) {
-      clearLamps(points.street_lamp, ironSides.flatMap((e) => e.pts));
-      points.street_lamp.push(...iron.lamps.map((v) => Math.round(v * 10)));
-    }
+    const green = drawOldGreen(greenSides, structure, inWater), lampPosts = [...old.lamps, ...green.lamps];
+    for (const ring of green.walls) ctx.addCollider(ring, 'landmark');
+    clearLamps(points.street_lamp, lampPosts);
     drawLattice(latticeSides, structure, bars);
     const bommen = drawBommen(bommenSides, structure, inWater), residensWalls = drawResidens(residensSides, structure, bars, inWater);
     for (const { ring, kind, y } of drawMarieholmSteel(structure, steelDecks(decks), ground)) ctx.addCollider(Float64Array.from(ring), kind, y);
@@ -299,11 +295,7 @@ export default {
     instances(ctx, group, 'jetty-piles', new THREE.CylinderGeometry(0.16, 0.16, 1, 8, 1, true).translate(0, 0.5, 0), C.pile, piles, stone);
     instances(ctx, group, 'mooring-piles', new THREE.CylinderGeometry(0.28, 0.28, 1, 12).translate(0, 0.5, 0), C.mooring, moorings, stone);
     instances(ctx, group, 'bridge-balusters', balusterGeometry(THREE), '#8a7265', old.balusters);
-    addLamps(ctx, group, old.lamps);
-    const cast = railGeometries(THREE, iron.turn);
-    instances(ctx, group, 'iron-posts', cast.post, C.iron, iron.posts);
-    instances(ctx, group, 'iron-bars', cast.bar, C.iron, iron.bars);
-    instances(ctx, group, 'iron-rings', cast.ring, C.iron, iron.rings);
+    addLamps(ctx, group, lampPosts);
     const middle = kampe.places.find((p) => p.what === 'warrior');
     if (middle) instances(ctx, group, 'kampe-balusters', kampeBaluster(THREE, Math.atan2(middle.n.x, middle.n.z)), '#ffffff', kampe.balusters);
     addKampe(ctx, group, kampe.places);
@@ -430,7 +422,7 @@ function lampsOutOfWater(lamps, decks, shore, deckAt) {
 
 const C = {
   ...RAIL_COLOURS, asphalt: '#4b4e53', paving: '#a8a194', cycle: CYCLE_PAINT, red: '#6f4540', plaza: '#968b81', setts: '#968b81', steel: '#3a3530', gap: '#0d0d0d', wood: '#7d7568', plank: '#c1ad8e',
-  concrete: '#b4b3ac', pier: '#8b8a83', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', sage: '#717b72', bommen: BOMMEN, residens: RESIDENS, moss: '#5b7353', line: '#d9d9d2', earth: '#566a35',
+  concrete: '#b4b3ac', pier: '#8b8a83', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', sage: '#717b72', bommen: BOMMEN, residens: RESIDENS, 'old-green': OLD_GREEN, 'old-green-rail': RAIL_GREEN, moss: '#5b7353', line: '#d9d9d2', earth: '#566a35',
   redstone: '#8d7467', 'red-pale': '#9a8172', 'red-dark': '#7c6457', 'red-joint': '#40322b', // Kungsportsbron (../bridges/stone.js)
   cream: '#d9d8cc', 'pale-teal': '#8fb9ae', // ../bridges/marieholm-steel.js
   pylon: '#a39b91', truss: '#88bbb6', cable: '#d3e4ea', hull: '#efe9da', // the two great bridges (../bridges/great.js)
@@ -439,7 +431,7 @@ const C = {
 
 // Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
 const ROAD = 1, PATH = 2, GRANITE = 3, CONCRETE = 4, WOOD = 5, COLUMN = 6, PAINT = 7, STEEL = 8, EARTH = 9, TOWER = 10;
-const MADE_OF = { redstone: GRANITE, 'red-pale': GRANITE, 'red-dark': GRANITE, 'red-joint': GRANITE, asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, fresh: TOWER, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, bommen: PAINT, residens: PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, sand: EARTH, gravel: EARTH, gneiss: COLUMN, 'damp-gneiss': COLUMN, 'wet-gneiss': COLUMN, 'pipe-blue': PAINT, 'pale-green': PAINT, rusty: PAINT, pylon: TOWER, truss: PAINT, cream: PAINT, 'pale-teal': PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, shingle: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, 'old-rust': PAINT, chain: PAINT, alu: PAINT };
+const MADE_OF = { redstone: GRANITE, 'red-pale': GRANITE, 'red-dark': GRANITE, 'red-joint': GRANITE, asphalt: ROAD, cycle: ROAD, red: ROAD, gap: ROAD, paving: PATH, plaza: PATH, setts: PATH, granite: GRANITE, concrete: CONCRETE, fresh: TOWER, pier: CONCRETE, wood: WOOD, plank: WOOD, cast: COLUMN, iron: PAINT, white: PAINT, green: PAINT, girder: PAINT, sage: PAINT, bommen: PAINT, residens: PAINT, 'old-green': PAINT, 'old-green-rail': PAINT, moss: PAINT, steel: STEEL, rail: STEEL, earth: EARTH, turf: EARTH, sand: EARTH, gravel: EARTH, gneiss: COLUMN, 'damp-gneiss': COLUMN, 'wet-gneiss': COLUMN, 'pipe-blue': PAINT, 'pale-green': PAINT, rusty: PAINT, pylon: TOWER, truss: PAINT, cream: PAINT, 'pale-teal': PAINT, cable: PAINT, hull: PAINT, post: COLUMN, dressed: GRANITE, rubble: GRANITE, riprap: GRANITE, shingle: GRANITE, slab: CONCRETE, slip: CONCRETE, worn: CONCRETE, 'old-rust': PAINT, chain: PAINT, alu: PAINT };
 
 // Photographed walls, coping stones, concrete, what the streets are paved with, and the banks (core/materials.js); "sort" in the shader is the place in this list.
 const PHOTOS = ['granite-blocks', 'granite-slabs', 'concrete', 'asphalt-worn', 'asphalt-new', 'setts', 'lawn', 'soil', 'rubble'];
@@ -1203,7 +1195,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     for (const [side, gap, w, a, b, dry] of outer) {
       if (gap !== null || (cut && !edgeFree(cut, side, w))) continue;
       const o = side * w, h = Math.min(a.h, b.h);
-      if (d.sides) { // stone.js, iron.js or vasa.js draws this side in one go
+      if (d.sides) { // stone.js, old-green.js or vasa.js draws this side in one go
         let e = d.sides.find((k) => k.d === d && k.side === side);
         if (!e) d.sides.push((e = { d, side, pts: [edgeOf(a, o)] }));
         e.pts.push(edgeOf(b, o));

@@ -55,13 +55,21 @@ Known from the map: where they are and their shape. **Assumed**: timber up to 6.
 map has only a line, a pile every 4 m. Some are floating pontoons in reality, or have a railing. The boats beside them are made up (`pipeline/build_boats.py`).
 
 ## The old bridges in town
-Read on Swedish Wikipedia, one article per bridge; no pictures. Colours are not described there.
+Read on Swedish Wikipedia, one article per bridge; no pictures, unless it says so. Colours are not described there.
 - **Kungsportsbron**, 1901: two flat arches (segments of a circle), Bohuslän granite, balustrades with balusters, cast-iron candelabra; 45 by 23 m. The granite is [reddish brown](moat-bridge-and-vasaplatsen.md). In the game since T17's
   round 23. The lamps are off a photo of 2025; one stands where the map has each of the six.
 - **Vasabron**, 1907: girders in two spans on one pier, 18 m wide, wrought-iron railings; rebuilt 2019 with the old look. Grey-green riveted girders that deepen towards the pier, a coved edge
   with small brackets, six thin rails with pale green plaques and round medallions, a tall mast over the pier with the name on it, round-topped granite stones.
-- **Tyska bron**, 1863: iron girders in three spans, 40 by 9 m, eight lamp posts and railings of cast iron. In the game since T17's
-  round 24; the pattern of the railing and the colours are assumed.
+- **Tyska bron**, 1863: iron girders in three spans, 40 by 9 m, eight lamp posts and railings of cast iron. Read off the city's document of 2025
+  ([photos](photos.md): `canal-walls-2025`): all its iron pale green; between big pillars of granite, as high as the railing and each with a lamp of one lantern, a straight girder at the southern end and a flat arch
+  with crossed bars in the middle; the railing has a cross with a diamond over it in each panel, below a thick darker rail. The aerial photo of 2025 has the piers 15 m from the northern quay and 13 m from the southern.
+  **Built** in `src/bridges/old-green.js`, with the next four. Assumed: the northern span like the southern.
+- **Fontänbron**, at 71,41: iron, 1864, widened since, one span (Swedish Wikipedia). It is about 40 m wide: the outer edges run from 51,40 to 53,51 and from 90,27 to 93,38 (aerial photo of 2025). Nearly level. On its western side
+  (`canal-walls-2025`, p. 16) a flat green arch, crossed bars in its corners, pillars of granite with lamps, a railing with crosses only in its upper half. Assumed: the eastern side alike.
+- **Brunnsparksbron**, at 127,25: a footbridge of 1990 with four lamp posts, 5 m wide; a flat green girder, a railing like Fontänbron's with a low frame below the crosses. Before and behind it, at 112,28 and 143,19, a green beam
+  of steel lies from one quay to the other between two buttresses. In the game these lie higher, or the tour boats would not fit below.
+- **Fredsbron**, at 175,11: for people on foot, 9 m wide, lamp posts of an old model at its ends; crosses and diamonds in its railing, square stones at the corners.
+- **Palacehusets personalbro**, at 236,-8: about 3 m wide, two lamp posts. Assumed: that it looks like the others.
 - **Kämpebron**, 1925: an arch bridge, heads of warriors and lions in relief on railings and abutments. **Built** in `src/bridges/kampe.js`: one arch with a keystone, green railings, warriors, stars and lions; its pavements lie a kerb above the road.
 - **Stora Bommens bro**, "Osthyveln", the outermost bridge, at -475,83 in the game, where the canal meets the river: the city's first swing bridge, of about 1860, for the harbour railway, with
   two tracks from 1894. Its floor was replaced about 2015 and no longer turns; the old outer girders and railings stay on it as scenery. For people on foot and bikes. Read off photos of 2019 and 2025
