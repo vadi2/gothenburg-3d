@@ -1,7 +1,9 @@
 // The old stable block between Magasinsgatan and its yard: a hall in yellow plaster with small round-arched windows towards the yard, under
-// red sheet metal; a low roof with two long strips of glass behind it; and a cream range under orange tiles along the street in the south.
-// Outline from the map. South front and roofs read off an aerial photo from the south, the yard front from notes on a photo (both looked at
-// only). Guesses: the front towards Magasinsgatan beyond its height and plaster, the gates in the yard, the western wing's back.
+// red sheet metal; a sunk roof with one long roof light; a hall under a curved roof with two strips of glass; a cream range under orange tiles
+// along the street in the south; and red sheet over the western part, round a pit with machines. Outline from the map. South front read off
+// an aerial photo from the south, the yard front from notes on a photo, the roofs off the city's aerial photo of 2025 (all looked at only).
+// Guesses: the front towards Magasinsgatan beyond its height and plaster, the gates in the yard, the western wing's back, the height of the
+// sunk roof and of the curve.
 // Local frame: x along the yard front from Magasinsgatan westwards, yard front at z = 0, z out into the yard (north).
 import { paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
@@ -9,11 +11,11 @@ import { on } from './klippan-houses.js';
 import { lantern } from './masonry.js';
 
 const OCHRE = paint('#c4a67a', 'ochre'), FOOT = paint('#7e746a', 'ochre'), CREAM = paint('#d8c6a6', 'ochre'), TRIM = paint('#ddd0b8', 0), BASE = paint('#8a8d8c', 'granite');
-const SHEET = paint('#69403d', 'copper'), EDGE = paint('#4d302d', 0), TILE = paint('#a4664e', 'tile'), GREEN = paint('#7f9a88', 0), GLASS = paint('#6d7f8c', 'pane'), BAR = paint('#8f9a9e', 0);
-const SASH = paint('#6b7074', 0), DARK = paint('#33312f', 0), GATE = paint('#5d4a3c', 'wood'), IRON = paint('#282a2b', 0), POT = paint('#a3a09a', 0), VENT = paint('#61403b', 0);
+const SHEET = paint('#8a5753', 'copper'), CURVE = paint('#9c7671', 'copper'), RED = paint('#9d4f48', 'copper'), SUNK = paint('#5b5552', 'roofing'), EDGE = paint('#4d302d', 0), TILE = paint('#a4664e', 'tile'), GREEN = paint('#7f9a88', 0), GLASS = paint('#6d7f8c', 'pane'), BAR = paint('#8f9a9e', 0);
+const SASH = paint('#6b7074', 0), DARK = paint('#33312f', 0), GATE = paint('#5d4a3c', 'wood'), IRON = paint('#282a2b', 0), POT = paint('#a3a09a', 0), VENT = paint('#61403b', 0), IRON_BOX = paint('#4a4d4e', 0);
 
 const B = -1.7; // the street in the south lies this much lower than the yard
-const W = 40.25, FAR = 61, S = -45.7, MID = -16, WING = -25.5, TILES = -33.5;
+const W = 40.25, FAR = 61, S = -45.7, MID = -17.6, HALL = 36, CURVED = -25.2, WING = -25.5, TILES = -33.5;
 const OUT = [[0, 0], [-0.28, -45.6], [FAR, -45.8], [FAR + 0.1, -25.6], [40.2, -25.4], [W, 0]];
 
 /** Low roof light on a slope from (z0, y0) to (z1, y1): a box of glass with bars. */
@@ -30,7 +32,10 @@ function vent(p, x, y, z, w, h) { p.box(w, h, w * 0.8, VENT, x, y + h / 2 - 0.3,
 
 function stable(p, f, drop, ground) {
   const E = edges(OUT), [street, south, , back, side, yard] = E, NORTH = [0, 1], SOUTH = south.n;
-  const ridge = { z: -8, y: 10.3 }, eave = 6.9, flat = 8.1, tileRidge = { z: -39.6, y: 10.6 + B };
+  const ridge = { z: -8.6, y: 10.3 }, eave = 6.9, flat = 8, sunk = 6.8, tileRidge = { z: -39.6, y: 10.6 + B };
+  // The curved roof between the sunk one and the tiles, and the red one in the west, which climbs over the back of the tiles.
+  const bow = Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [CURVED + (TILES - CURVED) * t, 7.5 + 1.7 * (1 - (2 * t - 1) ** 2)]; });
+  const red = (z) => flat - 0.3 + (WING - z) * 0.06, tiled = (z) => flat - 0.75 + ((z - TILES) * (tileRidge.y - flat + 0.75)) / (tileRidge.z - TILES), RW = -35.4;
   const slope = (a, b, x0, x1, hex) => f.quad(hex, [x0, a.y, a.z], [x1, a.y, a.z], [x1, b.y, b.z], [x0, b.y, b.z], [0, 1, 0]);
 
   const foot = (q, n) => ground(q[0] + n[0] * 0.6, q[1] + n[1] * 0.6), shop = (q, n, top, w, o) => { const y = foot(q, n) + 0.55; if (top - y > 1.35) f.window(...q, ...n, y, w, Math.min(2.4, top - y), o); else f.window(...q, ...n, top - 1, 1.1, 1, { ...o, bars: [1, 0] }); };
@@ -45,7 +50,7 @@ function stable(p, f, drop, ground) {
 
   // Magasinsgatan: gables of both ranges with the low roof between them.
   const Z = (z) => -0.28 * (z / -45.6), gable = (x, zs, hex, n) => { for (let i = 0; i + 1 < zs.length; i++) f.quad(hex, [x(zs[i][0]), -drop, zs[i][0]], [x(zs[i + 1][0]), -drop, zs[i + 1][0]], [x(zs[i + 1][0]), zs[i + 1][1], zs[i + 1][0]], [x(zs[i][0]), zs[i][1], zs[i][0]], [n, 0, 0]); };
-  gable(Z, [[0, eave], [ridge.z, ridge.y], [MID, flat]], OCHRE, -1); gable(Z, [[MID, flat + 0.05], [MID - 2.9, flat + 0.08], [TILES, flat - 0.77]], OCHRE, -1); gable(Z, [[TILES, flat - 0.85], [tileRidge.z, tileRidge.y], [S + 0.1, 7.2 + B]], CREAM, -1);
+  gable(Z, [[0, eave], [ridge.z, ridge.y], [MID, flat]], OCHRE, -1); gable(Z, [[MID, sunk + 0.25], [CURVED, sunk + 0.25]], OCHRE, -1); gable(Z, bow, OCHRE, -1); gable(Z, [[TILES, flat - 0.75], [tileRidge.z, tileRidge.y], [S + 0.1, 7.2 + B]], CREAM, -1);
   const lane = (z) => { const e = street, t = (Math.abs(z) / 45.6) * e.len; return e.a[1] > e.b[1] ? on(e, t) : on(e, e.len - t); };
   const N = street.n; const plinth = (e, n) => { for (let i = 0; i < n; i++) { const q = on(e, (e.len * (i + 0.5)) / n); f.block(...q, ...e.n, e.len / n, -drop, foot(q, e.n) + 0.5, 0.05, BASE); } }; plinth(street, 12); plinth(south, 16);
   for (const z of [-2.9, -8, -13.1]) { f.window(...lane(z), ...N, 3.75, 1.3, 2, { arch: true, bar: SASH, frame: OCHRE, fw: 0.04, out: 0.01, bars: [3, 4], depth: 0.28, lit: 0.6 }); shop(lane(z), N, 2.75, 1.5, { frame: TRIM, bar: DARK, fw: 0.12, out: 0.04, bars: [1, 1], depth: 0.25, lit: 0.9 }); }
@@ -55,9 +60,9 @@ function stable(p, f, drop, ground) {
   f.drain(street, street.a[1] > street.b[1] ? 16.2 : street.len - 16.2, -drop, 7.7, { out: 0.1, hex: IRON }); lantern(p, ...((q) => [q[0], 3.1, q[1]])(lane(-10.5)), ...N);
 
   // The other walls, and the street front in the south.
-  f.block(...on(side, side.len / 2), ...side.n, side.len, -drop, flat, 0, OCHRE); f.block(...on(back, back.len / 2), ...back.n, back.len, -drop, flat - 0.35, 0, OCHRE);
+  f.block(...on(side, side.len / 2), ...side.n, side.len, -drop, eave - 0.1, 0, OCHRE); f.block(...on(back, back.len / 2), ...back.n, back.len, -drop, flat - 0.35, 0, OCHRE);
   f.row(back, 5, 4.3, 1.1, 1.6, { frame: TRIM, bar: SASH, fw: 0.1, out: 0.04, bars: [1, 2], depth: 0.2, lit: 0.5 }); f.row(side, 5, 4.3, 1.1, 1.6, { frame: TRIM, bar: SASH, fw: 0.1, out: 0.04, bars: [1, 2], depth: 0.2, lit: 0.5 });
-  const west = E[2], G = (z) => FAR + (0.1 * (z + 45.8)) / 20.2; gable(G, [[WING, flat - 0.36], [TILES, flat - 0.77]], OCHRE, 1); gable(G, [[TILES, flat - 0.85], [tileRidge.z, tileRidge.y], [S - 0.1, 7.2 + B]], CREAM, 1);
+  const west = E[2], G = (z) => FAR + (0.1 * (z + 45.8)) / 20.2; gable(G, [[WING, red(WING)], [RW, red(RW)]], OCHRE, 1); gable(G, [[RW, tiled(RW)], [tileRidge.z, tileRidge.y], [S - 0.1, 7.2 + B]], CREAM, 1);
   f.row(west, 6, 4.35 + B, 1.15, 1.7, { frame: TRIM, bar: SASH, fw: 0.12, out: 0.04, bars: [1, 1], depth: 0.2, lit: 0.5 });
   const sun = (x) => on(south, south.a[0] < south.b[0] ? x + 0.28 : south.len - x - 0.28);
   f.block(...on(south, south.len / 2), ...SOUTH, south.len, -drop, 7.2 + B, 0, CREAM); f.block(...on(south, south.len / 2), ...SOUTH, south.len, 7 + B, 7.2 + B, 0.3, GREEN);
@@ -66,26 +71,40 @@ function stable(p, f, drop, ground) {
   for (const x of [21.9, 42.7]) f.window(...sun(x), ...SOUTH, foot(sun(x), SOUTH) + 0.05, 1.1, x < 30 ? 2.9 : 2.2, { frame: TRIM, fw: 0.14, out: 0.05, glass: x < 30 ? undefined : GATE, bars: [0, 2], depth: 0.3, lit: 1 });
   for (const x of [6.6, 30, 44.6]) f.drain(south, south.a[0] < south.b[0] ? x + 0.28 : south.len - x - 0.28, -drop, 7 + B, { out: 0.1, hex: BASE });
 
-  // Roofs. North: red sheet metal with roof lights and vents.
-  const n0 = { z: 0.35, y: eave - 0.05 }, n1 = { z: MID, y: flat };
-  slope(n0, ridge, -0.25, W + 0.1, SHEET); slope(ridge, n1, -0.25, W + 0.1, SHEET); p.box(W + 0.35, 0.16, 0.3, EDGE, W / 2 - 0.05, ridge.y + 0.03, ridge.z);
+  // Roofs. North: red sheet metal with roof lights and vents, lower over the last four metres in the west.
+  const n0 = { z: 0.35, y: eave - 0.05 }, n1 = { z: MID - 0.3, y: flat - 0.08 }, k0 = { z: -4.6, y: 8.1 }, k1 = { z: WING, y: flat - 0.05 };
+  const wall = (z, y0, y1, x0, x1, hex, n) => f.quad(hex, [x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], [0, 0, n]);
+  /** Upright wall at x from height y up to a line of points [z, y]. */
+  const end = (x, y, line, hex, n) => { for (let i = 0; i + 1 < line.length; i++) f.quad(hex, [x, y, line[i][0]], [x, y, line[i + 1][0]], [x, line[i + 1][1], line[i + 1][0]], [x, line[i][1], line[i][0]], [n, 0, 0]); };
+  slope(n0, ridge, -0.25, HALL + 0.15, SHEET); slope(ridge, n1, -0.25, HALL + 0.15, SHEET); p.box(HALL + 0.4, 0.16, 0.3, EDGE, HALL / 2 - 0.05, ridge.y + 0.03, ridge.z);
+  slope(n0, k0, HALL, W + 0.1, SHEET); slope(k0, k1, HALL, W + 0.1, SHEET); end(W, eave - 0.2, [[0, eave - 0.05], [k0.z, k0.y], [WING, k1.y]], OCHRE, 1);
   f.quad(EDGE, [-0.25, eave - 0.05, 0.35], [W + 0.1, eave - 0.05, 0.35], [W + 0.1, eave - 0.27, 0.35], [-0.25, eave - 0.27, 0.35], [0, 0, 1]); f.quad(EDGE, [-0.25, eave - 0.27, 0.35], [W + 0.1, eave - 0.27, 0.35], [W + 0.1, eave - 0.27, 0], [-0.25, eave - 0.27, 0], [0, -1, 0]);
   for (const [a, b] of [[n0, ridge], [ridge, n1]]) f.quad(EDGE, [-0.27, a.y + 0.05, a.z], [-0.27, b.y + 0.05, b.z], [-0.27, b.y - 0.22, b.z], [-0.27, a.y - 0.22, a.z], [-1, 0, 0]);
-  gable(() => W, [[MID, flat], [ridge.z, ridge.y], [0, eave]], OCHRE, 1);
-  const up = (t) => [n0.z + (ridge.z - n0.z) * t, n0.y + (ridge.y - n0.y) * t], down = (t) => [ridge.z + (MID - ridge.z) * t, ridge.y + (flat - ridge.y) * t];
-  for (const [a, b] of [[5, 15], [23.5, 33.5]]) light(f, a, b, up(0.42), up(0.72), 10);
-  for (const [a, b] of [[9, 12.4], [19, 22.4], [28.4, 31.8]]) light(f, a, b, down(0.35), down(0.78), 3);
-  vent(p, 20.3, ridge.y, ridge.z, 1.3, 2.3); for (const [x, z] of [[4.6, -10.3], [8.2, -9.8], [35.4, -10.6]]) vent(p, x, ridge.y - 0.6, z, 1.2, 1.3);
-  // Middle: a step up to a long low lantern, then the flat roof with two strips of glass, over the wing as well.
-  const m0 = { z: MID, y: flat }, m1 = { z: MID - 2.6, y: flat + 0.75 }, m2 = { z: MID - 2.9, y: flat + 0.1 }, m3 = { z: TILES, y: flat - 0.75 };
-  slope(m0, m1, -0.15, W, SHEET); f.quad(SHEET, [-0.15, m1.y, m1.z], [W, m1.y, m1.z], [W, m2.y, m2.z], [-0.15, m2.y, m2.z], [0, 0.4, -1]); slope(m2, m3, -0.15, W, SHEET);
-  for (const [x, s] of [[-0.15, -1], [W, 1]]) f.quad(OCHRE, [x, flat - 0.4, MID], [x, m1.y, m1.z], [x, m2.y, m2.z], [x, flat - 0.4, m2.z], [s, 0, 0]);
-  const low = (z) => m2.y + ((m3.y - m2.y) * (z - m2.z)) / (m3.z - m2.z), w0 = { z: WING + 0.2, y: low(WING) }; slope(w0, m3, W, FAR + 0.2, SHEET);
-  f.quad(EDGE, [-0.17, m2.y + 0.05, m2.z], [-0.17, m3.y + 0.05, m3.z], [-0.17, m3.y - 0.25, m3.z], [-0.17, m2.y - 0.25, m2.z], [-1, 0, 0]);
-  for (const [a, b] of [[8.5, 19.5], [20.2, 31.2]]) light(f, a, b, [-22.3, low(-22.3)], [-27.2, low(-27.2)], 22, 0.45);
-  vent(p, 33, low(-24), -24, 1.9, 1.7); for (const x of [10.2, 16.4, 22]) vent(p, x, flat + 0.5, MID - 1.2, 1.1, 0.95);
+  end(HALL, eave - 0.2, [[0, eave - 0.05], [ridge.z, ridge.y - 0.03], [MID, flat - 0.03]], OCHRE, 1); wall(MID, sunk - 0.1, flat, 0, HALL, OCHRE, -1); wall(n1.z, n1.y - 0.2, n1.y + 0.02, -0.25, HALL + 0.15, EDGE, -1);
+  const up = (t) => [n0.z + (ridge.z - n0.z) * t, n0.y + (ridge.y - n0.y) * t], down = (t) => [ridge.z + (n1.z - ridge.z) * t, ridge.y + (n1.y - ridge.y) * t];
+  for (const x of [10.4, 21.2]) { light(f, x, x + 5.4, up(0.78), up(0.99), 6, 0.36); light(f, x, x + 5.4, down(0.01), down(0.2), 6, 0.36); }
+  for (const x of [9.4, 19, 28.7]) { light(f, x, x + 2.2, up(0.3), up(0.58), 2); light(f, x, x + 2.2, down(0.4), down(0.68), 2); }
+  vent(p, 18.4, ridge.y, ridge.z + 0.6, 1.1, 1.7); for (const x of [4, 7.8]) vent(p, x, ridge.y - 0.75, -11.6, 1.2, 1.1);
+  for (let i = 0; i < 4; i++) { p.box(1.1, 1.15, 1.3, IRON_BOX, 22.2 + i * 1.35, flat + 0.85, -15.6); p.box(0.8, 0.05, 0.8, POT, 22.2 + i * 1.35, flat + 1.45, -15.6); }
+  for (const [z, d] of [[-9, 2.4], [-13.5, 2.6]]) light(f, 37.2, 39.2, [z, 8.09], [z - d, 8.07], 2);
+  // The sunk roof with its long roof light.
+  slope({ z: MID, y: sunk }, { z: CURVED, y: sunk }, 0, HALL, SUNK); f.quad(EDGE, [-0.05, sunk + 0.27, MID], [0.25, sunk + 0.27, MID], [0.25, sunk + 0.27, CURVED], [-0.05, sunk + 0.27, CURVED], [0, 1, 0]); end(0.25, sunk, [[MID, sunk + 0.27], [CURVED, sunk + 0.27]], EDGE, 1);
+  end(HALL, sunk, [[MID, k1.y], [CURVED, k1.y]], OCHRE, -1); light(f, 9, 31.4, [-20.2, sunk + 0.1], [-22.7, sunk + 0.1], 18, 0.4);
+  // The curved roof with two strips of glass south of its crown, and small vents along its northern edge.
+  for (let i = 0; i + 1 < bow.length; i++) { const [a, b] = [bow[i], bow[i + 1]]; f.quad(CURVE, [-0.2, a[1] + 0.05, a[0]], [HALL + 0.1, a[1] + 0.05, a[0]], [HALL + 0.1, b[1] + 0.05, b[0]], [-0.2, b[1] + 0.05, b[0]], [0, a[0] - b[0], b[1] - a[1]]); f.quad(EDGE, [-0.22, a[1] - 0.18, a[0]], [-0.22, b[1] - 0.18, b[0]], [-0.22, b[1] + 0.08, b[0]], [-0.22, a[1] + 0.08, a[0]], [-1, 0, 0]); }
+  end(HALL, sunk, bow, OCHRE, 1); wall(CURVED, sunk - 0.1, 7.56, 0, HALL, OCHRE, 1); wall(TILES, 7, 7.56, 0, HALL, OCHRE, -1);
+  for (const [a, b] of [[9.3, 19.9], [20.6, 31.4]]) light(f, a, b, [bow[5][0], bow[5][1] + 0.05], [bow[6][0] - 0.3, bow[6][1] - 0.02], 20, 0.3);
+  for (const x of [10.5, 17.6, 24.6, 27.8]) vent(p, x, bow[1][1] + 0.1, bow[1][0], 0.7, 0.9);
+  // West: red sheet that climbs over the back of the tiles, cut off askew at the western end; roof lights, and a pit with machines.
+  const R = (x, z) => [x, red(z), z], far = -38, X = FAR + 0.2, face = (a, b, n) => f.quad(EDGE, [a[0], tiled(a[1]) - 0.1, a[1]], [b[0], tiled(b[1]) - 0.1, b[1]], [b[0], red(b[1]) + 0.02, b[1]], [a[0], red(a[1]) + 0.02, a[1]], n);
+  const pit = [38.4, 44.4, -28.7, -33.4], [x0, x1, za, zb] = pit, bed = 7.05;
+  for (const [a, b, c, d] of [[HALL, X, WING + 0.2, za], [HALL, x0, za, zb], [x1, X, za, zb], [HALL, X, zb, RW]]) f.quad(RED, R(a, c), R(b, c), R(b, d), R(a, d), [0, 1, 0]);
+  f.quad(RED, R(HALL, RW), R(X, RW), R(52, far), R(HALL, far), [0, 1, 0]); face([X, RW], [52, far], [-2.6, 0, -9.2]); face([HALL, far], [52, far], [0, 0, -1]); face([HALL, TILES], [HALL, far], [-1, 0, 0]);
+  f.quad(DARK, [x0, bed, za], [x1, bed, za], [x1, bed, zb], [x0, bed, zb], [0, 1, 0]); for (const [x, n] of [[x0, 1], [x1, -1]]) end(x, bed, [[za, red(za)], [zb, red(zb)]], EDGE, n); wall(za, bed, red(za), x0, x1, EDGE, -1); wall(zb, bed, red(zb), x0, x1, EDGE, 1);
+  for (const [x, z, w, d, h] of [[39.9, -30, 1.8, 1.6, 1.3], [42.6, -29.9, 2.2, 1.4, 1.1], [40.6, -32.2, 2.6, 1.2, 1.5], [43.2, -32.1, 1.2, 1.4, 0.9]]) p.box(w, h, d, POT, x, bed + h / 2, z);
+  for (const [a, b, c, d] of [[47, 50.6, -28, -31.6], [53.6, 55.9, -29.4, -33.2], [46.4, 50, -35.2, -37], [37.6, 40.8, -35.4, -37.2]]) light(f, a, b, [c, red(c)], [d, red(d)], 3);
   // South: orange tiles with a green sheet edge at the gable.
-  const t0 = { z: S - 0.35, y: 7.15 + B }, t1 = { z: TILES, y: flat - 0.85 };
+  const t0 = { z: S - 0.35, y: 7.15 + B }, t1 = { z: TILES, y: flat - 0.75 };
   slope(t0, tileRidge, 1, FAR - 0.6, TILE); slope(tileRidge, t1, 1, FAR - 0.6, TILE); p.limb([1, tileRidge.y, tileRidge.z], [FAR - 0.6, tileRidge.y, tileRidge.z], 0.16, 0.16, TILE, 6);
   for (const [a, b] of [[-0.5, 1], [FAR - 0.6, FAR + 0.35]]) { slope(t0, tileRidge, a, b, GREEN); slope(tileRidge, t1, a, b, GREEN); }
   f.quad(GREEN, [-0.5, 7.15 + B, S - 0.35], [FAR + 0.35, 7.15 + B, S - 0.35], [FAR + 0.35, 6.98 + B, S - 0.35], [-0.5, 6.98 + B, S - 0.35], [0, 0, -1]);

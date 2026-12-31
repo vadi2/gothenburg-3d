@@ -1,10 +1,10 @@
 // Oscar Fredriks kyrka, 1893, Helgo Zettervall: striped red brick, a gable over every bay, light green copper on the small roofs and
-// a tall, nearly black spire. The tower stands beside the choir, at the north-east corner. Walls after the map's outline and the
+// a tall spire of grey-green copper, and a slim turret on the ridge in new, still brown copper. The tower stands beside the choir, at the north-east corner. Walls after the map's outline and the
 // church's own plan, heights and roofs read off photographs; +x is east, y = 0 the ground at the west door.
 import { C, KIND, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
-const GREEN = paint('#8ab3ab', 'copper'), DARK = paint('#495356', 'copper'), SLATE = paint('#4a4f53', 'slate'), PATTERN = paint('#77796f', 'slate');
+const GREEN = paint('#8ab3ab', 'copper'), DARK = paint('#67766f', 'copper'), BROWN = paint('#877d74', 'copper'), SLATE = paint('#4a4f53', 'slate'), PATTERN = paint('#77796f', 'slate');
 const RED = paint('#98705a', KIND.brick + 160), MOULD = paint('#5f3c33', 'brick'), SAND = paint('#d2c19c', 'step'), GRANITE = paint('#a8a396', 'granite');
 const DOOR = paint('#44301f', 'wood'), LOUVRE = paint('#2a2d2b', 'wood'), DIAL = paint('#dfe0d9', 'smooth'), IRON = '#4d5552';
 
@@ -46,11 +46,11 @@ function buttress(p, f, x, z, nx, nz, w, d, y1, top = 0) {
 function build(p, f, drop) {
   const wall = (r, eave, line = true) => { f.band(r, -drop, FOOT, 0.22, GRANITE); f.walls(r, FOOT, eave, RED); f.band(r, 1.9, 2.15, 0.12, SAND); if (line) f.band(r, eave - 0.3, eave, 0.22, GREEN); };
   nave(p, f, wall); transept(p, f, wall); choir(p, f, wall, drop); tower(p, f, drop); west(p, f, drop);
-  // Turret over the crossing: a flared foot, an open lantern and a needle, all light green.
+  // Turret over the crossing: a flared foot, an open lantern and a needle: mint green until 2017, new and brown since 2021.
   const x = 4.2, y = RIDGE - 1.2;
-  p.cyl(1.15, 1.75, 2.6, 8, GREEN, x, y + 1.3, MID); p.cyl(1.35, 1.35, 0.3, 8, GREEN, x, y + 2.7, MID); p.cyl(0.62, 0.62, 3.2, 8, C.dark, x, y + 4.4, MID); p.cyl(1.4, 1.2, 0.35, 8, GREEN, x, y + 6.1, MID);
-  for (let i = 0; i < 8; i++) { const a = ((i + 0.5) / 8) * Math.PI * 2; p.box(0.2, 3.2, 0.2, GREEN, x + Math.cos(a) * 1.08, y + 4.4, MID + Math.sin(a) * 1.08); }
-  p.cyl(0.05, 1.3, 12, 8, GREEN, x, y + 12.2, MID); p.ball(0.2, C.gold, x, y + 18.2, MID); finial(p, x, y + 18.1, MID, 1, C.gold);
+  p.cyl(1.15, 1.75, 2.6, 8, BROWN, x, y + 1.3, MID); p.cyl(1.35, 1.35, 0.3, 8, BROWN, x, y + 2.7, MID); p.cyl(0.62, 0.62, 3.2, 8, C.dark, x, y + 4.4, MID); p.cyl(1.4, 1.2, 0.35, 8, BROWN, x, y + 6.1, MID);
+  for (let i = 0; i < 8; i++) { const a = ((i + 0.5) / 8) * Math.PI * 2; p.box(0.2, 3.2, 0.2, BROWN, x + Math.cos(a) * 1.08, y + 4.4, MID + Math.sin(a) * 1.08); }
+  p.cyl(0.05, 1.3, 12, 8, BROWN, x, y + 12.2, MID); p.ball(0.2, C.gold, x, y + 18.2, MID); finial(p, x, y + 18.1, MID, 1, C.gold);
 }
 
 function nave(p, f, wall) {
