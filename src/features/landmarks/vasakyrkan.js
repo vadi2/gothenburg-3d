@@ -6,7 +6,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { LIT, UNLIT, at, edges, rect, wall } from './facade.js';
 
 const STONE = paint('#978f88', 'rubble'), DRESSED = paint('#8b847e', 'ochre'), SHADE = paint('#665f5a', 'ochre');
-const GREEN = paint('#7b9a8e', 'copper'), NEWER = paint('#68777a', 'copper'), PIPE = paint('#628879', 0);
+const GREEN = paint('#7b9a8e', 'copper'), NEWER = paint('#68777a', 'copper'), NEWEST = paint('#79696c', 'copper'), PIPE = paint('#628879', 0);
 const DOOR = paint('#4a3423', 'wood'), LOUVRE = paint('#2d3130', 'wood'), DEEP = paint('#191a1a', 0);
 
 export default [
@@ -114,11 +114,11 @@ function nave(p, f, drop, block) {
   f.quad(DRESSED, [X0, EAVE - lip * k, NORTH - lip], [CHOIR, EAVE - lip * k, NORTH - lip], [CHOIR, EAVE - lip * k, NORTH], [X0, EAVE - lip * k, NORTH], [0, -1, 0]);
   p.box(CHOIR - X0 - 0.8, 0.16, 0.3, PIPE, (X0 + CHOIR) / 2, RIDGE + 0.04, MID);
   for (let i = 0; i < 8; i++) for (const t of [0.22, 0.72]) p.box(0.3, 0.22, 0.3, SHADE, -11 + i * 3 + (t > 0.5 ? 1.5 : 0), RIDGE - rake * t + 0.05, MID - (MID - NORTH) * t); // small vents
-  // Choir: a little lower, crossed by a roof with a tall gable to the north, above the vestry.
+  // Choir: a little lower, crossed by a roof with a tall gable to the north, above the vestry. Its sheet is pinkish brown on the aerial photos.
   const cx = (CHOIR + X1) / 2, half = (X1 - CHOIR) / 2, zn = NORTH - 0.6;
-  f.quad(NEWER, [CHOIR, EAVE - 0.4, SOUTH + 0.35], [X1 - 0.4, EAVE - 0.4, SOUTH + 0.35], [X1 - 0.4, RIDGE - 0.6, MID], [CHOIR, RIDGE - 0.6, MID], UP);
+  f.quad(NEWEST, [CHOIR, EAVE - 0.4, SOUTH + 0.35], [X1 - 0.4, EAVE - 0.4, SOUTH + 0.35], [X1 - 0.4, RIDGE - 0.6, MID], [CHOIR, RIDGE - 0.6, MID], UP);
   f.quad(DRESSED, [CHOIR, EAVE - 0.4, SOUTH], [X1 - 0.4, EAVE - 0.4, SOUTH], [X1 - 0.4, EAVE - 0.4, SOUTH + 0.35], [CHOIR, EAVE - 0.4, SOUTH + 0.35], [0, -1, 0]);
-  f.quad(NEWER, [CHOIR, EAVE, NORTH], [X1 - 0.4, EAVE, NORTH], [X1 - 0.4, RIDGE - 0.6, MID], [CHOIR, RIDGE - 0.6, MID], UP);
+  f.quad(NEWEST, [CHOIR, EAVE, NORTH], [X1 - 0.4, EAVE, NORTH], [X1 - 0.4, RIDGE - 0.6, MID], [CHOIR, RIDGE - 0.6, MID], UP);
   for (const s of [-1, 1]) {
     f.quad(GREEN, [cx + s * (half + 0.1), 17.5, zn + 0.4], [cx, 23, zn + 0.4], [cx, 23, MID], [cx + s * (half + 0.1), 17.5, MID], [s, 1, 0]);
     f.quad(STONE, [cx + s * half, EAVE - 8, zn], [cx + s * half, EAVE - 8, NORTH + 3], [cx + s * half, 17.6, NORTH + 3], [cx + s * half, 17.6, zn], [s, 0, 0]);
@@ -143,11 +143,15 @@ function southSide(p, f, drop, foot) {
   f.quad(DRESSED, [W, y - 0.1, z2], [E, y - 0.1, z2], [E, y - 0.1, z2 + 0.3], [W, y - 0.1, z2 + 0.3], [0, -1, 0]);
   frieze(f, south(z1, W, E), eave - 0.1);
   f.quad(GREEN, [W, eave - 0.3, z1 + 0.3], [E, eave - 0.3, z1 + 0.3], [E, EAVE, SOUTH], [W, EAVE, SOUTH], UP);
+  // Newer sheet in the valley between the first two cross roofs, from the eave to just behind their tops; it lies 4 cm over the old.
+  const [v0, v1] = [(bays[0] + bays[1]) / 2, (bays[1] + bays[2]) / 2], y2 = 17.4, zv = MID + ((RIDGE - y2) * (SOUTH - MID)) / (RIDGE - EAVE), on = 0.04;
+  f.tri(NEWER, [bays[1], eave - 0.3 + on, z1 + 0.3], [v1, EAVE + on, SOUTH], [v0, EAVE + on, SOUTH], UP);
+  f.quad(NEWER, [v0, EAVE + on, SOUTH], [v1, EAVE + on, SOUTH], [v1, y2 + on, zv], [v0, y2 + on, zv], UP);
   f.quad(DRESSED, [W, eave - 0.3, z1 + 0.3], [E, eave - 0.3, z1 + 0.3], [E, eave - 0.3, z1], [W, eave - 0.3, z1], [0, -1, 0]);
   for (let i = 0; i < 3; i++) {
     const a = bays[i], b = bays[i + 1], m = (a + b) / 2, top = [m, 19.6, 11.6], e0 = eave - 0.3, z = z1 + 0.3;
     f.tri(GREEN, [a, e0, z], [b, e0, z], top, [0, 1, 1]);
-    f.tri(GREEN, [a, e0, z], [a, e0, 5], top, [-1, 1, 0]); f.tri(GREEN, [b, e0, z], [b, e0, 5], top, [1, 1, 0]);
+    f.tri(i === 1 ? NEWER : GREEN, [a, e0, z], [a, e0, 5], top, [-1, 1, 0]); f.tri(i === 0 ? NEWER : GREEN, [b, e0, z], [b, e0, 5], top, [1, 1, 0])
     f.tri(GREEN, [a, e0, 5], [b, e0, 5], top, [0, 1, -1]);
     p.cyl(0.03, 0.09, 1, 6, PIPE, m, 20, 11.6);
     pair(f, south(z1, a, b), 7.3, 1, 2.8, 1.3, { ...WINDOW, bars: [1, 2] });
