@@ -9,6 +9,7 @@ import { bikeGeo } from './street-details.js';
 import { bikeFine, lowBikeFine } from './street-models-fine.js';
 import { placeDoorThings } from '../yards/doors.js';
 import { KVILLERED_PERGOLAS } from '../yards/kvillered-courts.js';
+import { FOGELBERG_PICNICS } from '../yards/fogelberg-park.js';
 import { PARK_PICNICS, PARK_PERGOLAS, PARK_SETTINGS } from '../yards/park-tables.js';
 import { stand, bench, bin, carpets, shed, slab, picnic, setting, grill, pergola, SHEDS } from '../yards/door-models.js';
 
@@ -88,7 +89,7 @@ export default {
     function* prepare() {
       const things = yield* placeDoorThings(ctx), c = new THREE.Color();
       things.pergola.push(...KVILLERED_PERGOLAS.map((p, i) => ({ ...p, wood: (Math.floor(i / 4) * 0.4 + 0.1) % 1 })), ...PARK_PERGOLAS);
-      things.picnic.push(...PARK_PICNICS);
+      things.picnic.push(...PARK_PICNICS, ...FOGELBERG_PICNICS);
       things.setting = PARK_SETTINGS;
       for (const b of things.bike) { b.tint = c.set(b.paint).toArray(); }
       for (const b of [...things.picnic, ...things.pergola]) b.tint = c.set(b.paint ?? WOOD[Math.floor(b.wood * 0.999 * WOOD.length)]).toArray();
