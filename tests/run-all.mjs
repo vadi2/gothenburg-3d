@@ -6,7 +6,7 @@
 // Did all tests pass here on an earlier commit, and has only main been merged in since? Then a short run is enough (lib/short-run.mjs says when,
 // and which tests): on main all of them run again. --all runs them all the same.
 // Does the branch only change houses, yards and data of the city? Then the tests of the controls, the sound, the page and mostly the loading screen are left out (lib/house-run.mjs). Again: on main all run, and --all runs them here.
-// --machine=1, 2 and 3 together run every test once: CI does all three at the same time, on three machines. With --machine, --only or --slow, build first (npm run build).
+// --machine=1 to 5 together run every test once: CI does all five at the same time, on five machines. With --machine, --only or --slow, build first (npm run build).
 // A few tests failed? Each runs once more, alone, when the others are done (lib/second-chance.mjs says which). If it passes, that counts, and it is named at the end as unstable. (Not with --slow, nor by hand with --only or --machine.)
 // --slow: the tests that open the game themselves, with a browser as slow as GitHub's worst (lib/slow-machine.mjs). slow-tests.yml does this every night, so no pull request waits for it.
 import { execFileSync, spawn } from 'node:child_process';
@@ -18,7 +18,7 @@ import { pathToFileURL } from 'node:url';
 import { keepBaked } from '../scripts/keep-baked.mjs';
 import { freeMemory } from './lib/memory.mjs';
 import { houseRun } from './lib/house-run.mjs';
-import { NEAR } from './lib/near.mjs';
+import { atLimit, NEAR } from './lib/near.mjs';
 import { secondChance, why } from './lib/second-chance.mjs';
 import { gitIn, next, shortRun } from './lib/short-run.mjs';
 
@@ -56,7 +56,7 @@ const out = resolve(args.find((a) => !a.startsWith('--')) || 'test-results');
 const jobs = Number(option('jobs') ?? 3); // more would slow down software rendering until tests time out
 if (!Number.isInteger(jobs) || jobs < 1) { console.error('--jobs is a whole number from 1'); process.exit(1); }
 const only = option('only')?.split(','), machine = option('machine'), slow = args.includes('--slow');
-if (machine && !['1', '2', '3'].includes(machine)) { console.error('--machine is 1, 2 or 3'); process.exit(1); }
+if (machine && !/^[1-5]$/.test(machine)) { console.error('--machine is a number from 1 to 5'); process.exit(1); }
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim();
 const full = !machine && !only && !slow, repo = gitIn(process.cwd());
 let commit, main, passes = [], passesFile; // the full passes on this machine
@@ -92,10 +92,15 @@ const needs = new Map(readdirSync('tests').filter((f) => f.endsWith('.mjs') && f
 }));
 const seconds = (t) => needs.get(t).s;
 const memory = (t) => needs.get(t).gb ?? (says(/playwright|-page\.mjs/)(t) ? LITTLE : WITHOUT_BROWSER);
-// So that the three machines of CI take about as long. What counts are the tests of 6 GB and more, for they run one after another: those on a shared city are on the first
-// two, each with a city of its own, and the third has those that load one themselves: loading and cinematic. The others fill the first two up, and what is not named here is on the third.
-const SECOND = ['bike-share-docks', 'city-sense', 'cyclists', 'queues', 'live-card', 'ride-feel', 'lamp-programs', 'wet-streets'];
-const machineOf = (t) => (SECOND.includes(t) ? '2' : SHARE.includes(t) || ['map', 'houses-drawn'].includes(t) ? '1' : '3');
+// So that the five machines of CI take about as long. The first three have a shared city each, on which its tests run one after another; the others fill them up. The last two have the tests that load
+// a city themselves for minutes, one after another too. Not named here: a test on a shared city is on the first machine, any other on the fifth.
+const MACHINES = {
+  1: ['walk', 'skyline', 'wet-streets', 'webgpu-start', 'later', 'audio-ride'],
+  2: ['bike-share-docks', 'city-sense', 'cyclists', 'live-card', 'ride-feel', 'lamp-programs'],
+  3: ['closed-streets', 'queues', 'light-on-the-ground', 'ride-memory', 'people-meet', 'cars-and-trams', 'people-lights', 'people-posts', 'houses-drawn', 'map'],
+  4: ['loading', 'cinematic', 'ferry-ride', 'histories', 'language', 'touch-controls', 'keyboard'],
+};
+const machineOf = (t) => Object.keys(MACHINES).find((m) => MACHINES[m].includes(t)) ?? (SHARE.includes(t) ? '1' : '5');
 let tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4))
   .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)) && (!machine || machineOf(t) === machine) && (!slow || only || (!SHARE.includes(t) && says(/\.launch\(|(quality|loading)-page\.mjs/)(t))));
 if (slow && tests.some((t) => SHARE.includes(t))) { console.error('--slow is not for tests on the shared city: they step the game themselves, however long a picture takes'); process.exit(1); }
@@ -257,7 +262,8 @@ if (process.env.GITHUB_STEP_SUMMARY) {
 // A test without a result, or with one for only some of its parts, has not passed.
 const passed = tests.filter((t) => results.filter((r) => r.test === t && r.ok).length === (PARTS[t] ?? 1)), failed = tests.filter((t) => !passed.includes(t));
 // Read by the workflow's report jobs.
-if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed${machine ? `_${machine}` : ''}=${passed.join(' ')}\nunstable${machine ? `_${machine}` : ''}=${unstable.join(' | ')}\nfailed=${results.filter((r) => !r.ok).map((r) => `${r.name}: ${r.why}`).join(' | ')}\n`);
+const onMachine = machine ? `_${machine}` : '';
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed${onMachine}=${passed.join(' ')}\nnear${onMachine}=${results.flatMap((r) => r.near.filter(atLimit).map((n) => `${r.test}: ${n}`)).join(' | ')}\nunstable${onMachine}=${unstable.join(' | ')}\nfailed=${results.filter((r) => !r.ok).map((r) => `${r.name}: ${r.why}`).join(' | ')}\n`);
 if (process.env.GITHUB_ACTIONS) for (const r of results.filter((x) => !x.ok)) console.log(`::error title=Test ${r.name} failed::${r.why}`);
 if (unstable.length) console.log(`\nUnstable: failed, and passed when they ran again alone. Something in them depends on luck or on how fast the machine is:\n  ${unstable.join('\n  ')}`);
 if (least >= 0) console.log(`Least memory free: ${least.toFixed(1)} GB`);

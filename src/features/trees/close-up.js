@@ -20,6 +20,7 @@ const SHAPE = [
   { seed: 173, crown: [7.25, 2.6, 2.75], stem: [0.125, 9.3], limbs: [4.3, 9.1, 15], rise: 1.15, clusters: 135, card: [1.2, 1.8], bend: 0.12, lean: 0.075, droop: 0.12, limb: 0.5, gaps: 0.32, fork: 0.35, lobes: 9, down: 1.7, tufts: 0.9 },
 ];
 export const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
+export const LIMB = -3, SEAM = -Math.PI / 2; // see closeGeometry(); the bark of a limb meets on its upper side
 export const TOP = [9.95, 11.2, 11.6]; // m, height at size 1
 export const BIRCHES = 0.26;             // the share of birches among the leafy trees that are filled in
 /** How many different trees there are, and the species (colours, and the row of leaves where SHAPE has no leaf) of each. */
@@ -40,7 +41,8 @@ const stemOf = ({ bend, lean = 0, seed }) => `(vec2(${lean.toFixed(3)} * positio
 export const PINE_STEM = stemOf(SHAPE[6]), WOODLAND_STEM = stemOf(SHAPE[7]);
 
 /**
- * Non-indexed geometry of shape no. shape, see SHAPE and SPECIES. aUv points into public/cinematic/leaves.webp, or is (-1, 0) on bark.
+ * Non-indexed geometry of shape no. shape, see SHAPE and SPECIES. aUv points into public/cinematic/leaves.webp, is (-1, 0) on the bark of a stem,
+ * and on a limb (LIMB - metres around it, metres along it): there trees.js lays the bark out by it.
  * aOut is the direction a leaf card lies in from the crown's middle, zero on bark.
  * color holds the baked shade (dark inside and below the crown); trees.js multiplies in the leaf or bark colour.
  */
@@ -53,20 +55,26 @@ export function closeGeometry(THREE, shape) {
 
   /** egg: by how much the crown is wider at its foot than in its middle, and narrower at its top. h: -1..1 */
   const girth = (h) => 1 - egg * Math.max(-1, Math.min(1, h));
-  /** Tapering tube through points; radii per point. */
-  function tube(points, radii, sides) {
+  const limbs = []; // for growWood(): { from, to, r, along }
+  /** Tapering tube through points; radii per point. limb: not the stem. */
+  function tube(points, radii, sides, limb = true) {
+    const lengths = points.map(() => 0);
+    for (let i = 1; i < points.length; i++) {
+      lengths[i] = lengths[i - 1] + points[i].distanceTo(points[i - 1]);
+      if (limb) limbs.push({ from: points[i - 1], to: points[i], r: radii[0], along: lengths[i - 1] });
+    }
     const rings = points.map((p, i) => {
       const along = V(0, 0, 0).subVectors(points[Math.min(i + 1, points.length - 1)], points[Math.max(i - 1, 0)]).normalize();
       const side = Math.abs(along.y) > 0.9 ? V(1, 0, 0) : V(0, 1, 0), a = V(0, 0, 0).crossVectors(along, side).normalize(), b = V(0, 0, 0).crossVectors(along, a);
       return Array.from({ length: sides + 1 }, (_, k) => {
-        const t = (k / sides) * Math.PI * 2, n = a.clone().multiplyScalar(Math.cos(t)).addScaledVector(b, Math.sin(t));
-        return [p.clone().addScaledVector(n, radii[i]), n];
+        const t = (k / sides) * Math.PI * 2 + (limb ? SEAM : 0), n = a.clone().multiplyScalar(Math.cos(t)).addScaledVector(b, Math.sin(t));
+        return [p.clone().addScaledVector(n, radii[i]), n, ...(limb ? [LIMB - (k / sides) * Math.PI * 2 * radii[0], lengths[i]] : [-1, 0])];
       });
     });
     const shade = (p) => 0.95 - 0.35 * inside(p);
     for (let i = 0; i + 1 < rings.length; i++) for (let k = 0; k < sides; k++) {
       const [a, b, c, d] = [rings[i][k], rings[i + 1][k], rings[i + 1][k + 1], rings[i][k + 1]];
-      for (const [p, n] of [a, b, c, a, c, d]) push(p, n, shade(p), -1, 0);
+      for (const [p, n, u, v] of [a, b, c, a, c, d]) push(p, n, shade(p), u, v);
     }
   }
   /** 1 in the middle of the crown, 0 at its edge and outside. */
@@ -75,7 +83,7 @@ export function closeGeometry(THREE, shape) {
   // Stem: leans and bends a little, flares at the foot.
   const stem = (y) => V(lean * y + bend * Math.sin(y * 0.55 + seed), y, bend * Math.sin(y * 0.43 + seed * 2)).sub(V(bend * Math.sin(seed), 0, bend * Math.sin(seed * 2)));
   const heights = [0, 0.35, 1.2, 2.6, 4.2, 6, top];
-  tube(heights.map(stem), heights.map((y) => (y ? thick * (1 - 0.88 * (y / top) ** 0.9) : thick * 1.45)), 9);
+  tube(heights.map(stem), heights.map((y) => (y ? thick * (1 - 0.88 * (y / top) ** 0.9) : thick * 1.45)), 9, false);
 
   // Limbs spiral up the stem; each forks into twigs. Their ends carry the leaves.
   const ends = [];
@@ -135,7 +143,35 @@ export function closeGeometry(THREE, shape) {
       }
     }
   }
-  return build(THREE, { pos, nor, col, uv, facing });
+  return Object.assign(build(THREE, { pos, nor, col, uv, facing }), { limbs });
+}
+
+/** Lays bark round limbs that came without: gives aUv for a triangle of points on one of them, see closeGeometry(). */
+function barkOn(THREE, limbs) {
+  const way = new THREE.Vector3(), side = new THREE.Vector3(), down = new THREE.Vector3(), off = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  const frames = limbs.map(({ from, to, r, along }) => {
+    const long = way.subVectors(to, from).length();
+    way.normalize(); side.crossVectors(way, up).normalize(); down.crossVectors(way, side);
+    return { from, way: way.clone(), side: side.clone(), down: down.clone(), long, r, along };
+  });
+  return (corners) => {
+    const x = (corners[0].x + corners[1].x + corners[2].x) / 3, y = (corners[0].y + corners[1].y + corners[2].y) / 3, z = (corners[0].z + corners[1].z + corners[2].z) / 3;
+    let best = Infinity, on;
+    for (const f of frames) {
+      const dx = x - f.from.x, dy = y - f.from.y, dz = z - f.from.z, t = Math.max(0, Math.min(f.long, dx * f.way.x + dy * f.way.y + dz * f.way.z));
+      const d = (dx - t * f.way.x) ** 2 + (dy - t * f.way.y) ** 2 + (dz - t * f.way.z) ** 2;
+      if (d < best) { best = d; on = f; }
+    }
+    let first;
+    return corners.map((p) => {
+      off.subVectors(p, on.from);
+      let a = Math.atan2(off.dot(on.down), off.dot(on.side)) - SEAM;
+      if (a < 0) a += 2 * Math.PI;
+      first ??= a;
+      a -= Math.round((a - first) / (2 * Math.PI)) * 2 * Math.PI; // no triangle spans the seam
+      return [LIMB - (a + Math.PI) * on.r, on.along + off.dot(on.way)];
+    });
+  };
 }
 
 /**
@@ -144,6 +180,7 @@ export function closeGeometry(THREE, shape) {
  */
 export function growWood(THREE, geometry, shape, gltf) {
   const { crown: [cy, rx, ry] } = SHAPE[shape], old = geometry.attributes, leaves = old.aUv.array.findIndex((u, i) => i % 2 === 0 && u < 0) / 2;
+  const barkAt = barkOn(THREE, geometry.limbs), STEM = 0.4, ROOTS = 2; // m from the axis, and up: nearer in and lower down it is the stem
   const wood = { position: [], normal: [], color: [], aUv: [], aOut: [] }, v = new THREE.Vector3(), turn = new THREE.Matrix3();
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.getObjectByName('lod0').traverse((o) => {
@@ -153,9 +190,13 @@ export function growWood(THREE, geometry, shape, gltf) {
     for (let k = 0; k < index.count; k++) {
       const i = index.getX(k), { x, y, z } = v.fromBufferAttribute(position, i).applyMatrix4(o.matrixWorld);
       const shade = 0.95 - 0.35 * Math.max(0, 1 - Math.hypot(x / rx, (y - cy) / ry, z / rx));
-      wood.position.push(x, y, z); wood.color.push(shade, shade, shade); wood.aUv.push(-1, 0); wood.aOut.push(0, 0, 0);
+      wood.position.push(x, y, z); wood.color.push(shade, shade, shade); wood.aOut.push(0, 0, 0);
       v.fromBufferAttribute(normal, i).applyMatrix3(turn).normalize();
       wood.normal.push(v.x, v.y, v.z);
+    }
+    for (let k = wood.aUv.length / 2; k < wood.position.length / 3; k += 3) {
+      const corners = [0, 1, 2].map((i) => new THREE.Vector3().fromArray(wood.position, (k + i) * 3));
+      wood.aUv.push(...(corners.every((p) => p.y < ROOTS || Math.hypot(p.x, p.z) < STEM) ? [-1, 0, -1, 0, -1, 0] : barkAt(corners).flat()));
     }
   });
   geometry.dispose(); // frees the old buffers; three.js sends the new ones with the next frame

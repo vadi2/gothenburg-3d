@@ -5,3 +5,5 @@ export const NEAR = 'NEAR ';
 export function near(what, count, most) {
   if (most >= 5 && count > 0.8 * most && count <= most) console.log(`${NEAR}${what}: ${count}, at most ${Math.floor(most)}`);
 }
+/** Is what near() said at the limit, or one below it? On main that is written into the issue about unstable tests (ci.yml). */
+export const atLimit = (said) => { const [, count, most] = /: (\d+), at most (\d+)$/.exec(said) ?? []; return most - count <= 1; };

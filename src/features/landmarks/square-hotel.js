@@ -9,7 +9,7 @@ import { hash01 } from '../../core/geo.js';
 import { at, edges, lid, LIT, rect, ROOM, wall } from './facade.js';
 
 const PLASTER = paint('#e3dccd', 'ochre'), LIP = paint('#8f9599', 0), STONE = paint('#6d6b68', 'granite'), IRON = paint('#1d1f20', 0), PIER = paint('#2b3238', 0), WOOD = paint('#8a5a34', 'wood');
-const BLUE = paint('#3b5a75', 'pane'), POOL = paint('#3cc9bf', 0), WATER = paint('#37b8b2', 0), DECK = paint('#c9c4b8', 'paving'), ROOF = paint('#a9b4b8', 0), BOX = paint('#e6e6e2', 0), BLOOM = paint('#a8262c', 0);
+const BLUE = paint('#3b5a75', 'pane'), POOL = paint('#3cc9bf', 0), WATER = paint('#37b8b2', 0), DECK = paint('#c9c4b8', 'paving'), ROOF = paint('#87949e', 'copper'), BOX = paint('#e6e6e2', 0), BLOOM = paint('#a8262c', 0);
 const RED = paint('#c23a28', 0), LEAF = paint('#4f7a3a', 0), TRUNK = paint('#6b5436', 0), CLOTH = paint('#ece6d8', 0), POLE = paint('#e8e8e6', 0);
 
 const D = [0, 0], C = [-4, -6], B = [-3.7, -10.7], A = [-38.5, -0.6], E = [-32.7, 17.1], RING = [A, B, C, D, E];
@@ -90,6 +90,7 @@ function hotel(p, f, drop) {
   for (let i = 0; i < 7; i++) { const [x, z] = along(END + 2 + i * 3.6, -1.3); post(f, x, z, 0.28, STEP, STEP + 0.7, i % 2 ? IRON : BOX, LEAF); }
   // Roof and its edge
   lid(f, [A, B, C, D, along(END), w0, w1], [-9, -3.5], TOP, ROOF); f.quad(ROOF, ...[w0, w1, e1, e0].map(([x, z]) => [x, TOP, z]), [0, 1, 0]);
+  for (const [t, w, d] of [[0.28, 7, 3.2], [0.42, 4, 4], [0.66, 3, 2.2]]) { const q = at(north, north.len * t, -2.2 - d); f.block(...q, ...north.n, w, TOP, TOP + 1.5, d, ROOF); f.back(...q, ...north.n, w, TOP, TOP + 1.5, ROOF); } // plant along the lane
   for (const e of [north, tip, front, { ...square, b: along(END), len: END }]) { const m = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2]; f.block(...m, ...e.n, e.len + 0.1, TOP - 0.1, TOP + 0.35, 0.09, LIP); f.back(...m, ...e.n, e.len, TOP, TOP + 0.35, LIP); }
 
   // The short front: a band of glass on each floor from edge to edge, with thin uprights and one dark panel.
