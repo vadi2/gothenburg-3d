@@ -1,0 +1,1 @@
+sed 's/^process.exit.*//' tests/framed-graves.mjs > tests/zz-dump.mjs; echo "import fs from 'fs'; fs.writeFileSync('../graves41.json', JSON.stringify({graves,hedges})); console.log(graves.filter(g=>g.x<-2600&&g.z>2560).length);" >> tests/zz-dump.mjs; node tests/zz-dump.mjs | tail -1; rm tests/zz-dump.mjs
