@@ -72,11 +72,57 @@ const pair = { lights: 2, sill: null }, arched = { arch: 0.28 };
 /** Front of a gabled tower that stands a little proud of the river front. */
 function gable(s, u0, u1, v, deep) {
   const mid = (u0 + u1) / 2, w = walls(s, [[u0, v], [u1, v], [u1, v + deep], [u0, v + deep]], 1, [[v, 22.6, v + deep, 22.6]], { wall: BRICK, roof: RED })[0];
-  roof(s, [v, v + deep, u0, u1], mid, 22.6, 27.2, { turn: true, step: 0 });
+  roof(s, [v, v + deep, u0, u1], mid, 22.6, RIDGE_Y, { turn: true, step: 0 });
   for (const y of [0.9, 4, 7, 10, 13.2]) many(w, 0.4, w.l - 0.4, 2, y, 1.5, 1.55, arched);
   for (const y of [16.9, 19.6]) many(w, 0.4, w.l - 0.4, 2, y, 1.4, 1.35, arched);
   win(w, w.l / 2, 23, 0.95, 1.1, { lights: 1 });
   s.box(mid - 0.12, mid + 0.12, v - 0.45, v - 0.1, 25.4, 25.65, STEEL); s.lamp(mid, v - 0.6, 25.3, 0, -1, true);
+}
+
+/** Height of the slope to the land at `v`, seen from the place `u` along the house. */
+const landHeight = (u, v) => { const l = landSide(u), i = l.findIndex(([w]) => w >= v), [a, p] = l[i - 1], [b, q] = l[i]; return p + ((q - p) * (v - a)) / (b - a); };
+/** The long roof: one straight ridge over the whole house. The slope to the river begins further out in the west, the one to the land ends where the house does and is bent in the deep eastern part. */
+const RIDGE_V = 10.5, RIDGE_Y = 27.6, WEST = 108.3; // the wing's ridge meets it at WEST
+const landSide = (u) => [[RIDGE_V, RIDGE_Y], ...(u < 53.3 ? [[20, 26.1], [31.45, 21.72]] : [[u < 81.5 ? 19.45 : 14.45, 21.72]])];
+function breweryRoof(s) {
+  const EAVE = 21.72, HIP = 11.6, EAST = 2.95, face = (p, k = RED) => s.poly(p, k);
+  const river = (u) => (u < 67.8 ? 0.65 : -4.25);
+  /** The edge of the roof from p to q: a board, and the underside from it to the wall, which lies towards (du, dv). */
+  const eave = ([a, b], [c, d], du, dv) => {
+    const y = EAVE - 0.25, w = 0.6;
+    s.quad([a, b, y], [c, d, y], [c, d, EAVE], [a, b, EAVE], RED_SEAM, true);
+    s.quad([a, b, y], [a + du * w, b + dv * w, y], [c + du * w, d + dv * w, y], [c, d, y], RED_SEAM, true);
+  };
+  const seams = (u0, u1, line) => {
+    const n = Math.round((u1 - u0 - 2.4) / 2.4);
+    for (let i = 0; i <= n; i++) {
+      const u = u0 + 1.2 + ((u1 - u0 - 2.4) * i) / n, a = u - 0.05, b = u + 0.05;
+      line.slice(1).forEach(([v, y], k) => { const [w, z] = line[k]; s.quad([a, w, z + 0.05], [b, w, z + 0.05], [b, v, y + 0.05], [a, v, y + 0.05], RED_SEAM, true); });
+    }
+  };
+  for (const [u0, u1] of [[HIP, 67.8], [67.8, WEST]]) {
+    const v = river(u0);
+    face([[u0, v, EAVE], [u1, v, EAVE], [u1, RIDGE_V, RIDGE_Y], [u0, RIDGE_V, RIDGE_Y]]);
+    eave([u0 === HIP ? EAST : u0, v], [u1, v], 0, 1);
+    seams(u0, u1, [[RIDGE_V, RIDGE_Y], [v, EAVE]]);
+  }
+  for (const [u0, u1] of [[HIP, 53.3], [53.3, 81.5], [81.5, WEST]]) {
+    const line = landSide(u0), [end] = line.at(-1);
+    line.slice(1).forEach(([v, y], i) => face([[u1, v, y], [u0, v, y], [u0, ...line[i]], [u1, ...line[i]]]));
+    eave([u1, end], [u0 === HIP ? EAST : u0, end], 0, -1);
+    seams(u0, u1, line);
+  }
+  // Where the house gets shallower: the end of the deeper roof over the lower one beside it.
+  face([[53.3, RIDGE_V, RIDGE_Y], [53.3, 20, 26.1], [53.3, 31.45, EAVE], [53.3, 19.45, EAVE]].reverse(), CLAD);
+  face([[81.5, RIDGE_V, RIDGE_Y], [81.5, 19.45, EAVE], [81.5, 14.45, EAVE]].reverse(), CLAD);
+  face([[67.8, RIDGE_V, RIDGE_Y], [67.8, 0.65, EAVE], [67.8, -4.25, EAVE]], CLAD);
+  face([[WEST, -4.25, EAVE], [WEST, 14.45, EAVE], [WEST, RIDGE_V, RIDGE_Y]], CLAD);
+  // The eastern end is hipped; the lower gable behind it reaches past its edge and is hipped down to the slope.
+  const top = [HIP, RIDGE_V, RIDGE_Y], bend = [9.4, 20, 26.1], a = [EAST, 0.65, EAVE], b = [EAST, 31.45, EAVE];
+  face([a, [HIP, 0.65, EAVE], top]); face([b, a, top, bend]); face([[HIP, 20, 26.1], bend, top]); face([[HIP, 31.45, EAVE], b, bend, [HIP, 20, 26.1]]);
+  eave([EAST, 31.45], [EAST, 0.65], 1, 0);
+  s.beam(top, [WEST, RIDGE_V, RIDGE_Y], 0.12, 0.12, RED_SEAM, 5);
+  for (const p of [a, bend]) s.beam(top, p, 0.1, 0.1, RED_SEAM, 5);
 }
 
 function brewery(s, ring, ground, annexes) {
@@ -91,15 +137,15 @@ function brewery(s, ring, ground, annexes) {
     many(n0, 0.8, 46 - e, 12, y, 1.75, 1.3, pair); many(n0, 53.4 - e, 66, 4, y, 1.75, 1.3, pair); many(n1, 0.8, 29.4, 9, y, 1.75, 1.3, pair); many(n1, 36.6, n1.l - 0.6, 4, y, 1.7, 1.3, pair);
     many(side, 2, side.l - 1, 9, y, 1.7, 1.3, pair); many(s0, 0.8, 19.8, 6, y, 1.7, 1.3, pair); many(s2, 1, s2.l - 1, 4, y, 1.7, 1.3, pair); many(s3, 1, s3.l - 1, 6, y, 1.7, 1.3, pair); many(s1, 1, s1.l - 1, 14, y, 1.7, 1.3, pair); many(e0, 21, 29.6, 3, y, 0.95, 1.3, { sill: null });
   });
-  roof(s, [3.4, 53.3, 1.1, 31], 15, 21.9, 28.4, { hip: [9, 0] });
-  roof(s, [52.6, 67.8, 1.1, 14], 7.5, 21.9, 27.2, {}); roof(s, [68.2, 112, -3.8, 14], 6.5, 21.9, 27.2, {});
-  roof(s, [-1, 35.2, 104.4, 118], 110.6, 21.9, 26.6, { turn: true, hip: [6, 0] });
-  roof(s, [-0.05, 14, 18.6, 31.75], 25, 21.6, 25.6, {}); // lower gable at the back of the east end
+  breweryRoof(s);
+  roof(s, [2, 32, 102, 115.5], WEST, 21.9, RIDGE_Y, { turn: true, hip: [RIDGE_V - 2, 5] }); // the wing towards the land, hipped at both ends
+  roof(s, [20, 31.2, 14, 22.4], 18.2, 21.9, 25.6, { turn: true, hip: [0, 3.6], step: 0 }); // the small one towards the land
+  roof(s, [-0.05, 14, 18.6, 31.75], 25, 21.6, 25.6, { hip: [0, 3] }); // lower gable at the back of the east end
   const back0 = walls(s, [[-0.06, 18.6], [1.6, 18.6], [1.6, 31.8], [-0.06, 31.8]], 1, [[18.6, 21.6, 31.8, 21.6]], { wall: BRICK, roof: RED })[3];
   for (const y of [17.2, 19.4]) many(back0, 1, back0.l - 1, 4, y, 0.7, 1.4, { sill: null });
   win(back0, back0.l / 2, 22.6, 0.7, 1.3, { sill: null });
-  s.box(20, 41, 11.3, 14.2, 26.7, 28.5, TRIM, BLUE); // long roof light by the ridge
-  for (const u of [12, 24, 36, 47, 60, 74, 88]) { const v = u > 53 ? 7.4 : 17.8, y = u > 53 ? 26 : 27; s.box(u - 0.5, u + 0.5, v - 0.5, v + 0.5, y - 0.8, y + 0.9, DEEP, DARK); }
+  s.box(28, 44, 14.4, 17.4, 26, 28.3, TRIM, BLUE); // long roof light on the slope to the land
+  for (const u of [16, 24, 36, 47, 60, 74, 88]) { const v = u > 53 ? 12 : 19, y = landHeight(u, v); s.box(u - 0.5, u + 0.5, v - 0.5, v + 0.5, y - 0.8, y + 0.9, DEEP, DARK); }
 
   // East part of the front: nearly blind, with a frieze of pale bricks.
   many(east, 7.4, 12.4, 2, 0.5, 1.4, 1.5); many(east, 7.4, 12.4, 2, 3.4, 1.4, 1.6); win(east, 3.9, 9, 1.5, 1.6); many(east, 7.4, 12.4, 2, 11.6, 1.4, 1.7);
@@ -127,7 +173,7 @@ function brewery(s, ring, ground, annexes) {
   for (const y of [7, 10.1, 13.2]) { many(back, 1, 19.5, 5, y, 1.6, 1.5, arched); many(back2, 1, 27, 7, y, 1.6, 1.5, arched); many(tail, 1, 17.6, 4, y, 1.6, 1.5, arched); many(inner, 1, 20, 5, y, 1.6, 1.5, arched); many(yard, 1, 51, 14, y, 1.5, 1.5, arched); }
   for (const y of [1.2, 4.3, 7.3, 10.3, 13.3]) many(end, 1, 30.5, 9, y, 0.85, 1.55, arched);
   for (const q of w) { q.face(0, q.l, -1.2, 0.35, STONE, 0.07); q.face(0, q.l, TOP - 0.5, TOP - 0.32, ARCH, 0.05); }
-  gable(s, 46, 53.2, -0.5, 9); gable(s, 97.2, 104.2, -5.3, 10);
+  gable(s, 46, 53.2, -0.5, 10.5); gable(s, 97.2, 104.2, -5.3, 15.3); // back to the ridge
 
   // Terrace with glazed verandas under orange awnings, on a wall of rough stone
   s.prism([[104.6, -6.5], [121.5, -6.5], [121.5, -4.8], [104.6, -4.8]], -1.2, 3.2, STONE, TAR);

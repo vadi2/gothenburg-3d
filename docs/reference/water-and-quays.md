@@ -19,7 +19,7 @@ River quays [packhuskajen, fishermen]: granite edge, wide flat steps down to the
 
 ## The river
 Seen [opera-dusk, majorna-air]:
-- From the air by day the river is dark **green-grey** and smooth, with long V-shaped wakes; no visible waves.
+- From the air by day the river is **nearly black**, a little blue-green, and smooth, with long V-shaped wakes; no visible waves.
 - At dusk it mirrors the sky almost completely (`#969a9c`), and red walls and white masts appear as long broken stripes under the objects.
   The game's river has steep, high-contrast ripples and hardly mirrors the opera at all.
 - The south shore west of Masthugget is ferry terminal, parked lorries, large asphalt areas and pontoon quays, then the road, then houses.
@@ -56,7 +56,7 @@ map has only a line, a pile every 4 m. Some are floating pontoons in reality, or
 
 ## The old bridges in town
 Read on Swedish Wikipedia, one article per bridge; no pictures. Colours are not described there.
-- **Kungsportsbron**, 1901: two flat arches (segments of a circle), Bohuslän granite, balustrades with balusters, cast-iron candelabra; 45 by 23 m. In the game since T17's
+- **Kungsportsbron**, 1901: two flat arches (segments of a circle), Bohuslän granite, balustrades with balusters, cast-iron candelabra; 45 by 23 m. The granite is [reddish brown](moat-bridge-and-vasaplatsen.md). In the game since T17's
   round 23. Number and form of the lamps' arms are assumed; one stands where the map has each of the six.
 - **Vasabron**, 1907: girders in two spans on one pier, 18 m wide, wrought-iron railings; rebuilt 2019 with the old look. Grey-green riveted girders that deepen towards the pier, a coved edge
   with small brackets, six thin rails with pale green plaques and round medallions, a tall mast over the pier with the name on it, round-topped granite stones.

@@ -53,7 +53,7 @@ Photo [auction-house], July, sun. The city's guide gives the address Banehagsgat
 - Down pipes in blue-grey. In front brown-grey paving bricks in a woven pattern, a small lawn, two half barrels with box bushes. The masts of laid-up sailing boats show behind.
 
 ## The moat's rough wall and grass bank
-Photos [moat-steps], September, and [moat-paddan], July. Places not certain.
+Photos [moat-steps], September, not placed, and [moat-paddan], July, [Kungsportsbron from the east](moat-bridge-and-vasaplatsen.md).
 - **Quay by the theatre's garden (a)**: large flat-faced field stones, **no two alike**, 0.3 to 1 m wide, brown, ochre and grey side by side (`#cba16e`, `#a08d79`, `#847465`), dark deep joints, moss in the lowest metre. On top a pale smooth coping about 0.3 m thick.
 - Stands about 2 m above the water; then a landing one metre lower, with **granite steps along the wall**, round-topped granite posts and a sagging chain between them.
 - **Elsewhere no wall**: a grass bank of about 20 degrees (a) ends in a low sloping edge of flat stones, 0.6 to 1 m wide, at the water. People sit all over the grass; one very large round tree stands right on the bank.

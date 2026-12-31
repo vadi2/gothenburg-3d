@@ -3,13 +3,13 @@
 Usage: python3 -I pipeline/krokslatt_bays.py [DATA_DIR]    (default: public/data; after bays.py and car_park_fill.py; it only adds what is missing: after a change in ROWS take the old lines out first)
 Source: the city's aerial photo of 2025 (Ortofoto, CC0), read by eye to about half a metre. The asphalt is in asphalt_yards.py.
 """
-import pathlib, re, sys
+import pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from torpa_bays import main
 
-# The row along the long hall of the depot at Nellickevägen: crates and pallets stand there, which car_park_fill.py took for cars
-MISREAD = "[17927,-17306,17770,-16358,"
+# All painted bays of the depot at Nellickevägen: bare on the photo, or with crates and pallets on them, which car_park_fill.py took for cars
+NO_CARS = ["17911,-16683,17957,-16967", "17927,-17306,17770,-16358", "17949,-16416,17898,-16095", "18022,-16833,17964,-16465", "18040,-16946,18026,-16861", "18090,-17257,18050,-17001"]
 
 # As in torpa_bays.py: middle of the first and of the last bay (m, x east and z south), number of bays, how many have a car, which way they point
 ROWS = [
@@ -23,7 +23,6 @@ if __name__ == "__main__":
     out = pathlib.Path((sys.argv[1:2] or ["public/data"])[0])
     main(out, ROWS)
     fill = out / "car-park-fill.json"
-    text, found = re.subn(re.escape(MISREAD) + r"\d+", MISREAD + "0", fill.read_text())
-    if found != 1:
-        sys.exit(f"{MISREAD} is {found} times in {fill}, not once")
-    fill.write_text(text)
+    lines = [line for line in fill.read_text().splitlines(True) if not any(line.startswith(f"[{row},") for row in NO_CARS)]
+    at = next(i for i, line in enumerate(lines) if line.startswith("[17914,"))  # one of the rows next to them: the rest keeps its order
+    fill.write_text("".join([*lines[:at], *(f"[{row},0],\n" for row in NO_CARS), *lines[at:]]))

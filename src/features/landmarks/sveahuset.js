@@ -1,13 +1,15 @@
 // Sveahuset, Västra Hamngatan 3, built 1887 to 1889 as an insurance palace: pink-brown stone, rough blocks and tall round arches below, pairs of arched
 // windows under one large arch, a row of small arches under a cornice that hangs out over a metre. After docs/reference/sveahuset-dickson-auction-house.md.
 // Its plan is where the edge of the roof steps in the city's base map: 22.5 m on the street and 25 m on the side, 19.4 m high as measured there.
-// Guesses: the heights of the floors (scaled in one photo), the side street (as the front), the height of the glass roof, and the doorway's place, one bay right of the middle.
+// Guesses: the heights of the floors (scaled in one photo), the side street (as the front), the height of the glass roof, the depth of the doorway.
+// The word on the statue's plinth is left out: it is the name of a company.
 // Local frame: x along the street from the cut corner to the north, front at z = 0, z out.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { at, edges, lid, rect } from './facade.js';
 import { onto } from './corner-turrets.js';
 import { corbels } from './masonry.js';
+import { motherSvea } from './mother-svea.js';
 
 const WALL = paint('#cdb5a6', 'ochre'), BLOCK = paint('#b7a598', 'granite'), DEEP = paint('#978579', 0), WEDGE = paint('#bda99b', 'granite'), TRIM = paint('#d2bcae', 0), DARK = paint('#a18f84', 0), COPPER = paint('#a3b39f', 'copper'), TOP = paint('#a0ae9b', 'copper');
 const SASH = paint('#3d2e29', 0), OAK = paint('#4a3026', 'wood'), CLOTH = paint('#e4dac4', 0), CROSS = paint('#5d514b', 0), BLIND = paint('#b9aaa0', 'ochre');
@@ -17,7 +19,7 @@ const STRING = 6.3, FIRST = 7.3, SECOND = 12.2, ATTIC = 16, CORNICE = 18.1, EAVE
 
 
 /** Stones round the head of an arch of radius `r`, its centre at height `y`: `k` of them, `long` metres, every other one a little longer if `step`. */
-function archivolt(f, x, z, n, y, r, long, out, k, hex, step = 0, gap = 0.012) {
+export function archivolt(f, x, z, n, y, r, long, out, k, hex, step = 0, gap = 0.012) {
   const on = onto(x, z, n), P = (q, a, d) => on(-Math.cos(a) * q, y + Math.sin(a) * q, d);
   for (let i = 0; i < k; i++) {
     const a = (Math.PI * i) / k + gap, b = (Math.PI * (i + 1)) / k - gap, m = (a + b) / 2, q = r + long + (i % 2 ? 0 : step), up = [-n[1] * Math.cos(m), Math.sin(m), n[0] * Math.cos(m)];
@@ -31,10 +33,10 @@ function roundel(f, x, z, n, y, r, hex, rim) {
   const on = onto(x, z, n), P = (q, i, d) => { const a = (i / 12) * Math.PI * 2; return on(Math.cos(a) * q, y + Math.sin(a) * q, d); }, F = [n[0], 0, n[1]];
   for (let i = 0; i < 12; i++) { f.quad(rim, P(r * 0.68, i, 0.1), P(r * 0.68, i + 1, 0.1), P(r, i + 1, 0.1), P(r, i, 0.1), F); f.tri(hex, P(0, 0, 0.04), P(r * 0.7, i, 0.04), P(r * 0.7, i + 1, 0.04), F); }
 }
-/** Cream awning shaped like half a dome. */
-function dome(f, x, z, n, w, y, h, out) {
+/** Awning shaped like half a dome, cream or another colour. */
+export function dome(f, x, z, n, w, y, h, out, hex = CLOTH) {
   const K = 10, M = 4, on = onto(x, z, n), P = (i, j) => { const a = (i / K) * Math.PI, b = (j / M) * (Math.PI / 2); return on(-Math.cos(a) * (w / 2) * Math.cos(b), y + Math.sin(b) * h, Math.sin(a) * out * Math.cos(b) + 0.16); };
-  for (let i = 0; i < K; i++) for (let j = 0; j < M; j++) { const c = ((i + 0.5) / K) * Math.PI, m = onto(0, 0, n)(-Math.cos(c), 0.3 + j / M, Math.sin(c)); for (const s of [1, -1]) f.quad(CLOTH, P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), m.map((v) => v * s)); }
+  for (let i = 0; i < K; i++) for (let j = 0; j < M; j++) { const c = ((i + 0.5) / K) * Math.PI, m = onto(0, 0, n)(-Math.cos(c), 0.3 + j / M, Math.sin(c)); for (const s of [1, -1]) f.quad(hex, P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), m.map((v) => v * s)); }
 }
 /** Rough blocks in courses, leaving `open` ([middle, half width, top] of the arches) free. */
 function blocks(f, e, y0, y1, open, seed) {
@@ -70,19 +72,34 @@ function bay(f, e, t, k = 1) {
   if (k === 1) { const [a, b] = S(BAY / 2); if (t + BAY / 2 < e.len - 1) { f.block(a, b, ...n, 0.12, y + 1.3, y + 2, 0.06, CROSS); f.block(a, b, ...n, 0.5, y + 1.6, y + 1.72, 0.07, CROSS); } }
 }
 
+/** The hotel's doorway, in the place of the two middle bays: a flat frame of smooth stone round a deep arch with a ring of studs, under a ledge. */
+function portal(p, f, x, z, n) {
+  const on = onto(x, z, n), W = 2.65, r = 1.5, y = 2.95, top = 5.85, out = 0.3, K = 14, F = [n[0], 0, n[1]], P = (i, d) => { const a = (i / K) * Math.PI; return on(-Math.cos(a) * r, y + Math.sin(a) * r, d); };
+  f.door(x, z, ...n, y + 1.25, 2.5, { frame: DARK, fw: 0.14, out: 0.05, glass: OAK, bars: [1, 1], panes: true, fan: true, arch: true, depth: 0.7 });
+  for (const s of [-1, 1]) { const c = (s * (W + r)) / 2, [a, , b] = on(c, 0, 0); f.block(a, b, ...n, W - r, -0.6, y, out, TRIM); f.quad(TRIM, on(s * W, y, 0), on(s * W, y, out), on(s * W, top, out), on(s * W, top, 0), [n[1] * s, 0, -n[0] * s]); }
+  for (let i = 0; i < K; i++) { const a = P(i, out), b = P(i + 1, out), u = (k) => -Math.cos((k / K) * Math.PI) * r; f.quad(TRIM, a, b, on(u(i + 1), top, out), on(u(i), top, out), F); const m = ((i + 0.5) / K) * Math.PI; f.quad(DARK, P(i, 0), P(i + 1, 0), b, a, [n[1] * Math.cos(m), -Math.sin(m), -n[0] * Math.cos(m)]); }
+  for (const s of [-1, 1]) f.quad(TRIM, on(s * r, y, out), on(s * W, y, out), on(s * W, top, out), on(s * r, top, out), F);
+  archivolt(f, x, z, n, y, r, 0.22, out + 0.1, K, DARK, 0, 0); archivolt(f, x, z, n, y, r + 0.3, 0.3, out + 0.12, 17, WEDGE, 0, 0.03); archivolt(f, x, z, n, y, r + 0.68, 0.1, out + 0.08, K, DARK, 0, 0);
+  for (const s of [-1, 1]) { const Q = (u, v, d) => on(s * u, v, d); for (let i = 0; i < 6; i++) { const [a, , b] = Q(r + 0.45, 0, 0); f.block(a, b, ...n, 0.3, 0.3 + i * 0.44, 0.68 + i * 0.44, out + 0.12, WEDGE); } p.disc(0.27, CROSS, ...Q(2.28, 5.05, 0), ...n, out + 0.04); p.disc(0.15, TRIM, ...Q(2.28, 5.05, 0), ...n, out + 0.07); }
+  f.block(x, z, ...n, 2 * W + 0.3, top, top + 0.16, out + 0.16, DARK); f.block(x, z, ...n, 2 * W + 0.6, top + 0.16, top + 0.36, out + 0.4, TRIM);
+  for (const u of [-2.2, 2.2]) { p.ball(0.42, paint('#4f6a3d', 0), ...on(u, 1.05, 0.95)); p.cyl(0.26, 0.2, 0.55, 10, DARK, ...on(u, 0.4, 0.95)); }
+}
+
 function palace(p, f, drop) {
   const all = edges(RING), [front, corner, south, back, party] = all, street = [front, corner, south];
   f.walls(RING, -drop, STRING, DEEP); f.walls(RING, STRING, CORNICE + 0.3, WALL);
-  for (const e of street) f.block(...at(e, e.len / 2), ...e.n, e.len + 0.3, -drop, 0.55, 0.18, BLOCK);
+  for (const [i, e] of street.entries()) for (const [a, b] of i ? [[-0.15, e.len + 0.15]] : [[-0.15, N / 2 - 1.5], [N / 2 + 1.5, N + 0.15]]) f.block(...at(e, (a + b) / 2), ...e.n, b - a, -drop, 0.55, 0.18, BLOCK); // open at the doorway
   for (const [i, e] of street.entries()) {
-    const n = i === 1 ? 1 : Math.round(e.len / BAY), step = e.len / n, mids = Array.from({ length: n }, (_, k) => step * (k + 0.5)), door = i === 0 ? 2 : -1; // counted from the north
+    const n = i === 1 ? 1 : Math.round(e.len / BAY), step = e.len / n, mids = Array.from({ length: n }, (_, k) => step * (k + 0.5));
     const w = i === 1 ? 2 : 2.35, top = 4.9;
-    blocks(f, e, 0.55, STRING - 0.25, mids.map((m, k) => [m, k === door ? 1.25 : w / 2, top]), 100 * i);
+    blocks(f, e, 0.55, STRING - 0.25, i ? mids.map((m) => [m, w / 2, top]) : [...[0, 1, 4, 5].map((k) => [mids[k], w / 2, top]), [e.len / 2, 2.62, 12]], 100 * i);
+    if (!i) portal(p, f, ...at(e, e.len / 2), e.n);
     for (const [k, m] of mids.entries()) {
-      const [x, z] = at(e, m), enter = k === door, W = enter ? 1.9 : w;
-      f.window(x, z, ...e.n, enter ? 0.12 : 0.75, W, enter ? 4.45 : top - 0.75, enter ? { frame: DARK, fw: 0.14, out: 0.12, glass: OAK, bars: [1, 1], panes: true, fan: true, arch: true, depth: 0.7 } : { frame: DARK, bar: SASH, fw: 0.1, out: 0.05, bars: [2, 1], arch: true, depth: 0.5, lit: 1 });
-      if (enter) { archivolt(f, x, z, e.n, 4.57 - W / 2, W / 2 + 0.14, 0.3, 0.2, 11, TRIM); archivolt(f, x, z, e.n, 4.57 - W / 2, W / 2 + 0.44, 0.36, 0.3, 11, WEDGE, 0.16); for (const u of [-1.55, 1.55]) { const on = onto(x, z, e.n); p.ball(0.42, paint('#4f6a3d', 0), ...on(u, 1.05, 0.75)); p.cyl(0.26, 0.2, 0.55, 10, DARK, ...on(u, 0.4, 0.75)); } }
-      else { archivolt(f, x, z, e.n, top - w / 2, w / 2 + 0.06, 0.62, 0.2, 13, WEDGE, 0.2); if (i < 2) dome(f, x, z, e.n, w + 0.1, top - w / 2 - 0.35, w / 2 + 0.1, 1.05); }
+      const [x, z] = at(e, m);
+      if (i || k < 2 || k > 3) {
+        f.window(x, z, ...e.n, 0.75, w, top - 0.75, { frame: DARK, bar: SASH, fw: 0.1, out: 0.05, bars: [2, 1], arch: true, depth: 0.5, lit: 1 });
+        archivolt(f, x, z, e.n, top - w / 2, w / 2 + 0.06, 0.62, 0.2, 13, WEDGE, 0.2); if (i < 2) dome(f, x, z, e.n, w + 0.1, top - w / 2 - 0.35, w / 2 + 0.1, 1.05);
+      }
       bay(f, e, m, i === 1 ? 0.92 : 1);
       // The attic: windows in a row of small arches.
       for (let q = 0; q < 3; q++) {
@@ -108,8 +125,11 @@ function palace(p, f, drop) {
     for (const [x, s] of [[14.2, -1], [19.6, 1]]) f.quad(GLASS, [x, y, -24], [x, y, -10.5], [mid, y + 0.9, -10.5], [mid, y + 0.9, -24], [s * 0.4, 1, 0]);
     for (const [z, s] of [[-24, -1], [-10.5, 1]]) f.tri(GLASS, [14.2, y, z], [19.6, y, z], [mid, y + 0.9, z], [0, 0, s]);
     for (let z = -24; z <= -10.4; z += 1.35) for (const s of [-1, 1]) p.limb([mid, y + 0.93, z], [mid + s * 2.7, y + 0.03, z], 0.04, 0.04, TOP, 4); }
+  // Mother Svea on a plinth of copper over the middle of the front, and the small ones at its ends.
+  f.block(N / 2, -1.9, 0, 1, 4.9, EAVES, 21, 2.2, COPPER); f.block(N / 2, -1.9, 0, 1, 5.3, 21, 21.2, 2.4, TOP); f.quad(TOP, [N / 2 - 2.65, 21.2, -3], [N / 2 + 2.65, 21.2, -3], [N / 2 + 2.65, 21.2, 0.5], [N / 2 - 2.65, 21.2, 0.5], [0, 1, 0]); motherSvea(p, N / 2, 21.2, -0.95, [0, 1]);
+  for (const x of [1.1, N - 0.75]) { f.block(x, -1.4, 0, 1, 1.3, EAVES, 20.7, 1.5, COPPER); f.block(x, -1.4, 0, 1, 1.5, 20.7, 20.85, 1.6, TOP); }
   for (const [x, z] of [[6, -8], [11, -7], [9, -20], [7, -24]]) f.chimney(x, z, 21.8, 23.6, 1.1, 0.7, BLIND);
   for (const e of [back, party]) f.block(...at(e, e.len / 2), ...e.n, e.len, -drop, EAVES - 0.05, 0.02, BLIND);
 }
 
-export default [{ name: 'Sveahuset', at: [-240, 235], origin: [-226.4, 239.1], heading: 106.7, door: [13, 1.5], build: palace }];
+export default [{ name: 'Sveahuset', at: [-240, 235], origin: [-226.4, 239.1], heading: 106.7, door: [N / 2, 1.5], build: palace }];

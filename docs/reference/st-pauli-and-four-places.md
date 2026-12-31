@@ -40,12 +40,14 @@ Game: -2830,1540 from 150 m up, straight down.
 - **Along the south-western slab's back** small gardens: lawns inside clipped hedges, beds, winding slab paths.
 
 ## The playground by Näckrosdammen (row 254)
+**Built since #2737**; what is left is the nursery school.
+
 Game: 955,1318 from 14 m up facing yaw 30; 990,1285 from 130 m up, straight down.
 
 - **A round playground**, middle (966,1300): a floor of green rubber `#8f9579`, 14 by 15 m, with a big swing frame along its west side, and by their shadows a climbing frame and a slide (a); round it a pale gravel path with rough boulders as an edge; on the east side a green mound, and something turquoise under the trees, a play house perhaps (a).
 - **South of it a beach of pale sand** `#beaf9c` with stepping stones, down to the pond's north end. Tall trees close round it.
 - In the game: a rectangle of patchy brown earth, 26 by 30 m, with a red swing and a play house on it.
-- **The nursery school (1026,1317)** has a flat dark grey-blue roof, `#63757f`, in strips 2 to 3 m wide with thin pale joints between them (felt or sheet on module buildings, a), a fenced yard with sand and a deck. In the game a plain blue-grey roof of the right shape, on open lawn.
+- **The nursery school (1026,1317)** has a flat dark grey-blue roof, `#63757f`, in strips 2 to 3 m wide with thin pale joints between them (felt or sheet on module buildings, a), a fenced yard with sand and a deck. The roof is built so (T40, `inner-roofs.js`); the yard is still open lawn.
 - North of it, middle (1003,1276), stood in 2025 a site yard: a cabin of the same kind, green containers, parked cars. In 2021 lawn: leave it out.
 
 ## The house with two gables on Stampgatan (row 255, fixed since)
@@ -57,6 +59,8 @@ Game: 775,-30 from 16 m up facing yaw 0. The house: x 755 to 813, z -82 to -62.
 - **Before the house** three long lawns inside low railings with a row of small trees, a slab path along the house, paths to the doors beside the bays, small gardens under the windows. In the game lawn with loose patches of slabs.
 
 ## Ramberget's north-eastern top (row 256)
+**Bare rock since #2734**; a good deal of yellow grass is left.
+
 Game: -2080,-760 from 130 m up, straight down; -2040,-820 from 45 m up facing yaw 235.
 
 - **From the road (z -825) down to about z -755, x -2130 to -2030, most is bare rock**, with wide patches of brown heather and dry grass, most of them in the west: pale pinkish grey, `#b8b4a8` and `#a2a39e` in sun, in long smooth ribs that run from north-west to south-east, with cracks and a few low pines and bushes. In the east the bare wood begins at about z -762.

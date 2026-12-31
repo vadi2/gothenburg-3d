@@ -53,7 +53,7 @@ import { dressRoof } from './districts/dressed-roof.js';
 import { ramp } from './districts/ramps.js';
 import { overhangs } from './overhangs.js';
 import { dressStair } from './districts/stair-corner.js';
-import { groundDoors, levelBay, lowDoor, wellDoors } from './districts/ground-doors.js';
+import { coverTop, groundDoors, levelBay, lowDoor, wellDoors } from './districts/ground-doors.js';
 import { dressPenny, yardWalls, END, entrancesOf, headOf } from './districts/penny.js';
 import { lowerStand, LOWER_TIER, balconySides, lookSides, piers, stretchOf, wellBays, hueBays, pairBays, floorBands, stands } from './attached.js';
 import { partyWalls, wallsAhead, STEPS_OUT, FIRE_SHEET, FIRE_PAINT, SHOWS } from './party.js';
@@ -495,6 +495,7 @@ export const extruder = {
           const gateAt = (s0, s1) => gates.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9);
           t.setCorners(outsideCorner(r, i), outsideCorner(r, k));
           if (low && !ri && doors?.includes(i)) { const half = garage ? 0.4 : Math.min(0.4, 0.5 / L); t.setSink(Math.max(0, Math.min(5, ...[-half, 0, half].map((s) => -soilIn(r)(i, 1)(s))))); } // in at the ground, not at the floor of the house uphill
+          const footTop = (foot) => (look && !foot[5] && gates.length && Math.abs(gates[0][3] - base - foot[0]) < 1.2 ? gates[0][3] - base : foot[0]); // m over the floor: level with the top of a gateway
           const carved = look?.row && !ri && pairedWall(L); // dressRow() draws this wall, with balconies let into it
           for (let q = 0; q < cuts.length - 1 && !carved; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
@@ -572,8 +573,8 @@ export const extruder = {
               ?? (ri || fire ? null : footed);
             if (foot && !blind) {
               const shut = kind | (blanks.length ? (blanks.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9)?.[2] ?? 0) << 4 : 0);
-              // The lowest floors in another material, [metres, colour, 1 for brick]: the same wall, cut in two, level with the top of a gateway.
-              const mark = base + foot[0], low = look && !foot[5] && gates.length && Math.abs(gates[0][3] - mark) < 1.2 ? gates[0][3] : mark, f = low - base;
+              // The lowest floors in another material, [metres, colour, 1 for brick]: the same wall, cut in two.
+              const f = footTop(foot), low = base + f;
               if (y0 < low && foot[3] && well < 0) {
                 // A cellar floor: only a thin row of windows under its ceiling, drawn as the upper one of two very low floors.
                 const row = Math.max(y0, low - LOW_ROW);
@@ -633,9 +634,12 @@ export const extruder = {
             t.tri(l, m, at + 2); t.tri(l, at + 2, at + 3);
           }
           t.setCorners(false, false); t.setSink(0);
+          let foot = null; // what this wall is made of at the ground
+          if (lowDoors.length && plainYard) foot = [0, look.clad.col, look.clad.brick];
+          else if (lowDoors.length && look.foot && !(look.streetFoot && inward)) foot = [footTop(look.foot), ...look.foot.slice(1)];
           for (const b of lowDoors) {
             const m = (b + 0.5) / bays, y = Math.max(...[-0.8, 0, 0.8].map((d) => -under(m + d / L))) + 0.1;
-            t.setColor(look.foot ? cap.set(look.foot[1]) : wells ? cap.set(look.wells.col) : col); lowDoor(t, { ax, ay, ux: dx / L, uy: dy / L, base, fh: eaves / floors, seed, brick: look.foot ? look.foot[2] : wells ? look.wells.brick : bits & F_BRICK, fresh: look.fresh }, m * L, y);
+            t.setColor(foot ? cap.set(foot[1]) : wells ? cap.set(look.wells.col) : col); lowDoor(t, { ax, ay, ux: dx / L, uy: dy / L, base, cover: coverTop(kind, floors, eaves / floors, foot), seed, brick: foot ? foot[2] : wells ? look.wells.brick : bits & F_BRICK, fresh: look.fresh }, m * L, y);
             doorsteps.push(ax + dx * m, base + y + 0.02, -ay - dy * m, dx / L, dy / L, 0.85, 0, 1, STEP.r, STEP.g, STEP.b); entrances.push(ax + dx * m, -ay - dy * m);
           }
           if (parts || wells || lowDoors.length) t.setColor(col);
@@ -860,7 +864,7 @@ export const extruder = {
                 t.setNormal((dy / L) * rise / way, real / way, (dx / L) * rise / way);
               } else t.setNormal((dy / L) * rise / sl, run / sl, (dx / L) * rise / sl);
               if (yardSide) paintSlope((r[i] + r[k]) / 2, (r[i + 1] + r[k + 1]) / 2, dy, -dx);
-              const gable = look?.upright && roof.joined?.[i];
+              const gable = look?.upright && roof.joined && [i, (i + n - 2) % n, k].some((j) => roof.joined[j] && inLine(rings[q], i, j)); // also what stands out beside the neighbour, in one line with the joined wall
               if (gable) { t.setNormal(dy / L, 0, dx / L); t.setColor(col.set(look.upright)); t.setFac(LAMELLA | (15 << 4), seed, 1, F_RAISED); } // a wall of smooth render
               const up = gable ? rise : sl;
               const along = (x, y) => ((x - x0) * dx + (y - y0n) * dy) / L; // from the same point as in slopeFace, so that tiles run on over the joint
@@ -1374,6 +1378,11 @@ export const extruder = {
       return THREE.ShapeUtils.triangulateShape(v2[0], v2.slice(1));
     }
 
+    /** Do the walls from corners i and j of the ring lie in one line? */
+    function inLine(r, i, j) {
+      const [ax, ay, bx, by] = [i, j].flatMap((p) => { const q = (p + 2) % r.length; return [r[q] - r[p], r[q + 1] - r[p + 1]]; });
+      return ax * bx + ay * by > 0.995 * Math.hypot(ax, ay) * Math.hypot(bx, by);
+    }
     /** How far the wall from corner i to k of `r` is from the ridge `top` over it. */
     function fromRidge(r, top, i, k) {
       const dx = r[k] - r[i], dy = r[k + 1] - r[i + 1];
