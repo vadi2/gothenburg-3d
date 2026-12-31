@@ -52,6 +52,8 @@ Game: -990,2625 from 9 m up facing yaw 32; -985,2618 from 9 m up facing yaw 212.
 - The game's strip of slabs with the picket fence and the grass beside it are not there.
 
 ## The ship "Eira" south of Stenpiren (-612,202), row 262
+**Built since #2738**; what follows is how it was.
+
 Game: -600,240 from 224 m up, straight down.
 
 Built since from what follows (`src/landmarks/eira.js`), with the gravel beside it (`src/features/pitches.js`). Heights, windows, what stands on deck in detail and the hull below its rail are still guesses. Before that it was a dark blue hull with golden-brown decks and a yellow funnel.

@@ -1,4 +1,4 @@
-"""Länsmansgården, the hill: two bent houses of six floors that end in two steps down, under tiled roofs of their own (T52).
+"""Länsmansgården, the hill: two bent houses of six floors that end in two steps down, under tiled roofs of their own (T52): the first cut. lansmansgarden_steps.py then cuts the ends of the two with red edges into all their steps.
 Seen in the city's aerial photos of 2021 to 2025 (CC0). The main height is the roof edge of the base map; those of the steps follow from how far their edges lean in the photo of 2025, to about 2 m.
 See split_blocks.py."""
 
