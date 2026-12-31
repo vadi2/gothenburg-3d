@@ -30,6 +30,9 @@ fn rays_behind(record: u32, n: vec3f, way: vec3f) -> vec2f {
   return vec2f(w.y * abs(w.y), deep * deep) / dot(w, w);
 }
 
+/// Set it to true before a ray that shall see only what stands still: no people, cars or bikes on their way.
+var<private> rays_stillOnly = false;
+
 /// The nearest hit, or with `any` just some hit; record = 0xffffffff: nothing.
 fn rays_walk(origin: vec3f, direction: vec3f, most: f32, seed: f32, any_: bool) -> RaysFound {
   var found = RaysFound(most, 0xffffffffu, 0u, vec2f(0.0));
@@ -39,7 +42,7 @@ fn rays_walk(origin: vec3f, direction: vec3f, most: f32, seed: f32, any_: bool) 
   var o = origin; var d = d0; var inv = 1.0 / d; var oct = rays_octant(d);
   var low = 0xffffffffu;                     // stack height at which the ray leaves the mesh it is in
   var nodeBase = 0u; var triBase = 0u; var record = 0u; var number = 0u; var ground = false; var closed = false;
-  rays_stack[0] = vec2u(rays_table[0].y, 0x80000000u); var sp = 1u;
+  rays_stack[0] = vec2u(rays_table[0].y, 0x80000000u); var sp = select(1u, 0u, rays_stillOnly); // (what moves waits on the stack)
   var ng = vec2u(rays_table[0].x, 0x80000000u); // node group: first child, hits in the top byte, which are nodes in the lowest
   var tg = vec2u(0u);                        // leaf group: first primitive, hits
   for (var guard = 0u; guard < RAYS_STEPS; guard++) { // RAYS_STEPS: index.js

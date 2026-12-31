@@ -81,15 +81,15 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
         hemisphere: { direction: facing(hemisphere), skyColor: hemisphere.color.clone().multiplyScalar(hemisphere.intensity), groundColor: hemisphere.groundColor.clone().multiplyScalar(hemisphere.intensity) },
         ambient: none, exposure: 1,
       });
-      const { surface: list, over: through } = listOf(scene, camera), pictures = surface.size(width, height);
-      const draw = raster.prepare(list, scene, camera, surface.target);
+      const { surface: list, over: through, heights } = listOf(scene, camera), pictures = surface.size(width, height);
+      const draw = raster.prepare(list.concat(heights), scene, camera, surface.target);
       const encoder = timer ? timer.open() : device.createCommandEncoder(), pass = surface.pass(encoder);
       pass.setBindGroup(0, main.group);
       const drawn = draw(pass);
       pass.end();
       casters.update(scene, camera, dt); rays.update();
       const air = weather.ease(hour, dt);
-      sky.update(encoder, { sunDir: [...hour.sunDir], night: hour.night, rain: air.skyRain, fog: air.skyFog, snow: air.lies, seconds, camera: [...camera.position] });
+      sky.update(encoder, { sunDir: [...hour.sunDir], night: hour.night, rain: air.skyRain, fog: air.skyFog, flakes: air.snow, snow: air.lies, seconds, camera: [...camera.position] });
       turned(hour.sunDir);
       const lit = light.draw(encoder, weather.lie(encoder, pictures, main.group, camera), main.group, { street: hour.street, on: hour.lamps, moving: hour.moving });
       weather.mist(encoder, { pictures, frame: main.group, lit, lamps: hour.lamps });
