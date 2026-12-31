@@ -13,6 +13,7 @@ import { onNewEdge } from '../landmarks/flood-wall.js';
 import { atTourBoats } from '../landmarks/moat-boat.js';
 import { byPassengerBoats } from '../landmarks/passenger-boats.js';
 import { byBooms } from '../bridges/dock-booms.js';
+import { BASIN_BERTHS, inBasin } from '../bridges/ringon-basin.js';
 import { BERTHS as BY_HOUSEBOATS, byHouseboats } from '../landmarks/ringon-houseboats.js';
 import { byPlanks } from '../bridges/plank-shore.js';
 import { KERB, pillarQuay } from '../bridges/pillar-quays.js';
@@ -57,7 +58,7 @@ export default {
     const moatSide = ctx.bridges?.moatSide ?? (() => undefined);
     const moored = KINDS.map(({ build, size: [len, beam, top], rock, see, tints = HULL_TINTS }, k) => {
       const at = [];
-      for (let i = 0; i < m.length; i += 4) if (kindOf(m[i]) === k && !atTourBoats(m[i + 1] / 10, -m[i + 2] / 10) && moatSide(m[i + 1] / 10, -m[i + 2] / 10) !== 'bank' && !byBooms(m[i + 1] / 10, -m[i + 2] / 10) && !byHouseboats(m[i + 1] / 10, -m[i + 2] / 10) && !byPassengerBoats(m[i + 1] / 10, -m[i + 2] / 10) && !byFirstPier(m[i + 1] / 10, -m[i + 2] / 10) && !byPlanks(m[i + 1] / 10, -m[i + 2] / 10, 9) && !noBerth(m[i + 1] / 10, -m[i + 2] / 10) && !byShips(m[i + 1] / 10, -m[i + 2] / 10) && !wildShore(m[i + 1] / 10, -m[i + 2] / 10) && !byBeach(m[i + 1] / 10, -m[i + 2] / 10)) at.push(i); // nobody moors where the parks slope down to the moat
+      for (let i = 0; i < m.length; i += 4) if (kindOf(m[i]) === k && !atTourBoats(m[i + 1] / 10, -m[i + 2] / 10) && moatSide(m[i + 1] / 10, -m[i + 2] / 10) !== 'bank' && !byBooms(m[i + 1] / 10, -m[i + 2] / 10) && !byHouseboats(m[i + 1] / 10, -m[i + 2] / 10) && !inBasin(m[i + 1] / 10, -m[i + 2] / 10) && !byPassengerBoats(m[i + 1] / 10, -m[i + 2] / 10) && !byFirstPier(m[i + 1] / 10, -m[i + 2] / 10) && !byPlanks(m[i + 1] / 10, -m[i + 2] / 10, 9) && !noBerth(m[i + 1] / 10, -m[i + 2] / 10) && !byShips(m[i + 1] / 10, -m[i + 2] / 10) && !wildShore(m[i + 1] / 10, -m[i + 2] / 10) && !byBeach(m[i + 1] / 10, -m[i + 2] / 10)) at.push(i); // nobody moors where the parks slope down to the moat
       const mesh = instances(build(THREE), boatMaterial(THREE, time, night, rock), at.length); // no shadows: barely visible, and they double the cost
       const boats = at.map((i) => {
         dummy.position.set(m[i + 1] / 10, level, -m[i + 2] / 10);
@@ -82,16 +83,18 @@ export default {
       });
       return { mesh, boats, see };
     });
-    // The motor boats between the booms of Sannegårdshamnen (../bridges/pontoons.js), bow to the pontoon, those by Feskekörka and two between the houseboats on Ringön.
-    const berths = [...(ctx.bridges?.berths ?? []), ...CANAL_BOATS, ...BY_HOUSEBOATS];
-    [coveredBoat, windscreenBoat, cabinBoat].forEach((build, k) => {
+    // The motor boats between the booms of Sannegårdshamnen (../bridges/pontoons.js), bow to the pontoon, those by Feskekörka and two between the houseboats on Ringön; those in the basin there (../bridges/ringon-basin.js).
+    const berths = [...(ctx.bridges?.berths ?? []), ...CANAL_BOATS, ...BY_HOUSEBOATS, ...BASIN_BERTHS];
+    [coveredBoat, windscreenBoat, cabinBoat, yacht].forEach((build, k) => {
       const here = berths.filter((b) => b.kind === k);
       if (!here.length) return;
       const boats = here.map((b) => {
         dummy.position.set(b.x, level, b.z);
         dummy.rotation.y = b.heading;
+        dummy.scale.setScalar(b.size ?? 1);
         dummy.updateMatrix();
-        return { matrix: dummy.matrix.clone(), x: b.x, z: b.z, tint: new THREE.Color(COVERS[Math.floor(b.tone * COVERS.length)]) };
+        dummy.scale.setScalar(1);
+        return { matrix: dummy.matrix.clone(), x: b.x, z: b.z, tint: k === 3 ? WHITE : new THREE.Color(COVERS[Math.floor(b.tone * COVERS.length)]) };
       });
       moored.push({ mesh: instances(build(THREE), boatMaterial(THREE, time, night, 0.8, { lit: 0.08 }), boats.length), boats, see: 700 });
     });
