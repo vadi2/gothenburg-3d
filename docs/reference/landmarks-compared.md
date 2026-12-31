@@ -157,12 +157,12 @@ Photo balte; game 430,575 from 70 m up facing yaw 312. **A large round paved pla
 - **The gravel path past the little house (282,425)** to Avenyn is about 4.5 m wide, 2 m in the game.
 - Lawn is right between the walk and that path, and on the south-eastern side of the square.
 
-**The seats along Avenyn (row 341)**, read off the same two aerial photos on 31 December. **The hedges are built** (looked at on 3a70d950e, 285,460 from 60 m up, straight down; hedges are not drawn from above 70 m), about 1 m wide, with single benches and flower beds in the lawn.
+**The seats along Avenyn (row 341)**, read off the same two aerial photos on 31 December. **Built since #2844** (looked at on 261aa8219, 280,462 from 60 m up, straight down; hedges are not drawn from above 70 m).
 - Between the row of trees by the roadway and the lawn stand **six tall clipped hedges in a line**, four north-west of the square and two south-east of it, each 7.5 to 11.5 m long and 1.5 to 2 m wide, with gaps of 1.5 to 2.5 m. They are brown in April of both years, so beech or hornbeam that keeps its leaves (a); green in summer (a). Their shadows are long: about
   1.5 to 2.5 m high (a). From end to end: (249.4,419.4) to (254.8,424.8); (256,427) to (262,435); (263,436) to (269.5,444); (270.5,445.5) to (277.5,454.5); and (299,484) to (306,491.5); (307,493.5) to (313,501).
 - **Along the street side of each hedge a white line about half a metre wide**, broken in places: benches or a row of seats (a).
 - **Across from each, about 3 m nearer the street, a low narrow bed**, 7 to 9 m long and just under 1 m wide, dark earth in April. The floor between is of blue-grey slabs, not the pink-grey stones of the square.
-- *Game* since 31 December: the same (`src/features/landmarks-city/baltespannarna.js`, `src/yards/avenyn-walk.js`): hedges 2 m high, two long white benches before each, low flowers in the beds. What grows in the beds and the shape of the benches are guesses.
+- *Game* since 31 December: the same (`src/features/landmarks-city/baltespannarna.js`, `src/yards/avenyn-walk.js`): hedges 2 m high, two long white benches before each, low flowers in the beds; only the floor between is pale pinkish without joints (`'playstone'`). What grows in the beds and the shape of the benches are guesses.
 
 ## Jubileumsbadet in Frihamnen
 Photo jubileumsbadet, June 2023; game -520,-1000 from 28 m up facing yaw 318. Mostly right: ring pier, pool and sauna are there. Left: the ring is a **raised white walkway with a railing**; the long piers are pale wood; the **sauna stands on tall concrete legs and is clad in pale grey-green sheet**, in the game rust-brown; the changing houses are grey with pointed roofs, not white; many bathers and young trees.

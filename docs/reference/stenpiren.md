@@ -21,7 +21,7 @@ So the roof reaches 8.6 m past the southern corner, 5.4 m past the one at the pi
 - **Roof edge:** a thin bright rim, then a white metal border that slopes in under the roof, in sheets of about 3.6 m; then slats of pale wood, square to each wall, with small square
   lamps. A line of light runs along each fold from the glass corner to the point. Heights of the edge, with the glass as yardstick: south 8.1 m, pier 7.4, west 6.8, north 6.9 (within half
   a metre or so; two photos disagree about the southern point by more than a metre).
-- **On the roof:** grey, three folds that meet at a dark vent; rows of solar panels on the three large planes.
+- **On the roof:** grey, three folds that meet at a dark vent; rows of solar panels on the three large planes; their colour and rows from the air: [row 365](kungshojd-skeppsbron-from-above.md).
 - **Pier side:** glass round the corner, then rough grey granite blocks with narrow tall windows.
 - **Inside:** a wooden pillar that widens into the ceiling, café with a dark frame, shop.
 - **Outside:** the name on the roof's edge on two sides, a round clock over each portal, box balls in wooden tubs, closed beige parasols.
