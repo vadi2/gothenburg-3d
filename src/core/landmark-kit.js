@@ -29,7 +29,7 @@ export const KIND = {
   // lap and battens are for paint() too: a painted wooden wall of level boards, or of upright ones with a strip over every joint
   roofing: 18, paving: 19, enamel: 20, handmade: 21, brickLit: 22, smooth: 13, painted: 38, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, paneHall: 23, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind, or with a hall two storeys high and more
 };
-const KIND_OF = new Map(Object.entries(KIND).filter(([k]) => C[k]).map(([k, v]) => [C[k], v]));
+const KIND_OF = new Map(Object.entries(KIND).filter(([k]) => C[k]).map(([k, v]) => [C[k], v])); // names for paint() alone have no colour in C: unfiltered, they would give `undefined` a pattern
 /** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour to draw with: the pattern hangs on it,
  * so one that another house has with another pattern comes back a hair bluer or less blue. */
 export const paint = (hex, like) => {
@@ -590,7 +590,7 @@ float room(vec3 v, vec3 n) {
   float d = length(lamp * vec2(0.6, 1.0));
   return light + near * (0.9 * (1.0 - smoothstep(0.09, 0.11 + px, d)) + 0.3 * exp(-d * 1.5));
 }
-// How bright glass in a roof is over a lit hall: panes between glazing bars, dusty, so the lamps below show only as soft pools.
+// How bright glass in a roof is at night: dusty panes between glazing bars, the lamps below only soft pools.
 float skylight() {
   const vec2 PANE = vec2(0.62, 2.4);
   float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), dirt = mix(sHash(floor(vSurf / PANE)), 0.5, smoothstep(0.12, 0.45, px)); // from afar the panes run together
@@ -609,7 +609,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 1 && vPane > 0.5) return vPane > 1.5 ? c * vec3(0.9, 0.6, 0.34) * 0.12 * uFlood : c * vec3(3.4, 1.75, 0.22) * (0.75 + 0.35 * sNoise(vSurf * 0.6 + 30.0)) * mix(1.35, 0.22, smoothstep(11.6, 12.8, vSpot.y)); // the museum's frieze, lit from the ledge below it
   if (k == 2 && vPane > 2.5) return uFlood * c * vec3(1.9, 1.6, 1.25) * vWall * mix(1.6, 0.25, clamp((vSpot.y - 5.0) / 4.8, 0.0, 1.0)); // kind 98: pillars on a balcony 5 m up, each with a lamp at its foot
   if (k == 20) return c * vec3(0.5, 0.32, 0.17) * vWall;
-  if ((k == 9 || k == 15) && abs(dot(n, viewMatrix[1].xyz)) > 0.3) return vec3(1.0, 0.6, 0.27) * skylight();
+  if ((k == 9 || k == 15) && abs(dot(n, viewMatrix[1].xyz)) > 0.3) return vec3(1.0, 0.6, 0.27) * skylight(); // glass that slopes or lies flat; hall() and room() need an upright pane
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);
   if (k == 15) return vec3(1.0, 0.56, 0.22) * (vRoom > 1.5 ? hall(v, n) : room(v, n));
