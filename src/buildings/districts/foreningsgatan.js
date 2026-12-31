@@ -54,7 +54,7 @@ export const LOOKS = {
   fgWhiteCorner: plaster('#e2e0d8', 4, '#a8322e', { ...mansard('#a8322e', '#a8322e', 2.8), ...foot('#d8d5cb', 0, 3), art: [dormers([-0.85, -0.52], '#a8322e', 3, { min: 8 }), dormers([0.46, -0.89], '#a8322e', 3), dormers([-0.38, -0.93], '#a8322e', 4.8, { min: 4 })] }),
   fgSalmon: plaster('#cf9f80', 4, PINK, { street: 1, seed: 85, ...foot('#9a958a', 0, 3) }),
   fgBrownBrick: brick('#7d5848', 4, '#a5603f', { seed: 24, ...foot('#7d5848', 1), art: [gable([0.65, -0.76], 18, 10, 4.6, '#7d5848', { laid: 1, up: 1, rise: 1.6, sheet: COPPER }), ...balconies([0.65, -0.76], 18, 3, 2.6, [1, 2, 3])] }),
-  // At Engelbrektsgatan: the corner with its red bands, and the listed block of 1892.
+  // At Engelbrektsgatan: the brown corner over a pale ground floor, and the listed block of 1892.
   fgBanded: brick('#9f6a42', 5, RED, { street: 1, seed: 213, ...mansard(RED, RED), foot: [4, STONEY, 0], art: [gable([-1, 0.07], 18, 6, 4.4, '#9f6a42', { laid: 1, up: 1, sheet: RED }), gable([-0.3, 0.95], 14, 7.9, 4.4, '#9f6a42', { laid: 1, up: 1, sheet: RED })] }),
   fgGranen: granen(),
   fgGranenCorner: granen({ towers: [[54.2, -1151.6, 1.9, 'dome', 2.6, 4, '#8d99a0']] }),

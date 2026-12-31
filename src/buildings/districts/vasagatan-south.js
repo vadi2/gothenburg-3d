@@ -17,7 +17,7 @@ export const LOOKS = {
   schYellowDark: light(YELLOW, 5, SLATE),
   schYellowViolet: light('#c9b68c', 5, VIOLET),
   // The same block towards Aschebergsgatan and Vasaplatsen.
-  schCorner: light('#cfb277', 5, GREEN, { ...foot('#c6b083'), ...mansard(GREEN, GREEN, 2.6), yard: '#d3c493', towers: [[160.5, -972.4, 2.5, 'dome', 0.6, 1, GREEN]], art: balconies([0.77, 0.64], 2, 0, 2.2, [2, 3], { hex: '#5a564e' }) }),
+  schCorner: light('#cfb277', 5, GREEN, { ...foot('#c6b083'), ...mansard(GREEN, GREEN, 2.6), yard: '#d3c493', towers: [[160.5, -972.4, 2.5, 'dome', 0.6, 1, GREEN]], art: balconies([0.77, 0.64], 2, 0, 2.2, [2, 3], { max: 4, hex: '#5a564e' }) }),
   schPeach: light('#c9b79c', 5, '#b98a72'),
   schRedLofts: light(WHITE, 5, RED, { art: [dormers(E, RED, 3.4)] }),
   schBrownEast: light(CREAM, 5, '#736a6d', { yard: '#d8c98e' }),
@@ -28,7 +28,7 @@ export const LOOKS = {
   schYellowTile: light('#cdb98a', 5, TILE),
   schOchreGrey: light(OCHRE, 5, PALE),
   schRedNorth: light(WHITE, 5, RED, { yard: '#d8c98e', art: [dormers(N, RED, 3.4)] }),
-  schPaleWest: light('#cda864', 5, PALE, { ...foot('#c3a06a'), ...mansard(PALE, PALE, 2.6), yard: YARD, towers: [[-54.4, -1036.3, 1.9, 'cone', 0.8, 1, PALE]], art: [dormers(W, PALE, 3.4), dormers(N, PALE, 3.4), ...balconies(N, 20, 5, 2.4, [1, 2], { hex: '#5a564e' })] }),
+  schPaleWest: light('#cda864', 5, PALE, { ...foot('#c3a06a'), ...mansard(PALE, PALE, 2.6), yard: YARD, towers: [[-54.4, -1036.3, 1.9, 'cone', 0.8, 1, PALE]], art: [dormers(W, PALE, 3.4, { less: [1, 0] }), dormers(N, PALE, 3.4, { less: [0, 1] }), ...balconies(N, 20, 5, 2.4, [1, 2], { hex: '#5a564e' })] }),
   schPaleFlat: light(CREAM, 5, PALE),
   schRedWest: light(CREAM, 5, RED),
   schGreyWest: light(CREAM, 5, '#8f9397'),
@@ -53,7 +53,7 @@ const HOUSES = [
   [155, -985, 'schCorner', 20.9, 2], [158, -1005, 'schPeach', 19.1, 2], [170, -1019, 'schRedLofts', 18.7, 2], [166, -1034, 'schBrownEast', 18.4, 2], [179, -1047, 'schBrownEast', 18.4, 2], [175, -1063, 'schDarkEast', 18.2, 2], [187, -1076, 'schDarkEast', 18, 2],
   // West of it, from Vasagatan south; two wings in the yard; then Viktoriagatan.
   [7, -1031, 'schStripes', 19.7, 2], [13, -1060, 'schWhiteTile', 20.6, 2], [27, -1079, 'schYellowTile', 20.9, 2], [19, -1100, 'schOchreGrey', 21.2, 2], [-5, -1064, 'schWhiteTile', 16.1, 2], [-13, -1067, 'schPaleFlat', 16, 2], [-20, -1033, 'schRedNorth', 16.9, 2],
-  [-41, -1046, 'schPaleWest', 18.1, 2], [-34, -1071, 'schPaleFlat', 17.7, 2], [-34, -1095, 'schRedWest', 16.6, 2], [-28, -1110, 'schRedWest', 16.5, 2], [-15, -1127, 'schGreyWest', 17.3, 2], [-15, -1144, 'schBrownWest', 19, 2], [-7, -1161, 'schRedCorner', 21.3, 2],
+  [-41, -1046, 'schPaleWest', 18.1, 2], [-34, -1071, 'schPaleFlat', 17.7, 2], [-34, -1095, 'schRedWest', 16.6, 2], [-28, -1110, 'schRedWest', 16.5, 2], [-15, -1127, 'schGreyWest', 17.3, 2], [-15, -1144, 'schBrownWest', 19, 2], [-7, -1161, 'schRedCorner'],
   // North of Vasagatan.
   [-12, -970, 'schYellowStone', 15.3, 2], [-26, -930, 'schWhiteMiddle', 14.8, 2], [-12, -949, 'schPinkRed', 16.3, 2], [-23, -975, 'schRedMiddle', 15.6, 2], [-46, -979, 'schGreyMiddle', 15.8, 2], [-60, -986, 'schPinkRoof', 15.8, 2],
   // South of Engelbrektsgatan.
