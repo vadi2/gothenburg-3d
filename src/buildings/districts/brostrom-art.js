@@ -10,8 +10,8 @@ const LOGGIA = 6.5;
 const CHIMNEYS = [[11, 1.5], [18.8, 1.2], [26, 1.9], [34.5, 1.2], [43, 1.9], [52, 1.2], [61, 2]]; // from the middle, and how long
 const FLOORS = [[1.95, 3.55], [4.8, 6.4], [7.65, 9.25]], WIDE = 1.42; // the windows' sills and tops
 const PLINTH = 0.8, FRIEZE = 10.15, TOP = 11;
-const BRICK = '#8a4b3f', ARCH = '#7a4136', STONE = '#a59c8a', DARK_STONE = '#8d8676', CREAM = '#d2c9a8', WHITE = '#e9e7df', OAK = '#a8753a', RAIL = '#8a5c2c', IRON = '#26292a', TEAL = '#3c6470';
-const CHIMNEY = '#7c6352', SHEET = '#5a3029', GREEN = '#33453f';
+const BRICK = '#9a6e60', ARCH = '#8c6052', STONE = '#a39a8c', DARK_STONE = '#8d8676', CREAM = '#b9b196', WHITE = '#e9e7df', OAK = '#a8753a', RAIL = '#8a5c2c', IRON = '#26292a', TEAL = '#3c6470';
+const CHIMNEY = '#74625a', SHEET = '#5a3029', GREEN = '#33453f';
 
 /** Pieces that several of these fronts share; every one is given the pens. */
 function parts(p) {
@@ -46,8 +46,11 @@ function parts(p) {
   const casement = (u, y0, y1, wide = WIDE) => {
     const a = u - wide / 2, b = u + wide / 2;
     paint(WHITE); flat(a, b, y0, y1, 0.05); paint(DARK_STONE); box(a - 0.05, b + 0.05, y0 - 0.07, y0, 0.12);
-    const w = (wide - 0.3) / 4, h = (y1 - y0 - 0.24) / 3;
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const l = a + 0.08 + i * (w + 0.03) + (i > 1 ? 0.05 : 0), s = y0 + 0.08 + j * (h + 0.04); pane(l, l + w, s, s + h, 0.06); }
+    const w = wide / 2 - 0.13, h = (y1 - y0 - 0.16) / 3;
+    for (const l of [a + 0.08, u + 0.05]) {
+      pane(l, l + w, y0 + 0.08, y1 - 0.08, 0.06);
+      paint(WHITE); flat(l + w / 2 - 0.018, l + w / 2 + 0.018, y0 + 0.08, y1 - 0.08, 0.07); for (const j of [1, 2]) flat(l, l + w, y0 + 0.06 + j * h, y0 + 0.1 + j * h, 0.07);
+    }
   };
   /** A pilaster of stone with a foot and the two scrolls of its capital. */
   const pilaster = (u) => {
@@ -55,10 +58,11 @@ function parts(p) {
     plaster(DARK_STONE); box(u - 0.4, u + 0.4, FRIEZE - 0.16, FRIEZE, 0.18);
     for (const s of [-1, 1]) box(u + s * 0.33 - 0.12, u + s * 0.33 + 0.12, FRIEZE - 0.42, FRIEZE - 0.16, 0.18);
   };
-  /** The plinth from `low` up, and the cornice with its blocks. */
-  const edges = (L, low) => {
-    plaster(DARK_STONE); box(0, L, low, PLINTH, 0.08);
-    paint(CREAM); box(0, L, FRIEZE, TOP - 0.28, 0.12); box(0, L, TOP - 0.16, TOP, 0.52);
+  /** The plinth from `low` up, open at `doors`: [middle, half the width], from left to right; and the cornice, with its blocks unless it is `plain`. */
+  const edges = (L, low, doors = [], plain) => {
+    plaster(DARK_STONE); [...doors, [L, 0]].reduce((from, [u, w]) => { if (u - w > from) box(from, u - w, low, PLINTH, 0.08); return u + w; }, 0);
+    paint(CREAM); box(0, L, FRIEZE, TOP - (plain ? 0.16 : 0.28), 0.12); box(0, L, TOP - 0.16, TOP, plain ? 0.3 : 0.52);
+    if (plain) return;
     const n = Math.round(L / 0.84);
     for (let i = 0; i < n; i++) { const u = ((i + 0.5) * L) / n; box(u - 0.17, u + 0.17, TOP - 0.28, TOP - 0.16, 0.44, 0.12); }
   };
@@ -79,7 +83,7 @@ export const BROSTROM = {
     const { t, paint, brick, plaster, quad, back, flat, pane, box } = pens, { ring, half, ball, casement, pilaster, edges, cellar } = parts(pens);
     const k = L / LONG, mid = MIDDLE * k, low = Math.min(ground(0), ground(0.5), ground(1)) - 0.2, from = (m) => mid + m * k;
     brick(BRICK); flat(0, L, PLINTH - 0.1, FRIEZE + 0.1, 0.02);
-    edges(L, low);
+    edges(L, low, [...[...DOORS, 0].map((m) => [from(m), 0.6]), ...GATES.map((m) => [from(m), 1.05])].sort((a, b) => a[0] - b[0]));
 
     // Windows: four to a section on every floor, two each side of the door; between the pilasters of the middle; and in the end bays.
     const middles = [...DOORS, ...GATES].flatMap((m) => [-6.6, -2.4, 2.4, 6.6].map((d) => from(m + d))).concat([-7.4, -3.55, 3.55, 7.4].map(from), [3.45, 9.5].flatMap((d) => [d * k, L - d * k]));
@@ -154,6 +158,8 @@ export const BROSTROM = {
       brick(CHIMNEY); block(u - long / 2, u + long / 2, ridge - 0.7, ridge + 1.15, 0.6);
       paint(SHEET); block(u - long / 2 - 0.12, u + long / 2 + 0.12, ridge + 1.15, ridge + 1.25, 0.72);
     }
+    // A spike with a ball where the hip of each end meets the ridge.
+    for (const u of [INWARD, L - INWARD]) { paint(GREEN); for (const [w, y0, y1] of [[0.07, -0.2, 0.6], [0.24, 0.6, 0.95], [0.07, 0.95, 1.35], [0.17, 1.35, 1.55], [0.035, 1.55, 2.6]]) block(u - w, u + w, ridge + y0, ridge + y1, w); }
     const foot = ridge + 0.7, body = foot + 2.8, h = 1.1;
     paint(SHEET); block(mid - 1.25, mid + 1.25, ridge - 1, foot, 1.25); block(mid - h + 0.1, mid + h - 0.1, foot, body, h - 0.1);
     for (const a of [-1, 1]) for (const o of [-1, 1]) { // posts at its corners, with spikes
@@ -174,13 +180,32 @@ export const BROSTROM = {
     lattice((a, b, y0, y1, o) => back([[mid + b, y0], [mid + a, y0], [mid + a, y1], [mid + b, y1]], -face - o - INWARD));
     for (const s of [-1, 1]) lattice((a, b, y0, y1, o) => { t.setNormal(pens.ux * s, 0, -pens.uy * s); const x = mid + s * (face + o), [p, q] = s > 0 ? [b, a] : [a, b]; pens.at(x, y0, p - INWARD); pens.at(x, y0, q - INWARD); pens.at(x, y1, q - INWARD); pens.at(x, y1, p - INWARD); t.quad(); });
   },
+  /** The walls to Oxhagsgatan, the yard and the north, not seen on any photo: the same windows and a plain oak door at each way in. `doors`: x, z, … of the house's doors, which stand on the ground before them. */
+  brostromPlain(pens, { doors = [] }, { L, ground, ax, ay, ux, uy }) {
+    const { brick, paint, flat, pane } = pens, { casement, edges, cellar } = parts(pens), n = Math.round(L / 4.2), ways = [];
+    for (let i = 0; i < doors.length; i += 2) {
+      const e = doors[i] - ax, s = -doors[i + 1] - ay, u = e * ux + s * uy;
+      if (Math.abs(e * uy - s * ux) < 1.5 && u > 1 && u < L - 1) ways.push(u);
+    }
+    ways.sort((a, b) => a - b);
+    const low = Math.min(ground(0), ground(0.5), ground(1)) - 0.2;
+    brick(BRICK); flat(0, L, PLINTH - 0.1, FRIEZE + 0.1, 0.02);
+    edges(L, low, ways.map((u) => [u, 0.62]), 1);
+    const foot = (u) => ground(u / L) + 0.1;
+    for (const u of ways) { const y = foot(u); paint(STONE); flat(u - 0.62, u + 0.62, low, y + 2.32, 0.05); paint(OAK); flat(u - 0.5, u + 0.5, y, y + 2.2, 0.06); pane(u - 0.34, u + 0.34, y + 1.1, y + 2.05, 0.07); }
+    for (let i = 0; i < n; i++) {
+      const u = ((i + 0.5) * L) / n, g = ground(u / L), door = ways.find((d) => Math.abs(d - u) < 1.6);
+      if (g < 0.1 && door === undefined) cellar(u);
+      for (const [y0, y1] of FLOORS) if (y0 > g + 0.15 && !(door !== undefined && y0 < foot(door) + 2.5)) casement(u, y0, y1);
+    }
+  },
   /** The end towards Ståthållaregatan: its first bay by the corner is on the street photo, a pilaster and then a window; the rest of the wall goes on with windows only. */
   brostromEnd(pens, _, { L, ground }) {
     const { brick, flat } = pens, { casement, pilaster, edges, cellar } = parts(pens);
     brick(BRICK); flat(0, L, PLINTH - 0.1, FRIEZE + 0.1, 0.02);
     edges(L, Math.min(ground(0), ground(1)) - 0.2);
     pilaster(L - 3.2);
-    const n = Math.floor((L - 4.9) / 4.2);
+    const n = Math.floor((L - 4.9 - 1.6) / 4.2) + 1;
     for (let i = 0; i < n; i++) { const u = L - 4.9 - i * 4.2; const g = ground(u / L); if (g < 0.1) cellar(u); for (const [y0, y1] of FLOORS) if (y0 > g + 0.15) casement(u, y0, y1); }
   },
 };
