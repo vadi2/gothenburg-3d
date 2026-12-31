@@ -3,6 +3,7 @@
 import { SLABS, SILLS, CHANNEL, GRAVEL, SPIRAL, alongBrook, isBrook, outline } from '../bridges/park-brook-plan.js';
 import { flatToXZArray, hash01 } from '../core/geo.js';
 import { groundSink } from '../core/terrain-mesh.js';
+import { stoneMaterial, stoneShape } from '../yards/water-stones.js';
 
 const HEAD = 0.3, FOOT = 0.14; // m that the water lies below the lawn just below a sill, and just above the next
 const FLOW = 0.05; // m that the water stands above a sill's notch
@@ -138,14 +139,7 @@ function stones(ctx, water, sink) {
     for (let i = 0; i < heap; i++) { const a = hash01(i * 3 + 1) * 2 * Math.PI, r = 1.5 * Math.sqrt(hash01(i * 5 + 2)); put(p[0] + 0.3 + r * Math.cos(a), p[1] + r * Math.sin(a), 0.24); }
   });
   if (!spots.length) return;
-  ctx.materials.near('rock', (x, z) => Math.hypot(x - spots[0][0], z - spots[0][1]) < 150);
-  const shape = new THREE.IcosahedronGeometry(1, 1), at = shape.attributes.position;
-  for (let i = 0; i < at.count; i++) { // no two sides alike; the same corner moves the same way in all its triangles
-    const [x, y, z] = [at.getX(i), at.getY(i), at.getZ(i)], k = 0.8 + 0.35 * hash01(Math.round(x * 50) * 7 + Math.round(y * 50) * 131 + Math.round(z * 50) * 1009);
-    at.setXYZ(i, x * k, Math.max(-0.6, Math.min(0.72, y * k)), z * k);
-  }
-  shape.computeVertexNormals();
-  const mesh = new THREE.InstancedMesh(shape, ctx.materials.cover(new THREE.MeshLambertMaterial({ name: 'brook stones' }), 'rock'), spots.length);
+  const mesh = new THREE.InstancedMesh(stoneShape(THREE), stoneMaterial(ctx, 'brook stones', [spots[0]]), spots.length);
   const m = new THREE.Matrix4(), turn = new THREE.Quaternion(), tilt = new THREE.Euler(), tint = new THREE.Color();
   spots.forEach(([x, z, r, n], i) => {
     turn.setFromEuler(tilt.set(0.3 * (hash01(n * 23) - 0.5), hash01(n * 29) * 6.283, 0.3 * (hash01(n * 31) - 0.5)));

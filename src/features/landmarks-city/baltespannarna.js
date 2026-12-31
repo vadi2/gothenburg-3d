@@ -60,12 +60,14 @@ export const parkSolids = () => {
 /** Where the bronze stands, local to the site. */
 export const wrestlersAt = (heightAt) => ({ k: 1, x: STATUE.x, z: STATUE.z, y: heightAt(...world(STATUE.x, STATUE.z)) - heightAt(PARK.x, PARK.z) + 2.03 });
 
+/** Kerbs where the setts meet the lawns and the gravel, along the outline in OUTLINES of pipeline/small_parks.py. */
+const EDGE = [[275.6, 455.9], [313.5, 425.2], [319, 430], [324, 437], [327.5, 444], [330.5, 453], [332.8, 461.6], [298.3, 485.5]];
+
 export function buildPark(THREE, p) {
   p.cyl(0.42, 0.42, 0.05, 20, GRILLE, 0, 0.045, 0);
   for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + TAU / 12; p.cyl(0.16, 0.16, 0.05, 12, GRILLE, Math.sin(a) * 0.75, 0.05, Math.cos(a) * 0.75); }
-  // Kerbs where the setts meet the lawns
-  for (const [ax, az, bx, bz] of [[275.6, 456.1, 298, 438.4], [298, 438.4, 332.8, 461.6], [332.8, 461.6, 298.3, 485.5]]) {
-    const [x0, z0] = local(ax, az), [x1, z1] = local(bx, bz), L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 1.2), turn = Math.atan2(x1 - x0, z1 - z0);
+  for (let k = 1; k < EDGE.length; k++) {
+    const [x0, z0] = local(...EDGE[k - 1]), [x1, z1] = local(...EDGE[k]), L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 1.2), turn = Math.atan2(x1 - x0, z1 - z0);
     for (let i = 0; i < n; i++) {
       const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
       p.add(new THREE.BoxGeometry(0.28, 0.34, L / n - 0.012), KERB, new THREE.Matrix4().makeRotationY(turn).setPosition(x, p.ground(x, z) - 0.115, z));

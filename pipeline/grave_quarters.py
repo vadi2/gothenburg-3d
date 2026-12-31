@@ -35,8 +35,8 @@ NO_GRAVES = shapely.union_all([shapely.box(1333, 103, 1375, 142), shapely.box(13
                                shapely.Polygon([(-2699, -2934), (-2640, -2934), (-2640, -2992), (-2699, -2992)]),
                                shapely.Polygon([(-3061, -3009), (-2992, -3019), (-3012, -3138), (-3078, -3130)])])
 
-# Västra and Mariebergs kyrkogård: frame stands against frame there, and what is left between them is grass, though from above it looks like gravel (row 297 of worst-first.md).
-LAWN_BETWEEN = shapely.union_all([shapely.box(-3370, -3530, -2590, -2550), shapely.box(-2630, -1690, -2440, -1520)])
+# Västra and Mariebergs kyrkogård and Lundby nya kyrkogård: frame stands against frame there, and what is left between them is grass, though from above it looks like gravel (rows 297 and 309 of worst-first.md).
+LAWN_BETWEEN = shapely.union_all([shapely.box(-3370, -3530, -2590, -2550), shapely.box(-2630, -1690, -2440, -1520), shapely.box(-3372, -54, -3000, 156)])
 
 
 def shape(rings):
