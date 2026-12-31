@@ -3,6 +3,7 @@
 // Used by the landmarks-*.js features: `const { kit, mat, group, replace, site, circle, solid } = await createSites(ctx, name)`.
 // The houses in features/landmarks/ are modelled in a worker with modelSite(): no document, no ctx there.
 import * as THREE from 'three';
+import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
 import { flatNormals, flatToXZArray, pointInRing } from './geo.js';
 import { box, cylinder, loose } from './quick-shapes.js';
 import { Grid } from './spatial.js';
@@ -114,7 +115,7 @@ function byCorner(buildings) {
 
 export async function createSites(ctx, featureName, { closed = false, flood = 1 } = {}) {
   const kit = createKit();
-  const mat = surfaceMaterial(THREE, ctx.sky?.uniforms, ctx.scene.fog, ctx.quality === 'cinematic', ctx.materials.use(PHOTOS));
+  const mat = surfaceMaterial(THREE, ctx.sky?.uniforms, ctx.scene.fog, ctx.quality === 'cinematic', ctx.materials.use(PHOTOS), housesAcross(ctx.later));
   // Models with open undersides need both sides to cast solid shadows, but that puts fine stripes on sunlit walls:
   // `closed` models cast from their far side, like the ordinary houses.
   if (closed) mat.shadowSide = THREE.BackSide;
@@ -189,7 +190,7 @@ const PHOTOS = ['brick-yellow', 'brick-red', 'granite-blocks', 'plaster-smooth',
 
 /** Procedural masonry and roofing. Patterns fade out before they get smaller than a pixel.
  * `physical` = metal, glass and polished stone with real reflections (Cinematic: about 15% more frame time); otherwise matte with a hint of sky in panes and sheet roofs. */
-export function surfaceMaterial(THREE, sky, fog, physical, photo) {
+export function surfaceMaterial(THREE, sky, fog, physical, photo, houses) {
   const haze = { value: fog?.color ?? new THREE.Color('#b7cbdc') }; // the live fog colour, so panes follow the time of day; the glow at sunset comes by direction, from airMirrored in tall-fog.js
   const zero = { value: 0 }, night = sky?.night ?? zero, time = sky?.time ?? zero, rain = sky?.rain ?? zero, horizon = sky?.horizon ?? { value: new THREE.Vector3(0.7, 0.8, 0.9) };
   const look = { vertexColors: true, shadowSide: THREE.DoubleSide };
@@ -197,7 +198,7 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
   const flood = mat.userData.flood = { value: 1 };
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, photo.uniforms);
-    s.uniforms.uFlood = flood; s.uniforms.uNight = night; s.uniforms.uClock = time; s.uniforms.uRain = rain; s.uniforms.uHorizon = horizon; s.uniforms.uHaze = haze;
+    s.uniforms.uFlood = flood; s.uniforms.uNight = night; s.uniforms.uClock = time; s.uniforms.uRain = rain; s.uniforms.uHorizon = horizon; s.uniforms.uHaze = haze; s.uniforms.uAcross = houses;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aKind;\nvarying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong; flat varying float vKind, vPane, vRoom;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -284,7 +285,7 @@ const COATED_PANES = /* glsl */ `
         }`;
 
 const SURFACE_PARS = /* glsl */ `
-uniform float uNight, uClock, uRain, uFlood; uniform vec3 uHorizon, uHaze;
+uniform float uNight, uClock, uRain, uFlood; uniform vec3 uHorizon, uHaze; uniform sampler2D uAcross;
 varying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong; flat varying float vKind, vPane, vRoom;
 const float BOARDS = 5.0 / 7.0, BOARD = 2.4 / 21.0; // m, a board in the photo; level ones are laid larger: 16 cm
 Photo sPhoto = PHOTO_NONE;
@@ -295,15 +296,9 @@ int photoOf(vec3 c) {
   int k = int(vKind + 0.5);
   return k == 1 ? (abs(vPane - 4.0) < 0.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 3) : k == 6 ? (vPane > 0.5 ? -1 : 3) : k == 8 ? (abs(vPane - 1.0) < 0.5 ? 4 : 3) : k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
 }
-float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
-float sNoise(vec2 p) {
-  vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);
-  // sHash() of the four corners in one go, as in buildings/facade-shader.js.
-  vec4 q = fract(vec4(i, i + 1.0) * vec4(0.1031, 0.1030, 0.1031, 0.1030)), x = q.xzxz, y = q.yyww, s = x + y, d = 2.0 * x * y + 33.33 * s;
-  vec4 c = fract((s + 2.0 * d) * (x + d));
-  vec2 row = mix(c.xz, c.yw, f.x);
-  return mix(row.x, row.y, f.y);
-}
+${BASICS}${ACROSS}
+#define sHash fHash
+#define sNoise fNoise
 // Line of width w every \`pitch\` metres; px = metres per pixel.
 float sLine(float x, float pitch, float w, float px) {
   float d = abs(fract(x / pitch + 0.5) - 0.5) * pitch;
@@ -315,21 +310,16 @@ vec3 sBlocks(vec3 c, vec2 p, vec2 size, float joint, float vary, vec3 mortar, ve
   float tone = (sHash(vec2(floor(x / size.x) + 57.0, row + 91.0)) - 0.5) * vary * fade;
   return mix(c * (1.0 + tone), mortar, 0.6 * max(sLine(x, size.x, joint, px.x) * fade, sLine(p.y, size.y, joint, px.y)));
 }
-// What a pane mirrors is an invented row of houses 17 m away, each with its own height, paint and windows. It shifts as you
-// pass. rgb = their colour, a = 0 where the sky shows above them.
+// What a pane mirrors at street level: the photographed houses 17 m away that those of buildings.js mirror too, the road and parked cars
+// before them. They shift as you pass. rgb = their colour, a = 0 where the sky shows above them.
 vec4 across(vec3 r, vec3 n) {
   vec3 Y = viewMatrix[1].xyz;
   vec2 hit = vSurf + vec2(dot(r, cross(Y, n)), dot(r, Y)) * 17.0 / max(dot(r, n), 0.06);
   hit += (vec2(sNoise(vSurf * 2.1 + vPane * 7.0), sNoise(vSurf * 1.7 + vPane * 3.0 + 30.0)) - 0.5) * 0.4; // old glass is never flat
-  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)) * 2.0 + 0.1, house = floor(hit.x / 19.0);
-  float eaves = 7.0 + 7.0 * sHash(vec2(house, 53.0)), own = sHash(vec2(house, 71.0));
-  vec2 q = abs(fract(hit / vec2(2.71, 3.3)) - 0.5) * vec2(2.71, 3.3) - vec2(0.55, 0.85);
-  float far = clamp(2.0 - px, 0.0, 1.0), hole = clamp(0.5 - max(q.x, q.y) / px, 0.0, 1.0) * far;
-  float frame = clamp(0.5 - (max(q.x, q.y) - 0.16) / px, 0.0, 1.0) * far, bar = clamp(0.5 - (min(abs(q.x + 0.55), abs(q.y + 0.35)) - 0.03) / px, 0.0, 1.0);
-  float band = clamp(0.5 - (min(abs(hit.y - 3.6), abs(hit.y - eaves + 0.3)) - 0.16) / px, 0.0, 1.0); // cornices over the shops and under the eaves
-  vec3 wall = (own < 0.3 ? vec3(0.5, 0.44, 0.33) : own < 0.55 ? vec3(0.42, 0.22, 0.15) : vec3(0.52, 0.47, 0.39));
-  wall = mix(wall * (1.0 + 0.2 * max(frame, band)), wall * 0.3 + 0.05, hole * (1.0 - 0.8 * bar)) * (0.8 + 0.2 * smoothstep(0.0, 5.0, hit.y));
-  return vec4(mix(wall, mix(vec3(0.33, 0.32, 0.3), vec3(0.17), smoothstep(-0.7, -1.0, hit.y)), clamp(0.5 - hit.y / px, 0.0, 1.0)), 1.0 - smoothstep(-0.3, 0.3, hit.y - eaves));
+  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)) * 2.0;
+  vec4 house = fAcross(hit, 0.37, px + 0.02);
+  if (hit.y < 2.2) house.rgb = fStreet(house.rgb, vSurf, hit, max(vSurf.y, 0.1), 0.37, px);
+  return house;
 }
 // What a pane high up mirrors when you look down at it: not the sky but the city at its foot, as patches of trees, roofs and streets that
 // melt into haze far away.
