@@ -176,10 +176,10 @@ def chinks(segments, raw):
         for at in np.arange(0, g.length, PIECE):
             part = substring(g, at, at + PIECE)
             near = shapely.union_all([asphalt[k] for k in tree.query(part.buffer(IN_STREET))])
-            reach = lambda line: line.buffer(UNDER_TRAM, cap_style="flat")
-            filled = near.buffer(BETWEEN / 2, quad_segs=2).buffer(-BETWEEN / 2, quad_segs=2)
+            reach = lambda line, far: line.buffer(far, cap_style="flat")
+            gaps = near.buffer(BETWEEN / 2, quad_segs=2).buffer(-BETWEEN / 2, quad_segs=2).difference(near).buffer(-0.05).buffer(0.17)  # between two streets
             along = part.intersection(near.buffer(IN_STREET))
-            under = reach(along.difference(near.buffer(-WITHIN))).union(reach(along).intersection(filled)).difference(near.buffer(-0.12)).difference(aside)
+            under = reach(along.difference(near.buffer(-WITHIN)), UNDER_TRAM).union(reach(along, 2).intersection(gaps)).difference(near.buffer(-0.12)).difference(aside)
             under = [p for p in polygons(under.buffer(-0.05).buffer(0.05, join_style="mitre")) if p.area > 0.1]
             if under and paved(raw, part.buffer(TRAM, cap_style="flat")):
                 found += under

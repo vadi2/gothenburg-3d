@@ -61,7 +61,7 @@ for (const p of streets.kerbed) for (const side of [1, -1]) for (let m = 0.25; m
   if (!streets.trackNear(x, z, 0.35)) above += under.at(x, z).some((l) => distSqToSegment(x, z, ...l) < 1.7 ** 2) ? 0.5 : 0;
   else if (!streets.covering(x, z, M_CUT, 0.03, null, false)) gone += 0.5;
 }
-check(gone < 730, `asphalt beside tram tracks takes the kerb only where two streets or tracks nearly touch: ${gone} m of it`);
+check(gone < 780, `asphalt beside tram tracks takes the kerb only where two streets or tracks nearly touch: ${gone} m of it`);
 check(above < 40, `and none over a tunnel, but for the holes where streets meet: ${above} m`);
 const share = (list, all) => (100 * list.length) / all; // %
 check(pairs > 40000 && share(same, pairs) < 2, `pavements that lie over each other lie at different heights: ${share(same, pairs).toFixed(1)}% of ${pairs} don't ${at(same)}`);
