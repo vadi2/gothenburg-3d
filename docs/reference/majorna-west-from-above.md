@@ -45,10 +45,10 @@ Game: -3435,1650 from 8 m up facing yaw 235; -3480,1705 from 149 m up, straight 
 - The jetties are weathered grey, 3 to 4 m wide. Outside the long jetty there is only that one large boat until close to land.
 
 ## The cemeteries' ground and rows (-3265,2790 and -2550,1580; row 297, fixed since)
-Game: -3265,2790 from 149 m up, straight down, and -3262,2832 from 2.5 m up facing yaw 330; -2550,1580 from 149 m up, straight down. Since #2758 both have straight rows on grass (ae57f21ab); what follows is how it was.
+Game: -3265,2790 from 149 m up, straight down, and -3262,2832 from 2.5 m up facing yaw 330; -2550,1580 from 149 m up, straight down. Since #2758 the sand and the loose rows are gone (ae57f21ab). The colour of the avenues and the parked cars are still as described, and Mariebergs still lacks some graves and frames ([Worst first](worst-first.md), "Waiting for a row").
 - **Västra kyrkogården.** *Game*: the graves stand apart on fields of bare sand, and the sand ends in the grass in a ragged line wherever a field stops. The hedges between the rows are right. **Real: there is hardly any ground between the graves.** Each strip between path and hedge, about 2.5 m deep, is filled by the graves' own frames, one against the next: seven or eight in ten with pale brown gravel inside, the others grass. A gap is grass, not sand.
 - The small paths are asphalt, blue-grey and about 1.2 m wide; the game's are 1.7 m. The two avenues that cross at about (-3252,2793) are paler than they are and 5 to 6 m wide; in the game they are the same dark asphalt.
-- **Mariebergs kyrkogård.** *Game*: stones and frames strewn thinly over a lawn. **Real**: rows as close as above, but on grass, back to back, north to south between two pale paths. On the bend of the street east of it a full row of cars stands slanting along the cemetery's wall, about fifteen; the game has none.
+- **Mariebergs kyrkogård.** *Game*: stones and frames strewn thinly over a lawn. **Real**: rows on grass with a gap here and there, not quite as close as above, back to back, north to south between two pale paths. On the bend of the street east of it a full row of cars stands slanting along the cemetery's wall, about fifteen; the game has none.
 
 ## Smaller ones (row 298)
 - **Vegetable beds (-2985,2375)**, both years: about 20 x 25 m of narrow beds with trodden paths between them, some twenty or thirty, a shed at the western corner, old trees round it. The game has an empty lawn with somebody on a striped picnic blanket.

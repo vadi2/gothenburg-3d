@@ -155,6 +155,7 @@ Compared from the same positions in Standard. In Cinematic only the former row 9
 | 328 | **Konserthuset's front (722,1135) is cream stone and its upper hall leans in like a loaf.** Real: mottled grey stone; the hall's ribbed sides stand upright under a shallow arch. (Windows, canopy and name are right) | T09 | 800,1130 facing yaw 265 | gotaplatsen; [Walls and windows](walls-and-windows.md) |
 
 **Waiting for a row**, smaller or seen from fewer places, take them when your own rows are done:
+- **Mariebergs kyrkogård (-2580,1590), what is left of row 297**: west of the middle path about half of the graves are missing, and south-east of the crossing most have a stone without its frame (T46); no cars stand slanting along the outside of its eastern wall, real a full row (T14); the middle path and Västra's two avenues (-3252,2793) are dark asphalt, real pale (T46) (aerial photos of 2021 and 2025; ae57f21ab, straight down from 93 m up).
 - **The house by Gamlestadstorget** (2485,-2477; T41) has red tiles with a hipped south end. Real (aerial photos of 2021 and 2025): a newer L-shaped house under pale brown-beige sheet or felt (a) with white edges, a plain gable in the south, box dormers and pointed ones in rows on both slopes; in its northern wing the western half alike, orange tiles east of it (db321a71c; 2490,-2475 from 100 m up, straight down).
 - **The pavements round Bjurslätts torg** (T16): along Arvid Lindmansgatan, south of the square, and along the street east of it, lawn with a narrow walk; real paved from wall to kerb, with parked cars and trees (aerial photos; db321a71c; -2378,-2480 from 298 m up, straight down).
 - **Wieselgrensplatsen's centre house** (-1875,-1570; T43): one pale roof at one height, real a raised pale one shaped like a C with dark grey ones in it, north and south of it; and the **yard of Rambergskyrkan** (-1650,-1430; T28): an even beige surface, real pinkish gravel with an asphalt drive, two bays, bushes towards the church (138715f7d): [Vågmästareplatsen, Wieselgrensplatsen](vagmastareplatsen-wieselgrensplatsen.md).
@@ -177,7 +178,7 @@ Compared from the same positions in Standard. In Cinematic only the former row 9
 - Poseidon is too pale by day (T09; the lights at dusk are right since #875 and #1200): in [Götaplatsen, Pier, Scandinavium](gotaplatsen-pier-scandinavium.md).
 
 Struck off on 31 December, looked at in Standard on ae57f21ab:
-- **The graves of Västra kyrkogården and Mariebergs kyrkogård** (#2758; row 297): straight rows on grass, no sand; left: the frames still stand a little apart, in the photo one touches the next.
+- **The graves of Västra kyrkogården and Mariebergs kyrkogård** (#2758; row 297): at Mariebergs grave by grave where the aerial photos have them, at Västra straight rows on grass without sand, a little further apart than the real ones. Left: under "Waiting for a row".
 - **Järntorget's brick block** (#2764; was waiting for a row): dark slate over the eaves with small pointed gables of brick, red sheet behind. Also gone: the lawn south of Konserthuset (part of 183), a closed wood now.
 
 Struck off on 31 December, looked at in Standard on 430b2ff1b:
