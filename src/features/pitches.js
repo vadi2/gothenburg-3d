@@ -32,6 +32,7 @@ import { JUBILEE_GROUND } from '../yards/jubileumsparken.js';
 import { GARDEN_PLAY_GROUND } from '../yards/garden-play.js';
 import { KUNGSHOJD_GROUND } from '../yards/kungshojd-play.js';
 import { GOLF_GROUND } from '../yards/nya-allen-golf.js';
+import { AVENYN_WALK } from '../yards/avenyn-walk.js';
 import { CAFE_GROUND } from '../yards/garden-cafe.js';
 import { RODA_STEN_GROUND } from '../yards/roda-sten-park.js';
 import { ROUNDABOUT_GROUND } from '../yards/roundabouts.js';

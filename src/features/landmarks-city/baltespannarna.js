@@ -26,7 +26,7 @@ const COS = Math.cos(PARK.rot), SIN = Math.sin(PARK.rot);
 export const world = (x, z) => [PARK.x + x * COS + z * SIN, PARK.z - x * SIN + z * COS], local = (x, z) => [(x - PARK.x) * COS - (z - PARK.z) * SIN, (x - PARK.x) * SIN + (z - PARK.z) * COS];
 // The tall clipped hedges on the edge of the lawns on both sides of the square, their middle lines as x, z from end to end. A few steps out towards the street: two seats each, then a low bed.
 const HEDGES = [[249.8, 419.2, 255.2, 424.8], [256.4, 427, 262.3, 434.9], [263.7, 436.6, 269.4, 444.1], [270.9, 446.2, 277.5, 454.5], [299.4, 483.9, 305.9, 491.8], [307.4, 493.5, 313.2, 501]];
-const HEDGE = { h: 2, wide: 1.8 }, SEAT = { out: 1.4, deep: 0.5, gap: 0.7 }, LOW = { out: 3.7, wide: 1 }; // m
+const HEDGE = { h: 2, wide: 1.8 }, SEAT = { out: 1.4, gap: 0.7 }, LOW = { out: 3.7, wide: 1 }; // m
 
 const KERB = paint('#9b968c', 'step'), SOIL = paint('#4a3d31', 0), SEATS = paint('#dedfd8', 0);
 const BASE = paint('#8b857b', 'step'), BRONZE = paint('#4d5f55', KIND.bronze), RAISED = paint('#5f7468', KIND.bronze), DEEP = paint('#3c4a43', KIND.bronze), GRILLE = paint('#3a3c3c', 0);
@@ -57,7 +57,8 @@ export function parkRows(heightAt) {
 export const parkSolids = () => {
   const quad = (x, z, a, b, dx, dz) => Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([p, q]) => [x + dx * a * p - dz * b * q, z + dz * a * p + dx * b * q]));
   const box = ({ x, z }, a, b) => quad(...world(x, z), a, b, COS, -SIN);
-  return [box(STATUE, 1.12, 0.85), ...BEDS.map((b) => box(b, BED, BED)), ...pieces.map(({ x, z, dx, dz, len }) => quad(x + OUT[0] * 0.38, z + OUT[1] * 0.38, len / 2, 1.28, dx, dz))];
+  return [box(STATUE, 1.12, 0.85), ...BEDS.map((b) => box(b, BED, BED)), ...pieces.flatMap(({ x, z, dx, dz, len }) => // the hedge with its seats, and the low bed
+    [[0.38, 1.28], [LOW.out, LOW.wide / 2]].map(([out, half]) => quad(x + OUT[0] * out, z + OUT[1] * out, len / 2, half, dx, dz)))];
 };
 /** Where the bronze stands, local to the site. */
 export const wrestlersAt = (heightAt) => ({ k: 1, x: STATUE.x, z: STATUE.z, y: heightAt(...world(STATUE.x, STATUE.z)) - heightAt(PARK.x, PARK.z) + 2.03 });
