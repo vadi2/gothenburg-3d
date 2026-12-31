@@ -7,6 +7,7 @@ import { drape } from '../src/core/drape.js';
 import * as THREE from 'three';
 import drops from '../src/features/terrain-drops.js';
 import ledges from '../src/features/terrain-ledges.js';
+import { INTO_ROCK } from '../src/features/plot-edges.js';
 import { roadWidth } from '../src/core/road-width.js';
 import { ONTO_ROCK } from '../src/yards/surveyed-edges.js';
 import { groundSink, terrainField } from '../src/core/terrain-mesh.js';
@@ -70,7 +71,7 @@ for (const [name, x, z, dx, dz, step] of [
 {
   const { wall } = JSON.parse(readFileSync(new URL('plot-edges.json', data))).Lindholmen, line = wall.find((w) => w[0] === 16 && Math.hypot(w[1] / 10 + 2006.3, w[2] / 10 + 295.2) < 1).slice(1, 9).map((v, i) => (i % 2 ? -v : v) / 10), gaps = [];
   for (let i = 0; i < 6; i += 2) for (let k = 0; k < 40; k++) { const [x, z] = [0, 1].map((c) => line[i + c] + ((line[i + 2 + c] - line[i + c]) * k) / 40); gaps.push(T.heightAt(x - ONTO_ROCK - 2.2, z) - T.heightAt(x - ONTO_ROCK, z)); }
-  check('the wall over Kunskapsgatan stands on the rock', Math.max(...gaps) < 1.4, `at most ${Math.max(...gaps).toFixed(1)} m of air under its brim, ${gaps.length} places`); // INTO_ROCK in plot-edges.js: how deep it goes down
+  check('the wall over Kunskapsgatan stands on the rock', Math.max(...gaps) < INTO_ROCK, `at most ${Math.max(...gaps).toFixed(2)} m of air under its brim, which goes ${INTO_ROCK} m down, ${gaps.length} places`);
 }
 // The scan is of 2022, when the railway's pit was open at the foot of Kvarnberget: its edge must not come into the game.
 const pit = Math.min(...Array.from({ length: 12 }, (_, n) => T.heightAt(-184 + 1.5 * n, -276.5)));
@@ -107,6 +108,21 @@ fine.at.forEach((at, i) => {
     crack = Math.max(crack, Math.abs(T.heightAt(px - dx, pz - dz) - T.heightAt(px + dx, pz + dz)));
 });
 check('no crack round the cells with such steps', cells > 1000 && crack < 0.02, `${(crack * 100).toFixed(2)} cm at most, round ${cells} cells`);
+// The brink of a rock face that runs across the squares is a line, not a row of teeth: where three corners of a square are level and the fourth is far below or above, half of the square is level.
+const step = cell / fine.sharpN, uneven = [];
+let brinks = 0;
+fine.at.forEach((at, i) => {
+  if (at <= fine.sharpFrom) return;
+  for (let j = 0; j < fine.sharpN ** 2; j++) {
+    const x = x0 + (i % cols) * cell + (j % fine.sharpN) * step, z = z0 + Math.floor(i / cols) * cell + Math.floor(j / fine.sharpN) * step;
+    const [a, b, c, d] = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => T.heightAt(x + u * step, z + v * step)).sort((p, q) => p - q);
+    const level = b - a > 1.5 && d - b < 0.3 ? c : d - c > 1.5 && c - a < 0.3 ? b : NaN;
+    if (Number.isNaN(level)) continue;
+    brinks++;
+    if (Math.abs(T.heightAt(x + step / 2, z + step / 2) - level) > 0.31) uneven.push(`${x.toFixed(0)},${z.toFixed(0)}`);
+  }
+});
+check('the brink of a rock face has no teeth', brinks > 1000 && !uneven.length, `${uneven.length} of ${brinks} squares on a brink have a notch in it${uneven.length ? `, such as ${uneven.slice(0, 5).join(' ')}` : ''}`);
 // Streets and paths are laid over the steps, not through them: the drawn ground would show there.
 const strips = [], sink = groundSink(T);
 for (const s of JSON.parse(readFileSync(new URL('roads.json', data))).segments) for (let i = 0; !s.br && !s.tu && s.t !== 'rail' && i + 3 < s.p.length; i += 2) {

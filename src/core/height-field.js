@@ -2,18 +2,19 @@
 // Heights outside the grid repeat its edge.
 // fine: corrections in steps smaller than the grid's, for the beds of streets on hillsides (fineHeights below), if there are any.
 export function heightField({ cols, rows, cell, x0, z0, h, pavedMap, fine }) {
+  const big = { h, cols, fine }, addedAt = (i, fu, fv) => correction(big, i, fu, fv);
   const heightAt = (x, z) => {
     const u = Math.min(Math.max((x - x0) / cell, 0), cols - 1), v = Math.min(Math.max((z - z0) / cell, 0), rows - 1);
     const c = Math.min(u | 0, cols - 2), r = Math.min(v | 0, rows - 2);
     const fu = u - c, fv = v - r, i = r * cols + c;
     const a = h[i] + (h[i + 1] - h[i]) * fu, b = h[i + cols] + (h[i + cols + 1] - h[i + cols]) * fu;
-    return a + (b - a) * fv + (fine && fine.at[i] ? between(fine, fine.d, fine.at[i] - 1, fu, fv) : 0);
+    return a + (b - a) * fv + (fine && fine.at[i] ? addedAt(i, fu, fv) : 0);
   };
   /** What the corrections add to the height at x, z: above 0 where the ground is filled up under a street or beside it. */
   const filledAt = (x, z) => {
     if (!fine) return 0;
-    const u = Math.min(Math.max((x - x0) / cell, 0), cols - 1), v = Math.min(Math.max((z - z0) / cell, 0), rows - 1), c = Math.min(u | 0, cols - 2), r = Math.min(v | 0, rows - 2), p = fine.at[r * cols + c];
-    return p ? between(fine, fine.d, p - 1, u - c, v - r) : 0;
+    const u = Math.min(Math.max((x - x0) / cell, 0), cols - 1), v = Math.min(Math.max((z - z0) / cell, 0), rows - 1), c = Math.min(u | 0, cols - 2), r = Math.min(v | 0, rows - 2), i = r * cols + c;
+    return fine.at[i] ? addedAt(i, u - c, v - r) : 0;
   };
   let slopes = null; // of the corrections, made when they are first asked for
   // Smooth normals at the grid points, interpolated in between.
@@ -50,6 +51,25 @@ export const onSharp = (T, x, z) => !!T.fine && onGrid(T, x, z) && T.fine.at[Mat
 export const stepsOf = ({ N, sharpN, sharpFrom }, p) => (p < sharpFrom ? N : sharpN);
 /** Where the values of patch p begin. */
 export const startOf = ({ N, sharpN, sharpFrom }, p) => Math.min(p, sharpFrom) * (N + 1) ** 2 + Math.max(p - sharpFrom, 0) * (sharpN + 1) ** 2;
+
+/**
+ * Is square c, r of cell i, which has steps of 1 m, folded from its top left to its bottom right corner, and not from top right to bottom left?
+ * Along the diagonal whose ends are most alike in height: so the brink of a rock face that runs across the squares is a line. The other way each corner of the steps would be a tooth.
+ */
+export function foldsDown({ h, cols, fine }, i, c, r) {
+  const { d, sharpN: N } = fine, k = startOf(fine, fine.at[i] - 1) + r * (N + 1) + c, a = h[i], x = (h[i + 1] - a) / N, z = (h[i + cols] - a) / N, xz = (h[i + cols + 1] - h[i + 1] - h[i + cols] + a) / (N * N);
+  return Math.abs(d[k + N + 2] - d[k] + x + z + xz * (c + r + 1)) < Math.abs(d[k + N + 1] - d[k + 1] - x + z + xz * (c - r));
+}
+
+/** What the corrections add to the height at fu, fv (0..1) in cell i, which has some. In steps of 1 m each square has two flat triangles, as they are drawn. */
+function correction(T, i, fu, fv) {
+  const { fine } = T, p = fine.at[i] - 1;
+  if (p < fine.sharpFrom) return between(fine, fine.d, p, fu, fv);
+  const { d, sharpN: N } = fine, u = fu * N, v = fv * N, c = Math.min(u | 0, N - 1), r = Math.min(v | 0, N - 1), k = startOf(fine, p) + r * (N + 1) + c, s = u - c, t = v - r;
+  const a = d[k], b = d[k + 1], e = d[k + N + 1], f = d[k + N + 2];
+  if (foldsDown(T, i, c, r)) return s > t ? a + (b - a) * s + (f - b) * t : a + (f - e) * s + (e - a) * t;
+  return s + t < 1 ? a + (b - a) * s + (e - a) * t : f + (e - f) * (1 - s) + (b - f) * (1 - t);
+}
 
 /** The value at fu, fv (0..1) in patch p of `d`. */
 function between(fine, d, p, fu, fv) {

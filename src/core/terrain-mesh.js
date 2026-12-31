@@ -1,7 +1,7 @@
 // The arithmetic of the ground: heights, the tiles of its mesh and the noise in its material.
 // No three.js or ctx here: worker-terrain.js runs this too.
 import { distSqToSegment } from './geo.js';
-import { fineHeights, heightField, startOf, stepsOf } from './height-field.js';
+import { fineHeights, foldsDown, heightField, startOf, stepsOf } from './height-field.js';
 import { Cutter } from './low-water.js';
 import { pavedSlope } from './paved-slopes.js';
 
@@ -109,7 +109,7 @@ function fineFit({ h, cols, fine }, i) {
   const { at, d } = fine, fits = fine.fits ??= [];
   const p = at[i] - 1, N = stepsOf(fine, p), start = startOf(fine, p);
   if (fits[p]) return fits[p];
-  if (p >= fine.sharpFrom) return fits[p] = { n: N, twisted: 0, down: 0.1, sharp: true }; // steps of 1 m need no splitting, and the diagonals of its squares run along the lower side
+  if (p >= fine.sharpFrom) return fits[p] = { n: N, twisted: 0, down: 0.1, sharp: true }; // steps of 1 m need no splitting: heightAt() has the same two triangles
   const whole = (h[i] + h[i + cols + 1] - h[i + 1] - h[i + cols]) / (N * N);
   const missAt = (j) => {
     const k = start + j + (j / N | 0);
@@ -142,7 +142,7 @@ export function groundSink(T) {
     const n = twisted >> square & 1 ? 2 * N : N;
     const a = Math.min(fu * n | 0, n - 1), b = Math.min(fv * n | 0, n - 1), p = fu * n - a, q = fv * n - b;
     const at = (i, j) => high(r, c, (a + i) / n, (b + j) / n), one = at(1, 0), two = at(0, 1);
-    const other = sharp && at(0, 0) + at(1, 1) < one + two; // cut the other way, as in terrainTiles()
+    const other = sharp && foldsDown(T, r * cols + c, a, b); // cut the other way, as in terrainTiles()
     const flat = other ? (p > q ? at(0, 0) * (1 - p) + one * (p - q) + at(1, 1) * q : at(0, 0) * (1 - q) + two * (q - p) + at(1, 1) * p)
       : p + q < 1 ? at(0, 0) * (1 - p - q) + one * p + two * q : at(1, 1) * (p + q - 1) + one * (1 - q) + two * (1 - p);
     return high(r, c, fu, fv) - flat + down;
@@ -276,13 +276,12 @@ export function terrainTiles(T, low, high, water = []) {
         const down = (sink[i] * (1 - u) + sink[i + 1] * u) * (1 - v) + (sink[i + cols] * (1 - u) + sink[i + cols + 1] * u) * v;
         vertex(x, z, T.heightAt(x, z), down);
       };
-      const { sharp } = cellFit(T, i), level = (a, b) => T.heightAt(px(c) + (a / n) * cell, pz(r) + (b / n) * cell);
+      const { sharp } = cellFit(T, i);
       for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) {
         point(a, b);
         if (a === n || b === n) continue;
         const m = first + b * (n + 1) + a;
-        // Where a wall's step may run across a square, it is folded along the diagonal that keeps it under the ground.
-        if (sharp && level(a, b) + level(a + 1, b + 1) < level(a + 1, b) + level(a, b + 1)) four(m + n + 1, m, m + n + 2, m + 1);
+        if (sharp && foldsDown(T, i, a, b)) four(m + n + 1, m, m + n + 2, m + 1);
         else if (!isTwisted(r, c, a, b, n)) quad(m, n + 1);
       }
       if (!twisted[i]) continue;
