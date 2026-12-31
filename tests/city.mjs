@@ -134,8 +134,8 @@ try {
     // but not on a service road between tracks, over a track in its cutting, or on a bank.
     const bedAt = (x, z) => window.__game.ctx.trackBedAt?.(x, z) ?? NaN;
     const ballast = [
-      ...[[2229.9, -2290], [3265, -1967], [1842, -1238], [549, -231], [494, -241], [579, -269], [2068.5, 2277], [-3031.1, 2192.9], [2263.3, -2360]].filter(([x, z]) => !(bedAt(x, z) > 0.1)),
-      ...[[3738.1, -2148.5], [1197.1, -619], [2333, 2888], [3487.1, -2139.7], [3400.6, -2071.6]].filter(([x, z]) => bedAt(x, z) !== 0),
+      ...[[2229.9, -2290], [3265, -1967], [1842, -1238], [549, -231], [494, -241], [579, -269], [2068.5, 2277], [-3031.1, 2192.9], [2263.3, -2360], [3738.1, -2148.5]].filter(([x, z]) => !(bedAt(x, z) > 0.1)),
+      ...[[1437.6, -895.8], [1897.5, 1876.1], [1197.1, -619], [2333, 2888], [3487.1, -2139.7], [3400.6, -2071.6]].filter(([x, z]) => bedAt(x, z) !== 0),
     ];
     // Tram bridges: ballast on nearly all of them, asphalt by Marklandsgatan, the Central Station, Ullevi, Axel Dahlströms torg, and where a path crosses.
     const beds = [], { THREE } = window.__game.ctx;
