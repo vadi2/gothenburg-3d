@@ -18,6 +18,8 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
 # "c", "sc", "w" (dm), "wk" (dm of it to walk on), "s" (the surface, as in path_surfaces.py), "ln", "np" (as in no_pavements.py), "pv" (as in pavement_widths.py) and "ow" (1: one-way as drawn) are set as they stand; "sc", "s", "f" or "ow": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there, or with "twice" only one of the two there. "new": the map has no such path.
 SEEN = [
+    # The line of a divided cycle path stays on one side: by Dag Hammarskjöldsleden in the photo of 2025; by Kvillestråket no line shows, but it is one path in OpenStreetMap, with walkers on the other side before and after this piece (T49)
+    {"ends": [(-1796.0, 4480.0), (-1750.4, 4141.1)], "f": 2}, {"ends": [(-1425.6, -2712.0), (-1351.9, -2538.3)], "f": 3},
     # Skansen Kronan: the paths behind the cannons end before them; the map has them run through the cannons, where the photo has grass (T01)
     {"ends": [(-694.6, 1203.2), (-705.9, 1199.1)], "line": [(-694.6, 1203.2), (-693.8, 1200.6), (-693.6, 1198.6), (-693.7, 1197.0), (-694.0, 1195.5), (-695.1, 1192.7), (-698.0, 1189.4)]},
     {"ends": [(-699.9, 1240.3), (-711.3, 1204.8)], "line": [(-699.9, 1240.3), (-703.1, 1237.5), (-706.6, 1232.1), (-708.5, 1229.7), (-713.8, 1226.9), (-718.1, 1224.5), (-718.7, 1224.2), (-722.9, 1219.9), (-724.2, 1217.5)]},

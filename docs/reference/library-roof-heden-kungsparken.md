@@ -20,7 +20,7 @@ In the model's own frame (x along the side to the park, z towards Götaplatsen, 
 - The one blue pane in the game (x -16 to -4, z -21 to -11) does not exist.
 
 ## Heden's north-eastern field (713,443; row 210)
-**On f50f6ac12** (#2574) gravel and one plain piece of turf lie there; the lamp masts are missing.
+**Built, looked at on bc27509d8**: gravel, one plain piece of turf with cut corners, the lamp masts on both long sides. Left out: the worn white lines and the goal. *Game* below is how it was.
 
 *Game*: a full football pitch, 104 x 60 m (d: `pitches.json`), of bright striped lawn with fresh white lines and two goals. Real, much the same in 2021 and 2025:
 
@@ -35,7 +35,7 @@ In the model's own frame (x along the side to the park, z towards Götaplatsen, 
 
 ## The round place in Kungsparken: Floras kulle (6.6,580; row 211)
 Between the moat and Allén, where three paths meet. The map names the paths here "Floras kulle" and has a work of art at (6.4,580.7) (d); nothing in the game draws it.
-*Game*: a ring of asphalt path round a small lawn, one bench at (12.3,583.8), a lamp at (10.2,574.3), a waste basket at (12.7,577.1).
+*Game*: the floor of setts and the benches are built (looked at on bc27509d8), with pale strips across the floor that the photo does not show; the fountain is missing.
 
 In the middle stands **a fountain**, *Flickan och sjötrollen* (the girl and the sea trolls) by Ivar Johnsson, 1919, its basin by the architect Arvid Fuhre (w: [Swedish Wikipedia](https://sv.wikipedia.org/wiki/Flickan_och_sj%C3%B6trollen), whose coordinates give the same point). Photos [floras-kulle] and [floras-kulle-girl]:
 
