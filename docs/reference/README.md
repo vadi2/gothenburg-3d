@@ -230,6 +230,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [viktoriagatan.md](viktoriagatan.md) | West of Viktoriagatan, house by house after the national register of buildings: yellow and red brick or plaster, stepped gables, corner towers, the church house, and the brick castle at Parkgatan 9-11 |
 | [vasaplatsen.md](vasaplatsen.md) | Vasaplatsen, both sides, and the blocks west of it: the banded brick palace no. 2, no. 4 with its onion dome, dark grey no. 6, yellow brick with bays opposite, light plaster behind |
 | [lilla-torget.md](lilla-torget.md) | The block between Lilla Torget and Drottninggatan, house by house: the two protected houses of 1811, the bank of 1888, the orange brick of Drottninggatan 6, Sveahuset's doorway and statue |
+| [skandiahuset.md](skandiahuset.md) | Skandiahuset of 1911 with its strong rooms next door, and the houses of a merchant opposite: Västra Hamngatan 5, Drottninggatan 3 and 5 |
 | [otterhallan.md](otterhallan.md) | Otterhällan, Kaserntorget, Magasinsgatan's west side and the English church: the telegraph house, the oval block, Hästkvarnen, Sidenvävaren, and what is still a guess |
 | [schillerska.md](schillerska.md) | Vasagatan at the old school: Schillerska, Betlehemskyrkan and the blocks on both sides of the square, and what is still a guess |
 | [hvitfeldtsplatsen.md](hvitfeldtsplatsen.md) | The brick office block between Hvitfeldtsgatan and Rosenlundsplatsen: floors, bands of windows, glazed boxes, top floors, glass yards, and what is a guess |
