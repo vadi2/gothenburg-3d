@@ -37,7 +37,7 @@ export default {
     const taken = new Grid(APART), queue = [
       { ready: () => ctx.lampHeads, lost: () => ctx.furniture?.done, run: () => hang(ctx, segments, taken) }, // lost: it broke, and won't come. What is waited for is there before the others say so
       { ready: () => ctx.posts.some((p) => p.kind === 'mast'), lost: () => ctx.catenary?.masts, run: () => onPoles(ctx, taken) }, // never, if the wires are switched off
-      { ready: () => ctx.trees, run: () => atKerbs(ctx, segments, tracks, taken) },
+      { ready: () => ctx.trees, lost: () => !ctx.treesComing, run: () => atKerbs(ctx, segments, tracks, taken) },
     ];
     // Bike racks wait for the lamps at the kerb, to keep clear of them: street-details.js. Without lamps, wires or trees these never come.
     const only = new URLSearchParams(location.search).get('only')?.split(',');

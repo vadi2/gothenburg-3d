@@ -27,6 +27,7 @@ export default {
   order: 47, // after the platforms
   init(ctx) {
     let work = null, done = false;
+    ctx.postsComing.add('tram-crossings');
     ctx.onUpdate(() => {
       if (done) return;
       try {
@@ -39,6 +40,7 @@ export default {
         console.error('[feature tram-crossings]', err);
         window.__game?.errors.push(`tram-crossings: ${err.message}`);
       }
+      if (done) ctx.postsComing.delete('tram-crossings');
     });
   },
 };
@@ -48,7 +50,11 @@ function* build(ctx) {
   let data = null, lost = null;
   Promise.all([ctx.load('roads'), ctx.load('landuse')]).then((d) => { data = d; }, (err) => { lost = err; });
   // Bollards keep off everything else, and the line lies on paving that has to be there.
-  while (!data || !ctx.trackBedAt || !ctx.platformAt || !ctx.postsIndexed) { if (lost) throw lost; yield true; }
+  while (!data || !ctx.trackBedAt || !ctx.platformAt || ctx.postsIndexed === false) {
+    if (lost) throw lost;
+    if ((!ctx.trackBedAt && !ctx.trackBedsComing) || (!ctx.platformAt && !ctx.postsComing.has('tram-platforms'))) return; // without them no crossings
+    yield true;
+  }
   const [{ segments }, { landuse }] = data;
 
   const tracks = new Grid(20), streets = new Grid(20), cycles = new Grid(20), walks = new Grid(20), squares = new Grid(60), paths = [];

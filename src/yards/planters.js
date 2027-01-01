@@ -22,7 +22,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 
 /** Generator: pauses often. homes: [{ box, ring }]. Returns [{ x, z, rot, len, wide, kind, paint, luck }], length along (sin rot, cos rot), and adds their rows of shrubs. */
 export function* placePlanters(ctx, homes, { free, paved, crowded, add, skip }) {
-  const out = [], seen = new Set(), doors = new Grid(8), e = ctx.buildings.entrances;
+  const out = [], seen = new Set(), doors = new Grid(8), e = ctx.buildings.entrances ?? []; // none if the houses were given up
   for (let i = 0; i < e.length; i += 2) { doors.insert([e[i], e[i + 1]], e[i], e[i + 1], e[i], e[i + 1]); if (i % 4000 === 0) yield; }
   for (const b of GIVEN) { // first those that are known
     const s = Math.sin(b.rot), c = Math.cos(b.rot), rows = Math.round((b.wide - 0.2) / ROW), luck = hash(b.x, b.z, 57), paints = RIMS[b.kind].paints;

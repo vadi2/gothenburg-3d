@@ -18,7 +18,6 @@ const BACK = 0.35, OFF_RAILS = 1.9; // m from the back edge of a platform to a l
 const PATH_ROOM = 1.6, WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'cycleway', 'track']); // m from the middle of a path across the platform
 const ALONG = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]; // m from the middle of the platform to that post, best first
 const TILE = 300, VIEW = 700;          // m; how far away it is still drawn
-const PATIENCE = 900;                  // frames that it waits for the other lamps; without them (a fault there) only the roofs are lit
 const WARM = [1, 0.93, 0.78];
 
 export default {
@@ -39,7 +38,7 @@ export default {
 };
 
 function* build(ctx, buildings) {
-  while (!ctx.platforms) yield true;
+  while (!ctx.platforms) { if (!ctx.postsComing.has('tram-platforms')) return; yield true; }
   const stops = new Grid(AT_STOP);
   for (const e of ctx.trams.network.edges) for (const { s } of e.stops) { const { x, z } = pointAt(e, Math.max(0, s - HALF_TRAM)); take(stops, x, z); }
   const near = (grid, x, z, r) => { for (const p of grid.near(x, z, r)) if (Math.hypot(p[0] - x, p[1] - z) < r) return true; return false; };
@@ -60,9 +59,9 @@ function* build(ctx, buildings) {
   ctx.scene.add(glow(ctx, [...tiles.values()]));
   ctx.ceilingLamps = [...ctx.ceilingLamps ?? [], ...under]; // for src/webgpu, which works out what they throw; always a new list
 
-  for (let n = 0; n < PATIENCE && (!ctx.lampHeads || ctx.kerbLamps?.done === false); n++) yield true;
+  while ((ctx.furniture && !ctx.furniture.done) || ctx.kerbLamps?.done === false) yield true;
   const heads = ctx.lampHeads;
-  if (!heads) return;
+  if (!heads) return; // a fault there: only the roofs are lit
   for (let i = 0; i < heads.length; i += 3) take(lit, heads[i], heads[i + 2]);
   yield;
   const poles = ctx.posts.find((p) => p.kind === 'mast')?.items ?? [], lamps = [], own = [];

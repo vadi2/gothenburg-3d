@@ -35,7 +35,6 @@ const ROUND = BEAM.map((_, j) => {
   const [out, up] = flats.reduce(([o, u], [p, q]) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [o + (q[1] - p[1]) / l, u - (q[0] - p[0]) / l]; }, [0, 0]), l = Math.hypot(out, up);
   return [out / l, up / l];
 });
-const PATIENCE = 3000; // frames to wait for the trees and the lamps at kerbs, at most
 const DIRT = [0.62, 0.86, 0.7, 1, 0.92]; // brightness: spray from the road sticks low down and in the groove
 
 export default {
@@ -45,6 +44,7 @@ export default {
     const [{ segments }, { points }] = await Promise.all([ctx.load('roads'), ctx.load('furniture')]);
     const photo = ctx.materials.use(['asphalt-new'], { pick: 'zinc', grain: false }); // its grain is as large as the crystals of zinc. Must be asked for before the first frame
     let work = null, done = false;
+    ctx.postsComing.add('highway-rails');
     ctx.onUpdate(() => {
       if (done) return;
       work ??= build(ctx, segments, points, photo); // from here on, so that the map of trees doesn't compete with the start
@@ -55,8 +55,10 @@ export default {
         if (done) work = null; // and with it all the corners as plain numbers, 100 MB
       } catch (err) {
         console.error('[feature highway-rails]', err);
+        window.__game?.errors.push(`highway-rails: ${err.message}`);
         done = true; // the roads work without rails
       }
+      if (done) ctx.postsComing.delete('highway-rails');
     });
   },
 };
@@ -85,8 +87,7 @@ function* build(ctx, segments, points, photo) {
   yield;
   // Lamps, sign gantries, masts, traffic lights, litter bins and trees come first: the rail goes round them.
   const { furniture, highwaySigns, catenary, streetDetails, kerbLamps } = ctx;
-  while ((furniture && !furniture.lamps) || (highwaySigns && !highwaySigns.poles) || (catenary && !catenary.masts) || (streetDetails && !streetDetails.done)) yield true;
-  for (let i = 0; i < PATIENCE && (('feature:trees' in ctx.timings && !ctx.trees) || (kerbLamps && !kerbLamps.done)); i++) yield true; // the lamps at kerbs wait for the trees
+  while ((furniture && !furniture.lamps) || (highwaySigns && !highwaySigns.poles) || (catenary && !catenary.masts) || streetDetails?.coming || ctx.treesComing || (kerbLamps && !kerbLamps.done)) yield true;
   yield* makeWay(runs, [ctx.trees && { items: ctx.trees.list, parts: (t) => [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }, furniture?.lamps, highwaySigns?.poles, catenary?.masts, ...ctx.posts.filter((l) => IN_LINE.has(l.kind))]);
   streets.busy = streets.stopAt = null; // the index stays for others, these need not
   yield* draw(ctx, runs, photo);
