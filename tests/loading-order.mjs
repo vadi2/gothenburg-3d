@@ -14,7 +14,8 @@ const NEEDED = 'environment,terrain,terrain-yards,terrain-undergrowth,buildings,
 /** Opens part of the city. held: what stands still at first, in the order in which they are let go. Returns what stands there in the end. */
 async function city({ held = [], spoil = '' } = {}) {
   const { page, errors: thrown } = await open(`?t=13&only=${NEEDED}`, async (p) => {
-    if (spoil === 'walls') await p.route(/data\/cemetery-walls\./, (route) => route.abort());
+    const files = { walls: /data\/cemetery-walls\./, lamps: /data\/furniture\./ };
+    if (files[spoil]) await p.route(files[spoil], (route) => route.abort());
     await p.addInitScript(({ held, spoil, rounds }) => {
       const undrawn = Object.getOwnPropertyDescriptor(window, '__game'); // startUndrawn in lib/frames.mjs
       Object.defineProperty(window, '__game', { ...undrawn, set(g) {
@@ -37,11 +38,11 @@ async function city({ held = [], spoil = '' } = {}) {
           queue.shift(); left = rounds;
           if (!queue.length) ctx._idle = null;
         });
-        if (spoil === 'playgrounds') { // laying them out throws, each time
+        if (['playgrounds', 'yards'].includes(spoil)) { // laying them out throws, each time
           const { _building, onUpdate } = ctx;
           let name = '';
           ctx._building = (feature) => { name = feature; _building(feature); };
-          ctx.onUpdate = (fn) => onUpdate(name !== 'playgrounds' ? fn : (dt) => {
+          ctx.onUpdate = (fn) => onUpdate(name !== spoil ? fn : (dt) => {
             const { roadsNearby } = ctx;
             ctx.roadsNearby = () => { throw new Error('on purpose'); };
             try { fn(dt, ctx); } finally { ctx.roadsNearby = roadsNearby; }
@@ -80,10 +81,13 @@ check('whatever comes late, the same city stands there in the end', !other.lengt
 const spoilt = await city({ spoil: 'posts' }), missing = differences(usual.city, spoilt.city);
 check('a list of posts that breaks is reported, and everything else is there all the same', !missing.length && spoilt.errors.length === 1, [...missing, ...spoilt.errors].join('\n  '));
 // What waited for the part that broke comes all the same, and the game says what broke.
-const [walls, play] = await Promise.all([city({ spoil: 'walls' }), city({ spoil: 'playgrounds' })]);
-const gone = (found, ...names) => names.filter((k) => !(Array.isArray(found.city[k]) ? found.city[k][0] : found.city[k]));
-check('a missing file costs what is in it, not the yards and the graves', walls.errors.length && !gone(walls, 'lamps', 'trees', 'playgrounds', 'doorThings', 'yards', 'graves').length, JSON.stringify([gone(walls, 'lamps', 'trees', 'playgrounds', 'doorThings', 'yards', 'graves'), walls.errors]));
-check('playgrounds that break cost the playgrounds, no more', play.errors.length === 1 && !gone(play, 'parked', 'doorThings', 'yards', 'graves').length, JSON.stringify([gone(play, 'parked', 'doorThings', 'yards', 'graves'), play.errors]));
-const houseless = await city({ spoil: 'buildings' });
-check('houses whose worker never answers are given up, and lamps, trees and cars come without them', houseless.errors.length && !gone(houseless, 'lamps', 'trees', 'parked', 'playgrounds').length, JSON.stringify([gone(houseless, 'lamps', 'trees', 'parked', 'playgrounds'), houseless.errors]));
+const costs = async (spoil, what, ...names) => {
+  const { city: is, errors } = await city({ spoil }), gone = names.filter((k) => !(Array.isArray(is[k]) ? is[k][0] : is[k]));
+  check(what, errors.length && !gone.length, JSON.stringify({ gone, errors }));
+};
+await Promise.all([costs('walls', 'a missing file costs what is in it, not the cars, the yards and the graves', 'lamps', 'trees', 'parked', 'playgrounds', 'doorThings', 'yards', 'graves'),
+  costs('playgrounds', 'playgrounds that break cost the playgrounds, no more', 'parked', 'doorThings', 'yards', 'graves')]);
+await Promise.all([costs('yards', 'yards that break do not keep the graves from coming', 'parked', 'playgrounds', 'doorThings', 'graves'),
+  costs('lamps', 'without the file of the lamps and trees the houses still have their doors, yards and graves', 'doorThings', 'yards', 'graves')]);
+await costs('buildings', 'houses whose worker never answers are given up, and all else comes without them', 'lamps', 'trees', 'parked', 'playgrounds', 'doorThings', 'yards', 'graves');
 await finish();

@@ -105,7 +105,8 @@ export default {
     // milliseconds per frame, starting once every feature is up (updaters don't run before that).
     const photo = ctx.materials.use(['bark']);
     let data = null, asked = false;
-    const load = () => Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture', 'trees', 'canopy'].map((n) => ctx.load(n)).concat(ctx.load('beyond-rails').catch(() => ({ tracks: [] })))).then((d) => { data = d; }, (e) => { ctx.treesComing = false; throw e; });
+    const giveUp = () => { ctx.trees ??= { list: [] }; ctx.treesComing = false; }; // it broke: what waits for the trees goes on without them
+    const load = () => Promise.all(['meta', 'landuse', 'buildings', 'water', 'roads', 'furniture', 'trees', 'canopy'].map((n) => ctx.load(n)).concat(ctx.load('beyond-rails').catch(() => ({ tracks: [] })))).then((d) => { data = d; }, (e) => { giveUp(); throw e; });
     singleTrees(); // those beyond the map: outskirts.js hands them over
     ctx.treesComing = true; // until they stand, or it is certain that they won't: shops.js sets its tables out round them
     let job = (function* () {
@@ -142,7 +143,7 @@ export default {
       if (done || !data) return;
       const t = performance.now();
       ctx.spare(() => { const step = job.next(); done = !!step.done; return done || step.value; }, 4); // a city without trees looks bare: these first
-      if (done) { ctx.treesComing = false; data = job = null; }
+      if (done) { giveUp(); data = job = null; }
       ctx.stats.treesMs = Math.round(spent += performance.now() - t);
     });
   },

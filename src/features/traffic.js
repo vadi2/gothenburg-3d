@@ -1019,7 +1019,10 @@ export default {
 
     ctx.onUpdate((dt) => {
       if (!(ctx.trees || ctx.treesComing) || !(ctx.stats.streetProps || ctx.streetDetails?.coming)) ctx.carsComing = false; // they wait for both, below
-      try { update(dt); } catch (err) { ctx.carsComing = false; throw err; }
+      try { update(dt); } catch (err) {
+        if (!net || !fleet.ready()) ctx.carsComing = false;
+        throw err;
+      } finally { park(dt); } // whatever a moving car does wrong, the parked ones still come
     });
     function update(dt) {
       // street-details.js starts its lamp clock in the frame in which it sets this, and updates before us.
@@ -1065,6 +1068,10 @@ export default {
       }
       vehicles.length = kept;
       fleet.draw(vehicles);
+      ctx.stats.vehicles = kept;
+    }
+    function park(dt) {
+      if (!net || !fleet.ready()) return;
       // The car parks last: trees, lamps and other things have found their places by then.
       // And posts.js must know them all, bike racks and the fences of cemetery-walls.js above all. It sees new things one frame later, hence three frames in a row.
       placed = ctx.stats.streetProps && ctx.trees && ctx.furniture?.done !== false && ctx.postsIndexed !== false && !ctx.wallsComing ? placed + 1 : 0;
@@ -1078,7 +1085,7 @@ export default {
           return { type, paint };
         });
       }
-      if (parking?.planning) ctx.spare(parking.step);
+      if (parking?.planning) try { ctx.spare(parking.step); } catch (err) { ctx.carsComing = false; throw err; }
       parking?.draw();
       for (let i = (parking?.moved.length ?? 0) - 1; i >= 0; i--) { // the lanes make room for them, gently
         const [lane, to, beside] = parking.moved[i], want = to - lane.offset, d = want - lane.shift;
@@ -1091,7 +1098,6 @@ export default {
         closeTraps(net.lanes, 'narrow');
         for (const l of net.lanes) l.narrowEnd = !l.narrow && !l.to.out.some((o) => o !== l.reverse && !o.narrow);
       }
-      ctx.stats.vehicles = kept;
     }
   },
 };

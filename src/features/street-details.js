@@ -62,7 +62,7 @@ export default {
   name: 'street-details',
   order: 50,
   async init(ctx) {
-    const [{ segments }, { landuse }, { points }, { places }, { walls }, { buildings }, islands] = await Promise.all([ctx.load('roads'), ctx.load('landuse'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls'), ctx.load('buildings'), ctx.load('traffic-islands').catch((e) => { console.warn('traffic-islands.json:', e.message); return { islands: [] }; }).then(trafficIslands)]);
+    const [{ segments }, { landuse }, { points }, { places }, { walls }, { buildings }, islands] = await Promise.all([ctx.load('roads'), ctx.load('landuse'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls').catch(() => ({ walls: [] })), ctx.load('buildings'), ctx.load('traffic-islands').catch((e) => { console.warn('traffic-islands.json:', e.message); return { islands: [] }; }).then(trafficIslands)]);
     const group = new ctx.THREE.Group();
     group.name = 'street-details';
     ctx.scene.add(group);
