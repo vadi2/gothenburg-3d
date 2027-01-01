@@ -84,8 +84,7 @@ function* build(ctx, segments, points, photo) {
   yield;
   // Lamps, sign gantries, masts, traffic lights, litter bins and trees come first: the rail goes round them.
   const { furniture, highwaySigns, catenary, streetDetails, kerbLamps } = ctx;
-  while ((furniture && !furniture.lamps) || (highwaySigns && !highwaySigns.poles) || (catenary && !catenary.masts) || (streetDetails && !streetDetails.done)) yield true;
-  while (ctx.treesComing || (kerbLamps && !kerbLamps.done)) yield true; // the lamps at kerbs wait for the trees
+  while ((furniture && !furniture.lamps) || (highwaySigns && !highwaySigns.poles) || (catenary && !catenary.masts) || (streetDetails && !streetDetails.done) || ctx.treesComing || (kerbLamps && !kerbLamps.done)) yield true;
   yield* makeWay(runs, [ctx.trees && { items: ctx.trees.list, parts: (t) => [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }, furniture?.lamps, highwaySigns?.poles, catenary?.masts, ...ctx.posts.filter((l) => IN_LINE.has(l.kind))]);
   streets.busy = streets.stopAt = null; // the index stays for others, these need not
   yield* draw(ctx, runs, photo);

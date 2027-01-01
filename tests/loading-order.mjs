@@ -14,9 +14,9 @@ const NEEDED = 'environment,terrain,terrain-yards,terrain-undergrowth,buildings,
 /** Opens part of the city. held: what stands still at first, in the order in which they are let go. Returns what stands there in the end. */
 async function city({ held = [], spoil = '' } = {}) {
   const { page } = await open(`?t=13&only=${NEEDED}`, (p) => p.addInitScript(({ held, spoil, rounds }) => {
-    let game;
-    Object.defineProperty(window, '__game', { get: () => game, set(g) {
-      game = g;
+    const undrawn = Object.getOwnPropertyDescriptor(window, '__game'); // startUndrawn in lib/frames.mjs
+    Object.defineProperty(window, '__game', { ...undrawn, set(g) {
+      undrawn.set(g);
       const { ctx } = g;
       const there = { // is it there, so that the next may begin to wait?
         furniture: () => ctx.furniture?.done, catenary: () => ctx.catenary?.masts, 'street-details': () => ctx.streetDetails?.pavedAt, trees: () => ctx.trees, posts: () => ctx.postsIndexed,
