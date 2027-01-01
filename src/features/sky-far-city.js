@@ -30,7 +30,7 @@ export default {
     group.name = 'sky-far-city';
     scene.add(group);
     const { lamps } = ctx.sky.uniforms, material = farMaterial(THREE, lamps, 1), whole = farMaterial(THREE, lamps, 0);
-    const squares = new Map(), instead = new Map(); // of eastern-estates.js: number of the square -> its boxes, and the mesh of them that stands in for it
+    const squares = new Map(), instead = new Map(); // of eastern-estates.js and buildings.js: key of the square -> its boxes, and the mesh of them that stands in for it
     let work = steps();
     ctx.onUpdate(() => { if (work && ctx.spare(() => work.next().done)) work = null; });
     ctx.onUpdate(() => {
@@ -61,14 +61,14 @@ export default {
       while (!beyond || ctx.outskirtsBuilding) { waiting(); yield; } // the ground beyond the map comes late
       if (!ctx.terrain.beyond) beyond = []; // no ground there: eastern-estates.js builds none of them either
       // With those that are models of their own: they too are only drawn up to the fog. Of the open ones no decks, no roofs over pumps and no stadiums.
-      const later = new Set(beyond), open = (ctx.openSites ?? []).filter((b) => b.h >= OPEN && !b.hollow);
+      const later = new Set(beyond), city = new Set(ctx.buildings?.near ? ctx.buildings.data : []), open = (ctx.openSites ?? []).filter((b) => b.h >= OPEN && !b.hollow);
       for (const b of new Set([...ctx.buildings?.data ?? [], ...ctx.modelled ?? [], ...open, ...later])) {
         for (const box of boxes(b)) {
           const key = `${Math.floor(box.x / CELL)},${Math.floor(box.z / CELL)}`, list = tiles.get(key);
           Object.assign(box, look(b, random));
           if (list) list.push(box); else tiles.set(key, [box]);
-          if (!later.has(b)) continue;
-          const square = tileOf(b);
+          if (!later.has(b) && !city.has(b)) continue;
+          const square = later.has(b) ? tileOf(b) : `city ${tileOf(b)}`;
           if (squares.has(square)) squares.get(square).push(box); else squares.set(square, [box]);
         }
         if (++n % AT_ONCE === 0) yield;

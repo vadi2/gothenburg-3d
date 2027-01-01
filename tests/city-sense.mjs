@@ -454,7 +454,7 @@ try {
       }
     });
     let footed = 0;
-    const pieces = Map.groupBy(ctx.buildings.drawn.filter((b) => b.of), (b) => b.of); // a row of garages that goes down a slope in steps: each has a foot of its own
+    const pieces = Map.groupBy(ctx.buildings.drawn().filter((b) => b.of), (b) => b.of); // a row of garages that goes down a slope in steps: each has a foot of its own
     for (const b of (await ctx.load('buildings')).buildings.flatMap((o) => pieces.get(o) ?? [o])) {
       if (b.mh || b.open) continue; // starts in the air, or is a roof on posts: canopies.js draws it, and what stands at its corners is a neighbour's
       const corners = [];

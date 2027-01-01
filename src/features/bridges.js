@@ -1440,13 +1440,18 @@ function hideTowerBlocks(ctx, g) {
     at.push(u);
     boxes.push([Math.min(...xs) - 0.2, Math.max(...xs) + 0.2, Math.min(...zs) - 0.2, Math.max(...zs) + 0.2]);
   }
-  // The buildings are still being made in a worker.
-  if (boxes.length) ctx.background('bridge-towers', ctx.buildings.ready.then(() => ctx.buildings.group.traverse((m) => {
+  if (!boxes.length) return at;
+  /** Presses down what of these corners belongs to them. Says whether there was any. */
+  ctx.buildings.press = (a) => {
+    let any = false;
+    for (const [x0, x1, z0, z1] of boxes) for (let i = 0; i < a.length; i += 3) if (a[i] > x0 && a[i] < x1 && a[i + 2] > z0 && a[i + 2] < z1) { a[i + 1] = -5; any = true; }
+    return any;
+  };
+  // The buildings are still being made in a worker, or they come from files and are pressed down already.
+  if (!ctx.buildings.near) ctx.background('bridge-towers', ctx.buildings.ready.then(() => ctx.buildings.group.traverse((m) => {
     const p = m.geometry?.attributes.position;
     if (!p || p.isInterleavedBufferAttribute || p.itemSize !== 3 || m.isInstancedMesh) return;
-    const a = p.array;
-    for (const [x0, x1, z0, z1] of boxes) for (let i = 0; i < a.length; i += 3)
-      if (a[i] > x0 && a[i] < x1 && a[i + 2] > z0 && a[i + 2] < z1) { a[i + 1] = -5; p.needsUpdate = true; }
+    if (ctx.buildings.press(p.array)) p.needsUpdate = true;
   })));
   return at;
 }
