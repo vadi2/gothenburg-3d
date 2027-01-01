@@ -111,9 +111,9 @@ export default {
     };
     /** Should a file not come, its square is built here, with the houses round it: they decide where walls and doors are. */
     const again = async (key) => {
-      const within = drawn().filter((b) => tileOf(b) === key);
-      const [e0, e1, n0, n1] = [0, 1].flatMap((k) => { const at = within.map((b) => b.r[0][k]); return [Math.min(...at) - AROUND, Math.max(...at) + AROUND]; });
-      const around = drawn().filter(({ r: [[e, n]] }) => e >= e0 && e <= e1 && n >= n0 && n <= n1), tile = (await extrude(around)).tiles[keysOf(around).indexOf(key)];
+      const corners = drawn().filter((b) => tileOf(b) === key).flatMap((b) => b.r[0]);
+      const [e0, e1, n0, n1] = [0, 1].flatMap((k) => { const at = corners.filter((v, i) => i % 2 === k); return [Math.min(...at) - AROUND, Math.max(...at) + AROUND]; });
+      const around = drawn().filter(({ r: [ring] }) => ring.some((e, i) => i % 2 === 0 && e >= e0 && e <= e1 && ring[i + 1] >= n0 && ring[i + 1] <= n1)), tile = (await extrude(around)).tiles[keysOf(around).indexOf(key)];
       ctx.buildings.press?.(tile.position);
       return [finish(tile)];
     };
