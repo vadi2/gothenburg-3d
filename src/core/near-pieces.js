@@ -37,9 +37,9 @@ async function read(file) {
 
 let busy = 0;
 const queue = []; // { far: how far away the house is now, goes: from where on nobody wants it any more, start }
-/** read() for a house, when it is its turn: the nearest comes first. null: the rider has gone elsewhere meanwhile. */
+/** read() for a house, when it is its turn: the nearest comes first, also of those that are asked for in the same frame. null: the rider has gone elsewhere meanwhile. */
 async function readInTurn(file, { far, goes }) {
-  if (!await new Promise((start) => { queue.push({ far, goes, start }); next(); })) return null;
+  if (!await new Promise((start) => { queue.push({ far, goes, start }); queueMicrotask(next); })) return null;
   try { return await read(file); } finally { busy--; next(); }
 }
 function next() {
@@ -118,7 +118,7 @@ export function createPiece(group, file, parts, remake) {
       const got = readInTurn(file, where).catch(() => new Promise((r) => { setTimeout(r, AGAIN); }).then(() => readInTurn(file, where)))
         .catch((err) => { console.warn(`[baked] modelling a house here (${group}): ${err.message}`); return inTurn(remake); })
         .then((shapes) => {
-          if (shapes) { piece.shapes = shapes; arrived.push(piece); return; }
+          if (shapes) { piece.shapes = shapes; arrived.push({ piece, far: where.far }); return; }
           coming = false; // the rider has gone elsewhere: it may be asked for again
           where.skipped?.();
         }, (err) => console.warn(`[baked] a house stays coarse (${group}): ${err.message}`)); // and `coming`: nobody asks again
@@ -152,6 +152,9 @@ export async function keepTiles(group, shapes, keys, common) {
   }
   globalThis.__keepHouse({ group, file: null, about: await zipped({ i: 'common', ...common }) });
 }
-/** The next one that has come and waits for its arrive(), or undefined. */
-export const nextArrived = () => arrived.shift();
+/** The nearest that has come and waits for its arrive(), or undefined. */
+export function nextArrived() {
+  const away = arrived.map((one) => one.far());
+  return arrived.splice(away.indexOf(Math.min(...away)), 1)[0]?.piece;
+}
 export const someArrived = () => arrived.length > 0;

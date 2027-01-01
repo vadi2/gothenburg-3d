@@ -19,13 +19,13 @@ const drawnAt = (x, z) => 40 + 30 * Math.sin(x / 310) * Math.cos(z / 270) + Math
 /** Runs the feature as the game does. */
 async function yards() {
   const jobs = [], told = [], ctx = {
-    THREE, told, outskirtsBuilding: true, terrain: { cols, rows, cell, x0, z0, drawnAt }, heightAt: drawnAt, stats: {}, posts: [], quality: 'standard',
+    THREE, told, outskirtsBuilding: true, terrain: { cols, rows, cell, x0, z0, drawnAt }, heightAt: drawnAt, stats: {}, timings: {}, posts: [], quality: 'standard',
     materials: { cover: (m) => m, use: () => ({ uniforms: {}, glsl: '' }) }, load: async (layer) => readLayer(layer),
     addPassRule() {}, addCollider: (ring, kind) => told.push(`${kind} ${[...ring].map((v) => v.toFixed(3))}`), later: (name, job) => jobs.push(job),
   };
   feature.init(ctx);
   ctx.outskirtsBuilding = false;
-  await jobs[0]({ add: (group) => { ctx.made = group.children; }, until: async (there) => { if (!there()) throw new Error('waits for ever'); } });
+  for (const job of jobs) await job({ add: (group) => { ctx.made = group.children; }, until: async (there) => { if (!there()) throw new Error('waits for ever'); } });
   return ctx;
 }
 const said = ({ told, posts, farContainers }) => JSON.stringify([told, posts, farContainers]);
@@ -86,6 +86,18 @@ for (const [piece, meshes] of pieces) {
 heavy.sort(([a], [b]) => b - a);
 check('each square is the one that is built here', !wrong.length, `${pieces.size} compared, the largest ${heavy.slice(0, 5).map(([size, { x, z }]) => `${(size / 1e6).toFixed(1)} MB at ${x.toFixed(0)},${z.toFixed(0)}`).join('; ')}${wrong.slice(0, 5).map((w) => `, ${w}`)}`);
 check('how far away it is, counts for all of its meshes', !outside.length, outside.slice(0, 5).join());
+
+// ---------- A landing asks for many squares in one frame, in any order, and the game puts one a frame into the city.
+{
+  const list = [...pieces.keys()].slice(0, 30), far = (i) => (i * 7) % 30, asked = [], order = [], { fetch } = globalThis; // the one that is far(i) away
+  globalThis.fetch = (url) => { asked.push(url.replace(/^.*baked\/|\.bin$/g, '')); return fetch(url); };
+  list.forEach((piece, i) => piece.want({ far: () => far(i), goes: 100 }));
+  while (!list.every((piece) => piece.shapes)) await new Promise((r) => { setTimeout(r, 5); });
+  for (let next; (next = nextArrived());) { next.arrive(); order.push(far(list.indexOf(next))); next.drop(() => {}); }
+  globalThis.fetch = fetch;
+  const first = list.map((_, i) => i).sort((a, b) => far(a) - far(b)).slice(0, 12).map((i) => `far-yards/${about.findIndex((h) => h.i === i)}`);
+  check('the nearest is fetched first, and is there first', order.join() === [...list.keys()].join() && asked.slice(0, 12).join() === first.join(), `${order.join()}; ${asked.slice(0, 12).join()}`);
+}
 
 // ---------- No file comes any more. The one with the most meshes, and some others.
 lost = true;

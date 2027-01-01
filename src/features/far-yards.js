@@ -129,7 +129,7 @@ export default {
         if (common) {
           for (const { file, parts, key: [square, ...names] } of finished.values()) group.add(...nearby(ctx, looks, file, parts, names, () => squareAgain(ctx, all, square, names)));
           ctx.stats.farYardsFetched = finished.size;
-        } else if (globalThis.__keepHouse) await keep(group, all.low);
+        } else if (globalThis.__keepHouse) keep(ctx, group, all.low);
         await add(group);
         ctx.stats.farYards = YARDS.length;
       } finally { ctx.farContainers ??= []; }
@@ -239,11 +239,18 @@ function finish(geometry) {
   return shape;
 }
 
-/** For bake.mjs: whatever slim.js has cut into squares, all meshes of a square in one file. */
-async function keep(group, low) {
+/**
+ * For bake.mjs: whatever slim.js has cut into squares, all meshes of a square in one file. Written once all else stands: it takes long, and terrain-yards.js and others don't wait for the
+ * parked cars for ever, so another city would come out.
+ */
+function keep(ctx, group, low) {
   const cut = Map.groupBy(group.children.filter((m) => m.name), (m) => m.name).values().filter((meshes) => meshes.length > 1).toArray();
   const squares = [...Map.groupBy(cut.flat(), (m) => squareOf(m.geometry))];
-  await keepTiles('far-yards', squares.map(([, list]) => list.map((m) => finish(m.geometry))), squares.map(([square, list]) => [square, ...list.map((m) => m.name)]), { cut: cut.map(([m]) => m.name), low });
+  const shapes = squares.map(([, list]) => list.map((m) => finish(m.geometry))); // now: perf.js takes the numbers away
+  ctx.later('finished yards', async ({ until }) => {
+    await until(() => ctx.plotEdges || !('feature:yards' in ctx.timings)); // the last that looks where there is room
+    await keepTiles('far-yards', shapes, squares.map(([square, list]) => [square, ...list.map((m) => m.name)]), { cut: cut.map(([m]) => m.name), low });
+  }, { standard: true });
 }
 
 /** The meshes of a square that is in memory only while the rider is near. */
