@@ -103,10 +103,9 @@ export function optimiseScene(ctx, warm) {
   let standing = false, preparing = false, idle = 0; // the start is over; a landing is being prepared; frames of the start without anything to fold
   const once = renderer.isWebGLRenderer ? oneCopy(renderer.getContext()) : null; // our WebGPU renderer reads the arrays, for its rays
   if (once) ctx.whenBuilt(() => { for (const { mesh } of tiled) delete mesh.geometry.userData.tiles; once.again(); }); // the squares have the lists themselves
-  const slims = !!renderer.isWebGLRenderer; // the other reads the arrays, for its rays
   /** See slim-instances.js. */
   const slim = (mesh) => { const rows = slimInstances(mesh); stats.slimmed += rows.saved; return rows; };
-  const slimIfStill = (mesh) => { if (slims && ctx.loading.active && mesh.isInstancedMesh && mesh.frustumCulled && isStatic(mesh)) slim(mesh); }; // what is never culled is refilled round the rider
+  const slimIfStill = (mesh) => { if (once && ctx.loading.active && mesh.isInstancedMesh && mesh.frustumCulled && isStatic(mesh)) slim(mesh); }; // what is never culled is refilled round the rider
   function adopt(mesh) {
     const { active } = ctx.loading; // what comes while riding is little, and goes again: not worth making a frame longer
     if (active) { pack(mesh); if (!mesh.userData.read) once?.keep(mesh.geometry); }
@@ -118,7 +117,7 @@ export function optimiseScene(ctx, warm) {
       stats.compacted++;
       return;
     }
-    const entry = !mesh.isMesh ? null : mesh.isInstancedMesh ? tileInstances(mesh, minPixels, slims && active ? slim : null) : tileGeometry(mesh);
+    const entry = !mesh.isMesh ? null : mesh.isInstancedMesh ? tileInstances(mesh, minPixels, once && active ? slim : null) : tileGeometry(mesh);
     if (entry) {
       entry.mask = mesh.layers.mask;
       mesh.layers.mask = 0; // hides only the original; children are still visited
@@ -263,7 +262,7 @@ export function optimiseScene(ctx, warm) {
     const from = tall ? Math.min(minDist, soon) : minDist, to = Math.min(early ? Math.min(maxDist, soon) : maxDist, tall ? fog * SIGHT : fog);
     c.until = travelled + Math.min(Math.abs(away - from), Math.abs(away - to)); // before that it cannot change
     if (c.leads) {
-      const comes = to + piece.ahead, goes = comes + LINGER, far = () => awayFrom(c, piece.sphere ?? c.sphere), all = piece.sphere ? far() : away; // of several meshes in a square another one may be nearer
+      const comes = to + piece.ahead, goes = comes + LINGER, far = () => awayFrom(c, piece.sphere ?? c.sphere), all = far(); // of several meshes in a square another one may be nearer
       const stays = piece.here && all > goes && (ctx.mode === 'landing' || ctx.loading.active); // the camera was at the place already and comes back to where it was: what one sees from there stays
       if (all < comes) piece.want({ far, goes, skipped: () => { c.until = 0; } }); else if (all > goes && !stays) piece.drop(once.forget);
       if (piece.bare && !piece.here && all < to) late.add(piece); else late.delete(piece);

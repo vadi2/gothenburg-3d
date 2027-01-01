@@ -4,7 +4,7 @@ import { distSqToSegment, flatToXZArray, inRings, pointInRing, ringBounds, rng, 
 import { onGrid } from '../core/height-field.js';
 import { letGo } from '../core/let-go.js';
 import { createPiece, keepTiles, piecesOf, shapeOf } from '../core/near-pieces.js';
-import { fromAttribute, packed } from '../core/pack-geometry.js';
+import { packed } from '../core/pack-geometry.js';
 import { Grid } from '../core/spatial.js';
 import { GROUND_TILE } from '../core/tile-split.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
@@ -235,7 +235,7 @@ function squareOf({ index, attributes: { position: p } }) { const v = index.arra
 /** As perf.js would pack it, for a file of near-pieces.js. */
 function finish(geometry) {
   const shape = shapeOf(geometry);
-  for (const [name, a] of Object.entries(geometry.attributes)) { const plain = fromAttribute(a); shape.attributes[name] = packed(name, plain) ?? plain; }
+  for (const [name, a] of Object.entries(shape.attributes)) shape.attributes[name] = packed(name, a) ?? a;
   return shape;
 }
 
