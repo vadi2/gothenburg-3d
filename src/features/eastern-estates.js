@@ -60,8 +60,8 @@ export default {
         await add(group);
       };
       /** As a file has it, also with the heights by which tall houses stay in view. */
-      const finish = (geometry) => {
-        const marking = markTall(geometry, new ctx.THREE.Matrix4(), ctx.heightAt);
+      const finish = (tile) => {
+        const geometry = toGeometry(ctx.THREE, tile), marking = markTall(geometry, new ctx.THREE.Matrix4(), ctx.heightAt);
         while (!marking.next().done);
         return shapeOf(geometry);
       };
@@ -77,9 +77,9 @@ export default {
           const within = all.filter(({ r: [ring] }) => ring.some((x, k) => k % 2 === 0 && tileOf({ r: [[x, ring[k + 1]]] }) === key)); // of a row on a slope any piece may be the one in the square
           const [x0, x1, y0, y1] = [0, 1].flatMap((k) => { const at = within.map((b) => b.r[0][k]); return [Math.min(...at) - AROUND, Math.max(...at) + AROUND]; });
           const around = stepRows(all.filter(({ r: [[x, y]] }) => x >= x0 && x <= x1 && y >= y0 && y <= y1), ctx.farGround);
-          return [finish(toGeometry(ctx.THREE, build(around).tiles[keysOf(around).indexOf(key)]))];
+          return [finish(build(around).tiles[keysOf(around).indexOf(key)])];
         };
-        const tiles = Array.from({ length: finished.size }, (_, i) => { const { file, parts, key } = finished.get(i); return createPiece('eastern-estates', file, parts, () => again(key)); });
+        const tiles = Array.from(finished.values(), ({ file, parts, key }) => createPiece('eastern-estates', file, parts, () => again(key)));
         await show({ ...common.built, tiles }, all.filter((b) => b.open));
         Object.assign(ctx.stats, { easternEstates: common.houses, easternEstatesFetched: tiles.length });
         return;
@@ -102,8 +102,8 @@ export default {
         console.error(`[eastern-estates] ${failed.size} houses left out, their looks are missing or wrong: ${[...failed].slice(0, 9).map((b) => `(${b.r[0][0] / 10}, ${-b.r[0][1] / 10}) ${b.look}`).join(', ')}`, ...wrong.slice(0, 3));
       }
       if (keep && !failed) {
-        const { stacks, glazed, irons, entrances, tiles } = built, shapes = tiles.map((t) => finish(toGeometry(ctx.THREE, t)));
-        await keepTiles('estates', shapes, { of: all.length, houses: houses.length, settled, rest: rest(), built: { stacks, glazed, irons, entrances } }, keysOf(houses));
+        const { stacks, glazed, irons, entrances, tiles } = built, shapes = tiles.map(finish);
+        await keepTiles('estates', shapes, keysOf(houses), { of: all.length, houses: houses.length, settled, rest: rest(), built: { stacks, glazed, irons, entrances } });
       }
       await show(built, houses.filter((b) => b.open));
       ctx.stats.easternEstates = houses.length;

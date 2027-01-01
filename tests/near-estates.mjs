@@ -47,10 +47,10 @@ const { page, errors, said } = await open(QUERY, async (p) => {
 await gameReady(page);
 await page.evaluate(() => {
   window.__squares = window.__game.ctx.scene.getObjectByName('eastern-estates').children.map((m) => m.userData.piece).filter(Boolean);
-  /** Of each square: is it in memory, how many corners, how far away is it, to where is it seen, and is it shown? */
+  /** Of each square: is it in memory, how many corners, how far away is it, does perf.js watch it, and is it shown? */
   window.__look = () => window.__squares.map(({ here, geometries: [g], entries }) => {
     const [e] = entries ?? [];
-    return { here, corners: g.attributes.position.count, reach: e?.maxDist !== undefined, away: g.boundingSphere.center.distanceTo(window.__game.ctx.camera.position) - g.boundingSphere.radius, shown: !!e?.object.layers.mask };
+    return { here, corners: g.attributes.position.count, watched: !!e, away: g.boundingSphere.center.distanceTo(window.__game.ctx.camera.position) - g.boundingSphere.radius, shown: !!e?.object.layers.mask };
   });
 });
 const squares = () => page.evaluate(() => window.__look());
@@ -60,7 +60,7 @@ const squares = () => page.evaluate(() => window.__look());
   check('and it is the same city', now.houses === built.houses && now.meshes === built.meshes && now.doors === built.doors, `${now.houses} houses, ${now.meshes} meshes, built ${built.houses}, ${built.meshes}`);
   check('every other feature reads the same off each house', other < 0 && now.plain.length === built.plain.length, other < 0 ? '' : `${now.plain[other]}, built: ${built.plain[other]}`);
   check('in the middle of the city they are not in memory', all.filter((s) => !s.here && s.corners === 1).length > all.length / 2 && asked.length === all.filter((s) => s.here).length, `${asked.length} of ${all.length} fetched`);
-  check('each has somebody who has it fetched', all.every((s) => s.reach), `${all.filter((s) => !s.reach).length} do not`);
+  check('each has somebody who has it fetched', all.every((s) => s.watched), `${all.filter((s) => !s.watched).length} do not`);
 }
 
 // ---------- In the middle of them.

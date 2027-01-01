@@ -2,6 +2,7 @@
 // with their houses for kilometres, only paler. The real houses would cost far too much there, so each is one or a few plain boxes
 // with a roof, a few pixels high. They stand on the coarse ground of sky-ridges.js, and tall-fog.js says how much of both the haze lets through.
 import { rng } from '../core/geo.js';
+import { late } from '../core/near-pieces.js';
 import { waiting } from '../core/spare-time.js';
 import { TALL } from '../core/tall-fog.js';
 
@@ -34,9 +35,15 @@ export default {
       const far = scene.fog?.isFog && (!ctx.sky.rain || ctx.renderer.weathers) ? scene.fog.far : Infinity, { x, z } = camera.position;
       for (const { mesh, x: cx, z: cz } of cells) {
         const dx = Math.abs(cx - x), dz = Math.abs(cz - z), half = CELL / 2 + 60;
-        mesh.visible = Math.hypot(dx + half, dz + half) > far && Math.hypot(Math.max(0, dx - half), Math.max(0, dz - half)) < END;
+        mesh.visible = (Math.hypot(dx + half, dz + half) > far || awaited(cx, cz)) && Math.hypot(Math.max(0, dx - half), Math.max(0, dz - half)) < END;
       }
     });
+
+    /** Are there real houses in this cell that should be in sight and have not come yet? Who flies fast, or up high, gets ahead of them. */
+    const awaited = (x, z) => {
+      for (const { entries: [{ sphere: { center, radius } }] } of late) if (Math.max(Math.abs(center.x - x), Math.abs(center.z - z)) < CELL / 2 + radius) return true;
+      return false;
+    };
 
     function* steps() {
       const tiles = new Map(), random = rng(5);

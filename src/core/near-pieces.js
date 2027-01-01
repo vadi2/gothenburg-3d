@@ -1,15 +1,15 @@
 // Fine shapes of houses that are in memory only while the rider is near. scripts/bake.mjs makes them when the site is published: one file for each house, and one for all of them with
 // what is always there: where it stands, what stops the bike, and its far version (far-models.js). perf.js says when a house comes near, and shows the far version until the fine one is there.
-// Ordinary houses are kept by the square of 400 m (keepTiles()). A square has no far version: it is fetched well before it comes out of the haze, and what stands beyond that is sky-far-city.js.
-// Without the files (a build at home, most tests, ?only= without the terrain, Cinematic, WebGPU, ?perf=off) the browser models all houses itself, as features/landmarks-buildings.js does.
+// The houses beyond the map (features/eastern-estates.js) are kept by the square of 400 m (keepTiles()). A square has no far version: it is fetched well before it comes out of the haze, and what stands beyond that is sky-far-city.js.
+// Without the files (a build at home, most tests, ?only= without the terrain, Cinematic, WebGPU, ?perf=off) the browser models all houses itself, as features/landmarks-buildings.js and features/eastern-estates.js do.
 import * as THREE from 'three';
 import { loading } from './loading.js';
 import { toAttribute } from './pack-geometry.js';
 import { zipped } from './pieces.js';
 
 const AHEAD = 200;          // m before a fine shape is to be seen: it is fetched
-export const LINGER = 400;         // m further away than that it is let go of. The browser still has the file
-const AHEAD_BARE = 500;    // the same for one without a far version: one that comes late is missing until then
+const AHEAD_BARE = 500;     // the same for one without a far version: should it come late all the same, sky-far-city.js shows its boxes until then (`late`)
+export const LINGER = 400;  // m further away than that it is let go of. The browser still has the file
 const AGAIN = 3000;         // ms until a file that did not come is asked for once more
 const AT_ONCE = 12;         // houses that are fetched at a time: a landing wants over a hundred in the same frame
 
@@ -35,12 +35,26 @@ async function read(file) {
 }
 
 let busy = 0;
-const queue = []; // starts of those that wait for their turn
-/** read() for a house, when it is its turn. */
-async function readInTurn(file) {
-  if (busy < AT_ONCE) busy++; else await new Promise((start) => { queue.push(start); }); // who ends hands on the place
-  try { return await read(file); } finally { if (queue.length) queue.shift()(); else busy--; }
+const queue = []; // { far: how far away the house is now, goes: from where on nobody wants it any more, start }
+/** read() for a house, when it is its turn: the nearest comes first. null: the rider has gone elsewhere meanwhile. */
+async function readInTurn(file, { far, goes }) {
+  if (!await new Promise((start) => { queue.push({ far, goes, start }); next(); })) return null;
+  try { return await read(file); } finally { busy--; next(); }
 }
+function next() {
+  while (busy < AT_ONCE && queue.length) {
+    const away = queue.map((one) => one.far()), i = away.indexOf(Math.min(...away)), [{ goes, start }] = queue.splice(i, 1), wanted = away[i] <= goes;
+    if (wanted) busy++;
+    start(wanted);
+  }
+}
+
+let making = Promise.resolve();
+/** One after another, with a frame between two of them: on the main thread each takes as long as several frames. */
+const inTurn = (make) => (making = making.catch(() => {}).then(() => new Promise((r) => { setTimeout(r, 30); })).then(make));
+
+/** Houses without a far version that would be in sight by now and have not come yet. */
+export const late = new Set();
 
 /** Starts to fetch the files about all houses, if there are some for this quality. */
 export function fetchPieces(quality, renderer) {
@@ -85,26 +99,29 @@ export const stub = ({ attributes }) => ({ attributes: Object.fromEntries(Object
  * A house, or a square of them. group: its feature. file: its fine shapes; parts: of the file for all: { far, whole, one, sphere, ... }, `whole` if it is too simple for a far version and always there as it is,
  * `one` if it has none though it is not always there: its stub().
  * remake(): promise of the same as in the file, made here, should it not come.
- * geometries: one for each part. far: its far versions, or null. here: are the fine shapes in the geometries? want(), drop(forget): fetch them, let go of them; forget: of one-copy.js.
+ * geometries: one for each part. far: its far versions, or null. here: are the fine shapes in the geometries?
+ * want(where), drop(forget): fetch them, let go of them; where: { far(), goes } of readInTurn(), and skipped(), called if it was not fetched after all; forget: of one-copy.js.
  */
 export function createPiece(group, file, parts, remake) {
   const far = parts.map((p) => (p.far ? geometryOf({ ...p.far, sphere: p.sphere }) : null));
   const stubs = parts.map((p) => p.one ?? (p.far ? stub(p.far) : null));
+  const bare = parts.some((p) => p.one);
   let coming = false;
   const put = (shapes) => stubs.forEach((s, k) => { if (s) fill(piece.geometries[k], shapes[k]); });
   const piece = {
-    far, here: false, shapes: null, ahead: parts.some((p) => p.one) ? AHEAD_BARE : AHEAD, // m before it is to be seen
+    far, here: false, shapes: null, bare, ahead: bare ? AHEAD_BARE : AHEAD, // bare: without a far version; ahead: m before it is to be seen
     geometries: parts.map((p, k) => geometryOf({ ...(stubs[k] ?? p.whole), sphere: p.sphere })),
-    want() {
+    want(where = { far: () => 0, goes: Infinity }) {
       if (piece.here || coming) return;
       coming = true;
-      const got = readInTurn(file).catch(() => new Promise((r) => { setTimeout(r, AGAIN); }).then(() => readInTurn(file)))
-        .catch((err) => { console.warn(`[baked] modelling a house here (${group}): ${err.message}`); return remake(); })
-        .then((shapes) => { piece.shapes = shapes; arrived.push(piece); },
+      const got = readInTurn(file, where).catch(() => new Promise((r) => { setTimeout(r, AGAIN); }).then(() => readInTurn(file, where)))
+        .catch((err) => { console.warn(`[baked] modelling a house here (${group}): ${err.message}`); return inTurn(remake); })
+        .then((shapes) => { if (!shapes) { coming = false; where.skipped?.(); return; } piece.shapes = shapes; arrived.push(piece); },
           (err) => console.warn(`[baked] a house stays coarse (${group}): ${err.message}`)); // and `coming`: nobody asks again
       loading.wait(group, got);
     },
     drop(forget) {
+      late.delete(piece);
       if (!piece.here) return;
       piece.here = false;
       stubs.forEach((s, k) => { if (s) forget(piece.geometries[k]); });
@@ -114,6 +131,7 @@ export function createPiece(group, file, parts, remake) {
     arrive() {
       put(piece.shapes);
       piece.shapes = null; piece.here = true; coming = false;
+      late.delete(piece);
     },
   };
   return piece;
@@ -122,7 +140,7 @@ export function createPiece(group, file, parts, remake) {
  * For bake.mjs: hands on squares of finished houses as they are drawn. shapes: of each what shapeOf() says; keys: by which the feature finds them again; common: whatever else the feature needs to go without building them, plain data.
  * Places are kept to a millimetre: as fine as the numbers themselves are 8 km from the middle of the city.
  */
-export async function keepTiles(group, shapes, common, keys) {
+export async function keepTiles(group, shapes, keys, common) {
   for (const [i, { attributes, index, sphere }] of shapes.entries()) {
     const position = { ...attributes.position, steps: 1024 }, shape = { attributes: { ...attributes, position }, index };
     globalThis.__keepHouse({ group, file: await zipped([shape]), about: await zipped({ i, key: keys[i], parts: [{ one: stub(shape), sphere }] }) });

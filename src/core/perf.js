@@ -26,7 +26,7 @@ import { joinWhenRead, splitTiles } from './tile-split.js';
 import { createSharpness } from './sharpness.js';
 import { depthFirst } from './depth-first.js';
 import { FAR, coarse } from './far-models.js';
-import { LINGER, nextArrived, someArrived } from './near-pieces.js';
+import { LINGER, late, nextArrived, someArrived } from './near-pieces.js';
 import { oneCopy } from './one-copy.js';
 import { packed, shared, toAttribute } from './pack-geometry.js';
 import { CODED, LAID } from './ribbons.js';
@@ -225,21 +225,26 @@ export function optimiseScene(ctx, warm) {
   const last = new THREE.Vector3(Infinity, 0, 0);
   let lastFog = -1; // -1: something has arrived or changed
   let reach = Infinity, travelled = 0, round = 0; // reach: fogLimit() at the last look; travelled: m the camera has moved between the looks, and how far the fog has
-  /** Shows or hides one of `culled` by its distance. */
-  function place(c, fog) {
-    const { object, sphere: { center, radius }, maxDist, mask, minDist = -Infinity, tall, early, piece } = c, soon = fog * HANDOVER;
+  /** m from the camera, at the last look, to where one of `culled` begins. */
+  function awayFrom({ object, sphere: { center, radius } }) {
     const m = object.matrixWorld.elements, { x, y, z } = center; // written out, as this runs for thousands of tiles
     const dx = m[0] * x + m[4] * y + m[8] * z + m[12] - last.x, dy = m[1] * x + m[5] * y + m[9] * z + m[13] - last.y, dz = m[2] * x + m[6] * y + m[10] * z + m[14] - last.z;
     const scale = Math.sqrt(Math.max(m[0] * m[0] + m[1] * m[1] + m[2] * m[2], m[4] * m[4] + m[5] * m[5] + m[6] * m[6], m[8] * m[8] + m[9] * m[9] + m[10] * m[10]));
     // 10 m margin: this only re-runs after the camera has moved 5 m.
-    const away = Math.sqrt(dx * dx + dy * dy + dz * dz) - radius * scale - 10;
+    return Math.sqrt(dx * dx + dy * dy + dz * dz) - radius * scale - 10;
+  }
+  /** Shows or hides one of `culled` by its distance. */
+  function place(c, fog) {
+    const { object, maxDist, mask, minDist = -Infinity, tall, early, piece } = c, soon = fog * HANDOVER, away = awayFrom(c);
     // Tall ones change to the far version while the fog is still the same on both (tall-fog.js).
     const from = tall ? Math.min(minDist, soon) : minDist, to = Math.min(early ? Math.min(maxDist, soon) : maxDist, tall ? fog * SIGHT : fog);
     c.until = travelled + Math.min(Math.abs(away - from), Math.abs(away - to)); // before that it cannot change
     if (c.leads) {
       const comes = to + piece.ahead, goes = comes + LINGER;
-      if (away < comes) piece.want(); else if (away > goes) piece.drop(once.forget);
-      c.until = Math.min(c.until, travelled + Math.min(Math.abs(away - comes), Math.abs(away - goes)));
+      const stays = piece.here && away > goes && (ctx.mode === 'landing' || ctx.loading.active); // the camera was at the place already and comes back to where it was: what one sees from there stays
+      if (away < comes) piece.want({ far: () => awayFrom(c), goes, skipped: () => { c.until = 0; } }); else if (away > goes && !stays) piece.drop(once.forget);
+      if (piece.bare && !piece.here && away < to) late.add(piece); else late.delete(piece);
+      c.until = stays ? travelled : Math.min(c.until, travelled + Math.min(Math.abs(away - comes), Math.abs(away - goes)));
     }
     const now = away < to && (piece && !piece.here ? minDist > 0 : away >= from) ? mask : 0; // until the fine shape is there, the far version stands at any distance
     if (object.layers.mask === now) return;
