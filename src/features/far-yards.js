@@ -114,9 +114,7 @@ export default {
       }
       return pieces.map((p) => p.low);
     };
-    const boards = boardLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true }));
-    const gravel = ctx.materials.cover(new ctx.THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'gravel');
-    const looks = looksOf(ctx, boards, gravel);
+    const looks = looksOf(ctx);
     const quays = far('QUAYS').map((ring) => flatToXZArray(flat(ring)));
     ctx.addPassRule((x, z, c) => c.kind === 'water' && quays.some((ring) => pointInRing(x, z, ring)));
     ctx.farContainers = null; // to come: terrain-yards.js waits
@@ -244,14 +242,14 @@ function finish(geometry) {
 /** For bake.mjs: whatever slim.js has cut into squares, all meshes of a square in one file. */
 async function keep(group, low) {
   const cut = Map.groupBy(group.children.filter((m) => m.name), (m) => m.name).values().filter((meshes) => meshes.length > 1).toArray();
-  const squares = Map.groupBy(cut.flat(), (m) => squareOf(m.geometry)), meshes = [...squares.values()];
-  await keepTiles('far-yards', meshes.map((list) => list.map((m) => finish(m.geometry))), Array.from(squares, ([square, list]) => [square, ...list.map((m) => m.name)]), { cut: cut.map(([m]) => m.name), low });
+  const squares = [...Map.groupBy(cut.flat(), (m) => squareOf(m.geometry))];
+  await keepTiles('far-yards', squares.map(([, list]) => list.map((m) => finish(m.geometry))), squares.map(([square, list]) => [square, ...list.map((m) => m.name)]), { cut: cut.map(([m]) => m.name), low });
 }
 
 /** The meshes of a square that is in memory only while the rider is near. */
 function nearby({ THREE }, looks, file, parts, names, again) {
   const piece = createPiece('far-yards', file, parts, again);
-  piece.sphere = piece.geometries.slice(1).reduce((all, g) => all.union(g.boundingSphere), piece.geometries[0].boundingSphere.clone());
+  piece.sphere = piece.geometries.reduce((all, g) => all.union(g.boundingSphere), new THREE.Sphere());
   return names.map((name, k) => Object.assign(meshOf(THREE, name, piece.geometries[k], looks[name]), { userData: { piece } }));
 }
 
@@ -271,12 +269,12 @@ function meshOf(THREE, name, geometry, material) {
 }
 
 /** The materials, by the names of the meshes. */
-function looksOf(ctx, boards, gravel) {
+function looksOf(ctx) {
   const { THREE } = ctx, over = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }; // the streets have twice as much
   const courts = [courtMaterial(ctx, 1), courtMaterial(ctx, 2)], covered = (photo) => ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), photo); // the second for what lies on the first
   const looks = {
     'far-yards-asphalt': Object.assign(streetMaterial(THREE), over), 'far-yards-courts': courts[0], 'far-yards-ballast': courts[0], 'far-yards-rings': courts[1],
-    'far-yards-paving': covered('granite-slabs'), 'far-yards-gravel': gravel, 'far-yards-lawns': covered('lawn'), [THINGS]: boards,
+    'far-yards-paving': covered('granite-slabs'), 'far-yards-gravel': covered('gravel'), 'far-yards-lawns': covered('lawn'), [THINGS]: boardLook(ctx, new THREE.MeshLambertMaterial({ vertexColors: true })),
   };
   for (const i of PATTERN.keys()) {
     const plain = new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2 - i, polygonOffsetUnits: -4 - 2 * i });
@@ -447,8 +445,8 @@ export function standing(ctx, material, { shapes = true, reaches = null } = {}) 
   }
   for (const [x, z, long, wide, tall, turn, colour] of far('TUNNELS')) { // an arch of film over a bed, which follows the slope
     const a = (turn * Math.PI) / 180, [y0, y1] = [-1, 1].map((k) => high(x + k * Math.cos(a) * long / 2, z - k * Math.sin(a) * long / 2) + COURT);
-    const arch = () => new THREE.CylinderGeometry(1, 1, 1, 10, 1, false, 0, Math.PI).rotateZ(Math.PI / 2); // its axis along x, its back up
-    part(() => arch().scale(long, tall, wide / 2).rotateZ(Math.atan2(y1 - y0, long)).rotateY(a).translate(x, (y0 + y1) / 2, z), colour, [x, z, long, wide]);
+    part(() => new THREE.CylinderGeometry(1, 1, 1, 10, 1, false, 0, Math.PI).rotateZ(Math.PI / 2) // its axis along x, its back up
+      .scale(long, tall, wide / 2).rotateZ(Math.atan2(y1 - y0, long)).rotateY(a).translate(x, (y0 + y1) / 2, z), colour, [x, z, long, wide]);
     solid(x, z, long, wide, a);
   }
   for (const [x, z, long, wide, turn, colour] of far('TANKS')) { // on two saddles, with dished ends
