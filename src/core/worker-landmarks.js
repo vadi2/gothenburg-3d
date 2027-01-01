@@ -3,7 +3,7 @@
 // keep: when the site is published, also what near-pieces.js reads: { file, about }, the fine shapes and all that is always there, packed (pieces.js).
 import { heightField } from './height-field.js';
 import { coarsen } from './far-shapes.js';
-import { encode } from './pieces.js';
+import { zipped } from './pieces.js';
 import { list, modelHouse } from '../landmarks/houses.js';
 
 self.onmessage = async ({ data: { jobs, grid, quality, keep } }) => {
@@ -21,6 +21,5 @@ async function keepHouse({ i, x, z, rot, level }, { house, details, bays, panes 
   const models = [house, details].filter(Boolean), shapes = models.map(({ attributes, index = null }) => ({ attributes, index })), far = coarsen(shapes);
   for (const f of far) if (f) f.attributes.position.steps = 64; // 8 mm off at most: nobody sees it from nearer than some hundred metres
   const parts = models.map(({ attributes, index, ...rest }, k) => ({ ...rest, far: far[k], whole: far[k] ? null : shapes[k], triangles: index ? index.length / 3 : attributes.position.array.length / 9 }));
-  const zip = async (data) => new Uint8Array(await new Response(new Blob([encode(data)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
-  return { file: far.some(Boolean) ? await zip(shapes.map((s, k) => (far[k] ? s : null))) : null, about: await zip({ i, x, z, rot, level, parts, bays, panes }) };
+  return { file: far.some(Boolean) ? await zipped(shapes.map((s, k) => (far[k] ? s : null))) : null, about: await zipped({ i, x, z, rot, level, parts, bays, panes }) };
 }

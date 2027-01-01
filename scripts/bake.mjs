@@ -43,11 +43,11 @@ async function open(browser) {
     window.requestAnimationFrame = () => 0;
     return true;
   }, null, { timeout: 570_000, polling: 500 }).catch((err) => { throw new Error([err.message, ...faults].join('; ')); });
-  const found = await page.evaluate(() => {
-    const { ctx, errors } = window.__game, { yards, gardens, yardRocks, graves, landmarkBuildings, landmarkBuildingsTriangles, landmarkBuildingsFetched } = ctx.stats;
+  const found = await page.evaluate(async () => {
+    const { ctx, errors } = window.__game, { yards, gardens, yardRocks, graves, landmarkBuildings, landmarkBuildingsTriangles, landmarkBuildingsFetched, easternEstates, easternEstatesFetched } = ctx.stats;
     // Also what the work might do besides returning something, which a file would not do: things to bump into, and new properties of ctx.
     const solid = ctx.yardRocks.filter(({ x, z }) => ctx.blockedAt(x, z)).length, posts = ctx.posts.map(({ kind, items }) => `${kind} ${items.length}`).sort();
-    return { kept: window.__kept, errors, fetched: landmarkBuildingsFetched, counts: JSON.stringify({ yards, gardens, yardRocks, graves, landmarkBuildings, landmarkBuildingsTriangles: Math.round(landmarkBuildingsTriangles), solid, posts, ctx: Object.keys(ctx).sort() }) };
+    return { kept: window.__kept, errors, fetched: { houses: landmarkBuildingsFetched, estates: easternEstatesFetched }, counts: JSON.stringify({ yards, gardens, yardRocks, graves, landmarkBuildings, easternEstates, doors: (await ctx.farEntrances)?.length, landmarkBuildingsTriangles: Math.round(landmarkBuildingsTriangles), solid, posts, ctx: Object.keys(ctx).sort() }) };
   });
   console.log(`${quality}: ready after ${((Date.now() - t) / 1000).toFixed(0)} s, ${Object.keys(found.kept).length} worked out in the browser`);
   const late = new Promise((_, reject) => { setTimeout(reject, HOUSES_MS, new Error(`no answer in ${HOUSES_MS / 1000} s`)).unref(); });
@@ -67,12 +67,14 @@ try {
   keepBaked(dir, before.kept);
   for (const [file, text] of Object.entries(before.kept)) console.log(`${file}: ${(text.length / 1e6).toFixed(1)} MB, ${(gzipSync(text).length / 1e6).toFixed(2)} MB to download`);
   if (before.houses.length) {
-    const { near, always } = keepPieces(dir, quality, before.houses);
-    console.log(`${before.houses.length} houses: ${(near / 1e6).toFixed(1)} MB to download in all, each when somebody is near, and ${(always / 1e6).toFixed(1)} MB for everybody`);
+    for (const [group, { files, near, always }] of Object.entries(keepPieces(dir, quality, before.houses))) console.log(`${group}, ${files} files: ${(near / 1e6).toFixed(1)} MB to download in all, each when somebody is near, and ${(always / 1e6).toFixed(1)} MB for everybody`);
   }
   const after = await city();
   if (Object.keys(after.kept).length) throw new Error(`worked out only the second time, or not read from the file: ${Object.keys(after.kept)}`);
-  if (after.fetched !== before.houses.length) throw new Error(`${before.houses.length} houses are finished, and the game used ${after.fetched}`);
+  for (const [group, used] of Object.entries(after.fetched)) {
+    const finished = before.houses.filter((h) => h.group === group && (group !== 'estates' || h.file)).length; // what is common to all estates has no file of its own
+    if (finished && used !== finished) throw new Error(`${finished} ${group} are finished, and the game used ${used}`);
+  }
   if (after.counts !== before.counts) throw new Error(`another city came out:\n${before.counts}\n${after.counts}`);
 } catch (err) {
   warn('Not baked, the city takes longer to load', err);
