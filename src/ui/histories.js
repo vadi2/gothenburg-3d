@@ -202,7 +202,7 @@ export function createHistories(ctx, texts, opened) {
     for (let d = 0; d < FINE && !over; d += STEP) { ray.ray.at(d, p); over = p.y < ctx.heightAt(p.x, p.z) + TALLEST && !!owner(p.x, p.z); }
     if (over) {
       const drawn = [];
-      ctx.scene.traverseVisible((o) => { if (o.isMesh && o.geometry?.attributes.position) drawn.push(o); });
+      ctx.scene.traverseVisible((o) => { if (o.isMesh && o.geometry?.attributes.position && !o.userData.onCard) drawn.push(o); }); // onCard: the ground and streets far out, which would come back from the graphics card; the heights below know them
       for (const { point } of ray.intersectObjects(drawn, false)) {
         const { x, z } = p.copy(point).addScaledVector(direction, INTO), ground = ctx.heightAt(x, z), place = owner(x, z);
         if (place && point.y > ground + 0.3) return place;

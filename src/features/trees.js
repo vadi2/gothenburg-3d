@@ -944,7 +944,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         most = Math.max(most, n);
         const enough = ++looks >= LOOKS;
         if (n > has || (enough && has > 3 * most + ROOM)) {
-          has = Math.min(capacity, Math.ceil(most * 1.25) + ROOM);
+          has = Math.max(most, Math.min(capacity, Math.ceil(most * 1.25) + ROOM)); // more than capacity when plantTile() has added some
           mesh.dispose(); // the matrices on the graphics card; the browser clears away the kinds
           mesh.instanceMatrix = empty(16);
           geo.setAttribute('iKind', kind = empty(2));
