@@ -19,6 +19,7 @@ export default {
   name: 'lit-facades',
   order: 47,
   init(ctx) {
+    if (ctx.buildings) ctx.buildings.found['lit-facades'] ??= null;
     let work = null, mesh = null, ready = false, low = null;
     ctx.buildings?.ready?.then(() => { ready = true; });
     ctx.onUpdate(() => {
@@ -35,9 +36,9 @@ export default {
 };
 
 function* build(ctx, done) {
-  const { THREE } = ctx, near = [];
+  const { THREE } = ctx, { found } = ctx.buildings, near = found['lit-facades'] ?? [];
   const box = new THREE.Box3(new THREE.Vector3(FROM[0], -50, TO[1]).addScalar(-40), new THREE.Vector3(TO[0], 200, FROM[1]).addScalar(40));
-  for (const tile of ctx.buildings.group.children) {
+  if (!ctx.buildings.near) for (const tile of ctx.buildings.group.children) {
     const g = tile.geometry;
     if (!g?.attributes.aFac || tile.isInstancedMesh) continue;
     if (!g.boundingBox) g.computeBoundingBox();
@@ -45,6 +46,7 @@ function* build(ctx, done) {
     collect(g.attributes, [(w) => w.style === STONE && box.containsPoint(ctx.camera.position.clone().set(w.x0, w.base, w.z0))], near);
     yield;
   }
+  found['lit-facades'] = near;
   const middle = (w) => [(w.x0 + w.x1) / 2, (w.z0 + w.z1) / 2];
   const fronts = near.filter((w) => {
     const [x, z] = middle(w), s = along(x, z), d = aside(x, z);

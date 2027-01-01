@@ -8,13 +8,16 @@ import { groundParts } from '../buildings/ground-parts.js';
 import { housesAcross } from '../buildings/houses-across.js';
 import { flatToXZArray } from '../core/geo.js';
 import { heightField, onGrid } from '../core/height-field.js';
+import { createPiece, keepTiles, piecesOf } from '../core/near-pieces.js';
 import { loadPassages } from './passages.js';
+import { applyChanges, watchChanges } from '../buildings/changes.js';
 import { colourRoofs } from '../buildings/roof-colours.js';
 import { settleHeights } from '../buildings/classify.js';
+import { around, finishTile, keysOf } from '../buildings/squares.js';
 import { stepCityRows } from '../buildings/stepped-rows.js';
 import { facadeMaterial, WALL_PHOTOS } from '../buildings/wall-material.js';
 import { toGeometry, TileBuffer } from '../buildings/tile-buffer.js';
-import { extruder } from '../buildings/extrude.js';
+import { extruder, tileOf } from '../buildings/extrude.js';
 import { balcony, balconySlab, roundBalcony, glassBalcony, ironBalcony, stepModel, canopy } from '../buildings/attached.js';
 import { PLAIN, F_RAISED } from '../buildings/styles.js';
 import { STACK } from '../buildings/roofs.js';
@@ -26,11 +29,23 @@ export default {
     const { THREE } = ctx;
     const farLanes = ctx.load('far-lanes').then(({ lanes }) => lanes, (err) => { console.warn('[buildings] no lanes for the garages farthest out:', err.message); return []; }); // asked for now, so that it does not hold up the houses
     const { buildings } = await ctx.load('buildings');
-    await ctx.load('roofs').then((roofs) => colourRoofs(buildings, roofs), (err) => console.warn('[buildings] no roof colours:', err.message)); // houses without them are still houses
+    const { cols, rows, cell, x0, z0, h, fine } = ctx.terrain ?? {}, grid = h ? { cols, rows, cell, x0, z0, h, fine } : null;
+    const landmarks = [...(ctx.modelled ?? []), ...(ctx.openSites ?? [])]; // no longer in the list, but no door may open onto their walls
+    const finished = await piecesOf('city'), published = finished.get('common'), list = [buildings.length, buildings.filter((b) => b.open).length, landmarks.length].join();
+    const common = published?.list === list ? published : null; // built when the site was published, from the same list of houses: near-pieces.js
+    finished.delete('common');
+    const keep = globalThis.__keepHouse && !published ? watchChanges(buildings) : null;
+    if (common) applyChanges(buildings, common.changes);
+    else await ctx.load('roofs').then((roofs) => colourRoofs(buildings, roofs), (err) => console.warn('[buildings] no roof colours:', err.message)); // houses without them are still houses
     const passages = await loadPassages(ctx);
     ctx.progress('Building the houses');
-    settleHeights(ctx, buildings);
-    await Promise.all([ctx.load('roads'), farLanes]).then(([{ segments }, far]) => findLanes(buildings, segments, far), (err) => console.warn('[buildings] no streets for the garages:', err.message)); // they open at either end then
+    if (!common) {
+      settleHeights(ctx, buildings);
+      await Promise.all([ctx.load('roads'), farLanes]).then(([{ segments }, far]) => findLanes(buildings, segments, far), (err) => console.warn('[buildings] no streets for the garages:', err.message)); // they open at either end then
+      // Across the edge of the height grid the ground is another one later on, up to 2 m lower: the walls go down to it.
+      if (grid) for (const b of buildings) if (b.r[0].some((v, i, r) => i % 2 === 0 && !onGrid(grid, v / 10, -r[i + 1] / 10))) b.deep ??= 3;
+    }
+    const changes = keep?.();
     // Colliders (outer ring only; passages.js opens the courtyards and gateways).
     for (const b of buildings) if (!b.open) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
     for (const b of buildings) for (const o of groundParts(b)) ctx.addCollider(flatToXZArray(o.r[0]), 'building', o);
@@ -75,17 +90,42 @@ export default {
     ctx.onUpdate(() => { if (!shown) shown = group.visible = true; });
     ctx.scene.add(group);
 
-    const { cols, rows, cell, x0, z0, h, fine } = ctx.terrain ?? {}, grid = h ? { cols, rows, cell, x0, z0, h, fine } : null;
-    // Across the edge of the height grid the ground is another one later on, up to 2 m lower: the walls go down to it.
-    if (grid) for (const b of buildings) if (b.r[0].some((v, i, r) => i % 2 === 0 && !onGrid(grid, v / 10, -r[i + 1] / 10))) b.deep ??= 3;
-    const drawn = grid ? stepCityRows(buildings, heightField(grid).heightAt) : buildings;
-    const runs = new Map(); // building index -> the streets through it
-    buildings.forEach((b, i) => { const e = passages.byBuilding.get(b); if (e?.runs.length) runs.set(i, e.runs); });
-    const landmarks = [...(ctx.modelled ?? []), ...(ctx.openSites ?? [])]; // no longer in the list, but no door may open onto their walls
-    const ready = extrudeInWorker({ buildings: drawn, grid, runs, landmarks }).catch((err) => {
-      console.warn(`buildings worker: ${err.message || 'did not start'}; building on the main thread`);
-      return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, drawn, runs, landmarks);
-    }).then(({ tiles, stacks, glazed, irons, doorsteps, canopies, entrances, edges, walls, hung, ramps, gateTops, stats }) => {
+    let cut = null;
+    /** The houses as they are drawn: the rows of garages on a slope in pieces. */
+    const drawn = () => (cut ??= grid ? stepCityRows(buildings, heightField(grid).heightAt) : buildings);
+    /** The walls and all that hangs on them, of these houses. */
+    const extrude = (houses) => {
+      const runs = new Map(); // number of the house -> the streets through it
+      houses.forEach((b, i) => { const e = passages.byBuilding.get(b.of ?? b); if (e?.runs.length) runs.set(i, e.runs); });
+      return extrudeInWorker({ buildings: houses, grid, runs, landmarks }).catch((err) => {
+        console.warn(`buildings worker: ${err.message || 'did not start'}; building on the main thread`);
+        return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, houses, runs, landmarks);
+      });
+    };
+    /** Should a file not come, its square is built here, with the houses round it: they decide where walls and doors are. */
+    const again = async (key) => {
+      const houses = around(drawn().filter((b) => tileOf(b) === key), drawn());
+      const { tiles } = await extrude(houses), tile = tiles[keysOf(houses).indexOf(key)];
+      ctx.buildings.press?.(tile.position);
+      return [finishTile(ctx, tile)];
+    };
+    const fetched = () => ({ ...common.built, tiles: Array.from(finished.values(), ({ file, parts, key }) => Object.assign(createPiece('buildings', file, parts, () => again(key)), { key: `city ${key}` })) }); // key: for sky-far-city.js
+    /** In `hung` and `gateTops` with the numbers that the houses have in `buildings`. */
+    const extruded = async () => {
+      const { hung, gateTops, ...made } = await extrude(drawn()), number = new Map(buildings.map((b, i) => [b, i])), numbers = drawn().map((b) => number.get(b.of ?? b));
+      return { ...made, hung: hung.map((v, i) => (i % 4 ? v : numbers[v])), gateTops: Array.from(gateTops, ([i, y]) => [numbers[i], y]) };
+    };
+    const built = common ? Promise.resolve(fetched()) : extruded();
+    if (keep) {
+      // Copied at once: shops take away what stands in their way.
+      const all = built.then(({ tiles, ...rest }) => ({ tiles, rest: structuredClone(rest) }));
+      ctx.later('finished houses', async ({ until }) => {
+        const { tiles, rest } = await all;
+        await until(() => Object.values(ctx.buildings.found).every(Boolean)); // and bridges.js has pressed down what stands in its way
+        await keepTiles('city', tiles.map((tile) => finishTile(ctx, tile)), keysOf(drawn()), { list, changes, built: rest, found: ctx.buildings.found });
+      }, { standard: true });
+    }
+    const ready = built.then(({ tiles, stacks, glazed, irons, doorsteps, canopies, entrances, edges, walls, hung, ramps, gateTops, stats }) => {
       group.clear();
       draw(group, { tiles, stacks, glazed, irons });
       if (doorsteps.length) group.add(addNearby(ctx, mat, 'doorsteps', doorsteps, STEPS_DIST, stepModel));
@@ -107,15 +147,17 @@ export default {
       ctx.buildings.edges = edges;
       ctx.buildings.walls = walls;
       ctx.buildings.hung = new Map();
-      for (let i = 0; i < hung.length; i += 4) { const b = drawn[hung[i]].of ?? drawn[hung[i]], own = ctx.buildings.hung.get(b); if (own) own.push(hung.subarray(i + 1, i + 4)); else ctx.buildings.hung.set(b, [hung.subarray(i + 1, i + 4)]); }
-      ctx.buildings.gateTops = new Map([...gateTops].map(([i, y]) => [buildings[i], y]));
-      Object.assign(ctx.stats, stats);
+      for (let i = 0; i < hung.length; i += 4) { const b = buildings[hung[i]], own = ctx.buildings.hung.get(b); if (own) own.push(hung.subarray(i + 1, i + 4)); else ctx.buildings.hung.set(b, [hung.subarray(i + 1, i + 4)]); }
+      ctx.buildings.gateTops = new Map(gateTops.map(([i, y]) => [buildings[i], y]));
+      Object.assign(ctx.stats, stats, common && { cityFetched: tiles.length });
     });
     ctx.background('buildings', ready);
     /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door), `edges` (roof edges round Haga Nygata), `walls`, see extrude.js, `hung` (house -> what its look hangs before its walls at the height of a shop's name, [x, z, metres to either side] each), and `gateTops` (house with gateways -> how high they may reach); `data` is final at once.
-     * `drawn`: `data` with the rows of garages on a slope in pieces, each with `of`, its row (stepped-rows.js).
-     * `draw` puts more houses, as the extruder makes them, into a group of another feature (eastern-estates.js). */
-    ctx.buildings = { group, data: buildings, drawn, ready, draw };
+     * `drawn()`: `data` with the rows of garages on a slope in pieces, each with `of`, its row (stepped-rows.js).
+     * `draw` puts more houses, as the extruder makes them, into a group of another feature (eastern-estates.js).
+     * `near`: the squares of houses are in memory only while the rider is near, and nobody can read all corners of the city. Whoever picks walls by their look (house-kit.js, sky-facades.js, core/water-banks.js) keeps what it found in `found`,
+     * under its name, with null there from its init on until then: it goes into the file, and is there at once the next time. */
+    ctx.buildings = { group, data: buildings, drawn, ready, draw, near: !!common, found: common?.found ?? {} };
     ctx.stats.buildings = buildings.length;
   },
 };

@@ -28,16 +28,18 @@ export default {
     const group = new THREE.Group();
     group.name = 'house-kit';
 
+    if (ctx.buildings) ctx.buildings.found['house-kit'] ??= null;
     ctx.later('house-kit', async ({ model, add, pause }) => {
       const [gltf] = await Promise.all([model('models/house-kit.glb'), ctx.buildings?.ready]);
       if (!ctx.buildings) return;
       gltf.scene.updateMatrixWorld(true);
-      const walls = [];
+      const walls = ctx.buildings.found['house-kit'] ?? [];
       let until = performance.now() + 5; // ms of work at a stretch. Most tiles take next to none, and a pause may last half a second
-      for (const tile of ctx.buildings.group.children) {
+      if (!ctx.buildings.near) for (const tile of ctx.buildings.group.children) {
         if (tile.geometry?.attributes.aFac && !tile.isInstancedMesh) collect(tile.geometry.attributes, tests, walls);
         if (performance.now() > until) { await pause(); until = performance.now() + 5; }
       }
+      ctx.buildings.found['house-kit'] = walls;
       let spots = walls.map((w) => layout(ctx, w)), open = !!ctx.shops; // shops may open later, and only take parts away
       const sets = [0, 1].map((level) => Object.fromEntries(PARTS.map((name) => {
         let from = null;
