@@ -11,7 +11,7 @@
 //  7. Walls close by are drawn as bare depth first, so that no colour is worked out for what they hide (depth-first.js).
 //  8. Finely modelled houses far away are drawn in a coarse version (far-models.js).
 //  9. What is tall stays in view beyond the fog (tall-fog.js).
-// 10. The fine shapes of our landmark houses are in memory only while the rider is near (near-pieces.js).
+// 10. The fine shapes of our landmark houses, and houses and yards by the square, are in memory only while the rider is near (near-pieces.js).
 // Feature code keeps its own mesh: tiles are children of it that read its material and shadow flags live.
 // If a feature later rewrites instance matrices/colours/count or swaps the geometry, the mesh is un-tiled.
 //
@@ -138,7 +138,11 @@ export function optimiseScene(ctx, warm) {
       const { piece, farVersion } = mesh.userData;
       if (sphere && sphere.radius < 1000 && (sphere.radius > 50 || maxDist < Infinity || farVersion || piece)) {
         const c = { object: mesh, sphere, maxDist, mask: mesh.layers.mask };
-        if (piece && !farVersion) { Object.assign(c, { piece, leads: true }); piece.entries = [c]; } // the others: farVersions()
+        if (piece && !farVersion) { // the others: farVersions()
+          if (!piece.entries || piece.entries.some((e) => e.object === mesh)) piece.entries = []; // it is new, or has come back
+          Object.assign(c, { piece, leads: !piece.entries.length });
+          piece.entries.push(c);
+        }
         culled.push(c);
         if (!still && !farVersion && maxDist === Infinity) unmeasured.push(c);
       }
@@ -226,7 +230,7 @@ export function optimiseScene(ctx, warm) {
   let lastFog = -1; // -1: something has arrived or changed
   let reach = Infinity, travelled = 0, round = 0; // reach: fogLimit() at the last look; travelled: m the camera has moved between the looks, and how far the fog has
   /** m from the camera, at the last look, to where one of `culled` begins. */
-  function awayFrom({ object, sphere: { center, radius } }) {
+  function awayFrom({ object }, { center, radius }) {
     const m = object.matrixWorld.elements, { x, y, z } = center; // written out, as this runs for thousands of tiles
     const dx = m[0] * x + m[4] * y + m[8] * z + m[12] - last.x, dy = m[1] * x + m[5] * y + m[9] * z + m[13] - last.y, dz = m[2] * x + m[6] * y + m[10] * z + m[14] - last.z;
     const scale = Math.sqrt(Math.max(m[0] * m[0] + m[1] * m[1] + m[2] * m[2], m[4] * m[4] + m[5] * m[5] + m[6] * m[6], m[8] * m[8] + m[9] * m[9] + m[10] * m[10]));
@@ -235,16 +239,16 @@ export function optimiseScene(ctx, warm) {
   }
   /** Shows or hides one of `culled` by its distance. */
   function place(c, fog) {
-    const { object, maxDist, mask, minDist = -Infinity, tall, early, piece } = c, soon = fog * HANDOVER, away = awayFrom(c);
+    const { object, maxDist, mask, minDist = -Infinity, tall, early, piece } = c, soon = fog * HANDOVER, away = awayFrom(c, c.sphere);
     // Tall ones change to the far version while the fog is still the same on both (tall-fog.js).
     const from = tall ? Math.min(minDist, soon) : minDist, to = Math.min(early ? Math.min(maxDist, soon) : maxDist, tall ? fog * SIGHT : fog);
     c.until = travelled + Math.min(Math.abs(away - from), Math.abs(away - to)); // before that it cannot change
     if (c.leads) {
-      const comes = to + piece.ahead, goes = comes + LINGER;
-      const stays = piece.here && away > goes && (ctx.mode === 'landing' || ctx.loading.active); // the camera was at the place already and comes back to where it was: what one sees from there stays
-      if (away < comes) piece.want({ far: () => awayFrom(c), goes, skipped: () => { c.until = 0; } }); else if (away > goes && !stays) piece.drop(once.forget);
-      if (piece.bare && !piece.here && away < to) late.add(piece); else late.delete(piece);
-      c.until = stays ? travelled : Math.min(c.until, travelled + Math.min(Math.abs(away - comes), Math.abs(away - goes)));
+      const comes = to + piece.ahead, goes = comes + LINGER, far = () => awayFrom(c, piece.sphere ?? c.sphere), all = piece.sphere ? far() : away; // of several meshes in a square another one may be nearer
+      const stays = piece.here && all > goes && (ctx.mode === 'landing' || ctx.loading.active); // the camera was at the place already and comes back to where it was: what one sees from there stays
+      if (all < comes) piece.want({ far, goes, skipped: () => { c.until = 0; } }); else if (all > goes && !stays) piece.drop(once.forget);
+      if (piece.bare && !piece.here && all < to) late.add(piece); else late.delete(piece);
+      c.until = stays ? travelled : Math.min(c.until, travelled + Math.min(Math.abs(all - comes), Math.abs(all - goes)));
     }
     const now = away < to && (piece && !piece.here ? minDist > 0 : away >= from) ? mask : 0; // until the fine shape is there, the far version stands at any distance
     if (object.layers.mask === now) return;

@@ -16,13 +16,13 @@ const WIDE = 800, MANY = 15000; // m, corners: what is wider and has more is cut
 const SMALL = 50;               // m. perf.js does not hide so small a mesh in the fog, only one that says how far it is seen
 const done = new WeakSet();
 
-/** Every mesh in it, each geometry once. Returns the object, or a group with its squares if it is itself a mesh that spreads far. */
-export function slim(object) {
+/** Every mesh in it, each geometry once. Returns the object, or a group with its squares if it is itself a mesh that spreads far. cut: into squares also what is small. */
+export function slim(object, cut = false) {
   const meshes = [];
   object.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !done.has(o.geometry)) meshes.push(o); });
   for (const mesh of meshes) {
     done.add(slimGeometry(mesh.geometry));
-    const pieces = squares(mesh);
+    const pieces = squares(mesh, cut);
     if (!pieces) continue;
     if (!meshes.some((m) => m !== mesh && m.geometry === mesh.geometry)) letGo(mesh.geometry);
     if (mesh !== object) { mesh.parent.add(...pieces); mesh.removeFromParent(); continue; }
@@ -33,11 +33,11 @@ export function slim(object) {
   return object;
 }
 
-function squares(mesh) {
+function squares(mesh, cut) {
   const g = mesh.geometry, { position: { array: p, count } } = g.attributes;
-  if (count < MANY || mesh.children.length || mesh.userData.noTile || g.groups.length) return null;
+  if ((count < MANY && !cut) || mesh.children.length || mesh.userData.noTile || g.groups.length) return null;
   g.computeBoundingBox();
-  if (Math.max(g.boundingBox.max.x - g.boundingBox.min.x, g.boundingBox.max.z - g.boundingBox.min.z) < WIDE) return null;
+  if (!cut && Math.max(g.boundingBox.max.x - g.boundingBox.min.x, g.boundingBox.max.z - g.boundingBox.min.z) < WIDE) return null;
   const place = new Int32Array(count).fill(-1);
   const pieces = splitTiles(p, 3, g.index?.array).lists.map((list) => {
     const corners = [], piece = mesh.clone(false);

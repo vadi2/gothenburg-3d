@@ -1,7 +1,8 @@
 // Fine shapes of houses that are in memory only while the rider is near. scripts/bake.mjs makes them when the site is published: one file for each house, and one for all of them with
 // what is always there: where it stands, what stops the bike, and its far version (far-models.js). perf.js says when a house comes near, and shows the far version until the fine one is there.
 // The houses beyond the map (features/eastern-estates.js) are kept by the square of 400 m (keepTiles()). A square has no far version: it is fetched well before it comes out of the haze, and what stands beyond that is sky-far-city.js.
-// Without the files (a build at home, most tests, ?only= without the terrain, Cinematic, WebGPU, ?perf=off) the browser models all houses itself, as features/landmarks-buildings.js and features/eastern-estates.js do.
+// The same for yards out there (features/far-yards.js), all that lies in a square in one file.
+// Without the files (a build at home, most tests, ?only= without the terrain, Cinematic, WebGPU, ?perf=off) the browser models all houses itself, as features/landmarks-buildings.js, features/eastern-estates.js and features/far-yards.js do.
 import * as THREE from 'three';
 import { loading } from './loading.js';
 import { toAttribute } from './pack-geometry.js';
@@ -99,7 +100,7 @@ export const stub = ({ attributes }) => ({ attributes: Object.fromEntries(Object
  * A house, or a square of them. group: its feature. file: its fine shapes; parts: of the file for all: { far, whole, one, sphere, ... }, `whole` if it is too simple for a far version and always there as it is,
  * `one` if it has none though it is not always there: its stub().
  * remake(): promise of the same as in the file, made here, should it not come.
- * geometries: one for each part. far: its far versions, or null. here: are the fine shapes in the geometries?
+ * geometries: one for each part. sphere: round all of them, if its maker says so, when they are several without a far version; else the first decides how far away it is. far: its far versions, or null. here: are the fine shapes in the geometries?
  * want(where), drop(forget): fetch them, let go of them; where: { far(), goes } of readInTurn(), and skipped(), called if it was not fetched after all; forget: of one-copy.js.
  */
 export function createPiece(group, file, parts, remake) {
@@ -140,14 +141,14 @@ export function createPiece(group, file, parts, remake) {
   return piece;
 }
 /**
- * For bake.mjs: hands on squares of finished houses as they are drawn. shapes: of each what shapeOf() says; keys: by which the feature finds them again; common: whatever else the feature needs to go without building them, plain data.
+ * For bake.mjs: hands on squares of finished houses as they are drawn. shapes: of each what shapeOf() says, or a list of them if it is several meshes; keys: by which the feature finds them again; common: whatever else the feature needs to go without building them, plain data.
  * Places are kept to a millimetre: as fine as the numbers themselves are 8 km from the middle of the city.
  */
 export async function keepTiles(group, shapes, keys, common) {
-  for (const [i, { attributes, index, sphere }] of shapes.entries()) {
+  for (const [i, square] of shapes.entries()) {
     loading.stir(); // hundreds of them: it goes on
-    const position = { ...attributes.position, steps: 1024 }, shape = { attributes: { ...attributes, position }, index };
-    globalThis.__keepHouse({ group, file: await zipped([shape]), about: await zipped({ i, key: keys[i], parts: [{ one: stub(shape), sphere }] }) });
+    const meshes = [square].flat(), parts = meshes.map(({ attributes, index }) => ({ attributes: { ...attributes, position: { ...attributes.position, steps: 1024 } }, index }));
+    globalThis.__keepHouse({ group, file: await zipped(parts), about: await zipped({ i, key: keys[i], parts: parts.map((shape, k) => ({ one: stub(shape), sphere: meshes[k].sphere })) }) });
   }
   globalThis.__keepHouse({ group, file: null, about: await zipped({ i: 'common', ...common }) });
 }

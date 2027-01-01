@@ -44,10 +44,10 @@ async function open(browser) {
     return true;
   }, null, { timeout: 570_000, polling: 500 }).catch((err) => { throw new Error([err.message, ...faults].join('; ')); });
   const found = await page.evaluate(async () => {
-    const { ctx, errors } = window.__game, { yards, gardens, yardRocks, graves, landmarkBuildings, landmarkBuildingsTriangles, landmarkBuildingsFetched, easternEstates, easternEstatesFetched, buildings, doorsteps, balconies, houseKit, litFacades, cityFetched } = ctx.stats;
+    const { ctx, errors } = window.__game, { yards, gardens, yardRocks, graves, landmarkBuildings, landmarkBuildingsTriangles, landmarkBuildingsFetched, easternEstates, easternEstatesFetched, buildings, doorsteps, balconies, houseKit, litFacades, cityFetched, farYards, farYardsFetched } = ctx.stats;
     // Also what the work might do besides returning something, which a file would not do: things to bump into, and new properties of ctx.
     const solid = ctx.yardRocks.filter(({ x, z }) => ctx.blockedAt(x, z)).length, posts = ctx.posts.map(({ kind, items }) => `${kind} ${items.length}`).sort();
-    return { kept: window.__kept, errors, fetched: { houses: landmarkBuildingsFetched, estates: easternEstatesFetched, city: cityFetched }, counts: JSON.stringify({ yards, gardens, yardRocks, graves, landmarkBuildings, easternEstates, buildings, doorsteps, balconies, houseKit, litFacades, doors: (await ctx.farEntrances)?.length, landmarkBuildingsTriangles: Math.round(landmarkBuildingsTriangles), solid, posts, ctx: Object.keys(ctx).sort() }) };
+    return { kept: window.__kept, errors, fetched: { houses: landmarkBuildingsFetched, estates: easternEstatesFetched, city: cityFetched, 'far-yards': farYardsFetched }, counts: JSON.stringify({ yards, gardens, yardRocks, graves, landmarkBuildings, easternEstates, buildings, doorsteps, balconies, houseKit, litFacades, farYards, farContainers: ctx.farContainers?.length, doors: (await ctx.farEntrances)?.length, landmarkBuildingsTriangles: Math.round(landmarkBuildingsTriangles), solid, posts, ctx: Object.keys(ctx).sort() }) };
   });
   console.log(`${quality}: ready after ${((Date.now() - t) / 1000).toFixed(0)} s, ${Object.keys(found.kept).length} worked out in the browser`);
   const late = new Promise((_, reject) => { setTimeout(reject, HOUSES_MS, new Error(`no answer in ${HOUSES_MS / 1000} s`)).unref(); });
