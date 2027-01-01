@@ -925,8 +925,8 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   /** elastic: room only for as many as reserve() asks for. Nearly all trees of the city are in view from high up, and a tenth from a street; each has 72 bytes here and as many on the graphics card. */
   function lod(name, geo, material, capacity, elastic = false) {
     let has = elastic ? Math.min(ROOM, capacity) : capacity, most = 0, looks = 0;
-    const kinds = (room) => new THREE.InstancedBufferAttribute(new Float32Array(room * 2), 2).setUsage(THREE.DynamicDrawUsage);
-    let kind = kinds(has);
+    const empty = (size) => new THREE.InstancedBufferAttribute(new Float32Array(has * size), size).setUsage(THREE.DynamicDrawUsage);
+    let kind = empty(2);
     geo.setAttribute('iKind', kind);
     const mesh = new THREE.InstancedMesh(geo, material, has);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -942,14 +942,14 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
       reserve(n) {
         if (!elastic) return;
         most = Math.max(most, n);
-        const spare = ++looks >= LOOKS && has > 3 * most + ROOM;
-        if (n > has || spare) {
+        const enough = ++looks >= LOOKS;
+        if (n > has || (enough && has > 3 * most + ROOM)) {
           has = Math.min(capacity, Math.ceil(most * 1.25) + ROOM);
           mesh.dispose(); // the matrices on the graphics card; the browser clears away the kinds
-          mesh.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(has * 16), 16).setUsage(THREE.DynamicDrawUsage);
-          geo.setAttribute('iKind', kind = kinds(has));
+          mesh.instanceMatrix = empty(16);
+          geo.setAttribute('iKind', kind = empty(2));
         }
-        if (looks >= LOOKS) looks = most = 0;
+        if (enough) looks = most = 0;
       },
       push(t, share = 1) {
         const n = Math.min(Math.ceil(t.n * share), has - mesh.count);
@@ -1061,9 +1061,9 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
     flats.sort((a, b) => a[0] - b[0]);
     for (const [, t, i] of flats) cards.add(t, i);
     overs.sort((a, b) => a[0] - b[0]);
-    for (const [lod, list] of [[far, fars], [over, overs]]) {
-      lod.reserve(list.reduce((n, [, t, share]) => n + Math.ceil(t.n * share), 0));
-      for (const [, t, share] of list) lod.push(t, share);
+    for (const [layer, list] of [[far, fars], [over, overs]]) {
+      layer.reserve(list.reduce((n, [, t, share]) => n + Math.ceil(t.n * share), 0));
+      for (const [, t, share] of list) layer.push(t, share);
     }
     near.mesh.userData.shadowOnly = far.mesh.userData.shadowOnly = shown.value >= 1; // see perf-instances.js
     near.commit(); far.commit(); cards.commit(); over.commit(); for (const c of close) c.commit();

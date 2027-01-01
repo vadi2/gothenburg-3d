@@ -33,14 +33,14 @@ export function packRows(array, width) {
     let i = c;
     while (i < all && array[i] === first) i += width;
     if (i >= all) { columns.push([SAME, first, 0]); continue; }
-    const as = columns.findIndex(([kind], k) => {
+    const repeats = columns.some(([kind], k) => {
       if (kind < LISTED) return false;
       const row = first ? 0 : i - c, sign = array[row + k] === array[row + c] ? 1 : -1; // in a row where it is not 0, which fits both
       for (let j = c, o = k; j < all; j += width, o += width) if (array[j] !== sign * array[o]) return false;
       columns.push([AS, k, sign]);
       return true;
     });
-    if (as >= 0) continue;
+    if (repeats) continue;
     const numbers = new Map(), most = Math.min(FEW, n / 2);
     for (i = c; i < all && numbers.size <= most; i += width) if (!numbers.has(array[i])) numbers.set(array[i], numbers.size);
     if (numbers.size <= most) { columns.push([LISTED, listed.length, list.length]); listed.push([c, numbers]); list.push(...numbers.keys()); } else { columns.push([OWN, own.length, 0]); own.push(c); }
