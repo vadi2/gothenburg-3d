@@ -122,7 +122,11 @@ export default {
     ctx.landmarksReady = piecesOf().then((finished) => {
       const missing = jobs.filter((job) => { const h = ready(job, finished.get(job.i)); if (h) made.set(job.i, h); return !h; });
       ctx.stats.landmarkBuildingsFetched = jobs.length - missing.length;
-      return modeller.model({ jobs: missing, grid, quality: ctx.quality, keep: !!globalThis.__keepHouse && !finished.size }, ({ kept, ...one }) => { made.set(one.i, one); if (kept) globalThis.__keepHouse(kept); });
+      return modeller.model({ jobs: missing, grid, quality: ctx.quality, keep: !!globalThis.__keepHouse && !finished.size }, ({ kept, ...one }) => {
+        made.set(one.i, one);
+        ctx.loading.stir(); // on a slow machine all of them take longer than the loading screen waits for something to happen
+        if (kept) globalThis.__keepHouse(kept);
+      });
     }).then(() => {
       const broken = [];
       for (const { i, x, z, rot } of jobs) { // in the order of the list, whichever way they came

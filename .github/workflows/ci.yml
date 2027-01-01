@@ -149,7 +149,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55 # usually 10 to 16. More than the limits of its steps together, or nothing goes out
     outputs:
-      standard: ${{ steps.standard.outcome }}
+      standard: ${{ steps.standard.outputs.houses || steps.standard.outcome }} # `houses` is there if they could not be had, also when the step itself passes
       cinematic: ${{ steps.cinematic.outcome }}
     permissions:
       contents: read
