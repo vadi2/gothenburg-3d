@@ -1,6 +1,7 @@
 // Black cloth flags between two wires from house to house across Haga Nygata, every line the same (docs/reference/haga-nygata.md).
 import { flatToXZArray } from '../../core/geo.js';
 import { wireMaterial } from '../catenary.js';
+import { onCardOnly } from '../../core/let-go.js';
 
 const STREET = 'Haga Nygata', ENDS = ['HAGA GÖTEBORG', 'SINCE 1648'];
 const FLAGS = [...ENDS, ...'HAGA', ...ENDS], PRINTS = [...new Set(FLAGS)];
@@ -127,7 +128,7 @@ function print({ THREE }) {
     else { set(top, x, 86, 64, 22); set(foot, x, 116, 52, 22); }
   });
   g.fillStyle = 'rgba(255,255,255,0.07)'; for (const y of [7, H - 9]) g.fillRect(0, y, c.width, 2); // the hems round the wires
-  const map = new THREE.CanvasTexture(c);
+  const map = onCardOnly(new THREE.CanvasTexture(c));
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
   return map;
 }

@@ -1,5 +1,6 @@
 // The bands of reddish slabs between the nine stone fields of Guldhedstorget, as in the city's aerial photos (docs/reference/norra-guldheden.md).
 // The square itself is a plaza in public/data/landuse.json, see pipeline/guldhedstorget_square.py.
+import { onCardOnly } from '../core/let-go.js';
 const CORNER = [9.4, 1952.6], U = [0.8648, 0.5021], V = [-0.5021, 0.8648]; // north corner of the square; along the restaurant, and away from it
 const SIZE = [39.4, 40], FIELDS = [[2.9, 11.9], [14.4, 23.4], [26, 35]], ROWS = [[2, 11], [13.4, 22.4], [25, 34]]; // metres along U and V
 const NEAR = 350, STEP = 1.6, LIFT = 0.045, SLAB = 0.4, TILE = 6; // slabs along the side of the picture
@@ -34,7 +35,7 @@ function build({ THREE, heightAt }) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(index);
   g.computeVertexNormals();
-  const map = new THREE.CanvasTexture(slabs());
+  const map = onCardOnly(new THREE.CanvasTexture(slabs()));
   map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 8;
   const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   mesh.name = 'guldhedstorget-bands';

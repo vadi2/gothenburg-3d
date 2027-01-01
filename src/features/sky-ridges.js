@@ -6,6 +6,7 @@ import { COLORS } from '../core/landuse-mesh.js';
 import { roadWidth } from '../core/road-width.js';
 import { waiting } from '../core/spare-time.js';
 import { carParks } from '../traffic/car-park-ground.js';
+import { onCardOnly } from '../core/let-go.js';
 
 const CELL = 80;   // m
 const WOOD = 7;    // m the trees add to the outline
@@ -41,7 +42,7 @@ export default {
       scene.add(mesh);
       ctx.stats.ridges = index.length / 3;
       const canvas = yield* map(ctx.terrain, { water, landuse, buildings, asphalt, streets: segments.filter((s) => WIDE.has(s.c) && !s.tu) });
-      const land = material.userData.land.value = new THREE.CanvasTexture(canvas);
+      const land = material.userData.land.value = onCardOnly(new THREE.CanvasTexture(canvas));
       land.flipY = false;
       land.anisotropy = 4;
       land.needsUpdate = true;

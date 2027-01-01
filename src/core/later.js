@@ -23,6 +23,7 @@
 //   npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress webp
 // What Standard loads too goes elsewhere (public/models/, public/materials/).
 // List where they come from in credits/t##.html (CLAUDE.md, rule 5).
+import { onCardOnly } from './let-go.js';
 import { onePass } from './warm-programs.js';
 const url = (path) => import.meta.env.BASE_URL + path;
 
@@ -54,7 +55,7 @@ export function createLater(ctx) {
     if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = Math.min(anisotropy, renderer.capabilities.getMaxAnisotropy());
     t.needsUpdate = true;
-    return t;
+    return onCardOnly(t);
   }
 
   /** A .glb file as three.js returns it: { scene, animations, ... }. */

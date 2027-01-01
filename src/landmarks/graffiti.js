@@ -1,5 +1,6 @@
 // Spray paint for Röda Sten: one sheet of made-up graffiti, drawn when the rider comes near. No real names or signatures:
 // the "letters" are random strokes. Surfaces ask for a part of the sheet with sculptor.art(points, uvs).
+import { onCardOnly } from '../core/let-go.js';
 
 const W = 2048, H = 1280;
 /** Parts of the sheet: [x, y, width, height]. The first three cover a wall, the last three are see-through around the paint. */
@@ -111,7 +112,7 @@ export function artMesh(ctx, art, y) {
   ctx.onUpdate(() => {
     if (mesh.visible || Math.hypot(ctx.camera.position.x - center.x, ctx.camera.position.z - center.z) > 500) return;
     if (!sheet) {
-      sheet = new THREE.CanvasTexture(paint());
+      sheet = onCardOnly(new THREE.CanvasTexture(paint()));
       sheet.colorSpace = THREE.SRGBColorSpace; sheet.anisotropy = 8;
     }
     mat.map = sheet; mat.needsUpdate = true; mesh.visible = true;

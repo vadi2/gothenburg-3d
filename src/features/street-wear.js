@@ -13,6 +13,7 @@ import { DISTRICTS } from '../ui/map/districts.js';
 import { miter } from '../core/ribbons.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { ASPHALT_GREY } from '../core/asphalt-look.js';
+import { onCardOnly } from '../core/let-go.js';
 
 export const LIFT = 0.055;          // clears the 5 cm by which terrain-drape.js lets streets miss the ground
 const RAIL_Y = 0.195;        // with LIFT just above the rails, which terrain-drape.js lifts to 0.24
@@ -668,7 +669,7 @@ function* wearTexture({ THREE, quality }) {
     }
   });
   yield;
-  const t = new THREE.CanvasTexture(c);
+  const t = onCardOnly(new THREE.CanvasTexture(c));
   t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = quality === 'cinematic' ? 16 : 4;
@@ -719,7 +720,7 @@ export function* pavementTexture({ THREE, quality }) {
   yield;
   // Grit.
   for (let i = 0; i < 16000; i++) { if (i % 4000 === 3999) yield; g.fillStyle = R() < 0.5 ? 'rgba(60,54,46,.22)' : 'rgba(255,252,244,.2)'; const s = 1 + R() * 2; g.fillRect(R() * SIZE, R() * SIZE, s, s); }
-  const t = new THREE.CanvasTexture(c);
+  const t = onCardOnly(new THREE.CanvasTexture(c));
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = quality === 'cinematic' ? 16 : 4;

@@ -3,6 +3,7 @@
 import { likeMesh } from '../core/warm-programs.js';
 import { isRamp, roadWidth } from '../core/road-width.js';
 import { flatToXZArray } from '../core/geo.js';
+import { onCardOnly } from '../core/let-go.js';
 
 const SEE = 700, FORGET = 1000;           // m: built within, thrown away beyond
 const CLEAR = 5.1, POLE = 0.17;           // m under the panels; half the thickness of a pole
@@ -163,7 +164,7 @@ function maker(ctx) {
       start = Math.min(start, at); stop = Math.max(stop, at + w);
       u += p.w + 0.3; at += w + 0.3 * k + gap;
     });
-    const plates = new THREE.BufferGeometry(), map = new THREE.CanvasTexture(canvas);
+    const plates = new THREE.BufferGeometry(), map = onCardOnly(new THREE.CanvasTexture(canvas));
     plates.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); plates.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); plates.setIndex(index); plates.computeVertexNormals();
     map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
     const face = painted(map);

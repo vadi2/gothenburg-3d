@@ -4,6 +4,7 @@
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { createSites } from '../core/landmark-kit.js';
+import { onCardOnly } from '../core/let-go.js';
 
 const TOP = 0.76, DEEP = 0.4;          // m: above the ground, 0.5 over the rails; how far the faces go down into the ballast
 const RAMP = 10, FOOT = 0.14;          // m of its end over which a platform comes down, to that much above the ground
@@ -322,7 +323,7 @@ function signs(ctx, list) {
       for (const [p, y, s, v] of [[a, y0, 0, low], [b, y0, 1, low], [b, y1, 1, top], [a, y0, 0, low], [b, y1, 1, top], [a, y1, 0, top]]) { pos.push(...put(p, y)); uv.push(u + s / 2, v); }
     }
   }
-  const texture = new THREE.CanvasTexture(canvas), shape = new THREE.BufferGeometry();
+  const texture = onCardOnly(new THREE.CanvasTexture(canvas)), shape = new THREE.BufferGeometry();
   texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 4;
   shape.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   shape.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));

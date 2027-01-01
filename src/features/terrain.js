@@ -4,6 +4,7 @@
 import { ASPHALT_GREY } from '../core/asphalt-look.js';
 import { inside } from '../core/beyond-edge.js';
 import { HILL, LAWN, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
+import { onCardOnly } from '../core/let-go.js';
 import { inflate } from '../core/unpack.js';
 import { lowRings } from '../core/low-water.js';
 import { KARRALUND_GROUND } from '../yards/karralund-grounds.js';
@@ -209,12 +210,11 @@ function mapWoods(ctx) {
       t.minFilter = THREE.LinearFilter;
       uniforms.woodsArea.value.set(x0, z0, 1 / (columns * WOODS_CELL), 1 / (rows * WOODS_CELL));
       uniforms.woodsMap.value = t;
-      const { data } = g.getImageData(0, 0, columns, rows);
-      const pixelAt = (x, z) => 4 * cellAt(x, z);
+      const { wood, kinds } = woodsInShort(g.getImageData(0, 0, columns, rows).data);
       /** 0 = open ground, 1 = inside a wood, 0.5 on open heath, 0.1 on rock and the heath round it: what grows in woods alone asks for more. Missing until the map of trees has arrived. */
       ctx.terrain.woodAt = (x, z) => {
-        const i = pixelAt(x, z);
-        return i < 0 ? 0 : data[i] / 255 * (data[i + 2] === HEATH ? 0.5 : 1);
+        const i = cellAt(x, z);
+        return i < 0 ? 0 : wood[i] / 255 * (kinds[i] & IS_HEATH ? 0.5 : 1);
       };
       /** Thin, dry ground round the humps of yard-rocks.js: half a rock on the map, so that no more than scraps of it show. items: x, z, s (half its length). */
       ctx.terrain.dryAround = (items) => {
@@ -227,18 +227,31 @@ function mapWoods(ctx) {
           g.fillRect(hump.x - r, hump.z - r, 2 * r, 2 * r);
         }
         t.needsUpdate = true;
+        onCardOnly(t); // called once, and nobody else draws here
       };
       const n = [0, 1, 0];
       /** Is the ground bare rock here: mapped as such, or so steep that the shader below draws rock? Its hollows and ragged edge are left out. */
       ctx.terrain.rockAt = (x, z) => {
-        const i = pixelAt(x, z);
-        if (i >= 0 && data[i + 1] > 127) return true;
+        const kind = kinds[cellAt(x, z)] ?? 0; // off the map none
+        if (kind & IS_ROCK) return true;
         ctx.terrain.normalAt(x, z, n, 0);
-        const earth = i >= 0 && data[i + 2] > SOIL * 0.7 && data[i + 2] !== HEATH, holds = earth ? EARTH_HOLDS : ctx.terrain.woodAt(x, z) >= 0.5 ? SOIL_HOLDS : 0;
+        const holds = kind & IS_EARTH ? EARTH_HOLDS : ctx.terrain.woodAt(x, z) >= 0.5 ? SOIL_HOLDS : 0;
         return (1 - n[1]) * 11 - holds > 0.76;
       };
     }).catch((err) => console.warn('[terrain] no map of woods and rocks:', err.message)).then(mapped);
   });
+}
+
+const IS_ROCK = 1, IS_HEATH = 2, IS_EARTH = 4;
+/** What the game asks of that map, in half the room of its pixels: how much wood there is, 0 to 255, and what the ground is. */
+function woodsInShort(pixels) {
+  const wood = new Uint8Array(pixels.length / 4), kinds = new Uint8Array(wood.length);
+  for (let i = 0; i < wood.length; i++) {
+    const rock = pixels[4 * i + 1], blue = pixels[4 * i + 2], heath = blue === HEATH;
+    wood[i] = pixels[4 * i];
+    kinds[i] = (rock > 127 && IS_ROCK) | (heath && IS_HEATH) | (!heath && blue > SOIL * 0.7 && IS_EARTH);
+  }
+  return { wood, kinds };
 }
 
 /** Which cell of the map of the woods x, z lies in, below 0 off the map. */

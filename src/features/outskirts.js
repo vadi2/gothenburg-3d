@@ -367,7 +367,7 @@ async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0
   t.generateMipmaps = true;
   t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   t.needsUpdate = true;
-  onCardOnly(renderer, t);
+  onCardOnly(t);
   renderer.initTexture(t);
   return t;
 }

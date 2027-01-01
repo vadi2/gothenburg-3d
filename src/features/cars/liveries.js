@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { onCardOnly } from '../../core/let-go.js';
 
 // What is written on lorries, vans and taxis. One small picture, drawn here once, holds all of it; the vehicle shader lays a part of it
 // on the faces marked P.SIGNED, another one per vehicle (from its random number `looks`). All firms are invented.
@@ -82,7 +83,7 @@ export function liveries() {
     g.fillStyle = '#f7f3e6'; g.fillRect(0, 0, w, h); g.fillStyle = '#e9b91c'; g.fillRect(0, h - 20, w, 20);
     g.save(); g.scale(0.62, 1); g.textAlign = 'center'; word('TAXI', w / 2 / 0.62, 92, 999, `bold 100px ${FONT}`, '#15171a'); g.restore();
   });
-  sheet = new THREE.CanvasTexture(canvas);
+  sheet = onCardOnly(new THREE.CanvasTexture(canvas));
   sheet.colorSpace = THREE.SRGBColorSpace; sheet.premultiplyAlpha = true; sheet.anisotropy = 4;
   return sheet;
 }
