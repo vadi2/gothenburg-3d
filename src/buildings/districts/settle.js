@@ -10,25 +10,29 @@ export function boxMiddle(r) {
   return [(x0 + x1) / 20, -(y0 + y1) / 20];
 }
 
+/** Do these two places, [x, z, ...], mean the same house? To within 2 m. */
+const same = ([ax, az], [bx, bz]) => Math.abs(ax - bx) < 2 && Math.abs(az - bz) < 2;
+const put = (grid, item, [x, z]) => grid.insert(item, x - 2, z - 2, x + 2, z + 2);
+
 const LONGEST = 300; // m from a corner of a house to its middle: none is as large as that
-const known = new WeakMap(), asked = new WeakSet(); // of lists
-let last, lastKnown; // the list of the last question and what is known of it: the next one is mostly about the same
-/** Where the places of `list` are: [west, north, east, south], with room for a house, and from 16 on a grid of them. */
+const known = new WeakMap(); // of lists: what spread() says, or null after the first question
+/** Where the places of `list` are: the box around them, with room for a house, and a grid of them. */
 function spread(list) {
-  const xs = list.map((line) => line[0]), zs = list.map((line) => line[1]);
-  const grid = list.length < 16 ? null : new Grid(40);
-  if (grid) for (const line of list) grid.insert(line, line[0] - 2, line[1] - 2, line[0] + 2, line[1] + 2);
+  const xs = list.map((line) => line[0]), zs = list.map((line) => line[1]), grid = new Grid(40);
+  for (const line of list) put(grid, line, line);
   return { west: Math.min(...xs) - LONGEST, east: Math.max(...xs) + LONGEST, north: Math.min(...zs) - LONGEST, south: Math.max(...zs) + LONGEST, grid };
 }
-/** The line of `list`, [x, z, ...], that means the house with the ring `r`: its middle to within 2 m. */
+/** The line of `list`, [x, z, ...], that means the house with the ring `r`: its middle to within 2 m. The first, if several do. */
 export function houseAt(list, r) {
-  let about = list === last ? lastKnown : known.get(list);
-  if (!about && asked.has(list)) known.set(list, about = spread(list)); // most lists are asked about every house of the city. One made for a single question is not worth it
-  last = list; lastKnown = about;
-  if (!about) asked.add(list);
-  else if (r[0] / 10 < about.west || r[0] / 10 > about.east || -r[1] / 10 < about.north || -r[1] / 10 > about.south) return undefined; // so for nearly all of them
-  const [cx, cz] = boxMiddle(r), here = ([x, z]) => Math.abs(cx - x) < 2 && Math.abs(cz - z) < 2;
-  return (about?.grid?.at(cx, cz) ?? list).find(here); // in the order of the list
+  let about = known.get(list);
+  if (about === undefined) known.set(list, null); // most lists are asked about every house of the city. One made for a single question is not worth more
+  else if (about === null) known.set(list, about = spread(list));
+  if (about) {
+    const x = r[0] / 10, z = -r[1] / 10;
+    if (x < about.west || x > about.east || z < about.north || z > about.south) return undefined; // so for nearly all of them
+  }
+  const middle = boxMiddle(r);
+  return (about ? about.grid.at(...middle) : list).find((line) => same(middle, line));
 }
 
 /** Orange tiles that have weathered to brown. */
@@ -67,9 +71,9 @@ export function housesAt(buildings, x, z) {
   let found = places.get(buildings);
   if (found?.count !== buildings.length) {
     places.set(buildings, found = { count: buildings.length, grid: new Grid(40) });
-    for (const b of buildings) { const [cx, cz] = boxMiddle(b.r[0]); found.grid.insert(b, cx - 2, cz - 2, cx + 2, cz + 2); }
+    for (const b of buildings) put(found.grid, b, boxMiddle(b.r[0]));
   }
-  return found.grid.at(x, z).filter((b) => { const [cx, cz] = boxMiddle(b.r[0]); return Math.abs(cx - x) < 2 && Math.abs(cz - z) < 2; });
+  return found.grid.at(x, z).filter((b) => same(boxMiddle(b.r[0]), [x, z]));
 }
 /** All districts have been through the list: it need not stay in memory. */
 export const forgetPlaces = (buildings) => places.delete(buildings);
