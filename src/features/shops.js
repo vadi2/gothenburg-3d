@@ -295,9 +295,7 @@ export default {
     let gateways = null, atlas = null, mapped = null, displays = []; // mapped: where trees will stand
     const seating = (ctx.seating = { done: false }); // street-details.js waits for this: bins and racks go round the tables
     let matching = (function* () {
-      let built = !ctx.buildings?.ready;
-      ctx.buildings?.ready?.then(() => { built = true; }, () => { built = true; });
-      while (!built) yield true; // the extruder's worker knows what hangs before its walls, and where their windows are. The landmarks (ctx.modelBays) are there: landmarks-ready.js
+      while (ctx.buildings && !ctx.buildings.entrances && !ctx.lost('buildings')) yield true; // the extruder's worker knows what hangs before its walls, and where their windows are. The landmarks (ctx.modelBays) are there: landmarks-ready.js
       while (ctx.outskirtsComing) yield true; // no shopfront against a house just beyond the map
       const shops = yield* placeShops(ctx, places, buildings, segments, (b) => gateways.get(b)?.runs);
       yield* planTerraces(ctx, shops, mapped);

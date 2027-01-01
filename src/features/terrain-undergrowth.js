@@ -99,7 +99,7 @@ export default {
       if (!placed) {
         if (!job && ctx.furniture && !ctx.furniture.done) return;
         if (!job && ctx.postAt && ctx.streetDetails && (!ctx.streetDetails.done || ctx.wallsComing)) return; // the bins and the fences in the parks come with these
-        if (!job && ctx.postAt && (ctx.carsComing || !ctx.postsIndexed)) return; // the parked cars were there first, too; and posts.js knows them all
+        if (!job && ctx.postAt && (ctx.carsComing || ctx.motorcyclesComing || !ctx.postsIndexed)) return; // the parked cars and motorcycles were there first, too; and posts.js knows them all
         job ??= place(ctx, free, garden, post);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;

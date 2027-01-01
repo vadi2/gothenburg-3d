@@ -52,6 +52,7 @@ export default {
     let shown = [], bikes = [], groups = null, job = null, quiet = 0, wait = 0;
     const at = new THREE.Vector3(Infinity, 0, 0);
     ctx.waitFor('motorcycles', () => !groups);
+    ctx.motorcyclesComing = true; // goods, boulders, and with them playgrounds, doors and yards, find their places after them
 
     function mesh(geometry, material, room, tinted) {
       const m = new THREE.InstancedMesh(geometry, material, room);
@@ -127,6 +128,7 @@ export default {
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
         groups = step.value ?? []; // nothing, if it failed
+        ctx.motorcyclesComing = false;
       }
       const p = camera.position;
       if (p.distanceToSquared(at) < STEP * STEP) {

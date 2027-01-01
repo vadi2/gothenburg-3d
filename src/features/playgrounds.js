@@ -99,7 +99,7 @@ export default {
         job ??= placePlay(ctx, landuse);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
-        places = step.value;
+        places = step.value ?? []; // none if it broke: others wait for stats.playgrounds
         job = null;
         const items = places.flatMap((p) => p.things);
         ctx.posts.push({ kind: 'play', items, parts: ({ sort }) => SORTS[sort].bars });

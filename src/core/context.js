@@ -85,7 +85,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
         busy = owners[i];
         if (ctx._idle?.has(busy)) continue;
         // One broken feature must neither keep the city from starting nor stop the picture afterwards. It is said once, not in every frame.
-        try { updaters[i](dt, ctx); } catch (err) { if (!broken.has(i)) { broken.add(i); reportError(err); } }
+        try { updaters[i](dt, ctx); } catch (err) { if (!broken.has(i)) { broken.add(i); ctx._lost.add(busy); reportError(err); } }
         const now = performance.now();
         if (took) { took[i] = now - t; ctx._built[i] = programs.length; }
         t = now;
@@ -180,6 +180,12 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     },
     _background: [],
     _report: null,
+    /**
+     * Did this feature break, or was it given up? Whoever waits for something of another asks `ctx.theirs || ctx.lost('their name')`, or it
+     * waits for ever, and so does all that waits for it, without a word. A limit in rounds or seconds is wrong: see tests/loading-order.mjs.
+     */
+    lost(name) { return ctx._lost.has(name); },
+    _lost: new Set(),
     /** The loading screen stays while busy() is true: for work that has no promise. */
     waitFor(name, busy) { loading.watch(name, busy); },
     /**

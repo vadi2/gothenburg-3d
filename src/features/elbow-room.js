@@ -54,9 +54,7 @@ export function between(a, b) {
 const doorTables = new WeakMap(); // the list of doors: its table, one for all who ask
 /** Waits for the doors of the houses and returns inDoorway(ax, az, bx, bz, r): does a bar stand right in front of one? */
 export function* doorways(ctx) {
-  let lost = false;
-  ctx.buildings?.ready?.catch(() => { lost = true; }); // the houses broke: no doors
-  while (ctx.buildings && !ctx.buildings.entrances && !lost) yield true;
+  while (ctx.buildings && !ctx.buildings.entrances && !ctx.lost('buildings')) yield true;
   const e = ctx.buildings?.entrances ?? [];
   let doors = doorTables.get(e);
   if (!doors) {
