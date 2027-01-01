@@ -155,7 +155,7 @@ export default {
     /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door), `edges` (roof edges round Haga Nygata), `walls`, see extrude.js, `hung` (house -> what its look hangs before its walls at the height of a shop's name, [x, z, metres to either side] each), and `gateTops` (house with gateways -> how high they may reach); `data` is final at once.
      * `drawn()`: `data` with the rows of garages on a slope in pieces, each with `of`, its row (stepped-rows.js).
      * `draw` puts more houses, as the extruder makes them, into a group of another feature (eastern-estates.js).
-     * `near`: the squares of houses are in memory only while the rider is near, and nobody can read all corners of the city. Whoever picks walls by their look (house-kit.js, sky-facades.js) keeps what it found in `found`,
+     * `near`: the squares of houses are in memory only while the rider is near, and nobody can read all corners of the city. Whoever picks walls by their look (house-kit.js, sky-facades.js, core/water-banks.js) keeps what it found in `found`,
      * under its name, with null there from its init on until then: it goes into the file, and is there at once the next time. */
     ctx.buildings = { group, data: buildings, drawn, ready, draw, near: !!common, found: common?.found ?? {} };
     ctx.stats.buildings = buildings.length;

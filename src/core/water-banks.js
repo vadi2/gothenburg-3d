@@ -11,6 +11,7 @@ const AREAS = [
   { name: 'water-banks-nackros', COLS: 128, ROWS: 128, X0: 770, Z0: 1180 },   // Näckrosdammen by the university
   { name: 'water-banks-ramberget', COLS: 64, ROWS: 64, X0: -1626, Z0: -1026, NEAR: 120 }, // the pond in Keillers park; the harbour is not far
 ];
+const KEPT = 'water-banks'; // in ctx.buildings.found (features/buildings.js): the walls of each area, for when the houses are not all in memory
 const NEAR = 350, COARSE = 8, LEVELS = 5; // m; cells that share one height of the ground; sizes of the map, down to cells of 48 m
 const LOW = -2, TALL = 62;                         // m; heights from LOW to LOW + TALL fit into the fourth byte
 const QUAY = [104, 97, 87], LAWN = [126, 134, 76], LEAVES = [[58, 72, 40], [78, 92, 52], [38, 52, 36]]; // as on the screen; linden, birch, spruce
@@ -38,6 +39,13 @@ export function mirrorBanks(ctx, water) {
       maps.set(area, t);
     }, { standard: true });
   };
+  if (ctx.buildings) ctx.buildings.found[KEPT] ??= null;
+  if (ctx.buildings && !ctx.buildings.near && globalThis.__keepHouse) ctx.later('water-banks for the file', async ({ pause }) => {
+    await ctx.buildings.ready;
+    const kept = {};
+    for (const area of AREAS) kept[area.name] = await wallColours(ctx, pause, area);
+    ctx.buildings.found[KEPT] = kept;
+  }, { standard: true });
   fetch(AREAS[0]);
   const off = ({ X0, Z0, COLS, ROWS }, { x, z }) => Math.hypot(Math.max(X0 - x, 0, x - X0 - COLS * CELL), Math.max(Z0 - z, 0, z - Z0 - ROWS * CELL));
   let shown = null, wait = 0;
@@ -93,9 +101,43 @@ async function shoreColours(px, w, h, pause) {
   }
 }
 
-async function draw(ctx, water, pause, until, { COLS, ROWS, X0, Z0 }) {
-  const px = new Uint8Array(COLS * ROWS * 4), ground = ctx.groundAt ?? ctx.heightAt;
-  const code = (y) => Math.max(0, Math.min(255, Math.round(((y - LOW) / TALL) * 255)));
+const code = (y) => Math.max(0, Math.min(255, Math.round(((y - LOW) / TALL) * 255)));
+
+/** The walls as they were built, each in its own colour: a map like that of draw(), empty everywhere else. */
+async function wallColours(ctx, pause, { COLS, ROWS, X0, Z0 }) {
+  const px = new Uint8Array(COLS * ROWS * 4);
+  let since = performance.now();
+  for (const { geometry: g } of ctx.buildings?.group.children ?? []) {
+    const s = g?.boundingSphere, p = g?.attributes.position?.array, n = g?.attributes.normal?.array, tint = g?.attributes.color?.array, ix = g?.index?.array;
+    if (!s || !ix || !tint || !g.attributes.aWall) continue;
+    if (s.center.x + s.radius < X0 || s.center.z + s.radius < Z0 || s.center.x - s.radius > X0 + COLS * CELL || s.center.z - s.radius > Z0 + ROWS * CELL) continue;
+    for (let k = 0; k < ix.length; k += 3) {
+      const a = ix[k];
+      if (Math.abs(n[a * 4 + 1]) > 20) continue; // a roof
+      let u = a, v = ix[k + 1], long = 0;
+      for (const [q, o] of [[a, ix[k + 1]], [ix[k + 1], ix[k + 2]], [ix[k + 2], a]]) {
+        const l = Math.hypot(p[o * 3] - p[q * 3], p[o * 3 + 2] - p[q * 3 + 2]);
+        if (l > long) { long = l; u = q; v = o; }
+      }
+      const y0 = Math.min(p[a * 3 + 1], p[ix[k + 1] * 3 + 1], p[ix[k + 2] * 3 + 1]), y1 = Math.max(p[a * 3 + 1], p[ix[k + 1] * 3 + 1], p[ix[k + 2] * 3 + 1]);
+      if (long < 1.5 || y1 - y0 < 2) continue; // sills, steps, the sides of dormers
+      const steps = Math.ceil(long / (CELL * 0.7)), y = code(y1);
+      for (let j = 0; j <= steps; j++) {
+        const x = p[u * 3] + ((p[v * 3] - p[u * 3]) * j) / steps, z = p[u * 3 + 2] + ((p[v * 3 + 2] - p[u * 3 + 2]) * j) / steps;
+        const c = Math.floor((x - X0) / CELL), r = Math.floor((z - Z0) / CELL);
+        if (c < 1 || r < 1 || c > COLS - 2 || r > ROWS - 2) continue;
+        const i = (r * COLS + c) * 4;
+        for (let m = 0; m < 3; m++) px[i + m] = Math.sqrt(tint[a * 4 + m] / 255) * 255;
+        px[i + 3] = Math.max(px[i + 3], y);
+      }
+    }
+    if (performance.now() - since > 8) { await pause(); since = performance.now(); }
+  }
+  return { array: px, itemSize: 4 }; // as pieces.js writes it
+}
+
+async function draw(ctx, water, pause, until, area) {
+  const { name, COLS, ROWS, X0, Z0 } = area, px = new Uint8Array(COLS * ROWS * 4), ground = ctx.groundAt ?? ctx.heightAt;
   const col = (x) => Math.floor((x - X0) / CELL), row = (z) => Math.floor((z - Z0) / CELL);
   const inside = (x, z) => x > X0 && z > Z0 && x < X0 + COLS * CELL && z < Z0 + ROWS * CELL;
   // Every piece of land ends in a quay. The outermost cells stay empty: nothing is mirrored from beyond the map.
@@ -105,7 +147,7 @@ async function draw(ctx, water, pause, until, { COLS, ROWS, X0, Z0 }) {
   const at = (c, r) => land[Math.floor(r / COARSE) * w + Math.floor(c / COARSE)];
   for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) { const i = (r * COLS + c) * 4; px.set(at(c, r) > HILL ? LAWN : QUAY, i); px[i + 3] = at(c, r); }
   await pause();
-  for (const area of water) if (area.r) fill(area.r.map(flatToXZArray), (i) => { px[i + 3] = 0; });
+  for (const w of water) if (w.r) fill(w.r.map(flatToXZArray), (i) => { px[i + 3] = 0; });
   await pause();
 
   await until(() => !ctx.treesComing); // still being planted
@@ -129,34 +171,12 @@ async function draw(ctx, water, pause, until, { COLS, ROWS, X0, Z0 }) {
   }
   await pause();
   await landmarks();
-  // The walls as they were built, each in its own colour.
-  let since = performance.now();
-  for (const { geometry: g } of ctx.buildings?.group.children ?? []) {
-    const s = g?.boundingSphere, p = g?.attributes.position?.array, n = g?.attributes.normal?.array, tint = g?.attributes.color?.array, ix = g?.index?.array;
-    if (!s || !ix || !tint || !g.attributes.aWall) continue;
-    if (s.center.x + s.radius < X0 || s.center.z + s.radius < Z0 || s.center.x - s.radius > X0 + COLS * CELL || s.center.z - s.radius > Z0 + ROWS * CELL) continue;
-    for (let k = 0; k < ix.length; k += 3) {
-      const a = ix[k];
-      if (Math.abs(n[a * 4 + 1]) > 20) continue; // a roof
-      let u = a, v = ix[k + 1], long = 0;
-      for (const [q, o] of [[a, ix[k + 1]], [ix[k + 1], ix[k + 2]], [ix[k + 2], a]]) {
-        const l = Math.hypot(p[o * 3] - p[q * 3], p[o * 3 + 2] - p[q * 3 + 2]);
-        if (l > long) { long = l; u = q; v = o; }
-      }
-      const y0 = Math.min(p[a * 3 + 1], p[ix[k + 1] * 3 + 1], p[ix[k + 2] * 3 + 1]), y1 = Math.max(p[a * 3 + 1], p[ix[k + 1] * 3 + 1], p[ix[k + 2] * 3 + 1]);
-      if (long < 1.5 || y1 - y0 < 2) continue; // sills, steps, the sides of dormers
-      const steps = Math.ceil(long / (CELL * 0.7)), y = code(y1);
-      for (let j = 0; j <= steps; j++) {
-        const x = p[u * 3] + ((p[v * 3] - p[u * 3]) * j) / steps, z = p[u * 3 + 2] + ((p[v * 3 + 2] - p[u * 3 + 2]) * j) / steps;
-        const c = col(x), r = row(z);
-        if (c < 1 || r < 1 || c > COLS - 2 || r > ROWS - 2) continue;
-        const i = (r * COLS + c) * 4;
-        for (let m = 0; m < 3; m++) px[i + m] = Math.sqrt(tint[a * 4 + m] / 255) * 255;
-        px[i + 3] = Math.max(px[i + 3], y);
-      }
-    }
-    if (performance.now() - since > 8) { await pause(); since = performance.now(); }
+  const walls = ctx.buildings?.near ? ctx.buildings.found[KEPT]?.[name] : await wallColours(ctx, pause, area);
+  if (walls) for (let i = 0; i < px.length; i += 4) if (walls.array[i + 3]) {
+    for (let m = 0; m < 3; m++) px[i + m] = walls.array[i + m];
+    px[i + 3] = Math.max(px[i + 3], walls.array[i + 3]);
   }
+  if (ctx.buildings?.near) delete ctx.buildings.found[KEPT]?.[name]; // drawn once
   return px;
 
   /** The hand-built houses (landmark-kit.js), which are not among the others: each in the colour most of its walls have. */
