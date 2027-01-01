@@ -35,18 +35,17 @@ export default {
   async init(ctx) {
     const { segments } = await ctx.load('roads'), tracks = await farTracks(ctx);
     const taken = new Grid(APART), queue = [
-      { ready: () => ctx.lampHeads, run: () => hang(ctx, segments, taken) },
-      { ready: () => ctx.posts.some((p) => p.kind === 'mast'), run: () => onPoles(ctx, taken) }, // never, if the wires are switched off
+      { ready: () => ctx.lampHeads, lost: () => ctx.furniture?.done, run: () => hang(ctx, segments, taken) }, // lost: it broke, and won't come. What is waited for is there before the others say so
+      { ready: () => ctx.posts.some((p) => p.kind === 'mast'), lost: () => ctx.catenary?.masts, run: () => onPoles(ctx, taken) }, // never, if the wires are switched off
       { ready: () => ctx.trees, run: () => atKerbs(ctx, segments, tracks, taken) },
     ];
-    // Bike racks wait for the lamps at the kerb, to keep clear of them: street-details.js. Without wires these never come.
+    // Bike racks wait for the lamps at the kerb, to keep clear of them: street-details.js. Without lamps, wires or trees these never come.
     const only = new URLSearchParams(location.search).get('only')?.split(',');
-    const kerb = (ctx.kerbLamps = { done: !!only && !(only.includes('catenary') && only.includes('trees')) });
+    const kerb = (ctx.kerbLamps = { done: !!only && !['furniture', 'catenary', 'trees'].every((name) => only.includes(name)) });
     let work = null;
     ctx.onUpdate(() => {
-      if (!queue.length) return;
-      // The lamps or the masts broke, and won't come: both are there before `done` and `masts` say so.
-      if (!work && ((ctx.furniture?.done && !ctx.lampHeads) || (ctx.catenary?.masts && !ctx.posts.some((p) => p.kind === 'mast')))) { queue.length = 0; kerb.done = true; return; }
+      while (!work && queue[0]?.lost?.() && !queue[0].ready()) queue.splice(0, ctx.lampHeads ? 1 : queue.length); // without lamps none of them
+      if (!queue.length) { kerb.done = true; return; }
       if (!(work ||= queue[0].ready() && queue[0].run())) return;
       try {
         if (ctx.spare(() => work.next().done)) { work = null; queue.shift(); if (!queue.length) kerb.done = true; }

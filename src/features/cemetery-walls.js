@@ -21,7 +21,6 @@ const SCRAP = 1.8;                       // m: what is left of a wall between tw
 const MESH = 1.2, RAILING = 1.3, PANEL = 2; // m. Neither is in the survey: usual heights
 const WIDTH = 2.2;                       // m, the widest net made in one piece
 const asFence = (line) => ({ ...line, f: line.f ?? 'mesh', s: null });
-const PATIENCE = 3000;                   // frames
 const DOOR = 1.5;                        // m around a door without a fence
 const WAY = [1.2, 11];                   // m between two ends of wall with a way in between
 export const PHOTOS = ['granite-blocks', 'brick-yellow', 'plaster-rough'];
@@ -61,16 +60,17 @@ export default {
       const c = cells.get(key);
       return c.faces ? c : Object.assign(c, { faces: new Faces(), panels: [], slats: [], poles: [], nets: [] }); // the second build may come back to a cell of the first
     };
-    let job = null, waited = 0, listed = 0, far = null;
+    let job = null, listed = 0, far = null;
     farCemeteries(ctx).then((places) => { far = places; });
     ctx.farWallsComing = true;
     ctx.wallsComing = true; // only now: without the files the graves and yards.js must not wait
+    ctx.waitFor('cemetery walls', () => ctx.wallsComing && (!ctx.buildings || !!ctx.buildings.entrances)); // without houses nobody can wait for their doors
     ctx.onUpdate(() => {
       if (ctx.wallsComing) {
-        // The trunks, lamps, bikes, benches and doors were there first. Not for ever: ?only=... may leave some of them out.
-        const there = ctx.lampHeads && ctx.stats.postsMs?.tree !== undefined && ctx.buildings?.entrances && ctx.stats.streetProps;
-        const due = ctx.loading.active && ctx.streetDetails?.coming && ctx.lampHeads && ctx.buildings?.entrances; // only the bins and racks are missing, and they come: behind the loading screen rounds may be far shorter than frames
-        if (!job && (due || ++waited < PATIENCE) && (!there || !ctx.postsIndexed || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees new things one frame later
+        // The trunks, lamps, bikes, benches and doors were there first, those that were not left out with ?only=... and did not break.
+        const there = (ctx.lampHeads || !ctx.furniture || ctx.furniture.done) && (ctx.trees ? ctx.stats.postsMs?.tree !== undefined || !ctx.postAt : !ctx.treesComing)
+          && (ctx.buildings?.entrances || !ctx.buildings) && !ctx.streetDetails?.coming;
+        if (!job && (!there || ctx.postsIndexed === false || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees new things one frame later
         job ??= build([...data.walls, ...green.walls, ...[...data.fences, ...parks.fences].map(asFence)], [...PORTALS, GARDEN_GATE, CHURCH_GATE], roadThrough);
         ctx.spare(() => !(ctx.wallsComing = !job.next().done));
         if (!ctx.wallsComing) job = null;
