@@ -60,11 +60,12 @@ export async function nearSquares({ group, feature, query, start, city }) {
   }
 
   // ---------- In the middle of them.
+  const [x, , z] = tiles.reduce((a, b) => (b.shape.index.length > a.shape.index.length ? b : a)).parts[0].sphere;
   const until = (what, arg) => page.waitForFunction(what, arg, { timeout: 240_000 });
+  const arrive = () => page.evaluate((to) => { window.__game.player.autopilot = null; window.__game.land(...to); }, [x, z]);
   /** Back to where the game began, and round in a circle there: what was near is let go of once the rider has moved. */
   const leave = () => page.evaluate((at) => { window.__game.land(...at); window.__game.player.autopilot = { throttle: 1, steer: 1 }; }, start);
-  const [x, , z] = tiles.reduce((a, b) => (b.shape.index.length > a.shape.index.length ? b : a)).parts[0].sphere;
-  await page.evaluate(([to, by]) => { window.__game.player.autopilot = null; window.__game.land(to, by); }, [x, z]);
+  await arrive();
   await until(() => { const { ctx } = window.__game, near = window.__look().filter((s) => s.away < 300); return ctx.mode === 'ride' && near.length && near.every((s) => s.here && s.shown); });
   check('where one lands they are there', true, `${(await squares()).filter((s) => s.here).length} squares in memory`);
   const around = (await squares()).flatMap((s, i) => (s.away < 300 && !s.tall ? [i] : []));
@@ -88,7 +89,7 @@ export async function nearSquares({ group, feature, query, start, city }) {
   }, [x, z]);
   await until(() => window.__game.ctx.scene.getObjectByName('sky-far-city').children.length > 20);
   held = [];
-  await page.evaluate(([to, by]) => { window.__game.player.autopilot = null; window.__game.land(to, by); }, [x, z]);
+  await arrive();
   await until(([to, by]) => window.__game.ctx.scene.getObjectByName('sky-far-city').children.some(({ visible, name, geometry: { boundingBox: b } }) => visible && name === 'instead of a square' && b.min.x < to && b.max.x > to && b.min.z < by && b.max.z > by), [x, z]);
   const instead = await standIns();
   check('until they have come, plain houses stand there', instead > 500, `${instead} pixels`);

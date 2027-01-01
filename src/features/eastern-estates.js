@@ -3,22 +3,20 @@
 // are not in buildings.json: their ground is only there once outskirts.js has brought it.
 import { flatToXZArray } from '../core/geo.js';
 import { landBeyond, mappedLines } from '../core/land-beyond.js';
-import { createPiece, keepTiles, piecesOf, shapeOf } from '../core/near-pieces.js';
-import { markTall } from '../core/tall-fog.js';
+import { createPiece, keepTiles, piecesOf } from '../core/near-pieces.js';
 import { applyChanges, watchChanges } from '../buildings/changes.js';
 import { settleHeights } from '../buildings/classify.js';
 import { extruder, tileOf } from '../buildings/extrude.js';
 import { garageLanes, openStores } from '../buildings/open-stores.js';
 import { LOOKS } from '../buildings/suburbs.js';
+import { around, finishTile, keysOf } from '../buildings/squares.js';
 import { stepRows } from '../buildings/stepped-rows.js';
 import { clearTheSlope } from '../buildings/uphill.js';
-import { toGeometry } from '../buildings/tile-buffer.js';
 import { withoutWrong } from '../buildings/without-wrong.js';
 import { STRIPS, YARDS } from './far-yards.js';
 
 // Houses beyond the height grid stand on the ground as it is drawn south of z 5168, south of z 4190 in the east (Mölndal), north of z -3565 in Tuve, and on the hill north of Skälltorp; the others in the east were fitted to ctx.heightAt, with their yards, and only their walls go down to the drawn ground.
 const onDrawnGround = (x, z) => z > 5168 || (x > 4784 && z > 4190) || (x < -1880 && z < -3565) || (x > -1000 && x < 0 && z < -3562);
-const AROUND = 1500; // dm round a square: no house further away has a say in how those within it look
 // From "tertiary" to "service" in STREETS of pipeline/build_outskirts.py, as in far_lanes.py: no garage opens onto a larger one.
 const DRIVES = new Set([4, 5, 6, 7, 8, 9]);
 
@@ -59,13 +57,6 @@ export default {
         ctx.addCanopies?.(open, ctx.farGround, built.entrances);
         await add(group);
       };
-      /** As a file has it, also with the heights by which tall houses stay in view. */
-      const finish = (tile) => {
-        const geometry = toGeometry(ctx.THREE, tile), marking = markTall(geometry, new ctx.THREE.Matrix4(), ctx.heightAt);
-        while (!marking.next().done);
-        return shapeOf(geometry);
-      };
-      const keysOf = (houses) => [...new Set(houses.map(tileOf))]; // in the order of the extruder's tiles
       const finished = await piecesOf('estates'), common = finished.get('common');
       if (common?.of === all.length) { // built when the site was published: near-pieces.js
         finished.delete('common');
@@ -75,9 +66,8 @@ export default {
         // Should a file not come, its square is built here, with the houses round it: they decide where walls and doors are.
         const again = async (key) => {
           const within = all.filter(({ r: [ring] }) => ring.some((x, k) => k % 2 === 0 && tileOf({ r: [[x, ring[k + 1]]] }) === key)); // of a row on a slope any piece may be the one in the square
-          const [x0, x1, y0, y1] = [0, 1].flatMap((k) => { const at = within.map((b) => b.r[0][k]); return [Math.min(...at) - AROUND, Math.max(...at) + AROUND]; });
-          const around = stepRows(all.filter(({ r: [[x, y]] }) => x >= x0 && x <= x1 && y >= y0 && y <= y1), ctx.farGround);
-          return [finish(build(around).tiles[keysOf(around).indexOf(key)])];
+          const houses = stepRows(around(within, all), ctx.farGround);
+          return [finishTile(ctx, build(houses).tiles[keysOf(houses).indexOf(key)])];
         };
         const tiles = Array.from(finished.values(), ({ file, parts, key }) => Object.assign(createPiece('eastern-estates', file, parts, () => again(key)), { key })); // key: for sky-far-city.js
         await show({ ...common.built, tiles }, all.filter((b) => b.open));
@@ -102,7 +92,7 @@ export default {
         console.error(`[eastern-estates] ${failed.size} houses left out, their looks are missing or wrong: ${[...failed].slice(0, 9).map((b) => `(${b.r[0][0] / 10}, ${-b.r[0][1] / 10}) ${b.look}`).join(', ')}`, ...wrong.slice(0, 3));
       }
       if (keep && !failed) {
-        const { stacks, glazed, irons, entrances, tiles } = built, shapes = tiles.map(finish);
+        const { stacks, glazed, irons, entrances, tiles } = built, shapes = tiles.map((tile) => finishTile(ctx, tile));
         await keepTiles('estates', shapes, keysOf(houses), { of: all.length, houses: houses.length, settled, rest: rest(), built: { stacks, glazed, irons, entrances } });
       }
       await show(built, houses.filter((b) => b.open));

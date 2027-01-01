@@ -67,8 +67,9 @@ export default {
           const key = `${Math.floor(box.x / CELL)},${Math.floor(box.z / CELL)}`, list = tiles.get(key);
           Object.assign(box, look(b, random));
           if (list) list.push(box); else tiles.set(key, [box]);
-          if (!later.has(b) && !city.has(b)) continue;
-          const square = later.has(b) ? tileOf(b) : `city ${tileOf(b)}`;
+          const beyondMap = later.has(b);
+          if (!beyondMap && !city.has(b)) continue;
+          const square = beyondMap ? tileOf(b) : `city ${tileOf(b)}`;
           if (squares.has(square)) squares.get(square).push(box); else squares.set(square, [box]);
         }
         if (++n % AT_ONCE === 0) yield;

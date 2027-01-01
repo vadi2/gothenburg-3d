@@ -8,12 +8,12 @@ import { groundParts } from '../buildings/ground-parts.js';
 import { housesAcross } from '../buildings/houses-across.js';
 import { flatToXZArray } from '../core/geo.js';
 import { heightField, onGrid } from '../core/height-field.js';
-import { createPiece, keepTiles, piecesOf, shapeOf } from '../core/near-pieces.js';
-import { markTall } from '../core/tall-fog.js';
+import { createPiece, keepTiles, piecesOf } from '../core/near-pieces.js';
 import { loadPassages } from './passages.js';
 import { applyChanges, watchChanges } from '../buildings/changes.js';
 import { colourRoofs } from '../buildings/roof-colours.js';
 import { settleHeights } from '../buildings/classify.js';
+import { around, finishTile, keysOf } from '../buildings/squares.js';
 import { stepCityRows } from '../buildings/stepped-rows.js';
 import { facadeMaterial, WALL_PHOTOS } from '../buildings/wall-material.js';
 import { toGeometry, TileBuffer } from '../buildings/tile-buffer.js';
@@ -31,10 +31,10 @@ export default {
     const { buildings } = await ctx.load('buildings');
     const { cols, rows, cell, x0, z0, h, fine } = ctx.terrain ?? {}, grid = h ? { cols, rows, cell, x0, z0, h, fine } : null;
     const landmarks = [...(ctx.modelled ?? []), ...(ctx.openSites ?? [])]; // no longer in the list, but no door may open onto their walls
-    const finished = await piecesOf('city'), found = finished.get('common'), list = [buildings.length, buildings.filter((b) => b.open).length, landmarks.length].join();
-    const common = found?.list === list ? found : null; // built when the site was published, from the same list of houses: near-pieces.js
+    const finished = await piecesOf('city'), published = finished.get('common'), list = [buildings.length, buildings.filter((b) => b.open).length, landmarks.length].join();
+    const common = published?.list === list ? published : null; // built when the site was published, from the same list of houses: near-pieces.js
     finished.delete('common');
-    const keep = globalThis.__keepHouse && !found ? watchChanges(buildings) : null;
+    const keep = globalThis.__keepHouse && !published ? watchChanges(buildings) : null;
     if (common) applyChanges(buildings, common.changes);
     else await ctx.load('roofs').then((roofs) => colourRoofs(buildings, roofs), (err) => console.warn('[buildings] no roof colours:', err.message)); // houses without them are still houses
     const passages = await loadPassages(ctx);
@@ -102,33 +102,27 @@ export default {
         return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, houses, runs, landmarks);
       });
     };
-    const keysOf = (houses) => [...new Set(houses.map(tileOf))]; // in the order of the extruder's tiles
-    /** As a file has it, also with the heights by which tall houses stay in view. */
-    const finish = (tile) => {
-      const geometry = toGeometry(THREE, tile), marking = markTall(geometry, new THREE.Matrix4(), ctx.heightAt);
-      while (!marking.next().done);
-      return shapeOf(geometry);
-    };
     /** Should a file not come, its square is built here, with the houses round it: they decide where walls and doors are. */
     const again = async (key) => {
-      const corners = drawn().filter((b) => tileOf(b) === key).flatMap((b) => b.r[0]);
-      const [e0, e1, n0, n1] = [0, 1].flatMap((k) => { const at = corners.filter((v, i) => i % 2 === k); return [Math.min(...at) - AROUND, Math.max(...at) + AROUND]; });
-      const around = drawn().filter(({ r: [ring] }) => ring.some((e, i) => i % 2 === 0 && e >= e0 && e <= e1 && ring[i + 1] >= n0 && ring[i + 1] <= n1)), tile = (await extrude(around)).tiles[keysOf(around).indexOf(key)];
+      const houses = around(drawn().filter((b) => tileOf(b) === key), drawn());
+      const { tiles } = await extrude(houses), tile = tiles[keysOf(houses).indexOf(key)];
       ctx.buildings.press?.(tile.position);
-      return [finish(tile)];
+      return [finishTile(ctx, tile)];
     };
-    const built = common ? Promise.resolve({ ...common.built, tiles: Array.from(finished.values(), ({ file, parts, key }) => Object.assign(createPiece('buildings', file, parts, () => again(key)), { key: `city ${key}` })) }) // key: for sky-far-city.js
-      : extrude(drawn()).then(({ hung, gateTops, ...made }) => {
-        const number = new Map(buildings.map((b, i) => [b, i]));
-        return { ...made, hung: hung.map((v, i) => (i % 4 ? v : number.get(drawn()[v].of ?? drawn()[v]))), gateTops: [...gateTops] };
-      });
+    const fetched = () => ({ ...common.built, tiles: Array.from(finished.values(), ({ file, parts, key }) => Object.assign(createPiece('buildings', file, parts, () => again(key)), { key: `city ${key}` })) }); // key: for sky-far-city.js
+    /** In `hung` and `gateTops` with the numbers that the houses have in `buildings`. */
+    const extruded = async () => {
+      const { hung, gateTops, ...made } = await extrude(drawn()), number = new Map(buildings.map((b, i) => [b, i])), numbers = drawn().map((b) => number.get(b.of ?? b));
+      return { ...made, hung: hung.map((v, i) => (i % 4 ? v : numbers[v])), gateTops: Array.from(gateTops, ([i, y]) => [numbers[i], y]) };
+    };
+    const built = common ? Promise.resolve(fetched()) : extruded();
     if (keep) {
       // Copied at once: shops take away what stands in their way.
       const all = built.then(({ tiles, ...rest }) => ({ tiles, rest: structuredClone(rest) }));
       ctx.later('finished houses', async ({ until }) => {
         const { tiles, rest } = await all;
         await until(() => Object.values(ctx.buildings.found).every(Boolean)); // and bridges.js has pressed down what stands in its way
-        await keepTiles('city', tiles.map(finish), keysOf(drawn()), { list, changes, built: rest, found: ctx.buildings.found });
+        await keepTiles('city', tiles.map((tile) => finishTile(ctx, tile)), keysOf(drawn()), { list, changes, built: rest, found: ctx.buildings.found });
       }, { standard: true });
     }
     const ready = built.then(({ tiles, stacks, glazed, irons, doorsteps, canopies, entrances, edges, walls, hung, ramps, gateTops, stats }) => {
@@ -177,7 +171,6 @@ function extrudeInWorker(job) {
   });
 }
 
-const AROUND = 1500;         // dm round a square: no house further away has a say in how those within it look
 const BALCONY_DIST = 600;    // m, beyond this a balcony is about a pixel high
 const SLAB_DIST = 260;       // the slab under it and its handrail
 const STEPS_DIST = 200;
