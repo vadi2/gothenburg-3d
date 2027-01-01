@@ -4,7 +4,7 @@
 import { LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { DECKS } from '../../yards/far/backa.js';
 import { settleVillas } from './brunnsbo-hills.js';
-import { boxMiddle, houseAt, nameLooks, settleHouses } from './settle.js';
+import { boxMiddle, housesAt, nameLooks, settleHouses } from './settle.js';
 
 export const WHITE = '#e6e4de', SHADE = '#cfd2d1', SHEET = '#465059';
 const NORTH = [0, 1], SOUTH = [0, -1], EAST = [1, 0], WEST = [-1, 0];
@@ -107,7 +107,7 @@ export const FLOORS = floorsOf(DECKS);
 /** Each deck stands with its floor at that height, whatever the ground does: so its roof is where its cars are. */
 export function pinDecks(buildings, floors) {
   for (const place of floors) {
-    const deck = buildings.find((b) => b.c === 'parking' && houseAt([place], b.r[0]));
+    const deck = housesAt(buildings, ...place).find((b) => b.c === 'parking');
     if (deck) Object.assign(deck, { floor: place[2], exact: 1 });
   }
 }

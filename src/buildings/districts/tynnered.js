@@ -3,7 +3,7 @@
 // Walls: photos in the city's planning papers. What they say, and what is a guess: docs/reference/tynnered.md.
 import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { giveDoors } from './entrances.js';
-import { WEATHERED, all, chimneys, houseAt, nameLooks, settleHouses, store } from './settle.js';
+import { WEATHERED, all, chimneys, housesAt, nameLooks, settleHouses, store } from './settle.js';
 import DOORS from './tynnered-doors.js';
 
 const WHITE = '#e6e8e4', STONE = '#b9b5aa', DARK = '#4f585c';
@@ -131,7 +131,7 @@ export function settle(buildings) {
   giveDoors(buildings, DOORS);
   for (const b of buildings) if (LOOKS[b.look]?.gables) b.gables = LOOKS[b.look].gables;
   giveDoors(buildings, WASH_HOUSE, 'doors', { low: 28 });
-  const washHouse = buildings.find((b) => houseAt([[-4024.8, 6722.5]], b.r[0]));
+  const washHouse = housesAt(buildings, -4024.8, 6722.5)[0];
   if (washHouse) washHouse.tops = [CHIMNEY];
   return found;
 }
