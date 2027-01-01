@@ -22,6 +22,9 @@ LOW = [((-2060, -3410, -1965, -3330), 56),  # Högsboleden, level from bank to b
        ((2325, 1665, 2375, 1735), 52)]  # the motorway and the cycle path beside it over Ånäsvägen: from the bank at 4.5 m over trams at -1.3 m
 # Where the map leads a cycle path into the lift of a stair tower of Hisingsbron: where it ends, and how many dm of it, the lift, the ramp to its door and a few steps before it, are for walking.
 INTO_LIFT = [((-355, 9616), 95)]
+# Bridges that the map begins over the path below, not at their abutment: where, and where the abutment is on the scan, on the street before the bridge.
+ABUTMENTS = [((-8491, -22944), (-8570, -22867)),  # the busway over the cycle path by Per Dubbsgatan
+             ((25290, -8495), (25274, -8515))]  # the footbridge over the trams at Lillkullegatan, which held up the ground below the outer rail
 CLIMB = 600  # dm: longer footways are out on level ground for most of their way
 
 
@@ -105,6 +108,12 @@ def fix(segments):
         for s in [s for s in segments if s.get("c") == "cycleway" and tuple(s["p"][:2]) == end]:
             segments.append({k: v for k, v in {**piece(s, 0, long), "c": "footway"}.items() if k != "f"})
             s.update(piece(s, long, line_of(s).length))
+    for old, new in ABUTMENTS:
+        for s in segments:
+            if s.get("br") and tuple(s["p"][:2]) == old:
+                s["p"] = [*new, *s["p"]]
+            elif tuple(s["p"][-2:]) == old:
+                s["p"][-2:] = new if tuple(s["p"][-4:-2]) != new else ()
     return made
 
 

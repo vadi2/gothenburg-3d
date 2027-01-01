@@ -843,9 +843,12 @@ function drawBend({ tip, a, b, colour, open }, surface, structure, bars) {
   across(0.19, 0.24, structure, 'iron'); across(1, 1.05, structure, 'iron');
 }
 
+/** How far below the deck a solid part of it reaches there, o m from its middle, m: into the ground below that edge too, which on the side of a bank lies lower than below the middle. */
+const footBelow = (p, o, ground) => Math.max(p.h, p.y + o * (p.tilt || 0) - ground(p.x + p.nx * o, p.z + p.nz * o)) + 0.6;
+
 /** Wall across a deck on land, down to the ground, where a solid part of it ends (endWalls in passages.js). */
-function endWall(structure, p, l, r, thick, body) {
-  const y = p.y - thick, foot = p.y - p.h - 0.6;
+function endWall(structure, p, l, r, thick, body, ground) {
+  const y = p.y - thick, foot = p.y - Math.max(footBelow(p, l, ground), footBelow(p, -r, ground));
   if (y > foot) structure.quad(p.x + p.nx * l, foot, p.z + p.nz * l, p.x - p.nx * r, foot, p.z - p.nz * r, p.x - p.nx * r, y, p.z - p.nz * r, p.x + p.nx * l, y, p.z + p.nz * l, body);
 }
 
@@ -1098,7 +1101,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       from = k + 1;
     }
   };
-  if (d.land && !d.sides && !slim) for (const { i, l, r } of endWalls(d, deckAt)) endWall(structure, pts[i], l, r, thick, body);
+  if (d.land && !d.sides && !slim) for (const { i, l, r } of endWalls(d, deckAt)) endWall(structure, pts[i], l, r, thick, body, ground);
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], q = a.piece;
     if (!q) continue; // on the ground: roads.js
@@ -1224,7 +1227,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (slim) footEdge(structure, a, b, o, side);
       else if (d.group?.lift && !solid) for (const [p, e, clear] of parts) edgeBand(d.group, structure, p, e, o, side, clear || !open);
       else {
-        const low = solid ? -Math.max(a.h, b.h) - 0.6 : -thick;
+        const low = solid ? -Math.max(footBelow(a, o, ground), footBelow(b, o, ground)) : -thick;
         for (const [p, e, clear] of parts) {
           const draw = (kerb) => { // none where it runs into a deck
             structure.wall(p, e, o, low, kerb ? 0.12 : top, body);
