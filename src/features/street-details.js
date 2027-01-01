@@ -75,8 +75,8 @@ export default {
     const treeless = !(new URLSearchParams(location.search).get('only') ?? 'trees').split(',').includes('trees');
     let tiles = null, props = null;
     const state = (ctx.streetDetails = { done: false, laid: 0, islands, failed: false, // tram-platforms.js waits for `done`
-      /** Are ctx.stats.streetProps, the bins and bike racks, still to come? Not if something broke, or without the trees they wait for. */
-      get coming() { return !ctx.stats.streetProps && !state.failed && !!(ctx.trees || ctx.treesComing || treeless); } });
+      /** Is any of it still to come, up to the bins and bike racks (ctx.stats.streetProps)? Not if something broke, or without the trees these wait for. */
+      get coming() { return !state.failed && !ctx.stats.streetProps && (!state.done || !!(ctx.trees || ctx.treesComing || treeless)); } });
     function* setup() {
       const streets = yield* streetIndex(ctx, segments);
       const worn = yield* wornStreets(segments, landuse);

@@ -98,7 +98,7 @@ export default {
       if (lost || !terrain.woodAt || !ctx.trees) return;
       if (!placed) {
         if (!job && ctx.furniture && !ctx.furniture.done) return;
-        if (!job && ctx.postAt && ctx.streetDetails && (!ctx.streetDetails.done || ctx.wallsComing)) return; // the bins and the fences in the parks come with these
+        if (!job && ctx.postAt && (ctx.streetDetails?.coming || ctx.wallsComing)) return; // the bins and the fences in the parks come with these
         if (!job && ctx.postAt && (ctx.carsComing || ctx.motorcyclesComing || !ctx.postsIndexed)) return; // the parked cars and motorcycles were there first, too; and posts.js knows them all
         job ??= place(ctx, free, garden, post);
         let step;

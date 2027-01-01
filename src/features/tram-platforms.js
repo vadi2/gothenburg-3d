@@ -33,14 +33,16 @@ export default {
   order: 46,
   init(ctx) {
     let work = null, done = false;
+    ctx.platformsComing = true; // until they are laid with their railings, signs and shelters, or never will be: the parked cars keep clear of these
     const photo = ctx.materials.use(['concrete-slabs', 'granite-slabs']);
     ctx.onUpdate(() => {
       if (done) return;
       work ||= build(ctx, photo);
       let step;
-      ctx.spare(() => { step = work.next(); return step.done || step.value; }); // true: it waits for data
-      done = step?.done ?? false;
-      if (done) work = null;
+      try { ctx.spare(() => { step = work.next(); return step.done || step.value; }); // true: it waits for data
+      } catch (err) { step = { done: true }; throw err; } finally {
+        if (step?.done) { done = true; work = null; ctx.platformsComing = false; }
+      }
     });
   },
 };
@@ -57,7 +59,7 @@ function* build(ctx, photo) {
   while (!segments) yield true;
   while (ctx.farRailsComing) yield true; // the platforms beyond the old edge are level with them
   // The railings leave gaps for shelters, bins and lamps, so those have to be there first.
-  while (ctx.streetDetails && (!ctx.streetDetails.done || ctx.streetDetails.coming || !ctx.postsIndexed)) yield true;
+  while (ctx.streetDetails && (ctx.streetDetails.coming || !ctx.postsIndexed)) yield true;
 
   // Only streets and rails near a stop matter.
   const stops = [], near = new Set(), cell = (v) => Math.floor(v / 60);
@@ -243,7 +245,7 @@ function* furnish(ctx, group, laid, H, clear, free, driven, platformAt) {
   const roofs = [], shelters = wideShelters(), signs = [];
   for (const { kind, items } of ctx.posts) if (kind === 'shelter') for (const { x, z } of items) roofs.push([x, z]);
   let buildings = null;
-  ctx.load('buildings').then((d) => { buildings = d.buildings; });
+  ctx.load('buildings').then((d) => { buildings = d.buildings; }, () => { buildings = []; });
   while (!buildings) yield true;
   for (const b of buildings) if (b.open) for (let i = 0; i < b.r[0].length; i += 2) roofs.push([b.r[0][i] / 10, -b.r[0][i + 1] / 10]);
   roofs.push(...shelters.map((p) => [p.x, p.z]));

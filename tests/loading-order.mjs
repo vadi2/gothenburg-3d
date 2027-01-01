@@ -23,7 +23,7 @@ async function city({ held = [], spoil = '' } = {}) {
         const { ctx } = g;
         const there = { // is it there, so that the next may begin to wait?
           furniture: () => ctx.furniture?.done, catenary: () => ctx.catenary?.masts, 'street-details': () => ctx.streetDetails?.pavedAt, trees: () => ctx.trees, posts: () => ctx.postsIndexed,
-          'hung-lamps': () => ctx.kerbLamps?.done, traffic: () => ctx.carsComing === false, motorcycles: () => ctx.motorcyclesComing === false, 'terrain-undergrowth': () => ctx.deadwoodComing === false,
+          'hung-lamps': () => ctx.kerbLamps?.done, traffic: () => ctx.carsComing === false, 'tram-platforms': () => ctx.platformsComing === false, 'highway-rails': () => ctx.stats.guardRailMetres, motorcycles: () => ctx.motorcyclesComing === false, 'terrain-undergrowth': () => ctx.deadwoodComing === false,
         };
         const queue = [...held];
         let left = rounds;
@@ -73,7 +73,7 @@ const differences = (was, is) => Object.keys({ ...was, ...is }).filter((k) => JS
 const counted = globSync('src/**/*.js').filter((file) => /for \(let (\w+) = 0; \1 < \w+ && [^\n]*; \1\+\+\) yield true/.test(readFileSync(file, 'utf8')));
 check('nobody waits for another feature for a number of rounds', !counted.length, counted.join());
 
-const [usual, late] = await Promise.all([city(), city({ held: ['furniture', 'catenary', 'street-details', 'trees', 'posts', 'hung-lamps', 'traffic', 'motorcycles', 'terrain-undergrowth'] })]);
+const [usual, late] = await Promise.all([city(), city({ held: ['furniture', 'catenary', 'street-details', 'trees', 'posts', 'hung-lamps', 'tram-platforms', 'traffic', 'motorcycles', 'terrain-undergrowth', 'highway-rails'] })]);
 const n = Object.keys(usual.city).length;
 check('there is a city to compare', n > 20 && usual.city.solid && usual.city.tramPlatforms?.count > 50 && usual.city.parked > 1000 && !usual.errors.length, JSON.stringify([n, usual.city.tramPlatforms, usual.city.parked, usual.errors]));
 const other = differences(usual.city, late.city);
