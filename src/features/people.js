@@ -148,9 +148,11 @@ export default {
     /** Once all paths are there, a and b become the lists of those that meet at their ends: the same list for each of them. */
     function meetPaths() {
       const nodes = new Map();
-      for (const e of paths) for (const k of [e.a, e.b]) nodes.set(k, nodes.has(k) ? longer(nodes.get(k), e) : [e]);
+      for (const e of paths) for (const k of [e.a, e.b]) {
+        const met = nodes.get(k);
+        nodes.set(k, met ? longer(met, e) : [e]);
+      }
       for (const e of paths) { e.a = nodes.get(e.a); e.b = nodes.get(e.b); }
-      uses.clear();
     }
     // Paths that run through buildings (arcades, indoor malls) are closed. Checked on first use,
     // and again once the restaurants have put their terraces out: some fill the footway.
@@ -311,6 +313,7 @@ export default {
       for (let i = 0; i < walkSegs.length; i++) { addPath(walkSegs[i]); if (i % 100 === 99) yield; }
       yield;
       meetPaths();
+      uses.clear(); // only addPath needs it
     }
     let indexing = null, indexed = false;
     // Not awaited: the city can open before its people are out of bed.
