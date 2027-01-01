@@ -71,8 +71,12 @@ export default {
     const stone = ctx.materials.cover(clearLens(new ctx.THREE.MeshLambertMaterial({ vertexColors: true })), 'concrete'); // granite bollards: the grain of a cast wall
     cadParts(ctx); // its photos too
 
+    // Bikes come after the trees and the lamps at the kerb, if there are any: they stand between them.
+    const treeless = !(new URLSearchParams(location.search).get('only') ?? 'trees').split(',').includes('trees');
     let tiles = null, props = null;
-    const state = (ctx.streetDetails = { done: false, laid: 0, islands }); // tram-platforms.js waits for this
+    const state = (ctx.streetDetails = { done: false, laid: 0, islands, failed: false, // tram-platforms.js waits for `done`
+      /** Are ctx.stats.streetProps, the bins and bike racks, still to come? Not if something broke, or without the trees they wait for. */
+      get coming() { return !ctx.stats.streetProps && !state.failed && !!(ctx.trees || ctx.treesComing || treeless); } });
     function* setup() {
       const streets = yield* streetIndex(ctx, segments);
       const worn = yield* wornStreets(segments, landuse);
@@ -135,8 +139,6 @@ export default {
       state.done = true;
     }
     function* parkBikes() { yield* props.parkBikes(); ctx.stats.streetProps = props.counts; }
-    // Bikes come after the trees and the lamps at the kerb, if there are any: they stand between them.
-    const treeless = !(new URLSearchParams(location.search).get('only') ?? 'trees').split(',').includes('trees');
     // Setup runs in slices during the first frames, so it does not delay `ready`.
     let work = setup(), parking = null;
 
@@ -148,16 +150,16 @@ export default {
           if (step?.done) work = null;
         } catch (err) {
           console.error('[feature street-details]', err);
-          work = null; state.done = true; // the city works without the details
+          work = null; state.done = state.failed = true; // the city works without the details
         }
       }
-      if (props && !ctx.stats.streetProps && parking !== false && (ctx.trees || treeless) && ctx.kerbLamps?.done !== false) {
+      if (props && !ctx.stats.streetProps && !state.failed && (ctx.trees || treeless) && ctx.kerbLamps?.done !== false) {
         try {
           parking ??= parkBikes();
           ctx.spare(() => parking.next().done);
         } catch (err) {
           console.error('[feature street-details]', err);
-          parking = false;
+          state.failed = true;
         }
       }
       const cam = ctx.camera.position;

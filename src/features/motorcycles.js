@@ -11,7 +11,6 @@ import { ROWS } from '../traffic/motorcycle-rows.js';
 import { barsOf, doorways } from './elbow-room.js';
 
 const LEVELS = { standard: { fine: 30, reach: 260 }, cinematic: { fine: 80, reach: 500 } }; // m with all details, m to the furthest
-const PATIENCE = 3000; // frames to wait, once the trees stand, for the parked cars and the street furniture, which may have been left out
 const STEP = 4;       // m the camera may move before the nearest are chosen again
 const APART = 1.05;   // m from bike to bike
 const TAKEN = 0.75;   // of the places
@@ -50,7 +49,7 @@ export default {
     ctx.prepare(likeMesh(simple));
     const o = new THREE.Object3D();
     o.rotation.order = 'YXZ';
-    let shown = [], bikes = [], groups = null, job = null, quiet = 0, waited = 0, wait = 0;
+    let shown = [], bikes = [], groups = null, job = null, quiet = 0, wait = 0;
     const at = new THREE.Vector3(Infinity, 0, 0);
     ctx.waitFor('motorcycles', () => !groups);
 
@@ -121,8 +120,7 @@ export default {
       if (!groups) {
         if (!job) { // after the parked cars and the street furniture; posts.js sees new things a frame later
           if (ctx.treesComing) return; // however long they take, or bikes stand in them
-          const there = ((ctx.stats.parked || !ctx.traffic) && (ctx.stats.streetProps || !ctx.streetDetails)) || ++waited > PATIENCE;
-          quiet = there && ctx.postsIndexed !== false ? quiet + 1 : 0;
+          quiet = !ctx.carsComing && !ctx.streetDetails?.coming && ctx.postsIndexed !== false ? quiet + 1 : 0;
           if (quiet < 3) return;
           job = build();
         }

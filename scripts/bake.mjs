@@ -23,6 +23,14 @@ function warn(title, err) {
   console.error(start + err.message.replaceAll('\n', ' '));
 }
 
+/** What is not the same in two counts, in words. Only that: GitHub cuts a message off after 4096 characters. */
+function differences(was, is, name = '') {
+  if (JSON.stringify(was) === JSON.stringify(is)) return [];
+  if (Array.isArray(was) && Array.isArray(is)) return [`${name}: ${was.filter((v) => !is.includes(v))} became ${is.filter((v) => !was.includes(v))}`];
+  if (!was || !is || typeof was !== 'object' || typeof is !== 'object') return [`${name}: ${JSON.stringify(was)} became ${JSON.stringify(is)}`];
+  return [...new Set([...Object.keys(was), ...Object.keys(is)])].flatMap((key) => differences(was[key], is[key], `${name} ${key}`.trim()));
+}
+
 /** Opens the game and waits until the city is there. Returns what was worked out in it, as text, and what one can count. */
 async function city() {
   const browser = await pw.chromium.launch(); // one each: closing it ends a page that no longer answers
@@ -75,7 +83,7 @@ try {
     const finished = before.houses.filter((h) => h.group === group && (group === 'houses' || h.file)).length; // what is common to all squares has no file of its own
     if (finished && used !== finished) throw new Error(`${finished} ${group} are finished, and the game used ${used}`);
   }
-  if (after.counts !== before.counts) throw new Error(`another city came out:\n${before.counts}\n${after.counts}`);
+  if (after.counts !== before.counts) throw new Error(`another city came out: ${differences(JSON.parse(before.counts), JSON.parse(after.counts)).join('; ')}`);
 } catch (err) {
   warn('Not baked, the city takes longer to load', err);
   process.exitCode = 1;
