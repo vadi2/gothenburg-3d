@@ -79,10 +79,10 @@ export const LOOKS = {
   lorensShed: { style: LAMELLA, walls: ['#b7ab93'], brick: 1, plain: 1, dormers: 0, hall: 1, noPlant: 1, roof: 'gabled', pitch: 0.12, sheet: '#b9b5a4' },
   lorensGravel: { style: LAMELLA, walls: [PANEL], plain: 1, dormers: 0, hall: 4, shut: 1, roof: 'gabled', pitch: 0.58, sheet: '#565b5e', art: [
     { kind: 'ribbon', to: AVENYN, min: 12, panel: '#9d9080', foot: 4.2, a: 0.4, b: 15.6, at: [5.7, 8.95, 12.2], h: 1.75, every: 1.52, frame: '#aeb0ae', post: ['#a09c95', 1.52], blind: '#33489a', blinds: [[2, 3, 5], [2, 8, 10], [1, 3, 5], [1, 7, 8]] },
-    { kind: 'shops', to: AVENYN, min: 12, glass: 1, wall: '#6f6861', top: 4.2, frame: '#2d2f30', head: 2.8, stone: '#77736d', at: [[0.7, 3, 1], [3.7, 5.9, 1], [6.5, 7.9], [8.2, 9.6], [9.9, 11.2], [11.5, 12.6]] }, { kind: 'patch', to: AVENYN, min: 12, at: [[13.1, 15.8, -0.6, 3.1, '#8f9293', 0.08], [0, null, 13.3, 13.55, COPPER, 0.18]] }] },
+    { kind: 'shops', to: AVENYN, min: 12, wall: '#6f6861', top: 4.2, frame: '#2d2f30', head: 2.8, stone: '#77736d', at: [[0.7, 3, 1], [3.7, 5.9, 1], [6.5, 7.9], [8.2, 9.6], [9.9, 11.2], [11.5, 12.6]] }, { kind: 'patch', to: AVENYN, min: 12, at: [[13.1, 15.8, -0.6, 3.1, '#8f9293', 0.08], [0, null, 13.3, 13.55, COPPER, 0.18]] }] },
   lorensBand: { style: LAMELLA, walls: ['#aaa399'], plain: 1, hall: 4, shut: 1, roof: 'flat', cap: '#8f9296', deck: ['#97907f'], board: 0.3, art: [
     { kind: 'ribbon', to: AVENYN, min: 12, panel: '#aaa399', foot: 4.5, a: 0.7, b: 16.3, at: [6.6, 10.15, 13.7], h: 1.75, every: 1.12, frame: '#4a3f38', gap: 0.3 },
-    { kind: 'shops', to: AVENYN, min: 12, glass: 1, wall: '#6e7073', top: 4.4, frame: '#2b2d2f', head: 3, stone: '#4b4a4a', at: [[1.2, 2.6, 1], [6.2, 8.6], [8.9, 11.2], [11.5, 13.8]], band: [4.35, 4.55, COPPER] }] },
+    { kind: 'shops', to: AVENYN, min: 12, wall: '#6e7073', top: 4.4, frame: '#2b2d2f', head: 3, stone: '#4b4a4a', at: [[1.2, 2.6, 1], [6.2, 8.6], [8.9, 11.2], [11.5, 13.8]], band: [4.35, 4.55, COPPER] }] },
   lorensYellow: { style: LAMELLA, walls: [YELLOW], brick: 1, plain: 1, dormers: 0, hall: 6, roof: 'hipped', pitch: 0.5, sheet: '#8d9aa3', foot: [3.9, SLATE], art: [
     ...brick(SOUTH, along(75.1, [3.1, 13.6, 23.9]), along(75.1, [10.2, 16.8]), along(75.1, [6.9, 20])), ...brick(ROAD, [2.1, 12.5, 22.9, 29], [9.3, 15.8], [6, 19.2]),
     { kind: 'rows', to: AVENYN, near: [671.8, -882.5], min: 10, wall: YELLOW, brick: 1, foot: 3.9, frame: RUST, rows: [6.1, 9.1, 12.1, 15.2, 18.3].map((y) => ({ y, w: 1.4, h: 1.5, cross: 1, at: [2.2, 5.3, 8.4] })) },

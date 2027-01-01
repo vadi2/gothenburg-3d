@@ -47,7 +47,7 @@ const stone = (to, n, first, step, min = 10, less = [0, 0]) => [{ kind: 'rows', 
 export const LOOKS = {
   hamnCorner: old(CREAM, { hall: 3, art: from(1.4, [...corner(CANAL, 20, every(8, 1.65, 3.34), [2, 4, 5], [3]), ...corner([0.76, -0.64], 4, [2.1], [], [0]), ...corner(LANE, 40, every(13, 1.7, 3.34), [4, 9], [6], 0.4)]) }),
   hamnSixty: { style: LAMELLA, walls: ['#b9b3a4'], gable: BARE, ends: 0.355, roof: 'gabled', plain: 1, hall: 6, dormers: 0, lights: 0, sheet: COPPER, art: from(2, [
-    { kind: 'shops', to: CANAL, min: 20, wall: STRIP, top: 5, glass: 1, frame: '#55585a', head: 3.4, stone: GRANITE, band: [3.4, 3.6, '#8d7a60'], piers: { at: every(7, 0.3, 3.667), w: 0.55, hex: '#8b8a86' }, at: every(6, 0.6, 3.667).map((a, i) => [a, a + 3.07, i % 2]) },
+    { kind: 'shops', to: CANAL, min: 20, wall: STRIP, top: 5, frame: '#55585a', head: 3.4, stone: GRANITE, band: [3.4, 3.6, '#8d7a60'], piers: { at: every(7, 0.3, 3.667), w: 0.55, hex: '#8b8a86' }, at: every(6, 0.6, 3.667).map((a, i) => [a, a + 3.07, i % 2]) },
     { kind: 'rows', to: CANAL, min: 20, wall: '#cfcac0', foot: 5, frame: '#4a4c4b', rows: ROW.map((y) => ({ y, w: 1.05, h: 1.65, bars: 1, cross: 1, at: SIX })), ledges: [[17.3, 0.3, 0.3, '#8fb5a2']] },
     { kind: 'patch', to: CANAL, min: 20, at: [...every(13, -0.18, 1.882).map((u) => [Math.max(0, u), Math.min(22.6, u + 0.38), 5, 17.3, STRIP, 0.06]), ...[0, 1, 2].map((i) => boxed(SIX[i], 1)), ...[1, 2, 3, 4].map((k) => boxed(SIX[5], k))] },
     // The bare gable over the lower house on the corner.

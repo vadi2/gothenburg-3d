@@ -70,12 +70,12 @@ export const LOOKS = {
   drPink: stone('#d3a59d', 3, { ...foot('#b0afab', 0, 4), sheet: '#a0605f', roof: 'hipped', pitch: 0.3, eaves: 0.5, art: [pink(S, 22.9, 8, 13), pink(E, 14.4, 5, 8), { ...pink([0.9, -0.44], 3.44, 1, 1), min: 3 }] }),
   // No 25, a merchant's house of 1813: cream over grooved stone, round dormers in red sheet.
   drCream: stone('#e2ddd0', 2, { ...foot('#dcd6c8', 0, 4), ...mansard(RED, RED, 2.5), eaves: 0.45, art: [front(N, 19, 7, D25, D25_ROWS), front(W, 10.7, 4, D25, D25_ROWS), { ...front([-0.88, 0.47], 3.6, 1, D25, D25_ROWS), min: 3 },
-    { kind: 'shops', glass: 1, to: N, min: 18, wall: '#dcd6c8', grooves: '#bdb6a6', top: 4, frame: '#54373a', at: [[1, 3.6], [4.6, 7.2], [8.2, 9.6, 1], [10.6, 13.2], [14.2, 15.4, 1], [16, 18.2]] }, { kind: 'shops', glass: 1, to: W, min: 10, wall: '#dcd6c8', grooves: '#bdb6a6', top: 4, frame: '#54373a', at: [[0.9, 3], [3.9, 6], [7, 9.6]] },
+    { kind: 'shops', to: N, min: 18, wall: '#dcd6c8', grooves: '#bdb6a6', top: 4, frame: '#54373a', at: [[1, 3.6], [4.6, 7.2], [8.2, 9.6, 1], [10.6, 13.2], [14.2, 15.4, 1], [16, 18.2]] }, { kind: 'shops', to: W, min: 10, wall: '#dcd6c8', grooves: '#bdb6a6', top: 4, frame: '#54373a', at: [[0.9, 3], [3.9, 6], [7, 9.6]] },
     { ...dormers(N, RED, 2.7, { w: 1.25, h: 1.15, back: 0.5, arch: 0.4 }), min: 18 }, { ...dormers(W, RED, 2.7, { w: 1.25, h: 1.15, back: 0.5, arch: 0.4 }), min: 10 }] }),
   drPlain: stone('#c6bfb3', 3, { ...foot('#c6bfb3', 0, 4), sheet: RED, art: [front(N, 10.7, 4, D29, [[5.95, 1.15, 1.8], [8.2, 1.1, 1.35]])] }),
   // No 31: stucco of 1887, a small gable over each window of the first floor, thin iron columns between the shops.
   drGables: stone('#d8cfbd', 3, { ...foot('#d8cfbd', 0, 4), ...mansard(RED, RED, 2.5), eaves: 0.5, art: [front(N, 19.1, 8, D31, [[5.75, 1.15, 1.9, { head: 1, tips: 1 }], [8.55, 1.1, 1.6]]),
-    { kind: 'shops', glass: 1, to: N, min: 18, wall: '#d8cfbd', top: 3.75, frame: '#2f2b29', at: [[0.8, 4.4], [5, 8.4], [9, 10.4, 1], [11, 13.6], [14.2, 18.4]] }, dormers(N, RED, 2.4, { w: 1.15, h: 1.3, back: 0.5, min: 18 })] }),
+    { kind: 'shops', to: N, min: 18, wall: '#d8cfbd', top: 3.75, frame: '#2f2b29', at: [[0.8, 4.4], [5, 8.4], [9, 10.4, 1], [11, 13.6], [14.2, 18.4]] }, dormers(N, RED, 2.4, { w: 1.15, h: 1.3, back: 0.5, min: 18 })] }),
   // No 33, a savings bank of 1886: round arches below, tall ones between half columns above.
   drBank: stone('#e6e0d0', 3, { ...foot('#e6e0d0', 0, 4), blind: 1, sheet: '#7f8a8c', roof: 'flat', art: [
     front(N, 15.3, 6, D33, [[2.1, 1.3, 2, { at: even(15.3, 6).slice(0, 5), arch: 1, bars: 1, cross: 1 }], [5.7, 1.25, 1.9, { arch: 1 }], [9.05, 1.15, 1.45]]),

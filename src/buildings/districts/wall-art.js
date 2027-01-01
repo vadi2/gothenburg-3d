@@ -111,8 +111,8 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
   /** A piece that is seen from behind, `out` metres off the wall, its corners against the clock from there. */
   const back = (p, out) => { t.setNormal(-nx, 0, ny); for (const [u, y] of p) laid ? at(u, y, out, -u, y, L, eaves) : at(u, y, out); t.quad(); };
   const flat = (a, b, y0, y1, out) => quad([[a, y0], [b, y0], [b, y1], [a, y1]], out);
-  /** Glass as in an office window. */
-  const pane = (a, b, y0, y1, out, hex = '#3a4144') => { t.setColor(cap.set(hex)); t.setFac(MODERN, 200, 1, 0); front(); at(a, y0, out, 0.3, 0.6, 3, 3); at(b, y0, out, 2.7, 0.6, 3, 3); at(b, y1, out, 2.7, 2.4, 3, 3); at(a, y1, out, 0.3, 2.4, 3, 3); t.quad(); };
+  /** Glass as in an office window, or as in a shop's with `seed` SHOP_PANE. */
+  const pane = (a, b, y0, y1, out, hex = '#3a4144', seed = 200) => { t.setColor(cap.set(hex)); t.setFac(MODERN, seed, 1, 0); front(); at(a, y0, out, 0.3, 0.6, 3, 3); at(b, y0, out, 2.7, 0.6, 3, 3); at(b, y1, out, 2.7, 2.4, 3, 3); at(a, y1, out, 0.3, 2.4, 3, 3); t.quad(); };
   /** The same at the side of a box that ends at `u`, from `from` to `out` metres off the wall; `s`: 1 for its far side, -1 for the near one. */
   const cheek = (u, s, y0, y1, from, out, hex = '#3a4144') => {
     const v = u + 0.02 * s, [p, q] = s < 0 ? [from, out] : [out, from];

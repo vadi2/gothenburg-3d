@@ -6,6 +6,8 @@ export const FLOOR = 3.1;
 export const CELLAR = 1.175, BARE = 2.475;
 
 // Styles understood by the shader.
+/** `seed` of a shop's pane, 3 x 3 m in the numbers of its wall, see `pane` in districts/wall-art.js: no blinds, and lit every evening. */
+export const SHOP_PANE = 201;
 export const PLAIN = 0, LANDSHOVDING = 1, STONE = 2, LAMELLA = 3, WOOD = 4, MODERN = 5, INDUSTRY = 6, CHURCH = 7;
 export const FRESH = 8; // to the shader only: a block of flats of after 2000, LAMELLA with taller windows in thin dark frames
 export const ROOF_TILE = 10, ROOF_METAL = 11, ROOF_FLAT = 12, ROOF_GLASS = 13, SEATS = 14, DORMER_FRONT = 15;
