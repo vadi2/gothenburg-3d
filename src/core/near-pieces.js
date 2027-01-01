@@ -35,6 +35,12 @@ async function read(file) {
   return new Promise((resolve, reject) => { asked.set(++ids, { file, resolve, reject }); worker.postMessage({ id: ids, bytes }, [bytes]); });
 }
 
+/** Takes the nearest out of a list of { far() }: it, and how far away it is. */
+function nearest(list) {
+  const away = list.map((one) => one.far()), i = away.indexOf(Math.min(...away));
+  return [list.splice(i, 1)[0], away[i]];
+}
+
 let busy = 0;
 const queue = []; // { far: how far away the house is now, goes: from where on nobody wants it any more, start }
 /** read() for a house, when it is its turn: the nearest comes first, also of those that are asked for in the same frame. null: the rider has gone elsewhere meanwhile. */
@@ -44,7 +50,7 @@ async function readInTurn(file, { far, goes }) {
 }
 function next() {
   while (busy < AT_ONCE && queue.length) {
-    const away = queue.map((one) => one.far()), i = away.indexOf(Math.min(...away)), [{ goes, start }] = queue.splice(i, 1), wanted = away[i] <= goes;
+    const [{ goes, start }, away] = nearest(queue), wanted = away <= goes;
     if (wanted) busy++;
     start(wanted);
   }
@@ -153,8 +159,5 @@ export async function keepTiles(group, shapes, keys, common) {
   globalThis.__keepHouse({ group, file: null, about: await zipped({ i: 'common', ...common }) });
 }
 /** The nearest that has come and waits for its arrive(), or undefined. */
-export function nextArrived() {
-  const away = arrived.map((one) => one.far());
-  return arrived.splice(away.indexOf(Math.min(...away)), 1)[0]?.piece;
-}
+export const nextArrived = () => nearest(arrived)[0]?.piece;
 export const someArrived = () => arrived.length > 0;

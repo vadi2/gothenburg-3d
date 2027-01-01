@@ -278,10 +278,12 @@ function meshOf(THREE, name, geometry, material) {
 /** The materials, by the names of the meshes. */
 function looksOf(ctx) {
   const { THREE } = ctx, over = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }; // the streets have twice as much
-  const courts = [courtMaterial(ctx, 1), courtMaterial(ctx, 2)], covered = (photo) => ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), photo); // the second for what lies on the first
+  const covered = (photo) => ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), photo);
+  const boards = boardLook(ctx, new THREE.MeshLambertMaterial({ vertexColors: true })), gravel = covered('gravel'); // before the courts: of two that lie equally high, the one made last is seen
+  const courts = [courtMaterial(ctx, 1), courtMaterial(ctx, 2)]; // the second for what lies on the first
   const looks = {
     'far-yards-asphalt': Object.assign(streetMaterial(THREE), over), 'far-yards-courts': courts[0], 'far-yards-ballast': courts[0], 'far-yards-rings': courts[1],
-    'far-yards-paving': covered('granite-slabs'), 'far-yards-gravel': covered('gravel'), 'far-yards-lawns': covered('lawn'), [THINGS]: boardLook(ctx, new THREE.MeshLambertMaterial({ vertexColors: true })),
+    'far-yards-paving': covered('granite-slabs'), 'far-yards-gravel': gravel, 'far-yards-lawns': covered('lawn'), [THINGS]: boards,
   };
   for (const i of PATTERN.keys()) {
     const plain = new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2 - i, polygonOffsetUnits: -4 - 2 * i });
