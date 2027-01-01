@@ -12,11 +12,13 @@
 //  8. Finely modelled houses far away are drawn in a coarse version (far-models.js).
 //  9. What is tall stays in view beyond the fog (tall-fog.js).
 // 10. The fine shapes of our landmark houses are in memory only while the rider is near (near-pieces.js).
+// 11. The matrices of instances that stand still are kept in less memory (slim-instances.js).
 // Feature code keeps its own mesh: tiles are children of it that read its material and shadow flags live.
 // If a feature later rewrites instance matrices/colours/count or swaps the geometry, the mesh is un-tiled.
 //
 // Opt out per mesh with `mesh.userData.noTile = true`. InstancedMeshes with per-instance geometry attributes
 // are left alone, as they may be moved by a shader. `userData.maxDist` (m) hides a mesh beyond that distance.
+// `userData.onCard = true` besides noTile: it never changes, and nobody reads its numbers while riding. Only the graphics card keeps them (one-copy.js).
 // `?perf=off` disables everything, for A/B measurements.
 import * as THREE from 'three';
 import { installSunShadow, swapSun } from './sun-shadow.js';
@@ -30,6 +32,7 @@ import { LINGER, late, nextArrived, someArrived } from './near-pieces.js';
 import { oneCopy } from './one-copy.js';
 import { packed, shared, toAttribute } from './pack-geometry.js';
 import { CODED, LAID } from './ribbons.js';
+import { makeWhenRead, slimInstances } from './slim-instances.js';
 import { HANDOVER, SIGHT, markTall } from './tall-fog.js';
 
 const TILE = 250;            // m, instances (merged geometry: tile-split.js)
@@ -52,7 +55,7 @@ export function prepareScene(ctx) {
 }
 
 export function optimiseScene(ctx, warm) {
-  const stats = { tiledMeshes: 0, tiles: 0, untiled: 0, compacted: 0, farModels: 0 };
+  const stats = { tiledMeshes: 0, tiles: 0, untiled: 0, compacted: 0, farModels: 0, slimmed: 0 };
   ctx.stats.perf = stats;
   if (off()) return;
   const { scene, camera, renderer } = ctx;
@@ -100,6 +103,10 @@ export function optimiseScene(ctx, warm) {
   let standing = false, preparing = false, idle = 0; // the start is over; a landing is being prepared; frames of the start without anything to fold
   const once = renderer.isWebGLRenderer ? oneCopy(renderer.getContext()) : null; // our WebGPU renderer reads the arrays, for its rays
   if (once) ctx.whenBuilt(() => { for (const { mesh } of tiled) delete mesh.geometry.userData.tiles; once.again(); }); // the squares have the lists themselves
+  const slims = !!renderer.isWebGLRenderer; // the other reads the arrays, for its rays
+  /** See slim-instances.js. */
+  const slim = (mesh) => { const rows = slimInstances(mesh); stats.slimmed += rows.saved; return rows; };
+  const slimIfStill = (mesh) => { if (slims && ctx.loading.active && mesh.isInstancedMesh && mesh.frustumCulled && isStatic(mesh)) slim(mesh); }; // what is never culled is refilled round the rider
   function adopt(mesh) {
     const { active } = ctx.loading; // what comes while riding is little, and goes again: not worth making a frame longer
     if (active) { pack(mesh); if (!mesh.userData.read) once?.keep(mesh.geometry); }
@@ -111,7 +118,7 @@ export function optimiseScene(ctx, warm) {
       stats.compacted++;
       return;
     }
-    const entry = !mesh.isMesh ? null : mesh.isInstancedMesh ? tileInstances(mesh, minPixels) : tileGeometry(mesh);
+    const entry = !mesh.isMesh ? null : mesh.isInstancedMesh ? tileInstances(mesh, minPixels, slims && active ? slim : null) : tileGeometry(mesh);
     if (entry) {
       entry.mask = mesh.layers.mask;
       mesh.layers.mask = 0; // hides only the original; children are still visited
@@ -143,6 +150,16 @@ export function optimiseScene(ctx, warm) {
         if (!still && !farVersion && maxDist === Infinity) unmeasured.push(c);
       }
     }
+    if (!entry) slimIfStill(mesh); // last: what is above reads its matrices
+  }
+  /** For userData.onCard. What is only seen from nearby (maxDist) waits folded, as houses do. All else goes to the card with the first picture, which is behind the loading screen, also what lies behind the camera. */
+  function handOver(mesh) {
+    const { geometry } = mesh, { maxDist } = mesh.userData;
+    if (!geometry.boundingSphere) geometry.computeBoundingSphere(); // later it would ask the card for the numbers
+    once.keep(geometry, maxDist !== undefined);
+    if (maxDist !== undefined) { culled.push({ object: mesh, sphere: geometry.boundingSphere, maxDist, mask: mesh.layers.mask }); return; }
+    mesh.frustumCulled = false;
+    mesh.onAfterRender = () => { mesh.frustumCulled = true; delete mesh.onAfterRender; };
   }
   const made = []; // [family, its far versions]: from the worker, not yet in the scene
   /** Has the far versions of all in `fine` made. */
@@ -210,10 +227,12 @@ export function optimiseScene(ctx, warm) {
       hidden.touch(o);
       warm.add(o, starting || SHADOW_ONLY.includes(o.layers.mask));
       if (o.isSkinnedMesh || o.isBatchedMesh) return;
-      if (!o.userData.noTile) found.push(o); else if (ctx.loading.active && !o.isInstancedMesh) pack(o);
+      if (!o.userData.noTile) found.push(o);
+      else if (o.isInstancedMesh) slimIfStill(o);
+      else if (ctx.loading.active) { pack(o); if (once && o.userData.onCard) handOver(o); }
     });
     for (const o of found) { o.updateWorldMatrix(true, false); adopt(o); }
-    if (!found.length) return false;
+    if (!found.length && culled.length === before) return false;
     for (let i = before; i < culled.length; i++) hidden.watch(culled[i].object.parent);
     for (const root of [scene, ...roots]) if (root.children.length >= MANY) hidden.watch(root);
     return true;
@@ -433,7 +452,8 @@ function tileGeometry(mesh) {
   return { mesh, tiles, same: () => mesh.geometry === g };
 }
 
-function tileInstances(mesh, minPixels) {
+/** slim: keeps the matrices and colours of a tile in less memory, or null. Those of the original are then put together from its tiles, if somebody does ask for them. */
+function tileInstances(mesh, minPixels, slim) {
   const g = mesh.geometry, im = mesh.instanceMatrix, ic = mesh.instanceColor, n = mesh.count;
   if (n < MIN_INSTANCES && ((g.index ?? g.attributes.position).count / 3) * n < MIN_TRIS) return null;
   if (!mesh.frustumCulled || mesh.morphTexture || !usesFog(mesh)) return null;
@@ -447,7 +467,7 @@ function tileInstances(mesh, minPixels) {
   const size = apparentSize(g);
   const reach = g.boundingSphere.center.length() + g.boundingSphere.radius;
 
-  const m = im.array, tiles = [], v = new THREE.Vector3(), mat = new THREE.Matrix4();
+  const m = im.array, tiles = [], orders = [], v = new THREE.Vector3(), mat = new THREE.Matrix4();
   for (const list of bucket(n, (i) => m[16 * i + 12], (i) => m[16 * i + 14], TILE)) {
     const t = new THREE.InstancedMesh(g, mesh.material, list.length);
     const box = new THREE.Box3();
@@ -466,13 +486,33 @@ function tileInstances(mesh, minPixels) {
     t.boundingBox = box.expandByScalar(reach * scale);
     t.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
     tiles.push({ object: t, sphere: t.boundingSphere, maxDist: (size * scale * PX) / minPixels });
+    orders.push(list);
   }
-  const mv = im.version, cv = ic?.version;
-  return {
-    mesh, tiles,
-    same: () => mesh.geometry === g && mesh.count === n && mesh.instanceMatrix === im && im.version === mv
-      && mesh.instanceColor === ic && ic?.version === cv,
-  };
+  if (slim) gatherWhenRead(mesh, tiles.map(({ object }) => slim(object)), orders);
+  return { mesh, tiles, same: unchanged(mesh) };
+}
+
+/** Apart from tileInstances(): what it returns keeps in memory whatever stands around it, there all matrices. */
+function unchanged(mesh) {
+  const { geometry: g, count: n, instanceMatrix: im, instanceColor: ic } = mesh, mv = im.version, cv = ic?.version;
+  return () => mesh.geometry === g && mesh.count === n && mesh.instanceMatrix === im && im.version === mv
+    && mesh.instanceColor === ic && ic?.version === cv;
+}
+
+/** rows: of each tile, from slimInstances(); orders: which instances it has. */
+function gatherWhenRead({ count, instanceMatrix, instanceColor }, rows, orders) {
+  const places = new (count > 65536 ? Uint32Array : Uint16Array)(count), starts = [];
+  let at = 0;
+  for (const list of orders) { starts.push(at); places.set(list, at); at += list.length; }
+  for (const [name, a] of [['matrix', instanceMatrix], ['colour', instanceColor]]) {
+    if (!a || a.count !== count) continue; // those left over are in no tile
+    const Type = a.array.constructor, { length } = a.array;
+    makeWhenRead(a, () => {
+      const all = new Type(length);
+      rows.forEach((r, i) => r[name].put(all, places, starts[i]));
+      return all;
+    });
+  }
 }
 
 /** Fewer pixels while the graphics card cannot keep up: sharpness.js decides, from the frame rate and the time our own code takes. */
