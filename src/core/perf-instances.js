@@ -2,6 +2,7 @@
 // so three.js would draw every instance in every pass. Each such mesh is hidden and drawn through three compact
 // copies instead: one with the instances in view, and one per shadow cascade with those that can cast into it.
 // The feature keeps writing to its own mesh; matrices, colours and per-instance attributes are copied every frame.
+// `userData.elastic = true`: it may give its mesh larger or smaller arrays for these at any time.
 import * as THREE from 'three';
 
 /** Render layer of objects that exist only to cast shadows. */
@@ -58,13 +59,13 @@ export function canCompact(mesh) {
  * Returns {view(camera), cascade(i, frustum), restore()}.
  */
 export function compactInstances(mesh, mirror, { pixels, px }) {
-  const g = mesh.geometry, matrix = mesh.instanceMatrix, capacity = matrix.count, mask = mesh.layers.mask, layer = mesh.userData.moves ? MOVING_LAYER : SHADOW_LAYER;
+  const g = mesh.geometry, matrix = mesh.instanceMatrix, { elastic } = mesh.userData, mask = mesh.layers.mask, layer = mesh.userData.moves ? MOVING_LAYER : SHADOW_LAYER;
   if (!g.boundingSphere) g.computeBoundingSphere();
-  const names = instanced(g), attributes = names.map((k) => g.attributes[k]), all = Object.entries(g.attributes);
+  const names = instanced(g), all = Object.entries(g.attributes).filter(([k]) => !elastic || !names.includes(k));
   // A shader that reads per-instance values may swing parts (legs, wheels) a little outside the resting shape.
   const reach = (g.boundingSphere.center.length() + g.boundingSphere.radius) * (names.length ? 1.15 : 1), size = apparentSize(g);
 
-  const first = Math.min(ROOM, capacity);
+  const first = Math.min(ROOM, matrix.count);
   const copy = (shadow) => {
     const m = new THREE.InstancedMesh(names.length ? ownInstances(g, names, first) : g, mesh.material, first);
     mirror(m, mesh);
@@ -84,14 +85,14 @@ export function compactInstances(mesh, mirror, { pixels, px }) {
   function pairsOf(out) {
     const col = mesh.instanceColor;
     if (col && !out.instanceColor) out.instanceColor = roomFor(col, out.instanceMatrix.count);
-    const pairs = names.map((k, j) => [attributes[j], out.geometry.attributes[k]]);
+    const pairs = names.map((k) => [g.attributes[k], out.geometry.attributes[k]]);
     if (col) pairs.push([col, out.instanceColor]);
-    copied.set(out, { col, pairs });
+    copied.set(out, { col, pairs, of: mesh.instanceMatrix });
     return pairs;
   }
   /** Room for twice as many, with what is in it already. */
   function grow(out) {
-    const room = Math.min(capacity, 2 * out.instanceMatrix.count), larger = (a) => { const b = roomFor(a, room); b.array.set(a.array); return b; };
+    const room = Math.min(mesh.instanceMatrix.count, 2 * out.instanceMatrix.count), larger = (a) => { const b = roomFor(a, room); b.array.set(a.array); return b; };
     out.dispose(); // the old matrices and colours on the graphics card; the browser clears away the few others
     out.instanceMatrix = larger(out.instanceMatrix);
     if (out.instanceColor) out.instanceColor = larger(out.instanceColor);
@@ -107,8 +108,8 @@ export function compactInstances(mesh, mirror, { pixels, px }) {
   };
 
   function fill(out, frustum, eye, minSize) {
-    const src = matrix.array, known = copied.get(out);
-    let dst = out.instanceMatrix.array, pairs = known && known.col === mesh.instanceColor ? known.pairs : pairsOf(out);
+    const src = mesh.instanceMatrix.array, known = copied.get(out);
+    let dst = out.instanceMatrix.array, pairs = known && known.col === mesh.instanceColor && known.of === mesh.instanceMatrix ? known.pairs : pairsOf(out);
     // Tens of thousands of instances a frame: plain numbers, or every one of them leaves garbage behind.
     const m = world.elements, { center } = sphere, ex = eye ? eye.x : 0, ey = eye ? eye.y : 0, ez = eye ? eye.z : 0;
     let n = 0;
@@ -140,7 +141,7 @@ export function compactInstances(mesh, mirror, { pixels, px }) {
 
   return {
     mesh,
-    same: () => mesh.geometry === g && mesh.instanceMatrix === matrix && all.every(([k, a]) => g.attributes[k] === a),
+    same: () => mesh.geometry === g && (elastic || mesh.instanceMatrix === matrix) && all.every(([k, a]) => g.attributes[k] === a),
     view(camera) {
       if (mesh.userData.shadowOnly) { inView.visible = false; return; } // something else stands in for it in the picture
       viewFrustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));

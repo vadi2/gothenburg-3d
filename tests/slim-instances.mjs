@@ -1,5 +1,7 @@
-// The matrices of what stands still, kept in less memory (src/core/slim-instances.js): the same numbers come back, whoever asks, and what somebody writes counts. Without a browser.
+// The matrices of what stands still, kept in less memory (src/core/slim-instances.js, src/features/trees/places.js): the same numbers come back, whoever asks, and what somebody writes counts. Without a browser.
 import * as THREE from 'three';
+import { placesOf, putTrees } from '../src/features/trees/places.js';
+import { compactInstances } from '../src/core/perf-instances.js';
 import { makeWhenRead, packRows, slimInstances } from '../src/core/slim-instances.js';
 
 let failed = 0;
@@ -59,6 +61,28 @@ const asked = (a) => !Object.getOwnPropertyDescriptor(a, 'array').get;
   check('its instances can be put anywhere', Array.from({ length: N }, (_, i) => i).every((i) => turnedRound[16 * (N - 1 - i) + 12] === all[16 * i + 12] && turnedRound[16 * (N - 1 - i)] === all[16 * i]) && colour.put(new Float32Array(3 * N), places, 9)[3 * (N - 1)] === colours[0]);
   mesh.setMatrixAt(3, m.makeTranslation(1, 2, 3)); mesh.instanceMatrix.needsUpdate = true;
   check('one instance can still be moved, and the others stay', mesh.instanceMatrix.array[16 * 3 + 12] === 1 && mesh.instanceMatrix.array[16 * 4 + 12] === all[16 * 4 + 12]);
+}
+
+// ---------- Trees
+for (const flat of [false, true]) {
+  const all = matrices((p, i) => { turned(p, i); const w = rand(0.5, 2); p.scale.set(w, rand(0.5, 2), flat && i % 3 ? w * 0.4 : w); }), places = placesOf(all), to = new Float32Array(16 * (N + 5));
+  putTrees(places, 0, N, to, 5);
+  check(`${flat ? 'clipped trees' : 'trees'} keep their matrices`, same(to.subarray(80), all) && same(putTrees(places, 7, 2, new Float32Array(32), 0), all.subarray(112, 144)), `${places.step} numbers each`);
+}
+{
+  const geometry = new THREE.BoxGeometry(), kinds = (n) => geometry.setAttribute('iKind', new THREE.InstancedBufferAttribute(Float32Array.from({ length: 2 * n }, (_, i) => i), 2).setUsage(THREE.DynamicDrawUsage));
+  const rooms = (n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(16 * n), 16).setUsage(THREE.DynamicDrawUsage); for (let i = 0; i < n; i++) at.makeTranslation((i % 50) - 25, 0, -10 - Math.floor(i / 50)).toArray(a.array, 16 * i); return a; };
+  const at = new THREE.Matrix4(), mesh = new THREE.InstancedMesh(geometry, new THREE.MeshBasicMaterial(), 0), camera = new THREE.PerspectiveCamera(170, 1, 0.1, 5000);
+  kinds(1024); mesh.instanceMatrix = rooms(1024); mesh.userData.elastic = true;
+  camera.updateMatrixWorld();
+  const compact = compactInstances(mesh, () => {}, { pixels: 1, px: 600 }), [view] = mesh.children;
+  for (const n of [800, 4000, 30, 1500]) {
+    kinds(n); mesh.instanceMatrix = rooms(n); mesh.count = n;
+    const still = compact.same();
+    compact.view(camera);
+    const kind = view.geometry.attributes.iKind;
+    check(`arrays for ${n} in place of the old ones: the copy has just these`, still && view.count === n && Array.from({ length: n }, (_, i) => i).every((i) => kind.getX(i) === 2 * i && view.instanceMatrix.array[16 * i + 12] === (i % 50) - 25));
+  }
 }
 
 // ---------- A city full of them

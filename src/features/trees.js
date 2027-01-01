@@ -23,6 +23,7 @@ import { lighten } from '../core/light-rows.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
 import { BIRCH, BIRCHES, LIMB, LINDEN, SPRUCE, TOP, CARD_MIDDLE, closeGeometry, FORKED, FULL, growWood, IS_STEMLESS, LEAF, NAMES, OVAL, PINE, shapeOf, SHAPE_OF, SPECIES, STEM_LINE, STEMLESS, WOODLAND } from './trees/close-up.js';
+import { placesOf, putTrees } from './trees/places.js';
 import { singleTrees } from './trees/singles.js';
 import { plantVerges } from './trees/verges.js';
 import { onPaddock } from '../yards/karralund-paddocks.js';
@@ -130,7 +131,7 @@ export default {
       const tiles = yield* buildTiles(ctx, trees);
       const shapes = yield* buildShapes(ctx.THREE, DETAIL[ctx.quality].close);
       const tileOf = tileMaker(ctx), again = createMeshes(ctx, tiles, trees.length, photo, shapes, tileOf);
-      ctx.plantTile = (list) => { tiles.push(tileOf(list)); again(); }; // later, for trees/out-there.js
+      ctx.plantTile = (list) => { tiles.push(slimTile(tileOf(list))); again(); }; // later, for trees/out-there.js
       yield;
       const list = trees.filter((t) => t.form !== STEMLESS); // for the others a tree is a trunk
       ctx.stats.trees = list.length;
@@ -677,8 +678,14 @@ function* buildTiles(ctx, trees) {
     if (i % 4000 === 3999) yield; // there are 170,000
   }
   const tiles = [], tileOf = tileMaker(ctx);
-  for (const list of groups.values()) { tiles.push(tileOf(list)); yield; }
+  for (const list of groups.values()) { tiles.push(slimTile(tileOf(list))); yield; }
   return tiles;
+}
+
+/** The same with places.js in place of its matrices. Only the WebGPU renderer asks for these, near the rider. */
+function slimTile({ n, mat, kind, box }) {
+  let all = null;
+  return { n, ...placesOf(mat), kind, box, get mat() { return (all ??= putTrees(this, 0, n, new Float32Array(16 * n), 0)); } };
 }
 
 /** Gives a function that turns trees standing close together into one tile. */
@@ -914,28 +921,46 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   const [closeMaterial, closeDepth] = materials('close', { side: THREE.DoubleSide }), [cardMaterial] = materials('card'), [aboveMaterial] = materials('above'), [awayMaterial] = materials('away');
   const [nearMaterial, nearDepth] = materials('near'), [farMaterial, farDepth] = materials('far');
 
-  function lod(name, geo, material, capacity) {
-    const kind = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 2), 2).setUsage(THREE.DynamicDrawUsage);
+  const ROOM = 1024, LOOKS = 40; // trees; choices between which the camera has gone some 100 m or has looked all around
+  /** elastic: room only for as many as reserve() asks for. Nearly all trees of the city are in view from high up, and a tenth from a street; each has 72 bytes here and as many on the graphics card. */
+  function lod(name, geo, material, capacity, elastic = false) {
+    let has = elastic ? Math.min(ROOM, capacity) : capacity, most = 0, looks = 0;
+    const kinds = (room) => new THREE.InstancedBufferAttribute(new Float32Array(room * 2), 2).setUsage(THREE.DynamicDrawUsage);
+    let kind = kinds(has);
     geo.setAttribute('iKind', kind);
-    const mesh = new THREE.InstancedMesh(geo, material, capacity);
+    const mesh = new THREE.InstancedMesh(geo, material, has);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.name = name;
     mesh.count = 0;
+    mesh.userData.elastic = elastic; // see perf-instances.js
     mesh.frustumCulled = false; // culled per tile below
     scene.add(mesh);
     return {
       mesh,
       reset() { mesh.count = 0; },
+      /** n trees will be pushed, after a reset(). Gives room back that has not been used for a while. */
+      reserve(n) {
+        if (!elastic) return;
+        most = Math.max(most, n);
+        const spare = ++looks >= LOOKS && has > 3 * most + ROOM;
+        if (n > has || spare) {
+          has = Math.min(capacity, Math.ceil(most * 1.25) + ROOM);
+          mesh.dispose(); // the matrices on the graphics card; the browser clears away the kinds
+          mesh.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(has * 16), 16).setUsage(THREE.DynamicDrawUsage);
+          geo.setAttribute('iKind', kind = kinds(has));
+        }
+        if (looks >= LOOKS) looks = most = 0;
+      },
       push(t, share = 1) {
-        const n = Math.min(Math.ceil(t.n * share), capacity - mesh.count);
-        mesh.instanceMatrix.array.set(n < t.n ? t.mat.subarray(0, n * 16) : t.mat, mesh.count * 16);
+        const n = Math.min(Math.ceil(t.n * share), has - mesh.count);
+        putTrees(t, 0, n, mesh.instanceMatrix.array, mesh.count);
         kind.array.set(n < t.n ? t.kind.subarray(0, n * 2) : t.kind, mesh.count * 2);
         mesh.count += n;
       },
       /** A single tree of a tile. */
       add(t, i) {
-        if (mesh.count === capacity) return;
-        mesh.instanceMatrix.array.set(t.mat.subarray(i * 16, i * 16 + 16), mesh.count * 16);
+        if (mesh.count === has) return;
+        putTrees(t, i, 1, mesh.instanceMatrix.array, mesh.count);
         kind.array.set(t.kind.subarray(i * 2, i * 2 + 2), mesh.count++ * 2);
       },
       commit() {
@@ -948,11 +973,11 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
     };
   }
 
-  const near = lod('trees-near', shapes.near, nearMaterial, Math.min(total, room));
+  const elastic = !!ctx.renderer.isWebGLRenderer, near = lod('trees-near', shapes.near, nearMaterial, Math.min(total, room));
   near.mesh.castShadow = true; // not receiveShadow: barely visible on foliage, and a third of the cost of near trees
   near.mesh.customDepthMaterial = nearDepth;
   near.mesh.userData.tiles = tiles; // every tree of the city, for the rays of the WebGPU renderer (webgpu/scene/casters/trees.js)
-  const far = lod('trees-far', shapes.far, farMaterial, total); // seen until the pictures are here
+  const far = lod('trees-far', shapes.far, farMaterial, total, elastic); // seen until the pictures are here
   far.mesh.castShadow = false; // from the air it does, see below
   far.mesh.customDepthMaterial = farDepth;
   const close = !CLOSE ? [] : SPECIES.map((_, shape) => {
@@ -965,7 +990,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   // Trees fill more of the picture than anything else that comes late, so none of their jobs waits in the queue.
   if (CLOSE) ctx.later('lime-wood', async ({ model }) => growWood(THREE, close[LINDEN].mesh.geometry, LINDEN, await model('models/lime-wood.glb')), { standard: true, first: true });
 
-  const cards = lod('trees-cards', shapes.card, cardMaterial, Math.min(total, room * 2)), over = lod('trees-above', shapes.above, aboveMaterial, total);
+  const cards = lod('trees-cards', shapes.card, cardMaterial, Math.min(total, room * 2)), over = lod('trees-above', shapes.above, aboveMaterial, total, elastic);
   over.mesh.userData.noTile = true; // select() picks and thins these: perf.js would leave out small trees far away once more, and go through all of them in every frame
 
   for (const { mesh } of [near, far, cards, over, ...close]) ctx.prepare(mesh, true);
@@ -982,6 +1007,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
     geometry.boundingSphere = shapes.above.boundingSphere;
     mesh.instanceMatrix = new THREE.InstancedBufferAttribute(mat, 16);
     mesh.count = n;
+    mesh.userData.still = true; // see perf.js
     return mesh;
   };
 
@@ -1004,7 +1030,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
     // From the air also those of which only the shadow can be seen.
     const { position: from, target: { position: to } } = ctx.sun, aerial = far.mesh.castShadow;
     fall.subVectors(to, from).setY(0).multiplyScalar(TALLEST / Math.max(1, from.y - to.y)).clampLength(0, 100);
-    const around = [], flats = [], overs = [];
+    const around = [], flats = [], overs = [], fars = [];
     near.reset(); far.reset(); cards.reset(); over.reset(); for (const c of close) c.reset();
     const height = camera.position.y - ctx.heightAt(camera.position.x, camera.position.z);
     level = height < UPRIGHT;
@@ -1020,16 +1046,15 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
       if (d > 30 && !frustum.intersectsBox(aerial ? shaded.copy(t.box).union(shadow.copy(t.box).translate(fall)) : t.box)) continue;
       if (d < NEAR) near.push(t, d > 50 ? behind : 1);
       if (d < reach) for (let i = 0; i < t.n; i++) {
-        const m = i * 16;
-        const away = Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 13] + 5 - camera.position.y, t.mat[m + 14] - camera.position.z);
+        const m = i * t.step, away = Math.hypot(t.at[m] - camera.position.x, t.at[m + 1] + 5 - camera.position.y, t.at[m + 2] - camera.position.z);
         if (away < reach) around.push([away, t, i]);
       }
       const share = Math.min(hazy(d), (height < LOW && thin.find(([m]) => d > m)?.[1]) || 1) * behind * (height < LOW ? 1 - THREE.MathUtils.smoothstep(d, 0.75 * seen, seen) : 1);
       if (upright && d < CARDS) {
-        for (let i = 0, m = 0, n = d > 50 ? t.n * behind : t.n; i < n; i++, m += 16) flats.push([Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 14] - camera.position.z), t, i]);
+        for (let i = 0, m = 0, n = d > 50 ? t.n * behind : t.n; i < n; i++, m += t.step) flats.push([Math.hypot(t.at[m] - camera.position.x, t.at[m + 2] - camera.position.z), t, i]);
       }
       if (loaded && (aloft || d >= CARDS)) overs.push([d, t, d > 50 ? share : 1]);
-      if (d >= NEAR && d <= seen && (aerial || shown.value < 1)) far.push(t, share);
+      if (d >= NEAR && d <= seen && (aerial || shown.value < 1)) fars.push([d, t, share]);
     }
     // Front to back, so that crowns behind crowns cost little.
     around.sort((a, b) => a[0] - b[0]);
@@ -1037,7 +1062,10 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
     flats.sort((a, b) => a[0] - b[0]);
     for (const [, t, i] of flats) cards.add(t, i);
     overs.sort((a, b) => a[0] - b[0]);
-    for (const [, t, share] of overs) over.push(t, share);
+    for (const [lod, list] of [[far, fars], [over, overs]]) {
+      lod.reserve(list.reduce((n, [, t, share]) => n + Math.ceil(t.n * share), 0));
+      for (const [, t, share] of list) lod.push(t, share);
+    }
     near.mesh.userData.shadowOnly = far.mesh.userData.shadowOnly = shown.value >= 1; // see perf-instances.js
     near.commit(); far.commit(); cards.commit(); over.commit(); for (const c of close) c.commit();
     ctx.stats.treesNear = near.mesh.count;
