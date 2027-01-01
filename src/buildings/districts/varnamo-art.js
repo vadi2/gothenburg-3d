@@ -36,9 +36,10 @@ export const VARNAMO = {
     let u = 0;
     for (const [a, b, door] of at) {
       lay(u, a, foot, head); u = b;
-      if (!door) { paint(stone); flat(a, b, foot, 0.45, 0.07); }
-      pane(a + 0.05, b - 0.05, door ? foot : 0.5, head - 0.05, 0.065, undefined, SHOP_PANE); // in from the edge of the frame, or its light shows beside it
-      paint(frame); const y0 = door ? 0 : 0.45, n = Math.max(1, Math.round((b - a) / 1.9)); for (const y of [y0, head - 0.12]) flat(a, b, y, y + 0.12, 0.09);
+      const y0 = door ? 0 : 0.45;
+      paint(stone); flat(a, b, foot, y0, 0.07);
+      pane(a + 0.05, b - 0.05, y0 + 0.05, head - 0.05, 0.065, undefined, SHOP_PANE); // in from the edge of the frame, or its light shows beside it
+      paint(frame); const n = Math.max(1, Math.round((b - a) / 1.9)); for (const y of [y0, head - 0.12]) flat(a, b, y, y + 0.12, 0.09);
       for (let i = 0; i <= n; i++) { const x = Math.min(b - 0.1, a + ((b - a) * i) / n); flat(x, x + 0.1, y0, head, 0.09); }
       if (awning) { paint(awning); box(a - 0.1, b + 0.1, head - 0.28, head, 0.5, 0.05); }
     }
