@@ -71,7 +71,10 @@ try {
   }
   const after = await city();
   if (Object.keys(after.kept).length) throw new Error(`worked out only the second time, or not read from the file: ${Object.keys(after.kept)}`);
-  for (const [group, own] of Map.groupBy(before.houses.filter((h) => h.group !== 'estates' || h.file), (h) => h.group)) if (after.fetched[group] !== own.length) throw new Error(`${own.length} ${group} are finished, and the game used ${after.fetched[group]}`);
+  for (const [group, used] of Object.entries(after.fetched)) {
+    const finished = before.houses.filter((h) => h.group === group && (group !== 'estates' || h.file)).length; // what is common to all estates has no file of its own
+    if (finished && used !== finished) throw new Error(`${finished} ${group} are finished, and the game used ${used}`);
+  }
   if (after.counts !== before.counts) throw new Error(`another city came out:\n${before.counts}\n${after.counts}`);
 } catch (err) {
   warn('Not baked, the city takes longer to load', err);

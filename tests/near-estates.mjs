@@ -10,7 +10,7 @@ import { decode } from '../src/core/pieces.js';
 import { gameReady } from './lib/frames.mjs';
 import { check, finish, open } from './lib/loading-page.mjs';
 
-const QUERY = '?ride&x=545&z=800&t=13&only=environment,terrain,roads,buildings,canopies,outskirts,eastern-estates', site = mkdtempSync(join(tmpdir(), 'near-estates-'));
+const QUERY = '?ride&x=545&z=800&t=13&only=environment,terrain,roads,buildings,canopies,outskirts,eastern-estates,sky-far-city', site = mkdtempSync(join(tmpdir(), 'near-estates-'));
 /** What the rest of the game reads off these houses, and how many meshes they are. */
 const city = (page) => page.evaluate(async () => {
   const { ctx } = window.__game, all = await ctx.farHouses, doors = await ctx.farEntrances, group = ctx.scene.getObjectByName('eastern-estates');
@@ -34,13 +34,14 @@ let built, tiles;
 
 // ---------- Fetched.
 const asked = [];
-let lost = false;
+let lost = false, held = null; // held: files that are on their way until somebody calls these
 const { page, errors, said } = await open(QUERY, async (p) => {
   await p.route((url) => url.pathname === '/', (route) => route.fulfill({ contentType: 'text/html', body: readFileSync(join(site, 'index.html')) }));
   await p.route('**/baked/estates*/**', async (route) => {
     const name = new URL(route.request().url()).pathname.slice(1);
     asked.push(name);
-    if (lost) await route.fulfill({ status: 404 }); else await route.fulfill({ body: readFileSync(join(site, name)) });
+    if (held) await new Promise((go) => { held.push(go); });
+    await route.fulfill(lost ? { status: 404 } : { body: readFileSync(join(site, name)) });
   });
   await p.route('**/baked/estates.standard.*', (route) => route.fulfill({ body: readFileSync(join(site, new URL(route.request().url()).pathname)) }));
 });
@@ -69,9 +70,35 @@ const largest = tiles.reduce((a, b) => (b.shape.index.length > a.shape.index.len
 await page.evaluate(([to, by]) => window.__game.land(to, by), [x, z]);
 await until(() => { const { ctx } = window.__game, near = window.__look().filter((s) => s.away < 300); return ctx.mode === 'ride' && near.length && near.every((s) => s.here && s.shown); });
 check('where one lands they are there', true, `${(await squares()).filter((s) => s.here).length} squares in memory`);
+const around = (await squares()).flatMap((s, i) => (s.away < 300 ? [i] : []));
 await page.evaluate(() => window.__game.land(545, 800));
-await until(() => { const all = window.__look(); return all.filter((s) => !s.here && s.corners === 1).length > all.length / 2; });
-check('and they are let go of when the rider has left', true);
+await until((list) => { const all = window.__look(); return list.every((i) => !all[i].here && all[i].corners === 1); }, around);
+check('and they are let go of when the rider has left', around.length > 0, `${around.length} squares`);
+
+// ---------- Somebody is there before the files: the plain houses of sky-far-city.js stand in for them, also close by.
+/** How many pixels they change, looking over the square from a little way off. */
+const standIns = () => page.evaluate(([to, by]) => {
+  const { ctx } = window.__game, { renderer, scene, camera } = ctx, boxes = scene.getObjectByName('sky-far-city'), gl = renderer.getContext(), shots = [];
+  camera.position.set(to, ctx.farGround(to, by + 250) + 90, by + 250); camera.lookAt(to, ctx.farGround(to, by), by); camera.updateMatrixWorld();
+  const { drawingBufferWidth: w, drawingBufferHeight: h } = gl, near = boxes.children.filter((m) => m.visible && m.geometry.boundingBox.distanceToPoint(camera.position) < 300), all = boxes.children.filter((m) => m.visible);
+  for (const show of [near, []]) {
+    for (const m of all) m.visible = show.includes(m);
+    window.__render.call(renderer, scene, camera); // drawing is off
+    gl.readPixels(0, 0, w, h / 2, gl.RGBA, gl.UNSIGNED_BYTE, shots[shots.push(new Uint8Array(4 * w * (h / 2))) - 1]); // the lower half: what is near
+  }
+  for (const m of all) m.visible = true;
+  return shots[0].reduce((n, v, i) => n + (i % 4 === 0 && Math.abs(v - shots[1][i]) > 6), 0);
+}, [x, z]);
+await until(() => window.__game.ctx.scene.getObjectByName('sky-far-city').children.length > 20);
+held = [];
+await page.evaluate(([to, by]) => window.__game.land(to, by), [x, z]);
+await until(() => { const near = window.__look().filter((s) => s.away < 300); return near.length && near.every((s) => !s.here) && window.__game.ctx.scene.getObjectByName('sky-far-city').children.some((m) => m.visible && m.geometry.boundingBox.distanceToPoint(window.__game.player.position) < 300); });
+const instead = await standIns();
+check('until they have come, plain houses stand there', instead > 500, `${instead} pixels`);
+for (const go of held.splice(0)) go();
+held = null;
+await until(() => window.__look().filter((s) => s.away < 300).every((s) => s.here && s.shown));
+check('and then they are there', true);
 
 // ---------- No file comes any more: a square is built alone, and is the same as when all are built together. Every so many of them.
 lost = true;

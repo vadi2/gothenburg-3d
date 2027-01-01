@@ -116,8 +116,11 @@ export function createPiece(group, file, parts, remake) {
       coming = true;
       const got = readInTurn(file, where).catch(() => new Promise((r) => { setTimeout(r, AGAIN); }).then(() => readInTurn(file, where)))
         .catch((err) => { console.warn(`[baked] modelling a house here (${group}): ${err.message}`); return inTurn(remake); })
-        .then((shapes) => { if (!shapes) { coming = false; where.skipped?.(); return; } piece.shapes = shapes; arrived.push(piece); },
-          (err) => console.warn(`[baked] a house stays coarse (${group}): ${err.message}`)); // and `coming`: nobody asks again
+        .then((shapes) => {
+          if (shapes) { piece.shapes = shapes; arrived.push(piece); return; }
+          coming = false; // the rider has gone elsewhere: it may be asked for again
+          where.skipped?.();
+        }, (err) => console.warn(`[baked] a house stays coarse (${group}): ${err.message}`)); // and `coming`: nobody asks again
       loading.wait(group, got);
     },
     drop(forget) {
@@ -142,6 +145,7 @@ export function createPiece(group, file, parts, remake) {
  */
 export async function keepTiles(group, shapes, keys, common) {
   for (const [i, { attributes, index, sphere }] of shapes.entries()) {
+    loading.stir(); // hundreds of them: it goes on
     const position = { ...attributes.position, steps: 1024 }, shape = { attributes: { ...attributes, position }, index };
     globalThis.__keepHouse({ group, file: await zipped([shape]), about: await zipped({ i, key: keys[i], parts: [{ one: stub(shape), sphere }] }) });
   }

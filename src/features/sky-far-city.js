@@ -28,14 +28,16 @@ export default {
     const group = new THREE.Group(), cells = [];
     group.name = 'sky-far-city';
     scene.add(group);
+    const { lamps } = ctx.sky.uniforms, material = farMaterial(THREE, lamps, 1), whole = farMaterial(THREE, lamps, 0);
     let work = steps();
     ctx.onUpdate(() => { if (work && ctx.spare(() => work.next().done)) work = null; });
     ctx.onUpdate(() => {
       // In three.js' rain nothing of them is left; the WebGPU renderer's rain lets one see further.
       const far = scene.fog?.isFog && (!ctx.sky.rain || ctx.renderer.weathers) ? scene.fog.far : Infinity, { x, z } = camera.position;
-      for (const { mesh, x: cx, z: cz } of cells) {
-        const dx = Math.abs(cx - x), dz = Math.abs(cz - z), half = CELL / 2 + 60;
-        mesh.visible = (Math.hypot(dx + half, dz + half) > far || awaited(cx, cz)) && Math.hypot(Math.max(0, dx - half), Math.max(0, dz - half)) < END;
+      for (const { mesh, x: cx, z: cz, later } of cells) {
+        const dx = Math.abs(cx - x), dz = Math.abs(cz - z), half = CELL / 2 + 60, instead = later && awaited(cx, cz);
+        mesh.material = instead ? whole : material;
+        mesh.visible = (instead || Math.hypot(dx + half, dz + half) > far) && Math.hypot(Math.max(0, dx - half), Math.max(0, dz - half)) < END;
       }
     });
 
@@ -46,26 +48,26 @@ export default {
     };
 
     function* steps() {
-      const tiles = new Map(), random = rng(5);
+      const tiles = new Map(), random = rng(5); // the houses of eastern-estates.js have cells of their own, as only they may be awaited
       let n = 0, beyond = null;
       (ctx.farHouses ?? Promise.resolve([])).then((houses) => { beyond = houses; }, () => { beyond = []; });
       while (!beyond || ctx.outskirtsBuilding) { waiting(); yield; } // the ground beyond the map comes late
       if (!ctx.terrain.beyond) beyond = []; // no ground there: eastern-estates.js builds none of them either
       // With those that are models of their own: they too are only drawn up to the fog. Of the open ones no decks, no roofs over pumps and no stadiums.
-      const open = (ctx.openSites ?? []).filter((b) => b.h >= OPEN && !b.hollow);
-      for (const b of new Set([...ctx.buildings?.data ?? [], ...ctx.modelled ?? [], ...open, ...beyond])) {
+      const later = new Set(beyond), open = (ctx.openSites ?? []).filter((b) => b.h >= OPEN && !b.hollow);
+      for (const b of new Set([...ctx.buildings?.data ?? [], ...ctx.modelled ?? [], ...open, ...later])) {
         for (const box of boxes(b)) {
-          const key = `${Math.floor(box.x / CELL)},${Math.floor(box.z / CELL)}`, list = tiles.get(key);
+          const key = `${Math.floor(box.x / CELL)},${Math.floor(box.z / CELL)},${later.has(b) ? 'later' : ''}`, list = tiles.get(key);
           Object.assign(box, look(b, random));
           if (list) list.push(box); else tiles.set(key, [box]);
         }
         if (++n % AT_ONCE === 0) yield;
       }
-      const shape = house(THREE), material = farMaterial(THREE, ctx.sky.uniforms.lamps);
+      const shape = house(THREE);
       for (const [key, list] of tiles) {
-        const mesh = build(THREE, shape, material, list, ctx.bareAt), [cx, cz] = key.split(',');
+        const mesh = build(THREE, shape, material, list, ctx.bareAt), [cx, cz, own] = key.split(',');
         group.add(mesh);
-        cells.push({ mesh, x: (+cx + 0.5) * CELL, z: (+cz + 0.5) * CELL });
+        cells.push({ mesh, x: (+cx + 0.5) * CELL, z: (+cz + 0.5) * CELL, later: !!own });
         yield;
       }
     }
@@ -144,12 +146,13 @@ function build(THREE, shape, material, list, groundAt) {
   return mesh;
 }
 
-/** Plain walls and roofs, only from where the fog would be complete. At night some windows are lit. lamps: 0..1, the uniform. */
-function farMaterial(THREE, lamps) {
+/** Plain walls and roofs. At night some windows are lit. lamps: 0..1, the uniform. from: 1 = only from where the fog would be complete, 0 = at any distance (one shader for both, so that none has to be prepared in flight). */
+function farMaterial(THREE, lamps, from) {
   // Pushed back a little: where a tower keeps its neighbours in view, both are drawn, and depth is coarse out there.
   const material = new THREE.MeshLambertMaterial({ name: 'far houses', polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.lamps = lamps;
+    shader.uniforms.farFrom = { value: from };
     shader.vertexShader = shader.vertexShader
       .replace('void main() {', `attribute float aPart;
         attribute vec4 aPlace, aSize, aWall, aRoof;
@@ -164,11 +167,11 @@ function farMaterial(THREE, lamps) {
         float up = position.y > 0.0 ? aSize.y + ( aPart > 1.5 ? aSize.w : 0.0 ) : -5.0; // its foot is in the ground
         vec3 transformed = vec3( spot.x * turnC - spot.y * turnS, up, spot.x * turnS + spot.y * turnC ) + aPlace.xyz;`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', `varying vec3 vPaint;\nvarying vec4 vWall;\nuniform float lamps;\nvoid main() {
+      .replace('void main() {', `varying vec3 vPaint;\nvarying vec4 vWall;\nuniform float lamps;\nuniform float farFrom;\nvoid main() {
         #ifndef USE_FOG
           discard;
         #else
-          if ( length( vAirWay ) < fogFar ) discard; // the distance perf.js goes by
+          if ( length( vAirWay ) < farFrom * fogFar ) discard; // the distance perf.js goes by
         #endif`)
       .replace('#include <color_fragment>', 'diffuseColor.rgb = vPaint;')
       .replace('#include <emissivemap_fragment>', `
