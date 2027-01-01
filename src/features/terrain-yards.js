@@ -103,7 +103,7 @@ export default {
     }
     ctx.sky?.onChange?.((sky) => { for (const k in materials) materials[k].color.setScalar(sky.rain ? 0.75 : 1); });
 
-    let job = null, placed = null, due = [], listed = 0, waited = 0;
+    let job = null, placed = null, due = [], listed = 0;
     const at = new THREE.Vector2(Infinity, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
     const lean = new THREE.Quaternion(), spin = new THREE.Quaternion(), pos = new THREE.Vector3(), size = new THREE.Vector3(), n = [0, 1, 0];
     function placeOf(t, h) { // worked out once, when first seen
@@ -131,8 +131,8 @@ export default {
     ctx.onUpdate((dt) => {
       if (!ctx.trees) return; // planted during the first seconds
       if (!placed) {
-        // After the parked cars, or a barrier and a car end up on one spot, depending on who was faster (not for ever: ?only=... may leave the cars out). And after far-yards.js, which always ends the wait: with [] if it fails.
-        const there = (ctx.stats.parked || !ctx.traffic || ++waited > 900) && ctx.farContainers !== null && ctx.boatsOnLand !== null; // and after the boats on land, boat-yards.js
+        // After the parked cars, or a barrier and a car end up on one spot, depending on who was faster. And after far-yards.js, which always ends the wait: with [] if it fails.
+        const there = !ctx.carsComing && ctx.farContainers !== null && ctx.boatsOnLand !== null; // and after the boats on land, boat-yards.js
         if (!job && (!there || ctx.postsIndexed === false || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees the cars one frame later
         job ??= place(ctx);
         let step;

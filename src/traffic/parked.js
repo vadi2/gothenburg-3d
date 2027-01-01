@@ -512,6 +512,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     const above = found.cars.filter((c) => c.onRoof); // roof-cars.js: the bike passes under them
     if (above.length) ctx.posts.push({ kind: 'vehicle', shade: [], items: above, parts: barOf, onDeck: true });
     ctx.stats.parked = found.cars.length;
+    ctx.carsComing = false;
     ctx.mark('parked');
     last.x = Infinity;
     moved.push(...along.moved, ...lanes.filter((l) => alongKungstorget(l) && !along.moved.some(([lane]) => lane === l)).map((l) => [l, l.offset])); // there they stay where they are, but nobody pulls over
