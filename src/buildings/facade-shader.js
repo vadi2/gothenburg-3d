@@ -4,7 +4,7 @@
 //           marks an outside corner where the wall starts, a negative height one where it ends
 //           on roofs: (metres along the eaves, metres up the slope, length and height of a row of roof windows or 0, 0)
 //   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors + 128 for windows close together, or on MODERN for flats + 64 for no moulding under the eaves, flags)
-import { BARE, BAY_BIAS, CELLAR, ENTRANCES, DORMER, STEPS, DRESSED, FRESH, TIGHT, TIGHT_BAY, CASEMENT_BAY, SOBER, HOME, WORN, WORN_BY } from './styles.js';
+import { BARE, BAY_BIAS, CELLAR, ENTRANCES, DORMER, STEPS, DRESSED, FRESH, TIGHT, TIGHT_BAY, CASEMENT_BAY, SOBER, HOME, WORN, WORN_BY, SHOP_PANE } from './styles.js';
 import { ACROSS, BASICS } from './houses-across.js';
 
 const BOARD = (2.4 / 21).toFixed(5); // m, a board in the photo 'wood-panel'
@@ -1211,10 +1211,11 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float fres = pow(1.0 - clamp(abs(dot(viewDir, nrm)), 0.0, 1.0), 3.0);
       float curtain = id > 0.45 ? smoothstep(0.55, 0.62, abs(q.x) / half_.x) * 0.55 : id < 0.12 ? step(0.1, q.y) * 0.5 : 0.0;
       if (style == 5 || style == 6 || style == 7) curtain = 0.0;
+      bool shop = style == 5 && abs(seed * 255.0 - ${SHOP_PANE}.0) < 0.5 && max(L, H) < 3.1;
       // Offices let blinds down, some a little, a few all the way.
       float pull = fract(id * 31.0 + (home || lived ? bi * 0.37 : seed * 7.0)), blind = 0.0;
       if (style == 5) {
-        blind = seed > 0.999 || pull < (home || lived ? 0.7 : 0.55) ? 0.0 : pull < 0.9 ? (pull - 0.5) * 1.6 : 0.97;
+        blind = seed > 0.999 || shop || pull < (home || lived ? 0.7 : 0.55) ? 0.0 : pull < 0.9 ? (pull - 0.5) * 1.6 : 0.97;
         curtain = 0.8 * mix(fCov((1.0 - blind) * 2.0 * half_.y - half_.y - q.y, px1), blind, far);
       }
       float grad = clamp(0.5 + q.y / half_.y * 0.5, 0.0, 1.0);
@@ -1286,14 +1287,14 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       if (uNight > 0.0 && style != 7) {
         // Homes glow warm behind their curtains, a few offices stay on in cooler light. Each window has its own
         // hour; from far away, where windows are smaller than a pixel, use the average so nothing flickers.
-        float share = home || lived ? 0.42 : style == 5 ? 0.22 : style == 6 ? 0.1 : ground && style == 2 ? 0.3 : landing ? 0.8 : 0.42;
+        float share = shop ? 1.0 : home || lived ? 0.42 : style == 5 ? 0.22 : style == 6 ? 0.1 : ground && style == 2 ? 0.3 : landing ? 0.8 : 0.42;
         float own = fHash(vec2(id * 57.0 + bi, seed * 31.0 + fl * 3.0));
         if (home) own = fHash(vec2(luck * 57.0, 3.0));
         if (lived) own = fHash(vec2(roomId * 57.0, seed * 31.0 + fl * 3.0));
         float on = mix(step(own, share * uNight), share * uNight, far);
         float warm = fract(own * 91.0 + roomId);
         bool office = style >= 5 && !home && !lived;
-        vec3 lamp = office ? vec3(0.6, 0.56, 0.44) : mix(vec3(1.0, 0.5, 0.17), vec3(1.0, 0.72, 0.4), warm);
+        vec3 lamp = shop ? vec3(1.0, 0.72, 0.43) : office ? vec3(0.6, 0.56, 0.44) : mix(vec3(1.0, 0.5, 0.17), vec3(1.0, 0.72, 0.4), warm);
         float shape = mix((1.0 - 0.8 * bars) * (0.65 + 0.45 * grad) * (1.0 - 0.45 * curtain), 0.8, far);
         if (office) shape = mix(0.3 + 0.35 * grad * grad + 0.5 * fCov(abs(q.y - half_.y * 0.78) - 0.05, px.y), 0.5, far); // ceiling lights
         if (oldHall) { shape *= 0.6 * (1.0 - 0.9 * bars * (1.0 - far)); lamp = vec3(0.75, 0.55, 0.3); }
