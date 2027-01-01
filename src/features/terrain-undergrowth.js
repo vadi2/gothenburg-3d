@@ -64,8 +64,10 @@ export default {
     const free = (x, z, gap) => terrain.woodAt(x, z) > 0.9 && !swept.some((ring) => pointInRing(x, z, ring)) && !terrain.rockAt(x, z) && !ctx.pitchAt?.(x, z) && !ctx.nearestRoad(x, z, CLEAR + gap) && !inStreet(x, z, gap) && !ctx.blockedAt(x, z);
     const post = (x, z) => ctx.postAt?.(x, z, 0.5); // lamps, benches, the trees beside the wood
     const garden = (x, z) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => ctx.blockedAt(x + 9 * Math.cos(k * 0.785), z + 9 * Math.sin(k * 0.785)));
-    let job = null, placed = null, due = [];
+    let job = null, placed = null, due = [], lost = false; // lost: it broke, or what it needs did
     ctx.deadwoodComing = true; // playgrounds.js waits, and yards.js for that one: no fence or hedge goes through a stump
+    const giveUp = () => { lost = true; ctx.deadwoodComing = false; };
+    terrain.woodsMapped.then(() => { if (!terrain.woodAt) giveUp(); });
     const blocks = new Map();
     const fernsIn = (bx, bz) => {
       const out = [], n = Math.round(BLOCK / FERN_STEP);
@@ -92,14 +94,16 @@ export default {
     };
 
     ctx.onUpdate((dt) => {
-      if (!terrain.woodAt || !ctx.trees) return;
+      if (!ctx.trees && !ctx.treesComing) giveUp();
+      if (lost || !terrain.woodAt || !ctx.trees) return;
       if (!placed) {
-        if (!job && ctx.postAt && (ctx.stats.postsMs.tree === undefined || (ctx.furniture && ctx.stats.postsMs.lamp === undefined))) return;
+        if (!job && ctx.furniture && !ctx.furniture.done) return;
         if (!job && ctx.postAt && ctx.streetDetails && (!ctx.streetDetails.done || ctx.wallsComing)) return; // the bins and the fences in the parks come with these
         if (!job && ctx.postAt && (ctx.carsComing || !ctx.postsIndexed)) return; // the parked cars were there first, too; and posts.js knows them all
         job ??= place(ctx, free, garden, post);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
+        if (!step.value) return giveUp(); // it has failed in an earlier turn
         job = null;
         placed = {};
         terrain.boulders = step.value.boulder;

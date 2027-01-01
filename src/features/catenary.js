@@ -35,7 +35,7 @@ export default {
         let step;
         ctx.spare(() => { step = (work ??= build(ctx)).next(); return step.done || step.value; }, 5); // true: it waits for data
         done = step?.done ?? false;
-        if (done) work = null;
+        if (done) { work = null; state.masts ??= { items: [], parts: MAST }; }
       } catch (err) {
         done = true; state.masts ??= { items: [], parts: MAST };
         console.error('[feature catenary]', err);

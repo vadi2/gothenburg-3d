@@ -10,7 +10,7 @@ import { nearKerb } from '../core/near-kerb.js';
 const GAP = 0.1; // m of air between two things
 export const MAST = [[0, 0, 0, 0, 0.2]]; // footprint of a tram mast
 const DOORWAY = 1.3; // m round the middle of a door that stay free
-const LATER = ['tree', 'mast'], PATIENCE = 900; // frames
+const LATER = ['tree', 'mast'];
 
 const BROAD = new Set([...KERBED, 'motorway', 'trunk', 'living_street']);
 const EDGE = 0.25, BEHIND = 0.5; // m from the kerb: nearer than EDGE a post stands on it, at BEHIND it belongs
@@ -54,7 +54,9 @@ export function between(a, b) {
 const doorTables = new WeakMap(); // the list of doors: its table, one for all who ask
 /** Waits for the doors of the houses and returns inDoorway(ax, az, bx, bz, r): does a bar stand right in front of one? */
 export function* doorways(ctx) {
-  for (let n = 0; n < PATIENCE && ctx.buildings && !ctx.buildings.entrances; n++) yield true;
+  let lost = !ctx.buildings;
+  if (!lost && !ctx.buildings.entrances) ctx.buildings.ready.catch(() => { lost = true; }); // the houses broke: no doors
+  while (!lost && !ctx.buildings.entrances) yield true;
   const e = ctx.buildings?.entrances ?? [];
   let doors = doorTables.get(e);
   if (!doors) {
@@ -66,6 +68,11 @@ export function* doorways(ctx) {
     const far = DOORWAY + r;
     return doors.near((ax + bx) / 2, (az + bz) / 2, Math.hypot(bx - ax, bz - az) / 2 + far).some((o) => distSqToSegment(data[o], data[o + 1], ax, az, bx, bz) < far * far);
   };
+}
+
+/** Waits until the trees and the masts of the trams stand and ctx.postAt knows them, or it is certain that they won't come. */
+export function* planted(ctx) {
+  while (ctx.treesComing || (ctx.catenary && !ctx.catenary.masts) || ctx.postsIndexed === false) yield true;
 }
 
 export function elbowRoom(ctx, inDoorway = () => false) {
@@ -83,8 +90,7 @@ export function elbowRoom(ctx, inDoorway = () => false) {
     count: 0, // of the bars so far
     /** Waits for the trees and the masts of the trams, which are not in here. From then on everything keeps clear of those too. */
     * grow() {
-      const there = (kind) => ctx.stats.postsMs?.[kind] !== undefined; // posts.js has them once it has timed them
-      for (let n = 0; n < PATIENCE && !LATER.every(there); n++) yield true; // not for ever: ?only=... may leave them out
+      yield* planted(ctx);
       grown = !!ctx.postAt;
     },
     add(it, parts) {

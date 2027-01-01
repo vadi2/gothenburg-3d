@@ -94,7 +94,6 @@ const FORK_REACH = 1.3;  // a forked linden's crown is up to this much wider
 const LOW_CROWN = 0.2;   // of what a tree is taller than TALL: so much of its stem is sunk, for the crowns of old trees begin at 4 or 5 m
 const TALL = 10;         // m
 const UNDERRATED = 10;   // m, see lift()
-const PATIENCE = 600;    // frames to wait for the tram masts, and for the pavements, at most
 const NO_TREES = new Set(['pitch', 'playground', 'gravel', 'track', 'tee', 'green', 'bunker', 'sand', 'fairway', 'flowerbed', 'plaza',
   'pedestrian', 'stadium', 'railway', 'construction', 'bare', 'marina', 'plant_nursery']);
 
@@ -117,7 +116,7 @@ export default {
       // Nor on the road in a cutting, which is dug wider than the road on the map.
       // Nor inside a house just beyond the map: those came while the trees were being planted, which waited for them.
       while (ctx.furniture && !ctx.furniture.done) yield true; // ends the turn
-      for (let i = 0; i < PATIENCE && ctx.streetDetails && !ctx.streetDetails.pavedAt && !ctx.streetDetails.done; i++) yield true;
+      while (ctx.streetDetails && !ctx.streetDetails.pavedAt && !ctx.streetDetails.done) yield true;
       const { room, placed } = ctx.furniture ?? {}, trees = [], pavedAt = ctx.streetDetails?.pavedAt;
       if (pavedAt) for (const t of planted) if (t.onStrip) { onStrip(ctx, t, pavedAt); yield; }
       for (const [i, t] of planted.entries()) {
@@ -603,16 +602,14 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     taken.set(k, t);
   }
 
-  // Most tram masts are not on the map. catenary.js has put them up by now, as a rule.
-  const masts = () => ctx.posts.find((p) => p.kind === 'mast')?.items;
-  for (let i = 0; i < PATIENCE && 'feature:catenary' in ctx.timings && !masts(); i++) yield true;
+  while (ctx.catenary && !ctx.catenary.masts) yield true; // most tram masts are not on the map
   const gone = new Set();
   for (const t of trees) {
     if (++n % 5000 === 0) yield;
     if ((t.x < west || t.x > east || t.z < -north || t.z > -south) && inWater(t.x, t.z)) gone.add(t); // the shores of the lakes beyond the city came after the trees of its map
     if (!('next' in t) || t.next === null) { const k = bucket(t.x, t.z); t.next = taken.get(k); taken.set(k, t); } // plants on the verges and on court lawns
   }
-  for (const m of masts() ?? []) {
+  for (const m of ctx.posts.find((p) => p.kind === 'mast')?.items ?? []) {
     if (++n % 500 === 0) yield;
     for (let k = bucket(m.x, m.z), j = -bw; j <= bw; j += bw) for (let i = -1; i <= 1; i++) for (let t = taken.get(k + i + j); t; t = t.next) {
       if (Math.hypot(t.x - m.x, t.z - m.z) < Math.max(0.6, STEM[t.sp] * t.s + 0.35)) gone.add(t);

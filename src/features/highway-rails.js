@@ -35,7 +35,6 @@ const ROUND = BEAM.map((_, j) => {
   const [out, up] = flats.reduce(([o, u], [p, q]) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [o + (q[1] - p[1]) / l, u - (q[0] - p[0]) / l]; }, [0, 0]), l = Math.hypot(out, up);
   return [out / l, up / l];
 });
-const PATIENCE = 3000; // frames to wait for the trees and the lamps at kerbs, at most
 const DIRT = [0.62, 0.86, 0.7, 1, 0.92]; // brightness: spray from the road sticks low down and in the groove
 
 export default {
@@ -86,7 +85,7 @@ function* build(ctx, segments, points, photo) {
   // Lamps, sign gantries, masts, traffic lights, litter bins and trees come first: the rail goes round them.
   const { furniture, highwaySigns, catenary, streetDetails, kerbLamps } = ctx;
   while ((furniture && !furniture.lamps) || (highwaySigns && !highwaySigns.poles) || (catenary && !catenary.masts) || (streetDetails && !streetDetails.done)) yield true;
-  for (let i = 0; i < PATIENCE && (('feature:trees' in ctx.timings && !ctx.trees) || (kerbLamps && !kerbLamps.done)); i++) yield true; // the lamps at kerbs wait for the trees
+  while (ctx.treesComing || (kerbLamps && !kerbLamps.done)) yield true; // the lamps at kerbs wait for the trees
   yield* makeWay(runs, [ctx.trees && { items: ctx.trees.list, parts: (t) => [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }, furniture?.lamps, highwaySigns?.poles, catenary?.masts, ...ctx.posts.filter((l) => IN_LINE.has(l.kind))]);
   streets.busy = streets.stopAt = null; // the index stays for others, these need not
   yield* draw(ctx, runs, photo);
