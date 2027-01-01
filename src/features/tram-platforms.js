@@ -33,7 +33,7 @@ export default {
   order: 46,
   init(ctx) {
     let work = null, done = false;
-    ctx.platformsComing = true; // until they are laid with their railings, signs and shelters, or never will be: the parked cars keep clear of these
+    ctx.postsComing.add('tram-platforms'); // until they are laid with their railings, signs and shelters, or never will be
     const photo = ctx.materials.use(['concrete-slabs', 'granite-slabs']);
     ctx.onUpdate(() => {
       if (done) return;
@@ -41,7 +41,7 @@ export default {
       let step;
       try { ctx.spare(() => { step = work.next(); return step.done || step.value; }); // true: it waits for data
       } catch (err) { step = { done: true }; throw err; } finally {
-        if (step?.done) { done = true; work = null; ctx.platformsComing = false; }
+        if (step?.done) { done = true; work = null; ctx.postsComing.delete('tram-platforms'); }
       }
     });
   },

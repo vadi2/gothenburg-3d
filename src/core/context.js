@@ -130,6 +130,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     },
     /** Thin things the bike bumps into but the camera ignores: push({ kind, items, parts }), see features/posts.js. */
     posts: [],
+    /** Names of the features whose railings and bollards along the streets are still to come, and may yet: the parked cars wait for these, and nearly all that stands beside the streets waits for the cars. */
+    postsComing: new Set(),
     /** Register fn(x, z, collider) => true to let the bike through a collider (e.g. bridges over water). */
     addPassRule(fn) { passFns.push(fn); },
     /** Returns the collider blocking (x, z), or null. */

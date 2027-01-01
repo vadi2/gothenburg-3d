@@ -38,7 +38,7 @@ export default {
 };
 
 function* build(ctx, buildings) {
-  while (!ctx.platforms) yield true;
+  while (!ctx.platforms) { if (!ctx.postsComing.has('tram-platforms')) return; yield true; }
   const stops = new Grid(AT_STOP);
   for (const e of ctx.trams.network.edges) for (const { s } of e.stops) { const { x, z } = pointAt(e, Math.max(0, s - HALF_TRAM)); take(stops, x, z); }
   const near = (grid, x, z, r) => { for (const p of grid.near(x, z, r)) if (Math.hypot(p[0] - x, p[1] - z) < r) return true; return false; };

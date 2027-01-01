@@ -9,7 +9,7 @@ import { check, finish, open } from './lib/loading-page.mjs';
 
 const HELD = 1000;
 const NEEDED = 'environment,terrain,terrain-yards,terrain-undergrowth,buildings,roads,landuse,furniture,trees,posts,doorsteps,playgrounds,park-hedges,cemetery-walls,yards,cemeteries,traffic,street-details,catenary,hung-lamps,'
-  + 'trams,tram-platforms,tram-stop-lights,highway-signs,highway-rails,motorcycles';
+  + 'trams,track-beds,tram-platforms,tram-crossings,tram-stop-lights,highway-signs,highway-rails,motorcycles';
 
 /** Opens part of the city. held: what stands still at first, in the order in which they are let go. Returns what stands there in the end. */
 async function city({ held = [], spoil = '' } = {}) {
@@ -23,7 +23,7 @@ async function city({ held = [], spoil = '' } = {}) {
         const { ctx } = g;
         const there = { // is it there, so that the next may begin to wait?
           furniture: () => ctx.furniture?.done, catenary: () => ctx.catenary?.masts, 'street-details': () => ctx.streetDetails?.pavedAt, trees: () => ctx.trees, posts: () => ctx.postsIndexed,
-          'hung-lamps': () => ctx.kerbLamps?.done, traffic: () => ctx.carsComing === false, 'tram-platforms': () => ctx.platformsComing === false, 'highway-rails': () => ctx.stats.guardRailMetres, motorcycles: () => ctx.motorcyclesComing === false, 'terrain-undergrowth': () => ctx.deadwoodComing === false,
+          'hung-lamps': () => ctx.kerbLamps?.done, traffic: () => ctx.carsComing === false, 'tram-platforms': () => !ctx.postsComing.has('tram-platforms'), 'tram-crossings': () => !ctx.postsComing.has('tram-crossings'), 'highway-rails': () => !ctx.postsComing.has('highway-rails'), motorcycles: () => ctx.motorcyclesComing === false, 'terrain-undergrowth': () => ctx.deadwoodComing === false,
         };
         const queue = [...held];
         let left = rounds;
@@ -73,7 +73,7 @@ const differences = (was, is) => Object.keys({ ...was, ...is }).filter((k) => JS
 const counted = globSync('src/**/*.js').filter((file) => /for \(let (\w+) = 0; \1 < \w+ && [^\n]*; \1\+\+\) yield true/.test(readFileSync(file, 'utf8')));
 check('nobody waits for another feature for a number of rounds', !counted.length, counted.join());
 
-const [usual, late] = await Promise.all([city(), city({ held: ['furniture', 'catenary', 'street-details', 'trees', 'posts', 'hung-lamps', 'tram-platforms', 'traffic', 'motorcycles', 'terrain-undergrowth', 'highway-rails'] })]);
+const [usual, late] = await Promise.all([city(), city({ held: ['furniture', 'catenary', 'street-details', 'trees', 'posts', 'hung-lamps', 'tram-platforms', 'tram-crossings', 'highway-rails', 'traffic', 'motorcycles', 'terrain-undergrowth'] })]);
 const n = Object.keys(usual.city).length;
 check('there is a city to compare', n > 20 && usual.city.solid && usual.city.tramPlatforms?.count > 50 && usual.city.parked > 1000 && !usual.errors.length, JSON.stringify([n, usual.city.tramPlatforms, usual.city.parked, usual.errors]));
 const other = differences(usual.city, late.city);

@@ -44,6 +44,7 @@ export default {
     const [{ segments }, { points }] = await Promise.all([ctx.load('roads'), ctx.load('furniture')]);
     const photo = ctx.materials.use(['asphalt-new'], { pick: 'zinc', grain: false }); // its grain is as large as the crystals of zinc. Must be asked for before the first frame
     let work = null, done = false;
+    ctx.postsComing.add('highway-rails');
     ctx.onUpdate(() => {
       if (done) return;
       work ??= build(ctx, segments, points, photo); // from here on, so that the map of trees doesn't compete with the start
@@ -56,6 +57,7 @@ export default {
         console.error('[feature highway-rails]', err);
         done = true; // the roads work without rails
       }
+      if (done) ctx.postsComing.delete('highway-rails');
     });
   },
 };

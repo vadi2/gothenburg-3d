@@ -1075,8 +1075,8 @@ export default {
     function park(dt) {
       if (!net || !fleet.ready() || unparked) return;
       // The car parks last: trees, lamps and other things have found their places by then.
-      // And posts.js must know them all, bike racks, the fences of cemetery-walls.js and the railings of tram-platforms.js above all. It sees new things one frame later, hence three frames in a row.
-      placed = ctx.stats.streetProps && ctx.trees && ctx.furniture?.done !== false && ctx.postsIndexed !== false && !ctx.wallsComing && !ctx.platformsComing ? placed + 1 : 0;
+      // And posts.js must know them all, bike racks, fences and railings (ctx.postsComing) above all. It sees new things one frame later, hence three frames in a row.
+      placed = ctx.stats.streetProps && ctx.trees && ctx.furniture?.done !== false && ctx.postsIndexed !== false && !ctx.wallsComing && !ctx.postsComing.size ? placed + 1 : 0;
       if (!parking && !details && placed > 2) {
         parking = createParked(ctx, segments, landuse, net.lanes, (type) => fleet.models.get(type), (rnd, name) => {
           let type = TYPES.find((t) => t.name === name) ?? pickType(rnd);
