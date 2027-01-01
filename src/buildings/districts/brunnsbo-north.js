@@ -4,7 +4,7 @@ import { LAMELLA, PLAIN } from '../styles.js';
 import { WALLED, across } from '../../yards/brunnsbo-rows.js';
 import { settleVillas } from './brunnsbo-hills.js';
 import { NORTH_LANES } from './north-lanes.js';
-import { boxMiddle, houseAt, nameLooks, settleHouses } from './settle.js';
+import { boxMiddle, houseAt, housesAt, nameLooks, settleHouses } from './settle.js';
 
 const PALE = '#e4e2da', FRAME = '#ecebe5', TILES = '#414a54', LOW = 31; // one roof for a whole row; dm: the eaves, measured as 29, and 2 more for the floor that lies above the ground here
 
@@ -54,7 +54,7 @@ export function settle(buildings) {
     homes++;
   }
   // two families' house that the map calls flats
-  const flats = buildings.find((b) => b.c === 'apartments' && houseAt([[259, -3339]], b.r[0]));
+  const flats = housesAt(buildings, 259, -3339).find((b) => b.c === 'apartments');
   if (flats) flats.c = 'detached';
   settleVillas(buildings, [0, -3450, 1003, -3130], ROOFS);
   for (const b of buildings) {

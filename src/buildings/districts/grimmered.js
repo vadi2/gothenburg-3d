@@ -19,7 +19,7 @@ import { LOOKS as BRICK_LOOKS, NAMED as BRICK_ROWS, look as brickRow } from './g
 import { PANELS } from './grimmered-panels.js';
 import { WESTERN_WALLS } from './western-walls.js';
 import { CLOSED } from './rows.js';
-import { houseAt, settleHouses } from './settle.js';
+import { housesAt, settleHouses } from './settle.js';
 import { LAMELLA, STONE, WOOD, PLAIN } from '../styles.js';
 
 const row = (wall, boxes, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'gabled', pitch: 0.75, boxes: { every: 9, sill: 0.7, ...boxes }, ...more });
@@ -193,7 +193,7 @@ export function settle(buildings, chance) {
     found++;
   }
   for (const [x, z, ...house] of WINGS) {
-    const [wing, main] = [[x, z], house].map(([px, pz]) => buildings.find((b) => houseAt([[px, pz]], b.r[0])));
+    const [wing, main] = [[x, z], house].map(([px, pz]) => housesAt(buildings, px, pz)[0]);
     if (wing && main) wing.fc = main.fc;
   }
   for (const { b, x, z } of garages) {

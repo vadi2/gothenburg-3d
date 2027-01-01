@@ -2,7 +2,7 @@
 // at Grönsakstorget), sveahuset-dickson-auction-house.md (Victoriapassagen) rosenlund-canal.md and botanic-pool-ship-hotel.md (Kungstorget). Heights are the city's; colours seen at dusk are made lighter.
 import { LAMELLA, MODERN, STONE } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
-import { houseAt } from './settle.js';
+import { housesAt } from './settle.js';
 
 // Windows that several walls share, see grid() in wall-art.js.
 const ARKADEN = { kind: 'grid', wall: '#b8ad92', every: 2.7, w: 1.15, h: 1.95, frame: '#3d3a37' };
@@ -106,7 +106,7 @@ const HOUSES = [
 
 /** Sets the looks above. Returns how many houses were found. */
 export function settle(buildings) {
-  const annex = buildings.find((b) => houseAt([[-20, -53.5]], b.r[0])); // round the yard behind Stadshuset: orange tiles like the wings beside it, which one mean of sun and shade made brown
+  const annex = housesAt(buildings, -20, -53.5)[0]; // round the yard behind Stadshuset: orange tiles like the wings beside it, which one mean of sun and shade made brown
   if (annex) { annex.rc = '#c47a5a'; annex.clay = [0.87, 0.78]; }
   return settlePostwar(buildings, HOUSES);
 }

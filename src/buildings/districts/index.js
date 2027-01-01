@@ -487,6 +487,7 @@ import * as ballskar from './ballskar.js';
 import * as exportgatan from './exportgatan.js';
 import * as exportgatanNorth from './exportgatan-north.js';
 import * as selma from './selma.js';
+import { forgetPlaces } from './settle.js';
 
 // One a line, so that two new districts do not meet in one line. A later one goes over an earlier one.
 const DISTRICTS = [
@@ -884,4 +885,8 @@ const names = [POSTWAR, ...DISTRICTS.map((d) => d.LOOKS)].flatMap(Object.keys), 
 if (twice.length) console.error(`Looks with the same name: ${twice.join(', ')}`);
 
 export const DISTRICT_LOOKS = Object.assign({}, ...DISTRICTS.map((d) => d.LOOKS));
-export const settleDistricts = (buildings, chance) => DISTRICTS.reduce((n, d) => n + d.settle(buildings, chance), 0);
+export function settleDistricts(buildings, chance) {
+  const found = DISTRICTS.reduce((n, d) => n + d.settle(buildings, chance), 0);
+  forgetPlaces(buildings);
+  return found;
+}

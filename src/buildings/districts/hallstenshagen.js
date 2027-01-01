@@ -57,7 +57,7 @@ export const LOOKS = {
 };
 
 const SHED = 60; // m2 at most; the rows of garages are larger
-const ours = (x, z) => HOUSES.some(([, , houses]) => houses.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 18));
+const ours = (x, z) => x > -5000 && x < -4750 && z > 6390 && z < 6650 && HOUSES.some(([, , houses]) => houses.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 18));
 
 /** Sets looks and heights. Comes before westernVillas, which takes every house here that is left. Returns how many houses it found. */
 export function settle(buildings) {

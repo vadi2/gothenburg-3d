@@ -10,18 +10,25 @@ export function boxMiddle(r) {
   return [(x0 + x1) / 20, -(y0 + y1) / 20];
 }
 
-const grids = new WeakMap(), asked = new WeakSet(); // of lists
+const LONGEST = 300; // m from a corner of a house to its middle: none is as large as that
+const known = new WeakMap(), asked = new WeakSet(); // of lists
+let last, lastKnown; // the list of the last question and what is known of it: the next one is mostly about the same
+/** Where the places of `list` are: [west, north, east, south], with room for a house, and from 16 on a grid of them. */
+function spread(list) {
+  const xs = list.map((line) => line[0]), zs = list.map((line) => line[1]);
+  const grid = list.length < 16 ? null : new Grid(40);
+  if (grid) for (const line of list) grid.insert(line, line[0] - 2, line[1] - 2, line[0] + 2, line[1] + 2);
+  return { west: Math.min(...xs) - LONGEST, east: Math.max(...xs) + LONGEST, north: Math.min(...zs) - LONGEST, south: Math.max(...zs) + LONGEST, grid };
+}
 /** The line of `list`, [x, z, ...], that means the house with the ring `r`: its middle to within 2 m. */
 export function houseAt(list, r) {
+  let about = list === last ? lastKnown : known.get(list);
+  if (!about && asked.has(list)) known.set(list, about = spread(list)); // most lists are asked about every house of the city. One made for a single question is not worth it
+  last = list; lastKnown = about;
+  if (!about) asked.add(list);
+  else if (r[0] / 10 < about.west || r[0] / 10 > about.east || -r[1] / 10 < about.north || -r[1] / 10 > about.south) return undefined; // so for nearly all of them
   const [cx, cz] = boxMiddle(r), here = ([x, z]) => Math.abs(cx - x) < 2 && Math.abs(cz - z) < 2;
-  if (list.length < 16) return list.find(here);
-  let grid = grids.get(list);
-  if (!grid) { // most lists are asked about every house of the city. One made for a single question is not worth a grid
-    if (!asked.has(list)) { asked.add(list); return list.find(here); }
-    grids.set(list, grid = new Grid(40));
-    for (const line of list) grid.insert(line, line[0] - 2, line[1] - 2, line[0] + 2, line[1] + 2);
-  }
-  return grid.at(cx, cz).find(here); // in the order of the list
+  return (about?.grid?.at(cx, cz) ?? list).find(here); // in the order of the list
 }
 
 /** Orange tiles that have weathered to brown. */
@@ -54,17 +61,24 @@ export function markStores(buildings, looks) {
   for (const b of buildings) if (looks[b.look]?.rim) b.hut = 1;
 }
 
+const places = new WeakMap(); // of lists of houses: each by the middle of its box
+/** The houses whose middle is within 2 m of (x, z), in the order of `buildings`, without going through the whole city. One whose outline a district has changed is found only if that left its middle about where it was. */
+export function housesAt(buildings, x, z) {
+  let found = places.get(buildings);
+  if (found?.count !== buildings.length) {
+    places.set(buildings, found = { count: buildings.length, grid: new Grid(40) });
+    for (const b of buildings) { const [cx, cz] = boxMiddle(b.r[0]); found.grid.insert(b, cx - 2, cz - 2, cx + 2, cz + 2); }
+  }
+  return found.grid.at(x, z).filter((b) => { const [cx, cz] = boxMiddle(b.r[0]); return Math.abs(cx - x) < 2 && Math.abs(cz - z) < 2; });
+}
+/** All districts have been through the list: it need not stay in memory. */
+export const forgetPlaces = (buildings) => places.delete(buildings);
+
 /** Sets look, height and colour of the roof of the listed `houses`. `looks`: the district's table. Returns how many were found. */
 export function settleHouses(buildings, houses, looks) {
-  const xs = houses.map((h) => h[0]), zs = houses.map((h) => h[1]), near = 300; // no house is longer than that
-  const west = Math.min(...xs) - near, east = Math.max(...xs) + near, north = Math.min(...zs) - near, south = Math.max(...zs) + near;
   let found = 0;
-  for (const b of buildings) {
-    if (b.mh || b.look) continue;
-    const r = b.r[0], x = r[0] / 10, z = -r[1] / 10;
-    if (x < west || x > east || z < north || z > south) continue;
-    const house = houseAt(houses, r);
-    if (!house) continue;
+  for (const house of houses) for (const b of housesAt(buildings, house[0], house[1])) { // hundreds of districts ask
+    if (b.mh || b.look) continue; // of two lines for one house the first counts
     const look = looks[house[2]];
     b.look = house[2]; found++;
     if (house[3] && (b.g || house[4])) b.h = house[3];
