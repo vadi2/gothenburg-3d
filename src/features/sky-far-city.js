@@ -42,6 +42,7 @@ export default {
       }
       // Who flies fast, or up high, gets ahead of the real houses: until a square of them has come, its boxes are drawn at any distance.
       for (const mesh of instead.values()) mesh.visible = false;
+      if (work) return; // the squares are not full yet, and the loading screen is still up
       for (const { key } of late) {
         if (squares.has(key) && !instead.has(key)) {
           const mesh = build(THREE, shape, whole, squares.get(key), ctx.bareAt);
