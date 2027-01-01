@@ -23,7 +23,7 @@ import { clearLens } from '../core/lens-fade.js';
 import { overLamplight } from '../core/over-lamplight.js';
 import { flatToXZArray, pooled, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
 import { alsoWalked, dividedPath, roadWidth } from '../core/road-width.js';
-import { Grid } from '../core/spatial.js';
+import { Grid, longer } from '../core/spatial.js';
 import { BEDS } from '../yards/park.js';
 
 const RADIUS = 190, KEEP = 60;       // spawn radius; extra distance before people are dropped (m)
@@ -120,8 +120,6 @@ export default {
         uses.set(k, (uses.get(k) || 0) + (i === 0 || i === last ? 2 : 1));
       }
     }
-    const nodes = new Map();
-    const nodeAt = (k) => { let n = nodes.get(k); if (!n) nodes.set(k, (n = [])); return n; };
     const pavements = createPavements(ctx, vkey), apart = (s) => !!(s.br || s.tube || s.lv || s.sc === 'crosswalk' || s.c === 'living_street');
     const paths = ctx.walkways = []; // for tests/city-sense.mjs
     function addPath(s) {
@@ -139,13 +137,20 @@ export default {
           const m = (n >> 1) * 2, mx = n === 2 ? (xz[0] + xz[2]) / 2 : xz[m], mz = n === 2 ? (xz[1] + xz[3]) / 2 : xz[m + 1];
           const d = density(mx, mz) * mult;
           const e = { kind: 'path', xz, cum, len: cum[n - 1], w: d, pop: d * cum[n - 1], hw, y: s.br && !s.sunk ? 0.35 : 0.1, from: s.tube ? -Infinity : s.br ? Infinity : undefined, // the height its walkers come from: what lies there on two levels
-            off: part?.off ?? 0, cross: s.sc === 'crosswalk', steps: s.c === 'steps', a: nodeAt(vkey(p, from)), b: nodeAt(vkey(p, i)), open: null };
-          e.a.push(e); e.b.push(e); paths.push(e);
+            off: part?.off ?? 0, cross: s.sc === 'crosswalk', steps: s.c === 'steps', a: vkey(p, from), b: vkey(p, i), open: null }; // a, b: see meetPaths
+          paths.push(e);
           const c = cellAt(mx, mz);
           c.items.push(e); c.pop += e.pop;
         }
         from = i; run = 0;
       }
+    }
+    /** Once all paths are there, a and b become the lists of those that meet at their ends: the same list for each of them. */
+    function meetPaths() {
+      const nodes = new Map();
+      for (const e of paths) for (const k of [e.a, e.b]) nodes.set(k, nodes.has(k) ? longer(nodes.get(k), e) : [e]);
+      for (const e of paths) { e.a = nodes.get(e.a); e.b = nodes.get(e.b); }
+      uses.clear();
     }
     // Paths that run through buildings (arcades, indoor malls) are closed. Checked on first use,
     // and again once the restaurants have put their terraces out: some fill the footway.
@@ -304,6 +309,8 @@ export default {
       for (let i = 0; i < walkSegs.length; i++) { if (!apart(walkSegs[i])) pavements.add(walkSegs[i].p); if (i % 100 === 99) yield; }
       for (const s of walkSegs) if (s.br) pavements.keep(s.p);
       for (let i = 0; i < walkSegs.length; i++) { addPath(walkSegs[i]); if (i % 100 === 99) yield; }
+      yield;
+      meetPaths();
     }
     let indexing = null, indexed = false;
     // Not awaited: the city can open before its people are out of bed.

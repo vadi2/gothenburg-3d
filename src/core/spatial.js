@@ -1,7 +1,14 @@
 // Uniform grid spatial index used for collision, nearest-road lookup, etc.
-const EMPTY = [], SHORT = 8;
+const EMPTY = [], SHORT = 16;
 /** A copy of a typed list with room for twice as much. */
 export const doubled = (list) => { const more = new list.constructor(list.length * 2); more.set(list); return more; };
+/** A copy of a list with one thing more, and no room beyond it. Both push() and [...list, thing] make room for 17 at once: 105 bytes for a list of two, this takes 37. For the many short lists that stay. */
+export function longer(list, thing) {
+  const n = list.length, more = new Array(n + 1);
+  for (let i = 0; i < n; i++) more[i] = list[i];
+  more[n] = thing;
+  return more;
+}
 
 export class Grid {
   constructor(cell = 40) {
@@ -16,9 +23,9 @@ export class Grid {
       for (let iz = Math.floor(minz / c); iz <= Math.floor(maxz / c); iz++) {
         const k = this.key(ix, iz);
         const arr = this.map.get(k);
-        // push() makes room for 17 at once, and most lists stay shorter than 5: of a million that was 100 MB. So a short one gets a longer copy.
+        // Most lists stay shorter than 5, and there are a million.
         if (arr?.length >= SHORT) arr.push(item);
-        else { this.map.set(k, arr ? [...arr, item] : [item]); this.lastKey = NaN; } // at() may still hold the shorter list
+        else { this.map.set(k, arr ? longer(arr, item) : [item]); this.lastKey = NaN; } // at() may still hold the shorter list
       }
   }
   /**

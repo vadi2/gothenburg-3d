@@ -489,7 +489,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     paintGrid = new Grid(60);
     for (const l of found.lines) {
       place(l, LIFT + 0.03, n);
-      paintGrid.insert(l, l.x, l.z, l.x, l.z);
+      paintGrid.insert(l.at, l.x, l.z, l.x, l.z); // only where its matrix begins: 200,000 objects took 20 MB
       if (++n % 200 === 0) yield;
     }
     yield* shapes(new Set(found.cars.map((c) => c.type)));
@@ -637,7 +637,7 @@ function paintedLines(ctx, room) {
   mesh.count = 0; mesh.frustumCulled = false; mesh.receiveShadow = true;
   mesh.fill = (items, matrices, eye, reach) => {
     let n = 0;
-    for (const l of items) if (n < room && Math.hypot(l.x - eye.x, l.z - eye.z) < reach) copyMatrix(mesh, n++, matrices, l.at);
+    for (const at of items) if (n < room && Math.hypot(matrices[at + 12] - eye.x, matrices[at + 14] - eye.z) < reach) copyMatrix(mesh, n++, matrices, at);
     mesh.count = n; mesh.visible = n > 0; mesh.instanceMatrix.needsUpdate = true;
   };
   return mesh;
