@@ -79,7 +79,7 @@ export default {
           const around = stepRows(all.filter(({ r: [[x, y]] }) => x >= x0 && x <= x1 && y >= y0 && y <= y1), ctx.farGround);
           return [finish(build(around).tiles[keysOf(around).indexOf(key)])];
         };
-        const tiles = Array.from(finished.values(), ({ file, parts, key }) => createPiece('eastern-estates', file, parts, () => again(key)));
+        const tiles = Array.from(finished.values(), ({ file, parts, key }) => Object.assign(createPiece('eastern-estates', file, parts, () => again(key)), { key })); // key: for sky-far-city.js
         await show({ ...common.built, tiles }, all.filter((b) => b.open));
         Object.assign(ctx.stats, { easternEstates: common.houses, easternEstatesFetched: tiles.length });
         return;

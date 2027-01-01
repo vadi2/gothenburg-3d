@@ -92,13 +92,15 @@ const standIns = () => page.evaluate(([to, by]) => {
 await until(() => window.__game.ctx.scene.getObjectByName('sky-far-city').children.length > 20);
 held = [];
 await page.evaluate(([to, by]) => window.__game.land(to, by), [x, z]);
-await until(() => { const near = window.__look().filter((s) => s.away < 300); return near.length && near.every((s) => !s.here) && window.__game.ctx.scene.getObjectByName('sky-far-city').children.some((m) => m.visible && m.geometry.boundingBox.distanceToPoint(window.__game.player.position) < 300); });
+await until(() => { const near = window.__look().filter((s) => s.away < 300); return near.length && near.every((s) => !s.here) && window.__game.ctx.scene.getObjectByName('sky-far-city').children.some((m) => m.visible && m.name === 'instead of a square'); });
 const instead = await standIns();
 check('until they have come, plain houses stand there', instead > 500, `${instead} pixels`);
 for (const go of held.splice(0)) go();
 held = null;
-await until(() => window.__look().filter((s) => s.away < 300).every((s) => s.here && s.shown));
-check('and then they are there', true);
+await until(() => window.__look().filter((s) => s.away < 300).every((s) => s.here && s.shown) && !window.__game.ctx.scene.getObjectByName('sky-far-city').children.some((m) => m.visible && m.name === 'instead of a square')); // the others come one a frame
+check('and when all have come, none of these stands in them', true);
+await page.evaluate(() => window.__game.land(545, 800));
+await until((list) => { const all = window.__look(); return list.every((i) => !all[i].here) && !window.__game.ctx.loading.waiting().length; }, around); // or the files of the squares here would be missed below
 
 // ---------- No file comes any more: a square is built alone, and is the same as when all are built together. Every so many of them.
 lost = true;

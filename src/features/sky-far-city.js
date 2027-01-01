@@ -5,6 +5,7 @@ import { rng } from '../core/geo.js';
 import { late } from '../core/near-pieces.js';
 import { waiting } from '../core/spare-time.js';
 import { TALL } from '../core/tall-fog.js';
+import { tileOf } from '../buildings/extrude.js';
 
 const CELL = 900;        // m, what is hidden or shown as a whole
 const END = 5200;        // m: from there the haze leaves almost nothing, see airMost in tall-fog.js
@@ -25,30 +26,35 @@ export default {
   init(ctx) {
     const { THREE, scene, camera } = ctx;
     if (!ctx.terrain || !scene.fog) return;
-    const group = new THREE.Group(), cells = [];
+    const group = new THREE.Group(), cells = [], shape = house(THREE);
     group.name = 'sky-far-city';
     scene.add(group);
     const { lamps } = ctx.sky.uniforms, material = farMaterial(THREE, lamps, 1), whole = farMaterial(THREE, lamps, 0);
+    const squares = new Map(), instead = new Map(); // of eastern-estates.js: number of the square -> its boxes, and the mesh of them that stands in for it
     let work = steps();
     ctx.onUpdate(() => { if (work && ctx.spare(() => work.next().done)) work = null; });
     ctx.onUpdate(() => {
       // In three.js' rain nothing of them is left; the WebGPU renderer's rain lets one see further.
       const far = scene.fog?.isFog && (!ctx.sky.rain || ctx.renderer.weathers) ? scene.fog.far : Infinity, { x, z } = camera.position;
-      for (const { mesh, x: cx, z: cz, later } of cells) {
-        const dx = Math.abs(cx - x), dz = Math.abs(cz - z), half = CELL / 2 + 60, instead = later && awaited(cx, cz);
-        mesh.material = instead ? whole : material;
-        mesh.visible = (instead || Math.hypot(dx + half, dz + half) > far) && Math.hypot(Math.max(0, dx - half), Math.max(0, dz - half)) < END;
+      for (const { mesh, x: cx, z: cz } of cells) {
+        const dx = Math.abs(cx - x), dz = Math.abs(cz - z), half = CELL / 2 + 60;
+        mesh.visible = Math.hypot(dx + half, dz + half) > far && Math.hypot(Math.max(0, dx - half), Math.max(0, dz - half)) < END;
+      }
+      // Who flies fast, or up high, gets ahead of the real houses: until a square of them has come, its boxes are drawn at any distance.
+      for (const mesh of instead.values()) mesh.visible = false;
+      for (const { key } of late) {
+        if (squares.has(key) && !instead.has(key)) {
+          const mesh = build(THREE, shape, whole, squares.get(key), ctx.bareAt);
+          mesh.name = 'instead of a square';
+          group.add(mesh);
+          instead.set(key, mesh);
+        }
+        if (instead.has(key)) instead.get(key).visible = true;
       }
     });
 
-    /** Are there real houses in this cell that should be in sight and have not come yet? Who flies fast, or up high, gets ahead of them. */
-    const awaited = (x, z) => {
-      for (const { entries: [{ sphere: { center, radius } }] } of late) if (Math.max(Math.abs(center.x - x), Math.abs(center.z - z)) < CELL / 2 + radius) return true;
-      return false;
-    };
-
     function* steps() {
-      const tiles = new Map(), random = rng(5); // the houses of eastern-estates.js have cells of their own, as only they may be awaited
+      const tiles = new Map(), random = rng(5);
       let n = 0, beyond = null;
       (ctx.farHouses ?? Promise.resolve([])).then((houses) => { beyond = houses; }, () => { beyond = []; });
       while (!beyond || ctx.outskirtsBuilding) { waiting(); yield; } // the ground beyond the map comes late
@@ -57,17 +63,19 @@ export default {
       const later = new Set(beyond), open = (ctx.openSites ?? []).filter((b) => b.h >= OPEN && !b.hollow);
       for (const b of new Set([...ctx.buildings?.data ?? [], ...ctx.modelled ?? [], ...open, ...later])) {
         for (const box of boxes(b)) {
-          const key = `${Math.floor(box.x / CELL)},${Math.floor(box.z / CELL)},${later.has(b) ? 'later' : ''}`, list = tiles.get(key);
+          const key = `${Math.floor(box.x / CELL)},${Math.floor(box.z / CELL)}`, list = tiles.get(key);
           Object.assign(box, look(b, random));
           if (list) list.push(box); else tiles.set(key, [box]);
+          if (!later.has(b)) continue;
+          const square = tileOf(b);
+          if (squares.has(square)) squares.get(square).push(box); else squares.set(square, [box]);
         }
         if (++n % AT_ONCE === 0) yield;
       }
-      const shape = house(THREE);
       for (const [key, list] of tiles) {
-        const mesh = build(THREE, shape, material, list, ctx.bareAt), [cx, cz, own] = key.split(',');
+        const mesh = build(THREE, shape, material, list, ctx.bareAt), [cx, cz] = key.split(',');
         group.add(mesh);
-        cells.push({ mesh, x: (+cx + 0.5) * CELL, z: (+cz + 0.5) * CELL, later: !!own });
+        cells.push({ mesh, x: (+cx + 0.5) * CELL, z: (+cz + 0.5) * CELL });
         yield;
       }
     }
