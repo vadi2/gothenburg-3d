@@ -69,7 +69,8 @@ export default {
       if (ctx.wallsComing) {
         // The trunks, lamps, bikes, benches and doors were there first. Not for ever: ?only=... may leave some of them out.
         const there = ctx.lampHeads && ctx.stats.postsMs?.tree !== undefined && ctx.buildings?.entrances && ctx.stats.streetProps;
-        if (!job && ++waited < PATIENCE && (!there || !ctx.postsIndexed || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees new things one frame later
+        const due = ctx.loading.active && ctx.streetDetails?.coming && ctx.lampHeads && ctx.buildings?.entrances; // only the bins and racks are missing, and they come: behind the loading screen rounds may be far shorter than frames
+        if (!job && (due || ++waited < PATIENCE) && (!there || !ctx.postsIndexed || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees new things one frame later
         job ??= build([...data.walls, ...green.walls, ...[...data.fences, ...parks.fences].map(asFence)], [...PORTALS, GARDEN_GATE, CHURCH_GATE], roadThrough);
         ctx.spare(() => !(ctx.wallsComing = !job.next().done));
         if (!ctx.wallsComing) job = null;

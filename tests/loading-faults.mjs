@@ -85,11 +85,31 @@ const fast = (p, ...never) => p.addInitScript((never) => {
 {
   // Only what yards and graves wait for: all of the city took twice as long, and three times the memory. Are none laid out here, but in the city there are?
   // Then they wait for something else now, too: add its feature. (The game goes on without them, as nobody is at work on what they wait for.)
-  const NEEDED = 'environment,terrain,terrain-yards,buildings,roads,landuse,furniture,trees,posts,doorsteps,playgrounds,park-hedges,cemetery-walls,yards,cemeteries,traffic,street-details,catenary,hung-lamps';
-  const { page, said, errors: thrown } = await open(`?ride&x=1900&z=3400&t=13&only=${NEEDED}`, (p) => p.route(/data\/(bedrock|cemetery-hedges)\./, (r) => r.abort()));
+  const HELD = 1200, NEEDED = 'environment,terrain,terrain-yards,terrain-undergrowth,buildings,roads,landuse,furniture,trees,posts,doorsteps,playgrounds,park-hedges,cemetery-walls,yards,cemeteries,traffic,street-details,catenary,hung-lamps';
+  const { page, said, errors: thrown } = await open(`?ride&x=1900&z=3400&t=13&only=${NEEDED}`, async (p) => {
+    await p.route(/data\/(bedrock|cemetery-hedges)\./, (r) => r.abort());
+    // And the parked cars come late: HELD rounds after all that they wait for.
+    await p.addInitScript((held) => {
+      let game;
+      Object.defineProperty(window, '__game', { get: () => game, set(g) {
+        game = g;
+        const { ctx } = g, done = { yards: () => ctx.terrain?.yards, playgrounds: () => ctx.stats.playgrounds, boulders: () => ctx.terrain?.boulders };
+        let rounds = 0;
+        window.__early = [];
+        ctx.baysComing = true; // parking-bays.js says so, which is not here
+        ctx.waitFor('bays', () => ctx.baysComing);
+        ctx.onUpdate(() => {
+          if (ctx.stats.streetProps && ctx.baysComing) { ctx.loading.stir(); ctx.baysComing = ++rounds < held; } // stir: however long these rounds take
+          if (!ctx.stats.parked) for (const name in done) if (done[name]() && !window.__early.includes(name)) window.__early.push(name);
+        });
+      } });
+    }, HELD);
+  });
   await gameReady(page);
   const { yards, graves, errors } = await page.evaluate(() => ({ yards: window.__game.ctx.stats.yards, graves: window.__game.ctx.stats.graves, errors: window.__game.errors }));
   check('two small files are missing: the yards and graves are laid out without them, and at once', yards?.rows > 1000 && !yards.rock && graves?.graves > 1000 && !graves.hedges && !errors.length && !thrown.length && !said.some((t) => t.includes('started without waiting')), JSON.stringify([yards, graves, errors, thrown]));
+  const { early, parked, boulders } = await page.evaluate(() => ({ early: window.__early, parked: window.__game.ctx.stats.parked, boulders: window.__game.ctx.terrain.boulders?.length }));
+  check('goods, playgrounds and boulders wait for the parked cars, however late those come', parked > 1000 && boulders > 100 && !early.length, JSON.stringify([parked, boulders, early]));
   await page.context().close();
 }
 for (const [what, spoil] of [

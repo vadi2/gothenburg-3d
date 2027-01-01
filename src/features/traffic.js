@@ -1015,8 +1015,13 @@ export default {
     /** For tests and other features (minimap, audio). */
     ctx.parking = []; // generators that add parked cars, see car-meets.js
     ctx.traffic = { types: TYPES, vehicles, vehicleAt, pointOnLane, wayAcross, network: null };
+    ctx.carsComing = true; // the parked ones: until they stand, or it is certain that they won't. Goods, boulders, playgrounds and motorcycles find their places after them
 
     ctx.onUpdate((dt) => {
+      if (!(ctx.trees || ctx.treesComing) || !(ctx.stats.streetProps || ctx.streetDetails?.coming)) ctx.carsComing = false; // they wait for both, below
+      try { update(dt); } catch (err) { ctx.carsComing = false; throw err; }
+    });
+    function update(dt) {
       // street-details.js starts its lamp clock in the frame in which it sets this, and updates before us.
       if (ctx.stats.streetProps) lampTime += dt;
       if (!net) {
@@ -1061,9 +1066,8 @@ export default {
       vehicles.length = kept;
       fleet.draw(vehicles);
       // The car parks last: trees, lamps and other things have found their places by then.
-      const lamps = !ctx.stats.lamps || ctx.stats.postsMs?.lamp !== undefined; // furniture.js, if it is there
       // And posts.js must know them all, bike racks and the fences of cemetery-walls.js above all. It sees new things one frame later, hence three frames in a row.
-      placed = ctx.stats.streetProps && ctx.trees && lamps && ctx.postsIndexed !== false && !ctx.wallsComing ? placed + 1 : 0;
+      placed = ctx.stats.streetProps && ctx.trees && ctx.furniture?.done !== false && ctx.postsIndexed !== false && !ctx.wallsComing ? placed + 1 : 0;
       if (!parking && !details && placed > 2) {
         parking = createParked(ctx, segments, landuse, net.lanes, (type) => fleet.models.get(type), (rnd, name) => {
           let type = TYPES.find((t) => t.name === name) ?? pickType(rnd);
@@ -1088,7 +1092,7 @@ export default {
         for (const l of net.lanes) l.narrowEnd = !l.narrow && !l.to.out.some((o) => o !== l.reverse && !o.narrow);
       }
       ctx.stats.vehicles = kept;
-    });
+    }
   },
 };
 

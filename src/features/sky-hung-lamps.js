@@ -44,7 +44,10 @@ export default {
     const kerb = (ctx.kerbLamps = { done: !!only && !(only.includes('catenary') && only.includes('trees')) });
     let work = null;
     ctx.onUpdate(() => {
-      if (!queue.length || !(work ||= queue[0].ready() && queue[0].run())) return;
+      if (!queue.length) return;
+      // The lamps or the masts broke, and won't come: both are there before `done` and `masts` say so.
+      if (!work && ((ctx.furniture?.done && !ctx.lampHeads) || (ctx.catenary?.masts && !ctx.posts.some((p) => p.kind === 'mast')))) { queue.length = 0; kerb.done = true; return; }
+      if (!(work ||= queue[0].ready() && queue[0].run())) return;
       try {
         if (ctx.spare(() => work.next().done)) { work = null; queue.shift(); if (!queue.length) kerb.done = true; }
       } catch (err) {
