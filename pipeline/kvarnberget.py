@@ -4,7 +4,8 @@ Until the station of Västlänken was dug the street lay on a bank 4 to 5 m up, 
 and the scan of 2022 still has the rim of the pit at that height. Between them the scan has the pit itself, which real_ground.py fills to the level of the low land: the street came
 to lie at 0.9 m, at the foot of a cliff on which no stair fits. In terrain-fine.bin this raises the street and what lies between it and the rock, and cuts the rock back below the stair.
 South-west of there the scan has a ridge of the building site, 5 m high and 60 m long, over and beside the new tunnels: heap() takes it away.
-In roads.json it gives the stair its real line and width (src/landmarks/kvarnberget-stair-plan.js). A second run changes nothing. level_streets.py runs ground() and heap() before its last step.
+Beyond that, between the street in the south and the foot of Gunnar Carlssons Trappor, it has a heap 5 m high and beside it a hole 2 m deep, both across the path: foot_path() lays that evenly.
+In roads.json it gives the stair its real line and width (src/landmarks/kvarnberget-stair-plan.js). A second run changes nothing. level_streets.py runs ground() and heap() before sharp_steps.py, which takes the scan again, and foot_path() after it.
 
 Usage: python3 -I pipeline/kvarnberget.py public/data
 """
@@ -33,6 +34,10 @@ LAST = 1.5  # m beyond the top that stay as high as the last step: with less the
 
 # Round the foot of the ridge, x, z: inside, the ground runs evenly from edge to edge, as high as it lies there on both sides
 HEAP = [(-320, -187), (-308, -181), (-307, -166), (-312, -152), (-313, -136), (-317, -127), (-319, -117), (-327, -112), (-337, -120), (-338, -130), (-333, -142), (-329, -149), (-326, -160), (-324, -174)]
+
+# The path from the street to the foot of Gunnar Carlssons Trappor, x, z, and how high it lies, m: at both ends as today
+LOWER = [(-299.4, -107.1, 2.6), (-302.4, -132.4, 2.3)]
+HALF, BANK_UP, FALL, REACH = 1.2, 1.2, (0.6, 0.1), 15.0  # m from its middle that are level; m that the rock's foot may rise there for each metre, and the ground fall: by the stair and towards the rock, and on the open side from 6 m before the stair; and m to where that ends
 
 
 def ground(data):
@@ -120,6 +125,44 @@ def heap(data):
     print(f"Kvarnberget: the heap cut by {(old - new).max():.1f} m at most")
 
 
+def foot_path(data):
+    head, below = heights(data)
+    size, cols, fine = head["cell"], head["cols"], head["cell"] / N
+    patches, _ = read(data / "terrain-fine.bin")
+    sharp, m = read(data / "terrain-fine.bin", sharp=True)
+    path = LineString([q[:2] for q in LOWER])
+    most = [0, 0]
+
+    def even(cell, patch, steps):
+        """The patch of a cell, with the ground beside the path no higher and no lower than it may be."""
+        x, z = head["x0"] + cell % cols * size, head["z0"] + cell // cols * size
+        X, Z = np.meshgrid(x + np.arange(steps + 1) * size / steps, z + np.arange(steps + 1) * size / steps)
+        big = below(np.stack([X.ravel(), -Z.ravel()], axis=1)).reshape(X.shape)
+        old, p = big + patch / 100, shapely.points(X, Z)
+        s, d = shapely.line_locate_point(path, p), shapely.distance(path, p)
+        level, away = np.interp(s, [0, path.length], [q[2] for q in LOWER]), np.maximum(d - HALF, 0)
+        (x0, z0), (x1, z1) = path.coords
+        rock = (x1 - x0) * (Z - z0) - (z1 - z0) * (X - x0) > 0
+        new = np.where(rock, np.clip(old, level - away * FALL[0], level + away * BANK_UP), np.clip(old, level - away * np.interp(path.length - s, [0, 6], FALL), level))
+        new = np.where((s > 0) & (s < path.length) & (d < REACH), new, old)
+        most[:] = max(most[0], (new - old).max()), max(most[1], (old - new).max())
+        return np.where(np.abs(new - old) > 0.01, np.round((new - big) * 100), patch).astype(int)
+
+    x0, z0, x1, z1 = path.buffer(REACH).bounds
+    for r in range(int((z0 - head["z0"]) // size), int((z1 - head["z0"]) // size) + 1):
+        for c in range(int((x0 - head["x0"]) // size), int((x1 - head["x0"]) // size) + 1):
+            cell = r * cols + c
+            patches[cell] = even(cell, patches.get(cell, np.zeros((N + 1, N + 1), int)), N)
+            if cell in sharp:
+                sharp[cell] = even(cell, sharp[cell], m)
+                border = np.round(finer(patches[cell], N, m)).astype(int)
+                for beyond, at in ((cell - cols, np.s_[0]), (cell + cols, np.s_[-1]), (cell - 1, np.s_[:, 0]), (cell + 1, np.s_[:, -1])):
+                    if beyond not in sharp:  # no crack there
+                        sharp[cell][at] = border[at]
+    write(data / "terrain-fine.bin", patches, N, sharp, m)
+    print(f"Kvarnberget: the path to the lower stair raised by {most[0]:.1f} m, cut by {most[1]:.1f} m at most")
+
+
 def roads(data):
     return json.loads((data / "roads.json").read_text(encoding="utf-8"))
 
@@ -155,5 +198,6 @@ if __name__ == "__main__":
     folder = pathlib.Path(sys.argv[1])
     ground(folder)
     heap(folder)
+    foot_path(folder)
     way(folder)
     yard(folder)
