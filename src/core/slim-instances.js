@@ -52,7 +52,8 @@ export function packRows(array, width) {
   return { bytes, put: writer(columns, n, floats, codes, values) };
 }
 
-/** From now on attribute.array is made by make() when somebody asks for it, and stays, or goes again once three.js has given it to the graphics card. What is written to it counts as always, if needsUpdate says so. */
+/** From now on attribute.array is made by make() when somebody asks for it, and stays, or goes again once three.js has given it to the graphics card. 
+ *  What is written to it counts as always, with needsUpdate, or without before it was ever drawn: then it stays. */
 export function makeWhenRead(attribute, make) {
   const { version } = attribute;
   function rest() {
@@ -61,10 +62,15 @@ export function makeWhenRead(attribute, make) {
     Object.defineProperty(attribute, 'array', { enumerable: true, configurable: true, set: become, get() { const array = own.deref() ?? make(); become(array); return array; } });
   }
   rest();
-  attribute.onUpload(() => { if (attribute.version === version) rest(); });
+  attribute.onUpload(() => {
+    if (attribute.version !== version) return;
+    const { array } = attribute, before = make();
+    for (let i = 0; i < array.length; i++) if (array[i] !== before[i]) return;
+    rest();
+  });
 }
 
-/** The matrices and colours of an InstancedMesh that never change, or only as makeWhenRead() allows. Returns for each of the two how to write it, { put } as above, and how many bytes were saved. */
+/** The matrices and colours of an InstancedMesh that hardly ever change. Returns for each of the two how to write it, { put } as above, and how many bytes were saved. */
 export function slimInstances({ instanceMatrix, instanceColor }) {
   let saved = 0;
   const [matrix, colour] = [instanceMatrix, instanceColor].map((a) => {

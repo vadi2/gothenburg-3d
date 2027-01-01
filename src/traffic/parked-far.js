@@ -85,7 +85,6 @@ export function* createParkedFar(ctx, cars, matrices, sizeOf) {
     m.computeBoundingSphere();
     m.name = 'parked-far'; m.visible = false;
     m.userData.noTile = true; // perf.js would hide them from some 600 m on
-    m.userData.still = true;
     ctx.scene.add(m);
     meshes.push(m);
     yield;

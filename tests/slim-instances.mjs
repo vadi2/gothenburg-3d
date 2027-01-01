@@ -47,6 +47,12 @@ const asked = (a) => !Object.getOwnPropertyDescriptor(a, 'array').get;
   check('what somebody has written stays', asked(a) && a.array[12] === 4711);
 }
 {
+  const { a } = make();
+  a.array[12] = 4711; // before the first picture needsUpdate is not needed
+  a.onUploadCallback();
+  check('what somebody has written before it is drawn stays', asked(a) && a.array[12] === 4711);
+}
+{
   const { a } = make(), held = a.array;
   a.onUploadCallback();
   held[12] = 4711; a.needsUpdate = true;

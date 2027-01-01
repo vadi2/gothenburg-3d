@@ -1007,7 +1007,6 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
     geometry.boundingSphere = shapes.above.boundingSphere;
     mesh.instanceMatrix = new THREE.InstancedBufferAttribute(mat, 16);
     mesh.count = n;
-    mesh.userData.still = true; // see perf.js
     return mesh;
   };
 

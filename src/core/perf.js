@@ -17,8 +17,7 @@
 // If a feature later rewrites instance matrices/colours/count or swaps the geometry, the mesh is un-tiled.
 //
 // Opt out per mesh with `mesh.userData.noTile = true`. InstancedMeshes with per-instance geometry attributes
-// are left alone, as they may be moved by a shader. `userData.still = true` beside noTile: its instances never change without
-// needsUpdate, and are kept in less memory. `userData.maxDist` (m) hides a mesh beyond that distance.
+// are left alone, as they may be moved by a shader. `userData.maxDist` (m) hides a mesh beyond that distance.
 // `?perf=off` disables everything, for A/B measurements.
 import * as THREE from 'three';
 import { installSunShadow, swapSun } from './sun-shadow.js';
@@ -106,6 +105,7 @@ export function optimiseScene(ctx, warm) {
   const slims = !!renderer.isWebGLRenderer; // the other reads the arrays, for its rays
   /** See slim-instances.js. */
   const slim = (mesh) => { const rows = slimInstances(mesh); stats.slimmed += rows.saved; return rows; };
+  const slimIfStill = (mesh) => { if (slims && ctx.loading.active && mesh.isInstancedMesh && mesh.frustumCulled && isStatic(mesh)) slim(mesh); }; // what is never culled is refilled round the rider
   function adopt(mesh) {
     const { active } = ctx.loading; // what comes while riding is little, and goes again: not worth making a frame longer
     if (active) { pack(mesh); if (!mesh.userData.read) once?.keep(mesh.geometry); }
@@ -149,6 +149,7 @@ export function optimiseScene(ctx, warm) {
         if (!still && !farVersion && maxDist === Infinity) unmeasured.push(c);
       }
     }
+    if (!entry) slimIfStill(mesh); // last: what is above reads its matrices
   }
   const made = []; // [family, its far versions]: from the worker, not yet in the scene
   /** Has the far versions of all in `fine` made. */
@@ -216,9 +217,7 @@ export function optimiseScene(ctx, warm) {
       hidden.touch(o);
       warm.add(o, starting || SHADOW_ONLY.includes(o.layers.mask));
       if (o.isSkinnedMesh || o.isBatchedMesh) return;
-      if (!o.userData.noTile) found.push(o); else if (ctx.loading.active) {
-        if (!o.isInstancedMesh) pack(o); else if (o.userData.still && slims) slim(o);
-      }
+      if (!o.userData.noTile) found.push(o); else if (o.isInstancedMesh) slimIfStill(o); else if (ctx.loading.active) pack(o);
     });
     for (const o of found) { o.updateWorldMatrix(true, false); adopt(o); }
     if (!found.length) return false;
