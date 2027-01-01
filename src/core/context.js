@@ -85,7 +85,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
         busy = owners[i];
         if (ctx._idle?.has(busy)) continue;
         // One broken feature must neither keep the city from starting nor stop the picture afterwards. It is said once, not in every frame.
-        try { updaters[i](dt, ctx); } catch (err) { if (!broken.has(i)) { broken.add(i); reportError(err); } }
+        try { updaters[i](dt, ctx); } catch (err) { if (!broken.has(i)) { broken.add(i); ctx._lost.add(busy); reportError(err); } }
         const now = performance.now();
         if (took) { took[i] = now - t; ctx._built[i] = programs.length; }
         t = now;
@@ -130,6 +130,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     },
     /** Thin things the bike bumps into but the camera ignores: push({ kind, items, parts }), see features/posts.js. */
     posts: [],
+    /** Names of the features whose railings and bollards along the streets are still to come, and may yet: the parked cars wait for these, and nearly all that stands beside the streets waits for the cars. */
+    postsComing: new Set(),
     /** Register fn(x, z, collider) => true to let the bike through a collider (e.g. bridges over water). */
     addPassRule(fn) { passFns.push(fn); },
     /** Returns the collider blocking (x, z), or null. */
@@ -180,6 +182,12 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     },
     _background: [],
     _report: null,
+    /**
+     * Did this feature break, or was it given up? Whoever waits for something of another asks `ctx.theirs || ctx.lost('their name')`, or it
+     * waits for ever, and so does all that waits for it, without a word. A limit in rounds or seconds is wrong: see tests/loading-order.mjs.
+     */
+    lost(name) { return ctx._lost.has(name); },
+    _lost: new Set(),
     /** The loading screen stays while busy() is true: for work that has no promise. */
     waitFor(name, busy) { loading.watch(name, busy); },
     /**

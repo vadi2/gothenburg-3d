@@ -131,18 +131,18 @@ export default {
     ctx.onUpdate((dt) => {
       if (!ctx.trees) return; // planted during the first seconds
       if (!placed) {
-        // After the parked cars, or a barrier and a car end up on one spot, depending on who was faster. And after far-yards.js, which always ends the wait: with [] if it fails.
-        const there = !ctx.carsComing && ctx.farContainers !== null && ctx.boatsOnLand !== null; // and after the boats on land, boat-yards.js
+        // After the parked cars and motorcycles, or a barrier and a car end up on one spot, depending on who was faster. And after far-yards.js, which always ends the wait: with [] if it fails.
+        const there = !ctx.carsComing && !ctx.motorcyclesComing && ctx.farContainers !== null && ctx.boatsOnLand !== null; // and after the boats on land, boat-yards.js
         if (!job && (!there || ctx.postsIndexed === false || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees the cars one frame later
         job ??= place(ctx);
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
         job = null;
         placed = {};
-        terrain.yards = step.value; // what stands where
-        for (const kind in KINDS) { placed[kind] = new Grid(32); ctx.stats[`yard_${kind}`] = step.value[kind].length; }
+        const stands = terrain.yards = step.value ?? Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, []])); // what stands where; nothing if it broke: others wait for it
+        for (const kind in KINDS) { placed[kind] = new Grid(32); ctx.stats[`yard_${kind}`] = stands[kind].length; }
         for (const [kind, geometry] of Object.entries(distant(THREE))) { // still by itself, core/perf.js draws what is in view of it
-          const items = step.value[kind].filter((t) => !t.boxed);
+          const items = stands[kind].filter((t) => !t.boxed);
           if (!items.length) continue;
           const mesh = new THREE.InstancedMesh(geometry, materials.afar, items.length);
           mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * items.length), 3);
@@ -152,7 +152,7 @@ export default {
           scene.add(mesh);
         }
         for (const kind in KINDS) {
-          const items = step.value[kind], { hx, hz, wall } = KINDS[kind], sides = (t) => [hx * t.wide, hz * t.long];
+          const items = stands[kind], { hx, hz, wall } = KINDS[kind], sides = (t) => [hx * t.wide, hz * t.long];
           for (const t of items) placed[kind].insert(t, t.x, t.z, t.x, t.z);
           const ground = items.filter((t) => !t.level);
           if (wall) for (const t of ground) { const [X, Z] = sides(t); ctx.addCollider(Float64Array.from([[-X, -Z], [X, -Z], [X, Z], [-X, Z]].flatMap(([a, b]) => spot(t, a, b))), kind); }

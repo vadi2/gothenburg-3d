@@ -62,7 +62,7 @@ export default {
   name: 'street-details',
   order: 50,
   async init(ctx) {
-    const [{ segments }, { landuse }, { points }, { places }, { walls }, { buildings }, islands] = await Promise.all([ctx.load('roads'), ctx.load('landuse'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls'), ctx.load('buildings'), ctx.load('traffic-islands').catch((e) => { console.warn('traffic-islands.json:', e.message); return { islands: [] }; }).then(trafficIslands)]);
+    const [{ segments }, { landuse }, { points }, { places }, { walls }, { buildings }, islands] = await Promise.all([ctx.load('roads'), ctx.load('landuse'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls').catch(() => ({ walls: [] })), ctx.load('buildings'), ctx.load('traffic-islands').catch((e) => { console.warn('traffic-islands.json:', e.message); return { islands: [] }; }).then(trafficIslands)]);
     const group = new ctx.THREE.Group();
     group.name = 'street-details';
     ctx.scene.add(group);
@@ -75,8 +75,8 @@ export default {
     const treeless = !(new URLSearchParams(location.search).get('only') ?? 'trees').split(',').includes('trees');
     let tiles = null, props = null;
     const state = (ctx.streetDetails = { done: false, laid: 0, islands, failed: false, // tram-platforms.js waits for `done`
-      /** Are ctx.stats.streetProps, the bins and bike racks, still to come? Not if something broke, or without the trees they wait for. */
-      get coming() { return !ctx.stats.streetProps && !state.failed && !!(ctx.trees || ctx.treesComing || treeless); } });
+      /** Is any of it still to come, up to the bins and bike racks (ctx.stats.streetProps)? Not if something broke, or without the trees these wait for. */
+      get coming() { return !state.failed && !ctx.stats.streetProps && (!state.done || !!(ctx.trees || ctx.treesComing || treeless)); } });
     function* setup() {
       const streets = yield* streetIndex(ctx, segments);
       const worn = yield* wornStreets(segments, landuse);
@@ -1280,7 +1280,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
   if (light) ctx.sky?.onChange((sky) => { lightMat.color.setScalar(sky.night); light.mesh.visible = sky.night > 0.02; });
 
   yield;
-  for (const [kind, items, parts] of [['bin', bins, post(0.25)], ['postbox', boxes, post(0.25)], ['bollard', bollards.filter((it) => !it.stone), post(0.1)], ['bollard', bollards.filter((it) => it.stone), post(0.14)],
+  for (const [kind, items, parts] of [['bollard', bollards.filter((it) => !it.stone), post(0.1)], ['bollard', bollards.filter((it) => it.stone), post(0.14)],
     ['sign', signs, post(0.05)], ['sign', allPathSigns, post(0.05)], ['signal', signals, post(0.08)], ['signal', ownPoles, post(0.06)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS],
     ['bollard', gates.stones, post(0.14)], ['sign', gates.signs, post(0.05)]]) ctx.posts.push({ kind, foot: thingY, items, parts });
 
@@ -1296,6 +1296,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
       const to = [1, -1, 1.6, -1.6].map((d) => [x + Math.cos(rot) * d, z - Math.sin(rot) * d]).find(([u, v]) => free(u, v) && !inTrunk(u, v) && room.fits({ x: u, z: v }, post(0.25)));
       if (to) { [it.x, it.z] = to; room.add(it, post(0.25)); }
     }
+    for (const [kind, items] of [['bin', bins], ['postbox', boxes]]) ctx.posts.push({ kind, foot: thingY, items, parts: post(0.25) }); // only now: posts.js and sky-contact.js note once where a thing stands
     yield;
     const hoops = yield* placeHoops(ctx, streets, parking), all = yield* parkBikes(ctx, hoops);
     counts.bikeHoops = hoops.length; counts.parkedBikes = all.length;

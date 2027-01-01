@@ -49,7 +49,7 @@ export default {
     let job = null, done = false, clock = 0;
     ctx.onUpdate((dt) => {
       if (!done) {
-        if (!ctx.trees || !ctx.lampHeads || !ctx.stats.playgrounds || (!job && !ctx.postsIndexed)) return; // the trees, the lamps and the benches were there first
+        if (!ctx.trees || !ctx.lampHeads || !(ctx.stats.playgrounds || ctx.lost('playgrounds')) || (!job && !ctx.postsIndexed)) return; // the trees, the lamps and the benches were there first
         job ??= build();
         ctx.spare(() => (done = !!job.next().done));
         return;

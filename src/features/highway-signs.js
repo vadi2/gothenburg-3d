@@ -28,7 +28,7 @@ export default {
       if (!places) {
         let step;
         if (!ctx.spare(() => (step = planning.next()).done)) return;
-        places = step.value;
+        places = step.value ?? []; // none: it failed in an earlier turn
         const pole = (deck) => ({ kind: 'gantry', items: places.filter((p) => p.deck === deck).flatMap((p) => p.feet.map((o) => ({ x: p.x + p.rx * o, z: p.z + p.rz * o, y: p.y, rot: 0 }))), parts: () => [[0, 0, 0, 0, POLE]], onDeck: deck });
         ctx.posts.push(...[pole(false), pole(true)].filter((l) => l.items.length));
         state.poles = pole(false);

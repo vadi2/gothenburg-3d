@@ -103,7 +103,7 @@ export default {
     let job = null;
     const at = { x: Infinity, z: 0 }, queue = [];
     ctx.onUpdate(() => {
-      if (!onGreen) { if (terrain.yards) ctx.spare(() => indexing.next().done); return; }
+      if (!onGreen) { if (terrain.yards || ctx.lost('terrain-yards')) ctx.spare(() => indexing.next().done); return; }
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { mesh.visible = false; at.x = Infinity; return; }
       if (!job && queue.length) { const [i, j] = queue.pop(), id = `${i},${j}`; if (!known.has(id)) job = { id, work: stonesIn(i, j) }; }

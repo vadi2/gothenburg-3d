@@ -44,7 +44,8 @@ export default {
   name: 'furniture',
   order: 40,
   async init(ctx) {
-    const [{ points }, { segments }] = await Promise.all([ctx.load('furniture'), ctx.load('roads')]);
+    const lampless = () => { ctx.lampHeads ??= new Float32Array(0); ctx.lampDirs ??= new Float32Array(0); }; // it broke: what waits for the lamps goes on without them
+    const [{ points }, { segments }] = await Promise.all([ctx.load('furniture'), ctx.load('roads')]).catch((err) => { lampless(); throw err; });
     ctx.stats.lamps = (points.street_lamp?.length || 0) / 2;
 
     const group = new ctx.THREE.Group();
@@ -78,7 +79,7 @@ export default {
           if (ctx.spare(() => work.next().done, 4)) work = null; // the rest of the street furniture waits for this
         } catch (err) {
           console.error('[feature furniture]', err);
-          work = null; state.done = true; state.placed ??= 0; state.lamps ??= { items: [], parts: POLE };
+          work = null; state.done = true; lampless(); state.placed ??= 0; state.lamps ??= { items: [], parts: POLE };
         }
       }
       tiles?.update(ctx.camera.position);

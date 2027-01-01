@@ -81,7 +81,7 @@ export default {
     ctx.sky?.onChange?.((sky) => { for (const k of [petals, soil]) k.color.setScalar(sky.rain ? 0.72 : 1); });
     ctx.onUpdate(() => {
       const { x, y, z } = camera.position;
-      if (settled < 3) settled = !ctx.postAt || (ctx.postsIndexed && !ctx.treesComing && ctx.lampHeads) ? settled + 1 : 0; // trees, lamps and benches were there first; posts.js sees them one frame later
+      if (settled < 3) settled = !ctx.postAt || (ctx.postsIndexed && !ctx.treesComing && ctx.lampHeads && !ctx.streetDetails?.coming) ? settled + 1 : 0; // trees, lamps, benches and bins were there first; posts.js sees them one frame later
       for (const p of places) {
         const above = y - ctx.heightAt(p.x, p.z), d = Math.hypot(p.x - x, p.z - z, Math.max(0, above)), near = d < reach + 20;
         if (!p.meshes) { if (near && settled > 2 && (!p.bed || ctx.planters)) plantOut(p); continue; } // seen from the next frame on

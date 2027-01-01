@@ -36,7 +36,7 @@ export function* placeDoorThings(ctx) {
   const among = yield* estates(ctx), onGreen = indexGreen(data.landuse.landuse), { terrain } = ctx;
   yield;
   const out = { stand: [], bench: [], bin: [], carpets: [], shed: [], slab: [], bike: [], picnic: [], grill: [], pergola: [], pad: [] };
-  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), taken = new Grid(8), stands = new Grid(8), e = ctx.buildings.entrances;
+  const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), taken = new Grid(8), stands = new Grid(8), e = ctx.buildings.entrances ?? []; // none if the houses were given up
   let n = 0;
   for (let i = 0; i < e.length; i += 2) { doors.insert({ x: e[i], z: e[i + 1] }, e[i], e[i + 1], e[i], e[i + 1]); if (!(++n % 2000)) yield; }
   for (const t of ctx.trees.list) { trees.insert(t, t.x, t.z, t.x, t.z); if (!(++n % 1000)) yield; }

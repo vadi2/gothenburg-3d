@@ -83,7 +83,7 @@ export default {
     };
     const blocked = ctx.blockedAt, building = buildNetwork(segments, points, (x, z) => blocked(x, z)?.kind !== 'building', cyclePathAlong);
     const fleet = createFleet(ctx);
-    let details = fleet.details(), parking = null, placed = 0;
+    let details = fleet.details(), parking = null, placed = 0, unparked = false;
     const vehicles = [];
     let time = 0, lampTime = 0, frame = 0;
 
@@ -1019,7 +1019,12 @@ export default {
 
     ctx.onUpdate((dt) => {
       if (!(ctx.trees || ctx.treesComing) || !(ctx.stats.streetProps || ctx.streetDetails?.coming)) ctx.carsComing = false; // they wait for both, below
-      try { update(dt); } catch (err) { ctx.carsComing = false; throw err; }
+      try { update(dt); } catch (err) {
+        if (!net || !fleet.ready()) ctx.carsComing = false;
+        throw err;
+      } finally { // whatever a moving car does wrong, the parked ones still come
+        try { park(dt); } catch (err) { unparked ||= !parking || parking.planning; ctx.carsComing = false; throw err; }
+      }
     });
     function update(dt) {
       // street-details.js starts its lamp clock in the frame in which it sets this, and updates before us.
@@ -1065,9 +1070,13 @@ export default {
       }
       vehicles.length = kept;
       fleet.draw(vehicles);
+      ctx.stats.vehicles = kept;
+    }
+    function park(dt) {
+      if (!net || !fleet.ready() || unparked) return;
       // The car parks last: trees, lamps and other things have found their places by then.
-      // And posts.js must know them all, bike racks and the fences of cemetery-walls.js above all. It sees new things one frame later, hence three frames in a row.
-      placed = ctx.stats.streetProps && ctx.trees && ctx.furniture?.done !== false && ctx.postsIndexed !== false && !ctx.wallsComing ? placed + 1 : 0;
+      // And posts.js must know them all, bike racks, fences and railings (ctx.postsComing) above all. It sees new things one frame later, hence three frames in a row.
+      placed = ctx.stats.streetProps && ctx.trees && ctx.furniture?.done !== false && ctx.postsIndexed !== false && !ctx.wallsComing && !ctx.postsComing.size ? placed + 1 : 0;
       if (!parking && !details && placed > 2) {
         parking = createParked(ctx, segments, landuse, net.lanes, (type) => fleet.models.get(type), (rnd, name) => {
           let type = TYPES.find((t) => t.name === name) ?? pickType(rnd);
@@ -1091,7 +1100,6 @@ export default {
         closeTraps(net.lanes, 'narrow');
         for (const l of net.lanes) l.narrowEnd = !l.narrow && !l.to.out.some((o) => o !== l.reverse && !o.narrow);
       }
-      ctx.stats.vehicles = kept;
     }
   },
 };
