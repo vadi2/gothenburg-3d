@@ -59,7 +59,7 @@ jobs:
       - run: |
           page=$(curl -fsSL --retry 3 "https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/")
           for quality in standard cinematic; do
-            grep -q "name=\"baked\" content=\"[^\"]*\.$quality\." <<< "$page" || bash scripts/note-unstable.sh "The live site takes longer to load than it should" "scripts/bake.mjs $quality: failed when the site went out, see the jobs 'Build the site' and 'Work out Cinematic' of the last run on main. T99 repairs it."
+            grep -q "name=\"baked\" content=\"[^\"]*\.$quality\." <<< "$page" || OWN_ISSUE=1 bash scripts/note-unstable.sh "The live site takes longer to load than it should" "scripts/bake.mjs $quality: failed when the site went out, see the jobs 'Build the site' and 'Work out Cinematic' of the last run on main. T99 repairs it."
           done
         env:
           GH_TOKEN: ${{ github.token }}

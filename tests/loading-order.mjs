@@ -3,6 +3,7 @@
 // HELD rounds after all that it waits for itself, and the city compared with one in which nobody was held. And a part that breaks keeps none of the others from coming.
 // Build first (npm run build). Usage: node tests/loading-order.mjs [outDir]
 // run-all: 240 s, 6 GB
+import { globSync, readFileSync } from 'node:fs';
 import { gameReady } from './lib/frames.mjs';
 import { check, finish, open } from './lib/loading-page.mjs';
 
@@ -52,6 +53,9 @@ async function city({ held = [], spoil = '' } = {}) {
   return found;
 }
 const differences = (was, is) => Object.keys({ ...was, ...is }).filter((k) => JSON.stringify(was[k]) !== JSON.stringify(is[k])).map((k) => `${k}: ${JSON.stringify(was[k])} became ${JSON.stringify(is[k])}`.slice(0, 200));
+
+const counted = globSync('src/**/*.js').filter((file) => /for \(let (\w+) = 0; \1 < \w+ && [^\n]*; \1\+\+\) yield true/.test(readFileSync(file, 'utf8')));
+check('nobody waits for another feature for a number of rounds', !counted.length, counted.join());
 
 const [usual, late] = await Promise.all([city(), city({ held: ['furniture', 'catenary', 'street-details', 'trees', 'posts', 'hung-lamps', 'traffic', 'terrain-undergrowth'] })]);
 const n = Object.keys(usual.city).length;
