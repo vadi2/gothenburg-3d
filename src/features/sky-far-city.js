@@ -2,8 +2,10 @@
 // with their houses for kilometres, only paler. The real houses would cost far too much there, so each is one or a few plain boxes
 // with a roof, a few pixels high. They stand on the coarse ground of sky-ridges.js, and tall-fog.js says how much of both the haze lets through.
 import { rng } from '../core/geo.js';
+import { late } from '../core/near-pieces.js';
 import { waiting } from '../core/spare-time.js';
 import { TALL } from '../core/tall-fog.js';
+import { tileOf } from '../buildings/extrude.js';
 
 const CELL = 900;        // m, what is hidden or shown as a whole
 const END = 5200;        // m: from there the haze leaves almost nothing, see airMost in tall-fog.js
@@ -24,9 +26,11 @@ export default {
   init(ctx) {
     const { THREE, scene, camera } = ctx;
     if (!ctx.terrain || !scene.fog) return;
-    const group = new THREE.Group(), cells = [];
+    const group = new THREE.Group(), cells = [], shape = house(THREE);
     group.name = 'sky-far-city';
     scene.add(group);
+    const { lamps } = ctx.sky.uniforms, material = farMaterial(THREE, lamps, 1), whole = farMaterial(THREE, lamps, 0);
+    const squares = new Map(), instead = new Map(); // of eastern-estates.js: number of the square -> its boxes, and the mesh of them that stands in for it
     let work = steps();
     ctx.onUpdate(() => { if (work && ctx.spare(() => work.next().done)) work = null; });
     ctx.onUpdate(() => {
@@ -35,6 +39,18 @@ export default {
       for (const { mesh, x: cx, z: cz } of cells) {
         const dx = Math.abs(cx - x), dz = Math.abs(cz - z), half = CELL / 2 + 60;
         mesh.visible = Math.hypot(dx + half, dz + half) > far && Math.hypot(Math.max(0, dx - half), Math.max(0, dz - half)) < END;
+      }
+      // Who flies fast, or up high, gets ahead of the real houses: until a square of them has come, its boxes are drawn at any distance.
+      for (const mesh of instead.values()) mesh.visible = false;
+      if (work) return; // the squares are not full yet, and the loading screen is still up
+      for (const { key } of late) {
+        if (squares.has(key) && !instead.has(key)) {
+          const mesh = build(THREE, shape, whole, squares.get(key), ctx.bareAt);
+          mesh.name = 'instead of a square';
+          group.add(mesh);
+          instead.set(key, mesh);
+        }
+        if (instead.has(key)) instead.get(key).visible = true;
       }
     });
 
@@ -45,16 +61,18 @@ export default {
       while (!beyond || ctx.outskirtsBuilding) { waiting(); yield; } // the ground beyond the map comes late
       if (!ctx.terrain.beyond) beyond = []; // no ground there: eastern-estates.js builds none of them either
       // With those that are models of their own: they too are only drawn up to the fog. Of the open ones no decks, no roofs over pumps and no stadiums.
-      const open = (ctx.openSites ?? []).filter((b) => b.h >= OPEN && !b.hollow);
-      for (const b of new Set([...ctx.buildings?.data ?? [], ...ctx.modelled ?? [], ...open, ...beyond])) {
+      const later = new Set(beyond), open = (ctx.openSites ?? []).filter((b) => b.h >= OPEN && !b.hollow);
+      for (const b of new Set([...ctx.buildings?.data ?? [], ...ctx.modelled ?? [], ...open, ...later])) {
         for (const box of boxes(b)) {
           const key = `${Math.floor(box.x / CELL)},${Math.floor(box.z / CELL)}`, list = tiles.get(key);
           Object.assign(box, look(b, random));
           if (list) list.push(box); else tiles.set(key, [box]);
+          if (!later.has(b)) continue;
+          const square = tileOf(b);
+          if (squares.has(square)) squares.get(square).push(box); else squares.set(square, [box]);
         }
         if (++n % AT_ONCE === 0) yield;
       }
-      const shape = house(THREE), material = farMaterial(THREE, ctx.sky.uniforms.lamps);
       for (const [key, list] of tiles) {
         const mesh = build(THREE, shape, material, list, ctx.bareAt), [cx, cz] = key.split(',');
         group.add(mesh);
@@ -137,12 +155,13 @@ function build(THREE, shape, material, list, groundAt) {
   return mesh;
 }
 
-/** Plain walls and roofs, only from where the fog would be complete. At night some windows are lit. lamps: 0..1, the uniform. */
-function farMaterial(THREE, lamps) {
+/** Plain walls and roofs. At night some windows are lit. lamps: 0..1, the uniform. from: 1 = only from where the fog would be complete, 0 = at any distance (one shader for both, so that none has to be prepared in flight). */
+function farMaterial(THREE, lamps, from) {
   // Pushed back a little: where a tower keeps its neighbours in view, both are drawn, and depth is coarse out there.
   const material = new THREE.MeshLambertMaterial({ name: 'far houses', polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 4 });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.lamps = lamps;
+    shader.uniforms.farFrom = { value: from };
     shader.vertexShader = shader.vertexShader
       .replace('void main() {', `attribute float aPart;
         attribute vec4 aPlace, aSize, aWall, aRoof;
@@ -157,11 +176,11 @@ function farMaterial(THREE, lamps) {
         float up = position.y > 0.0 ? aSize.y + ( aPart > 1.5 ? aSize.w : 0.0 ) : -5.0; // its foot is in the ground
         vec3 transformed = vec3( spot.x * turnC - spot.y * turnS, up, spot.x * turnS + spot.y * turnC ) + aPlace.xyz;`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', `varying vec3 vPaint;\nvarying vec4 vWall;\nuniform float lamps;\nvoid main() {
+      .replace('void main() {', `varying vec3 vPaint;\nvarying vec4 vWall;\nuniform float lamps;\nuniform float farFrom;\nvoid main() {
         #ifndef USE_FOG
           discard;
         #else
-          if ( length( vAirWay ) < fogFar ) discard; // the distance perf.js goes by
+          if ( length( vAirWay ) < farFrom * fogFar ) discard; // the distance perf.js goes by
         #endif`)
       .replace('#include <color_fragment>', 'diffuseColor.rgb = vPaint;')
       .replace('#include <emissivemap_fragment>', `

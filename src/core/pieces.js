@@ -2,7 +2,7 @@
 // Plain data with typed arrays anywhere in it. Of these the difference to the corner before is kept, and first the first byte of all, then the second: gzip then makes 8 % of a house, instead of 22 %.
 // The places of corners are counted in steps of 1/8192 m from the middle of the house (or in what the attribute says: steps, in a metre), and those that many triangles share are written once.
 // Everything else comes back bit for bit. Without three.js: a worker reads them (worker-pieces.js).
-const STEPS = 8192, WIDEST = 1024; // m; up to there a 32-bit number holds every step
+const STEPS = 8192, MOST = 2 ** 23; // steps from the middle; up to there a 32-bit number holds every one: 1024 m of 1/8192 m
 const TYPES = [Float32Array, Float64Array, Int8Array, Uint8Array, Int16Array, Uint16Array, Int32Array, Uint32Array];
 const WHOLE = { 1: Uint8Array, 2: Uint16Array, 4: Uint32Array };
 
@@ -64,7 +64,7 @@ export function encode(data) {
   };
   tell(head);
   const parts = blocks.map(({ array, type, stride = 1, steps = 0 }) => {
-    if (!steps || !(array instanceof Float32Array) || !array.every((v) => Math.abs(v) < WIDEST)) return { about: [type, array.length, stride], bytes: [split(array, stride)] };
+    if (!steps || !(array instanceof Float32Array) || !array.every((v) => Math.abs(v) < MOST / steps)) return { about: [type, array.length, stride], bytes: [split(array, stride)] };
     const counted = Int32Array.from(array, (v) => Math.round(v * steps)), shared = table(counted, stride);
     return { about: [type, array.length, stride, steps, ...(shared ? [shared.once.length] : [])], bytes: shared ? [split(shared.once, stride), split(shared.which, 1)] : [split(counted, stride)] };
   });
@@ -75,6 +75,11 @@ export function encode(data) {
   let at = 4 + text.length;
   for (const { bytes } of parts) for (const b of bytes) { to.set(b, at); at += b.length; }
   return to;
+}
+
+/** The same, compressed: a file for near-pieces.js. */
+export async function zipped(data) {
+  return new Uint8Array(await new Response(new Blob([encode(data)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
 }
 
 /** bytes -> data. Throws if they are not all there. */

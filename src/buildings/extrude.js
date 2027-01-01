@@ -67,15 +67,17 @@ const SMALLEST_VILLA = 45, LARGEST_VILLA = 300; // m² of a house that gets wind
 const ROUGH = 0.5; // m that the ground may stray from a straight line before the wall follows it
 const WIDEST = 13, HIGHEST = 5, HIGHEST_TOP = 2.6; // m from a wall to its ridge; of a roof, and of its upper part on a stone house
 
+/** The number of the tile that a house is in. */
+export const tileOf = ({ r: [o] }) => Math.floor(o[0] / 10 / TILE) * 4096 + Math.floor(-o[1] / 10 / TILE);
+
 export const extruder = {
-  /** The geometry of all buildings as plain arrays. `ctx` is { THREE, heightAt }: this also runs in a worker. */
+  /** The geometry of all buildings as plain arrays, `tiles` in the order in which their first houses come. `ctx` is { THREE, heightAt }: this also runs in a worker. */
   build(ctx, buildings, gateways, landmarks = []) {
     const { THREE } = ctx, SRGB = THREE.SRGBColorSpace;
     // Tile by first vertex, then build tile by tile so that one scratch buffer serves them all.
     const tiles = new Map();
     for (let bi = 0; bi < buildings.length; bi++) {
-      const o = buildings[bi].r[0];
-      const key = Math.floor(o[0] / 10 / TILE) * 4096 + Math.floor(-o[1] / 10 / TILE);
+      const key = tileOf(buildings[bi]);
       const list = tiles.get(key);
       if (list) list.push(bi); else tiles.set(key, [bi]);
     }
