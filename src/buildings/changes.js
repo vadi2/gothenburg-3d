@@ -2,15 +2,19 @@
 
 const text = (house) => Object.fromEntries(Object.entries(house).map(([key, value]) => [key, JSON.stringify(value)]));
 
-/** Remembers how the houses are now. The function it returns says what has changed since: [[number of the house, { key: value }], ...]. */
+/** Remembers how the houses are now. The function it returns says what has changed since: [[number of the house, { key: value }, [keys that say nothing any more]], ...]. */
 export function watchChanges(houses) {
   const before = houses.map(text);
   return () => houses.flatMap((house, i) => {
-    const now = text(house), keys = Object.keys(now).filter((key) => now[key] !== before[i][key]), gone = Object.keys(before[i]).filter((key) => before[i][key] !== undefined && now[key] === undefined);
-    if (gone.length) throw new Error(`changes: a house has lost ${gone}`);
+    const now = text(house), keys = Object.keys({ ...before[i], ...now }).filter((key) => now[key] !== before[i][key]), gone = keys.filter((key) => now[key] === undefined);
     for (const key of keys) if (ArrayBuffer.isView(house[key])) throw new Error(`changes: ${key} is no plain data`);
-    return keys.length ? [[i, Object.fromEntries(keys.map((key) => [key, house[key]]))]] : [];
+    return keys.length ? [[i, Object.fromEntries(keys.filter((key) => !gone.includes(key)).map((key) => [key, house[key]])), gone]] : [];
   });
 }
 
-export function applyChanges(houses, changes) { for (const [i, values] of changes) Object.assign(houses[i], values); }
+export function applyChanges(houses, changes) {
+  for (const [i, values, gone] of changes) {
+    Object.assign(houses[i], values);
+    for (const key of gone) houses[i][key] = undefined;
+  }
+}
