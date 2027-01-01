@@ -17,6 +17,7 @@
 //
 // Opt out per mesh with `mesh.userData.noTile = true`. InstancedMeshes with per-instance geometry attributes
 // are left alone, as they may be moved by a shader. `userData.maxDist` (m) hides a mesh beyond that distance.
+// `userData.onCard = true` besides noTile: it never changes, and nobody reads its numbers while riding. Only the graphics card keeps them (one-copy.js).
 // `?perf=off` disables everything, for A/B measurements.
 import * as THREE from 'three';
 import { installSunShadow, swapSun } from './sun-shadow.js';
@@ -144,6 +145,15 @@ export function optimiseScene(ctx, warm) {
       }
     }
   }
+  /** For userData.onCard. What is only seen from nearby (maxDist) waits folded, as houses do. All else goes to the card with the first picture, which is behind the loading screen, also what lies behind the camera. */
+  function handOver(mesh) {
+    const { geometry } = mesh, { maxDist } = mesh.userData;
+    if (!geometry.boundingSphere) geometry.computeBoundingSphere(); // later it would ask the card for the numbers
+    once.keep(geometry, maxDist !== undefined);
+    if (maxDist !== undefined) { culled.push({ object: mesh, sphere: geometry.boundingSphere, maxDist, mask: mesh.layers.mask }); return; }
+    mesh.frustumCulled = false;
+    mesh.onAfterRender = () => { mesh.frustumCulled = true; delete mesh.onAfterRender; };
+  }
   const made = []; // [family, its far versions]: from the worker, not yet in the scene
   /** Has the far versions of all in `fine` made. */
   function askForFar() {
@@ -210,10 +220,10 @@ export function optimiseScene(ctx, warm) {
       hidden.touch(o);
       warm.add(o, starting || SHADOW_ONLY.includes(o.layers.mask));
       if (o.isSkinnedMesh || o.isBatchedMesh) return;
-      if (!o.userData.noTile) found.push(o); else if (ctx.loading.active && !o.isInstancedMesh) pack(o);
+      if (!o.userData.noTile) found.push(o); else if (ctx.loading.active && !o.isInstancedMesh) { pack(o); if (once && o.userData.onCard) handOver(o); }
     });
     for (const o of found) { o.updateWorldMatrix(true, false); adopt(o); }
-    if (!found.length) return false;
+    if (!found.length && culled.length === before) return false;
     for (let i = before; i < culled.length; i++) hidden.watch(culled[i].object.parent);
     for (const root of [scene, ...roots]) if (root.children.length >= MANY) hidden.watch(root);
     return true;

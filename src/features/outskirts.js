@@ -111,6 +111,7 @@ const STREET_STEP = 12;                // m between two points of a street, so t
 const OVER_TRACK = { room: 4.5, from: 1.5, steep: 0.05 }; // m from the ground up to a bridge above a track with its deck, and below that it is no bridge; the steepest it gets for that
 const HEDGES_NEAR = 150;                // m beyond the map, and all of REAL_STREETS, GARDENS and where the real hedges are known: here a rider comes close, so yards.js plants the hedges
 const HEDGE_PIECE = 3, STUB = 3;       // m: a hedge of yards.js, and what is too short to be left of one at a street or a house
+const AHEAD = 100;                     // m before a kerb or hedge is to be seen: perf.js unfolds its numbers
 const HEDGES_LOW = 70;                 // m above the ground, MAX_ABOVE of yards.js
 const HEDGE_FADE = { standard: [112, 128], cinematic: [241, 276] }; // m from the eye: there the strips take over from the hedges of yards.js, which sink away over the last 14% of their reach
 const BY_HEDGE = 0.4;                  // m between a trunk and the side of a hedge
@@ -204,7 +205,7 @@ async function build(ctx, { add, pause: rest }) {
   group.name = 'outskirts';
   const terrain = await terrainReady(ctx);
   const ground = new THREE.Mesh(await ringGeometry(THREE, ring, inner, river, pause), terrain.children[0].material);
-  ground.userData.noTile = true;
+  ground.userData.noTile = ground.userData.onCard = true;
   ground.receiveShadow = true;
   ground.renderOrder = terrain.renderOrder;
   group.add(ground);
@@ -222,10 +223,10 @@ async function build(ctx, { add, pause: rest }) {
     const mesh = new THREE.Mesh(geometry, looks[geometry.name]);
     mesh.name = `outskirts-${geometry.name}`;
     mesh.matrixAutoUpdate = false;
-    mesh.userData.noTile = true;
+    mesh.userData.noTile = mesh.userData.onCard = true;
     mesh.receiveShadow = true;
     group.add(mesh);
-    if (geometry.userData.seen < Infinity) nearOnly.push(mesh);
+    if (geometry.userData.seen < Infinity) { nearOnly.push(mesh); mesh.userData.maxDist = geometry.userData.seen + AHEAD; }
   }
   ctx.onUpdate(() => { for (const m of nearOnly) m.visible = m.geometry.boundingSphere.distanceToPoint(ctx.camera.position) < m.geometry.userData.seen; }, 'outskirts-near');
   const materials = { trees: treeMaterial(ctx), houses: houseMaterial(ctx), tanks: tankMaterial(ctx) };
