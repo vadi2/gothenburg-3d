@@ -50,7 +50,7 @@ function* build(ctx) {
   let data = null, lost = null;
   Promise.all([ctx.load('roads'), ctx.load('landuse')]).then((d) => { data = d; }, (err) => { lost = err; });
   // Bollards keep off everything else, and the line lies on paving that has to be there.
-  while (!data || !ctx.trackBedAt || !ctx.platformAt || !ctx.postsIndexed) {
+  while (!data || !ctx.trackBedAt || !ctx.platformAt || ctx.postsIndexed === false) {
     if (lost) throw lost;
     if ((!ctx.trackBedAt && !ctx.trackBedsComing) || (!ctx.platformAt && !ctx.postsComing.has('tram-platforms'))) return; // without them no crossings
     yield true;

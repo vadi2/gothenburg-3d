@@ -55,6 +55,7 @@ export default {
         if (done) work = null; // and with it all the corners as plain numbers, 100 MB
       } catch (err) {
         console.error('[feature highway-rails]', err);
+        window.__game?.errors.push(`highway-rails: ${err.message}`);
         done = true; // the roads work without rails
       }
       if (done) ctx.postsComing.delete('highway-rails');

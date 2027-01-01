@@ -21,9 +21,9 @@ async function city({ held = [], spoil = '' } = {}) {
       Object.defineProperty(window, '__game', { ...undrawn, set(g) {
         undrawn.set(g);
         const { ctx } = g;
-        const there = { // is it there, so that the next may begin to wait?
+        const there = { // is it there, so that the next may begin to wait? For those not in here ctx.postsComing knows.
           furniture: () => ctx.furniture?.done, catenary: () => ctx.catenary?.masts, 'street-details': () => ctx.streetDetails?.pavedAt, trees: () => ctx.trees, posts: () => ctx.postsIndexed,
-          'hung-lamps': () => ctx.kerbLamps?.done, traffic: () => ctx.carsComing === false, 'tram-platforms': () => !ctx.postsComing.has('tram-platforms'), 'tram-crossings': () => !ctx.postsComing.has('tram-crossings'), 'highway-rails': () => !ctx.postsComing.has('highway-rails'), motorcycles: () => ctx.motorcyclesComing === false, 'terrain-undergrowth': () => ctx.deadwoodComing === false,
+          'hung-lamps': () => ctx.kerbLamps?.done, traffic: () => ctx.carsComing === false, 'track-beds': () => ctx.trackBedsComing === false, motorcycles: () => ctx.motorcyclesComing === false, 'terrain-undergrowth': () => ctx.deadwoodComing === false,
         };
         const queue = [...held];
         let left = rounds;
@@ -34,7 +34,7 @@ async function city({ held = [], spoil = '' } = {}) {
           ctx.loading.stir(); // however long these rounds take
           if (left > 0) { left--; return; }
           ctx._idle.delete(queue[0]);
-          if (!there[queue[0]]()) return;
+          if (there[queue[0]] ? !there[queue[0]]() : ctx.postsComing.has(queue[0])) return;
           queue.shift(); left = rounds;
           if (!queue.length) ctx._idle = null;
         });
@@ -55,7 +55,7 @@ async function city({ held = [], spoil = '' } = {}) {
   });
   await gameReady(page);
   const found = await page.evaluate(() => {
-    const { ctx, errors } = window.__game, { playgrounds, tramPlatforms, parked, yards, graves, gantries } = ctx.stats, city = { playgrounds, tramPlatforms, parked, yards, graves, gantries };
+    const { ctx, errors } = window.__game, { playgrounds, tramPlatforms, tramCrossings, guardRailMetres, parked, yards, graves, gantries } = ctx.stats, city = { playgrounds, tramPlatforms, tramCrossings, guardRailMetres, parked, yards, graves, gantries };
     const mark = (list) => list.reduce((sum, v) => (Math.imul(sum, 31) + Math.round(v * 10)) | 0, 0);
     city.lamps = [ctx.lampHeads?.length, mark([...ctx.lampHeads ?? []])];
     city.solid = ctx.postsIndexed; city.trees = ctx.trees?.list.length; city.doorThings = !!ctx.stats.doorThings;
@@ -73,12 +73,15 @@ const differences = (was, is) => Object.keys({ ...was, ...is }).filter((k) => JS
 const counted = globSync('src/**/*.js').filter((file) => /for \(let (\w+) = 0; \1 < \w+ && [^\n]*; \1\+\+\) yield true/.test(readFileSync(file, 'utf8')));
 check('nobody waits for another feature for a number of rounds', !counted.length, counted.join());
 
-const [usual, late] = await Promise.all([city(), city({ held: ['furniture', 'catenary', 'street-details', 'trees', 'posts', 'hung-lamps', 'tram-platforms', 'tram-crossings', 'highway-rails', 'traffic', 'motorcycles', 'terrain-undergrowth'] })]);
+const RAILS = ['track-beds', 'tram-platforms', 'tram-crossings', 'highway-rails'];
+const [usual, late] = await Promise.all([city(), city({ held: ['furniture', 'catenary', 'street-details', 'trees', 'posts', 'hung-lamps', ...RAILS, 'traffic', 'motorcycles', 'terrain-undergrowth'] })]);
 const n = Object.keys(usual.city).length;
-check('there is a city to compare', n > 20 && usual.city.solid && usual.city.tramPlatforms?.count > 50 && usual.city.parked > 1000 && !usual.errors.length, JSON.stringify([n, usual.city.tramPlatforms, usual.city.parked, usual.errors]));
+check('there is a city to compare', n > 20 && usual.city.solid && usual.city.tramPlatforms?.count > 50 && usual.city.tramCrossings && usual.city.guardRailMetres > 0 && usual.city.parked > 1000 && !usual.errors.length, JSON.stringify([n, usual.city.tramPlatforms, usual.city.tramCrossings, usual.city.guardRailMetres, usual.city.parked, usual.errors]));
 const other = differences(usual.city, late.city);
 check('whatever comes late, the same city stands there in the end', !other.length && !late.errors.length, [...other, ...late.errors].join('\n  '));
-const spoilt = await city({ spoil: 'posts' }), missing = differences(usual.city, spoilt.city);
+// There the cars stood still themselves until the railings were up. Here they may park whenever they like, and have to wait of their own accord.
+const [rails, spoilt] = await Promise.all([city({ held: RAILS }), city({ spoil: 'posts' })]), early = differences(usual.city, rails.city), missing = differences(usual.city, spoilt.city);
+check('the cars wait for railings, crossings and guard rails that come late', !early.length && !rails.errors.length, [...early, ...rails.errors].join('\n  '));
 check('a list of posts that breaks is reported, and everything else is there all the same', !missing.length && spoilt.errors.length === 1, [...missing, ...spoilt.errors].join('\n  '));
 // What waited for the part that broke comes all the same, and the game says what broke.
 const costs = async (spoil, what, ...names) => {
