@@ -32,8 +32,8 @@ export function heightField({ cols, rows, cell, x0, z0, h, pavedMap, fine }) {
     let Z = nz[i] * w00 + nz[i + 1] * w10 + nz[i + cols] * w01 + nz[i + cols + 1] * w11;
     if (fine && fine.at[i]) {
       slopes ??= fineSlopes(fine, cols, rows, cell);
-      X += between(fine, slopes.x, fine.at[i] - 1, fu, fv);
-      Z += between(fine, slopes.z, fine.at[i] - 1, fu, fv);
+      X += between(fine, slopes.x, fine.at[i] - 1, fu, fv) / SLOPE;
+      Z += between(fine, slopes.z, fine.at[i] - 1, fu, fv) / SLOPE;
     }
     const l = 1 / Math.sqrt(X * X + Z * Z + 1);
     out[k] = X * l; out[k + 1] = l; out[k + 2] = Z * l;
@@ -123,9 +123,10 @@ export function patchesIn({ cols, rows, cell, x0, z0, fine }, ax, az, bx, bz, su
   return sums[r1 * w + c1] - sums[r0 * w + c1] - sums[r1 * w + c0] + sums[r0 * w + c0];
 }
 
-/** What the corrections add to the slopes of the ground, at each of their points: down towards +x and +z, as nx and nz above. */
+const SLOPE = 1024, STEEPEST = 32767; // slopes as whole numbers, in two bytes each: there are millions. A slope of 1 is SLOPE, the steepest one of 32
+/** What the corrections add to the slopes of the ground, at each of their points, times SLOPE: down towards +x and +z, as nx and nz above. */
 function fineSlopes(fine, cols, rows, cell) {
-  const { at, d } = fine, x = new Float32Array(d.length), z = new Float32Array(d.length);
+  const { at, d } = fine, x = new Int16Array(d.length), z = new Int16Array(d.length), whole = (slope) => Math.round(Math.min(Math.max(slope * SLOPE, -STEEPEST), STEEPEST));
   const value = (r, c, j, i, N) => { // row j, column i of cell r, c in steps of N; one step outside it is in the cell beside it
     if (i < 0) { c--; i += N; } else if (i > N) { c++; i -= N; }
     if (j < 0) { r--; j += N; } else if (j > N) { r++; j -= N; }
@@ -138,8 +139,8 @@ function fineSlopes(fine, cols, rows, cell) {
     if (!p) continue;
     const N = stepsOf(fine, p - 1);
     for (let j = 0, k = startOf(fine, p - 1); j <= N; j++) for (let i = 0; i <= N; i++, k++) {
-      x[k] = (value(r, c, j, i - 1, N) - value(r, c, j, i + 1, N)) * N / (2 * cell);
-      z[k] = (value(r, c, j - 1, i, N) - value(r, c, j + 1, i, N)) * N / (2 * cell);
+      x[k] = whole((value(r, c, j, i - 1, N) - value(r, c, j, i + 1, N)) * N / (2 * cell));
+      z[k] = whole((value(r, c, j - 1, i, N) - value(r, c, j + 1, i, N)) * N / (2 * cell));
     }
   }
   return { x, z };
