@@ -18,3 +18,6 @@ All walls: no photo of them was at hand that could be used. Doors, windows and t
 
 ## The yard at (1000, -4985)
 Between the houses north of the square: a playground in sand, about 30 by 25 m, a red court with four raised beds, asphalt paths, planted beds and bushes, off the photo of 2025 (`src/yards/far/selma-playground.js`). What one plays on there, and all heights, are by eye.
+
+## Courts and yards further out, January 2027
+Two dark tennis courts in a fence (1100, -4935), the worn yard with its loop and rough grass north of it (1478, -4760), the asphalt before the offices by the wood (1040, -4430): off the photo of 2025, in `src/yards/far/outer-places.js`. Fences, nets and the shed are guesses.

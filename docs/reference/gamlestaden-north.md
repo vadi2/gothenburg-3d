@@ -28,5 +28,8 @@ The houses are in `public/data/far-houses.json` (`pipeline/far_houses.py`, area 
 - **Allotments** (2372, -3240): seventeen plots in frames on both sides of a path. Between the slabs (2505, -2785): nine long beds and nine short ones, a hut, and a play ground east of it.
 - Heights of walls, cages, steps and beds are guesses; so is what grows in which plot, and which play thing is which.
 
+- **The car park** (2974, -2995) has bays on both sides over its whole width, and **the playground** (2948, -2899) two beds of sand, swings, a climbing tower, benches and asphalt paths (`src/yards/far/outer-places.js`). Which thing to play on is which, the lamps and the shelter are guesses.
+
+
 ## Left
 - The cottages' porches; boards in the slate of the church (the walls are smooth).

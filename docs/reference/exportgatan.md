@@ -21,3 +21,7 @@ x 1262 to 2000, z -4440 to -3530, and north of that x 1440 to 2000 up to z -5152
 
 ## Guesses
 All walls: no photo of them was at hand. The 7.9 m of the southern hall (1584, -3972) and the heights of the glass pavilions. Gates, windows and doors. Heights of trailers, containers and stacks. How many of each row of bays are taken is counted roughly, what cars they are is chance.
+
+## The yards, January 2027
+Off the same photo (`src/yards/far/hire-yards.js`, `outer-places.js`, `exportgatan.js`): the pale gravel of the hire firm behind its hall (1720, -3190) and of the one at (2545, -4615) with lifts, diggers, dumpers, pipes and cabins in rows; the black yard with white arrows and charging posts for lorries (1735, -4115); the floor of the hall pulled down at (1390, -4040), five kinds of floor side by side; the quay with parking bays (2015, -4990); the garden in the works' court (1610, -4860); the brush between motorway, cycle path and railway (1275, -3740).
+Guesses: what each machine is and how high, the posts, the pavilion's sides, the height of the brush.
