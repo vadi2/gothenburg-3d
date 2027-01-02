@@ -22,6 +22,7 @@ import { quayBench } from '../landmarks/museum-quay.js';
 import { OUT as RAIL_OUT } from './highway-rails.js';
 import { inFloodWall, isQuayLamp, passageBench } from '../landmarks/flood-wall.js';
 import { bedBench, onLongBench } from '../yards/brunnsparken.js';
+import { squareBench } from '../yards/guldhedstorget.js';
 import { gardenBench } from '../yards/masthuggstorget.js';
 import { isWirePole } from './street-poles.js';
 import { overStreet } from './sky-hung-lamps.js';
@@ -327,7 +328,7 @@ function* placeBenches(ctx, flat, streets, room) {
       items.push({ kind: BEAMS, ...quay, roll: 0, y: ctx.heightAt(quay.x, quay.z) - (ctx.sunkAt?.(quay.x, quay.z) ?? 0) });
       continue;
     }
-    const fixed = passageBench(x, z) ?? gardenBench(x, z) ?? bedBench(x, z);
+    const fixed = passageBench(x, z) ?? gardenBench(x, z) ?? bedBench(x, z) ?? squareBench(x, z);
     let rot = hash01(i) * Math.PI * 2;
     const street = streets.covering(x, z, M_ALL);
     const r = street ? null : ctx.nearestRoad(x, z, 12, (s) => s.cls !== 'steps');
