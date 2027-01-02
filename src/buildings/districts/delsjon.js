@@ -42,9 +42,9 @@ export const LOOKS = {
   delsjoClubFlat: low(['#7d3a2d'], { roof: 'gabled', sheet: '#6b7376', pitch: 0.08 }),
   delsjoBoats: hut(RED, { wings: 1, pitch: 0.36, sheet: '#6b7376' }),
   delsjoStore: { style: INDUSTRY, walls: ['#6f4236', '#5d5a52'], roof: 'gabled', pitch: 0.25, noPlant: 1 },
-  delsjoStoreDark: { style: INDUSTRY, walls: ['#5d5a52'], roof: 'gabled', sheet: '#33383a', pitch: 0.25, noPlant: 1 },
+  delsjoStoreDark: { style: INDUSTRY, walls: ['#5d5a52'], roof: 'gabled', sheet: '#33383a', pitch: 0.25, noPlant: 1, dug: 1 }, // as the white hall below
   delsjoHall: { style: INDUSTRY, walls: ['#8d9698'], roof: 'gabled', sheet: '#3b444a', pitch: 0.12, gable: '#8d9698', noPlant: 1 },
-  delsjoTent: { style: INDUSTRY, walls: ['#d9dcd7'], roof: 'gabled', sheet: '#e3e6e1', pitch: 0.4, gable: '#d9dcd7', noPlant: 1 },
+  delsjoTent: { style: INDUSTRY, walls: ['#d9dcd7'], roof: 'gabled', sheet: '#e3e6e1', pitch: 0.4, gable: '#d9dcd7', noPlant: 1, dug: 1 }, // down to the yard, or its gate hangs half a metre above it
 };
 
 // Middle of each house on the map, x east and z south in metres, by look.
