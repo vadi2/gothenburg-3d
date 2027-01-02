@@ -56,7 +56,7 @@ export const { LOOKS: LISTED, named: HOUSES } = nameLooks('selma', [
   // South of the main street: brown offices, works, the house with the green roofs on the hill
   [1051.2, -4507.4, flat('#7f5444', '#8a7a72', { brick: 1 })], [1043, -4465.9, flat('#b9bcb8', '#66727a')], [1129.2, -4500.2, { ...COPPER, walls: ['#a5644a'], brick: 1, pitch: 0.28 }, 0, 0, '#a6c3b6'], [1161.1, -4476.1, flat('#c9c5b8', '#93a2a3')], [1227.3, -4454, { style: INDUSTRY, walls: ['#e1e2df'], brick: 0, roof: 'flat', hall: 1 }, 0, 0, '#e4e5e1'],
   // Garages in long rows
-  [1404.8, -5140.9, SHED], [1403.8, -5087.9, SHED],
+  [1403.8, -5087.9, SHED],
 ]);
 export const LOOKS = { ...LISTED, selmaShed: SHED, selmaWork: flat('#b9bcb8', '#66727a', { noPlant: 1 }) };
 
