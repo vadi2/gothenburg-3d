@@ -5,9 +5,10 @@
 import { execSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { gzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { preview } from 'vite';
 import { keepBaked, keepHouses, keepPieces, keptHouses } from './keep-baked.mjs';
+import { decode } from '../src/core/pieces.js';
 
 let pw;
 try { pw = await import('playwright'); } catch { pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright'); }
@@ -16,6 +17,7 @@ const [dir, quality = 'standard'] = process.argv.slice(2), had = /<meta name="ba
 if (had?.[1].includes(`.${quality}.`)) throw new Error(`${dir} has ${quality} already`);
 const server = await preview({ build: { outDir: dir }, preview: { port: 0 }, logLevel: 'error' }), url = server.resolvedUrls.local[0];
 const HOUSES_MS = 240_000; // for taking the finished houses, ground and streets out of the page: less than a minute here, once it has stopped drawing
+const STAYS = 'Ground and streets stay in memory';
 let without = false; // the houses could not be had: everything else is kept all the same
 
 function warn(title, err) {
@@ -30,6 +32,8 @@ function differences(was, is, name = '') {
   if (!was || !is || typeof was !== 'object' || typeof is !== 'object') return [`${name}: ${JSON.stringify(was)} became ${JSON.stringify(is)}`];
   return [...new Set([...Object.keys(was), ...Object.keys(is)])].flatMap((key) => differences(was[key], is[key], `${name} ${key}`.trim()));
 }
+
+const inTime = (work) => Promise.race([work, new Promise((_, reject) => { setTimeout(reject, HOUSES_MS, new Error(`no answer in ${HOUSES_MS / 1000} s`)).unref(); })]);
 
 /** Opens the game and waits until the city is there. Returns what was worked out in it, as text, and what one can count. marks: those of ground and streets of the time before. */
 async function city(marks) {
@@ -58,16 +62,16 @@ async function open(browser, marks) {
     return { kept: window.__kept, errors, fetched: { houses: landmarkBuildingsFetched, estates: easternEstatesFetched, city: cityFetched, 'far-yards': farYardsFetched }, counts: JSON.stringify({ yards, gardens, yardRocks, graves, landmarkBuildings, easternEstates, buildings, doorsteps, balconies, houseKit, litFacades, farYards, farContainers: ctx.farContainers?.length, doors: (await ctx.farEntrances)?.length, landmarkBuildingsTriangles: Math.round(landmarkBuildingsTriangles), solid, posts, ctx: Object.keys(ctx).sort() }) };
   });
   console.log(`${quality}: ready after ${((Date.now() - t) / 1000).toFixed(0)} s, ${Object.keys(found.kept).length} worked out in the browser`);
-  const late = new Promise((_, reject) => { setTimeout(reject, HOUSES_MS, new Error(`no answer in ${HOUSES_MS / 1000} s`)).unref(); });
   // Ground and streets (src/core/stock.js) the second time: only what came out the same both times will in other browsers. The first time houses and yards without files of their own would be among them.
-  if (!marks) found.marks = await page.evaluate(() => window.__stockMarks?.() ?? []);
-  found.houses = await Promise.race([keptHouses(page, marks ?? []), late]).catch((err) => {
-    if (marks) { warn('Ground and streets stay in memory', err); return []; }
+  const again = !!marks;
+  found.houses = await inTime(keptHouses(page, marks ?? [])).catch((err) => {
+    if (again) { warn(STAYS, err); return null; }
     without = true;
     warn('Finished houses missing, every browser models them itself', err);
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'houses=failure\n'); // ci.yml writes it down
     return [];
   });
+  if (!again && !without) found.marks = await inTime(page.evaluate(() => window.__stockMarks?.() ?? [])).catch((err) => { warn(STAYS, err); return []; });
   if (faults.push(...found.errors)) throw new Error(`the game reports: ${faults.join('; ')}`);
   return found;
 }
@@ -90,9 +94,12 @@ try {
     if (finished && used !== finished) throw new Error(`${finished} ${group} are finished, and the game used ${used}`);
   }
   if (after.counts !== before.counts) throw new Error(`another city came out: ${differences(JSON.parse(before.counts), JSON.parse(after.counts)).join('; ')}`);
-  const stock = after.houses.filter((h) => h.group === 'stock');
-  if (stock.length) keepNear(stock);
-  else if (before.marks.length) warn('Ground and streets stay in memory', new Error(`none of ${before.marks.length} shapes came out the same the second time`));
+  const stock = after.houses?.filter((h) => h.group === 'stock');
+  if (stock?.length) keepNear(stock);
+  if (stock && before.marks?.length) {
+    const same = stock.reduce((n, { about }) => n + decode(gunzipSync(about)).shapes.length, 0), said = `${same} of ${before.marks.length} shapes have a file now; houses and yards have their own`;
+    if (same < before.marks.length / 5) warn(STAYS, new Error(said)); else console.log(said);
+  }
 } catch (err) {
   warn('Not baked, the city takes longer to load', err);
   process.exitCode = 1;
