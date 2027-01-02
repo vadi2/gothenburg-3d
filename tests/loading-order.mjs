@@ -2,7 +2,7 @@
 // loading screen a round may take a few milliseconds, so that "900 frames at most" were over before the thing had been built, on fast machines only. Here each part that others wait for is held back, for
 // HELD rounds after all that it waits for itself, and the city compared with one in which nobody was held. And a part that breaks keeps none of the others from coming.
 // Build first (npm run build). Usage: node tests/loading-order.mjs [outDir]
-// run-all: 240 s, 6 GB
+// run-all: 680 s, 6 GB
 import { globSync, readFileSync } from 'node:fs';
 import { gameReady } from './lib/frames.mjs';
 import { check, finish, open } from './lib/loading-page.mjs';
@@ -33,7 +33,10 @@ async function city({ held = [], spoil = '' } = {}) {
           if (!queue.length) return;
           ctx.loading.stir(); // however long these rounds take
           if (left > 0) { left--; return; }
-          ctx._idle.delete(queue[0]);
+          if (ctx._idle.delete(queue[0]) && !there[queue[0]]) { // the cars must know that it is still to come, and have waited
+            if (!ctx.postsComing.has(queue[0])) g.errors.push(`nobody knows that ${queue[0]} is still to come`);
+            if (ctx.stats.parked !== undefined) g.errors.push(`the cars did not wait for ${queue[0]}`);
+          }
           if (there[queue[0]] ? !there[queue[0]]() : ctx.postsComing.has(queue[0])) return;
           queue.shift(); left = rounds;
           if (!queue.length) ctx._idle = null;
