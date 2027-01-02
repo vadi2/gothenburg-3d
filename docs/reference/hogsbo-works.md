@@ -38,6 +38,6 @@ Eleven places that were missing or wrong in the game, all read off the city's ae
 - **Ground:** `src/yards/far/gruvgatan-park.js` has the car park at (-1870, 4893) and the playground at (-1972, 4553); `hogsbo-school.js` the new yard behind the school at (-1285, 5205). Which apparatus stands there is a guess, the photo shows only its size.
 - **Roofs:** the two ball courts on the sports hall (`src/buildings/districts/hogsbo-courts.js`); the two green hipped roofs with pyramids of glass at (-1639, 4902), cut in `pipeline/blocks/gruvgatan_pyramids.py`; the dark set-back floor on the western half of the white hall at (-1240, 6459).
 - **Courts:** the halls at (-1895, 6234) and (-1418, 6463) are open in the middle.
-- **The chimney** at (-1196, 5575): 41 m high by its shadow, `src/features/landmarks/hogsbo-chimney.js`. The ground there is at 27.5 m in the game since the new heights of 2 January; its `sea` is 2 m more.
+- **The chimney** at (-1196, 5575): 41 m high by its shadow, `src/features/landmarks/hogsbo-chimney.js`. The ground there is at 27.5 m in the game since #2458; its `sea` is 2 m more.
 - **Taken away:** a shed at (-1312, 5000) that the map has in the wood, where the photo shows only trees.
 - **A guess:** the height of the stairs between the green roofs, of the upper floor of the white hall and of all plant; the brick of the chimney.
