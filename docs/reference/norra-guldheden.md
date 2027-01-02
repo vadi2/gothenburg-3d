@@ -44,6 +44,7 @@ The map has one house in the bend at -161,2028. The aerial photo and the heights
 - **The restaurant** at 35,1960 (written, and a photo of 1946 in the book): roughcast, steep slate roof reaching over an open veranda behind a low stone wall, pillars of
   flat stones, pointed dormers, an oak door with half-round steps. Photo: six dormers in pale copper, flat-roofed kitchens behind. Built as a model,
   `src/features/landmarks/guldhedstorget.js`. Scaled in the old photo: eaves 2.9 m, ridge 8.2 m. **Guess:** the back of the hall, the walls and windows of the kitchens, the size of the chimneys, the inside of the veranda.
+  Before the low wall a clipped hedge, from the steps to about 3 m before the wall's end (aerial photo of 2025); two benches stand before it there. That all of the map's benches along it do, with their backs to it, is a guess.
 - **The pavilion** beside it (written): six sides, a flared pointed roof, a spire of 1945, boards towards the square and slanting bands in the render.
 - **Two rows of shops** at 37,1995 and 11,2037 (written): 3 floors, pale roughcast, hipped tiles, ground floor all glass towards the square. The game puts shops of its own there.
   Upper floors towards the square: French windows with railings (written). **Guess:** one in every bay, white frames. **Missing:** glass from end to end.

@@ -3,10 +3,11 @@
 // From the city museum's text and its photo of 1946; plan, roofs and dormers read off the city's aerial photos of 2015 to 2025. Heights are scaled in
 // the old photo. Guesses: the back of the hall, the walls and windows of the kitchens, the size of the chimneys, the inside of the veranda. See docs/reference/norra-guldheden.md.
 import { paint } from '../../core/landmark-kit.js';
+import { row } from '../../yards/linnegatan-west-gardens.js';
 import { LIT, UNLIT, edges, lid, rect } from './facade.js';
 
 const RENDER = paint('#ddd3bd', 'ochre'), SMOOTH = paint('#cfc3a8', 'ochre'), SLATE = paint('#6d7276', 'slate'), DARK = paint('#4a4e50', 'slate'), STONE = paint('#8f897d', 'rubble'), FLAGS = paint('#8d877b', 'paving');
-const VERDIGRIS = paint('#b7d3c4', 'copper'), WHITE = paint('#e6e4dc', 0), OAK = paint('#5d4330', 'wood'), BOARDS = paint('#7d5f45', 'wood'), FELT = paint('#6e604c', 0), MOSS = paint('#746950', 0), IRON = paint('#2b2e2f', 0), HEDGE = paint('#565f26', 0);
+const VERDIGRIS = paint('#b7d3c4', 'copper'), WHITE = paint('#e6e4dc', 0), OAK = paint('#5d4330', 'wood'), BOARDS = paint('#7d5f45', 'wood'), FELT = paint('#6e604c', 0), MOSS = paint('#746950', 0), IRON = paint('#2b2e2f', 0);
 
 const PLAN = [[43.5, -0.1], [30.2, -0.1], [30.2, -11.4], [0, -11.4], [0.4, -15.3], [0.6, -17.6], [5.6, -17.9], [5.5, -20], [19.6, -21], [19.5, -22.2], [30.3, -22.9], [30.8, -20.2], [36.1, -20.9], [36.4, -17.9], [37, -17.9], [38.7, -7.3], [43.6, -8]]; // what lies behind and beside the hall
 const LONG = 30, EAVE = 2.9, RIDGE = 8.2, FRONT = 0.7, TOP = -7.6, BACK = -11.8, BACK_EAVE = 5.2, WALL = -3.1; // the hall: along the square; z of the eaves, ridge and back eaves; z of the wall behind the veranda
@@ -14,7 +15,7 @@ const PAVILION = [-3.9, -9.6], R = 3.7;
 
 export default [
   { name: 'Guldhedstorget, restaurant', at: [35, 1960], origin: [16.7, 1953], heading: -31, door: [5.5, 0], fine: true, build: restaurant,
-    solids: [rect(9, 29.8, 1.9, 2.4)] },
+    solids: [rect(9, 29.8, 1.9, 2.4)], hedges: [row([9.2, 2.9], [27, 2.9], { h: 0.85, wide: 0.8 })] },
 ];
 
 function restaurant(p, f, drop) {
@@ -60,10 +61,9 @@ function restaurant(p, f, drop) {
     if (i === 1) f.window(x, WALL, 0, 1, 0.12, 1.7, 2.4, { ...glass, glass: OAK, planks: true, fw: 0.25, bars: [1, 0], frame: STONE });
     else f.window(x, WALL, 0, 1, 0.75, 2.9, 1.8, { ...glass, bars: [3, 0] });
   }
-  // Half round steps to the door, then the low wall with a hedge before it.
+  // Half round steps to the door, then the low wall; the hedge before it: `hedges`.
   for (const [r, y] of [[2.1, -0.18], [1.7, -0.12]]) p.cyl(r, r, 0.6, 24, FLAGS, 6.4, y, 1.9);
   p.prism(rect(9, 29.8, 1.9, 2.4), -drop, 0.95, STONE); p.prism(rect(8.95, 29.85, 1.84, 2.46), 0.95, 1.05, FLAGS);
-  p.prism(rect(9.2, 21, 2.5, 3.3), -drop, 0.75, HEDGE);
 
   // Kitchens and stores behind, and the passage to the house of flats: flat roofs, the middle a metre higher.
   const low = 3.9;
