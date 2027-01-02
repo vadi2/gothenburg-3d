@@ -65,7 +65,7 @@ function drawFrame() {
 const clock = new THREE.Clock();
 
 // ---------- Fly-over intro: hover above the city, click a street to land on a bike.
-const fly = { target: new THREE.Vector3(0, 0, 0), dist: 650, yaw: 0.6, pitch: 0.95, keys, landing: null, still: false, place: placeFly };
+const fly = { target: new THREE.Vector3(0, 0, 0), dist: 650, up: 650, yaw: 0.6, pitch: 0.95, keys, landing: null, still: false, place: placeFly };
 ctx.fly = fly; // for features that move the fly-over (map-gestures.js)
 const zoomFly = (f) => { fly.dist = THREE.MathUtils.clamp(fly.dist * f, 80, 2500); };
 addEventListener('wheel', (e) => { if (ctx.mode === 'fly') zoomFly(1 + e.deltaY * 0.001); }, { passive: true });
@@ -88,7 +88,7 @@ addEventListener('keydown', (e) => {
   }
   if (e.repeat || landing) return; // F held down must not land and take off again, nor take off while a landing is being prepared
   if (ctx.mode === 'fly' && (e.code === 'KeyF' || (e.code === 'Enter' && !e.target?.closest?.('button, a, summary')))) land(fly.target.x, fly.target.z);
-  else if ((e.code === 'KeyF' || e.code === 'Escape') && ctx.mode === 'ride') { ctx.mode = 'fly'; fly.target.copy(player.position); fly.dist = 300; player.model.visible = false; }
+  else if ((e.code === 'KeyF' || e.code === 'Escape') && ctx.mode === 'ride') { ctx.mode = 'fly'; fly.target.copy(player.position); fly.dist = fly.up = 300; player.model.visible = false; }
 });
 
 const PREPARE_MS = 4000; // the longest wait before a landing, but for the ground (GROUND_S); whatever else is not there by then comes as you ride
@@ -155,10 +155,11 @@ ctx.land = land; // the map sends you places
 ctx.arrive = arrive;
 
 function placeFly() {
+  const dist = fly.up = Math.min(fly.dist, Math.max(fly.up, ctx.ceiling?.() ?? Infinity)); // after a ride one rises as fast as the city comes back
   camera.position.set(
-    fly.target.x + Math.sin(fly.yaw) * Math.cos(fly.pitch) * fly.dist,
-    fly.target.y + Math.sin(fly.pitch) * fly.dist,
-    fly.target.z + Math.cos(fly.yaw) * Math.cos(fly.pitch) * fly.dist);
+    fly.target.x + Math.sin(fly.yaw) * Math.cos(fly.pitch) * dist,
+    fly.target.y + Math.sin(fly.pitch) * dist,
+    fly.target.z + Math.cos(fly.yaw) * Math.cos(fly.pitch) * dist);
   camera.lookAt(fly.target);
 }
 

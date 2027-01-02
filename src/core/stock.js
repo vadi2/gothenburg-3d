@@ -14,7 +14,7 @@ const STEPS = 1024;      // in a metre, to which places are rounded: as fine as 
 const LITTLE = 32768;    // bytes: a shape with less stays
 const CLOSE = 800;       // m: what is not seen from further away has files of its own, or the ground round it would bring it along
 export const GAP = 500;         // m: a landing waits for what is missing nearer than this
-const AHEAD = 400;       // m before it is to be seen it is fetched
+const AHEAD = 600;       // m before it is to be seen it is fetched: as much as haze clears up when it stops raining, or when one leaves the bike and looks from above
 
 /** A number for what is in an array: 64 bits, as text. Of nine thousand shapes two different ones with the same are not to be expected. */
 export function signOf({ buffer, byteOffset, byteLength }) {

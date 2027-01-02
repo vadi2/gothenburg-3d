@@ -46,7 +46,7 @@ let failing = 0; // since when nothing comes any more, or 0
 export const unanswered = () => failing && performance.now() - failing;
 
 let busy = 0;
-const queue = []; // { far: how far away the house is now, goes: from where on nobody wants it any more, start }
+const queue = []; // { far: how far away the house is now, goes(): from where on nobody wants it any more, start }
 /** read() for a house, when it is its turn: the nearest comes first, also of those that are asked for in the same frame. null: the rider has gone elsewhere meanwhile. */
 async function readInTurn(file, { far, goes }) {
   if (!await new Promise((start) => { queue.push({ far, goes, start }); queueMicrotask(next); })) return null;
@@ -58,7 +58,7 @@ async function readInTurn(file, { far, goes }) {
 }
 function next() {
   while (busy < AT_ONCE && queue.length) {
-    const [{ goes, start }, away] = nearest(queue), wanted = away <= goes;
+    const [{ goes, start }, away] = nearest(queue), wanted = away <= goes();
     if (wanted) busy++;
     start(wanted);
   }
@@ -117,7 +117,7 @@ export const stub = ({ attributes }) => ({ attributes: Object.fromEntries(Object
  * `one` if it has none though it is not always there: its stub(). For stock.js: `geometry`, if it exists already, and `slot`, which one of the file it is.
  * remake(): promise of the same as in the file, made here, should it not come. null: nobody can, so it is asked for until it does.
  * geometries: one for each part. sphere: round all of them, if its maker says so, when they are several without a far version; else the first decides how far away it is. far: its far versions, or null. here: are the fine shapes in the geometries?
- * want(where), drop(forget): fetch them, let go of them; where: { far(), goes } of readInTurn(), and skipped(), called if it was not fetched after all; forget: of one-copy.js.
+ * want(where), drop(forget): fetch them, let go of them; where: { far(), goes() } of readInTurn(), and skipped(), called if it was not fetched after all; forget: of one-copy.js.
  */
 export function createPiece(group, file, parts, remake) {
   const far = parts.map((p) => (p.far ? geometryOf({ ...p.far, sphere: p.sphere }) : null));
@@ -129,7 +129,7 @@ export function createPiece(group, file, parts, remake) {
   const piece = {
     far, here: false, shapes: null, bare, ahead: bare ? AHEAD_BARE : AHEAD, // bare: without a far version; ahead: m before it is to be seen
     geometries: parts.map((p, k) => p.geometry ?? geometryOf({ ...(stubs[k] ?? p.whole), sphere: p.sphere })),
-    want(where = { far: () => 0, goes: Infinity }) {
+    want(where = { far: () => 0, goes: () => Infinity }) {
       if (piece.here || coming) return;
       coming = true;
       const ask = () => readInTurn(file, where), again = () => later(ask).catch(again);

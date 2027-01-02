@@ -35,7 +35,7 @@ import { oneCopy } from './one-copy.js';
 import { packed, shared, toAttribute } from './pack-geometry.js';
 import { CODED, LAID } from './ribbons.js';
 import { makeWhenRead, slimInstances } from './slim-instances.js';
-import { HANDOVER, SIGHT, markTall } from './tall-fog.js';
+import { CLEAR, HANDOVER, SIGHT, markTall } from './tall-fog.js';
 
 const TILE = 250;            // m, instances (merged geometry: tile-split.js)
 const MIN_VERTS = 15000, MIN_INSTANCES = 400;
@@ -269,9 +269,11 @@ export function optimiseScene(ctx, warm) {
     const from = tall ? Math.min(minDist, soon) : minDist, to = Math.min(early ? Math.min(maxDist, soon) : maxDist, tall ? fog * SIGHT : fog);
     c.until = travelled + Math.min(Math.abs(away - from), Math.abs(away - to)); // before that it cannot change
     if (c.leads) {
-      const comes = to + piece.ahead, goes = comes + LINGER, far = () => awayFrom(c, piece.sphere ?? c.sphere), all = far(); // of several meshes in a square another one may be nearer
-      const stays = piece.here && all > goes && (ctx.mode === 'landing' || ctx.loading.active || piece.stock && (unanswered() || !navigator.onLine)); // nobody can make the ground again without its file. And the camera was at the place already and comes back to where it was: what one sees from there stays
-      if (all < comes) piece.want({ far, goes, skipped: () => { c.until = 0; } }); else if (all > goes && !stays) piece.drop(once.forget);
+      const reaches = () => to + (piece.stock && ctx.mode === 'fly' ? Infinity : piece.ahead), comes = reaches(), goes = comes + LINGER; // whoever flies may soon see all of it
+      const far = () => awayFrom(c, piece.sphere ?? c.sphere), all = far(); // of several meshes in a square another one may be nearer
+      const alone = piece.stock && (unanswered() || !navigator.onLine); // nobody can make the ground again without its file
+      const stays = piece.here && all > goes && (ctx.mode === 'landing' || ctx.loading.active || alone); // the camera was at the place already and comes back to where it was: what one sees from there stays
+      if (all < comes) piece.want({ far, goes: () => reaches() + LINGER, skipped: () => { c.until = 0; } }); else if (all > goes && !stays) piece.drop(once.forget);
       if (piece.bare && !piece.here && all < to) late.add(piece); else late.delete(piece);
       c.until = stays ? travelled : Math.min(c.until, travelled + Math.min(Math.abs(all - comes), Math.abs(all - goes)));
     }
@@ -297,7 +299,19 @@ export function optimiseScene(ctx, warm) {
   }
   /** Is anything of stock.js missing close to the rider, and worth waiting for? */
   ctx.gaps = () => unanswered() < 10_000 && pieces.some(({ here, sphere, entries: [c] }) => !here && c && awayFrom(c, sphere) < Math.min(GAP, c.maxDist));
+  /** m from which one may look down (main.js): the haze clears up with the height, and shall not show where something of stock.js has not come back yet. */
+  ctx.ceiling = () => {
+    if (unanswered() >= 10_000) return Infinity;
+    const room = Math.min(...pieces.flatMap(({ here, sphere, entries: [c] }) => { const away = here || !c ? Infinity : awayFrom(c, sphere); return away < (c?.maxDist ?? 0) ? [away] : []; }));
+    return Math.max(0, room - CLEAR) / 2.5; // as environment.js does
+  };
+  let flying = false;
   const cull = () => {
+    if (flying !== (ctx.mode === 'fly')) {
+      flying = !flying;
+      for (const { entries: [c] } of pieces) if (c) c.until = 0;
+      lastFog = -1;
+    }
     const fog = fogLimit(scene.fog), way = camera.position.distanceTo(last), moved = way >= 5;
     if (fog === lastFog && !moved) return;
     travelled += way + (fog === reach ? 0 : Math.abs(fog - reach) * Math.max(1, HANDOVER, SIGHT));

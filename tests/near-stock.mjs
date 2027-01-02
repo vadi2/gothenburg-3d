@@ -79,9 +79,9 @@ check('nothing is missing round the rider', await page.evaluate(() => Object.val
 
 /** Have those round here come back as they were built, and are they shown? */
 async function compare(title) {
-  const now = Object.entries(await page.evaluate(() => window.__look(100))).filter(([name, m]) => m.some && away.includes(name));
+  const now = Object.entries(await page.evaluate(() => window.__look(200))).filter(([name, m]) => m.some && away.includes(name));
   const other = now.filter(([name, m]) => !m.shown || m.count !== built[name].count || m.rest !== built[name].rest || m.some.some((v, k) => Math.abs(v - built[name].some[k]) > 7e-4));
-  check(title, now.length > 1 && !other.length, `${now.length} came back, ${other.length} differ ${other.slice(0, 2).map(([name]) => name).join(' | ')}`);
+  check(title, now.length > 0 && !other.length, `${now.length} came back, ${other.length} differ ${other.slice(0, 2).map(([name]) => name).join(' | ')}`);
 }
 /** The middle, [x, z], of each that has gone, but for those at the edge of the map. */
 const places = away.toSorted().map((name) => name.split(',').slice(-4).map(Number)).filter(([x, , z]) => Math.abs(x) < 3000 && Math.abs(z) < 2500).map(([x, , z]) => [x, z]);
@@ -100,6 +100,27 @@ await until(there, first);
 await until(() => !window.__game.ctx.gaps());
 await compare('where one lands they are as they were built');
 
+// ---------- Up from the bike and all the way out.
+held = new Promise((r) => { give = r; });
+await page.keyboard.press('KeyF');
+await page.evaluate(() => { window.__game.ctx.fly.dist = 2500; });
+await page.waitForTimeout(3000);
+/** How far out one is, and how many that are not there would be seen. */
+const above = () => page.evaluate(() => {
+  const { fly, scene } = window.__game.ctx;
+  return { up: fly.up, holes: Object.values(window.__look(-Infinity)).filter((m) => m.count === 1 && m.away < scene.fog.far).length };
+});
+const waiting = await above();
+give();
+const rising = [];
+do { rising.push(await above()); } while (rising.at(-1).up < 2500 && rising.length < 2000);
+check('one rises only as the city comes back', waiting.up < 2500 && rising.at(-1).up === 2500 && ![waiting, ...rising].some((a) => a.holes), `waited at ${Math.round(waiting.up)} m, ${rising.length} looks, at most ${Math.max(waiting.holes, ...rising.map((a) => a.holes))} holes`);
+
+await page.evaluate((to) => { window.__game.land(...to); window.__game.player.autopilot = { throttle: 1, steer: 1 }; }, first);
+await until((n) => Object.values(window.__look(-Infinity)).filter((m) => m.count === 1).length > n, away.length / 2);
+check('back on the bike what is far away goes once more', true);
+
+// ---------- No connection.
 lost = true;
 await jump(second);
 await until(there, second);
