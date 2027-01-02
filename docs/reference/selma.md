@@ -3,7 +3,7 @@
 x 1000 to 1440, z -5152 to -4440, between the square (T72's) and the motorway. Built by T74 in place of the plain boxes of the horizon.
 
 ## Measured
-- Outlines and eaves: the city's base map and height model, by `pipeline/western_villas.py`. Three pieces were read off the photo (`more` in `pipeline/far/selma.json`): a slab (1136, -4928), whose outline in the survey was crossed, the house with the green roofs (1129, -4500) and a white canopy (1316, -4614).
+- Outlines and eaves: the city's base map and height model, by `pipeline/western_villas.py`. Three pieces were read off the photo (`more` in `pipeline/far/selma.json`): a slab (1136, -4928), whose outline in the survey was crossed, the house with the green roofs (1129, -4500) and a white canopy (1316, -4614). The long shed (1405, -5133) ends at the edge of the ground, set by hand in `selma-houses.json`.
 - Colours of the roofs, solar cells, car parks and how full they are, the cars on the decks: the city's aerial photo of 2025.
 
 ## What the photo shows
