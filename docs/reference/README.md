@@ -19,10 +19,11 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 ## By subject
 | File | The one thing to remember |
 |---|---|
-| [from-above/middle.md](from-above/middle.md) | The middle of the city from straight above beside the aerial photo: 463 places that differ, by session |
-| [from-above/west-east.md](from-above/west-east.md) | The same for the west and the east of it, to the old edge of the map: 472 places |
-| [from-above/outer-north-west-east.md](from-above/outer-north-west-east.md) | The same beyond the old edge of the map in the north, west and east: 636 places |
-| [from-above/outer-south.md](from-above/outer-south.md) | The same beyond the old edge of the map in the south: 337 places |
+| [from-above/middle.md](from-above/middle.md) | The middle of the city from straight above beside the aerial photo: 173 places that differ, by session |
+| [from-above/west-east.md](from-above/west-east.md) | The same for the west and the east of it, to the old edge of the map: 184 places |
+| [from-above/outer-north-west-east.md](from-above/outer-north-west-east.md) | The same beyond the old edge of the map in the north, west and east: 287 places |
+| [from-above/outer-south.md](from-above/outer-south.md) | The same beyond the old edge of the map in the south: 127 places |
+| [from-above/appear-and-vanish.md](from-above/appear-and-vanish.md) | What appears, vanishes or changes while one flies, comes down or jumps on the map, and at what height |
 | [ground-beyond-the-edge.md](ground-beyond-the-edge.md) | What the ground between the houses beyond the old edge is made of, which script decides it and by what picture (T63) |
 | [open-geodata.md](open-geodata.md) | The city gives away its aerial photo, eaves heights and ground heights |
 | [walls-and-windows.md](walls-and-windows.md) | Neighbours differ in colour and material; brick is often yellow with red bands |
