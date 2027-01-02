@@ -57,7 +57,10 @@ const endX = ring.x0 + (ring.cols - 1) * ring.cell, endZ = ring.z0 + (ring.rows 
   const over = (x, z) => x < ring.x0 || z < ring.z0 || x > endX || z > endZ;
   const houses = json('far-houses.json').buildings.map((b) => flatToXZArray(b.r[0])).filter((r) => r.some((v, i) => i % 2 === 1 && over(r[i - 1], v)));
   check(!houses.length, `no house reaches over the edge of the ground${houses.map(([x, z]) => ` ${x},${z}`)}`);
-  const { cutInto } = await vite.ssrLoadModule('/src/features/far-yards.js'), squares = [[ring.x0, ring.z0], [endX, ring.z0], [endX, endZ], [ring.x0, endZ]].map(([x, z]) => {
+  const { housesAt } = await import('../src/buildings/districts/settle.js'), cut = json('far-houses.json').buildings.filter((b) => b.whole), lost = cut.filter((b) => !housesAt(cut, ...b.whole).includes(b));
+  check(cut.length > 20 && !lost.length, `each of the ${cut.length} houses that end there is still found by the middle of all of it, as the districts list it${lost.map((b) => ` ${b.whole}`)}`);
+  const { cutInto } = await vite.ssrLoadModule('/src/features/far-yards.js'), corners = [[ring.x0, ring.z0], [endX, ring.z0], [endX, endZ], [ring.x0, endZ]];
+  const squares = corners.map(([x, z]) => {
     const index = [], at = [], side = 30;
     cutInto(index, [[-1, -1, 1, -1, 1, 1, -1, 1].map((v, i) => (i % 2 ? -(z + v * side) : x + v * side) * 10)], (...p) => at.push(p) - 1);
     let area = 0;

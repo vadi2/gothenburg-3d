@@ -1,5 +1,5 @@
 // The southern end of Turkosgatan in Tynnered, x -4135 to -4020, z 6680 to 6752 (T70): a white block round the corner of a yard, a slab across from it, and the longer part of a preschool. All three go on
-// in reality beyond z 6752, where the ground of the map ends: far_layers.py cuts them off there, and the middles below are those of what is left. Outlines and eaves: the city's survey (pipeline/far/turkosgatan-end-houses.json); roofs, lift houses, white walls and the doors
+// in reality beyond z 6752, where the ground of the map ends: far_layers.py cuts them off there, and the middles below are those of the whole houses. Outlines and eaves: the city's survey (pipeline/far/turkosgatan-end-houses.json); roofs, lift houses, white walls and the doors
 // with a ramp before them: its aerial photo of 2025. The balconies are those of the slabs east of here, of the same make. The other doors, on the shaded side, and the walls of the preschool are a guess.
 import { MODERN } from '../styles.js';
 import { giveDoors } from './entrances.js';
@@ -10,11 +10,11 @@ const ACROSS = [0.856, -0.517], ALONG = [0.514, 0.858], YARD = [0.52, -0.86], WE
 
 const { LOOKS, named } = nameLooks('turkosEnd', [
   ...floors(4, [
-    [-4089.4, 6716.15, white(WEST, RUST, { balcony: [YARD, WEST].map((to) => ({ cols: [RUST], every: 4, from: 0, to, min: 14 })), turn: [[-4066.2, -6686], [-4106.9, -6710.6], [-4082.1, -6752], 6.65], hips: 1,
+    [-4079.15, 6746.25, white(WEST, RUST, { balcony: [YARD, WEST].map((to) => ({ cols: [RUST], every: 4, from: 0, to, min: 14 })), turn: [[-4066.2, -6686], [-4106.9, -6710.6], [-4082.1, -6752], 6.65], hips: 1,
       tower: [lift(-4089.5, 6699.5, ACROSS)] })],
-    [-4035.35, 6743.4, white(WEST, RUST)],
+    [-4025.95, 6762.4, white(WEST, RUST)],
   ]),
-  ...floors(1, [[-4122.15, 6744.05, flat('#d9d3c5', '#625f63', { style: MODERN })]]),
+  ...floors(1, [[-4116.1, 6757.8, flat('#d9d3c5', '#625f63', { style: MODERN })]]),
 ]);
 export { LOOKS };
 

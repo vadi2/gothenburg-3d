@@ -308,7 +308,7 @@ function draw(ctx, { looks, low, cemeteries, park, without = new Set(), square =
       });
     }
     const level = pos.length, outward = [];
-    if (edged) for (const [[ring], value, , more = 0] of flats) edge(flatToXZArray(ring), (x, z) => [high(x, z) + lift + more, high(x, z) - FOOT], (corners, nx, nz) => {
+    if (edged) for (const [[ring], value, , more = 0] of flats) edge(withinRim(Array.from({ length: ring.length / 2 }, (_, i) => [ring[i * 2] / 10, -ring[i * 2 + 1] / 10])).flat(), (x, z) => [high(x, z) + lift + more, high(x, z) - FOOT], (corners, nx, nz) => {
       const i = pos.length / 3;
       for (const corner of corners) { pos.push(...corner); own.push(...value); photo.push(0); outward.push(nx, 0, nz); }
       index.push(i, i + 1, i + 2, i, i + 2, i + 3);
@@ -482,6 +482,7 @@ export function standing(ctx, material, { shapes = true, reaches = null } = {}) 
 const RIM = [-6592, -5152, 6368, 6752]; // m, x0, z0, x1, z1: there the ground ends (outskirts.bin), and with it all paving
 /** What lies of a triangle or a larger piece, its corners [x, z], within the rim: its corners. */
 function withinRim(piece) {
+  if (!piece.some(([x, z]) => x < RIM[0] || z < RIM[1] || x > RIM[2] || z > RIM[3])) return piece;
   for (let k = 0; k < 4 && piece.length; k++) {
     const axis = k % 2, rim = RIM[k], beyond = (p) => (k < 2 ? p[axis] < rim : p[axis] > rim);
     piece = piece.flatMap((p, i) => {
@@ -513,11 +514,13 @@ export function cutInto(index, rings, add) {
   const one = (ax, az, bx, bz, cx, cz) => { // triangle, or its halves
     const ab = Math.hypot(ax - bx, az - bz), bc = Math.hypot(bx - cx, bz - cz), ca = Math.hypot(cx - ax, cz - az), most = Math.max(ab, bc, ca);
     if (most <= SIDE) {
-      if (Math.min(ax, bx, cx) >= RIM[0] && Math.min(az, bz, cz) >= RIM[1] && Math.max(ax, bx, cx) <= RIM[2] && Math.max(az, bz, cz) <= RIM[3]) return void index.push(number(ax, az), number(bx, bz), number(cx, cz));
-      const left = withinRim([[ax, az], [bx, bz], [cx, cz]]).map(([x, z]) => number(x, z));
-      for (let i = 2; i < left.length; i++) index.push(left[0], left[i - 1], left[i]);
-    }
-    else if (ab === most) halve(ax, az, bx, bz, cx, cz);
+      const within = Math.min(ax, bx, cx) >= RIM[0] && Math.min(az, bz, cz) >= RIM[1] && Math.max(ax, bx, cx) <= RIM[2] && Math.max(az, bz, cz) <= RIM[3];
+      if (within) index.push(number(ax, az), number(bx, bz), number(cx, cz)); // nearly all of them: no lists for these
+      else {
+        const left = withinRim([[ax, az], [bx, bz], [cx, cz]]).map(([x, z]) => number(x, z));
+        for (let i = 2; i < left.length; i++) index.push(left[0], left[i - 1], left[i]);
+      }
+    } else if (ab === most) halve(ax, az, bx, bz, cx, cz);
     else if (bc === most) halve(bx, bz, cx, cz, ax, az);
     else halve(cx, cz, ax, az, bx, bz);
   };

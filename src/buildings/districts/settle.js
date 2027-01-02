@@ -65,15 +65,17 @@ export function markStores(buildings, looks) {
   for (const b of buildings) if (looks[b.look]?.rim) b.hut = 1;
 }
 
+/** The middle of a house as the districts list it. One that ends at the edge of the map (pipeline/far_layers.py) keeps that of its whole outline. */
+const middleOf = (b) => b.whole ?? boxMiddle(b.r[0]);
 const places = new WeakMap(); // of lists of houses: each by the middle of its box
 /** The houses whose middle is within 2 m of (x, z), in the order of `buildings`, without going through the whole city. One whose outline a district has changed is found only if that left its middle about where it was. */
 export function housesAt(buildings, x, z) {
   let found = places.get(buildings);
   if (found?.count !== buildings.length) {
     places.set(buildings, found = { count: buildings.length, grid: new Grid(40) });
-    for (const b of buildings) put(found.grid, b, boxMiddle(b.r[0]));
+    for (const b of buildings) put(found.grid, b, middleOf(b));
   }
-  return found.grid.at(x, z).filter((b) => same(boxMiddle(b.r[0]), [x, z]));
+  return found.grid.at(x, z).filter((b) => same(middleOf(b), [x, z]));
 }
 /** All districts have been through the list: it need not stay in memory. */
 export const forgetPlaces = (buildings) => places.delete(buildings);

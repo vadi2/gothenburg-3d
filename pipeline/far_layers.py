@@ -87,7 +87,7 @@ def half(ring, axis, rim, side):
             left.remove(n)
             piece += chains[n]
             n = beside[n, -1]
-        piece = list(dict.fromkeys(piece))
+        piece = [p for i, p in enumerate(piece) if p != piece[i - 1]]
         if len(piece) > 2:
             pieces.append([v for p in piece for v in p])
     return pieces
@@ -103,7 +103,8 @@ def cut(ring, rim):
 
 
 def on_the_ground(house):
-    """The house as far as the ground goes, or None: none reaches over the rim of the map. A door beyond it goes as well."""
+    """The house as far as the ground goes, or None: none reaches over the rim of the map. A door beyond it goes as well.
+    `whole`: the middle of the box round all of it, x and z in m, by which the districts know it (housesAt() in settle.js)."""
     ring, *courts = house["r"]
     if not beyond(ring, RIM):
         return house
@@ -112,8 +113,12 @@ def on_the_ground(house):
         return None
     if any(beyond(court, RIM) for court in courts):
         raise SystemExit(f"The courtyard of the house at {ring[0] / 10}, {-ring[1] / 10} reaches over the rim of the map: on_the_ground() in far_layers.py cannot cut that yet")
-    doors = [v for x, z in zip(house.get("doors", [])[::2], house.get("doors", [])[1::2]) if not beyond([x * 10, -z * 10], RIM) for v in (x, z)]
-    return {**house, "r": [left, *courts], **({"doors": doors} if doors else {})}
+    middle = [(min(ring[::2]) + max(ring[::2])) / 20, -(min(ring[1::2]) + max(ring[1::2])) / 20]
+    kept = {**house, "r": [left, *courts], "whole": middle}
+    doors = kept.pop("doors", [])
+    if doors := [v for x, z in zip(doors[::2], doors[1::2]) if not beyond([x * 10, -z * 10], RIM) for v in (x, z)]:
+        kept["doors"] = doors  # with none left the game finds a place for one
+    return kept
 
 
 def rows(items, indent=""):
