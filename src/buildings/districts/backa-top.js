@@ -44,8 +44,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('backaTop', [
 
   // Selma Lagerlöfs torg: the house for culture and sport with its solar cells, the red pavilion, the shop with cars on its roof, the offices, the round tower
   // cut where its roof steps up (pipeline/backa_blocks.py): the lower north with its fans, the south with the terrace cut out of its front
-  [894.7, -4794.2, flat('#b9bcb8', '#66757d', { noPlant: 1, solar: { at: [[897.9, -4796.6, 896.4, -4789.2, 8]] }, works: [{ at: [884, -4793.2, 890.2, -4792, 890.5, -4790.4, 884.3, -4791.6], skin: 'light', walls: 1, rows: 4, fill: 0.7 }] })],
-  [890.1, -4772.3, flat('#b9bcb8', '#66757d', { noPlant: 1, solar: { at: [[881.9, -4787.4, 876.1, -4762.8, 11.5], [905.9, -4781.7, 900.3, -4757.5, 9], [895.1, -4784.9, 889.9, -4764.5, 8]] }, works: [{ at: [886.6, -4763.1, 892.7, -4761.5, 891.4, -4757.5, 885.5, -4759], skin: 'timber', walls: 0.1 }] })],
+  [894.7, -4794.2, flat('#b9bcb8', '#66757d', { noPlant: 1, solar: { at: [[897.9, -4796.6, 896.4, -4789.2, 8]] }, works: [0, 1, 2, 3].map((k) => 884.2 + k * 1.75).map((x, k) => ({ at: [x, -4793.2 + k * 0.35, x + 1.2, -4792.95 + k * 0.35, x + 0.8, -4791 + k * 0.35, x - 0.4, -4791.25 + k * 0.35], skin: 'light', walls: 1.1 })) })],
+  [890.1, -4772.3, flat('#b9bcb8', '#66757d', { noPlant: 1, solar: { at: [[881.9, -4787.4, 876.1, -4762.8, 11.5], [905.9, -4781.7, 900.3, -4757.5, 9], [895.1, -4784.9, 889.9, -4764.5, 8]] }, works: [{ at: [886.6, -4763.1, 892.7, -4761.5, 891.4, -4757.5, 885.5, -4759], skin: 'ash', walls: 0.1 }] })],
   [880.7, -4742.1, { ...flat('#b8432f', '#b8432f'), roof: 'gabled', pitch: 0.2, sheet: '#b8432f', eaves: 0.1, stack: 0 }, 0, 0, '#b8432f'],
   [894.2, -4696.7, flat('#a9a59b', '#a09e9c', { noPlant: 1, works: SHOPS })], [856.8, -4707.4, flat('#8d9599', '#6b7980')],
   fresh(945.5, -4694.55, '#c9c5ba', SOD, SOUTH, { dress: undefined }),
