@@ -17,6 +17,11 @@ check('every property reads as it did, to the last digit, also where some have i
   assert.equal(rows.length, plain.length);
   plain.forEach((p, i) => { for (const k of ['x', 'sp', 'street', 'high', 'crown', 'slim', 'gone']) assert.equal(rows[i][k], p[k], `${k} of ${i}`); });
 });
+check('numbers that fit in fewer bytes come back the same, and so do those that just do not', () => {
+  const list = Array.from({ length: 3000 }, (_, i) => ({ byte: i % 255, more: i % 256, below: i % 200 - 1, half: i / 4, tenth: i / 10, ...(i % 3 && { some: i % 255, part: i / 8 }) }));
+  const light = run(lighten(list));
+  list.forEach((p, i) => { for (const k of ['byte', 'more', 'below', 'half', 'tenth', 'some', 'part']) assert.equal(light[i][k], p[k], `${k} of ${i}`); });
+});
 check('what nobody needs is gone', () => assert.equal(rows[0].next, undefined));
 check('taken apart, what is missing gets its default', () => {
   const { x, high = -1, slim = 1 } = rows[2];

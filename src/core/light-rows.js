@@ -5,7 +5,7 @@
 import { doubled } from './spatial.js';
 
 const SELDOM = 8, SOME = 5000; // a property that fewer than one in so many have is their own; so many rows at a time
-const EMPTY = -(2 ** 31);
+const EMPTY = -(2 ** 31), NONE = 255;
 /** Reads `key` of a Row with get, from the shared column. What is written to a row is its own. */
 const share = (Row, key, get) => Object.defineProperty(Row.prototype, key, { get, set(value) { Object.defineProperty(this, key, { value, writable: true, enumerable: true, configurable: true }); } });
 
@@ -18,14 +18,15 @@ export function* lightRows(n, columns) {
     toJSON() { const o = { ...this }; delete o._row; for (const k of keys) if (this[k] !== undefined) o[k] = this[k]; return o; }
   }
   for (let i = 0; i < n; i++) { rows[i] = new Row(i); if (i % SOME === SOME - 1) yield; }
-  for (const { key, parts, number, many, has, next } of columns) {
+  for (const { key, parts, number, small, single, many, has, next } of columns) {
     if (many * SELDOM < n) {
       for (let i = 0; i < n; i++) { if (has(i)) rows[i][key] = parts ? next(i) / parts : next(i); if (i % SOME === SOME - 1) yield; }
       continue;
     }
-    const all = parts ? new Int32Array(n).fill(EMPTY) : number ? new Float64Array(n).fill(NaN) : new Array(n).fill(undefined);
+    const all = parts ? new Int32Array(n).fill(EMPTY) : small ? new Uint8Array(n).fill(NONE) : number ? new (single ? Float32Array : Float64Array)(n).fill(NaN) : new Array(n).fill(undefined);
     for (let i = 0; i < n; i++) { if (has(i)) all[i] = next(i); if (i % SOME === SOME - 1) yield; }
     if (parts) share(Row, key, function () { const v = all[this._row]; return v === EMPTY ? undefined : v / parts; });
+    else if (small) share(Row, key, function () { const v = all[this._row]; return v === NONE ? undefined : v; });
     else if (number) share(Row, key, function () { const v = all[this._row]; return v === v ? v : undefined; }); // NaN: it has none
     else share(Row, key, function () { return all[this._row]; });
   }
@@ -57,8 +58,8 @@ export function* lighten(list, without = []) {
       const v = list[i][key];
       if (v === undefined || without.includes(key)) continue;
       let c = columns.get(key);
-      if (!c) columns.set(key, (c = { key, number: true, many: 0, has: (k) => list[k][key] !== undefined, next: (k) => list[k][key] }));
-      c.many++; c.number &&= typeof v === 'number';
+      if (!c) columns.set(key, (c = { key, number: true, small: true, single: true, many: 0, has: (k) => list[k][key] !== undefined, next: (k) => list[k][key] }));
+      c.many++; c.number &&= typeof v === 'number'; c.small &&= Number.isInteger(v) && v >= 0 && v < NONE; c.single &&= Math.fround(v) === v; // in fewer bytes where nothing is lost
     }
     if (i % SOME === SOME - 1) yield;
   }
