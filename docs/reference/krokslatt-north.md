@@ -73,7 +73,7 @@ Read on 25 December: outlines and roof heights off the city's base map, roofs an
 | Northern office (1860, 2065) | the same brick, 18.5 m; moss, and two long strips of glass along the north edge |
 | Tower (1917, 2056), (1898, 2052) | two houses against each other: a white one of 51.6 m and a darker one of 43.9 m on its western side |
 | Footbridge over Vörtgatan (1823, 1895) | from the stair tower (1822, 1883) to the terrace of the round hall, 6 m wide, 16 m long, its roof 13.3 m above the sea. The game had a white house with a gateway across the street |
-| Car park (1478, 1617) | an open deck 9.5 m above the street on its low side: two stair heads, a wall along the middle, rows of bays, 23 cars. The game has 22: the last stood too tight in its corner |
+| Car park (1478, 1617) | an open deck that climbs: its edge is 17.6 to 20.4 m above the sea on the base map. The game's is level, at about 18.3 m. Two stair heads, a wall along the middle, rows of bays, 23 cars. The game has 22: the last stood too tight in its corner |
 
 **Guessed:** the bridge's walls of glass and how thick its floor is; the stair tower's walls; the car park's walls; the rows of windows on the tower and how many storeys the offices have.
 
@@ -128,7 +128,7 @@ The northern slope on the western half of (1818, 2186) looks brown in the photo 
 | Canopy (1485, 1896) | open pale roof along the brick slab, 3.5 m high; the game had a closed box of 9 m |
 
 **Heights.** The city's map gives eaves above the sea; y = 0 in the game is 2 m above it (`QUAY` in `pipeline/build_terrain.py`), and a house on a slope starts above its lowest corner (`up` in `extrude.js`). Some of
-our heights forgot one of the two. On 28 December all houses here were compared with the map: 45 outside these two blocks were wrong by 1 to 5 m; those are within half a metre now, and a few others we left are 1 m too high. Still too high: the car park (1478, 1617), whose decks climb, by up to 4 m.
+our heights forgot one of the two. On 28 December all houses here were compared with the map: 45 outside these two blocks were wrong by 1 to 5 m; those are within half a metre now, and a few others we left are 1 m too high.
 
 **Guessed** at the corners of the two blocks: the colours, by eye, and the exact places of dormers, chimneys and panes, read off a photo that leans.
 
@@ -170,3 +170,15 @@ Aerial photo of 2025. The game had bare ground there.
 - **The depot beside the long hall (1792, 1660):** along the hall white crates in rows, pallets, sheet metal, two containers, white lorries (vans in the game); along the road white bales, logs, heaps, a blue box. Between them painted slanting bays, without a car, on the photo half empty and half under goods; one drives in east of them.
 - Beyond the edge of the map, in `src/yards/far/works-and-car-dealer.js`: the works at (920, -2575) with asphalt all round but for the lawn in the south, and the car dealer's hall at (-1360, -2710) with about 113 cars, three deep along the street.
 - **Not in the game:** the walkway between the noses of the depot's bays, the machines, the reddish colour, the low fence between the rows and the dealer's dark fence. **Guesses:** what the crates and heaps are.
+
+## Round Eklandagatan, on 2 January
+Aerial photo of 2025 and the base map. Yards: `src/yards/far/eklandagatan-yards.js`; asphalt: `pipeline/asphalt_yards.py`.
+- **The three white point houses (1172, 2155), (1146, 2183), (1148, 2219):** balconies from end to end on both long sides, ends without windows, dark felt, a low raised part, a row of fans and small white boxes; the highest has a top floor set back.
+  Between them and before the eastern one lie pale slabs, along the street warmer ones. They lean in the photo, so their roofs were brought back by 8 to 13 m. `johanneberg.js`.
+- **Car park west of the slab (1150, 1965):** a row of five places along the street, cars on both sides of a small triangle, more loosely along the edges. No strip of grass between it and the street.
+- **Service yard behind the tall office (1222, 1955):** asphalt between the house and a low bank; containers and a skip. Most of it lies in deep shade.
+- **Behind the flats (1241, 1870):** a path along the house and five patios; behind those at (1241, 1807) a level place and two beds.
+- **Olofshöjd:** roof windows in a row on (1624, 2202) and (1635, 2229); two small paved places at (1535, 2250); a glass house of about 5.4 by 5.2 m (1685, 2210) with a paved place before it.
+- **Villas:** (1447, 2165) has hips at both ends; (1331, 2091) a terrace in its roof.
+- The gold-brown field at (1620, 2012) is no roof but the end wall of a tall house that leans in the photo; the map has only the low shops there.
+- **Guesses:** how high things stand on the roofs, how high the glass house is, what lies in the shade of the office and which goods stand there, and the cars that hide others.
