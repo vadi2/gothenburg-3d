@@ -43,11 +43,10 @@ export const LOOKS = {
   // The student homes Volrat Tham, 1960: black enamelled sheet between white windows, end walls of pale concrete, roofs of green copper and one of grey sheet.
   volratSlab: { style: LAMELLA, walls: ['#303437'], tight: 1, plain: 1, roof: 'gabled', pitch: 0.12, sheet: '#7fa396', trim: 1, gable: '#b8b2a7' },
   volratSlabGrey: { style: LAMELLA, walls: ['#303437'], tight: 1, plain: 1, roof: 'gabled', pitch: 0.12, sheet: '#8f919a', trim: 1, gable: '#b8b2a7' },
-  // The tower, a hotel now: white rows of windows between dark bands, white ends with a column of green panels.
-  // No blue or brown, whatever the light makes of it: dark green-black sheet and pale bands of about the same height. The painting on the street side is somebody's work of art: left out
-  volratTower: { style: LAMELLA, walls: ['#2f383a'], tight: 1, plain: 1, roof: 'flat', cap: '#3d4142', board: 0.35, bands: { col: '#2f383a', from: 0, to: 1, fronts: 1, ground: 1, blank: 1 }, art: [{ kind: 'volratRows', min: 30, hex: '#cbc6ba', dark: '#2f383a', frame: '#e4e2da' }], gable: '#ecece6', ends: 0.4, strip: { from: 0.4, to: 0.6, col: '#7b8a81' }, stairs: { from: 0, to: 0.02, under: 7, col: '#ecece6' }, felt: '#868a8a', works: TOWER_ROOF },
+  // The hotel tower: dark green-black sheet and pale bands of about the same height, white ends with a column of dull green. The painting on the street side is somebody's work of art, and the letters on the roof are a name: both left out
+  volratTower: { style: LAMELLA, walls: ['#2f383a'], tight: 1, plain: 1, roof: 'flat', cap: '#3d4142', board: 0.35, bands: { col: '#2f383a', from: 0, to: 1, fronts: 1, ground: 1, blank: 1 }, art: [{ kind: 'volratRows', min: 30, hex: '#cbc6ba', dark: '#2f383a', frame: '#e4e2da' }], gable: '#ecece6', ends: 0.4, strip: { from: 0.4, to: 0.6, col: '#7b8a81' }, felt: '#868a8a', works: TOWER_ROOF },
   volratLow: { style: MODERN, walls: ['#c9cbc6'], seed: 60, roof: 'flat', cap: '#d3d5d0', board: 0.4, felt: '#d2cdbf', works: STREET_GLASS }, // the low parts at its foot: a guess
-  volratAnnex: { style: MODERN, walls: ['#c9cbc6'], seed: 60, roof: 'flat', cap: '#d3d5d0', board: 0.4, felt: '#9a9c98', shut: 1 }, // the low corner at its southern end, dug into the hill
+  volratAnnex: { style: MODERN, walls: ['#c9cbc6'], seed: 60, roof: 'flat', cap: '#d3d5d0', board: 0.4, felt: '#9a9c98', rim: 0.12, shut: 1 }, // the low corner at its southern end, dug into the hill
   volratRock: { style: MODERN, walls: ['#c9cbc6'], seed: 60, roof: 'flat', cap: '#d3d5d0', board: 0.4, shut: 1, works: HALL_BLUE }, // its northern end stands against the rock; the hotel's doors are on the street
   // Olof Rudbecksgatan, 1942 to 1944: pale render under saddle roofs.
   rudbeck: { style: LAMELLA, felt: RED, lights: 0, walls: ['#d9d0b8'], roof: 'gabled', balcony: { cols: ['#d8d1be'], every: 3, min: 9 } },
