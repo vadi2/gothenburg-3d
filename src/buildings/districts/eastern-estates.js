@@ -9,7 +9,7 @@ import { box, LOOKS as ROSENDAL } from './rosendal.js';
 import { HOUSES as STABBETORGET } from './stabbetorget.js';
 import { HOUSES as CHURCH } from './bjorkekarr-church.js';
 import { HOUSES as STOCKVAGN, isTwin } from './stockvagnsgatan.js';
-import { HOUSES as TRATORGET } from './tratorget.js';
+import { HOUSES as TRATORGET, settle as settleTratorget } from './tratorget.js';
 import { HOUSES as BRICK } from './brick-estate.js';
 import { HOUSES as BY_THE_SQUARE } from './stabbetorget-south.js';
 
@@ -300,6 +300,7 @@ function byPlace(b, x, z) {
 
 export function settle(buildings) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
+  settleTratorget(buildings);
   for (const b of buildings) {
     if (b.look) continue;
     const r = b.r[0], x = r[0] / 10, z = -r[1] / 10, look = byPlace(b, x, z);
