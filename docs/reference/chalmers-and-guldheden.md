@@ -128,6 +128,10 @@ Towards the rock (written, not seen): terraced homes on two floors with simple t
 The table in `src/buildings/districts/guldheden.js` follows it:
 - *Doktor Fries torg*: two parallel rows of **three** floors, shops and loggias at the ground, rendered above with recessed balconies in pairs, low sheet roofs without eaves. The square lies a little
   lower than the shops and is laid in **stone slabs in a chequered pattern**, with a pool on its east side (the sculpture in it is a work of art: leave it out).
+  Measured in the city's aerial photo of 2025, from the eastern corner of the northern row (321.4, 2554.5), u along the row, v across the square: slabs of 0.71 m, dark and pale in turn, set along the houses,
+  u 0.6 to 64.5 and v 5.1 to 19.3; plain paler slabs from there to both rows of shops. The basin, u 7 to 16.6 and v 6.1 to 17.2, has dark stones of about 0.3 m round it, level with the slabs, a cream floor and no plants.
+  No flower tubs in 2025: those on the old photo are gone. Two pale bars of 1.3 by 3.5 m at u 29 are probably ramps to the walks before the shops. Not built: here the walks are not higher than the square.
+  `src/features/doktor-fries-torg.js`, `pipeline/doktor_fries_basin.py`.
 - *Doktor Belfrages gata*: one block 180 m long, slightly bent, seven floors, render with paler stretches; balconies of corrugated sheet. Six parts, each with its eaves a metre higher than the one north of it (95 to 100 m above the sea), and
   at the northern end of five of them a cream bay of 8 m that stands out 0.7 to 1.1 m and ends in a pointed gable (base map and photos of 2017 to 2025). The render is salmon, the tiles pale orange, the balconies grey. Cut so in `pipeline/blocks/guldheden.py`. The ground floor to the street is
   an open loggia with glazed doors of wood (written in the book on the city's housing). **Guess:** that the loggia has a pillar between every two windows; its pillars stand 0.35 m before the wall, since the game cannot hollow one out.

@@ -202,8 +202,8 @@ export function poolWaterGeometry(T, s) {
   return g.setAttribute('basin', new T.BufferAttribute(size, 4));
 }
 
-/** Clear water: one looks along the bent ray to the wall or the floor of the pool. The sky in it comes from sky-env.js. */
-export function poolWaterMaterial(T, time) {
+/** Clear water: one looks along the bent ray to the wall or the floor of the pool. The sky in it comes from sky-env.js. `paved`: a pale floor without a liner or tiles, in clear shallow water. */
+export function poolWaterMaterial(T, time, paved = false) {
   const material = new T.MeshStandardMaterial({ name: 'pool water', roughness: 0.06, metalness: 0 });
   material.onBeforeCompile = (s) => {
     s.uniforms.poolTime = time;
@@ -232,21 +232,22 @@ export function poolWaterMaterial(T, time) {
         else { vec2 t = (sign(d.xz) * vBasin.xy - vIn.xz) / (abs(d.xz) + 1e-4) * sign(d.xz); wall = max(min(t.x, t.y), 0.0); }
         float far = min(down, wall), onWall = step(wall, down);
         vec3 hit = vIn + d * far;
-        vec3 liner = mix(vec3(0.2, 0.54, 0.68), vec3(0.32, 0.6, 0.63), step(0.6, fract(vBasin.w * 5.0)));
+        vec3 liner = ${paved ? 'vec3(0.72, 0.7, 0.54)' : 'mix(vec3(0.2, 0.54, 0.68), vec3(0.32, 0.6, 0.63), step(0.6, fract(vBasin.w * 5.0)))'};
         liner *= mix(0.92 + 0.3 * poolLight(hit.xz * 1.7), 0.72, onWall);
         // Under the rim a band of small tiles.
         vec2 tile = vec2(hit.x + hit.z, hit.y) / 0.075, line = abs(fract(tile) - 0.5);
         float sharp = clamp(1.5 - 2.0 * max(fwidth(tile.x), fwidth(tile.y)), 0.0, 1.0), band = onWall * step(-0.2, hit.y) * step(0.0, vBasin.y);
         vec3 tiles = vec3(0.08, 0.25, 0.42) * (0.8 + 0.5 * fract(sin(dot(floor(tile), vec2(12.9, 78.2))) * 43758.5));
         tiles = mix(vec3(0.1, 0.28, 0.45), mix(tiles, vec3(0.6, 0.68, 0.7), step(0.43, max(line.x, line.y))), sharp);
-        liner = mix(liner, tiles, band);
-        diffuseColor.rgb = liner * exp(-(far + 0.6) * vec3(0.5, 0.11, 0.06));
+        ${paved ? '' : 'liner = mix(liner, tiles, band);'}
+        diffuseColor.rgb = liner * exp(-(far + ${paved ? '0.0' : '0.6'}) * vec3(0.5, 0.11, 0.06));
       }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { vec2 g = poolSlope(vIn.xz); normal = normalize(mat3(viewMatrix) * mat3(poolTurn) * vec3(-g.x, 1.0, -g.y)); }`)
       .replace('void main() {', 'varying vec3 vTurnX, vTurnZ;\nvoid main() {\nmat3 poolTurn = mat3(vTurnX, vec3(0.0, 1.0, 0.0), vTurnZ);');
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vTurnX, vTurnZ;\nvoid main() {\nvTurnX = modelMatrix[0].xyz; vTurnZ = modelMatrix[2].xyz;');
   };
+  if (paved) material.customProgramCacheKey = () => 'pool water, paved'; // three.js tells programs apart by the source of onBeforeCompile, which is the same for both
   return material;
 }
 

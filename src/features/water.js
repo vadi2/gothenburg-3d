@@ -10,6 +10,7 @@ import { CHANNEL, isPliktaBrook } from '../yards/slottsskogen-ground.js';
 import { poolWater } from '../bridges/harbour-pool.js';
 import { PLASKIS } from './paddling-pool.js';
 import { gardenPool } from '../yards/pools.js';
+import { isFriesBasin } from '../yards/doktor-fries-torg.js';
 import { BANKS_GLSL, mirrorBanks } from '../core/water-banks.js';
 import { SHORE_GLSL, shoreLights } from '../core/shore-lights.js';
 import { MIRROR_GLSL, mirrorScene } from '../core/water-mirror.js';
@@ -35,7 +36,7 @@ export default {
     for (const w of water) {
       const pool = poolWater(w); // the harbour pool
       if (pool === 'river' || gardenPool(w)) continue; // garden-pools.js
-      if (isRapids(w)) { if (w.r) ctx.addCollider(flatToXZArray(w.r[0]), 'water', w); continue; } // rapids.js
+      if (isRapids(w) || isFriesBasin(w)) { if (w.r) ctx.addCollider(flatToXZArray(w.r[0]), 'water', w); continue; } // rapids.js, doktor-fries-torg.js
       if (w.r) {
         const from = pos.length, parts = parted(w);
         for (const rings of parts) triangulateRings(rings, 0.05, pos);

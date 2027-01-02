@@ -8,6 +8,7 @@ import { PLASKIS } from './paddling-pool.js';
 import { NACKROS_BEACH } from '../yards/nackros-play.js';
 import { REED_BEDS, WATER_REEDS } from '../yards/park-ground.js';
 import { gardenPool } from '../yards/pools.js';
+import { isFriesBasin } from '../yards/doktor-fries-torg.js';
 import { stoneMaterial, stoneShape } from '../yards/water-stones.js';
 
 const NATURAL = new Set(['pond', 'lake', 'reservoir']), BUILT = new Set(['reflecting_pool', 'swimming_pool']);
@@ -39,7 +40,7 @@ export default {
     for (const w of water) {
       // Stora dammen is plain "water" on the map; the small ones of that kind are fountains.
       if (!w.r || poolWater(w) || !(NATURAL.has(w.c) || BUILT.has(w.c) || w.c === 'water' && size(w.r[0]) > 1000)) continue;
-      if (w.n === PLASKIS || gardenPool(w) || isSunk(w)) continue; // have a rim of their own
+      if (w.n === PLASKIS || gardenPool(w) || isSunk(w) || isFriesBasin(w)) continue; // have a rim of their own
       w.r.forEach((ring, hole) => {
         const shore = walk(flatToXZArray(ring), hole > 0);
         if (w.n === SEALS) rim(ctx, shore, RIM_UP, stone, false);
