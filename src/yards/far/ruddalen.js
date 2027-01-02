@@ -1,0 +1,2 @@
+// The skating hall at Ruddalen, drawn by ../../features/ruddalen-hall.js: asphalt under it and a step round it, so that no grass, bed or tree comes up through its ice. Its outline is the one of public/data/buildings.json.
+export const YARDS = [[[[-3404.5, 5046.3], [-3400.5, 4931], [-3407.6, 4905.5], [-3429, 4888.4], [-3456.3, 4887.6], [-3478.9, 4903.2], [-3482, 4927.2], [-3485.5, 5043.1], [-3482.5, 5070.1], [-3462.7, 5084.8], [-3436.3, 5085.5], [-3413.4, 5070.4]]]];
