@@ -38,7 +38,7 @@ Outlines come from Overture Maps, eaves from the city's base map, roofs and what
 ## What lies between the houses
 
 Car parks, squares, play courts and bays: traced off the photo of 2025, `src/yards/far-yards-tynnered.js` and `PAVED` in `pipeline/tynnered_ground.py`. Paths and drives: Overture's lines.
-The parking decks: the city's survey has their roofs at 28.6 and 22.3 m, level with the street at the higher end. So they are in the game, within 0.2 m.
+The parking decks: the city's survey has their roofs at 28.6 and 22.3 m above the sea, level with the street at the higher end. In the game, where every height is 2 m less, that would be 26.6 and 20.3 m. They stand at 27.05 and 21.25 m, because the game's ground inside their outlines reaches 26.9 and 21.1 m.
 The residential streets are missing: the ground beyond the map draws only the larger ones (Team A).
 
 ## South of z 6752
