@@ -91,7 +91,7 @@ import { VARVADER_FLOORS } from '../src/buildings/districts/varvaderstorget.js';
 import { FLOORS as FLOORS_TOP } from '../src/buildings/districts/backa-top.js';
 import { FLOORS as FLOORS_SELMA } from '../src/buildings/districts/selma.js';
 import { FLOORS as FLOORS_EXPORT } from '../src/buildings/districts/exportgatan-north.js';
-import { PANELS as NYA_VARVET } from '../src/buildings/districts/nya-varvet.js';
+import { FLOORS as FLOORS_NYA_VARVET, PANELS as NYA_VARVET } from '../src/buildings/districts/nya-varvet.js';
 import { PANELS as SKALLTORP } from '../src/buildings/districts/skalltorp.js';
 import { FLOORS as FLOORS_SKALLTORP_NORTH, PANELS as SKALLTORP_NORTH } from '../src/buildings/districts/skalltorp-north.js';
 import { PANELS as HAGEN_EDGE } from '../src/buildings/districts/hagen-edge.js';
@@ -181,6 +181,7 @@ FLOORS.push(...VARVADER_FLOORS); // the shops round Vårväderstorget (T66)
 FLOORS.push(...FLOORS_HOGSBO_ROOFS); // two works in Högsbo (T61)
 FLOORS.push(...FLOORS_KUNGSHOJD, ...FLOORS_OTTERHALLAN); // Kungshöjd and Otterhällan (T40)
 FLOORS.push(...FLOORS_SKANSTORGET); // the brick house by Nilssonsberg (T47)
+FLOORS.push(...FLOORS_NYA_VARVET); // two halls cut into the hill at Nya varvet (T69)
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
 buildings.push(...JSON.parse(readFileSync('public/data/far-houses.json', 'utf8')).buildings.filter((b) => b.r[0][1] > 34000 || houseAt(TYNNERED, b.r[0]))); // Backa's lie, and most of Tynnered's beyond the height grid
 settleHeights({ stats: {} }, buildings); // with all that the districts set

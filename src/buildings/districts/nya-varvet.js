@@ -64,6 +64,8 @@ const VILLAS = [
   [-4652, 2928, ''], [-4731, 2723, ''], [-4627, 2884, 'V'], [-4623, 2896, 'W'], [-4674, 2802, 'flat'],
 ];
 const GARAGES = [[-4741, 2974, 'Hip'], [-4734, 3070, 'P']];
+/** The red halls level with the lane: the ground at their backs is the hill they are cut into. */
+export const FLOORS = [[-4616, 2523.4, 1], [-4596.7, 2545.8, 1]];
 export const PANELS = [[-4731, 2723, '-3.1:0.2,-3:-0.6 0.4:4,-3:-0.6'], [-4627, 2979, '-5.7:-2.6,-4:-1.9 -2.3:0.9,-4:-1.9 1.4:5,-4:-2.9']]; // in the form of grimmered-panels.js
 
 /** What stands and lies on the roofs, as `tops` of slope-works.js. */
@@ -87,7 +89,8 @@ export function settle(buildings, chance) {
       if (b.h > 80) b.look = 'nvQuayTop';
       b.rc = LOOKS[b.look].felt;
     }
-    if (b.look === 'nvCliff') Object.assign(b, { floor: 1, exact: 1 }); // level with the lane: the ground at their backs is the hill they are cut into
+    const floor = houseAt(FLOORS, b.r[0]);
+    if (floor) Object.assign(b, { floor: floor[2], exact: 1 });
     b.gables = houseAt(NAMED, b.r[0])[3];
     if (LOOKS[b.look].roof) b.rs = LOOKS[b.look].roof; // the survey has these as flat
     b.tops = houseAt(TOPS, b.r[0])?.[2] ?? b.tops;
