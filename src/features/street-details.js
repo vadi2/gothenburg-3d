@@ -1294,7 +1294,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
       const { x, z, rot } = it, inTrunk = (u, v) => [-1, 1].some((i) => [-1, 1].some((j) => trunks.get(cell(u + i, v + j))?.some((t) => Math.hypot(t.x - u, t.z - v) < 0.8)));
       if (!inTrunk(x, z)) continue;
       const to = [1, -1, 1.6, -1.6].map((d) => [x + Math.cos(rot) * d, z - Math.sin(rot) * d]).find(([u, v]) => free(u, v) && !inTrunk(u, v) && room.fits({ x: u, z: v }, post(0.25)));
-      if (to) { [it.x, it.z] = to; room.add(it, post(0.25)); }
+      if (to) { [it.x, it.z] = to; heights.delete(it); room.add(it, post(0.25)); }
     }
     for (const [kind, items] of [['bin', bins], ['postbox', boxes]]) ctx.posts.push({ kind, foot: thingY, items, parts: post(0.25) }); // only now: posts.js and sky-contact.js note once where a thing stands
     yield;
@@ -1334,7 +1334,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
 
   const o3 = new THREE.Object3D();
   const RED = new THREE.Color('#ff3020'), AMBER = new THREE.Color('#ffb020'), GREEN = new THREE.Color('#30f070');
-  let lx = Infinity, lz = Infinity, clock = 0, tick = 0, platforms = false;
+  let lx = Infinity, lz = Infinity, clock = 0, tick = 0, known = 0, wasLaid = false;
 
   /** More of the same shelters, for the tram platforms (tram-platforms.js), which are laid later. rot: their open side faces +z turned by it. */
   if (farShelter) ctx.streetDetails.addShelters = (list) => {
@@ -1343,6 +1343,15 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
     ctx.posts.push({ kind: 'shelter', foot: thingY, items: list, parts: GLASS });
     lx = Infinity;
   };
+
+  /** How many of the sources of the surface's height are there: they come bit by bit while the city loads. */
+  const sources = () => [ctx.floor, ctx.sunkAt, ctx.platformAt, ctx.trackBedAt, ctx.baysAt, ctx.laidAt, ctx.stairAt, ctx.indoorFloor].filter(Boolean).length;
+  const heights = new Map(); // thing -> standsAt() of it
+  /** Height of what a thing stands on: paving, a path, a tram platform, or a lawn, which lies lower than ctx.heightAt. */
+  function standsAt(it) {
+    const y = thingY(ctx, it.x, it.z);
+    return y + (it.up ?? ctx.floor?.above(it.x, it.z, y) ?? 0); // up: an island under a pole, which finds its own height
+  }
 
   function refill(x, z) {
     for (const k of kinds) {
@@ -1353,7 +1362,8 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
         if (d > VIEW) continue;
         k.near.push(it);
         if (d < k.from || d >= k.to) continue;
-        o3.position.set(it.x, thingY(ctx, it.x, it.z) + (ctx.platformAt?.(it.x, it.z) || 0) + (it.up || 0), it.z);
+        if (!heights.has(it) || ctx.floor?.knows(it.x, it.z)) heights.set(it, standsAt(it)); // further away the floor doesn't know the pavements: 21 cm too low there, which nobody sees
+        o3.position.set(it.x, heights.get(it), it.z);
         o3.rotation.set(0, it.rot, it.lean || 0);
         o3.scale.setScalar(it.size || 1);
         o3.updateMatrix();
@@ -1375,7 +1385,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
       const t = (clock + s.phase) % 24;
       const [y, c] = t < 9 ? [2.55, GREEN] : t < 11 ? [2.83, AMBER] : t < 23 ? [3.11, RED] : [2.83, AMBER];
       const fx = Math.sin(s.rot), fz = Math.cos(s.rot);
-      o3.position.set(s.x + fx * 0.175, thingY(ctx, s.x, s.z) + y, s.z + fz * 0.175);
+      o3.position.set(s.x + fx * 0.175, heights.get(s) + y, s.z + fz * 0.175);
       o3.rotation.set(0, s.rot, 0);
       o3.updateMatrix();
       lit.setMatrixAt(n, o3.matrix);
@@ -1386,7 +1396,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
     if (lit.instanceColor) lit.instanceColor.needsUpdate = true;
     for (const what in figures) figures[what].count = 0;
     for (const k of crossKinds) for (const s of k.near) {
-      const green = mayCross(clock, s.phase), ground = thingY(ctx, s.x, s.z);
+      const green = mayCross(clock, s.phase), ground = heights.get(s);
       lampsOf(s, green, (what, x, y, z) => {
         const m = figures[what];
         o3.position.set(x, ground + y, z);
@@ -1406,9 +1416,12 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
     parkBikes: bikes,
     update(x, z, dt) {
       clock += dt;
+      const there = sources(), laid = !!ctx.floor?.knows(x, z);
+      if (there !== known) heights.clear();
+      if (there !== known || (laid && !wasLaid)) lx = Infinity; // set them down again
+      known = there; wasLaid = laid;
       // 12 m, so that models change at least 33 m away.
-      const moved = Math.hypot(x - lx, z - lz) > 12 || (!platforms && !!ctx.platformAt); // tram-platforms.js: stops stand on them
-      if (moved) platforms = !!ctx.platformAt;
+      const moved = Math.hypot(x - lx, z - lz) > 12;
       if (moved) { lx = x; lz = z; refill(x, z); }
       if (moved || (tick += dt) > 0.5) { tick = 0; updateLights(); }
     },
