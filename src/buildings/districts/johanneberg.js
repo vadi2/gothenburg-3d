@@ -9,6 +9,21 @@ const row = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], roof: 'fl
 const rounded = (look) => ({ ...look, balcony: { ...look.balcony, round: 1 } });
 const tiled = (wall, balcony) => ({ style: LAMELLA, walls: [wall], tiles: 1, skirt: [6.2, 3.2, '#8a5a48', 1], balcony: { cols: [balcony], every: 3, min: 9 } });
 
+// The three point houses by Eklandagatan, after the aerial photo of 2025, brought back by 8 to 13 m, which is how far their roofs lean in it: long balconies from end to end on both long sides, ends
+// without windows, dark felt with a low raised part, fans in a row and small white boxes. The highest has a floor set back at both ends. How high things stand on the roofs is a guess.
+const POINT_FELT = '#66727c', small = (x, z, r = 0.7, walls = 1.2) => ({ at: [x - r, z - r, x + r, z - r, x + r, z + r, x - r, z + r], skin: 'white', walls });
+const EAST_ROOF = [
+  { at: [1166.3, 2146.2, 1173, 2142.8, 1180.8, 2157, 1172.5, 2161.8], skin: 'gullSlate', walls: 2 }, { at: [1174.3, 2162.8, 1175.5, 2165, 1182.5, 2161.2, 1181.3, 2159], skin: 'white', walls: 0.9, rows: 4, fill: 0.7 },
+  small(1169.5, 2147.2, 0.7, 3.1), small(1173.4, 2146.4, 0.7, 3.1), small(1168, 2150.5), small(1173, 2159.6, 0.7, 3), small(1178.3, 2155, 0.7, 3),
+];
+const WEST_ROOF = [
+  { at: [1135.5, 2185.2, 1145.8, 2178.8, 1150.3, 2185.2, 1139.5, 2191.6], skin: 'gullSlate', walls: 2 }, { at: [1149.5, 2177, 1151.5, 2175.8, 1154, 2180.5, 1152, 2181.7], skin: 'white', walls: 0.9, rows: 4, fill: 0.7 },
+  small(1156.8, 2179.5), small(1155.8, 2182), small(1146, 2180.6, 0.7, 3.1), small(1141.2, 2189.6, 1, 3.3),
+];
+const HIGH_ROOF = [small(1143.4, 2216, 1, 4.6), small(1155, 2216.6, 1.2, 4.4), small(1154, 2220.4, 0.8, 4.3)];
+const pointHouse = (own) => ({ style: LAMELLA, walls: ['#dfe0da'], roof: 'flat', cap: '#d5d8d4', felt: POINT_FELT, fresh: 1, foot: [7, '#5a5d5f'], plain: 1, gable: '#e3e4df', noPlant: 1,
+  dress: { fronts: [{ min: 20, parts: [{ from: 0, upto: 1, gallery: '#e3e8e5', doors: 0 }] }] }, ...own });
+
 export const LOOKS = {
   joCream: row('#d9d0b8', '#ddd3b4'),
   joWhite: row('#dcd8cc', '#d8d3c5'),
@@ -35,7 +50,8 @@ export const LOOKS = {
   // Fribergsgatan and Meijerbergsgatan: tiles from end to end, with a hip where the row ends.
   joCreamTiled: tiled('#d9d0b8', '#ddd3b4'), joWhiteTiled: tiled('#dcd8cc', '#d8d3c5'), joRedTiled: tiled('#dedbd2', '#a03f35'), joSandTiled: tiled('#b9a987', '#cfc4a5'), joRoundTiled: rounded(tiled('#dcd8cc', '#d8d3c5')),
   // Eklandagatan 59, 2010s: three point houses in off-white over two floors of dark slate, with white balconies.
-  joPoint: { style: LAMELLA, walls: ['#dfe0da'], roof: 'flat', cap: '#d5d8d4', felt: '#8b8e8e', fresh: 1, foot: [7, '#5a5d5f'], balcony: { cols: ['#e3e8e5'], every: 2, min: 9, round: 1 } },
+  joPointEast: pointHouse({ works: EAST_ROOF }), joPointWest: pointHouse({ works: WEST_ROOF }),
+  joPointHigh: pointHouse({ works: HIGH_ROOF, tower: { ring: [1138.9, -2210, 1148.6, -2204.3, 1162.5, -2228, 1152.8, -2233.8], h: 49.7, wall: '#e2e3de', blind: 1, noPlant: 1, deck: [POINT_FELT], cap: '#d5d8d4' } }),
   // Olof Rudbecksgatan, 1942 to 1944: the same render under one long roof of tiles with a hip at either end.
   joSaddle: { style: LAMELLA, walls: ['#d9d0b8', '#dcd8cc'], tiles: 1, joined: [7.2, 0.5], lights: 0, balcony: { cols: ['#d8d3c5'], every: 3, min: 9 } },
 };
@@ -70,7 +86,7 @@ const HOUSES = [
   // Lemansgatan 2 to 10.
   [1112, 2141, 'joSand', 0, 0, '#9c7669', 7], [1130, 2131, 'joWhite', 0, 0, '#b29795', 7], [1147, 2120, 'joWhite', 0, 0, '#b5756b', 7], [1165, 2110, 'joWhite', 0, 0, '#b4756a', 7], [1183, 2100, 'joWhite', 0, 0, '#b37369', 7],
   [1135, 1906, 'joSaddle', 0, 0, '#c08a72'], [1154, 1894, 'joSaddle', 0, 0, '#c08a72'],
-  [1172, 2155, 'joPoint'], [1146, 2183, 'joPoint'], [1148, 2219, 'joPoint'],
+  [1172, 2155, 'joPointEast'], [1146, 2183, 'joPointWest'], [1148, 2219, 'joPointHigh'],
 ];
 
 // What stands on roofs, after the aerial photo of 2025; how high is a guess. See ../slope-works.js.

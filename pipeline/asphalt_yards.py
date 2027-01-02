@@ -41,6 +41,7 @@ JUNCTIONS = {
         [(2526.6, 3924), (2534, 3917.3), (2536, 3918.3), (2527.4, 3925)]],
     "drive of the garage between two houses on Eklandagatan, 1212,2176": [[(1208.8, 2171.5), (1206.8, 2178.4), (1200, 2176.4), (1202, 2169.5)]],  # T65
     # northern Krokslätt, forecourts and yards between the villas (T65), off the photo of 2025: up to the kerb, as a drive is. What lies under a house is cut away
+    "Meijerbergsgatan, between the street and the aisle of the car park": [[(1137, 1945), (1142, 1943), (1172, 1994), (1163, 1992), (1150, 1984), (1145, 1974), (1139, 1962)]],
     "delivery yard under and beside the hotel's low hall, 1632,1685": [[(1610.5, 1668), (1628, 1667.5), (1641, 1668.5), (1650, 1673), (1652.5, 1681), (1648, 1686.5), (1639, 1694), (1655, 1698.5), (1654.5, 1700.5), (1626.5, 1709.5), (1620, 1690.6), (1615.5, 1691.8), (1615.4, 1686), (1610.2, 1686)]],
     "parking bays south of the hotel's east arm, 1642,1730": [[(1614.8, 1733), (1658.4, 1719), (1661.5, 1722), (1660, 1727), (1655.4, 1731.5), (1626.6, 1740.5), (1622, 1742)], [(1628.4, 1732.4), (1630.8, 1732.4), (1630.8, 1734.8), (1628.4, 1734.8)]],  # a tree stands in the hole
     "yard of the red house at 1356,1967": [[(1336.5, 1969), (1338.5, 1965.5), (1348, 1969.5), (1354, 1974), (1353, 1984), (1350, 1985.5), (1348.6, 1985.3), (1347.8, 1982), (1346, 1979.5), (1341.5, 1975.5), (1340.5, 1972)]],
@@ -1146,6 +1147,7 @@ BISKOPSGARDEN = json.loads(pathlib.Path(__file__).with_name("biskopsgarden-yards
 YARDS |= {f"Biskopsgården, {name}": rings for name, rings in BISKOPSGARDEN["asphalt"].items()}
 YARDS |= {  # T65
     "Krokslätt, car park between the offices and the railway": [[(2022.5, 2229.5), (2026.5, 2231), (2035, 2248), (2043, 2264), (2050, 2279), (2056, 2292), (2046, 2301), (2036, 2305), (2027, 2310.5), (2021, 2306), (1993, 2283.5), (1989.5, 2277.5), (1985.8, 2270)]],
+    "Eklandagatan, service yard behind the tall office": [[(1217.5, 1939), (1223, 1941), (1229, 1943), (1227.5, 1955), (1222.5, 1975), (1219, 1988), (1217, 1970), (1216.5, 1955)]],
     "Krokslätt, the way into the car park at Framnäsgatan": [[(1732, 2229.3), (1737.5, 2229), (1737.6, 2219), (1750, 2228), (1750, 2239), (1747.4, 2242), (1744, 2249), (1735.5, 2247), (1733, 2238)]],
 }
 # Paths to the doors of blocks, and drives to garages: [width in m, points of the middle]. OpenStreetMap's paths; the last metres to a door or a gate are a guess (T62)

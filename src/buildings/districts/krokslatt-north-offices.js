@@ -39,7 +39,7 @@ export const LOOKS = {
 // [x, z of the middle of the house, look, height in dm], as in settle.js
 const HOUSES = [
   [1828, 2084, 'krokNorthOfficeRiver'], [1845, 2118, 'krokNorthOfficeRiverSouth'], [1860, 2065, 'krokNorthOfficeNorth'], [1916.7, 2055.7, 'krokNorthTowerWhite'], [1898, 2053, 'krokNorthTowerDark'],
-  [1822.5, 1882.6, 'krokNorthBridgeStair', 118, 1], [1477.6, 1616.7, 'krokNorthCarPark', 95, 1],
+  [1822.5, 1882.6, 'krokNorthBridgeStair', 118, 1], [1477.6, 1616.7, 'krokNorthCarPark', 104, 1],
 ];
 
 /** One way of standing: a point on the deck, the way the cars point, and the middle of each, given as x east, z south and turned into y north. */
