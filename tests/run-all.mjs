@@ -37,7 +37,7 @@ const LOADING = 7.5, DRAWING = 8, LOADED = 6.4; // the shared city, with a test 
 // and blue-hour the shared city was not there after 540 s, and alone in 276 (27 December).
 const PAINTERS = ['cinematic', 'houses-drawn', 'loading', 'loading-faults', 'smoke'];
 // Long tests that take --part=1/n: the parts run as tests of their own, and the test passes if every part does.
-const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, 'houses-drawn': 2 };
+const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, 'houses-drawn': 2, 'loading-order': 2 };
 
 // Tests and shared cities that are running, and the folders they use. They are process groups of their own, so they would go on if this program were stopped.
 const running = new Set(), folders = new Set();

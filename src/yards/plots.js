@@ -34,7 +34,7 @@ export function* placePlots(ctx, segments, { free, crowded, add, paved, skip, fa
     const t = hash(x, z, 31), kind = surveyed(x, z) ? 'surveyed' : t < 0.46 ? 'hedge' : t < 0.73 ? 'fence' : t < 0.91 ? 'wall' : null;
     villas.insert({ gates: [], way: null, box, ring, x, z, kind, luck: hash(x, z, 32), h: kind === 'hedge' ? 0.95 + 0.6 * hash(x, z, 33) : 1, half: Math.max(box[2] - box[0], box[3] - box[1]) / 2, drive: hash(x, z, 34) < 0.5 ? 1 : -1 }, ...box);
   }
-  const e = ctx.buildings.entrances;
+  const e = ctx.buildings.entrances ?? []; // none if the houses were given up
   for (let i = 0; i < e.length; i += 2) { if (!(i % 4000)) yield; if (Math.hypot(e[i], e[i + 1]) > far) doors.insert([e[i], e[i + 1]], e[i], e[i + 1], e[i], e[i + 1]); }
 
   const toBox = (b, x, z) => { const u = Math.max(b[0] - x, 0, x - b[2]), v = Math.max(b[1] - z, 0, z - b[3]); return Math.sqrt(u * u + v * v); };

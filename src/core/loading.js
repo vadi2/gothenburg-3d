@@ -185,5 +185,5 @@ function createLoading() {
   });
 }
 
-/** One for the page. index.html loads this file before the game, whose features begin to download as soon as they are read. */
-export const loading = createLoading();
+/** One for the page. index.html loads this file before the game, whose features begin to download as soon as they are read. None without a page: some tests read a feature's shapes in Node. */
+export const loading = globalThis.window ? createLoading() : null;

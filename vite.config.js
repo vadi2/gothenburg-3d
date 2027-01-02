@@ -62,9 +62,31 @@ function bareShaders(code, ast) {
   return out + code.slice(at);
 }
 
+/**
+ * The browser keeps a script at one byte a character, but at two as soon as a single one lies beyond U+00FF, as the dash – does: 26 MB instead of 13 for the game's.
+ * In strings, templates and patterns \u2013 says the same.
+ */
+const narrowScripts = {
+  name: 'narrow-scripts',
+  apply: 'build',
+  generateBundle: {
+    order: 'post',
+    handler(options, bundle) {
+      for (const file of Object.values(bundle)) {
+        if (file.type !== 'chunk') continue;
+        file.code = file.code.replace(/(\\*)([^\0-\xff])/g, (all, before, c) => {
+          if (before.length % 2) throw new Error(`${file.fileName}: a backslash before ${c}`); // would take the new one's place
+          return `${before}\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`;
+        });
+      }
+    },
+  },
+};
+
 let outDir, root;
 export default defineConfig({
   base,
+  worker: { plugins: () => [narrowScripts] },
   plugins: [{
     // The loading screen is painted long before the game's script arrives. So index.html brings what decides the language, and its own words in Swedish.
     name: 'first-words',
@@ -136,5 +158,5 @@ export default defineConfig({
       const shore = (await load('bridges/shore.js')).buildShore(water, read('meta').extent_m, heightAt);
       write('bridges', (await load('core/planes.js')).toPlanes((await load('bridges/plan.js')).packPlan({ segments, shore, ground: heightAt, tracks: read('beyond-rails').tracks })));
     },
-  }],
+  }, narrowScripts],
 });

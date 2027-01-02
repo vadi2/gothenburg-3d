@@ -206,7 +206,7 @@ async function boot() {
   fetchBaked(ctx.quality);
   fetchPieces(ctx.quality, renderer);
   if (!params.has('only')) fetchAhead(ctx.quality);
-  const report = (name, err) => { console.error(`[feature ${name}]`, err); window.__game.errors.push(`${name}: ${err.message}`); if (window.__noMemory(err)) cover.fail(err); };
+  const report = (name, err) => { ctx._lost.add(name); console.error(`[feature ${name}]`, err); window.__game.errors.push(`${name}: ${err.message}`); if (window.__noMemory(err)) cover.fail(err); };
   let i = 0, built = 0;
   for (const f of features) {
     cover.show(f.name, BUILT * (i++ / features.length));

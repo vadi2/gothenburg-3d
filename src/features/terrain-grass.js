@@ -4,6 +4,7 @@
 // rider are drawn from straight above into a small texture. Only green ground gets grass, so tufts
 // keep off streets, paths, paving, rock and water without anyone telling them where those are.
 import { woodsUniforms } from './terrain.js';
+import { onCardOnly } from '../core/let-go.js';
 
 const TILE = 4;         // m, side of a tile
 // Two layers: sparse out to the distance, dense close by. reach: m; spacing: m between tufts.
@@ -100,6 +101,7 @@ export default {
     const fine = new THREE.DataTexture(new Float32Array(FINE * Math.ceil(d.length / FINE)), FINE, Math.ceil(d.length / FINE), THREE.RedFormat, THREE.FloatType);
     fine.image.data.set(d);
     heights.needsUpdate = fine.needsUpdate = true;
+    onCardOnly(heights); onCardOnly(fine);
     const uniforms = {
       ...woodsUniforms(THREE),
       gHeights: { value: heights }, gFine: { value: fine }, gSteps: { value: new THREE.Vector3(N, sharpN, sharpFrom) }, gGrid: { value: new THREE.Vector3(T.x0, T.z0, T.cell) },

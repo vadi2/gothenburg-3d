@@ -2,6 +2,7 @@
 // Marklandsgatan (docs/reference/trams-and-tracks.md): the letter of the platform, and every line that stops there with its number, colour and destination. The operator's logo is left out.
 // One picture holds all letters and one row for each line and way; a board is put together from them.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { onCardOnly } from '../../core/let-go.js';
 
 const W = 512, ROW = 56, TILE = 168, LEFT = 180, CASE = 160; // pixels: width of a board, height of a line on it, the square with the letter, where the lines begin, the timetable
 const RIGHT = W - LEFT, ACROSS = 3, LETTERS = 6; // pixels: a line on the board; lines and letters side by side in the picture
@@ -40,7 +41,7 @@ export function stopSigns(THREE, lines, letters) {
     if ((c * 7 + r * 5) % 9) g.fillRect(8 + c * 29, top + 34 + r * 7, 14 + ((c * 5 + r * 3) % 4) * 3, 3);
   }
   g.fillStyle = '#fff'; g.fillRect(200, top + 20, 200, CASE - 40);
-  const map = new THREE.CanvasTexture(canvas);
+  const map = onCardOnly(new THREE.CanvasTexture(canvas));
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
   const material = new THREE.MeshLambertMaterial({ map, vertexColors: true });
   material.name = 'tram-stop-sign';

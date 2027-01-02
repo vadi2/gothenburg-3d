@@ -1,6 +1,7 @@
 // The map of Gothenburg in 1644 that lies in the paving of Gustaf Adolfs torg: pale slabs for the blocks, dark stone
 // for the streets, small setts for the water. The outline follows the moat as the city has it today (public/data/water.json);
 // the ramparts in the north and west, long gone, and the blocks are drawn from memory of old plans, not copied from one.
+import { onCardOnly } from '../core/let-go.js';
 const AT = [-24, 28], SIZE = 18, SPAN = 1300, MID = [-105, 195]; // metres on the square; metres of the city it shows, and their middle
 const NEAR = 160, PX = 1024;
 const RAMPART = [433, -17, 468, 62, 366, 154, 395, 235, 335, 300, 345, 372, 242, 355, 177, 407, 200, 500, 137, 536, 60, 505, -27, 521, -50, 600, -112, 667, -190, 660, -343, 755,
@@ -26,7 +27,7 @@ function build({ THREE, heightAt }) {
   const g = new THREE.PlaneGeometry(SIZE, SIZE, 18, 18).rotateX(-Math.PI / 2).translate(AT[0], 0, AT[1]), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, heightAt(p.getX(i), p.getZ(i)) + 0.045);
   g.computeVertexNormals();
-  const map = new THREE.CanvasTexture(draw());
+  const map = onCardOnly(new THREE.CanvasTexture(draw()));
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
   const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));

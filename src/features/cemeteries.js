@@ -101,7 +101,7 @@ export default {
 
     ctx.onUpdate(() => {
       if (!grid) { // after the trees, the lamps and the benches
-        if (!ctx.trees || !ctx.lampHeads || !ctx.stats.yards || ctx.wallsComing || ctx.farWallsComing || ctx.outskirtsBuilding || (!job && !ctx.postsIndexed)) return;
+        if (!ctx.trees || !ctx.lampHeads || !(ctx.stats.yards || ctx.lost('yards')) || ctx.wallsComing || ctx.farWallsComing || ctx.outskirtsBuilding || (!job && !ctx.postsIndexed)) return;
         job ??= baked(ctx, 'graves', () => placeGraves(ctx));
         let step;
         if (ctx.spare(() => (step = job.next()).done)) { build(step.value.result); job = null; }

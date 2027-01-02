@@ -39,7 +39,8 @@ export default {
       const t0 = performance.now(), finished = ctx.spare(() => (step = work.next()).done);
       spent += performance.now() - t0;
       if (!finished) return;
-      lists.push(Object.assign(step.value, { height: onDeck ? nearestHeight(items) : foot ? (x, z) => foot(ctx, x, z) : ctx.heightAt, away }));
+      if (step.value) lists.push(Object.assign(step.value, { // none: it failed in an earlier turn. The others don't wait for it
+        height: onDeck ? nearestHeight(items) : foot ? (x, z) => foot(ctx, x, z) : ctx.heightAt, away }));
       ms[kind] = Math.round(spent); // set only now: others wait for it
       work = null; spent = 0;
     });

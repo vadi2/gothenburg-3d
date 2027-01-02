@@ -29,6 +29,7 @@ import { farTracks, tramsBeyond } from './trams/beyond.js';
 import { clearJunction, findJunctions, touches } from './trams/junctions.js';
 import { rounds as roundsOf, wayAt } from './trams/lines.js';
 import { CAST_LIGHT, HANDED_OVER, HANDOVER, isRaised, lightFromAbove } from '../core/ground-light.js';
+import { onCardOnly } from '../core/let-go.js';
 
 const COUNT = 54;
 const CARS = 3, PITCH = 10, LENGTH = CARS * PITCH; // three 10 m modules
@@ -1028,7 +1029,7 @@ function signMesh(THREE, trams, lines) {
       if (k < 2) g.fillText(ways[k].to, W * k + BOX + (W - BOX) / 2, y, W - BOX - 24);
     }
   });
-  const map = new THREE.CanvasTexture(canvas);
+  const map = onCardOnly(new THREE.CanvasTexture(canvas));
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
 
   // The front sign lies flat against the curved windscreen (tram-model.js).

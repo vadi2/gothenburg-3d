@@ -1,7 +1,9 @@
+import { letGo } from './let-go.js';
+
 // A drawing of several megapixels takes 40 ms and more to reach the graphics card, all in one frame. In strips it is spread over many.
 const STRIP = 512 * 1024; // pixels at a time
 
-/** Yields after each strip. Returns a texture that is on the card when the last one is; `settings` as for any texture. */
+/** Yields after each strip. Returns a texture that is on the card when the last one is; `settings` as for any texture. The canvas is used up: nobody else may draw from it. */
 export function* uploadCanvas(THREE, renderer, canvas, settings = {}) {
   const { width, height } = canvas;
   const texture = Object.assign(new THREE.Texture({ width, height }), settings);
@@ -18,8 +20,8 @@ export function* uploadCanvas(THREE, renderer, canvas, settings = {}) {
     texture.mipmapsAutoUpdate = y + rows >= height; // the smaller copies, once all is there
     renderer.copyTextureToTexture(new THREE.Texture(strip), texture, null, at.set(0, texture.flipY ? height - y - h : y));
   }
-  // If the graphics card is reset, three.js sends everything again: from the drawing itself.
-  texture.image = canvas;
-  texture.source.dataReady = true;
+  letGo(strip);
+  if (renderer.isWebGLRenderer) letGo(canvas);
+  else { texture.image = canvas; texture.source.dataReady = true; } // our WebGPU renderer may send it again
   return texture;
 }

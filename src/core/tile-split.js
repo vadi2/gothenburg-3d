@@ -1,5 +1,5 @@
 // Sorts the triangles of a city-wide mesh into square tiles. No three.js or ctx here: worker-drape.js runs this too.
-const GROUND_TILE = 400; // m
+export const GROUND_TILE = 400; // m
 
 /**
  * p: coordinates, `stride` numbers per corner. idx: three corner numbers per triangle, or none if they simply follow each other.

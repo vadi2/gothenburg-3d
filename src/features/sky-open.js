@@ -83,7 +83,7 @@ async function make(ctx) {
   const data = await inWorker({ grid, houses, ground: levels });
   map.dispose(); // another size
   map.image = { data, width: w, height: h * 1.5 };
-  onCardOnly(ctx.renderer, map);
+  onCardOnly(map);
   map.needsUpdate = true;
   place.set([x0, z0, 1 / (w * CELL), 1 / (h * CELL)]);
 }

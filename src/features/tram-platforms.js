@@ -3,6 +3,7 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { planted } from './elbow-room.js';
 import { Strips } from '../core/strips.js';
 import { alsoWalked, roadWidth } from '../core/road-width.js';
 import { likeMesh } from '../core/warm-programs.js';
@@ -20,7 +21,6 @@ const STEP = 1, SHORTEST = 8, RAMP = 1.6; // m
 const REACH = 350;                      // m
 const RAIL_ROOM = 1.5, RAIL_FAR = 4.2;  // m from the kerb: a railing stands between the waiting people and a carriageway in this range
 const RAIL_TOP = 1.02, POST_STEP = 2, RAIL_REACH = 160; // m
-const AROUND = ['tree', 'shelter', 'mast', 'lamp', 'bench'], PATIENCE = 900; // frames
 const SIGN_FAR = 170, SIGN_OFF = [2.6, 3.6, 1.8, 5, 6.5, 8.5]; // m a stop sign is seen from; how far it may stand from the front end, best first
 const BARE_ACROSS = [1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7], BARE_OFF = [...SIGN_OFF, 11, 14, 18, 22]; // m from the kerb, and from the front end, where there is no platform: the nearest free place
 const SHELTER_OFF = [10, 11.5, 8.5, 13, 14.5, 16, 7, 18, 20], ROOFED = 8; // the same for the middle of a shelter; one stands this near already: no other
@@ -33,14 +33,16 @@ export default {
   order: 46,
   init(ctx) {
     let work = null, done = false;
+    ctx.postsComing.add('tram-platforms'); // until they are laid with their railings, signs and shelters, or never will be
     const photo = ctx.materials.use(['concrete-slabs', 'granite-slabs']);
     ctx.onUpdate(() => {
       if (done) return;
       work ||= build(ctx, photo);
       let step;
-      ctx.spare(() => { step = work.next(); return step.done || step.value; }); // true: it waits for data
-      done = step?.done ?? false;
-      if (done) work = null;
+      try { ctx.spare(() => { step = work.next(); return step.done || step.value; }); // true: it waits for data
+      } catch (err) { step = { done: true }; throw err; } finally {
+        if (step?.done) { done = true; work = null; ctx.postsComing.delete('tram-platforms'); }
+      }
     });
   },
 };
@@ -57,7 +59,7 @@ function* build(ctx, photo) {
   while (!segments) yield true;
   while (ctx.farRailsComing) yield true; // the platforms beyond the old edge are level with them
   // The railings leave gaps for shelters, bins and lamps, so those have to be there first.
-  while (ctx.streetDetails && !(ctx.streetDetails.done && ctx.postsIndexed)) yield true;
+  while (ctx.streetDetails && (ctx.streetDetails.coming || ctx.postsIndexed === false)) yield true;
 
   // Only streets and rails near a stop matter.
   const stops = [], near = new Set(), cell = (v) => Math.floor(v / 60);
@@ -159,8 +161,8 @@ function* build(ctx, photo) {
   const tube = new THREE.MeshLambertMaterial({ color: '#2c4a3d' }), mesh_ = wire(THREE), fences = [];
   for (const m of [material, tube, mesh_]) ctx.prepare(likeMesh(m));
   tube.name = 'platform-railing';
-  // Railings leave gaps for these, so they come first (posts.js has them once it has timed them). Not for ever: ?only=... may leave them out.
-  for (let n = 0; n < PATIENCE && AROUND.some((kind) => ctx.stats.postsMs?.[kind] === undefined); n++) yield true;
+  // Railings leave gaps for trees and masts too
+  yield* planted(ctx);
   const lay = ({ rows, w }, high) => {
     const mesh = new THREE.Mesh(strip(THREE, rows, w, high ? deck : H, high ? upstairs : pieces), material);
     mesh.receiveShadow = true;
@@ -226,13 +228,13 @@ function* build(ctx, photo) {
   for (const platform of busPlatforms(STEP)) lay(platform);
   yield;
   if (fences.length) ctx.posts.push({ kind: 'railing', items: fences, shade: [], parts: ({ x, z, to }) => [[0, 0, to.x - x, to.z - z, 0.03]] });
-  for (let n = 0; n < PATIENCE && ctx.postsIndexed === false; n++) yield true; // signs and shelters keep off the railings
+  while (ctx.postsIndexed === false) yield true; // signs and shelters keep off the railings
   yield* furnish(ctx, group, laid, H, clear, free, driven, platformAt);
   ctx.scene.add(group);
   /** Height of a platform on a viaduct above x,z, or undefined. */
   ctx.highPlatformAt = (x, z) => { const y = upstairs.at(x, z); return y > -Infinity ? y : undefined; };
   ctx.platformAt = trains ? (x, z, y) => platformAt(x, z, y) || trains.at(x, z, y) : platformAt; // others take its presence as a sign that all platforms are there
-  for (let n = 0; n < PATIENCE && ctx.postsIndexed === false; n++) yield true; // or people would wait inside the new glass
+  while (ctx.postsIndexed === false) yield true; // or people would wait inside the new glass
   ctx.platforms = trains ? platforms.concat(trains.waits) : platforms;
   ctx.stats.tramPlatforms = { count, triangles: tris, railing: railed };
 }
@@ -243,7 +245,7 @@ function* furnish(ctx, group, laid, H, clear, free, driven, platformAt) {
   const roofs = [], shelters = wideShelters(), signs = [];
   for (const { kind, items } of ctx.posts) if (kind === 'shelter') for (const { x, z } of items) roofs.push([x, z]);
   let buildings = null;
-  ctx.load('buildings').then((d) => { buildings = d.buildings; });
+  ctx.load('buildings').then((d) => { buildings = d.buildings; }, () => { buildings = []; });
   while (!buildings) yield true;
   for (const b of buildings) if (b.open) for (let i = 0; i < b.r[0].length; i += 2) roofs.push([b.r[0][i] / 10, -b.r[0][i + 1] / 10]);
   roofs.push(...shelters.map((p) => [p.x, p.z]));

@@ -24,7 +24,7 @@ export default {
     const job = place(ctx, hedges.map(flatToXZArray));
     let started = false;
     ctx.onUpdate(() => {
-      if (!ctx.hedgesComing || !ctx.trees || !ctx.lampHeads || !ctx.stats.playgrounds || (!started && !ctx.postsIndexed)) return; // trees, lamps, benches and playgrounds were there first
+      if (!ctx.hedgesComing || !ctx.trees || !ctx.lampHeads || !(ctx.stats.playgrounds || ctx.lost('playgrounds')) || (!started && !ctx.postsIndexed)) return; // trees, lamps, benches and playgrounds were there first
       started = true;
       ctx.spare(() => !(ctx.hedgesComing = !job.next().done));
     });

@@ -3,7 +3,10 @@ import { signedArea } from '../buildings/shapes.js';
 import { distSqToSegment, flatToXZArray, inRings, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { onGrid } from '../core/height-field.js';
 import { letGo } from '../core/let-go.js';
+import { createPiece, keepTiles, piecesOf, shapeOf } from '../core/near-pieces.js';
+import { packed } from '../core/pack-geometry.js';
 import { Grid } from '../core/spatial.js';
+import { GROUND_TILE } from '../core/tile-split.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
 import { heap, heapRing, scrap } from '../yards/heaps.js';
 import { BEDS, BLOCKS as EAST_BLOCKS, COURTS as EAST_COURTS, DECK, PLAY as EAST_PLAY, RINGS, ROWS, YARDS as EAST_YARDS } from '../yards/far-yards-plan.js';
@@ -59,6 +62,7 @@ COURTS.push(...HILLS_COURTS); PLAY.push(...HILLS_PLAY); // north of Brunnsbo
 YARDS.push(...GARDEN_YARDS); GRAVEL.push(...GARDEN_GRAVEL.map((ring) => [ring])); // the allotments of Kortedala
 YARDS.push(...GROUND_YARDS); GRAVEL.push(...GROUND_GRAVEL); COURTS.push(...GROUND_COURTS); PLAY.push(...GROUND_PLAY); // the pitches at Kviberg
 YARDS.push(...RYA_YARDS); // in the west
+const THINGS = 'far-yards-things', WITH_PHOTO = new Set(['far-yards-courts', 'far-yards-ballast', 'far-yards-rings']); // meshes: what stands there; those with courtMaterial()
 const MOWN = { putting: '#7d8f50', teeing: '#6c8043', fairway: '#647a3e', roughgrass: '#968c5c', bunker: '#d6ccb4' }; // the golf course: as in pitches.js, with its long grass and its sand
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
 /** m that a painted line, a strip less than 0.2 m wide, lies above other things on a court: lines and courts are cut into other triangles, so on uneven ground a court comes up to 2 cm nearer, seldom more. */
@@ -110,9 +114,7 @@ export default {
       }
       return pieces.map((p) => p.low);
     };
-    const boards = boardLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true }));
-    const gravel = ctx.materials.cover(new ctx.THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'gravel');
-    const courts = [courtMaterial(ctx, 1), courtMaterial(ctx, 2)]; // the second for what lies on the first
+    const looks = looksOf(ctx);
     const quays = far('QUAYS').map((ring) => flatToXZArray(flat(ring)));
     ctx.addPassRule((x, z, c) => c.kind === 'water' && quays.some((ring) => pointInRing(x, z, ring)));
     ctx.farContainers = null; // to come: terrain-yards.js waits
@@ -120,7 +122,15 @@ export default {
       try {
         await until(() => !ctx.outskirtsBuilding);
         if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
-        await add(slim(draw(ctx, lowPaving(), boards, gravel, courts, await farCemeteries(ctx), await farParks(ctx))));
+        const finished = await piecesOf('far-yards'), common = finished.get('common'); // built when the site was published: near-pieces.js
+        finished.delete('common');
+        const all = { looks, low: common?.low ?? lowPaving(), cemeteries: await farCemeteries(ctx), park: await farParks(ctx) };
+        const group = slim(draw(ctx, { ...all, without: new Set(common?.cut) }));
+        if (common) {
+          for (const { file, parts, key: [square, ...names] } of finished.values()) group.add(...nearby(ctx, looks, file, parts, names, () => squareAgain(ctx, all, square, names)));
+          ctx.stats.farYardsFetched = finished.size;
+        } else if (globalThis.__keepHouse) keep(ctx, group, all.low);
+        await add(group);
         ctx.stats.farYards = YARDS.length;
       } finally { ctx.farContainers ??= []; }
     }, { standard: true });
@@ -219,11 +229,77 @@ function edge(ring, heights, side) {
   }
 }
 
-/** The yards in the asphalt of the streets there, and the courts in their colours. */
-function draw(ctx, low, boards, gravel, courts, cemeteries, park) {
-  const { THREE } = ctx, group = new THREE.Group(), high = ctx.terrain.drawnAt;
+/** Name of the square of slim.js that one of its meshes fills: where its first corner lies. */
+function squareOf({ index, attributes: { position: p } }) { const v = index.array[0]; return [p.getX(v), p.getZ(v)].map((at) => Math.floor(at / GROUND_TILE)).join(); }
+
+/** As perf.js would pack it, for a file of near-pieces.js. */
+function finish(geometry) {
+  const shape = shapeOf(geometry);
+  for (const [name, a] of Object.entries(shape.attributes)) shape.attributes[name] = packed(name, a) ?? a;
+  return shape;
+}
+
+/**
+ * For bake.mjs: whatever slim.js has cut into squares, all meshes of a square in one file. Written once all else stands: it takes long, and terrain-yards.js and others don't wait for the
+ * parked cars for ever, so another city would come out.
+ */
+function keep(ctx, group, low) {
+  const cut = Map.groupBy(group.children.filter((m) => m.name), (m) => m.name).values().filter((meshes) => meshes.length > 1).toArray();
+  const squares = [...Map.groupBy(cut.flat(), (m) => squareOf(m.geometry))];
+  const shapes = squares.map(([, list]) => list.map((m) => finish(m.geometry))); // now: perf.js takes the numbers away
+  ctx.later('finished yards', async ({ until }) => {
+    await until(() => ctx.plotEdges || !('feature:yards' in ctx.timings)); // the last that looks where there is room
+    await keepTiles('far-yards', shapes, squares.map(([square, list]) => [square, ...list.map((m) => m.name)]), { cut: cut.map(([m]) => m.name), low });
+  }, { standard: true });
+}
+
+/** The meshes of a square that is in memory only while the rider is near. */
+function nearby({ THREE }, looks, file, parts, names, again) {
+  const piece = createPiece('far-yards', file, parts, again);
+  piece.sphere = piece.geometries.reduce((all, g) => all.union(g.boundingSphere), new THREE.Sphere());
+  return names.map((name, k) => Object.assign(meshOf(THREE, name, piece.geometries[k], looks[name]), { userData: { piece } }));
+}
+
+/** Should its file not come: the meshes of these names in one square, made here from what reaches into it. */
+async function squareAgain(ctx, all, square, names) {
+  const made = new Map(slim(draw(ctx, { ...all, square }), true).children.filter((m) => squareOf(m.geometry) === square).map((m) => [m.name, m.geometry]));
+  return names.map((name) => finish(made.get(name)));
+}
+
+function meshOf(THREE, name, geometry, material) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = name;
+  mesh.matrixAutoUpdate = false;
+  mesh.receiveShadow = true;
+  mesh.castShadow = name === THINGS;
+  return mesh;
+}
+
+/** The materials, by the names of the meshes. */
+function looksOf(ctx) {
+  const { THREE } = ctx, over = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }; // the streets have twice as much
+  const covered = (photo) => ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), photo);
+  const boards = boardLook(ctx, new THREE.MeshLambertMaterial({ vertexColors: true })), gravel = covered('gravel'); // before the courts: of two that lie equally high, the one made last is seen
+  const courts = [courtMaterial(ctx, 1), courtMaterial(ctx, 2)]; // the second for what lies on the first
+  const looks = {
+    'far-yards-asphalt': Object.assign(streetMaterial(THREE), over), 'far-yards-courts': courts[0], 'far-yards-ballast': courts[0], 'far-yards-rings': courts[1],
+    'far-yards-paving': covered('granite-slabs'), 'far-yards-gravel': gravel, 'far-yards-lawns': covered('lawn'), [THINGS]: boards,
+  };
+  for (const i of PATTERN.keys()) {
+    const plain = new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2 - i, polygonOffsetUnits: -4 - 2 * i });
+    looks[`far-yards-pattern-${i}`] = i < 3 ? ctx.materials.cover(plain, 'granite-slabs') : plain; // the last: what grows
+  }
+  return looks;
+}
+
+/** The yards in the asphalt of the streets there, and the courts in their colours. without: names of the meshes that come from files; square: only what reaches into this one, and nothing but its shapes. */
+function draw(ctx, { looks, low, cemeteries, park, without = new Set(), square = null }) {
+  const { THREE } = ctx, group = new THREE.Group(), high = ctx.terrain.drawnAt, reaches = square && reachesInto(square);
   group.name = 'far-yards';
-  const lay = (name, flats, lift, material, attribute, edged = false) => {
+  const lay = (name, all, lift, attribute, edged = false) => {
+    if (without.has(name)) return;
+    const flats = square ? all().filter(([[ring]]) => { const { minx, minz, maxx, maxz } = ringBounds(flatToXZArray(ring)); return reaches(minx, minz, maxx, maxz); }) : all();
+    if (square && !flats.length) return;
     const pos = [], own = [], photo = [], index = [];
     for (const [rings, value, kind = 0, more = 0] of flats) {
       cutInto(index, rings, (x, z) => { // 38 MB less for the asphalt than without shared corners
@@ -244,31 +320,25 @@ function draw(ctx, low, boards, gravel, courts, cemeteries, park) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     g.setAttribute(attribute, new THREE.Float32BufferAttribute(own, 3));
-    if (courts.includes(material)) g.setAttribute('photo', new THREE.Uint8BufferAttribute(photo, 1));
+    if (WITH_PHOTO.has(name)) g.setAttribute('photo', new THREE.Uint8BufferAttribute(photo, 1));
     g.computeBoundingSphere();
-    const mesh = new THREE.Mesh(g, material);
-    mesh.name = name;
-    mesh.matrixAutoUpdate = false;
-    mesh.receiveShadow = true;
-    group.add(mesh);
-    slim(group); // one after the other: all of them at once in their full size were the peak of loading
+    group.add(meshOf(THREE, name, g, looks[name]));
+    slim(group, !!square); // one after the other: all of them at once in their full size were the peak of loading
   };
   const paths = (loose) => cemeteries.filter(({ gravel: g }) => g === loose).flatMap((c) => c.paths);
-  const over = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }; // the streets have twice as much
-  lay('far-yards-asphalt', [...[...YARDS.map((rings) => rings.map(flat)), ...paths(0)].map((rings) => [rings, [0, 0, 0]]), ...STRIPS.map((rings) => [rings.map(flat), [0, 0, 0], 0, COURT - LIFT])], LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
+  lay('far-yards-asphalt', () => [...[...YARDS.map((rings) => rings.map(flat)), ...paths(0)].map((rings) => [rings, [0, 0, 0]]), ...STRIPS.map((rings) => [rings.map(flat), [0, 0, 0], 0, COURT - LIFT])], LIFT, 'lane');
   const mown = (sand) => park.ground.filter(([surface]) => (surface === 'bunker') === sand).map(([surface, ...rings]) => [rings, new THREE.Color(MOWN[surface]).toArray(), courtPhoto(MOWN[surface])]);
-  lay('far-yards-courts', [...COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), ...mown(true)], COURT, courts[0], 'color');
-  lay('far-yards-ballast', far('BALLAST').map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), UNDER_TRACKS, courts[0], 'color');
-  lay('far-yards-paving', PAVED.map(([colour, ...rings], i) => [rings.map(flat), new THREE.Color(colour).toArray(), 0, low[i] ? PATH - COURT : 0]), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs'), 'color', true);
+  lay('far-yards-courts', () => [...COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), ...mown(true)], COURT, 'color');
+  lay('far-yards-ballast', () => far('BALLAST').map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), UNDER_TRACKS, 'color');
+  lay('far-yards-paving', () => PAVED.map(([colour, ...rings], i) => [rings.map(flat), new THREE.Color(colour).toArray(), 0, low[i] ? PATH - COURT : 0]), COURT, 'color', true);
   const stone = new THREE.Color('#8c796d').toArray(), worn = (x, z) => stone.map((c) => c * (1 + 0.09 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) + 0.07 * Math.sin(z * 0.17 + x * 0.05))); // driven paler here and there
-  lay('far-yards-gravel', [...[...GRAVEL.map((rings) => rings.map(flat)), ...paths(1), ...park.paths].map((rings) => [rings, worn]), [[flat(SITE[1])], new THREE.Color(SITE[0]).toArray()]], COURT, gravel, 'color');
-  lay('far-yards-lawns', [...mown(false), ...far('LAWNS').map((ring) => [[flat(ring)], new THREE.Color(MOWN.fairway).toArray()])], COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'lawn'), 'color');
-  lay('far-yards-rings', [...RINGS.flatMap(([colour, ...band]) => sectors(...band).map((ring) => [colour, ring])), ...GROUND_LINES].map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour), painted(rings[0])]), COURT + 0.02, courts[1], 'color');
-  for (const [i, layer] of PATTERN.entries()) {
-    const plain = new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2 - i, polygonOffsetUnits: -4 - 2 * i });
-    lay(`far-yards-pattern-${i}`, layer.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT + 0.015 * (i + 1), i < 3 ? ctx.materials.cover(plain, 'granite-slabs') : plain, 'color'); // the last: what grows
-  }
-  group.add(standing(ctx, boards));
+  lay('far-yards-gravel', () => [...[...GRAVEL.map((rings) => rings.map(flat)), ...paths(1), ...park.paths].map((rings) => [rings, worn]), [[flat(SITE[1])], new THREE.Color(SITE[0]).toArray()]], COURT, 'color');
+  lay('far-yards-lawns', () => [...mown(false), ...far('LAWNS').map((ring) => [[flat(ring)], new THREE.Color(MOWN.fairway).toArray()])], COURT, 'color');
+  lay('far-yards-rings', () => [...RINGS.flatMap(([colour, ...band]) => sectors(...band).map((ring) => [colour, ring])), ...GROUND_LINES].map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour), painted(rings[0])]), COURT + 0.02, 'color');
+  for (const [i, layer] of PATTERN.entries()) lay(`far-yards-pattern-${i}`, () => layer.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT + 0.015 * (i + 1), 'color');
+  const things = standing(ctx, looks[THINGS], { shapes: !without.has(THINGS), reaches });
+  if (things) group.add(things);
+  if (square) return group;
   for (const [x, z, r, h, filled = '#5f6b3a'] of [...BEDS, BASIN]) { // the wall, and the soil a hand below its edge
     const foot = high(x, z) - 0.3, rim = new THREE.LatheGeometry([[r, 0], [r, h + 0.3], [r - 0.3, h + 0.3], [r - 0.3, h + 0.2]].map(([a, b]) => new THREE.Vector2(a, b)), 28), soil = new THREE.CircleGeometry(r - 0.3, 28).rotateX(-Math.PI / 2);
     for (const [g, colour, y] of [[rim, '#a8a298', foot], [soil, filled, foot + h + 0.2]]) {
@@ -333,30 +403,39 @@ const INSIDE = { side: 0.036, end: 0.023, top: 0.07 }; // how much smaller the p
 
 const postBars = () => [[0, 0, 0, 0, THIN / 2]], playBars = ({ sort }) => SORTS[sort].bars; // not in standing(): they live on, and would keep every box there
 
-/** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. Near the rider terrain-yards.js draws its container, with ribs and doors, round each box of that size on the ground or on another one, its packs of planks and its pallets of stones: ctx.farContainers. */
-export function standing(ctx, material) {
+/** (least x, least z, most x, most z) => does such a box reach into this square? */
+function reachesInto(square) {
+  const [x, z] = square.split(',').map((n) => n * GROUND_TILE);
+  return (minx, minz, maxx, maxz) => minx < x + GROUND_TILE + 1 && maxx > x - 1 && minz < z + GROUND_TILE + 1 && maxz > z - 1;
+}
+
+/** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh, or null with shapes = false or nothing in reach. reaches: of reachesInto(): only the mesh, of what may be in there. Near the rider terrain-yards.js draws its container, with ribs and doors, round each box of that size on the ground or on another one, its packs of planks and its pallets of stones: ctx.farContainers. */
+export function standing(ctx, material, { shapes = true, reaches = null } = {}) {
   const { THREE } = ctx, high = ctx.terrain.drawnAt, posts = [], containers = [];
+  const parts = []; // { shape, colour, kind: of board-look.js, x, z, reach: how far it goes from there }
+  const part = (shape, colour, [x, z, long, wide], kind = 0) => { if (shapes) parts.push({ shape, colour, kind, x, z, reach: long + wide + 3 }); };
   /** Nobody rides through what stands there. */
-  const solid = (x, z, long, wide, a) => { const c = Math.cos(a), s = Math.sin(a); ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark'); };
-  const parts = [...EAST_BLOCKS, ...SOUTH_BLOCKS, ...WALLS, ...WORKS_THINGS, ...ROW_WALLS, ...GROUND_THINGS].flatMap(([x, z, long, wide, tall, turn, colour, lift]) => {
-    const foot = lift ?? -SUNK, top = (lift ?? 0) + tall, a = (turn * Math.PI) / 180, y = high(x, z) + LIFT;
+  const stop = (ring) => { if (!reaches) ctx.addCollider(ring, 'landmark'); };
+  const solid = (x, z, long, wide, a) => { const c = Math.cos(a), s = Math.sin(a); stop(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; }))); };
+  for (const block of [...EAST_BLOCKS, ...SOUTH_BLOCKS, ...WALLS, ...WORKS_THINGS, ...ROW_WALLS, ...GROUND_THINGS]) {
+    const [x, z, long, wide, tall, turn, colour, lift] = block, foot = lift ?? -SUNK, top = (lift ?? 0) + tall, a = (turn * Math.PI) / 180, y = high(x, z) + LIFT;
     if (lift === undefined && long < THIN && wide < 1) posts.push({ x, z });
     else if (lift === undefined && tall > STEP) solid(x, z, long, wide, a);
     const boxed = (lift === undefined || lift === ON_TOP) && isContainer(long, wide, tall, colour), slim = (side) => (!boxed ? 0 : side * (side === Math.min(long, wide) ? INSIDE.side : INSIDE.end)), low = boxed ? INSIDE.top : 0;
     if (boxed) containers.push({ x, z, y: y + (lift ?? 0), rot: wide > long ? a : a + Math.PI / 2, wide: Math.min(long, wide), long: Math.max(long, wide), tall, colour }); // the model lies along z
-    const box = new THREE.BoxGeometry(long - 2 * slim(long), top - foot - low, wide - 2 * slim(wide)).rotateY(a).translate(x, y + (foot + top - low) / 2, z);
-    if (lift !== undefined || !isFence(long, wide, tall, colour)) return [[box, colour]];
-    const [thick, out] = CAP, cap = new THREE.BoxGeometry(...(long > wide ? [long, thick, wide + 2 * out] : [long + 2 * out, thick, wide])).rotateY(a).translate(x, y + top + thick / 2, z);
-    box.userData.upright = PLANK;
-    return [box, cap].map((shape) => [shape, colour, PAINTED]);
-  });
+    const box = () => new THREE.BoxGeometry(long - 2 * slim(long), top - foot - low, wide - 2 * slim(wide)).rotateY(a).translate(x, y + (foot + top - low) / 2, z);
+    if (lift !== undefined || !isFence(long, wide, tall, colour)) { part(box, colour, block); continue; }
+    const [thick, out] = CAP;
+    part(() => { const boards = box(); boards.userData.upright = PLANK; return boards; }, colour, block, PAINTED);
+    part(() => new THREE.BoxGeometry(...(long > wide ? [long, thick, wide + 2 * out] : [long + 2 * out, thick, wide])).rotateY(a).translate(x, y + top + thick / 2, z), colour, block, PAINTED);
+  }
   for (const one of far('HEAPS')) {
-    if (one[7] === undefined) ctx.addCollider(heapRing(one), 'landmark');
-    for (const [shape, colour] of heap(THREE, one)) parts.push([shape.translate(0, high(one[0], one[1]) + LIFT, 0), colour]);
+    if (one[7] === undefined) stop(heapRing(one));
+    if (shapes) for (const [shape, colour] of heap(THREE, one)) part(() => shape.translate(0, high(one[0], one[1]) + LIFT, 0), colour, one);
   }
   for (const one of far('SCRAP')) {
-    ctx.addCollider(heapRing(one), 'landmark');
-    for (const [shape, colour] of scrap(THREE, one)) parts.push([shape.translate(0, high(one[0], one[1]) + LIFT, 0), colour]);
+    stop(heapRing(one));
+    if (shapes) for (const [shape, colour] of scrap(THREE, one)) part(() => shape.translate(0, high(one[0], one[1]) + LIFT, 0), colour, one);
   }
   for (const [x, z, long, wide, tall, turn] of far('TIMBER')) { // packs beside and on each other, planks along the longer side; behind their joints, and far away instead of them, one plain box
     const a = (turn * Math.PI) / 180, y = high(x, z) + LIFT, l = Math.max(long, wide), w = Math.min(long, wide), n = Math.max(1, Math.round(w / PACK[0])), levels = Math.max(1, Math.round(tall / PACK[1])), rot = long >= wide ? a + Math.PI / 2 : a;
@@ -365,36 +444,38 @@ export function standing(ctx, material) {
       containers.push({ kind: 'timber', x: x + v * Math.cos(rot), z: z - v * Math.sin(rot), y: y + (k * tall) / levels, rot, wide: w / n, long: l, tall: tall / levels, colour: WOOD });
     }
     solid(x, z, long, wide, a);
-    parts.push([new THREE.BoxGeometry(long - 0.2, tall + SUNK - 0.07, wide - 0.2).rotateY(a).translate(x, y + (tall - 0.07 - SUNK) / 2, z), WOOD]);
+    part(() => new THREE.BoxGeometry(long - 0.2, tall + SUNK - 0.07, wide - 0.2).rotateY(a).translate(x, y + (tall - 0.07 - SUNK) / 2, z), WOOD, [x, z, long, wide]);
   }
   for (const [x, z, long, wide, tall, turn, colour] of far('STONES')) { // high ones are two pallets on each other; far away one plain box, as with planks
     const a = (turn * Math.PI) / 180, y = high(x, z) + LIFT, l = Math.max(long, wide), w = Math.min(long, wide), levels = Math.ceil(tall / 1.2);
     for (let k = 0; k < levels; k++) containers.push({ kind: 'stones', x, z, y: y + (k * tall) / levels, rot: long >= wide ? a + Math.PI / 2 : a, wide: w, long: l, tall: tall / levels, colour: new THREE.Color(colour).multiplyScalar(STONE_GREY) });
     solid(x, z, long, wide, a);
-    parts.push([new THREE.BoxGeometry(long * 0.86, tall + SUNK - 0.07, wide * 0.86).rotateY(a).translate(x, y + (tall - 0.07 - SUNK) / 2, z), colour]);
+    part(() => new THREE.BoxGeometry(long * 0.86, tall + SUNK - 0.07, wide * 0.86).rotateY(a).translate(x, y + (tall - 0.07 - SUNK) / 2, z), colour, [x, z, long, wide]);
   }
   for (const [x, z, long, wide, tall, turn, colour] of far('TUNNELS')) { // an arch of film over a bed, which follows the slope
     const a = (turn * Math.PI) / 180, [y0, y1] = [-1, 1].map((k) => high(x + k * Math.cos(a) * long / 2, z - k * Math.sin(a) * long / 2) + COURT);
-    const arch = new THREE.CylinderGeometry(1, 1, 1, 10, 1, false, 0, Math.PI).rotateZ(Math.PI / 2); // its axis along x, its back up
-    parts.push([arch.scale(long, tall, wide / 2).rotateZ(Math.atan2(y1 - y0, long)).rotateY(a).translate(x, (y0 + y1) / 2, z), colour]);
+    part(() => new THREE.CylinderGeometry(1, 1, 1, 10, 1, false, 0, Math.PI).rotateZ(Math.PI / 2) // its axis along x, its back up
+      .scale(long, tall, wide / 2).rotateZ(Math.atan2(y1 - y0, long)).rotateY(a).translate(x, (y0 + y1) / 2, z), colour, [x, z, long, wide]);
     solid(x, z, long, wide, a);
   }
   for (const [x, z, long, wide, turn, colour] of far('TANKS')) { // on two saddles, with dished ends
     const a = (turn * Math.PI) / 180, r = wide / 2, y = high(x, z) + LIFT, half = long / 2, set = (g) => g.rotateY(a).translate(x, y, z);
     const side = [0, 0.2, 0.4, 0.6, 0.8, 1].map((k) => [r * Math.sin((k * Math.PI) / 2), half - r * 0.45 * (1 - Math.cos((k * Math.PI) / 2))]), outline = [...side.map(([d, u]) => [d, -u]), ...side.reverse()].map(([d, u]) => new THREE.Vector2(d, u));
-    parts.push([set(new THREE.LatheGeometry(outline, 24).rotateZ(-Math.PI / 2).translate(0, SADDLE + r, 0)), colour]);
-    for (const u of [-0.3, 0.3]) parts.push([set(new THREE.BoxGeometry(0.25, SADDLE + r * 0.4 + SUNK, wide * 0.75).translate(u * long, (SADDLE + r * 0.4 - SUNK) / 2, 0)), STEEL]);
+    part(() => set(new THREE.LatheGeometry(outline, 24).rotateZ(-Math.PI / 2).translate(0, SADDLE + r, 0)), colour, [x, z, long, wide]);
+    for (const u of [-0.3, 0.3]) part(() => set(new THREE.BoxGeometry(0.25, SADDLE + r * 0.4 + SUNK, wide * 0.75).translate(u * long, (SADDLE + r * 0.4 - SUNK) / 2, 0)), STEEL, [x, z, long, wide]);
     solid(x, z, long, wide, a);
   }
-  ctx.farContainers = containers;
+  if (!reaches) ctx.farContainers = containers;
   const things = PLAY.map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: high(x, z) + COURT, rot, luck, paint }));
-  ctx.posts?.push({ kind: 'post', items: posts, parts: postBars });
-  ctx.posts?.push({ kind: 'play', items: things, parts: playBars });
-  const pieces = [grain(THREE, model(THREE, parts), parts, (_, n) => parts[n][2] ?? 0), ...things.map((t) => build(THREE, t.sort, t.paint, t.luck).rotateY(t.rot).translate(t.x, t.y, t.z))];
-  const mesh = new THREE.Mesh(mergeGeometries(pieces), material);
+  if (!reaches) ctx.posts?.push({ kind: 'post', items: posts, parts: postBars }, { kind: 'play', items: things, parts: playBars });
+  if (!shapes) return null;
+  const close = ({ x, z, reach }) => !reaches || reaches(x - reach, z - reach, x + reach, z + reach), made = [];
+  parts.forEach((p, n) => { if (close(p)) made[n] = [p.shape(), p.colour]; }); // with gaps: the grain of a board goes by its number
+  const toys = things.filter(({ x, z, sort }) => close({ x, z, reach: 2 * SORTS[sort].body + 5 }));
+  if (reaches && !toys.length && !made.length) return null;
+  const pieces = [grain(THREE, model(THREE, made.filter(Boolean)), made, (_, n) => parts[n].kind), ...toys.map((t) => build(THREE, t.sort, t.paint, t.luck).rotateY(t.rot).translate(t.x, t.y, t.z))];
+  const mesh = meshOf(THREE, THINGS, mergeGeometries(pieces), material);
   letGo(...pieces);
-  mesh.name = 'far-yards-things';
-  mesh.castShadow = mesh.receiveShadow = true;
   return mesh;
 }
 

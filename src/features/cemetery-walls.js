@@ -65,13 +65,11 @@ export default {
     ctx.farWallsComing = true;
     ctx.wallsComing = true; // only now: without the files the graves and yards.js must not wait
     ctx.waitFor('cemetery walls', () => ctx.wallsComing);
-    let doorless = !ctx.buildings;
-    ctx.buildings?.ready.catch(() => { doorless = true; });
     ctx.onUpdate(() => {
       if (ctx.wallsComing) {
         // The trunks, lamps, bikes, benches and doors were there first, those that were not left out with ?only=... and did not break.
         const there = (ctx.lampHeads || !ctx.furniture || ctx.furniture.done) && (ctx.trees ? ctx.stats.postsMs?.tree !== undefined || !ctx.postAt : !ctx.treesComing)
-          && (ctx.buildings?.entrances || doorless) && !ctx.streetDetails?.coming;
+          && (!ctx.buildings || ctx.buildings.entrances || ctx.lost('buildings')) && !ctx.streetDetails?.coming;
         if (!job && (!there || ctx.postsIndexed === false || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees new things one frame later
         job ??= build([...data.walls, ...green.walls, ...[...data.fences, ...parks.fences].map(asFence)], [...PORTALS, GARDEN_GATE, CHURCH_GATE], roadThrough);
         ctx.spare(() => !(ctx.wallsComing = !job.next().done));

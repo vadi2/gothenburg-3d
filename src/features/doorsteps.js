@@ -108,7 +108,7 @@ export default {
     ctx.onUpdate(() => {
       if (!ready) { // after what the map puts there itself (streetProps, which come after the shops), the parked cars, the bike racks, the playgrounds, and the hedges and walls of the parks
         if (!job) {
-          listed = ctx.trees && ctx.lampHeads && terrain.yards && ctx.buildings.entrances && ctx.stats.parked && ctx.stats.streetProps && ctx.stats.playgrounds && !ctx.hedgesComing && !ctx.wallsComing ? listed + 1 : 0;
+          listed = ctx.trees && ctx.lampHeads && (terrain.yards || ctx.lost('terrain-yards')) && (ctx.buildings.entrances || ctx.lost('buildings')) && !ctx.carsComing && !ctx.streetDetails?.coming && (ctx.stats.playgrounds || ctx.lost('playgrounds')) && !ctx.hedgesComing && !ctx.wallsComing ? listed + 1 : 0;
           if (listed < 3 || !ctx.postsIndexed) return; // posts.js sees new things one frame later
         }
         job ??= prepare();

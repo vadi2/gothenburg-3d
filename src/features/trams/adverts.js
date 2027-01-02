@@ -1,5 +1,6 @@
 // The adverts on the sides of the older trams (not a feature of its own): one picture with eight of them.
 // All invented: no real firm, event or place name.
+import { onCardOnly } from '../../core/let-go.js';
 export const ADVERTS = 8;
 const W = 512, H = 178, ACROSS = 2; // one advert, and how many lie side by side
 
@@ -117,7 +118,7 @@ export function advertTexture(THREE) {
     draw(g, { say, sky, shape });
     g.restore();
   });
-  const map = new THREE.CanvasTexture(canvas);
+  const map = onCardOnly(new THREE.CanvasTexture(canvas));
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
   return map;
 }

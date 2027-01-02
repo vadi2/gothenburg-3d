@@ -10,6 +10,7 @@ import { makeSolid } from '../yards/rocks.js';
 import { inBeds } from '../yards/seminary.js';
 import { hedge, shrub, bush, sprays, blooms, blossoms, paintBlossoms, blossomMaterial, bloomMaterial, wildBush, wildMaterial, paintFoliage, bodyMaterial, sprayMaterial, soilMaterial } from '../yards/plants.js';
 import { STEMS } from '../yards/garden-bushes.js';
+import { onCardOnly } from '../core/let-go.js';
 
 // reach: m to which plants are drawn; fine: with all corners; loose: with sprays that stick out; many: sprays per plant; bloom: m to which roses are drawn, blooms: bushes with them; twigs, farTwigs: of a bush in the woods, farTwig: size of the latter, wild: how many of those, up to wildReach m; room: plants at once
 const LEVELS = {
@@ -76,7 +77,7 @@ export default {
       const map = await texture(level.file, { srgb: true, anisotropy: 2 }), job = paintFoliage(map.image, level.px);
       let step;
       while (!(step = job.next()).done) await pause();
-      const t = new THREE.CanvasTexture(step.value);
+      const t = onCardOnly(new THREE.CanvasTexture(step.value));
       Object.assign(t, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 4 });
       ctx.renderer.initTexture(t);
       foliage.value = t;
@@ -98,7 +99,7 @@ export default {
       ctx.prepare(meshes.wild.fine, true);
       const painting = paintBlossoms();
       while (!(step = painting.next()).done) await pause();
-      const heads = new THREE.CanvasTexture(step.value);
+      const heads = onCardOnly(new THREE.CanvasTexture(step.value));
       Object.assign(heads, { colorSpace: THREE.SRGBColorSpace, anisotropy: 4 });
       ctx.renderer.initTexture(heads);
       await pause();
@@ -169,7 +170,7 @@ export default {
     const all = () => [...Object.values(meshes).flatMap((k) => [k.fine, k.far, k.loose]), beds, roses, flowers, plumes].filter(Boolean);
     ctx.onUpdate(() => {
       // After the trees, the lamps, the goods on industrial land, the parked cars, the playgrounds, the hedges and fences of the parks and what stands at the doors: they were there first.
-      if (!ctx.trees || !ctx.lampHeads || !terrain.yards || !ctx.buildings.entrances || !ctx.stats.parked || !ctx.stats.playgrounds || !ctx.stats.doorThings || ctx.hedgesComing || ctx.wallsComing) return;
+      if (!ctx.trees || !ctx.lampHeads || !(terrain.yards || ctx.lost('terrain-yards')) || !(ctx.buildings.entrances || ctx.lost('buildings')) || ctx.carsComing || !(ctx.stats.playgrounds || ctx.lost('playgrounds')) || !(ctx.stats.doorThings || ctx.lost('doorsteps')) || ctx.hedgesComing || ctx.wallsComing) return;
       if (!grid) {
         if (!job && (++listed < 3 || !ctx.postsIndexed)) return; // posts.js sees the things at the doors one frame later
         job ??= baked(ctx, 'yards', () => placeRows(ctx));
