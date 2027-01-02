@@ -78,6 +78,8 @@ export async function piecesOf(group) {
   groups.delete(group); // or its numbers stay in memory
   return new Map(found?.houses.map((h) => [h.i, h]));
 }
+/** Are there files for it? */
+export const hasPieces = (group) => groups.has(group);
 
 /** { attributes, index, sphere } -> geometry */
 export function geometryOf({ attributes, index, sphere: [x, y, z, r] }) {
@@ -104,8 +106,8 @@ export const stub = ({ attributes }) => ({ attributes: Object.fromEntries(Object
 
 /**
  * A house, or a square of them. group: its feature. file: its fine shapes; parts: of the file for all: { far, whole, one, sphere, ... }, `whole` if it is too simple for a far version and always there as it is,
- * `one` if it has none though it is not always there: its stub().
- * remake(): promise of the same as in the file, made here, should it not come.
+ * `one` if it has none though it is not always there: its stub(). For stock.js: `geometry`, if it exists already, and `slot`, which one of the file it is.
+ * remake(): promise of the same as in the file, made here, should it not come. null: nobody can, so it is asked for until it does.
  * geometries: one for each part. sphere: round all of them, if its maker says so, when they are several without a far version; else the first decides how far away it is. far: its far versions, or null. here: are the fine shapes in the geometries?
  * want(where), drop(forget): fetch them, let go of them; where: { far(), goes } of readInTurn(), and skipped(), called if it was not fetched after all; forget: of one-copy.js.
  */
@@ -115,14 +117,16 @@ export function createPiece(group, file, parts, remake) {
   const bare = parts.some((p) => p.one);
   let coming = false;
   const put = (shapes) => stubs.forEach((s, k) => { if (s) fill(piece.geometries[k], shapes[k]); });
+  const later = (ask) => new Promise((r) => { setTimeout(r, AGAIN); }).then(ask);
   const piece = {
     far, here: false, shapes: null, bare, ahead: bare ? AHEAD_BARE : AHEAD, // bare: without a far version; ahead: m before it is to be seen
-    geometries: parts.map((p, k) => geometryOf({ ...(stubs[k] ?? p.whole), sphere: p.sphere })),
+    geometries: parts.map((p, k) => p.geometry ?? geometryOf({ ...(stubs[k] ?? p.whole), sphere: p.sphere })),
     want(where = { far: () => 0, goes: Infinity }) {
       if (piece.here || coming) return;
       coming = true;
-      const got = readInTurn(file, where).catch(() => new Promise((r) => { setTimeout(r, AGAIN); }).then(() => readInTurn(file, where)))
-        .catch((err) => { console.warn(`[baked] modelling a house here (${group}): ${err.message}`); return inTurn(remake); })
+      const ask = () => readInTurn(file, where), again = () => later(ask).catch(again);
+      const got = ask().catch(() => later(ask))
+        .catch((err) => { if (!remake) { console.warn(`[baked] still asking for ${file}: ${err.message}`); return again(); } console.warn(`[baked] modelling a house here (${group}): ${err.message}`); return inTurn(remake); })
         .then((shapes) => {
           if (shapes) { piece.shapes = shapes; arrived.push({ piece, far: where.far }); return; }
           coming = false; // the rider has gone elsewhere: it may be asked for again
@@ -139,7 +143,7 @@ export function createPiece(group, file, parts, remake) {
     },
     /** Puts what has arrived into the geometries. */
     arrive() {
-      put(piece.shapes);
+      put(parts[0].slot === undefined ? piece.shapes : parts.map(({ slot }) => piece.shapes[slot]));
       piece.shapes = null; piece.here = true; coming = false;
       late.delete(piece);
     },

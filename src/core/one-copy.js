@@ -2,6 +2,7 @@
 // few rides. Here the array goes as soon as the card has it. Whoever does ask for it (a click on a house, a test) gets it back from the card.
 // Until then it waits folded (folded.js), as most of the city is not drawn in one ride.
 import { fold } from './folded.js';
+import { signOf } from './stock.js';
 
 const LEAST = 16384; // bytes; fewer are not worth it
 const TIMES = 2;     // that an array is folded at most: who asks again and again shall have it
@@ -14,12 +15,14 @@ const TIMES = 2;     // that an array is folded at most: who asks again and agai
  *  unfold(geometry): it will be drawn soon, so what is folded of it is made now, not in the frame that shows it.
  *  forget(geometry): nobody needs its numbers again. Before its dispose(), which then empties the card at once; without it that waits until the browser clears up.
  *  foldNext(): folds one array of those that still wait, or says false: none is left. Behind the loading screen of the start, when most of them have been read for the last time.
+ *  sign(attribute): { number, bytes } of its array as it was before it went to the card or was folded; null if it changes, or nobody knows. Only if oneCopy() was told to.
  *  enough(): the start is over, nothing is folded any more. */
-export function oneCopy(gl) {
+export function oneCopy(gl, signing = false) {
   const known = new WeakSet(), held = new WeakSet(), left = new WeakSet(); // attributes; buffers with the only copy; those that three.js no longer wants
   const only = new WeakMap(); // attribute whose numbers only the card has -> its buffer
   const waiting = new Map(); // attribute that is not on the card yet -> [its name, numbers a corner, how often it may still be folded]
   const folded = new WeakSet(), alone = new WeakSet(); // attributes; those whose array nobody else has
+  const signs = new WeakMap(); // attribute -> { number, bytes }, see sign()
   let folding = true;
   let back = new Map(); // attribute whose array somebody has asked for -> its buffer
   const { deleteBuffer } = gl;
@@ -31,9 +34,15 @@ export function oneCopy(gl) {
   /** get() makes the array when somebody asks for it. */
   const onDemand = (attribute, get) => Object.defineProperty(attribute, 'array', { enumerable: true, configurable: true, set: (value) => become(attribute, value), get });
 
+  function sign(attribute) {
+    if (!signing || attribute.version) return null;
+    if (!signs.has(attribute) && !Object.getOwnPropertyDescriptor(attribute, 'array')?.get) signs.set(attribute, { number: signOf(attribute.array), bytes: attribute.array.byteLength });
+    return signs.get(attribute) ?? null;
+  }
   function release(attribute, buffer) {
     waiting.delete(attribute);
     if (attribute.version || !buffer || left.has(buffer)) return; // it does change, or is not on the card (any more)
+    sign(attribute);
     const { array } = attribute, Type = array.constructor, { length } = array;
     const own = new WeakRef(array); // still there if a feature has kept it, to change it later: then it must be this one
     held.add(buffer); only.set(attribute, buffer);
@@ -60,6 +69,7 @@ export function oneCopy(gl) {
     const [attribute, [name, stride, times]] = next;
     waiting.delete(attribute);
     if (attribute.version || Object.getOwnPropertyDescriptor(attribute, 'array')?.get) return true; // it changes, or takes no memory until somebody asks (joinWhenRead in tile-split.js)
+    sign(attribute);
     const unfold = fold(name, attribute.array, stride), own = new WeakRef(attribute.array); // as in release()
     if (!unfold) return true;
     folded.add(attribute);
@@ -112,5 +122,6 @@ export function oneCopy(gl) {
       }
     },
     foldNext,
+    sign,
   };
 }

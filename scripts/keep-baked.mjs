@@ -41,6 +41,7 @@ export function keepPieces(dir, quality, houses) {
 /** Before the game opens in `page` (Playwright): it shall keep its finished houses. Once it is ready keptHouses() gives them, for keepPieces(). */
 export const keepHouses = (page) => page.addInitScript(() => { const houses = window.__houses = []; window.__keepHouse = (house) => houses.push(house); });
 export async function keptHouses(page) {
+  await page.evaluate(() => window.__keepStock?.()); // src/core/stock.js
   const count = await page.evaluate(() => window.__houses?.length ?? 0), houses = [];
   while (houses.length < count) { // some at a time: all of them are 50 MB
     const some = await page.evaluate(async (from) => {

@@ -12,7 +12,8 @@
 //  8. Finely modelled houses far away are drawn in a coarse version (far-models.js).
 //  9. What is tall stays in view beyond the fog (tall-fog.js).
 // 10. The fine shapes of our landmark houses, and houses and yards by the square, are in memory only while the rider is near (near-pieces.js).
-// 11. The matrices of instances that stand still are kept in less memory (slim-instances.js).
+// 11. So is every other shape that has a file (stock.js).
+// 12. The matrices of instances that stand still are kept in less memory (slim-instances.js).
 // Feature code keeps its own mesh: tiles are children of it that read its material and shadow flags live.
 // If a feature later rewrites instance matrices/colours/count or swaps the geometry, the mesh is un-tiled.
 //
@@ -26,9 +27,10 @@ import { MOVING_LAYER, SHADOW_LAYER, apparentSize, canCompact, compactInstances 
 import { isIn, skipHidden } from './skip-hidden.js';
 import { joinWhenRead, splitTiles } from './tile-split.js';
 import { createSharpness } from './sharpness.js';
+import { GAP, keepStock, stockFiles, takeStock } from './stock.js';
 import { depthFirst } from './depth-first.js';
 import { FAR, coarse } from './far-models.js';
-import { LINGER, late, nextArrived, someArrived } from './near-pieces.js';
+import { LINGER, hasPieces, late, nextArrived, someArrived } from './near-pieces.js';
 import { oneCopy } from './one-copy.js';
 import { packed, shared, toAttribute } from './pack-geometry.js';
 import { CODED, LAID } from './ribbons.js';
@@ -101,8 +103,13 @@ export function optimiseScene(ctx, warm) {
   }
   const near = new Set(); // objects that have come into reach, and may be drawn any moment: unfolded in spare time, before that
   let standing = false, preparing = false, idle = 0; // the start is over; a landing is being prepared; frames of the start without anything to fold
-  const once = renderer.isWebGLRenderer ? oneCopy(renderer.getContext()) : null; // our WebGPU renderer reads the arrays, for its rays
+  const keeping = !!globalThis.__keepHouse, stocked = hasPieces('stock') || keeping; // __keepHouse: the site is being published
+  const once = renderer.isWebGLRenderer ? oneCopy(renderer.getContext(), stocked) : null; // our WebGPU renderer reads the arrays, for its rays
   if (once) ctx.whenBuilt(() => { for (const { mesh } of tiled) delete mesh.geometry.userData.tiles; once.again(); }); // the squares have the lists themselves
+  let stock = null; // generator: looks for what has a file
+  const pieces = []; // what it found
+  if (once && stocked && !keeping) stockFiles().then((files) => { if (files.size) stock = takeStock(scene, culled, once.sign, files, (piece) => { stats.stock = pieces.push(piece); }); });
+  if (keeping) globalThis.__keepStock = () => keepStock(scene, culled, once.sign);
   /** See slim-instances.js. */
   const slim = (mesh) => { const rows = slimInstances(mesh); stats.slimmed += rows.saved; return rows; };
   const slimIfStill = (mesh) => { if (once && ctx.loading.active && mesh.isInstancedMesh && mesh.frustumCulled && isStatic(mesh)) slim(mesh); }; // what is never culled is refilled round the rider
@@ -288,6 +295,8 @@ export function optimiseScene(ctx, warm) {
     for (const c of piece.entries) place(c, reach); // only this one: looking through the whole city for every house that comes made the first seconds after a landing stutter
     return !ctx.loading.active || !someArrived(); // one a frame, as the graphics card gets all of it in the next picture; behind the loading screen as many as there is time for
   }
+  /** Is anything of stock.js missing close to the rider? */
+  ctx.gaps = () => pieces.some(({ here, sphere, entries: [c] }) => !here && awayFrom(c, sphere) < Math.min(GAP, c.maxDist));
   const cull = () => {
     const fog = fogLimit(scene.fog), way = camera.position.distanceTo(last), moved = way >= 5;
     if (fog === lastFog && !moved) return;
@@ -298,7 +307,7 @@ export function optimiseScene(ctx, warm) {
     for (let i = culled.length; i-- > 0;) {
       const c = culled[i], turn = i % ROUNDS === round;
       if (!turn && c.until > travelled) continue;
-      if (!turn || isIn(scene, c.object)) { place(c, fog); continue; }
+      if (!turn || c.piece?.stock || isIn(scene, c.object)) { place(c, fog); continue; } // stock: if it comes back, somebody must have it fetched
       const { object, mask } = c; // let go of it, or the memory fills up as one rides. As it was, in case it comes back
       culled.splice(i, 1);
       object.layers.mask = mask;
@@ -357,6 +366,7 @@ export function optimiseScene(ctx, warm) {
       if (!standing && !active) { standing = true; once.enough(); } // also if a download was given up: then whenBuilt() never comes
       preparing = standing && active;
       if (near.size) ctx.spare(unfoldNext);
+      if (stock && (standing || idle >= IDLE) && !making && !measuring && !unmeasured.length && ctx.spare(() => stock.next().done)) { stock = null; lastFog = -1; }
     }
     hidden.step();
     adapt?.();

@@ -92,6 +92,7 @@ addEventListener('keydown', (e) => {
 });
 
 const PREPARE_MS = 4000; // the longest wait before a landing; whatever is not there by then comes as you ride
+const GROUND_S = 20;     // s more for the ground and streets right there (core/stock.js), on a slow connection: nobody shall land on nothing
 let landing = null;
 
 /** On the bike at once, for `?ride` and the tests. */
@@ -121,7 +122,7 @@ async function goTo(x, z, still, along, face) {
 async function prepare(words) {
   cover.wait(true, words);
   loading.active = true;
-  try { await visit({ calm: 8, most: PREPARE_MS, quietly: true }); await renderer.settled?.(2000); } finally {
+  try { await visit({ calm: 8, most: PREPARE_MS, quietly: true }); for (let s = 0; s < GROUND_S && ctx.gaps?.(); s++) await visit({ calm: 2, most: 1000, quietly: true }); await renderer.settled?.(2000); } finally {
     loading.active = false;
     cover.wait(false);
     clock.getDelta();
