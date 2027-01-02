@@ -20,7 +20,7 @@ const KNOWN = {
   '#625f5b': GRIT, '#686c70': GRIT, // broken stone where a hall stood in Hökälla, and the yard by the harbour railway at Pölsebo
   '#6e6e70': GRIT, // grey gravel under the boats at Långedrag and the cars at Käringberget
   '#87726b': SLABS, // the reddish court at Robertshöjd
-  '#77736f': BALLAST, '#99958f': GRIT, // broken stone between the tracks at Sävenäs, and the gravel road there
+  '#77736f': BALLAST, '#99958f': GRIT, '#b1aa97': GRIT, // broken stone between the tracks at Sävenäs, and the gravel roads there
   '#b9a066': RUBBER,
   '#77736b': SLABS, '#77736d': SLABS, '#a59c8a': SLABS, '#a59f94': SLABS, '#b3aa9a': SLABS, '#8d8790': SLABS, '#86756d': SLABS, '#9c877a': SLABS,
   '#978a78': SLABS, '#8a837a': SLABS, '#8f7466': SLABS, '#8f877a': SLABS,
