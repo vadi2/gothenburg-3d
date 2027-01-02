@@ -36,7 +36,7 @@ export function oneCopy(gl, signing = false) {
 
   function sign(attribute) {
     if (!signing || attribute.version) return null;
-    if (!signs.has(attribute) && !Object.getOwnPropertyDescriptor(attribute, 'array')?.get) signs.set(attribute, { number: signOf(attribute.array), bytes: attribute.array.byteLength });
+    if (!signs.has(attribute) && !Object.getOwnPropertyDescriptor(attribute, 'array')?.get && attribute.array) signs.set(attribute, { number: signOf(attribute.array), bytes: attribute.array.byteLength });
     return signs.get(attribute) ?? null;
   }
   function release(attribute, buffer) {

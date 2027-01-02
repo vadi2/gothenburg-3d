@@ -32,8 +32,9 @@ export function signOf({ buffer, byteOffset, byteLength }) {
 const own = (a) => a.data ?? a;
 const partsOf = ({ attributes, index }) => [...Object.entries(attributes), ...(index ? [['index', index]] : [])];
 
-/** What perf.js watches (`culled`) and could go, one a step: { entry, mark }, or nothing in between. sign(attribute): { number, bytes } of its array, or null if it may change. */
-function* shapes(scene, culled, sign) {
+/** What perf.js watches (`culled`) and could go, one a step: { entry, mark }, or nothing in between. sign(attribute): { number, bytes } of its array, or null if it may change.
+ * seen: WeakSet of those that were looked at before, and need not be again. */
+function* shapes(scene, culled, sign, seen = new WeakSet()) {
   const users = new Map(); // geometry -> its mesh, list of numbers -> its geometry; or null if there are several
   const use = (what, by) => { users.set(what, users.has(what) && users.get(what) !== by ? null : by); };
   scene.traverse((o) => {
@@ -45,6 +46,8 @@ function* shapes(scene, culled, sign) {
   for (const entry of [...culled]) {
     const { object, sphere, piece, minDist } = entry, { geometry, userData } = object;
     yield;
+    if (seen.has(entry)) continue;
+    seen.add(entry);
     if (piece || minDist !== undefined || !object.isMesh || object.isInstancedMesh || !(sphere.radius < WIDE) || !object.matrixWorld.equals(unmoved)) continue;
     if (userData.farVersion || userData.read || users.get(geometry) !== object || geometry.isInstancedBufferGeometry || Object.keys(geometry.morphAttributes).length) continue;
     const parts = partsOf(geometry).map(([name, a]) => [name, a, users.get(own(a)) === geometry && !a.offset ? sign(own(a)) : null]);
@@ -68,11 +71,11 @@ export async function keepStock(scene, culled, sign, marks) {
   }
 }
 
-/** In the browser, once the city stands: what has a file becomes a piece that perf.js has fetched and lets go of. A step at a time; onPiece(piece) for each. */
-export function* takeStock(scene, culled, sign, files, onPiece) {
+/** In the browser, once the city stands: what has a file becomes a piece that perf.js has fetched and lets go of. A step at a time; onPiece(piece) for each. seen: see shapes(). */
+export function* takeStock(scene, culled, sign, files, seen, onPiece) {
   const known = new Map(), squares = new Map(); // mark -> [its square, which one of it]
   for (const square of files.values()) square.shapes.forEach(({ mark }, slot) => known.set(mark, [square, slot]));
-  for (const found of shapes(scene, culled, sign)) {
+  for (const found of shapes(scene, culled, sign, seen)) {
     const [square, slot] = known.get(found?.mark) ?? [];
     if (square) {
       if (!squares.has(square)) squares.set(square, []);

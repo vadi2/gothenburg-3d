@@ -106,9 +106,10 @@ export function optimiseScene(ctx, warm) {
   const keeping = !!globalThis.__keepHouse && !hasPieces('stock'), stocked = hasPieces('stock') || keeping; // __keepHouse: the site is being published
   const once = renderer.isWebGLRenderer ? oneCopy(renderer.getContext(), stocked) : null; // our WebGPU renderer reads the arrays, for its rays
   if (once) ctx.whenBuilt(() => { for (const { mesh } of tiled) delete mesh.geometry.userData.tiles; once.again(); }); // the squares have the lists themselves
-  let stock = null; // generator: looks for what has a file
+  let files = null, stock = null; // squares that have a file; generator: looks for what is in them
+  const lookedAt = new WeakSet(); // those of `culled` that it has looked at
   const pieces = []; // what it found
-  if (once && stocked && !keeping) piecesOf('stock').then((files) => { if (files.size) stock = takeStock(scene, culled, once.sign, files, (piece) => { stats.stock = pieces.push(piece); }); });
+  if (once && stocked && !keeping) piecesOf('stock').then((all) => { if (all.size) files = all; });
   if (keeping) {
     globalThis.__stockMarks = () => stockMarks(scene, culled, once.sign);
     globalThis.__keepStock = (marks) => keepStock(scene, culled, once.sign, marks);
@@ -389,7 +390,11 @@ export function optimiseScene(ctx, warm) {
       if (!standing && !active) { standing = true; once.enough(); } // also if a download was given up: then whenBuilt() never comes
       preparing = standing && active;
       if (near.size) ctx.spare(unfoldNext);
-      if (stock && (standing || idle >= IDLE) && !making && !measuring && !unmeasured.length && ctx.spare(() => stock.next().done)) { stock = null; lastFog = -1; }
+      if (files && !stock && (standing || idle >= IDLE && !ctx.loading.waiting().length) && !making && !measuring && !unmeasured.length) {
+        if (!lookedAt.has(culled.at(-1))) stock = takeStock(scene, culled, once.sign, files, lookedAt, (piece) => { stats.stock = pieces.push(piece); }); // while loading again and again, as features bring more until the end
+        if (standing) files = null;
+      }
+      if (stock && ctx.spare(() => stock.next().done)) { stock = null; lastFog = -1; }
     }
     hidden.step();
     adapt?.();
