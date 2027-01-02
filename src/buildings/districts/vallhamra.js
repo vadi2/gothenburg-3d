@@ -25,7 +25,7 @@ const NEW_HOUSES = [ // x, z, which way the balconies look, and where the sheet 
 const care = { style: LAMELLA, walls: ['#d8b48c'], brick: 1, plain: 1, roof: 'gabled', sheet: '#b88a66', pitch: 0.22, eaves: 0.4, stack: 0, sober: 1 };
 
 export const LOOKS = {
-  vallhamraSlabWest: slab(WEST), vallhamraSlabSouth: slab(SOUTH), vallhamraSteps: slab([0.6, -0.8]), // the last one over the edge of the ground, in two steps
+  vallhamraSlabWest: slab(WEST), vallhamraSlabSouth: slab(SOUTH), vallhamraSteps: slab([0.6, -0.8]), // the last one in two steps
  
   vallhamraOld: { style: LAMELLA, walls: ['#d9c08d', '#cfa98a', '#d8cfb8'], plain: 1, tiles: 1, roof: 'gabled', pitch: 0.5, eaves: 0.4, stack: 2, grounded: 1, balcony: { cols: ['#c9c4b4'], every: 3, from: 1, to: WEST } },
   vallhamraCare: care, vallhamraCareLow: { ...care, pitch: 0.16 },
@@ -41,8 +41,8 @@ export const LOOKS = {
 };
 
 const HOUSES = [ // x, z, look
-  ...all('vallhamraSlabWest', [[6295.4, -1723.3], [6306.7, -1677.7], [6214.95, -1633.35]]),
-  ...all('vallhamraSlabSouth', [[6341.6, -1788.8], [6262, -1691.3], [6270.8, -1656.9], [6253.9, -1605.15], [6348.25, -1752.3], [6352.5, -1717.35]]),
+  ...all('vallhamraSlabWest', [[6370.55, -1825.1], [6295.4, -1723.3], [6306.7, -1677.7], [6214.95, -1633.35]]),
+  ...all('vallhamraSlabSouth', [[6341.6, -1788.8], [6262, -1691.3], [6270.8, -1656.9], [6253.9, -1605.15], [6350.85, -1752.8], [6359.15, -1718.7]]),
   ...all('vallhamraSteps', [[6331.15, -1630.5], [6352.9, -1648.3]]),
   ...all('vallhamraGarages', [[6241.1, -1675.8], [6321.8, -1768], [6329.7, -1741.3]]),
   ...all('vallhamraCare', [[5888.3, -1626.2], [5947.65, -1609.7], [6004.1, -1613.05]]),
