@@ -115,10 +115,13 @@ function drawShell(f, sky, { walls, doors }, blocks, crown, outline, floor, grou
       for (let i = 1; i < studs; i++) if (i % 3) upright(f, at(w, a + (wide * i) / studs, -0.06), w, floor, floor + WALL, 0.07, FRAME);
     }
   }
-  for (const { w, t, wide, ramp } of doors) if (ramp) {
-    const q = (s, d) => at(w, t + s * (wide / 2), d), low = rampFoot(w, t, wide, ramp, ground), y = (d) => floor + (low - floor) * (d / ramp) + 0.02;
-    f.quad(FLOOR, P(q(-1, -0.2), floor), P(q(1, -0.2), floor), P(q(1, ramp), y(ramp)), P(q(-1, ramp), y(ramp)), UP);
-    for (const s of [-1, 1]) f.quad(FLOOR, P(q(s, 0), floor), P(q(s, ramp), y(ramp)), P(q(s, ramp), low - 0.5), P(q(s, 0), low - 0.5), [(w.b[0] - w.a[0]) / w.len * s, 0, (w.b[1] - w.a[1]) / w.len * s]);
+  for (const { w, t, wide, ramp } of doors) {
+    const q = (s, d) => at(w, t + s * (wide / 2), d), sill = 0.12; // the floor ends at the wall, the plinth stands that far before it
+    f.quad(FLOOR, P(q(-1, 0), floor), P(q(1, 0), floor), P(q(1, sill), floor), P(q(-1, sill), floor), UP);
+    if (!ramp) continue;
+    const low = rampFoot(w, t, wide, ramp, ground);
+    f.quad(FLOOR, P(q(-1, sill), floor), P(q(1, sill), floor), P(q(1, ramp), low), P(q(-1, ramp), low), UP);
+    for (const s of [-1, 1]) f.quad(FLOOR, P(q(s, sill), floor), P(q(s, ramp), low), P(q(s, ramp), low - 0.5), P(q(s, sill), low - 0.5), [(w.b[0] - w.a[0]) / w.len * s, 0, (w.b[1] - w.a[1]) / w.len * s]);
   }
 }
 
