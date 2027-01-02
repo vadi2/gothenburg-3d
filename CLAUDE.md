@@ -87,7 +87,6 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 ## Standing instructions from the owner
 These replace messages to each session. Merging `main` at the start of a round brings the latest version: re-read this section then.
 - **The weekly limit is 98%, for both teams** (owner). Each team has the limit of its own Claude account; this replaces any other number you were given.
-  **Team B's is 95% until its next weekly reset**, 2 January, 10:00 UTC (owner, 26 December): until then Team B runs `node scripts/usage-gate.mjs 0.95`, and at 95% pushes its work and pauses.
   Above 90%, start only what you can finish in half an hour and push your branch after every step (not to a pull request that waits for its tests): at 100% a session stops in the middle of what it does.
 - **The map grows no further** (owner, 29 December: "Let's not grow Gothenburg out any longer and focus on refining what we got"). For both teams: no ground, houses, streets, water or data beyond the edge
   the city has on that day, and no new districts. Refine what is there: what is wrong against a real photo first, and the places people know and visit before the outskirts. Where the ground ends under a house or right behind it,
@@ -216,7 +215,7 @@ The owner wants a relentless pursuit of quality. After your job first works, kee
 2. **Criticise.** Write down the three weakest things a picky Gothenburger or game artist would point at.
 3. **Fix, measure, repeat.** Small rounds may share one PR and one test run, for about three hours of work at most (Team B: two, see "Two teams"): a full run takes about an hour.
    A PR that conflicts in code a second time is split: what is finished and stands alone goes in first, the rest when that is in. Compare before/after from the same camera.
-Before every round, run `node scripts/usage-gate.mjs` (Team B with `0.95` until its reset, see "The weekly limit"). GO means do another round. STOP means finish and merge what is
+Before every round, run `node scripts/usage-gate.mjs`. GO means do another round. STOP means finish and merge what is
 in progress if it is ready, otherwise leave it as an open PR with a note, and end. Never raise the limit.
 When your area has no real flaw left, look at it in other ways, not further out (the map grows no further): other viewports, other times of day, cheaper
 code, better tests, or how your feature works together with the others. Do not make changes just to have a PR.
