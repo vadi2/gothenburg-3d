@@ -98,3 +98,17 @@ export const HEAPS = [
   [1584.6, -4394.6, 3.6, 2.2, 1.3, 10, ['#6b5d48', '#5b4f3e']], [1622, -4373.6, 2.8, 2, 1.1, 60, ['#6b5d48', '#5b4f3e']],
   ...between(1502.6, -4798, 1501.6, -4756, 6).map(([x, z], k) => [x, z, 2.4, 1.1, 0.5 + 0.2 * (k % 3), 88, ['#a5a29b', '#8d8a84']]),
 ];
+
+/** Brush in a belt `wide` m across along a line: rows of bushes 4 m apart, each a little out of its row, 3 to 5 m high. */
+const belt = (wide, line) => line.slice(1).flatMap(([x1, z1], i) => {
+  const [x0, z0] = line[i], l = Math.hypot(x1 - x0, z1 - z0), rows = Math.round(wide / 4), c = (x1 - x0) / l, s = (z1 - z0) / l;
+  return Array.from({ length: Math.round(l / 4) * rows }, (_, n) => {
+    const luck = (k) => (((n + 7 * i) * k) % 1) - 0.5, u = (Math.floor(n / rows) + 0.5) * 4 + 1.6 * luck(0.618), v = ((n % rows) + 0.5) * 4 - wide / 2 + 1.6 * luck(0.382);
+    return [x0 + u * c - v * s, z0 + u * s + v * c, 4 + 2 * luck(0.755)];
+  });
+});
+/** The brush between the motorway and the cycle path at (1275, -3740), and that between the railway and the yards beside it: the ground there is a wood's, and hardly a tree grew on it. */
+export const BUSHES = [
+  ...belt(12, [[1313, -3970], [1306, -3920], [1300, -3870], [1293, -3835], [1284, -3800], [1276, -3750], [1266, -3700], [1257, -3650], [1246, -3590], [1239, -3540], [1231, -3495], [1221, -3450]]),
+  ...belt(9, [[1318, -3760], [1313, -3725], [1311, -3675]]), ...belt(8, [[1308, -3655], [1299, -3590], [1291, -3540], [1283, -3500]]),
+];
