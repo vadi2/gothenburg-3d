@@ -27,6 +27,8 @@ Houses: `pipeline/rya.json` (put in by `pipeline/krokslatt_sheds.py`), looks: `s
 - No name, sign or number is on anything.
 - **The car park at the basin and the builder's yard** (-4110,1540 and -3995,1600; `src/yards/far/rya-basin-lots.js`, the bays in `src/yards/far-yards-nya-varvet-quays.js`). **Photo of 2025:** the rows of bays and how many had a car, sixteen bays along the pipe bridge, containers round an open store, skips, a low building of four
   bays at -4022,1641. **Off their shadows:** the containers of the store stand two high. The large hall's roof is grey-blue sheet, not brown.
+- **The ground between the great tank and the bridge** (-4030,1485; `src/yards/far/rya-tank-heath.js`). **Photos of 2023 and 2025**, taken before the leaves were out: dry brown grass and heath, a gravel way from behind the tank to the grey house,
+  a fainter one along the fence, green only in the corner by the bridge. **By eye:** where brown passes into green. **Not there:** the white fence and the heap of stones at (-4030,1462).
 
 ## The power station and the heating plant (x -4800 to -4322, z 1270 to 1860)
 Houses: `pipeline/rya-works.json`, looks: `src/buildings/districts/rya-works.js`. Chimneys, silo, boiler house, stores, conveyors, tanks, pipes and what stands on roofs: `src/features/rya-works.js`.
