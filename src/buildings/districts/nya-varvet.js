@@ -29,7 +29,7 @@ export const LOOKS = {
   nvBarrack: barrack(), nvBarrackMid: barrack({ dress: pilasters(9.6, 0.8, [0.012, 0.25, 0.417, 0.583, 0.75, 0.988]) }),
   nvOuthouse: wood(RED, { pitch: 0.6, stack: 0, ...tiled }), nvDark: flat(RED, FELT, { style: WOOD }),
   nvQuay: flat('#b99c6e', '#6a6660', { brick: 1, cap: '#4d4844' }), nvQuayTop: plaster('#4d4844', { pitch: 0.4, eaves: 1.2, shut: 1, tiles: 1, felt: '#8f6450' }), // the dark storey that stands in from the brick, under a roof as wide as the house
-  nvQuaySmall: wood(RED, { pitch: 0.3, sheet: '#86625a' }), nvCliff: { style: INDUSTRY, gates: [1, 0.8], walls: ['#6e3a30'], roof: 'gabled', pitch: 0.22, sheet: '#4b555c', noPlant: 1, lights: 0 },
+  nvQuaySmall: wood(RED, { pitch: 0.3, sheet: '#86625a' }), nvCliff: { style: INDUSTRY, walls: ['#6e3a30'], roof: 'gabled', pitch: 0.22, sheet: '#4b555c', noPlant: 1, lights: 0 },
   nvHallWest: { style: MODERN, walls: ['#e6e7e4'], roof: 'gabled', pitch: 0.2, sheet: '#3f464c', noPlant: 1, lights: 0, dress: { stacks: [{ to: [-0.35, 0.94], u: 0.5, n: 1, w: 6, deep: 1.4, rail: '#9db1b8', from: 1, top: '#3f464c' }] } }, nvHallTop: flat('#e8eae8', '#dde2e1'),
   // The front to the water and the terrace between the two wings, a storey lower; before each wing a slope of glass goes up to its roof.
   nvHallDeck: flat('#e8eae8', '#a8a098', { cap: '#e8eae8', works: [[-4573.3, 2480.4, -4560.2, 2475.7, -4559.3, 2478.4, -4572.3, 2483.1], [-4551.9, 2472.7, -4539.2, 2468.2, -4538.2, 2470.8, -4551, 2475.4]].map((at) => ({ at, skin: 'blueglass', walls: 0.7, rise: 3.7, ridge: 1 })) }),
