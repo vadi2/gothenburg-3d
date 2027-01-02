@@ -6,6 +6,7 @@ The houses are in `public/data/far-houses.json` (`pipeline/far_houses.py`, area 
 ## Measured or read off
 - **Outlines** Overture Maps, small ones and **eaves** the city's base map. **Roofs, solar cells, yards and where cars stood**: the city's aerial photo of 2025 (CC0).
 - **The shops** (2514, -4025): one row of 250 m in five or six roofs of their own heights, one with a point, two with solar cells; a green hall south of it (2493, -3866), a dark one with a white strip (2422, -3806).
+- **Two roofs in one**: the hall (2198, -3783) is flat in the west and round in the east, white with a pale green end; the office (2640, -4677) is pale green in its western third, dark grey in the rest.
 - **By the river**: a hall with seven ridges and one with three (2135, -3650), ridges at 2223, -3927 and 2197, -3849, then a chain of three halls from z -4040 to -4500, the southern one 12 m from the others: pale, dark and blue-grey roofs.
 - **The quays by the halls** (`src/yards/far/marieholm-quay.js`), aerial photo of 2025: concrete with a kerb and fenders from 2096.5, -3739 to 2078, -3681 and from 2068, -3654 to 2060, -3629, between them only the timbers that bore a deck; two green containers; three pairs of crane rails from the hall to the water; boulders down the bank north and south of it. By the southern hall two loading towers with covered conveyors into its wall, and walkways round two basins. The map has the water's edge further inland than the photo, 4 to 6 m at the two northern quays and 1 to 2 m at the southern one, so the quays stand over its water and the list QUAYS lets one ride there. Guesses: how high the conveyors, their towers and the crane rails are, and what the towers look like.
 - **At the northern edge**: solar cells at 2586, -4976 and 2767, -4982, a white hall with three low vaults (2783, -5063), a hall round three sides of its yard (2200, -5050), a tent of white cloth beside it and two more south of it (2172, -4905; 2196, -4912).
@@ -22,7 +23,7 @@ The houses are in `public/data/far-houses.json` (`pipeline/far_houses.py`, area 
 
 ## Guesses
 - **Every wall**: no photo of them was at hand. Colours, brick, boards, windows and doors are made up; so are the glass fronts of the shops.
-- Height of the part between the office and the white hall (2755, -5101): that of the office. Rise of the ridges, height of the smaller building at the chapel, of the long shed 2684, -4680 and of the low house 2395, -3822, the masts of the switchyard: how many rows is roughly seen, their height is not.
+- Height of the part between the office and the white hall (2755, -5101): that of the office. Rise of the ridges and of the round roof, height of the smaller building at the chapel, of the long shed 2684, -4680 and of the low house 2395, -3822, the masts of the switchyard: how many rows is roughly seen, their height is not.
 - In the yard for waste and at the garden shop: how high the walls, the heaps, the shop and the plants are (off their shadows), and the shop's walls and gates.
 - In the nursery: how high the plants and the frame are, and which bushes stand in a row.
 - What Overture Maps or the base map has and the photo does not (lorries, containers, boats, jetties, a frame without a roof): left out, the second `GONE` list for this area.

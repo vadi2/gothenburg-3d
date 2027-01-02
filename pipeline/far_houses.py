@@ -153,6 +153,7 @@ ADDED += [[[1715, 43491, 682, 44029, 597, 43866, 733, 43795, 706, 43745, 566, 43
 GONE += [(117.2, -4365), (857.7, -4107.4), (105.6, -3973), (72.6, -4117.8), (57, -4120.8), (612.5, -4442.4)]  # these two, a lawn, and strips of wall
 GONE += [(748.5, -5133.1)]  # an open car park at Backadalen, which the map has as a house
 GONE += [(990.5, -4705.4)]  # one outline round three sides of a court: four houses in far/backa-court-houses.json
+GONE += [(2646.0, -2841.6)]  # five houses in steps as one: in far/outer-places-houses.json
 GONE += [(3899.4, -5032)]  # the Forum house on Kortedala torg: under copper, and its lower wing in far/kortedala-forum-houses.json
 SHELTERS = [(33.7, -4035.5), (86.5, -3998.8), (193.5, -3982.4), (189.6, -3991.9)]  # x, z: roofs over bicycles between the slabs west of Litteraturgatan, off the photo; the map has none of them
 ADDED += [[[354, 40442, 392, 40422, 322, 40268, 282, 40288]], [[880, 40075, 916, 40055, 850, 39900, 814, 39918]], [[1950, 39906, 1988, 39886, 1921, 39742, 1882, 39761]], [[1888, 39952, 1935, 39934, 1900, 39886, 1856, 39904]]]

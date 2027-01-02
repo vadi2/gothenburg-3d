@@ -50,6 +50,7 @@ const { LOOKS, named: HOUSES } = nameLooks('backaWorks', [
   hall(1616, -3131, WHITE), hall(1668, -3118, WHITE, {}, '#ddd5c2'),
   // The boatyard: a long hall, a low strip by the water, sheds with the ridge across the quay
   ridged(1522, -2979, BLUE, '#77848c', { pitch: 0.06 }), hall(1518, -2963, BLUE), hall(1573, -2964, BLUE), ridged(1589, -2960, DARK, '#6c7a84', { pitch: 0.1 }), ridged(1608, -2954, DARK, '#6c7a84', { pitch: 0.1 }), hall(1624, -2950, DARK),
+  ridged(1519.3, -3297.3, PALE, '#8d9ca6', { pitch: 0.3, plain: 1 }), // a long shed beside the street
   ridged(1480, -2774, '#8f9596', TAR, { pitch: 0.2 }), ridged(1553, -2739, '#8f9596', '#49535c', { pitch: 0.14, span: 32 }),
 
   // Marieholm: six sheds with ridges side by side along the river, the hall behind them, and the offices, white on top

@@ -5,6 +5,7 @@ x 1262 to 2000, z -4440 to -3530, and north of that x 1440 to 2000 up to z -5152
 ## Measured
 - Outlines and eaves: the city's base map and height model, by `pipeline/western_villas.py`. Nine pieces are missing in the survey's rings or crossed there, mostly the middles of halls: read off the photo (`more` in `pipeline/far/exportgatan.json`), their heights taken from the parts beside them. The hall of about 130 by 125 m (1660, -3615) is one of them; its 12 m are a guess from its shadow.
 - Colours of the roofs, solar cells, red sheet, asphalt, rows of cars, trailers and containers: the city's aerial photo of 2025. The asphalt is traced by `pipeline/far_ground.py`; the dry fields, as grey as gravel there, were taken out by hand.
+- **Set right by hand, off the photo of 2025, after the script** (a new run of `western_villas.py` loses it): in `exportgatan-houses.json` the hall (1733, -3798), which was a triangle, and its neighbour's corner, and the two halls (1591, -4038; 1584, -3972), which were one; in `exportgatan-north-houses.json` the middles of two office blocks (1881, -4457; 1909, -4454), which were thin strips.
 
 ## What the photo shows
 - **By the motorway:** car dealers' yards with about 320 bays in tight rows round a hall and a tent of white cloth; a depot of tanks; an office of three storeys (1431, -4104); the slab of a works that has been pulled down (1400, -4030); a shop under one great dark roof with slanting bays; a haulier's long terminal, solar cells from end to end, trailers slantwise along both sides.
@@ -14,6 +15,9 @@ x 1262 to 2000, z -4440 to -3530, and north of that x 1440 to 2000 up to z -5152
 
 - **A low brick house at (1790, -4916):** three wings under pale green sheet and a flat dark one in the east, round a garden with a path. The survey has one outline round it all; the wings are read off the photo.
 - **The hall at (1738, -4033):** dark roof with two rows of four skylights, a pale part 18 m wide east of them (how much higher, if at all, is a guess).
+- **Halls of two colours:** (1977, -4215) nearly black, its eastern quarter cream with seven long roof lights; (1957, -3895) white in the west, blue-grey in the east.
+- **Two halls wall to wall** (1591, -4038; 1584, -3972): white roof lights in a grid on the blue-grey northern one, two rows of vents on the green-grey southern one.
+- **Four office blocks** (1870 to 1925, -4500 to -4420), two by two, a glass pavilion and a walk between each two.
 
 ## Guesses
-All walls: no photo of them was at hand. Gates, windows and doors. Heights of trailers, containers and stacks. How many of each row of bays are taken is counted roughly, what cars they are is chance.
+All walls: no photo of them was at hand. The 7.9 m of the southern hall (1584, -3972) and the heights of the glass pavilions. Gates, windows and doors. Heights of trailers, containers and stacks. How many of each row of bays are taken is counted roughly, what cars they are is chance.

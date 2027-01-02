@@ -32,6 +32,7 @@ From the same photo and base map, with the same caveat: no photo from the street
 - **The great hall (1442,-3262):** 200 by 60 m, dark flat roof with a white edge, many small skylights, one box of plant. Empty yards east of it.
 - Two hauliers' halls: (1316,-3359) with a newer half on its east side, (1344,-3213). Between them one with goods gates on three sides under a low pale-green roof (1382,-3341). Trailers beside all of them. The brick offices of three floors (1297,-3274) stand by themselves with a full car park.
 - **The high store (1655,-3527), 22 m:** the highest house here. Overture still has the outline of an earlier, narrower one. Solar cells on its western end and along the southern edge.
+- A long grey-blue shed beside the street (1519,-3297), 35 by 6 m, not on the map (`pipeline/far/outer-places-houses.json`); its 3.6 m are a guess.
 - South of it a pale hall with cream-roofed offices (1582,-3428) and the road down to the quay. Two halls that Overture has there are gone: a rough field (1676,-3437) and a parking place for trailers (1770,-3415).
 - By the river: a hall in an L (1634,-3305) with garages on two sides of its yard, workshops under pale green sheet in three wings (1590,-3225), three tents of white cloth with a blue foot (1690,-3238), a machine hire firm (1666,-3199).
 - **Across the river:** a white cloth hall with red ends (1930,-3161), rows of open containers, mostly blue, behind the concrete quay.

@@ -12,7 +12,9 @@ const tent = { style: WOOD, plain: 1, blind: 1, walls: ['#e3e4e0'], roof: 'gable
 /** A shop: bare walls, and doors of glass under canopies towards the car park in the west. */
 const store = (wall, felt, more) => ({ style: INDUSTRY, blind: 1, walls: [wall], gable: wall, roof: 'flat', felt, noPlant: 1, shop: { to: [[-1, 0]], every: 34, min: 6, h: 3.1, canopy: '#a9adac', portal: '#8f9692' }, ...more });
 /** The long row of shops: roofs of several heights, one with a point, two with solar cells. */
-const SHOPS = store('#b9bcbb', '#5a636b', { works: [{ at: [2490, -4133.5, 2530, -4133, 2530, -4100, 2490.6, -4101], skin: 'estrid', walls: 0.7 }, { at: [2487, -3992, 2514, -3986, 2509, -3962.7, 2483, -3970], skin: 'zinc', walls: 0.1, rise: 4, hip: 0.5 },
+const SHOPS = store('#b9bcbb', '#5a636b', { works: [...[[2490.3, -4133.4, 2530.5, -4133, 2530.5, -4102.3, 2491.4, -4102.3], [2525.3, -4102.3, 2530.5, -4102.3, 2530.5, -4097.4, 2525.3, -4097.4], [2531.3, -4145, 2538.9, -4145, 2537.9, -4097.4, 2530.5, -4097.4]].map((at) => ({ at, skin: 'paleBlue', walls: 0.7 })),
+  ...[[-4098.5, -4087.5], [-4085.8, -4080], [-4078, -4072.5]].map(([a, b]) => ({ at: [2507.9, a, 2509.1, a, 2509.1, b, 2507.9, b], skin: 'glass', walls: 0.4 })), // roof lights
+  { at: [2487, -3992, 2514, -3986, 2509, -3962.7, 2483, -3970], skin: 'zinc', walls: 0.1, rise: 4, hip: 0.5 },
   { at: [2540.6, -3974, 2552.8, -3971, 2555.6, -3962, 2541, -3946], skin: 'light', walls: 0.1 }, { at: [2514.7, -3953, 2520.6, -3952, 2508, -3904.6, 2502, -3906], skin: 'panel', walls: 0.4 }, { at: [2524, -3949, 2529.4, -3949, 2520.6, -3903, 2515, -3904], skin: 'panel', walls: 0.4 }] });
 
 // Middle of each house (x east, z south, metres) and its look; then height in decimetres where the map only guesses it, 1 to use it whatever was measured.
@@ -22,7 +24,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('marieholm', [
   [3067.6, -3726.2, { style: CHURCH, plain: 1, walls: ['#cfc6b0'], roof: 'flat', felt: '#7f716e', cap: '#7fae9c', noPlant: 1, stack: 0 }, 52, 1],
   [2382.2, -3780.4, home('#c8b48c', '#a8644c')],
   [2007.8, -3482.1, works('#b4b5af', '#9a9d9a')], [2003.9, -3468.1, works('#b4b5af', '#8b8e8c')], [2061.7, -3566.6, works('#9aa3a6', '#7a868e')], [2064.9, -3558.8, works('#9aa3a6', '#808a90')], // by the quays
-  [2178.2, -3788.8, works('#c4c7c5', '#7c868c', { works: [{ at: [2178, -3800.6, 2203.6, -3793, 2196.4, -3767, 2171, -3774.4], skin: 'light', walls: 0.2 }] })],
+  [2178.2, -3788.8, works('#c4c7c5', '#7c868c', { works: [{ at: [2180.4, -3802.3, 2172.6, -3777.6, 2213.9, -3763.9, 2221.8, -3788.3], skin: 'link', walls: 0.7, rise: 2.5, arch: 'white' }] })],
   [2422.8, -3805.6, works('#b4b7b4', '#4b545b', { works: [{ at: [2410, -3818.6, 2442, -3807, 2438, -3798, 2405.6, -3808.8], skin: 'light', walls: 0.15 }] })],
   [2197.1, -3849.3, works('#8d979e', '#59646e', { works: [{ at: [2165.4, -3890.4, 2243.6, -3867.4, 2227.4, -3810, 2150.6, -3832.4], skin: ['slate', 'dark'], walls: 0.1, rise: 2, rows: 3 }] })],
   [2493.3, -3865.8, store('#aebaae', '#a9b3aa')],
@@ -48,7 +50,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('marieholm', [
   [2602.9, -4593.2, home('#d8c896', '#c07a55')],
   [2611.1, -4621.2, home('#d8c896', '#c07a55')],
   [2711.8, -4641.1, modern('#c8bfa8', '#6d7276')],
-  [2638.2, -4676.4, modern('#d5d6cf', '#b0c0b8', { works: [{ at: [2632, -4688, 2647.6, -4684, 2643.6, -4663.5, 2630, -4667.6], skin: 'zinc', walls: 0.2 }] })],
+  [2638.2, -4676.4, modern('#d5d6cf', '#b0c0b8', { works: [{ at: [2634.9, -4688.6, 2648.9, -4684.6, 2643.3, -4663.9, 2629.7, -4667.9], skin: 'slate', walls: 0.9 }, { at: [2626, -4690.9, 2634.3, -4688.5, 2629.1, -4668, 2620.2, -4670.5], skin: 'copperPale', walls: 0.9 }] })],
   [2683.6, -4680.2, { style: WOOD, plain: 1, walls: ['#7d5b4c'], roof: 'gabled', felt: '#485868', pitch: 0.25, stack: 0 }],
   [2652.6, -4735.9, works('#7f8f98', '#7089a0', { works: [{ at: [2630.6, -4738, 2667, -4728.4, 2664, -4722.6, 2629.6, -4731], skin: 'panel', walls: 0.3, rows: 3, fill: 0.85 }] })],
   [2673.4, -4895.6, modern('#c4b592', '#66717b')],

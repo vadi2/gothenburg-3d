@@ -10,8 +10,11 @@ The houses are in `public/data/far-houses.json` (`pipeline/far_houses.py`, area 
 - **Emily Dickson's cottages** (2400 to 2476, -3017 to -2865): 1916 to 1925 by S. Ericson, three of 1988; upright yellow boards, grey foot, clay tiles, white trim. The one of two storeys (2394, -3049) is of 1933. City museum's conservation programme, part 40:B.
 - **Quarters** (2595, -2670; 2637, -2613; 2455, -2595): about 1915 to 1930, most clad anew in the 1980s. **Gamlestadsskolan**: 1919 by J. Jarlén (2689, -2739), boards over a high floor of brick under hipped tiles; 1950 in red brick (2711, -2832). **Nylöseskolan** 1940 by R. O. Swensson (2688 to 2806, -3085): three floors of yellow brick, one end round. **The people's house** of 1959 (2709, -2666). All from the same programme.
 - **The works**: the factory for calculating machines (2377, -2792), its southern half white with piers and five rows of wide windows, 1918 to 1920, the northern one grey-beige without piers, 1957 to 1961; dark offices with a glass stair across its southern end. The works for corrugated board north of it (2334, -2994), 1939. SIM's inventory of Gamlestaden, pages 8 and 17 to 19.
+- **Five houses in steps** (2625 to 2667, -2817 to -2866), which the map has as one: each under its own gabled roof of brown-red tiles with a few roof windows. Their outlines cut that of the map (`pipeline/far/outer-places-houses.json`).
+- **The two sports halls** (2580, -3121; 2631, -3130): high round roofs, the western one blue-grey, its arch from its western to its eastern end, the eastern one shining dark blue, its arch from north to south.
 
 ## Guesses
+- How high the round roofs rise over the walls of the sports halls (4.6 m).
 - Wall colours of the slabs between the school and the hill and of the shops, garages and works no text or photo above names. Which floors have balconies.
 - The nursery at (2879, -3092) was trusses in the photo: its 8 m, its boards and its grey sheet are made up.
 - The church's height: eaves off the base map, the roof by the photo.

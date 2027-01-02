@@ -1,9 +1,8 @@
 // Gamlestaden north of the old edge of the map, x 2290 to 2990, z north of -2538: the quarters of about 1915 to 1930 round Lars Kaggsgatan, the slabs of the 1940s below the hills, the cottages of 1916, two schools and the works by the railway (T74).
 // The houses are in public/data/far-houses.json, built by src/features/eastern-estates.js; the spire of the church is in the look of its nave.
 // Roofs, dormers and solar cells are read off the city's aerial photo of 2025 (CC0), heights are surveyed; which walls a photo or a text shows and which are a guess: docs/reference/gamlestaden-north.md.
-import { barrel } from './stabbetorget.js';
 import { CHURCH, INDUSTRY, LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
-import { all, houseAt, nameLooks, settleHouses } from './settle.js';
+import { all, chimneys, houseAt, nameLooks, settleHouses } from './settle.js';
 
 const ORANGE = '#c98a62', CLAY = '#bf8466', STACK = '#8f5546', PINK = '#a9715f', BROWN = '#7d6153';
 const WHITE = '#dcd9cf', CREAM = '#ddd0ae', IVORY = '#d8d1bd', YELLOW = '#cfb678';
@@ -46,7 +45,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('gamNorth', [
   [2441.8, -3165.8, { ...ochre, balcony: { ...ochre.balcony, to: [0.32, -0.95] } }], ...all(ochre, [[2472.6, -3127.7], [2480.9, -3091.4], [2480.9, -3055.2], [2483.3, -3017.9], [2508.3, -2977.9], [2577.2, -2960.5], [2508.3, -2943]]), [2428.2, -3111.5, pale], [2424, -3040.2, pale],
   ...all(slab(WHITE, CLAY, SOUTH, stacks(11, STACK)), [[2628.3, -2946.9], [2611.6, -2917], [2580.8, -2827.2]]), ...all(slab(CREAM, ORANGE, SOUTH, stacks(11, STACK)), [[2560, -2931.8], [2690.5, -2923.8], [2539.2, -2904.7], [2660.2, -2899.2]]),
   [2565.2, -2873.2, slab(WHITE, PINK, EAST)],
-  [2646, -2841.6, slab(CREAM, '#a55a4c', undefined, stacks(12, STACK))], // in steps up the street
+  ...all(slab(CREAM, '#8f5a4c', undefined, { lights: 1, stack: 0, chimneys: chimneys(0, 0.85) }), [[2625.2, -2817.4], [2636.2, -2829.7], [2646.6, -2841.6], [2656.8, -2854.1], [2667.4, -2866.3]]), // five houses in steps up the street, each under a ridge of its own, a chimney at its northern end
   // New since 2022, four and five storeys under a red roof with solar cells
   [2391.7, -3112.7, { style: LAMELLA, fresh: 1, walls: ['#d9d6cc'], roof: 'gabled', tiles: 1, felt: '#7e4642', pitch: 0.42, cells: [[[2388.4, -3131.1], [2396.4, -3132.8], [2395.6, -3136.3], [2387.6, -3134.6], 4, 8], [[2400.2, -3133.7], [2407.2, -3135.2], [2406.4, -3138.6], [2399.4, -3137.1], 3, 8], [[2388.6, -3117], [2386.9, -3125.5], [2384.7, -3125.1], [2386.4, -3116.6], 3, 8], [[2392, -3100.4], [2389.6, -3112], [2387.4, -3111.6], [2389.8, -3100], 3, 11]].map(([a, b, c, d, rows, cols]) => ({ at: [a, b, c, d], rows, cols, fill: [0.92, 0.95] })), balcony: { cols: ['#e3e2dc'], every: 3, from: 1, min: 7, to: [0.97, -0.2] } }],
   // The slabs of the 1940s and 1950 between the school and the hill, two and three storeys; large dormers on some
@@ -83,7 +82,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('gamNorth', [
   [2360.6, -2795.9, works('#d6d0c0', '#6b7780', { works: [{ at: [2352, -2850.8, 2363.8, -2851.6, 2360.9, -2798.6, 2354.9, -2798.3], skin: ['red', 'zinc'], rise: 2, ridge: 0.08, rows: 10 }, { at: [2354.9, -2795.5, 2357.6, -2741, 2369, -2741.6, 2366, -2796], skin: 'red', rise: 2.2, hip: 0.1 }] })],
   [2347.2, -2840.2, works('#d6d0c0', '#66757f')], [2334.2, -2993.8, works('#c8b48c', '#56636d')], [2303.6, -3151.1, works('#a9b0b0', '#5d6b75')], [2321.9, -3164.9, works('#b9b6aa', '#5a6470')],
   [2302.8, -3258, works('#d4d8d6', '#dfe3e0')], [2303.3, -3204.7, works('#c9cdca', '#d9dcd3')],
-  [2605.8, -3124.9, works('#a8564a', '#6f8392', { works: [...barrel([[2557.1, -3126.4], [2561.7, -3105.5]], [[2600.7, -3135.9], [2605.3, -3114.9]], 3.6, 'slate'), { at: [2607, -3136.6, 2650.2, -3144.4, 2654.3, -3125.8, 2609.9, -3116.2], skin: 'zinc', rise: 3.4 }] })], // the hall for sport and the vault beside it
+  [2605.8, -3124.9, works('#a8564a', '#6f8392', { works: [{ at: [2557.4, -3126.2, 2561.9, -3105.9, 2605, -3115.2, 2600.7, -3135.5], skin: 'slate', walls: 0.7, rise: 4.6, arch: 'white' }, { at: [2608.2, -3136.4, 2650, -3144.3, 2654.2, -3125.7, 2610, -3116.2], skin: 'gullBlue', walls: 0.7, rise: 4.6, arch: 'zinc' }] })], // the hall for sport and the vault beside it, both round; how high is a guess
   [2907.2, -2970.5, works('#d6d0c0', '#5d6a74')],
   // Garages in rows under tiles, and what stands in the yards
   [2516.7, -2850.1, { style: WOOD, plain: 1, walls: ['#dcd6c6'], roof: 'gabled', felt: '#b07050', pitch: 0.35, gates: [0.25, 0.97] }],
