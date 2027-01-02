@@ -51,19 +51,18 @@ function build({ THREE, heightAt }, wet) {
     mesh.receiveShadow = true;
     group.add(mesh);
   };
-  const picture = (canvas) => {
-    const map = onCardOnly(new THREE.CanvasTexture(canvas));
+  const picture = (tone) => {
+    const map = onCardOnly(new THREE.CanvasTexture(slabs(tone)));
     map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 8; map.flipY = false;
     return map;
   };
-  const plain = picture(slabs(() => PLAIN));
-  pave([[west, u0, north, south], [u1, east, north, south], [u0, u1, north, v0], [u0, u1, v1, south]], picture(slabs((i, j) => ((i + j) % 2 ? PALE : DARK))));
+  const plain = picture(() => PLAIN);
+  pave([[west, u0, north, south], [u1, east, north, south], [u0, u1, north, v0], [u0, u1, v1, south]], picture((i, j) => ((i + j) % 2 ? PALE : DARK)));
   pave([[west, east, WALLS[0], north], [west, east, south, WALLS[1]]], plain);
   pave([[u0, u1, v0, v0 + EDGE], [u0, u1, v1 - EDGE, v1], [u0, u0 + EDGE, v0 + EDGE, v1 - EDGE], [u1 - EDGE, u1, v0 + EDGE, v1 - EDGE]], plain, '#6c6c6a');
 
   // The ground is level here.
-  const [x, z] = at((u0 + u1) / 2, (v0 + v1) / 2), water = new THREE.Mesh(poolWaterGeometry(THREE, { half: [(u1 - u0) / 2 - EDGE, (v1 - v0) / 2 - EDGE], luck: 0 }), wet), { basin } = water.geometry.attributes;
-  for (let i = 0; i < basin.count; i++) basin.setZ(i, DEEP);
+  const [x, z] = at((u0 + u1) / 2, (v0 + v1) / 2), water = new THREE.Mesh(poolWaterGeometry(THREE, { half: [(u1 - u0) / 2 - EDGE, (v1 - v0) / 2 - EDGE], deep: DEEP, luck: 0 }), wet);
   water.position.set(x, heightAt(x, z) + LIFT - 0.01, z);
   water.rotation.y = -Math.atan2(U[1], U[0]);
   water.receiveShadow = true;

@@ -194,7 +194,7 @@ function steel(T, s, put) {
 export function poolWaterGeometry(T, s) {
   const [hu, hv] = s.half, flat = s.round ? new T.Shape(Array.from({ length: 36 }, (_, i) => new T.Vector2(hu * Math.cos((i * Math.PI) / 18), hu * Math.sin((i * Math.PI) / 18)))) : new T.Shape((s.ring ?? [[-hu, -hv], [hu, -hv], [hu, hv], [-hu, hv]]).map((p) => new T.Vector2(...p)));
   const g = new T.ShapeGeometry(flat), p = g.attributes.position, size = new Float32Array(4 * p.count);
-  for (let i = 0; i < p.count; i++) { p.setXYZ(i, p.getX(i), 0, p.getY(i)); size.set([hu, s.round ? -1 : hv, s.round ? 1 : 1.35, s.luck], 4 * i); }
+  for (let i = 0; i < p.count; i++) { p.setXYZ(i, p.getX(i), 0, p.getY(i)); size.set([hu, s.round ? -1 : hv, s.deep ?? (s.round ? 1 : 1.35), s.luck], 4 * i); }
   const i = [...g.index.array];
   for (let k = 0; k < i.length; k += 3) [i[k], i[k + 1]] = [i[k + 1], i[k]]; // seen from above
   g.setIndex(i); g.deleteAttribute('uv');
