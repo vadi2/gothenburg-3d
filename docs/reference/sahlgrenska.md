@@ -25,7 +25,7 @@ city's base map (Baskarta, CC0); a **guess** is marked. Looks: `src/buildings/di
   -630,2470 has blue-grey sheet and two round turrets to the road. **Guess:** how far each of the nine stands up (0.5 to 3.3 m), the height of the turrets.
   The wing at -531,2564: a gable to Per Dubbsgatan, five wide dormers on that side and one in the western end, five copper vents on the ridge. **Guess:** the windows in the dormers, the height of the vents.
 - **Roofs in steps** (photo of 2025; each measured in its own directions, the lean of the roof taken out by comparing with the map's outline). The northern wing of the central complex, -320,2753: copper with its ridge along the street, on it five blocks,
-  pale stone and pale green in turn, 11 to 23 m long. The ward slab: machines under a frame of steel beams along the whole roof, one across every 4.9 m, and two pale lift houses. The Biotech Center, -648,2363: four dark wings with white edges, a spine
+  grey-green and pale green in turn, 11 to 23 m long. The ward slab: machines under a frame of steel beams along the whole roof, one across every 4.9 m, and two pale lift houses. The Biotech Center, -648,2363: four dark wings with white edges, a spine
   across, a glass roof with a dark strip along its middle on either side of it, eleven exhausts and two rows of eight fans at each end in the north-east (`hospital-roofs.js`). -197,2719: flat and grey, a green machine room with two slots in it.
   **Guess:** heights over the roof (3.6 to 4.4 m for the blocks, from shadows; 3 m for the frame, how thick its beams are), where each machine stands.
 - **The four old houses by the hospital's helipad** in the photo of 2025 are gone since: see [sahlgrenska-life.md](sahlgrenska-life.md).

@@ -16,7 +16,7 @@ const VAULT = (() => {
   const [ax, az, bx, bz, cx, cz, dx, dz] = ARENA.map((v, i) => v + ([-3409.3, 4833.7][i % 2] - v) * 0.004), foot = 14.1 - LOW, up = (v) => foot + 4 * (1 - (2 * v - 1) ** 2);
   const side = (v) => [ax + (dx - ax) * v, az + (dz - az) * v, bx + (cx - bx) * v, bz + (cz - bz) * v]; // west end, east end
   const between = (v0, v1, skin, more = 0) => { const [x0, z0, x1, z1] = side(v0), [x2, z2, x3, z3] = side(v1), a = up(v0) + more, b = up(v1) + more; return { at: [x0, z0, x1, z1, x3, z3, x2, z2], skin, walls: Math.min(a, b), rise: Math.abs(a - b), ridge: a > b ? 0 : 1 }; };
-  return [...Array.from({ length: BANDS }, (_, i) => between(i / BANDS, (i + 1) / BANDS, i < 3 ? 'slate' : 'zinc')), between(0.69, 0.78, 'panel', 0.15)];
+  return [...Array.from({ length: BANDS }, (_, i) => between(i / BANDS, (i + 1) / BANDS, i < 3 ? 'slate' : 'gullSlate')), between(0.69, 0.78, 'panel', 0.15)];
 })();
 /** An open parking deck as in parking-west.js, for the cars of ../../features/roof-cars.js. */
 const deck = (col) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: '#a9a79f', walls: ['#a9a79f'], roof: 'flat', cap: '#a9a79f', board: 1.1, deck: [col], noPlant: 1, paved: 1, street: 1 });

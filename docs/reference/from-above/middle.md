@@ -51,9 +51,9 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (1548, 1222) 42 x 20 m: in the game the big square in Liseberg is bare grey paving; in the photo a green lawn of artificial grass with seats.
 - (1572, 1330) 30 x 25 m: in the game an empty lawn inside the roller coaster; in the photo a round ride with garden and small houses.
 - (1780, 1560) 80 x 110 m: in the game the wooden roller coaster Balder stands on a clean bright lawn; in the photo on gravel and paving, dark with timber, with sheds, a wall and trees along the street.
-- (480, -280) 200 x 90 m: Central station: in the game the roofs over the platforms are brown; in the photo cool grey, a dark half and a light one, as they were in the game on 28 December. New.
-- (-1023, 2230) 16 x 24 m: Slottsskogen: in the game the building by the round lawn has a bright orange roof and its neighbour at (-1029, 2253) a dark red one; in the photo both are dark grey-brown, as they were. New.
-- (764, -788) 300 x 110 m, (177, -1766) and (217, -1506): in the game strong purple and pink, or olive-brown and pinkish white, stripes on the roofs of the halls; in the photo shades of grey with faint stripes. New.
+- (480, -280) 200 x 90 m: Central station: in the game the roofs over the platforms are brown; in the photo cool grey, a dark half and a light one, as they were in the game on 28 December. They come from `src/features/train-platforms.js`. New.
+- (-1023, 2230) 16 x 24 m: Slottsskogen: in the game the building by the round lawn has a bright orange roof and its neighbour at (-1029, 2253) a dark red one; in the photo both are dark grey-brown, as they were. Orange since they are built by hand: `TILE` and `OLD_TILE` in `src/features/landmarks/slottsskogen-cottages.js` (#2588). New.
+- (764, -788) 300 x 110 m, (177, -1766) and (217, -1506): in the game strong purple and pink, or olive-brown and pinkish white, stripes on the roofs of the halls; in the photo shades of grey with faint stripes. Since the halls got pieces of their own (#2651, #2706): `gullPale`, `gullViolet`, `ringPink` and `ringMoss` in `src/buildings/roof-works.js`. New.
 
 ## T08: river, quays, boats, ponds (19)
 - **(1640, -2540)** 3 jetties, 45 to 95 m each: in the game the three long guide jetties north of the railway bridge are cut off on one straight line at z -2538; in the photo they go on to z -2595, -2628 and -2593.
@@ -101,7 +101,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (1310, 90) 60 x 150 m: in the game the lower east stand is plain yellow-green and the upper one plain blue; in the photo the seats are a red, blue and yellow mosaic with the name ULLEVI, and a dark roof band runs between the two tiers.
 - (930, 1115) 60 x 70 m: in the game two small patches of flat rock lie in the paving beside the museum's pit; in the photo bare rock all over, 60 m.
 - (275, 332) 45 x 45 m: in the game the south corner house of the block by Kungsportsplatsen has a closed pale roof; in the photo it stands round an open triangular court, as it did on 28 December. New.
-- (-115, -8) 130 x 60 m: in the game the roof of the big block with three courtyards is whitish light grey; in the photo dark brown-grey. New.
+- (-115, -8) 130 x 60 m: in the game the roof of the big block with three courtyards is whitish light grey; in the photo dark brown-grey. Since it is built by hand: `TOP` and `TILE` in `src/features/landmarks/kopmansgatan-offices.js` (#2619). New.
 - (734, 458) 75 x 95 m: Heden: in the game a flat, even dark green field with cut corners and razor-sharp edges lies on pale pink gravel; in the photo a worn green pitch that fades out into the gravel. New.
 
 ## T41: Gårda, Olskroken, Lunden, Gamlestaden (48)

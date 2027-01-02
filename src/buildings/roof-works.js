@@ -8,7 +8,7 @@ const SKIN = {
   white: ['#e2e3df', ROOF_METAL], cream: ['#d5d1c0', ROOF_METAL], sheet: ['#a9b0b3', PLAIN], pale: ['#d9dad5', PLAIN], drab: ['#8d867d', PLAIN],
   johannebergRose: ['#9a6a5c', ROOF_METAL], johannebergCopper: ['#8db09e', ROOF_METAL], johannebergBlue: ['#5d8ba6', PLAIN],
   slate: ['#545d67', ROOF_METAL], steel: ['#868d94', ROOF_METAL], sedum: ['#75503f', ROOF_FLAT, 2], moss: ['#4a4630', ROOF_FLAT, 2], lawn: ['#586b38', ROOF_FLAT, 3], hedge: ['#3c4a2a', ROOF_FLAT, 3],
-  floor: ['#a2a092', ROOF_FLAT], yellow: ['#d9cf3c', PLAIN], concrete: ['#b3ada0', PLAIN], timber: ['#b39a82', PLAIN], orange: ['#a9573f', PLAIN], red: ['#c25a4e', PLAIN], dark: ['#4b545b', ROOF_FLAT], brown: ['#6d6461', ROOF_FLAT], light: ['#d6d8d4', ROOF_FLAT], tarred: ['#666a6a', ROOF_FLAT],
+  floor: ['#a2a092', ROOF_FLAT], yellow: ['#d9cf3c', PLAIN], concrete: ['#b3ada0', PLAIN], timber: ['#b39a82', PLAIN], orange: ['#a9573f', PLAIN], red: ['#c25a4e', PLAIN], dark: ['#4b545b', ROOF_FLAT], brown: ['#6d6461', ROOF_FLAT], umber: ['#4b3e37', ROOF_FLAT], light: ['#d6d8d4', ROOF_FLAT], tarred: ['#666a6a', ROOF_FLAT],
   landalaBrown: ['#7d625b', ROOF_METAL], pinkSheet: ['#a56a5e', ROOF_METAL],
   estrid: ['#bcc6cd', ROOF_METAL], copper: ['#a9c8b9', ROOF_METAL], zinc: ['#6c7680', ROOF_METAL], ash: ['#706e6b', ROOF_FLAT], straw: ['#a88d5c', PLAIN],
   redTile: ['#b0654a', ROOF_TILE], tanTile: ['#a5764c', ROOF_TILE], deepTile: ['#7a4334', ROOF_TILE], oldTile: ['#69463a', ROOF_TILE], soot: ['#2f3337', ROOF_FLAT],

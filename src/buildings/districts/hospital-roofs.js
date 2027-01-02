@@ -25,15 +25,15 @@ const BIOTECH = [
   ...fans(16.8, -24.9), ...fans(29.5, -7),
 ];
 
-// The northern wing of the central complex, in its own directions: one copper roof with its ridge along the street, and on it five blocks one storey higher, pale stone and green in turn.
+// The northern wing of the central complex, in its own directions: one copper roof with its ridge along the street, and on it five blocks one storey higher, grey-green and pale green copper in turn.
 const wing = frame(-324.8, 2787, 0.794, 0.608);
 const north = (a, b, skin, walls, more) => wing.piece(a, b, -47.2, -33, skin, walls, { rise: 0.9, ridge: 0.47, ...more });
 const hoods = (u) => [-43, -36.6].map((v) => wing.piece(u - 1, u + 1, v - 1, v + 1, 'slate', 6));
 const SIX = [
   wing.piece(-76.7, 48, -49.8, -32.9, ['verdigris', 'copperPale'], 0, { rise: 1.6, ridge: 0.56 }),
-  wing.piece(-75, -63.8, -45, -32.7, 'copperPale', 3.6, { rise: 0.6 }), north(-57, -34, 'stone', 4), wing.piece(38.5, 49.6, -45, -34.8, 'copperPale', 3.6, { rise: 0.6 }), north(8, 31, 'stone', 4),
-  wing.piece(-19.3, -7.6, -44.3, -25, 'stone', 4.4),
-  wing.piece(-74.5, -61.8, -30.5, -1, 'stone', 0.9, { rise: 0.6 }), wing.piece(33.6, 46.5, -28, -0.9, 'stone', 0.9, { rise: 0.6 }),
+  wing.piece(-75, -63.8, -45, -32.7, 'copperPale', 3.6, { rise: 0.6 }), north(-57, -34, 'innerSage', 4), wing.piece(38.5, 49.6, -45, -34.8, 'copperPale', 3.6, { rise: 0.6 }), north(8, 31, 'innerSage', 4),
+  wing.piece(-19.3, -7.6, -44.3, -25, 'innerSage', 4.4),
+  wing.piece(-74.5, -61.8, -30.5, -1, 'innerSage', 0.9, { rise: 0.6 }), wing.piece(33.6, 46.5, -28, -0.9, 'innerSage', 0.9, { rise: 0.6 }),
   ...hoods(-37.4), ...hoods(11.4),
 ];
 

@@ -46,7 +46,7 @@ export const LOOKS = {
   parkGrey: { style: PLAIN, walls: ['#59665a'], roof: 'gabled', sheet: '#69747d', pitch: 0.2 },
   parkPale: { style: PLAIN, walls: ['#8c8f88'], roof: 'gabled', sheet: '#d3d3c8', pitch: 0.12 },
   // The two long rows of 1939 along the main road, with wooden fronts of 1989 under dark felt; its pipes stand in groups every 24 m.
-  angHsb: { style: WOOD, walls: ['#dcdad2'], roof: 'gabled', pasted: 1, felt: '#525d66', pitch: 0.18, sober: 2, stacks: { every: 12, from: 13, to: [0.81, -0.58], rows: [[0, 2], 1.7], size: [0.4, 0.4], high: 1, col: '#4a5157' } },
+  angHsb: { style: WOOD, walls: ['#dcdad2'], roof: 'gabled', pasted: 1, felt: '#727c85', pitch: 0.18, sober: 2, stacks: { every: 12, from: 13, to: [0.81, -0.58], rows: [[0, 2], 1.7], size: [0.4, 0.4], high: 1, col: '#4a5157' } },
   // The teachers' house of 1923 round its garden, and the eight rendered slabs of 1945.
   angTeachers: { style: WOOD, walls: ['#8c99a3'], roof: 'hipped', tiles: 1, pitch: 0.75 },
   angSlab: render(['#e0dac8'], { roof: 'gabled', pitch: 0.4, eaves: 0.4, stacks: { every: 11, rows: [1.4], to: [0.95, 0.3], from: 8 } }),
