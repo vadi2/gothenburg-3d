@@ -60,7 +60,8 @@ CENTRE = (-1900, -1500, 1500, 900)  # x, y
 PLACES = [(2195, -2395, 30)]    # the wall between a cycle path and Kungsbackaleden
 BY_HAND = [((-3602, -2694), (-3578, -2671)),    # x, y, from and to: the rock behind the parking bays in Sanna
            ((-3625, -1932), (-3618, -1952)),    # the rock behind a shed in Klippan
-           ((-2005, -298), (-2001, -340)), ((-2001, -340), (-1997, -390)), ((-1997, -390), (-1995, -424))]    # the cutting of Kunskapsgatan at Lindholmen
+           ((-2005, -298), (-2001, -340)), ((-2001, -340), (-1997, -390)), ((-1997, -390), (-1995, -424)),    # the cutting of Kunskapsgatan at Lindholmen
+           ((-1899.3, -3590.7), (-1883, -3635.8))]    # the bank below the yard of the shop on Axel Dahlströms torg
 HILLS = [[(-752, -1140), (-700, -1124), (-652, -1124), (-630, -1142), (-612, -1172), (-600, -1206), (-596, -1240), (-602, -1284),    # x, y: here all the ground is the scanned one, with
           (-626, -1288), (-656, -1298), (-684, -1326), (-728, -1326), (-752, -1300), (-756, -1220)],    # its paths. Skansberget: the ramparts round Skansen Kronan lay up to 6 m too low
          [(-432, -620), (-392, -614), (-386, -626), (-397, -638), (-406, -648), (-420, -650), (-432, -642)],    # the rock of 20 m by Rosenlundsplatsen, with the walls on top
@@ -284,10 +285,11 @@ def steps(data, raw, box, by_hand=(), hills=(), keep_ways=False):
     want = np.where(d < away[:, None] + 1e-6, want[k], np.inf).min(axis=1)  # of several as near the lowest, whatever order they come in; near a wall there are never more than 4
     # Up to BACK behind a wall of the survey, which is where the game builds it, the ground is as low as at its foot, though the edge in the scan may lie a little in front of it.
     wall, lower, _, level = held
-    d, k = cKDTree(wall).query(p)
-    ahead = ((p - wall[k]) * (lower[k] - wall[k])).sum(axis=1) / ASIDE
-    near = (d < ASIDE) & (ahead > -BACK)
-    want[near] = np.minimum(want, np.maximum(level[k], 0))[near]
+    if len(wall):
+        d, k = cKDTree(wall).query(p)
+        ahead = ((p - wall[k]) * (lower[k] - wall[k])).sum(axis=1) / ASIDE
+        near = (d < ASIDE) & (ahead > -BACK)
+        want[near] = np.minimum(want, np.maximum(level[k], 0))[near]
     scanned, want = want, paved(p, want + beside(p))  # inside a house as outside its nearest wall
 
     much = 1 - fade(cKDTree(foot).query(p)[0], REACH)

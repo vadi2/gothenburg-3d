@@ -8,7 +8,7 @@ import { clearLens } from '../core/lens-fade.js';
 import { LOOK, canopyLook } from '../core/canopy-look.js';
 import { barrelRoof, isBarrel } from './trams/barrel-roof.js';
 import { doorways } from './elbow-room.js';
-import { crownFaces, crownOf } from '../buildings/crowned-roof.js';
+import { crownOf } from '../buildings/crowned-roof.js';
 
 const BESIDE = 3.6; // m from the middle of the track to that of a shelter on its platform
 const THICK = 0.28, POST = 0.09, SPAN = 7;
@@ -94,6 +94,7 @@ function build(ctx, list, material, spots, onGround = (x, z) => ctx.heightAt(x, 
   const driven = (s) => !WALK.has(s.cls) && !alsoWalked(s.way);
   list.forEach((b, bi) => {
     const rings = b.r.map(flatToXZArray), o = rings[0], n = o.length;
+    if (crownOf(o)) return; // ruddalen-hall.js draws that one
     high = raised(b, o); heightAt = high ? onDeck : onGround;
     let lo = Infinity, hi = -Infinity, area = 0;
     for (let i = 0; i < n; i += 2) {
@@ -133,12 +134,11 @@ function build(ctx, list, material, spots, onGround = (x, z) => ctx.heightAt(x, 
     const flat = (kind) => (p) => [(p[0] - mx) * ax + (p[2] - mz) * az, (p[2] - mz) * ax - (p[0] - mx) * az, kind + luck];
     // Slab.
     const v2 = rings.map((r) => { const p = []; for (let i = 0; i < r.length; i += 2) p.push(new THREE.Vector2(r[i], r[i + 1])); return p; });
-    const all = v2.flat(), col = b.edge ? c(b.edge) : wood ? stain : roofs[bi % roofs.length], top = topOf(b, area), crown = crownOf(o);
-    if (crown) crownFaces(THREE, crown, o, y1, (t, up, what) => solid.tri(...t, up, { sheet: top, band: steel, light: pane }[what], flat(what === 'sheet' ? LOOK.felt : LOOK.fascia)));
+    const all = v2.flat(), col = b.edge ? c(b.edge) : wood ? stain : roofs[bi % roofs.length], top = topOf(b, area);
     for (const [p, q, r] of THREE.ShapeUtils.triangulateShape(v2[0], v2.slice(1))) {
       const t = [all[p], all[q], all[r]];
       if (panes) { glass.tri(...t.map((v) => [v.x, y1, v.y]), [0, 1, 0], pane); continue; }
-      if (!crown) solid.tri(...t.map((v) => [v.x, y1, v.y]), [0, 1, 0], top, flat(LOOK.felt));
+      solid.tri(...t.map((v) => [v.x, y1, v.y]), [0, 1, 0], top, flat(LOOK.felt));
       solid.tri(...t.map((v) => [v.x, y0, v.y]), [0, -1, 0], painted || (wood ? ceiling : under), flat(wood && !painted ? LOOK.boards : LOOK.sheet));
     }
     rings.forEach((r, ri) => {

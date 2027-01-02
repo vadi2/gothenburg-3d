@@ -1,5 +1,5 @@
-// The roof over the skating oval in Ruddalen, of 2023 (T60): it slopes up from all sides, over a band of wall the middle stands higher, with a strip of light along its ridge.
-// Places off the city's aerial photo of 2025 (CC0); the heights are a guess, from the shadow the band throws. canopies.js draws the posts, the edge and what is under it.
+// The roof over the skating oval in Ruddalen (T60): it slopes up from all sides, over a band of panes the middle stands higher, with a strip of light along its ridge.
+// Places off the city's aerial photo of 2025 (CC0); the heights are a guess, from the shadow the band throws. ../features/ruddalen-hall.js draws it and what is under it.
 import { pointInRing } from '../core/geo.js';
 
 /** `ring`: the foot of the band, `ridge`: the strip of light, from north to south; [x, z]. m: `up` from the edge to the foot of the band, `band`, `over` from there to the ridge; `half` the width of the strip. */
@@ -32,15 +32,16 @@ export function crownFaces(THREE, { ring, ridge, up, band, over, half }, o, y, t
   }
 
   const top = y + up + band, ends = ridge.map(([x, z]) => [x, top + over, z]), middle = (ends[0][2] + ends[1][2]) / 2;
-  ring.forEach(([x0, z0], i) => {
-    const [x1, z1] = ring[(i + 1) % ring.length], long = Math.hypot(x1 - x0, z1 - z0), out = [(z1 - z0) / long, 0, (x0 - x1) / long];
-    const p = [x0, top, z0], q = [x1, top, z1], [e, f] = [z0, z1].map((z) => ends[z < middle ? 0 : 1]);
+  const side = (p, d) => [p[0] + d, p[1], p[2]], near = ([x, z]) => { const k = z < middle ? 0 : 1, e = ends[k]; return [k, x < e[0] ? -half : half]; }; // the end and the side of the strip that a corner of the ring looks at
+  ring.forEach((a, i) => {
+    const b = ring[(i + 1) % ring.length], [[x0, z0], [x1, z1]] = [a, b], long = Math.hypot(x1 - x0, z1 - z0), out = [(z1 - z0) / long, 0, (x0 - x1) / long];
+    const p = [x0, top, z0], q = [x1, top, z1], [[k, d], [l, e]] = [near(a), near(b)];
     tri([[x0, y + up, z0], [x1, y + up, z1], q], out, 'band'); tri([[x0, y + up, z0], q, p], out, 'band');
-    face(p, q, e, 'sheet');
-    if (e !== f) face(q, f, e, 'sheet');
+    face(p, q, side(ends[k], d), 'sheet');
+    if (k !== l || d !== e) face(q, side(ends[l], e), side(ends[k], d), 'sheet');
   });
-  // The strip of light: two panes that lean on each other
-  const [n, s] = ends, side = (p, d) => [p[0] + d, p[1] + 0.05, p[2]], lift = (p) => [p[0], p[1] + 0.7, p[2]];
+  // The strip of light, with no sheet under it: two panes that lean on each other
+  const [n, s] = ends, lift = (p) => [p[0], p[1] + 0.7, p[2]];
   for (const d of [-half, half]) { face(side(n, d), side(s, d), lift(s), 'light'); face(side(n, d), lift(s), lift(n), 'light'); }
   tri([side(n, -half), side(n, half), lift(n)], [0, 0, -1], 'light'); tri([side(s, -half), side(s, half), lift(s)], [0, 0, 1], 'light');
 }
