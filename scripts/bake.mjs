@@ -31,12 +31,12 @@ function differences(was, is, name = '') {
   return [...new Set([...Object.keys(was), ...Object.keys(is)])].flatMap((key) => differences(was[key], is[key], `${name} ${key}`.trim()));
 }
 
-/** Opens the game and waits until the city is there. Returns what was worked out in it, as text, and what one can count. */
-async function city() {
+/** Opens the game and waits until the city is there. Returns what was worked out in it, as text, and what one can count. marks: those of ground and streets of the time before. */
+async function city(marks) {
   const browser = await pw.chromium.launch(); // one each: closing it ends a page that no longer answers
-  try { return await open(browser); } finally { await browser.close(); }
+  try { return await open(browser, marks); } finally { await browser.close(); }
 }
-async function open(browser) {
+async function open(browser, marks) {
   const page = await browser.newPage({ viewport: { width: 640, height: 400 } }), t = Date.now(), faults = [];
   page.on('pageerror', (err) => faults.push(err.message)); // of a feature that broke while the city was built
   // What was missing would be missing for everybody: the game goes on without a file that does not come, and only says so in the console.
@@ -55,12 +55,14 @@ async function open(browser) {
     const { ctx, errors } = window.__game, { yards, gardens, yardRocks, graves, landmarkBuildings, landmarkBuildingsTriangles, landmarkBuildingsFetched, easternEstates, easternEstatesFetched, buildings, doorsteps, balconies, houseKit, litFacades, cityFetched, farYards, farYardsFetched } = ctx.stats;
     // Also what the work might do besides returning something, which a file would not do: things to bump into, and new properties of ctx.
     const solid = ctx.yardRocks.filter(({ x, z }) => ctx.blockedAt(x, z)).length, posts = ctx.posts.map(({ kind, items }) => `${kind} ${items.length}`).sort();
-    return { kept: window.__kept, errors, stock: ctx.stats.perf?.stock, fetched: { houses: landmarkBuildingsFetched, estates: easternEstatesFetched, city: cityFetched, 'far-yards': farYardsFetched }, counts: JSON.stringify({ yards, gardens, yardRocks, graves, landmarkBuildings, easternEstates, buildings, doorsteps, balconies, houseKit, litFacades, farYards, farContainers: ctx.farContainers?.length, doors: (await ctx.farEntrances)?.length, landmarkBuildingsTriangles: Math.round(landmarkBuildingsTriangles), solid, posts, ctx: Object.keys(ctx).sort() }) };
+    return { kept: window.__kept, errors, fetched: { houses: landmarkBuildingsFetched, estates: easternEstatesFetched, city: cityFetched, 'far-yards': farYardsFetched }, counts: JSON.stringify({ yards, gardens, yardRocks, graves, landmarkBuildings, easternEstates, buildings, doorsteps, balconies, houseKit, litFacades, farYards, farContainers: ctx.farContainers?.length, doors: (await ctx.farEntrances)?.length, landmarkBuildingsTriangles: Math.round(landmarkBuildingsTriangles), solid, posts, ctx: Object.keys(ctx).sort() }) };
   });
-  if (found.stock) console.log(`${found.stock} squares of ground and streets can leave memory`);
   console.log(`${quality}: ready after ${((Date.now() - t) / 1000).toFixed(0)} s, ${Object.keys(found.kept).length} worked out in the browser`);
   const late = new Promise((_, reject) => { setTimeout(reject, HOUSES_MS, new Error(`no answer in ${HOUSES_MS / 1000} s`)).unref(); });
-  found.houses = await Promise.race([keptHouses(page), late]).catch((err) => {
+  // Ground and streets (src/core/stock.js) the second time: only what came out the same both times will in other browsers. The first time houses and yards without files of their own would be among them.
+  if (!marks) found.marks = await page.evaluate(() => window.__stockMarks?.() ?? []);
+  found.houses = await Promise.race([keptHouses(page, marks ?? []), late]).catch((err) => {
+    if (marks) { warn('Ground and streets stay in memory', err); return []; }
     without = true;
     warn('Finished houses missing, every browser models them itself', err);
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'houses=failure\n'); // ci.yml writes it down
@@ -70,23 +72,27 @@ async function open(browser) {
   return found;
 }
 
+/** What the browser fetches only when somebody is near. */
+function keepNear(houses) {
+  for (const [group, { files, near, always }] of Object.entries(keepPieces(dir, quality, houses))) console.log(`${group}, ${files} files: ${(near / 1e6).toFixed(1)} MB to download in all, each when somebody is near, and ${(always / 1e6).toFixed(1)} MB for everybody`);
+}
+
 try {
   const before = await city();
   if (!Object.keys(before.kept).length) throw new Error('nothing was worked out');
   keepBaked(dir, before.kept);
   for (const [file, text] of Object.entries(before.kept)) console.log(`${file}: ${(text.length / 1e6).toFixed(1)} MB, ${(gzipSync(text).length / 1e6).toFixed(2)} MB to download`);
-  if (before.houses.length) {
-    for (const [group, { files, near, always }] of Object.entries(keepPieces(dir, quality, before.houses))) console.log(`${group}, ${files} files: ${(near / 1e6).toFixed(1)} MB to download in all, each when somebody is near, and ${(always / 1e6).toFixed(1)} MB for everybody`);
-  }
-  const after = await city();
+  if (before.houses.length) keepNear(before.houses);
+  const after = await city(before.marks);
   if (Object.keys(after.kept).length) throw new Error(`worked out only the second time, or not read from the file: ${Object.keys(after.kept)}`);
   for (const [group, used] of Object.entries(after.fetched)) {
     const finished = before.houses.filter((h) => h.group === group && (group === 'houses' || h.file)).length; // what is common to all squares has no file of its own
     if (finished && used !== finished) throw new Error(`${finished} ${group} are finished, and the game used ${used}`);
   }
-  const squares = before.houses.filter((h) => h.group === 'stock').length;
-  if (squares && !(after.stock > squares / 2)) warn('Ground and streets stay in memory', new Error(`of ${squares} squares the second time only ${after.stock ?? 0} were the same`));
   if (after.counts !== before.counts) throw new Error(`another city came out: ${differences(JSON.parse(before.counts), JSON.parse(after.counts)).join('; ')}`);
+  const stock = after.houses.filter((h) => h.group === 'stock');
+  if (stock.length) keepNear(stock);
+  else if (before.marks.length) warn('Ground and streets stay in memory', new Error(`none of ${before.marks.length} shapes came out the same the second time`));
 } catch (err) {
   warn('Not baked, the city takes longer to load', err);
   process.exitCode = 1;

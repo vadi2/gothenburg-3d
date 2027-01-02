@@ -19,10 +19,10 @@ export function keepBaked(dir, kept) {
 }
 
 /** The same for finished houses (src/core/near-pieces.js). houses: [{ group, file, about }], as core/worker-landmarks.js and keepTiles() pack them. Writes one file for each house, and for each group
- * one about all of it, named in <meta name="pieces">. Returns { group: { files, near, always } }: how many files, their bytes, and those of the one that everybody fetches. */
+ * one about all of it, named in <meta name="pieces"> besides those that are there. Returns { group: { files, near, always } }: how many files, their bytes, and those of the one that everybody fetches. */
 export function keepPieces(dir, quality, houses) {
-  const page = `${dir}/index.html`, html = readFileSync(page, 'utf8');
-  const names = [], sizes = {};
+  const page = `${dir}/index.html`, html = readFileSync(page, 'utf8'), had = /<meta name="pieces" content="([^"]*)" \/>\n\s*/.exec(html);
+  const names = had ? had[1].split(' ') : [], sizes = {};
   for (const [group, own] of Map.groupBy(houses, (h) => h.group)) {
     const size = sizes[group] = { files: 0, near: 0, always: 0 };
     mkdirSync(`${dir}/baked/${group}`, { recursive: true });
@@ -34,16 +34,17 @@ export function keepPieces(dir, quality, houses) {
     writeFileSync(`${dir}/baked/${name}.bin`, all); names.push(name);
     size.always = all.length;
   }
-  writeFileSync(page, html.replace('<meta name="viewport"', `<meta name="pieces" content="${names.join(' ')}" />\n  <meta name="viewport"`));
+  writeFileSync(page, html.replace(had?.[0] ?? '', '').replace('<meta name="viewport"', `<meta name="pieces" content="${names.join(' ')}" />\n  <meta name="viewport"`));
   return sizes;
 }
 
-/** Before the game opens in `page` (Playwright): it shall keep its finished houses. Once it is ready keptHouses() gives them, for keepPieces(). */
+/** Before the game opens in `page` (Playwright): it shall keep its finished houses. Once it is ready keptHouses() gives them, for keepPieces(), and ground and streets (src/core/stock.js) with them:
+ * all, or those with one of these marks. */
 export const keepHouses = (page) => page.addInitScript(() => { const houses = window.__houses = []; window.__keepHouse = (house) => houses.push(house); });
-export async function keptHouses(page) {
-  await page.evaluate(async () => { // src/core/stock.js. Without it ground and streets stay in memory, and the houses are kept all the same
-    try { await window.__keepStock?.(); } catch (err) { window.__houses = window.__houses.filter((h) => h.group !== 'stock'); return err.message; }
-  }).then((fault) => { if (fault) console.error(`no files of ground and streets: ${fault}`); });
+export async function keptHouses(page, marks) {
+  await page.evaluate(async (marks) => { // without them ground and streets stay in memory, and the houses are kept all the same
+    try { await window.__keepStock?.(marks); } catch (err) { window.__houses = window.__houses.filter((h) => h.group !== 'stock'); return err.message; }
+  }, marks).then((fault) => { if (fault) console.error(`no files of ground and streets: ${fault}`); });
   const count = await page.evaluate(() => window.__houses?.length ?? 0), houses = [];
   while (houses.length < count) { // some at a time: all of them are 50 MB
     const some = await page.evaluate(async (from) => {

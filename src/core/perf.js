@@ -27,7 +27,7 @@ import { MOVING_LAYER, SHADOW_LAYER, apparentSize, canCompact, compactInstances 
 import { isIn, skipHidden } from './skip-hidden.js';
 import { joinWhenRead, splitTiles } from './tile-split.js';
 import { createSharpness } from './sharpness.js';
-import { GAP, keepStock, takeStock } from './stock.js';
+import { GAP, keepStock, stockMarks, takeStock } from './stock.js';
 import { depthFirst } from './depth-first.js';
 import { FAR, coarse } from './far-models.js';
 import { LINGER, hasPieces, late, nextArrived, piecesOf, someArrived, unanswered } from './near-pieces.js';
@@ -103,13 +103,16 @@ export function optimiseScene(ctx, warm) {
   }
   const near = new Set(); // objects that have come into reach, and may be drawn any moment: unfolded in spare time, before that
   let standing = false, preparing = false, idle = 0; // the start is over; a landing is being prepared; frames of the start without anything to fold
-  const keeping = !!globalThis.__keepHouse && !hasPieces('stock'), stocked = hasPieces('stock') || keeping; // __keepHouse: the site is being published. The second time there are files
+  const keeping = !!globalThis.__keepHouse && !hasPieces('stock'), stocked = hasPieces('stock') || keeping; // __keepHouse: the site is being published
   const once = renderer.isWebGLRenderer ? oneCopy(renderer.getContext(), stocked) : null; // our WebGPU renderer reads the arrays, for its rays
   if (once) ctx.whenBuilt(() => { for (const { mesh } of tiled) delete mesh.geometry.userData.tiles; once.again(); }); // the squares have the lists themselves
   let stock = null; // generator: looks for what has a file
   const pieces = []; // what it found
   if (once && stocked && !keeping) piecesOf('stock').then((files) => { if (files.size) stock = takeStock(scene, culled, once.sign, files, (piece) => { stats.stock = pieces.push(piece); }); });
-  if (keeping) globalThis.__keepStock = () => keepStock(scene, culled, once.sign);
+  if (keeping) {
+    globalThis.__stockMarks = () => stockMarks(scene, culled, once.sign);
+    globalThis.__keepStock = (marks) => keepStock(scene, culled, once.sign, marks);
+  }
   /** See slim-instances.js. */
   const slim = (mesh) => { const rows = slimInstances(mesh); stats.slimmed += rows.saved; return rows; };
   const slimIfStill = (mesh) => { if (once && ctx.loading.active && mesh.isInstancedMesh && mesh.frustumCulled && isStatic(mesh)) slim(mesh); }; // what is never culled is refilled round the rider

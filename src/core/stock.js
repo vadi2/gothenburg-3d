@@ -53,9 +53,13 @@ function* shapes(scene, culled, sign) {
   }
 }
 
-/** For bake.mjs: hands on all of them as files, each with the shapes of a square. */
-export async function keepStock(scene, culled, sign) {
-  const squares = Map.groupBy([...shapes(scene, culled, sign)].filter(Boolean), ({ entry: { sphere: { center: { x, z } }, maxDist } }) => `${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}${maxDist < CLOSE ? ' close' : ''}`);
+/** For bake.mjs: the marks of all of them. */
+export const stockMarks = (scene, culled, sign) => [...shapes(scene, culled, sign)].flatMap((found) => found?.mark ?? []);
+
+/** For bake.mjs: hands them on as files, each with the shapes of a square. marks: only those. */
+export async function keepStock(scene, culled, sign, marks) {
+  const wanted = marks && new Set(marks), found = [...shapes(scene, culled, sign)].filter((one) => one && (!wanted || wanted.has(one.mark)));
+  const squares = Map.groupBy(found, ({ entry: { sphere: { center: { x, z } }, maxDist } }) => `${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}${maxDist < CLOSE ? ' close' : ''}`);
   for (const [key, list] of squares) {
     const plain = list.map(({ entry: { object: { geometry: { attributes, index } } } }) => ({
       attributes: Object.fromEntries(Object.entries(attributes).map(([name, a]) => [name, { ...fromAttribute(a), steps: STEPS }])), index: index?.array ?? null,
