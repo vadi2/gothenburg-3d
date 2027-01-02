@@ -17,8 +17,8 @@ function crown([ax, az], [bx, bz], [cx, cz], skin) {
   return { at: [...at(ends, RIM), ...at(L - ends, RIM), ...at(L - ends, W - RIM), ...at(ends, W - RIM)], skin, walls: 0.62, rise: 2.3, hip: HIP / 2 };
 }
 const RED = 'redTile', TAN = 'tanTile';
-const SLABS = [
-  [[-2583.1, -5171.2], [-2604, -5119.3], [-2618.9, -5125.3], RED], [[-2787.3, -5093.2], [-2766.3, -5144.9], [-2751.4, -5138.9], RED], [[-2654.3, -5117], [-2675.2, -5065.1], [-2690, -5071.1], RED],
+const SLABS = [ // the first one goes on beyond the edge of the map: its roof ends before that, and the last entry is the middle of the whole house
+  [[-2593.3, -5146], [-2604, -5119.3], [-2618.9, -5125.3], RED, [-2601, -5148.3]], [[-2787.3, -5093.2], [-2766.3, -5144.9], [-2751.4, -5138.9], RED], [[-2654.3, -5117], [-2675.2, -5065.1], [-2690, -5071.1], RED],
   [[-2791.1, -5069.8], [-2812.1, -5018], [-2827, -5024.1], RED], [[-2695, -5057.9], [-2715.8, -5006.1], [-2730.8, -5012.1], RED], [[-2874.4, -4965], [-2853.4, -5016.8], [-2838.6, -5010.8], RED],
   [[-2767.1, -4951.3], [-2746.3, -5003.2], [-2731.3, -4997.2], RED], [[-2842.5, -4921.7], [-2821.6, -4973.5], [-2806.8, -4967.5], RED], [[-2807, -4887.4], [-2786.1, -4939.3], [-2771.3, -4933.3], RED],
   [[-2732.3, -4907.7], [-2753.2, -4856], [-2767.9, -4861.9], RED], [[-2719.5, -4858.5], [-2698.6, -4912.1], [-2683.4, -4906.1], TAN], [[-2668.6, -4855.6], [-2647.8, -4909.3], [-2632.5, -4903.4], TAN],
@@ -45,7 +45,7 @@ export const LOOKS = {
 
 const middle = ([a, b, c], i) => (a[i] + c[i]) / 2;
 const HOUSES = [
-  ...SLABS.map((s, i) => [middle(s, 0), middle(s, 1), `grinneSlab${i}`]),
+  ...SLABS.map((s, i) => [...(s[4] ?? [middle(s, 0), middle(s, 1)]), `grinneSlab${i}`]),
   ...COURTS.map(([x, z], i) => [x, z, `grinneCourt${i}`]), ...SHEDS.map(([x, z], i) => [x, z, `grinneShed${i}`]),
   [-2983.9, -5074.7, 'grinnePoint'], [-2952.8, -5112.4, 'grinnePoint'], [-2908.5, -5113.6, 'grinnePoint'], [-3022.8, -5057.7, 'grinnePoint'], [-2972.7, -5037.7, 'grinnePoint'], [-2928.5, -5078.6, 'grinneDeck'],
   [-3152.8, -4640.6, 'grinneIce'], [-3128.1, -4647.7, 'grinneIceSide'], [-3124.3, -4665.7, 'grinneIceSide'], [-2807.5, -4720.6, 'grinneSchool'], [-2770.8, -4724.0, 'grinneSchoolSolar'],
