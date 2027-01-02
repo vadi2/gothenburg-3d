@@ -15,7 +15,7 @@ try { pw = await import('playwright'); } catch { pw = createRequire(execSync('np
 const [dir, quality = 'standard'] = process.argv.slice(2), had = /<meta name="baked" content="([^"]*)"/.exec(readFileSync(`${dir}/index.html`, 'utf8'));
 if (had?.[1].includes(`.${quality}.`)) throw new Error(`${dir} has ${quality} already`);
 const server = await preview({ build: { outDir: dir }, preview: { port: 0 }, logLevel: 'error' }), url = server.resolvedUrls.local[0];
-const HOUSES_MS = 180_000; // for taking the finished houses out of the page: 2 s here, once it has stopped drawing
+const HOUSES_MS = 240_000; // for taking the finished houses, ground and streets out of the page: less than a minute here, once it has stopped drawing
 let without = false; // the houses could not be had: everything else is kept all the same
 
 function warn(title, err) {
@@ -84,6 +84,8 @@ try {
     const finished = before.houses.filter((h) => h.group === group && (group === 'houses' || h.file)).length; // what is common to all squares has no file of its own
     if (finished && used !== finished) throw new Error(`${finished} ${group} are finished, and the game used ${used}`);
   }
+  const squares = before.houses.filter((h) => h.group === 'stock').length;
+  if (squares && !(after.stock > squares / 2)) warn('Ground and streets stay in memory', new Error(`of ${squares} squares the second time only ${after.stock ?? 0} were the same`));
   if (after.counts !== before.counts) throw new Error(`another city came out: ${differences(JSON.parse(before.counts), JSON.parse(after.counts)).join('; ')}`);
 } catch (err) {
   warn('Not baked, the city takes longer to load', err);

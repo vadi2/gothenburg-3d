@@ -41,12 +41,20 @@ function nearest(list) {
   return [list.splice(i, 1)[0], away[i]];
 }
 
+let failing = 0; // since when nothing comes any more, or 0
+/** ms for which every file has failed. 0: they come, or nobody asked. */
+export const unanswered = () => failing && performance.now() - failing;
+
 let busy = 0;
 const queue = []; // { far: how far away the house is now, goes: from where on nobody wants it any more, start }
 /** read() for a house, when it is its turn: the nearest comes first, also of those that are asked for in the same frame. null: the rider has gone elsewhere meanwhile. */
 async function readInTurn(file, { far, goes }) {
   if (!await new Promise((start) => { queue.push({ far, goes, start }); queueMicrotask(next); })) return null;
-  try { return await read(file); } finally { busy--; next(); }
+  try {
+    const found = await read(file);
+    failing = 0;
+    return found;
+  } catch (err) { failing ||= performance.now(); throw err; } finally { busy--; next(); }
 }
 function next() {
   while (busy < AT_ONCE && queue.length) {
@@ -78,7 +86,7 @@ export async function piecesOf(group) {
   groups.delete(group); // or its numbers stay in memory
   return new Map(found?.houses.map((h) => [h.i, h]));
 }
-/** Are there files for it? */
+/** Does the page name files for it? Ask before piecesOf(), which takes them. */
 export const hasPieces = (group) => groups.has(group);
 
 /** { attributes, index, sphere } -> geometry */
@@ -143,7 +151,7 @@ export function createPiece(group, file, parts, remake) {
     },
     /** Puts what has arrived into the geometries. */
     arrive() {
-      put(parts[0].slot === undefined ? piece.shapes : parts.map(({ slot }) => piece.shapes[slot]));
+      put(parts.map(({ slot }, k) => piece.shapes[slot ?? k]));
       piece.shapes = null; piece.here = true; coming = false;
       late.delete(piece);
     },

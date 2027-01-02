@@ -27,10 +27,10 @@ import { MOVING_LAYER, SHADOW_LAYER, apparentSize, canCompact, compactInstances 
 import { isIn, skipHidden } from './skip-hidden.js';
 import { joinWhenRead, splitTiles } from './tile-split.js';
 import { createSharpness } from './sharpness.js';
-import { GAP, keepStock, stockFiles, takeStock } from './stock.js';
+import { GAP, keepStock, takeStock } from './stock.js';
 import { depthFirst } from './depth-first.js';
 import { FAR, coarse } from './far-models.js';
-import { LINGER, hasPieces, late, nextArrived, someArrived } from './near-pieces.js';
+import { LINGER, hasPieces, late, nextArrived, piecesOf, someArrived, unanswered } from './near-pieces.js';
 import { oneCopy } from './one-copy.js';
 import { packed, shared, toAttribute } from './pack-geometry.js';
 import { CODED, LAID } from './ribbons.js';
@@ -103,12 +103,12 @@ export function optimiseScene(ctx, warm) {
   }
   const near = new Set(); // objects that have come into reach, and may be drawn any moment: unfolded in spare time, before that
   let standing = false, preparing = false, idle = 0; // the start is over; a landing is being prepared; frames of the start without anything to fold
-  const keeping = !!globalThis.__keepHouse, stocked = hasPieces('stock') || keeping; // __keepHouse: the site is being published
+  const keeping = !!globalThis.__keepHouse && !hasPieces('stock'), stocked = hasPieces('stock') || keeping; // __keepHouse: the site is being published. The second time there are files
   const once = renderer.isWebGLRenderer ? oneCopy(renderer.getContext(), stocked) : null; // our WebGPU renderer reads the arrays, for its rays
   if (once) ctx.whenBuilt(() => { for (const { mesh } of tiled) delete mesh.geometry.userData.tiles; once.again(); }); // the squares have the lists themselves
   let stock = null; // generator: looks for what has a file
   const pieces = []; // what it found
-  if (once && stocked && !keeping) stockFiles().then((files) => { if (files.size) stock = takeStock(scene, culled, once.sign, files, (piece) => { stats.stock = pieces.push(piece); }); });
+  if (once && stocked && !keeping) piecesOf('stock').then((files) => { if (files.size) stock = takeStock(scene, culled, once.sign, files, (piece) => { stats.stock = pieces.push(piece); }); });
   if (keeping) globalThis.__keepStock = () => keepStock(scene, culled, once.sign);
   /** See slim-instances.js. */
   const slim = (mesh) => { const rows = slimInstances(mesh); stats.slimmed += rows.saved; return rows; };
@@ -270,7 +270,7 @@ export function optimiseScene(ctx, warm) {
     c.until = travelled + Math.min(Math.abs(away - from), Math.abs(away - to)); // before that it cannot change
     if (c.leads) {
       const comes = to + piece.ahead, goes = comes + LINGER, far = () => awayFrom(c, piece.sphere ?? c.sphere), all = far(); // of several meshes in a square another one may be nearer
-      const stays = piece.here && all > goes && (ctx.mode === 'landing' || ctx.loading.active); // the camera was at the place already and comes back to where it was: what one sees from there stays
+      const stays = piece.here && all > goes && (ctx.mode === 'landing' || ctx.loading.active || piece.stock && (unanswered() || !navigator.onLine)); // nobody can make the ground again without its file. And the camera was at the place already and comes back to where it was: what one sees from there stays
       if (all < comes) piece.want({ far, goes, skipped: () => { c.until = 0; } }); else if (all > goes && !stays) piece.drop(once.forget);
       if (piece.bare && !piece.here && all < to) late.add(piece); else late.delete(piece);
       c.until = stays ? travelled : Math.min(c.until, travelled + Math.min(Math.abs(all - comes), Math.abs(all - goes)));
@@ -295,8 +295,8 @@ export function optimiseScene(ctx, warm) {
     for (const c of piece.entries) place(c, reach); // only this one: looking through the whole city for every house that comes made the first seconds after a landing stutter
     return !ctx.loading.active || !someArrived(); // one a frame, as the graphics card gets all of it in the next picture; behind the loading screen as many as there is time for
   }
-  /** Is anything of stock.js missing close to the rider? */
-  ctx.gaps = () => pieces.some(({ here, sphere, entries: [c] }) => !here && c && awayFrom(c, sphere) < Math.min(GAP, c.maxDist));
+  /** Is anything of stock.js missing close to the rider, and worth waiting for? */
+  ctx.gaps = () => unanswered() < 10_000 && pieces.some(({ here, sphere, entries: [c] }) => !here && c && awayFrom(c, sphere) < Math.min(GAP, c.maxDist));
   const cull = () => {
     const fog = fogLimit(scene.fog), way = camera.position.distanceTo(last), moved = way >= 5;
     if (fog === lastFog && !moved) return;

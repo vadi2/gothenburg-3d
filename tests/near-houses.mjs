@@ -29,7 +29,7 @@ let count, modelled;
   const { page, errors } = await open(QUERY, keepHouses);
   await gameReady(page);
   modelled = await houses(page);
-  const kept = await keptHouses(page);
+  const kept = (await keptHouses(page)).filter((h) => h.group === 'houses');
   count = kept.length;
   copyFileSync('dist/index.html', join(site, 'index.html'));
   keepPieces(site, 'standard', kept);

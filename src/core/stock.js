@@ -1,9 +1,9 @@
-// Shapes of any feature that are in memory only while the rider is near: ground, streets, kerbs, rails, works. Nobody has to do anything for it. When the site is published, scripts/bake.mjs has every shape that
-// perf.js watches written down by the square, each under its mark, a number for its content. The browser builds the city as ever, and what has the same mark it need not keep: it lets go of that, in the tab and on the
+// Shapes of any feature that are in memory only while the rider is near: ground, streets, kerbs, rails, works. Nobody has to do anything for it. When the site is published, scripts/bake.mjs has the shapes that
+// perf.js watches and that could go, see shapes(), written down by the square, each under its mark, a number for its content. The browser builds the city as ever, and what has the same mark it need not keep: it lets go of that, in the tab and on the
 // graphics card, and fetches it back when the rider comes near (near-pieces.js). What has no file, or another mark because this browser calculates differently, stays as it is.
 // Places come back to half a millimetre, everything else bit for bit.
 import * as THREE from 'three';
-import { createPiece, piecesOf, stub } from './near-pieces.js';
+import { createPiece, stub } from './near-pieces.js';
 import { fromAttribute } from './pack-geometry.js';
 import { zipped } from './pieces.js';
 
@@ -55,13 +55,7 @@ function* shapes(scene, culled, sign) {
 
 /** For bake.mjs: hands on all of them as files, each with the shapes of a square. */
 export async function keepStock(scene, culled, sign) {
-  const squares = new Map();
-  for (const found of shapes(scene, culled, sign)) {
-    if (!found) continue;
-    const { sphere: { center: { x, z } }, maxDist } = found.entry, key = `${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}${maxDist < CLOSE ? ' close' : ''}`;
-    if (!squares.has(key)) squares.set(key, []);
-    squares.get(key).push(found);
-  }
+  const squares = Map.groupBy([...shapes(scene, culled, sign)].filter(Boolean), ({ entry: { sphere: { center: { x, z } }, maxDist } }) => `${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}${maxDist < CLOSE ? ' close' : ''}`);
   for (const [key, list] of squares) {
     const plain = list.map(({ entry: { object: { geometry: { attributes, index } } } }) => ({
       attributes: Object.fromEntries(Object.entries(attributes).map(([name, a]) => [name, { ...fromAttribute(a), steps: STEPS }])), index: index?.array ?? null,
@@ -93,6 +87,3 @@ export function* takeStock(scene, culled, sign, files, onPiece) {
     yield;
   }
 }
-
-/** Promise of what takeStock() needs: the files of the squares. */
-export const stockFiles = () => piecesOf(GROUP);
