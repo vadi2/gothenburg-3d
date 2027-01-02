@@ -3,7 +3,7 @@
 import { disc } from '../brunnsbo-towers.js';
 import { tennis, WHITE } from '../court-lines.js';
 import { between, wall } from '../full-yards.js';
-import { bench, boards, round, table } from '../yard-things.js';
+import { bench, boards, round, table, turned } from '../yard-things.js';
 
 const SAND = '#c9b08c', PINK = '#a08c84', FRESH = '#55585c', RED = '#8a4a40', WOOD = '#a88a63', POST = '#8b9095', WIRE = '#8f9496', PALE = '#d8d8d0';
 
@@ -11,7 +11,7 @@ const SAND = '#c9b08c', PINK = '#a08c84', FRESH = '#55585c', RED = '#8a4a40', WO
 const lamp = (x, z) => [[x, z, 0.14, 0.14, 5, 0, POST], [x, z, 0.7, 0.3, 0.12, 0, POST, 5]];
 /** A white arrow on the ground, `long` m, from its foot towards `turn`. */
 const arrow = (x, z, turn, long = 5) => {
-  const a = (turn * Math.PI) / 180, at = (u, v) => [x + u * Math.cos(a) + v * Math.sin(a), z - u * Math.sin(a) + v * Math.cos(a)];
+  const at = turned(x, z, turn);
   return [WHITE, [at(0, -0.1), at(long - 1.6, -0.1), at(long - 1.6, -0.35), at(long, 0), at(long - 1.6, 0.35), at(long - 1.6, 0.1), at(0, 0.1)]];
 };
 
@@ -76,13 +76,13 @@ export const BLOCKS = [
   ...round(1603.5, -4861.5, 4.6, 2.5, '#b9a68c'), ...round(1603.5, -4861.5, 5.1, 0.3, PALE).map((b) => [...b, 2.5]), [1594, -4865, 4, 4, 2.4, 10, '#4a4e50'], ...table(1580.5, -4868.5, 10, WOOD), ...table(1628, -4877, 10, WOOD),
   // The worn yard: its green shed
   [1482, -4796, 7.8, 2.8, 2.5, 50, '#56705c'], [1482, -4796, 8.2, 3.2, 0.12, 50, '#45594b', 2.5],
-  // The lorries' ground: pale rings of concrete between the lanes and thin posts, whatever they are for; the island; the long box by the western edge; the eastern fence
+  // The lorries' ground: pale rings of concrete between the lanes and thin posts, for charging lorries as it seems; the island; the long box by the western edge; the eastern fence
   ...[[1696, -4132.5, 1712.4, -4129.6], [1695.2, -4127, 1711.4, -4124.2], [1694, -4119.6, 1710.2, -4117]].flatMap((line) => between(...line, 4)).flatMap(([x, z]) => round(x, z, 0.8, 1, PALE)),
   ...between(1694.4, -4123.2, 1710.8, -4120.4, 4).map(([x, z]) => [x, z, 0.25, 0.25, 2.6, 0, PALE]), ...between(1695.4, -4134.2, 1711.8, -4131.4, 4).map(([x, z]) => [x, z, 0.1, 0.1, 2.6, 0, POST]),
   ...boards(PALE, 0.14, 0.15, [[1720.2, -4139], [1716.4, -4117.4], [1717.2, -4117.2], [1721, -4138.8], [1720.2, -4139]]), [1688.4, -4140.4, 6.8, 2.3, 2.4, 82, '#d9d6c4'], ...wall([[1728, -4146], [1728.4, -4133], [1734.4, -4121], [1732.4, -4100]], 2, 0.05, WIRE),
   // South of it, round the floors of the works that is gone: a fence one can't see through, and beams in red lead
   ...wall([[1404.6, -4001.6], [1425.6, -4078.6], [1453, -4074]], 2, 0.1, '#3f4447'), ...[0, 1, 2].map((k) => [1369.6, -4011.6 + k * 1.5, 6, 0.5, 0.5, -6, '#b9692f']),
-  // The quay: the white van behind the hall, and the red trailer
+  // The quay: the red trailer
   [2018.5, -4943, 8, 2.4, 2.4, -76, '#8c3a30', 0.9], [2018.5, -4943, 7, 1.9, 0.9, -76, '#33363a'],
 ];
 

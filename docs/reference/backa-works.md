@@ -42,4 +42,4 @@ From the same photo and base map, with the same caveat: no photo from the street
 **Not in the game:** the walls between the terraces' gardens, lorries with a cab, the machines for hire.
 
 ## The yard of the containers (1885, -2832), January 2027
-Grey gravel and asphalt with a red patch in the middle; two rows of long containers, a row of short white ones, timber, a tent. Off the photo of 2025; heights and how many lie on each other are guesses.
+Grey gravel and asphalt with a red patch at its western end; two rows of long containers, a row of short white ones, timber, a tent. Off the photo of 2025; heights and how many lie on each other are guesses.

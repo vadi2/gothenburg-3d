@@ -6,7 +6,7 @@ export const boards = (colour, tall, thick, line) => line.slice(1).map(([x, z], 
   return [(x + u) / 2, (z + w) / 2, Math.hypot(x - u, z - w), thick, tall, (Math.atan2(w - z, x - u) * 180) / Math.PI, colour];
 });
 /** From metres along and across a thing that stands at x, z, turned like a block, to its place. */
-const turned = (x, z, turn) => {
+export const turned = (x, z, turn) => {
   const a = (turn * Math.PI) / 180;
   return (u, v) => [x + u * Math.cos(a) + v * Math.sin(a), z - u * Math.sin(a) + v * Math.cos(a)];
 };

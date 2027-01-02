@@ -1,5 +1,5 @@
 // The shore of the river north of Marieholm (T74): the basin with floating houses and ships by the long hall, (1550, -2940), the wooden quay before the open containers, (1930, -3240), and the reeds by the hire yard, (1995, -4030).
-// Places, sizes and colours off the city's aerial photo of 2025 (CC0), m, x east and z south; heights, and what walls and decks look like from the side, are a guess. src/yards/far.js says what is read here. docs/reference/marieholm.md.
+// Places, sizes and colours off the city's aerial photo of 2025 (CC0), m, x east and z south; the floating things lie up to 6 m further out than there, as the game's quay does; heights, and what walls and decks look like from the side, are a guess. src/yards/far.js says what is read here. docs/reference/marieholm.md.
 import { way } from '../far-yards-plan.js';
 import { beam, between, heading, wall } from '../full-yards.js';
 
@@ -28,25 +28,26 @@ const house = (line, wide, ...cabins) => [...float(line, wide), ...cabins.flatMa
 /** A small boat, its bow at the second end. */
 const boat = (line, wide, colour = WHITE) => [...hull(line, wide, 0.7, colour, '#a9a397'), ...cabin(line, [-0.6, 1, -wide * 0.3, wide * 0.3], 0.7, 0.7, colour, colour, 0.02).filter((_, i) => i !== 1 && i !== 2)];
 
-const SHIP = [1630.4, -2920.4, 1596.4, -2930.6], BARGE = [1551.2, -2943.6, 1527, -2951.6];
+const SHIP = [1629.7, -2917.9, 1595.7, -2927.7], BARGE = [1550.1, -2940.1, 1525.7, -2946.9];
 /** The wooden quay: its edge by the river, from the north, and the one by the yard. */
-const EDGE = [[1949, -3295], [1935.6, -3256], [1918.3, -3204], [1911.8, -3184.4]], INNER = [[1957, -3292], [1943.9, -3253.4], [1926.8, -3202], [1919.6, -3182]];
+const EDGE = [[1944.8, -3283], [1935.6, -3256], [1918.3, -3204], [1911.8, -3184.4]], INNER = [[1945.8, -3283], [1953.6, -3282.6], [1943.9, -3253.4], [1926.8, -3202], [1919.6, -3182]];
+const QUAY = [...EDGE, ...[...INNER].reverse()];
 /** Water between the reeds, as the ditch runs: from the west. */
 const DITCH = [[1982, -4019], [1984.6, -4026], [1992, -4029.6], [2002, -4033], [2012, -4038.6], [2021, -4044.6], [2032, -4047.4], [2044, -4045.4], [2054, -4043]];
 
 export const BLOCKS = [
   // Floating houses from the west: a grey one, one with a pale roof over its middle, one with a raft for a terrace; then the long grey roof on a ship, the barge, the white house; two more round the corner of the quay
-  ...house([1478, -2958.6, 1490, -2955.2], 13, [[-5.6, 5.6, -6, 5.4], 3, WALLS, GREY]),
+  ...house([1477.3, -2956.1, 1489.3, -2952.7], 13, [[-5.6, 5.6, -6, 5.4], 3, WALLS, GREY]),
   ...house([1493.6, -2953.4, 1508, -2950], 9.4, [[-5.2, 6, -4.2, 2.2], 2.8, WALLS, SLATE], [[-1.8, 3.2, -4.3, 4.3], 3.4, '#c9c3ac', CREAM]), ...float([1508.4, -2949.6, 1512, -2948.8], 5),
-  ...house([1511.4, -2952.4, 1524.4, -2949], 8.6, [[-6, 6, -4, 3.4], 3, '#4f5558', SLATE]), ...float([1512.8, -2945.4, 1521.4, -2943.2], 4.6),
-  ...hull(BARGE, 7, 1.5, WHITE, GREY), ...cabin(BARGE, [-8.4, 7.4, -3, 3], 1.5, 2.6, GREY, SLATE), ...float([1537, -2940.4, 1544, -2938.8], 5.4),
-  ...house([1557.4, -2942.2, 1573, -2938.4], 4.6, [[-7.4, 2.4, -2, 2], 2.6, WALLS, '#c29a5c'], [[3.4, 7.2, -1.9, 1.9], 2.4, GREY, GREY]),
-  ...house([1576.4, -2933.6, 1594.4, -2929.2], 8.8, [[-8.4, 2, -3.9, 3.9], 4.2, '#d4d5cf', WHITE], [[4.4, 8.8, -1, 3.4], 2.6, '#d4d5cf', WHITE]),
-  ...house([1629.6, -2931.2, 1633.6, -2944], 5.6, [[-6.4, 6.4, -2.7, 2.7], 3, '#4f5558', '#4c5a6b']), ...house([1637.6, -2955, 1645, -2953], 8.4, [[-3.6, 3.6, -3, 4], 3, WALLS, GREY]),
+  ...house([1510.9, -2950.6, 1523.9, -2947.2], 8.6, [[-6, 6, -4, 3.4], 3, '#4f5558', SLATE]), ...float([1512.3, -2943.6, 1520.9, -2941.4], 4.6),
+  ...hull(BARGE, 7, 1.5, WHITE, GREY), ...cabin(BARGE, [-8.4, 7.4, -3, 3], 1.5, 2.6, GREY, SLATE), ...float([1535.9, -2936.4, 1542.9, -2934.8], 5.4),
+  ...house([1556.6, -2939.5, 1572.2, -2935.3], 4.6, [[-7.4, 2.4, -2, 2], 2.6, WALLS, '#c29a5c'], [[3.4, 7.2, -1.9, 1.9], 2.4, GREY, GREY]),
+  ...house([1575.9, -2932.1, 1593.9, -2927.3], 8.8, [[-8.4, 2, -3.9, 3.9], 4.2, '#d4d5cf', WHITE], [[4.4, 8.8, -1, 3.4], 2.6, '#d4d5cf', WHITE]),
+  ...house([1635.6, -2930.6, 1639.4, -2943.4], 5.6, [[-6.4, 6.4, -2.7, 2.7], 3, '#4f5558', '#4c5a6b']), ...house([1640.6, -2955, 1648, -2953], 8.4, [[-3.6, 3.6, -3, 4], 3, WALLS, GREY]),
   // The ship, its long house and the wheelhouse behind it; small boats
   ...hull(SHIP, 7.2, 2, HULL, GREEN), ...cabin(SHIP, [-3.6, 10.8, -2.7, 2.7], 2, 2.3, CREAM, CREAM), ...cabin(SHIP, [-6.8, -4, -2, 2], 2, 3.6, WHITE, GREY),
-  ...boat([1490.2, -2951.6, 1492.4, -2957], 2), ...boat([1500, -2945.4, 1495.6, -2946.6], 2, '#7a6f62'), ...boat([1524, -2946, 1525.2, -2949.8], 1.7), ...boat([1564, -2936.2, 1556.2, -2939], 2), ...boat([1621.6, -2928, 1617.6, -2929.4], 1.3, '#b8323a'),
-  ...[[1515, -2955.4, 1514.6, -2960], [1538, -2950.6, 1539, -2954], [1566, -2942.6, 1567, -2946], [1590, -2934.8, 1591, -2938.4]].map(([x0, z0, x1, z1]) => beam(x0, z0, x1, z1, 1.2, 0.1, DECK, -0.1)), // the ways on board
+  ...boat([1490.4, -2950, 1492, -2955.4], 2), ...boat([1500, -2945.4, 1495.6, -2946.6], 2, '#7a6f62'), ...boat([1524.6, -2939.6, 1526, -2943.4], 1.7), ...boat([1563.2, -2933, 1555.4, -2935.4], 2),
+  ...[[1483, -2960.2, 1482, -2964.6], [1514.6, -2953.6, 1514, -2956.4], [1538, -2947, 1537, -2950], [1565.6, -2939.4, 1565, -2942.4], [1585.8, -2934, 1585.2, -2936.6]].map(([x0, z0, x1, z1]) => beam(x0, z0, x1, z1, 1.2, 0.1, DECK, -0.1)), // the ways on board
   // The wooden quay: piles and a beam along its edge, the low wall behind it, a cabin boat, grey frames and blue boxes on the yard
   ...EDGE.slice(1).flatMap(([x1, z1], i) => { const [x0, z0] = EDGE[i]; return [beam(x0, z0, x1, z1, 0.35, 0.35, '#5f554a', 0.05), ...between(x0, z0, x1, z1, Math.round(Math.hypot(x1 - x0, z1 - z0) / 2.6)).map(([x, z]) => [x - 0.3, z + 0.1, 0.32, 0.32, 3.4, 18, '#5b5046', -3])]; }),
   ...wall(INNER.slice(1), 0.5, 0.25, '#a9a294'), ...boat([1934.6, -3260.4, 1937, -3268.6], 2.7),
@@ -55,14 +56,17 @@ export const BLOCKS = [
 ];
 
 export const COURTS = [
-  [DECK, [...EDGE, ...[...INNER].reverse()]],
+  [DECK, QUAY],
   ['#5a5644', way(6.5, DITCH)], ['#5a5644', way(4, [[1979, -4013], [1981, -4002], [1986, -3993], [1981, -3979]])],
 ];
 /** The joints between the planks' bays. */
 export const LINES = between(0, 0, 1, 0, 24).slice(1, -1).map(([t]) => {
   const on = (edge) => { const k = Math.min(edge.length - 2, Math.floor(t * 3)), f = t * 3 - k, [a, b] = [edge[k], edge[k + 1]]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
-  return ['#7a7168', way(0.14, [on(EDGE), on(INNER)])];
+  return ['#7a7168', way(0.14, [on(EDGE), on(INNER.slice(1))])];
 });
+
+/** Part of the quay lies over the water of the map. */
+export const QUAYS = [QUAY];
 
 /** Reeds and dry grass from the yards to the river. */
 export const MEADOWS = [[[1866, -4046], [1886, -4102], [1940, -4111], [2062, -4088], [2092, -4084], [2110, -4082], [2078, -4054], [2045, -3964], [2030, -3940], [2008, -3932], [1914, -3947], [1924, -4039], [1900, -4044]]];

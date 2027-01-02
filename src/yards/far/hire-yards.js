@@ -1,26 +1,25 @@
 // Three yards of hired machines and of pipes along the river north of Marieholm that lay empty: behind the hire firm's hall, (1700, -3190), round the lorries on the next plot, (1800, -3420), and the one by the wood, (2530, -4630).
-// What stands where, and its colours, off the city's aerial photo of 2025 (CC0); how high things are, and what the machines look like, is a guess (T74). m, x east and z south; src/yards/far.js says what is read here. docs/reference/marieholm.md.
+// What stands where, and its colours, off the city's aerial photo of 2025 (CC0); how high things are, and what the machines look like, is a guess (T74). m, x east and z south; src/yards/far.js says what is read here. docs/reference/exportgatan.md.
 import { beam, between, skip, wall } from '../full-yards.js';
 import { stack } from '../stacks.js';
+import { turned } from '../yard-things.js';
 
 const EARTH = '#9b8f83', GREY = '#7d7972', SAND = '#a89d8a', PINK = '#a08c84';
 const YELLOW = '#d9a92e', ORANGE = '#c8662c', RED = '#a8382f', BLUE = '#2f5f98', STEEL = '#8b9095', DARK = '#3a3d40', WHITE = '#dfe1df', TEAL = '#3f8584', WIRE = '#8f9496';
 const PLANKS = ['#a98d66', '#94795a', '#b89c74'], PIPES = ['#8f9498', '#7c8185', '#a3a8ab'], CAPS = ['#c9a53c', '#a98f4a', '#8f9498'], PACKS = ['#d7d9d6', '#b9bcb9', '#a98d66'];
 
-/** From metres along and across something at x, z that is turned like a block, to its place. */
-const around = (x, z, turn) => { const a = (turn * Math.PI) / 180; return (u, v) => [x + u * Math.cos(a) + v * Math.sin(a), z - u * Math.sin(a) + v * Math.cos(a)]; };
 /** A folded lift, 2.4 m long: wheels, body, and the arm over it. */
-const lift = (x, z, turn, colour) => { const at = around(x, z, turn); return [[x, z, 2.1, 1.3, 0.55, turn, DARK], [x, z, 2.4, 1.1, 0.75, turn, colour, 0.5], [...at(0.2, 0), 2.6, 0.3, 0.3, turn, colour, 1.45], [...at(-1, 0), 0.8, 1, 1, turn, colour, 1.15]]; };
+const lift = (x, z, turn, colour) => { const at = turned(x, z, turn); return [[x, z, 2.1, 1.3, 0.55, turn, DARK], [x, z, 2.4, 1.1, 0.75, turn, colour, 0.5], [...at(0.2, 0), 2.6, 0.3, 0.3, turn, colour, 1.45], [...at(-1, 0), 0.8, 1, 1, turn, colour, 1.15]]; };
 /** A digger, its arm towards `turn`: tracks, house, cab, and the arm down to the bucket. */
-const digger = (x, z, turn, colour) => { const at = around(x, z, turn); return [[x, z, 2.9, 2.2, 0.75, turn, DARK], [...at(-0.3, 0), 2.5, 2, 1, turn, colour, 0.75], [...at(0.3, -0.5), 1.2, 0.9, 1, turn, '#2c3236', 1.7], [...at(2.3, 0.3), 2.8, 0.35, 0.45, turn, colour, 1.6], [...at(3.6, 0.3), 0.35, 0.3, 1.5, turn, colour, 0.3], [...at(3.5, 0.3), 0.8, 0.9, 0.6, turn, DARK]]; };
+const digger = (x, z, turn, colour) => { const at = turned(x, z, turn); return [[x, z, 2.9, 2.2, 0.75, turn, DARK], [...at(-0.3, 0), 2.5, 2, 1, turn, colour, 0.75], [...at(0.3, -0.5), 1.2, 0.9, 1, turn, '#2c3236', 1.7], [...at(2.3, 0.3), 2.8, 0.35, 0.45, turn, colour, 1.6], [...at(3.6, 0.3), 0.35, 0.3, 1.5, turn, colour, 0.3], [...at(3.5, 0.3), 0.8, 0.9, 0.6, turn, DARK]]; };
 /** A dumper or a roller. */
-const dumper = (x, z, turn, colour) => { const at = around(x, z, turn); return [[x, z, 3.2, 1.7, 0.8, turn, DARK], [...at(0.7, 0), 1.7, 1.8, 0.8, turn, colour, 0.75], [...at(-0.9, 0), 1.3, 1.4, 0.7, turn, colour, 0.75], [...at(-0.8, 0), 0.9, 1.2, 0.9, turn, '#2c3236', 1.4]]; };
+const dumper = (x, z, turn, colour) => { const at = turned(x, z, turn); return [[x, z, 3.2, 1.7, 0.8, turn, DARK], [...at(0.7, 0), 1.7, 1.8, 0.8, turn, colour, 0.75], [...at(-0.9, 0), 1.3, 1.4, 0.7, turn, colour, 0.75], [...at(-0.8, 0), 0.9, 1.2, 0.9, turn, '#2c3236', 1.4]]; };
 /** `make` at `n` places from one to the other, with the colours in turn. */
 const row = (make, [x0, z0, x1, z1], n, turn, colours) => between(x0, z0, x1, z1, n).flatMap(([x, z], i) => make(x, z, turn, colours[i % colours.length]));
 /** Frames and boxes of iron, lower and higher by turns. */
 const crate = (x, z, turn, colour) => [[x, z, 2.2, 1.7, +(0.9 + 0.5 * Math.abs(Math.sin(x * 3.1 + z))).toFixed(2), turn, colour]];
 /** A lorry without a trailer. */
-const lorry = (x, z, turn, cab, body) => { const at = around(x, z, turn); return [[x, z, 8, 2, 0.95, turn, DARK], [...at(-1, 0), 6, 2.45, 1.1, turn, body, 0.95], [...at(3.2, 0), 2, 2.4, 2.1, turn, cab, 0.8]]; };
+const lorry = (x, z, turn, cab, body) => { const at = turned(x, z, turn); return [[x, z, 8, 2, 0.95, turn, DARK], [...at(-1, 0), 6, 2.45, 1.1, turn, body, 0.95], [...at(3.2, 0), 2, 2.4, 2.1, turn, cab, 0.8]]; };
 /** A lamp on its mast. */
 const mast = (x, z) => [[x, z, 0.2, 0.2, 9, 0, STEEL], [x, z, 1.2, 0.5, 0.15, 0, STEEL, 9]];
 /** A fence of wire. */
@@ -39,7 +38,7 @@ export const COURTS = [
 ];
 
 export const LINES = [[1774, -3447], [1773, -3440], [1780, -3435], [1780, -3426], [1778, -3418], [1776, -3411.5]].flatMap(([x, z]) => [-1.9, 1.9].map((aside) => { // the lorries' places
-  const at = around(x, z, -8), [a, b, c, d] = [at(-7.5, aside - 0.06), at(7.5, aside - 0.06), at(7.5, aside + 0.06), at(-7.5, aside + 0.06)];
+  const at = turned(x, z, -8), [a, b, c, d] = [at(-7.5, aside - 0.06), at(7.5, aside - 0.06), at(7.5, aside + 0.06), at(-7.5, aside + 0.06)];
   return ['#d5d6d0', [a, b, c, d]];
 }));
 
@@ -51,8 +50,8 @@ export const BLOCKS = [
   ...[0, 1, 2, 3, 4].flatMap((k) => row(crate, [1716.5 + k * 0.5, -3217.6 + k * 2, 1723.5 + k * 0.5, -3215.6 + k * 2], 4, -14, [[ORANGE, STEEL, YELLOW, DARK], [DARK, ORANGE, STEEL, DARK]][k % 2])),
   [1719.3, -3207.4, 3.4, 2.9, 2.5, -20, WHITE], [1716.2, -3194.5, 3, 2.9, 2.5, -14, '#cfd0c4'],
   ...row(crate, [1714.4, -3205.5, 1722.6, -3203.4], 4, -14, [STEEL, DARK, STEEL]), ...row(crate, [1714, -3202.8, 1722.6, -3200.8], 4, -14, [DARK, STEEL, STEEL]),
-  ...skip(1720.8, -3197.6, 70, RED, 5, 1.8, '#7c2c28'), ...skip(1722.6, -3197, 70, RED, 6, 1.5, '#7c2c28'), ...skip(1719, -3193, 70, RED, 4, 1.5, '#7c2c28'),
-  ...[[1712.8, -3189], [1715.4, -3190], [1718, -3191]].map(([x, z]) => [x, z, 5.8, 2.4, 2.4, 70, '#61727f']),
+  ...skip(1720.8, -3197.6, 70, RED, 5, 1.8, '#7c2c28'), ...skip(1722.6, -3197, 70, RED, 6, 1.5, '#7c2c28'), ...skip(1721.4, -3192.6, 70, RED, 4, 1.5, '#7c2c28'),
+  ...[[1712.8, -3189], [1715.4, -3190], [1717.6, -3190.8]].map(([x, z]) => [x, z, 5.8, 2.4, 2.4, 70, '#61727f']),
   ...[0, 1, 2, 3].flatMap((k) => row(crate, [1710.4 - k, -3185.4 + k * 2.5, 1717 - k * 1.2, -3183.8 + k * 2.5], 3, -14, k > 1 ? [DARK, STEEL, '#61727f'] : [STEEL, STEEL, DARK])),
   ...row(lift, [1707, -3174, 1713, -3172.4], 3, 75, [RED, YELLOW, RED]), ...row(crate, [1706, -3170.4, 1711.4, -3168.6], 3, 10, [YELLOW, STEEL, RED]),
   // ... and along the southern one
@@ -87,7 +86,7 @@ export const BLOCKS = [
 ];
 
 /** The staff's cars by the gate of the yard by the wood, and the white car behind the hire firm's hall. */
-export const KERBS = [[2500.6, -4585, 2507, -4565, 3, 100], [1695, -3208.5, 1698.6, -3207.8, 1, 100]];
+export const KERBS = [[2500.9, -4584, 2507, -4565, 3, 100], [1695, -3208.5, 1698.6, -3207.8, 1, 100]];
 
 /** Blasted stone along the bank of the second plot. */
 export const HEAPS = between(1839.6, -3450, 1817, -3387, 9).map(([x, z], k) => [x, z, 2.2, 1.2, 0.9, 70, k % 2 ? '#8d8a84' : '#a5a29b']);
