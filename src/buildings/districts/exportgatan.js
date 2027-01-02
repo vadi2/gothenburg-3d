@@ -20,6 +20,7 @@ const { LOOKS: OWN, named: HOUSES } = nameLooks('exportgatan', [
   office(1504, -4427, '#8f9599', '#7d8890', 1), office(1979, -3878, '#8d6a58', '#607078', 1, { brick: 1 }),
   // Under red sheet: two long sheds, the hall of the gas station for lorries, the front of a hall in the curve
   ridged(1615, -4428, RED, RED), hall(1602, -4400, RED, { noPlant: 1 }, '#b06a62'), ridged(1437, -4240, '#c8c4ba', RED, { pitch: 0.1 }), hall(1449, -3904, '#c8c4ba', { noPlant: 1 }, '#b56a55'),
+  ridged(1519.3, -3297.3, PALE, '#8d9ca6', { pitch: 0.3, plain: 1 }), // south of the area: a long shed beside the street; backa-works.js only has houses of buildings.json
   // A low brick house with a wing, and one by the river under brown sheet
   brick(1931, -4362, '#7a5148'), hall(1984, -3825, BRICK, { brick: 1, noPlant: 1 }, '#8a6a5e'),
   // White cloth over a frame
