@@ -30,6 +30,7 @@ The houses are in `public/data/far-houses.json` (`pipeline/far_houses.py`, area 
 
 - **The car park** (2974, -2995) has bays on both sides over its whole width, and **the playground** (2948, -2899) two beds of sand, swings, a climbing tower, benches and asphalt paths (`src/yards/far/outer-places.js`). Which thing to play on is which, the lamps and the shelter are guesses.
 
+- **The angled house (2755, -2650)**: the bright white of its north-east wing in the photo of 2025 is a tent over scaffolding, as it was being rebuilt. Its roof is dark here, as that of the other wing.
 
 ## Left
 - The cottages' porches; boards in the slate of the church (the walls are smooth).
