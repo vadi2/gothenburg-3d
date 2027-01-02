@@ -11,7 +11,7 @@ const flat = (walls, felt, more) => ({ style: LAMELLA, walls: [walls], roof: 'fl
 const works = (walls, felt, more) => ({ style: INDUSTRY, walls: [walls], roof: 'flat', felt, cap: felt, ...more });
 /** The football hall: its four corners, x and z, north-west first. The house in the data is the hall and the lower part that bends round its east side; how low that is comes from the shadow on it. */
 const ARENA = [-3475.4, 4808, -3360.8, 4781.4, -3342.9, 4859.4, -3458, 4886], LOW = 7.5, BANDS = 8;
-/** On the lower roof up to the hall's: a vault of long bands that rises 4 m, darker in the north, and one field of solar cells along its southern side. How much it rises is a guess. A little inside the walls of the hall, or the two would flicker. */
+/** On the lower roof up to the hall's: a vault of long bands that rises 4 m, a shade darker in the north, and one field of solar cells along its southern side. How much it rises is a guess. A little inside the walls of the hall, or the two would flicker. */
 const VAULT = (() => {
   const [ax, az, bx, bz, cx, cz, dx, dz] = ARENA.map((v, i) => v + ([-3409.3, 4833.7][i % 2] - v) * 0.004), foot = 14.1 - LOW, up = (v) => foot + 4 * (1 - (2 * v - 1) ** 2);
   const side = (v) => [ax + (dx - ax) * v, az + (dz - az) * v, bx + (cx - bx) * v, bz + (cz - bz) * v]; // west end, east end
