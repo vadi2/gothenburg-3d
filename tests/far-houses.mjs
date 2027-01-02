@@ -81,13 +81,20 @@ const walls = read('buildings').map((b) => b.r[0]), inWall = ([x, z]) => walls.s
 const standing = places.filter((p) => existsSync(`${PIPELINE}/mapped/${p}.json`) && JSON.parse(readFileSync(`${PIPELINE}/mapped/${p}.json`, 'utf8')).standing);
 const stray = standing.flatMap((p) => { const { doors, gates } = JSON.parse(readFileSync(`${PIPELINE}/mapped/doors/${p}.json`, 'utf8')), all = [...doors, ...gates]; return all.length ? all.filter((d) => !inWall(d)) : [p]; });
 check(!stray.length, `${standing.length} of them pave round houses of buildings.json, and every door and gate they lead to is in a wall there${stray.map((d) => ` ${d}`)}`);
+// Where the land ends, far_layers.py leaves out the small houses that reach over the edge and cuts the large ones
+const outskirts = unpack(await inflate(Uint8Array.from(readFileSync('public/data/outskirts.bin')).buffer));
+const { x0: landWest, z0: landNorth } = outskirts, landEast = landWest + (outskirts.cols - 1) * outskirts.cell, landSouth = landNorth + (outskirts.rows - 1) * outskirts.cell;
+const reachesOver = (r, room = 0.3) => { const [minx, minz, maxx, maxz] = box(flatToXZArray(r)); return minx < landWest + room || minz < landNorth + room || maxx > landEast - room || maxz > landSouth - room; };
+const hanging = houses.filter((b) => reachesOver(b.r[0], 0.29));
+check(!hanging.length, `none of them reaches over the edge of the land${hanging.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
 const shapes = new Set(houses.map((b) => String(b.r[0]))), unfinished = places.filter((p) => {
   const list = `${PLACES}${p}-houses.json`, ground = `src/yards/far/${p}.js`;
-  return (standing.includes(p) ? existsSync(list) : !existsSync(list) || !JSON.parse(readFileSync(list, 'utf8')).every((b) => shapes.has(String(b.r)))) || (surveyed.includes(p) && !existsSync(`${PIPELINE}/far-hedges/${p}.json`)) || !existsSync(ground) || !/BUILT/.test(readFileSync(ground, 'utf8')) || !/HEDGED/.test(readFileSync(ground, 'utf8'));
+  return (standing.includes(p) ? existsSync(list) : !existsSync(list) || !JSON.parse(readFileSync(list, 'utf8')).every((b) => shapes.has(String(b.r)) || reachesOver(b.r))) || (surveyed.includes(p) && !existsSync(`${PIPELINE}/far-hedges/${p}.json`)) || !existsSync(ground) || !/BUILT/.test(readFileSync(ground, 'utf8')) || !/HEDGED/.test(readFileSync(ground, 'utf8'));
 });
 check(!unfinished.length, `each of the ${places.length} places in ${ASKED.join(' and ')} has its houses in far-houses.json (or none, if they are in buildings.json), its real hedges, if surveyed, in pipeline/far-hedges/ and its boxes in src/yards/far/${unfinished.map((p) => ` ${p}`)}`);
-const inLists = new Set([`${PIPELINE}/`, PLACES].flatMap((d) => existsSync(d) ? readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(d + f, 'utf8'))).map((list) => list.buildings ?? list) : []).filter(Array.isArray).flat().map((b) => String(b?.r)));
-const asked = places.flatMap((p) => JSON.parse(readFileSync(ASKED.map((d) => `${d}${p}.json`).find(existsSync), 'utf8')).boxes), stale = houses.filter((b) => { const [x, z] = boxMiddle(b.r[0]); return asked.some(([x0, z0, x1, z1]) => x > x0 + 3 && x < x1 - 3 && z > z0 + 3 && z < z1 - 3) && !inLists.has(String(b.r[0])); });
+const inLists = new Set([`${PIPELINE}/`, PLACES].flatMap((d) => existsSync(d) ? readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(d + f, 'utf8'))).map((list) => list.buildings ?? list) : []).filter(Array.isArray).flat().filter((b) => b?.r).map((b) => String(b.r)));
+const cutOnes = [...inLists].map((r) => r.split(',').map(Number)).filter((r) => reachesOver(r)).map((r) => box(flatToXZArray(r)));
+const asked = places.flatMap((p) => JSON.parse(readFileSync(ASKED.map((d) => `${d}${p}.json`).find(existsSync), 'utf8')).boxes), stale = houses.filter((b) => { const [x, z] = boxMiddle(b.r[0]); return asked.some(([x0, z0, x1, z1]) => x > x0 + 3 && x < x1 - 3 && z > z0 + 3 && z < z1 - 3) && !inLists.has(String(b.r[0])) && !cutOnes.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1); });
 check(!stale.length, `and no house stands there that is in none of the lists${stale.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
 const strip = { x0: 0, z0: 0, unit: 0.5, streets: 3, way: { kind: Uint8Array.of(11, 7, 11), count: Uint8Array.of(2, 3, 2), x: Uint16Array.of(20, 30, 20, 30, 40, 200, 210), z: Uint16Array.of(20, 20, 24, 24, 24, 20, 20) } };
 const hedged = withHedges(strip, [[[12, 12], [14, 12]]], [[0, 0, 50, 50]]);
@@ -129,7 +136,6 @@ const rings = houses.map((b) => flatToXZArray(b.r[0])).map((ring) => {
 const housesAt = byPlace(rings, (c) => [c.minx, c.minz, c.maxx, c.maxz]);
 const inside = (x, z) => housesAt(x, z).find((c) => x > c.minx && x < c.maxx && z > c.minz && z < c.maxz && pointInRing(x, z, c.ring)) ?? null;
 const cell = { flat: [], pitched: [], tanks: [] };
-const outskirts = unpack(await inflate(Uint8Array.from(readFileSync('public/data/outskirts.bin')).buffer));
 const [west, south, east, north] = JSON.parse(readFileSync('public/data/meta.json', 'utf8')).extent_m;
 const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
 await placeHouses({ blockedAt: inside }, outskirts, () => cell, out, () => {});

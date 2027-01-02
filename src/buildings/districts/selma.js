@@ -33,11 +33,11 @@ export const { LOOKS: LISTED, named: HOUSES } = nameLooks('selma', [
   // Round the three courts: across them four floors or less, balconies to the south; along the lane two floors with gardens to the east; laundries like cubes
   low(1209, -5060.6, S), low(1194.2, -5003.6, S), low(1179.6, -4946.4, S), low(1165.3, -4890.8, S), low(1275.8, -5104.8, S), low(1245.7, -5069.1, E), low(1231.2, -5011.8, E), low(1216.3, -4954.6, E), low(1202.2, -4899.4, E), low(1318, -5121.6, E), low(1345.7, -5105.2, E), low(1319.7, -5072.1, S), [1244.6, -5039.9, LAUNDRY], [1229.8, -4982.6, LAUNDRY], [1215.2, -4925.6, LAUNDRY],
   // Three floors along the meadow, stepping sideways towards it; the first two were behind scaffolding and white cloth in the photo
-  low(1229.4, -5135.5, W), low(1165.8, -5050.7, W), low(1151.2, -4993.4, W), low(1135.6, -4928.8, W),
+  low(1229.25, -5125.75, W), low(1165.8, -5050.7, W), low(1151.2, -4993.4, W), low(1135.6, -4928.8, W),
   // Six floors in the east, their stairs on the street
   tall(1275.3, -5053.2), tall(1261, -4997.5), tall(1246.5, -4941.8),
   // Small houses in the yards under pyramids of white sheet
-  [1303, -5148.9, HUT, 0, 0, '#d5dcd3'], [1085.3, -5087.2, HUT, 0, 0, '#d5dcd3'], [1045.4, -4974.7, HUT, 0, 0, '#d5dcd3'], [1194.5, -4929.1, HUT, 0, 0, '#d5dcd3'], [1026.5, -4859.6, HUT, 0, 0, '#d5dcd3'],
+  [1085.3, -5087.2, HUT, 0, 0, '#d5dcd3'], [1045.4, -4974.7, HUT, 0, 0, '#d5dcd3'], [1194.5, -4929.1, HUT, 0, 0, '#d5dcd3'], [1026.5, -4859.6, HUT, 0, 0, '#d5dcd3'],
   // The home with solar cells (not drawn), the health centre, the hall under brown sheet by the main road
   [1171.5, -4846.8, { style: LAMELLA, walls: ['#d9d5c9'], brick: 0, roof: 'hipped', pitch: 0.35, span: 26, sheet: '#76858e', eaves: 0.4, soffit: WHITE, stack: 0, lights: 0 }, 0, 0, '#76858e'], [1240.8, -4842.9, flat('#8a5a48', '#6b7278', { brick: 1 })], [1355.9, -4793.6, { ...flat('#cfc6b4', '#6d5f58'), roof: 'gabled', pitch: 0.2, span: 26, sheet: '#6d5f58', eaves: 0.4, stack: 0 }, 0, 0, '#6d5f58'],
   // North of the square: the hall with planted roofs and a white storey on top, three slabs of five floors with narrow strips along them, most of them nearly as high, low houses between them under sedum
@@ -56,7 +56,7 @@ export const { LOOKS: LISTED, named: HOUSES } = nameLooks('selma', [
   // South of the main street: brown offices, works, the house with the green roofs on the hill
   [1051.2, -4507.4, flat('#7f5444', '#8a7a72', { brick: 1 })], [1043, -4465.9, flat('#b9bcb8', '#66727a')], [1129.2, -4500.2, { ...COPPER, walls: ['#a5644a'], brick: 1, pitch: 0.28 }, 0, 0, '#a6c3b6'], [1161.1, -4476.1, flat('#c9c5b8', '#93a2a3')], [1227.3, -4454, { style: INDUSTRY, walls: ['#e1e2df'], brick: 0, roof: 'flat', hall: 1 }, 0, 0, '#e4e5e1'],
   // Garages in long rows
-  [1404.8, -5140.9, SHED], [1403.8, -5087.9, SHED],
+  [1403.8, -5087.9, SHED],
 ]);
 export const LOOKS = { ...LISTED, selmaShed: SHED, selmaWork: flat('#b9bcb8', '#66727a', { noPlant: 1 }) };
 

@@ -239,7 +239,7 @@ def rows_of(kind, p):
 
 def read(raw, data, boxes, year, rows, others):
     land = lambda boxes: shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes])
-    area = land(boxes).difference(land(others))  # where two places overlap it is the first one's
+    area = land(boxes).difference(land(others)).intersection(shapely.box(*far_layers.land(data)))  # where two places overlap it is the first one's; nothing beyond the edge of the ground
     west, south, east, north = area.buffer(AROUND).bounds
     photo = Photo(raw / "west", year)
     edges, fences = lines(raw, "kommunikation", ("Vägkant",), (west, south, east, north)), lines(raw, "markdetaljer", ("Mur", "Staket", "Häck"), (west, south, east, north))
