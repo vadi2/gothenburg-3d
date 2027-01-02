@@ -20,6 +20,7 @@ A NEW PLACE:
     "homes": ["<list>.json", ...], lists in pipeline/mapped/homes/ of houses known better than from the map, rows as in the list below: these are the houses then, and keep their height, roof and colour. Only a wall that the slope would bury gets higher. One of them may stand outside the boxes.
     "standing": 1, the houses are in buildings.json already and stay as they are: only the yards are made, no list of houses. `node pipeline/drawn_doors.mjs <place>` first: the doors and the gates of the garages as the game draws them. A path goes to the door with the shortest way to a street or a walk, a drive to the gate.
     Where the door on the upper side of a slope would lie in the ground, the house gets a "floor" (m above the sea, see extrude.js) at that door. One in "seen" goes before it.
+    Where a slope leaves a high bare foot under the lower side, "under": 3 in "seen" makes the top 3 m of it a storey (see extrude.js).
 
 Outlines, streets, paths, levels and house numbers: Overture Maps and OpenStreetMap (ODbL). Nothing else is read: no free photo and no survey reaches here. So heights, roofs, colours, doors, paths, drives and hedges are guesses,
 made by lot from the place of each house, so that it stays the same from run to run. The door faces the street of the house's number, or the nearest one; a garage its street; the path and the drive go there, clear of all houses.
@@ -63,7 +64,7 @@ NEAR = 4                                    # m: from a house to the point of an
 INSIDE = 4.5                                # m: a point this far within the walls
 STAIRS = 19                                 # m of front to a door of a house with flats
 SORTS = ("small", "garages", "terrace", "apartments", "detached")
-KEYS = {"look", "h", "g", "c", "k", "rs", "mh", "gables", "attic", "street", "nodoor", "nodrive", "gone", "among", "floor", "wide"}
+KEYS = {"look", "h", "g", "c", "k", "rs", "mh", "gables", "attic", "street", "nodoor", "nodrive", "gone", "among", "floor", "under", "wide"}
 TOWN = 14                                   # m round the houses
 PLOT = 16                                   # m from a villa to the hedge along its street, at most
 FENCED, GARDEN = 0.6, 7                     # so many of the gardens behind terraces have a hedge between them, m long

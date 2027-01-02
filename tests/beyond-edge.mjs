@@ -39,6 +39,8 @@ const endX = ring.x0 + (ring.cols - 1) * ring.cell, endZ = ring.z0 + (ring.rows 
     return { at: [r[0] / 10, -r[1] / 10], above: b.floor - top, covered: top - b.floor - b.h / 10 };
   }).filter(({ above, covered }) => above > 2.5 || covered > 0);
   check(set.length > 80 && !off.length, `none of the ${set.length} houses beyond the city whose floor is set by hand stands more than 2.5 m over its ground, or in it up to the roof${off.map(({ at, above }) => ` ${at}: ${above.toFixed(1)}`)}`);
+  const given = buildings.filter((b) => b.floor !== undefined && !b.exact).map((b) => { const r = b.r[0]; return { at: [r[0] / 10, -r[1] / 10], above: b.floor - Math.max(...r.flatMap((v, i) => (i % 2 ? [] : [ground(v / 10, -r[i + 1] / 10)]))) }; }), tower = given.filter((g) => g.above > 2.5);
+  check(given.length > 20 && !tower.length, `nor does any of the ${given.length} whose floor pipeline/mapped_places.py put at the street (did the ground change? run it again)${tower.map(({ at, above }) => ` ${at}: ${above.toFixed(1)}`)}`);
   // The parking decks as they are built: in the middle of one, between corners that were free, the hill came up through the roof with the cars on it.
   const { extruder } = await vite.ssrLoadModule('/src/buildings/extrude.js'), decks = buildings.filter((b) => b.c === 'parking' && !inGrid(b.r[0][0] / 10, -b.r[0][1] / 10));
   for (const b of decks) b.rc = b.k;
