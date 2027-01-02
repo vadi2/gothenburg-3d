@@ -408,12 +408,8 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-1557, -4908) 16 x 2 m: in the game the golf path stops at the edge of the pond; in the photo a white footbridge carries it across.
 - (258, -4055) 17 x 65 m: in the game the eight-storey block is 16 to 17 m wide and so about half as wide again as it is; in the photo its roof is about 11 m wide.
 
-## T69: its houses and yards, more than fit in docs/found (6 of 20 left)
-- (-6535, 3460) 110 x 60 m: in the game lawn; in the photo bare rock with pines above the yard. For Team A: the ground.
+## T69: its houses and yards, more than fit in docs/found (2, both for Team A)
 - (-5900, 3135) 120 x 50 m: in the game an even yellow lawn down to the water; in the photo a wide belt of brown reeds. For Team A: the ground.
-- (-5800, 3920) 50 m long: in the game asphalt and grass are cut off along a dead straight north-south line at x -5800, and the street stops at it; in the photo the street curves through without a break. For Team A: the street.
-- (-5195, 3955) 60 x 80 m: in the game jagged slivers of grass and gravel round the shop and in the middle of the asphalt; in the photo straight kerbs and a hedge.
-- (-5127, 3828) 120 x 60 m: in the game strips of gravel, slabs and grass with jagged edges along the walls; in the photo straight kerbs.
 - (-5004, 3910) 60 x 40 m: in the game streets run together into one brown surface with ragged grass scraps; in the photo a clear street with kerbs. For Team A: the street.
 
 ## T73's ground, but Team A's: water, wetland and rock (2)

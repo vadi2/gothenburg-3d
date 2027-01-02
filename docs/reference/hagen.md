@@ -93,6 +93,8 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
 
 - **The green office by the crossroads,** (-5050,3820): seven roofs of pale green sheet round a court with a bare rock in it, low towards the streets and high towards the court, with a hall of glass at the bend. **Measured in the city's survey:** the outlines, in pieces that the program
   joins, and the higher eaves. **A guess:** how high the lower sides are, all walls and windows.
+- **Round that office and the shop south of it** (`src/yards/far/hagen-offices.js`, traced on the photo of 2025): reddish slabs in the eastern court, lawn and grey paving in the western one; the way between the offices and the rock, its two beds and its turn in
+  the south-east; the car park along the eastern wall with its hedge; the strip of shrubs and the point of lawn before the shop, (-5208,3945). Three pieces of `pipeline/far-paving/hagen-shops.json` lay on the courts and are gone: `far_drives.py` would bring them back.
 - **Measured:** outlines and eaves of the others. **Seen in the photo of 2025:** flat, ridged or hipped, and the colours of the roofs. Two halls whose outline holds two roofs are cut where these meet. The hall of three
   gables at (-5280,4063) is faded pink sheet with ribs, paler than any other red roof there; the strip in its middle has solar cells and white boxes for the air, which are not in the game yet.
 - **A guess:** walls, windows, doors, and what is a shop and what a workshop.

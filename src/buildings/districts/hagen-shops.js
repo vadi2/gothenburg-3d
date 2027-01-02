@@ -1,12 +1,12 @@
 // The shops, halls and offices west of Hagen's hill, south of the tram line, x -5300 to -4980, z 3760 to 4205 (pipeline/hagen-shops.json, by western_villas.py; in public/data/far-houses.json), among them the office under roofs of green sheet that stands round a rock by the crossroads.
 // Outlines and eaves are the city's survey, but how high its lower sides are is a guess; roofs were seen in the aerial photo of 2025. Walls, windows and doors are a guess. The villas round them: western-villas.js. docs/reference/hagen.md
-import { settleHouses } from './settle.js';
+import { keepDecks, settleHouses } from './settle.js';
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 
-const MINT = '#a9ccba', PALE = '#d9d8d2';
+const MINT = '#a9ccba', GREEN = '#7fab98', PALE = '#d9d8d2';
 const FADED = '#bbaca8'; // red sheet that the sun has bleached: a redder one is drawn far darker, see `grey` in ../extrude.js
 const flat = (style, wall, more) => ({ style, walls: [wall], plain: 1, roof: 'flat', cap: PALE, stack: 0, ...more });
-const office = (more) => flat(MODERN, '#d6cdbb', { cap: MINT, noPlant: 1, ...more });
+const office = (more) => flat(MODERN, '#d6cdbb', { cap: MINT, deck: [GREEN], noPlant: 1, ...more });
 const home = (more) => ({ style: LAMELLA, walls: ['#e2ddd0'], plain: 1, stack: 0, ...more });
 
 export const LOOKS = {
@@ -29,4 +29,8 @@ const HOUSES = [
 ];
 
 /** Sets their looks. Comes before western-villas.js, which has the villas. Returns how many houses it found. */
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS);
+  keepDecks(buildings, LOOKS, /^westHagenGreen$/); // a green read off the photo is drawn grey: `faint` in ../extrude.js
+  return found;
+}

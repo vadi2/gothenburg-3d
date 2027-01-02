@@ -3,7 +3,7 @@
     python3 -I pipeline/boat_yards.py <folder of photos> [picture to check them on]
 
 ROWS says where the rows run and which way the bows point, read by eye. Where in its row each boat stands, how it is covered and in
-what colour comes from the photo. West of DRAWN the game has no ground: the rows there wait for it. Writes src/yards/boat-yards.json: one boat a line, [x, z, heading, length, kind, colour].
+what colour comes from the photo. West of DRAWN the game has no ground, so no boats either. Writes src/yards/boat-yards.json: one boat a line, [x, z, heading, length, kind, colour].
 kind: 0 open motor boat, 1 under a cover, 2 sailing boat without its mast.
 """
 import json
