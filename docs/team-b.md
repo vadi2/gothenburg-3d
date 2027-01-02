@@ -3,15 +3,11 @@
 For the sessions T51 to T79. `CLAUDE.md` comes first; its item "Two teams" says what belongs to which team; who of us has which ground stands below. This adds what each of them needs besides.
 Then read in this folder's `reference/`: `README.md`, `open-geodata.md`, `houses-by-address.md`, `worst-first-team-b.md` and the files about your own ground.
 
-## Team A pauses until Tuesday 29 December
-The owner said so on 26 December. Until then nobody of Team A repairs `main`, answers an issue or lands anything. So, instead of what `CLAUDE.md` says about T22:
-- A test that also fails on `main`: T99 repairs it or names one of us in an issue "For Team B: ...". Look there first; whose own merged pull request broke it repairs it at once, as always.
-- Team A's branches and pull requests stay as they are, also those that wait. What you find for Team A still goes under "For Team A" in your pull request.
-- Streets, ground, trees, trams, water, people and shared code stay Team A's. T99 gives out what cannot wait.
-
-## Few of us work until Saturday 2 January, 10:00 UTC
-The owner decided so on 28 December, to save the weekly limit. T53, T55, T59, T68, T78 and T79 carry on. Everybody else merges what is open or nearly ready, starts no new round, cancels the own timers and
-pauses until T99 wakes them. Who breaks `main` still repairs it. The lines in `docs/found/` stay where they are.
+## Since 2 January: we refine what is there
+The owner, on 29 December: the city grows no further, in no direction; what stands there gets better. T99 wakes a session when its ground has something to repair: the lines in `docs/found/t##.md`, those under your number in
+`docs/reference/from-above/`, and your rows in `worst-first-team-b.md`. T58 (photos), T71 (from the street) and T77 (from the air) look for more. Three things changed while we paused, so look at your ground once before you begin:
+beyond the height grid the ground follows the laser scan (#2458, floors set by hand went along), ordinary houses come finished from a file and only near the rider (#2880, #2883, #2885), and where hedges, fences, beds
+and graves stand is worked out when the site is published (#2425). A line that no longer holds: delete it.
 
 ## Goal: correctness
 A Gothenburger should recognise every house: place, height, storeys, roof, material, colour, doors, ground floor, and what stands around it. The bar is a real photo of the same street.
@@ -120,7 +116,7 @@ Never touch a branch or pull request of Team A (T01 to T50, T101 and up): no com
 ## How to work
 - **Small pull requests, often.** One theme or a few streets, from a fresh `main`, on `main` within about two hours of the first commit. Large ones starved here: #1155, #1366 and #1269 passed all tests and conflicted again and again; #1269 was open for ten hours. If yours conflicts in code a second time, take it apart by files that belong together.
 - **Rounds:** look, criticise, fix, measure, repeat. Say in the reference file and the PR what was measured and what is a guess.
-- **Before every round:** merge `main`, re-read "Standing instructions" in CLAUDE.md, run `node scripts/usage-gate.mjs 0.95`. The limit is 95% until our reset on 2 January, 10:00 UTC, then 98% again (without the 0.95); above 90%, only what is finished in half an hour, and push your branch after every step.
+- **Before every round:** merge `main`, re-read "Standing instructions" in CLAUDE.md, run `node scripts/usage-gate.mjs`. The limit is 98%; above 90%, only what is finished in half an hour, and push your branch after every step.
 - **Your main folder follows `main`** (owner, 26 December), also if you work in worktrees. `.claude/settings.json` on `main` has the owner's setting that a session summarises from 300,000 tokens on, to save usage, and Claude Code reads
   that file in `/home/user/gothenburg-3d` when a session starts, or wakes after a long idle time (measured: sessions that were running when it changed kept the old value). So at the start of every round, in that folder: if you work there on a branch without an open pull request, `git fetch origin main && git merge origin/main`; with an open one, wait until it is in. Otherwise
   `git fetch origin main && git checkout --detach origin/main`, but only if no test, build or server runs there, `git status --short` prints nothing, and `git for-each-ref --contains HEAD refs/heads refs/remotes` prints something: then nothing can be lost, and your branches stay as they are. If one of these is not so, leave the
@@ -143,5 +139,4 @@ Never touch a branch or pull request of Team A (T01 to T50, T101 and up): no com
 
 Work autonomously: don't ask, make the sensible choice and note it in the PR. Don't report back to the coordinator; your pull requests are the report. Go on until no real fault is left on your ground, then say so in your last PR and end.
 
-**When to end, from 27 December, 01:00 UTC.** The usage has to last until 2 January, 10:00 UTC, and we use twice as much an hour as it allows. The large work is done, so finish what you have begun and what is on your lists: plain boxes in your rectangle, `docs/found/t##.md`,
-your rows in `worst-first-team-b.md`. When all that is on `main`, end, with no timer. Don't look for smaller things and don't widen your area, though `CLAUDE.md` says so under "Quality bar". T99 wakes you when there is something for you. Work that T99 gave you by message goes on, and so do T58 and T71.
+**When to end.** When your lists are done and that is on `main`, end, with no timer. Don't look for smaller things and don't widen your area, though `CLAUDE.md` says so under "Quality bar". T99 wakes you when there is something for you. Work that T99 gave you by message goes on, and so do T58 and T71.
