@@ -176,9 +176,9 @@ Aerial photo of 2025 and the base map. Yards: `src/yards/far/eklandagatan-yards.
 - **The three white point houses (1172, 2155), (1146, 2183), (1148, 2219):** balconies from end to end on both long sides, ends without windows, dark felt, a low raised part, a row of fans and small white boxes; the highest has a top floor set back.
   Between them and before the eastern one lie pale slabs, along the street warmer ones. They lean in the photo, so their roofs were brought back by 8 to 13 m. `johanneberg.js`.
 - **Car park west of the slab (1150, 1965):** a row of five places along the street, cars on both sides of a small triangle, more loosely along the edges. No strip of grass between it and the street.
-- **Service yard behind the tall office (1222, 1955):** asphalt between the house and a low bank; containers and a skip. Most of it lies in deep shade.
+- **Service yard behind the tall office (1222, 1955):** asphalt between the house and a low bank, a skip or box on it. Most of it lies in deep shade.
 - **Behind the flats (1241, 1870):** a path along the house and five patios; behind those at (1241, 1807) a level place and two beds.
 - **Olofshöjd:** roof windows in a row on (1624, 2202) and (1635, 2229); two small paved places at (1535, 2250); a glass house of about 5.4 by 5.2 m (1685, 2210) with a paved place before it.
 - **Villas:** (1447, 2165) has hips at both ends; (1331, 2091) a terrace in its roof.
 - The gold-brown field at (1620, 2012) is no roof but the end wall of a tall house that leans in the photo; the map has only the low shops there.
-- **Guesses:** how high things stand on the roofs, how high the glass house is, what lies in the shade of the office and which goods stand there, and the cars that hide others.
+- **Guesses:** how high things stand on the roofs, how high the glass house is, and whether the yard of the office has more in it.

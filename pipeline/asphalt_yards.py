@@ -1147,7 +1147,6 @@ BISKOPSGARDEN = json.loads(pathlib.Path(__file__).with_name("biskopsgarden-yards
 YARDS |= {f"Biskopsgården, {name}": rings for name, rings in BISKOPSGARDEN["asphalt"].items()}
 YARDS |= {  # T65
     "Krokslätt, car park between the offices and the railway": [[(2022.5, 2229.5), (2026.5, 2231), (2035, 2248), (2043, 2264), (2050, 2279), (2056, 2292), (2046, 2301), (2036, 2305), (2027, 2310.5), (2021, 2306), (1993, 2283.5), (1989.5, 2277.5), (1985.8, 2270)]],
-    "Meijerbergsgatan, the southern end of the car park": [[(1140, 1986), (1150, 1981), (1155, 1994), (1150, 1996), (1141, 1999), (1138.5, 1992)]],
     "Eklandagatan, service yard behind the tall office": [[(1217.5, 1939), (1223, 1941), (1229, 1943), (1227.5, 1955), (1222.5, 1975), (1219, 1988), (1217, 1970), (1216.5, 1955)]],
     "Krokslätt, the way into the car park at Framnäsgatan": [[(1732, 2229.3), (1737.5, 2229), (1737.6, 2219), (1750, 2228), (1750, 2239), (1747.4, 2242), (1744, 2249), (1735.5, 2247), (1733, 2238)]],
 }

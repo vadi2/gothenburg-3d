@@ -1,6 +1,6 @@
-// Yards by Eklandagatan in Johanneberg and northern Krokslätt, off the city's aerial photo of 2025 (CC0), to about half a metre: the paving round the three point houses, the car park west of the slab on Meijerbergsgatan,
-// the service yard behind the tall office, the path, patios and beds behind the flats, and two places laid with slabs. What lies in the shade of the office, which cars stand in pairs, and what is in the boxes is a guess.
-// The asphalt is in pipeline/asphalt_yards.py, the row of cars along the slab in pipeline/krokslatt_bays.py. See docs/reference/krokslatt-north.md.
+// Yards by Eklandagatan in Johanneberg and northern Krokslätt, off the city's aerial photo of 2025 (CC0), to about half a metre: the paving round the three point houses, a skip in the
+// service yard behind the tall office, the path, patios and beds behind the flats, and two places laid with slabs. What lies in the shade of the office, and that it is a skip, is a guess.
+// The asphalt is in pipeline/asphalt_yards.py, the cars west of the slab on Meijerbergsgatan are in pipeline/krokslatt_bays.py and ../krokslatt-yards.js. See docs/reference/krokslatt-north.md.
 const PALE = '#a59c8a', WARM = '#9c877a', WALK = '#8f8e8a', BED = '#6c5e50';
 
 export const COURTS = [
@@ -15,19 +15,9 @@ export const COURTS = [
 ];
 export const PAVED = [
   [PALE, [[1682, 2204], [1685.3, 2203.6], [1686, 2207], [1682.6, 2207.6]]], // before the glass house of features/sandarna-yards.js
-  [WALK, [[1237.8, 1859], [1239.4, 1859], [1240.6, 1874], [1241.2, 1889], [1242.4, 1897.5], [1240.8, 1898], [1239.5, 1889], [1239, 1874]]],
+  [WALK, [[1237.4, 1859], [1238.6, 1859], [1238.8, 1866], [1239.7, 1880], [1240.9, 1893], [1241.2, 1897.5], [1240, 1897.5], [1239.7, 1893], [1238.5, 1880], [1237.6, 1866]]], // west of the hedges the survey has
   [WALK, [[1231, 1799], [1233.4, 1798], [1239.2, 1822], [1237.2, 1823]]],
   ...[[1852.2, 1856.6], [1866.5, 1871.5], [1874.5, 1879], [1881, 1884.5], [1888.5, 1893.5]].map(([a, b]) => [PALE, [[1242.4, a], [1245, a], [1245, b], [1242.4, b]]]),
 ];
 
-/** Cars that stand as they came: middle, and a point ahead. */
-const cars = (dx, dz, ...at) => at.map(([x, z]) => [x, z, x + dx, z + dz, 1, 100]);
-export const KERBS = [
-  ...cars(0.45, 0.9, [1138.2, 1943], [1138.6, 1957.5], [1143.4, 1966]),
-  ...cars(0.9, -0.4, [1149, 1981.6], [1150.2, 1984.6], [1153, 1988.8]),
-  ...cars(0.8, -0.55, [1142.4, 1991.6], [1144.4, 1995.8]),
-  ...cars(0.5, -0.87, [1221, 1947]),
-];
-export const GOODS = [
-  ['container', 1221.8, 1952.4, 5, '#3f6f9a', 5, 2.3], ['container', 1226, 1956.5, 75, '#6f3f36', 6, 2.4], ['skip', 1223.6, 1968, 75, '#8b8f94', 4.2, 2.2],
-];
+export const GOODS = [['skip', 1223.2, 1948.6, 0, '#3f6f9a', 3.6, 1.8]];

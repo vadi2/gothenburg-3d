@@ -124,7 +124,7 @@ const stacks = (...at) => ({ kind: 'stack', w: 0.7, d: 0.7, up: 1, at });
 const TOPS = [
   // Villas: solar cells, red sheet on dormers, panes of glass, and the grey sheet over the middle of the double house
   [1441, 2060, [cells(1437.5, 2062.2, 3.5, 2), cells(1443.5, 2060.3, 6.6, 2), cells(1438.7, 2064.1, 3.8, 1), cells(1444.3, 2062.1, 6.4, 1), stacks(1439.7, 2059.8)]],
-  [1331, 2091, [cells(1328.5, 2088.4, 6.2, 3), cells(1332.1, 2087.7, 7.2, 3), cells(1334.2, 2093.8, 2.9, 3), { kind: 'terrace', w: 4.2, d: 3, at: [1331, 2095.5] }]],
+  [1331, 2091, [cells(1328.5, 2088.4, 6.2, 3), cells(1332.1, 2087.7, 7.2, 3), cells(1334.2, 2093.8, 2.9, 3), { kind: 'terrace', w: 3.6, d: 3, at: [1331, 2095.3] }]],
   [1447, 2165, [pane('#3b4650', 1444.6, 2156.2, 3.6, 2), pane('#c9d2d6', 1446.5, 2170, 2, 1.4), stacks(1447.6, 2159.4)]],
   // Two slabs of Olofshöjd: a row of roof windows across the western part, and a hatch
   [1624, 2202, [skylights(1619.3, 2190.8, 1621.3, 2198, 1623.2, 2204.8, 1625.2, 2211.8), box('#a5765f', 1628.8, 2197.6, 1.5, 1.5)]], [1635, 2229, [skylights(1630.5, 2217.7, 1632.3, 2224.7, 1634.2, 2231.5, 1636.2, 2238.5), box('#a5765f', 1639.2, 2224.6, 1.5, 1.5)]],
