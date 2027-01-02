@@ -1,7 +1,7 @@
 // What is no villa in Fiskebäck, x -6592 to -6000, z 5168 to 6750 (T69): the harbour's offices, shops and boat halls, a preschool and the garages of the rows. The rows get their looks in onnered.js, the villas their walls in grimmered.js and their roofs in western-villas.js.
 // Outlines and eaves are the city's survey, roofs are read off its aerial photo of 2025. That the offices by the harbour are dark red boards with windows in the roof is seen on photos in the city's plan for that block; other walls are a guess: docs/reference/fiskeback.md.
 import { INDUSTRY, LAMELLA } from '../styles.js';
-import { all, houseAt, nameLooks, settleHouses } from './settle.js';
+import { all, housesAt, nameLooks, settleHouses } from './settle.js';
 
 const RED = '#6e3a30', DARK = '#454d55', WHITE = '#dfe2df', TILES = '#b9744f';
 
@@ -46,7 +46,7 @@ export function settle(buildings) {
   for (const b of buildings) {
     if (!b.look?.startsWith('fiskeback')) continue;
     if (b.words && b.words !== 'flat' && LOOKS[b.look].roof === 'gabled') b.gables = b.words;
-    b.tops = houseAt(TOPS, b.r[0])?.[2];
+    b.tops = TOPS.find(([x, z]) => housesAt(buildings, x, z).includes(b))?.[2];
     if (LOOKS[b.look].steep) b.attic = 1; // windows up in the gables
   }
   return found;
