@@ -35,7 +35,7 @@
 // for features/far-yards.js again:
 //   KERBS [x0, z0, x1, z1, n, full]  cars one behind the other at the kerb of a street of outskirts.js, or on YARDS and COURTS: middle of the first and last place (m), places, of a hundred taken. No lines; one place: where, and a point ahead of it
 // for place.js, beside garden-bushes.json:
-//   BUSHES   [x, z, wide]       leafy bushes, m; about as tall as wide, and none within 2.5 m of YARDS, PAVED or COURTS, nor where a way, a tree, a wall or a post is
+//   BUSHES   [x, z, wide]       leafy bushes, m; about as tall as wide, and none within 2.5 m of YARDS, PAVED or COURTS, nor where a way, a tree, a wall or a post is. A fourth item, 'wild': not a shrub of a garden: green, a few with white flowers, none with pink ones or red leaves
 // for features/gardens.js:
 //   PLOTS    [[x, z], [x, z]]   a row of allotments 8 m deep, from the middle of its one end to that of the other (as PLOT_ROWS in kortedala-allotments.js)
 // One a line and by the alphabet: two branches that each add one do not meet.

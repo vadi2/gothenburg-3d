@@ -5,7 +5,7 @@ import { stack } from '../stacks.js';
 import { turned } from '../yard-things.js';
 
 const EARTH = '#9b8f83', GREY = '#7d7972', SAND = '#a89d8a', PINK = '#a08c84';
-const YELLOW = '#d9a92e', ORANGE = '#c8662c', RED = '#a8382f', BLUE = '#2f5f98', STEEL = '#8b9095', DARK = '#3a3d40', WHITE = '#dfe1df', TEAL = '#3f8584', WIRE = '#8f9496';
+const YELLOW = '#d9a92e', ORANGE = '#c8662c', RED = '#a8382f', BLUE = '#2f5f98', STEEL = '#8b9095', DARK = '#3a3d40', WHITE = '#dfe1df', TEAL = '#3f8584';
 const PLANKS = ['#a98d66', '#94795a', '#b89c74'], PIPES = ['#8f9498', '#7c8185', '#a3a8ab'], CAPS = ['#c9a53c', '#a98f4a', '#8f9498'], PACKS = ['#d7d9d6', '#b9bcb9', '#a98d66'];
 
 /** A folded lift, 2.4 m long: wheels, body, and the arm over it. */
@@ -22,8 +22,6 @@ const crate = (x, z, turn, colour) => [[x, z, 2.2, 1.7, +(0.9 + 0.5 * Math.abs(M
 const lorry = (x, z, turn, cab, body) => { const at = turned(x, z, turn); return [[x, z, 8, 2, 0.95, turn, DARK], [...at(-1, 0), 6, 2.45, 1.1, turn, body, 0.95], [...at(3.2, 0), 2, 2.4, 2.1, turn, cab, 0.8]]; };
 /** A lamp on its mast. */
 const mast = (x, z) => [[x, z, 0.2, 0.2, 9, 0, STEEL], [x, z, 1.2, 0.5, 0.15, 0, STEEL, 9]];
-/** A fence of wire. */
-const fence = (...points) => wall(points, 2, 0.05, WIRE);
 
 export const COURTS = [
   // Behind the hire firm's hall: the loop that the machines drive on, and the gravel between the goods and the bank
@@ -60,7 +58,6 @@ export const BLOCKS = [
   ...row((x, z, turn, colour) => skip(x, z, turn, colour, 3.6, 1.8), [1680.6, -3166.6, 1690.4, -3164.4], 4, 78, [STEEL, '#7b6a72', DARK, ORANGE]),
   ...stack(1694, -3167.4, 4.6, 3.6, 1.3, 78, PIPES), ...stack(1695, -3162.6, 4, 3.8, 1, 78, PIPES), ...row(lift, [1699, -3171, 1698, -3164], 3, 30, [YELLOW, DARK, YELLOW]), ...row(crate, [1700.6, -3165.6, 1703, -3160.6], 3, 20, [YELLOW, STEEL, YELLOW]),
   ...skip(1698.2, -3219, -12, PLANKS[1], 5, 4.4, PLANKS[0]), ...skip(1703.6, -3217.6, -12, PLANKS[1], 4.6, 3.6, PLANKS[0]),
-  ...fence([1724.6, -3200], [1718.4, -3180], [1713.4, -3167]), ...fence([1672, -3165.4], [1686, -3161.6], [1705, -3157]),
   // The next plot: the hired machines beside the lorries
   ...row(lift, [1774, -3405.6, 1781.4, -3403.8], 4, 82, [ORANGE, RED, ORANGE]), ...row(lift, [1779.4, -3394, 1778, -3376], 8, 6, [RED, ORANGE, RED, ORANGE, YELLOW]), ...row(crate, [1783.4, -3391.6, 1782.4, -3385], 3, 6, [TEAL]),
   ...lorry(1763, -3394, 80, BLUE, '#8f9396'), ...[0, 1, 2].map((k) => [1754.6 + (k % 2) * 1.8, -3392.6 + k * 2.2, 2.2, 1.8, 1.3, 10, WHITE]), ...row(crate, [1760.6, -3377.6, 1775, -3376], 6, 82, [STEEL, YELLOW, DARK, ORANGE]), ...mast(1768, -3399),
@@ -86,7 +83,7 @@ export const BLOCKS = [
 ];
 
 /** The staff's cars by the gate of the yard by the wood, and the white car behind the hire firm's hall. */
-export const KERBS = [[2500.9, -4584, 2507, -4565, 3, 100], [1695, -3208.5, 1698.6, -3207.8, 1, 100]];
+export const KERBS = [[2500.9, -4584, 2504, -4574.5, 2, 100], [1695, -3208.5, 1698.6, -3207.8, 1, 100]];
 
 /** Blasted stone along the bank of the second plot. */
 export const HEAPS = between(1839.6, -3450, 1817, -3387, 9).map(([x, z], k) => [x, z, 2.2, 1.2, 0.9, 70, k % 2 ? '#8d8a84' : '#a5a29b']);

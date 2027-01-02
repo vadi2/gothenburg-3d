@@ -255,7 +255,7 @@ export function* placeRows(ctx) {
   gardens.path.push(...shopSlabs);
   yield* placeRowGardens(ctx, { crowded, free }, gardens);
   for (const [x, z, rot] of [...ROW_TABLES, ...YARD_TABLES]) if (!ctx.blockedAt(x, z) && !hedged(x, z, 1.4, true)) gardens.table.push({ x, z, rot, luck: hash(x, z, 6) });
-  yield* placeGardenBushes(ctx, [...data['garden-bushes'].bushes, ...farLists('BUSHES').map(([x, z, wide]) => [x * 10, -z * 10, wide * 10])], { free, lawn, crowded, trunk, doors, add });
+  yield* placeGardenBushes(ctx, [...data['garden-bushes'].bushes, ...farLists('BUSHES').map(([x, z, wide, wild]) => [x * 10, -z * 10, wide * 10, wild])], { free, lawn, crowded, trunk, doors, add });
   // Small bushes fit between the spots that a trampoline takes: there it goes, being invented.
   const grown = new Grid(8);
   for (const r of rows) if (r.kind === 'bush') grown.insert(r, r.x, r.z, r.x, r.z);
