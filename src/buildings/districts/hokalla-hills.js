@@ -32,10 +32,14 @@ export const { LOOKS, named: HOUSES } = nameLooks('hokallaHills', [
   boiler(-638, -4669, [40000, -100000]), boiler(-644, -4679, [-40000, 100000]),
   // round two courts, under a low roof that falls to all sides; `bend` gives it the pitch asked for
   white(-230, -4627, 2, { walls: ['#a3a7a6'], roof: 'hipped', bend: 1, pitch: 0.2, sheet: FELT, eaves: 0.4 }),
-  [-781, -4881, { ...STAFF, wings: 1 }, 0, 0, '#4a5559', 3],
+  [-781, -4881, { ...STAFF, gables: 'Hip V[-7.7:7.7] R@0:5 L@0:7' }, 0, 0, '#4a5559', 3],
   [-788.8, -4873.4, { ...STAFF, roof: 'hipped', plain: 1 }, 0, 0, '#4a5559', 1], // its low wing
   box(-610, -4958, '#aaa79d', '#788080'), // the water tower
 ]);
 
 /** Sets their looks. Comes before western-villas.js, which takes all that are left. Returns how many houses it found. */
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (LOOKS[b.look]?.gables) b.gables = LOOKS[b.look].gables; // in the words of gables.js
+  return found;
+}

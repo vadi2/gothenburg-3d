@@ -1,11 +1,11 @@
 // What was still missing on the ground beyond the city's old northern edge (T65): the drives and the breaker's lorries at Tuvevägen, the asphalt between streets and yards near -896,-2776, the dry ditch and three drives in Tuve,
 // the patios of the block in Backa Röd, the pergola of its neighbour, beams in a yard in Hökälla. Traced off the city's aerial photo of 2025 (CC0) to about a metre; the heights of fences, posts and beams are guesses.
-const DRY = '#857b5e', BANK = '#5c4a3b', SLABS = '#96918a', BOARDS = '#8a4334', GREEN = '#3f7f66';
+const DRY = '#857b5e', BANK = '#5f5a3c', SLABS = '#96918a', BOARDS = '#8a4334', GREEN = '#3f7f66';
 
 /** The drives before the red house and the corner of the yard south of its hedge; the asphalt between streets and yards; three drives by the villas. */
 export const YARDS = [
   [[[-584, -3152], [-577.5, -3152], [-571, -3128.5], [-590.5, -3129.3], [-591, -3130.6], [-579, -3131.4], [-581.8, -3142.3], [-584, -3147]]],
-  [[[-609, -3120.5], [-608, -3121], [-577, -3126.8], [-570.5, -3126.8], [-567, -3114], [-565, -3105], [-574.6, -3105], [-575, -3120.5]]],
+  [[[-609, -3120.5], [-608, -3121], [-577, -3126.8], [-570.5, -3126.8], [-567, -3114], [-565, -3105], [-574.6, -3105], [-574.6, -3115.5], [-580, -3115.5], [-580, -3120.5]]],
   [[[-931, -2782], [-915, -2782], [-908, -2780.5], [-912, -2779], [-925, -2776.6], [-931, -2777]]],
   [[[-912, -2771.5], [-900, -2779.5], [-884.5, -2776.5], [-884.5, -2771]]],
   [[[-924, -2769.5], [-912, -2769], [-912, -2751], [-919, -2752.5], [-923.5, -2756]]],
@@ -28,7 +28,7 @@ export const COURTS = [
   [BANK, [[-2027, -5021.5], [-2000, -5019.5], [-1975, -5017], [-1950, -5016.5], [-1950, -5014.5], [-1975, -5015.5], [-2000, -5018], [-2027, -5020]]],
   [DRY, [[-2000, -5018], [-1975, -5015.5], [-1950, -5014.5], [-1930, -5014], [-1930, -5011], [-1955, -5010.5], [-1975, -5012], [-1998, -5014.5]]],
   ...PAIRS.map((t) => [SLABS, [from(t - 4.6, 0.1), from(t + 4.6, 0.1), from(t + 4.6, 3.6), from(t - 4.6, 3.6)]]),
-  ['#a28f84', [[143.4, -4010.2], [144.8, -4013], [145.6, -4015.2], [148, -4016.2], [151, -4015], [153.3, -4012.6], [152.6, -4009.6], [150.2, -4010.1]]],
+  ['#a28f84', [[143.4, -4010.2], [144.8, -4013], [145.6, -4015.2], [148, -4016.2], [151, -4015], [153.3, -4012.6], [152.7, -4010.2], [150.2, -4010.6]]],
 ];
 
 const fence = ([x, z], long, turn) => [x, z, long, 0.1, 1.2, turn, BOARDS];
@@ -40,12 +40,12 @@ export const BLOCKS = [
   ...[[145, -4012.4], [148.1, -4013.4], [145.9, -4015], [149, -4016]].map(([x, z]) => [x, z, 0.14, 0.14, 2.3, 0, GREEN]),
   // The pale green roof over the terrace of an L-shaped house in Backa
   [1008.4, -3603.6, 5.7, 3.1, 0.12, -12.8, '#a3c0b4', 2.4], [1010.9, -3602, 0.1, 0.1, 2.4, 0, '#e6e7e3'], [1005.5, -3603.2, 0.1, 0.1, 2.4, 0, '#e6e7e3'],
-  // The white footbridge of the golf course: a rail and a bar at either side, on posts
-  ...[-1, 1].flatMap((side) => { const at = (u) => [-1555.5 + 0.455 * u + side * 0.89, -4911.8 - 0.89 * u + side * 0.455].map((n) => +n.toFixed(2));
-    return [...[1, 0.55].map((lift) => [...at(0), 9.2, 0.07, 0.07, 62.9, RAIL, lift]), ...[-4.55, -2.3, 0, 2.3, 4.55].map((u) => [...at(u), 0.07, 0.07, 1.05, 62.9, RAIL])]; }),
-  // The cage of the school's ball court in Backa: boards below, two bars above them, open at its north-western corner
-  ...CAGE.flatMap(([x0, z0, x1, z1]) => { const long = Math.hypot(x1 - x0, z1 - z0), turn = x0 === x1 ? 90 : 0, x = (x0 + x1) / 2, z = (z0 + z1) / 2, n = Math.round(long / 2.8);
-    return [[x, z, long, 0.06, 1, turn, DARK], ...[2, 2.95].map((lift) => [x, z, long, 0.05, 0.05, turn, DARK, lift]), ...Array.from({ length: n + 1 }, (_, k) => [x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n, 0.08, 0.08, 3, turn, DARK])]; }),
+  // The white footbridge of the golf course: a rail and a bar at either side, on posts; its deck lies 0.7 m above the ground
+  ...[-1, 1].flatMap((side) => { const at = (u) => [-1555 + 0.406 * u + side * 0.87, -4911.5 - 0.914 * u + side * 0.386].map((n) => +n.toFixed(2));
+    return [...[1.7, 1.25].map((lift) => [...at(0), 9.2, 0.07, 0.07, 66, RAIL, lift]), ...[-4.55, -2.3, 0, 2.3, 4.55].map((u) => [...at(u), 0.07, 0.07, 1.75, 66, RAIL])]; }),
+  // The cage of the school's ball court in Backa: boards below, two bars above them, a piece from post to post so that they follow the slope, open at its north-western corner
+  ...CAGE.flatMap(([x0, z0, x1, z1]) => { const long = Math.hypot(x1 - x0, z1 - z0), turn = x0 === x1 ? 90 : 0, n = Math.round(long / 2.4), at = (k) => [x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n];
+    return [...Array.from({ length: n }, (_, k) => at(k + 0.5)).flatMap((p) => [[...p, long / n, 0.06, 1, turn, DARK], ...[2, 2.95].map((lift) => [...p, long / n, 0.05, 0.05, turn, DARK, lift])]), ...Array.from({ length: n + 1 }, (_, k) => [...at(k), 0.08, 0.08, 3.1, turn, DARK])]; }),
 ];
 
 /** Long beams on the ground beside the skips. */
