@@ -43,11 +43,15 @@ const row = (turn, long, wide) => (...at) => at.map(([x, z]) => [x, z, turn, lon
 /** The firm's white lorries of its long hall: vans here. */
 export const VANS = row(12, 6, 2.6)([1792.2, 1721.9], [1792.6, 1724.7]);
 
-/** The cars at the corner of Framnäsgatan. */
+/** The cars at the corner of Framnäsgatan, and those without bays on Meijerbergsgatan. */
 export const CARS = [
   ...row(0, 4.9, 2.4)([1737.2, 2201.4]),
   ...row(12, 4.8, 2.4)([1739.2, 2211.2], [1740, 2214.8]),
   ...row(25, 4.8, 2.4)([1742.2, 2224.2], [1743.8, 2226.6]),
   ...row(28, 4.8, 2.4)([1757.4, 2218.6], [1758.8, 2220.8], [1760.8, 2223.6], [1762, 2226.4], [1763.2, 2229]),
   ...row(110, 4.9, 2.4)([1750.2, 2235.2], [1756.4, 2236.2]),
+  // west of the slab on Meijerbergsgatan
+  ...row(-63, 4.8, 2.4)([1138.3, 1957.7], [1143.1, 1966.2]),
+  ...row(24, 4.8, 2.4)([1149, 1981.6], [1150.2, 1984.6], [1153, 1988.8]),
+  ...row(34.5, 4.8, 2.4)([1142.4, 1991.6], [1144.4, 1995.8]),
 ];

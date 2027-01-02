@@ -2,6 +2,7 @@
 // and photos of the street; see docs/reference/eklandagatan.md, also for what is a guess.
 import { LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
+import { TOWER_ROOF } from './volrat-tower.js';
 
 const RED = '#cd8672'; // tiles as an air photo shows them: the map's colours are darkened in the game
 const BLOCK = { style: LAMELLA, walls: ['#85523f', '#7d4d3e'], brick: 1, roof: 'gabled', tiles: 1, balcony: { cols: ['#857d70'], every: 4, min: 9 } };
@@ -13,18 +14,10 @@ const HALL = [hall(0, 2.8, 'straw'), hall(0.12, 2.9, 'steel')];
 // Nos. 33 to 35: a thin pale band at every floor over the first, broken off where the windows of the two stairs stand half a floor lower.
 const FRONT = [0.95, 0.31], COURSE = { kind: 'course', hex: '#b1b1ad', out: 0.05, at: [2, 3, 4, 5, 6].map((k) => [2.7 * k - 0.1, 0.14]) };
 
-// The hotel tower's roof, by the aerial photo of 2025: a dark well with a white fan at the northern end, small plant along the middle. The photo sees the tower at a slant, so a place can be a metre or two off; heights are a guess.
 const alongTower = (x, z, w, l, walls, skin) => { // a box round (x, z): w across the tower, l along it
   const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, k]) => [x + 0.478 * i * w - 0.147 * k * l, z + 0.147 * i * w + 0.478 * k * l]);
   return { at: c, walls, skin };
 };
-const framed = (x, z, w, l, h, rim, inside) => [alongTower(x, z, w, l, h, rim), alongTower(x, z, w - 0.5, l - 0.5, h + 0.02, inside)];
-const TOWER_PLANT = [
-  ...framed(1234.9, 1951.2, 4.6, 5, 1.4, 'steel', 'dark'), alongTower(1235.1, 1950.9, 2.4, 2.4, 1.8, 'white'), alongTower(1239.9, 1952.7, 4.2, 4.6, 0.3, 'dark'),
-  ...framed(1230.3, 1969.3, 1.9, 1.9, 1, 'cream', 'dark'), ...framed(1229.5, 1972, 1.9, 1.9, 1, 'cream', 'dark'),
-  ...[[1231.8, 1957, 1.3], [1237.8, 1957.3, 0.9], [1231.8, 1964.6, 1], [1233.3, 1966, 1.3], [1233.2, 1969.7, 1], [1229.7, 1977.3, 1], [1223.8, 1983, 1.4], [1229.1, 1986.5, 0.9]].map(([x, z, w]) => alongTower(x, z, w, w, w, 'pale')),
-  alongTower(1232.7, 1968, 0.3, 22, 0.12, 'pale'), // a cable tray
-];
 // The hall at the tower's northern end lies under one smooth blue surface, sheet or glass; over the pale strip along the street two stretches of glass stand in narrow bars.
 const HALL_BLUE = [{ at: [1236.4, 1928.9, 1246.9, 1932.1, 1242.6, 1946.3, 1232.1, 1943.1], walls: 0.3, skin: 'johannebergBlue' }, alongTower(1245.9, 1945, 3, 2.2, 0.9, 'glass')];
 const STREET_GLASS = [{ ...alongTower(1250.2, 1948, 2.6, 5.6, 0.5, 'glass'), rows: 8, fill: 0.75 }, { ...alongTower(1240.5, 1980.3, 2.8, 14, 0.5, 'glass'), rows: 18, fill: 0.75 }];
@@ -50,9 +43,10 @@ export const LOOKS = {
   // The student homes Volrat Tham, 1960: black enamelled sheet between white windows, end walls of pale concrete, roofs of green copper and one of grey sheet.
   volratSlab: { style: LAMELLA, walls: ['#303437'], tight: 1, plain: 1, roof: 'gabled', pitch: 0.12, sheet: '#7fa396', trim: 1, gable: '#b8b2a7' },
   volratSlabGrey: { style: LAMELLA, walls: ['#303437'], tight: 1, plain: 1, roof: 'gabled', pitch: 0.12, sheet: '#8f919a', trim: 1, gable: '#b8b2a7' },
-  // The tower, a hotel now: white rows of windows between dark bands, white ends with a column of green panels.
-  volratTower: { style: LAMELLA, walls: ['#dcdcd5'], tight: 1, plain: 1, roof: 'flat', cap: '#4f463f', board: 0.9, bands: { col: '#373f48', from: 0, to: 0.36, fronts: 1 }, gable: '#ecece6', ends: 0.4, strip: { from: 0.4, to: 0.6, col: '#5d8a72' }, stairs: { from: 0, to: 0.02, under: 7, col: '#ecece6' }, felt: '#868a8a', works: TOWER_PLANT },
+  // The hotel tower: dark green-black sheet and pale bands of about the same height, white ends with a column of dull green. The painting on the street side is somebody's work of art, and the letters on the roof are a name: both left out
+  volratTower: { style: LAMELLA, walls: ['#2f383a'], tight: 1, plain: 1, roof: 'flat', cap: '#3d4142', board: 0.35, bands: { col: '#2f383a', from: 0, to: 1, fronts: 1, ground: 1, blank: 1 }, art: [{ kind: 'volratRows', min: 30, hex: '#cbc6ba', dark: '#2f383a', frame: '#e4e2da' }], gable: '#ecece6', ends: 0.4, strip: { from: 0.4, to: 0.6, col: '#7b8a81' }, felt: '#868a8a', works: TOWER_ROOF },
   volratLow: { style: MODERN, walls: ['#c9cbc6'], seed: 60, roof: 'flat', cap: '#d3d5d0', board: 0.4, felt: '#d2cdbf', works: STREET_GLASS }, // the low parts at its foot: a guess
+  volratAnnex: { style: MODERN, walls: ['#c9cbc6'], seed: 60, roof: 'flat', cap: '#d3d5d0', board: 0.4, felt: '#9a9c98', rim: 0.12, shut: 1 }, // the low corner at its southern end, dug into the hill
   volratRock: { style: MODERN, walls: ['#c9cbc6'], seed: 60, roof: 'flat', cap: '#d3d5d0', board: 0.4, shut: 1, works: HALL_BLUE }, // its northern end stands against the rock; the hotel's doors are on the street
   // Olof Rudbecksgatan, 1942 to 1944: pale render under saddle roofs.
   rudbeck: { style: LAMELLA, felt: RED, lights: 0, walls: ['#d9d0b8'], roof: 'gabled', balcony: { cols: ['#d8d1be'], every: 3, min: 9 } },
@@ -83,7 +77,7 @@ const HOUSES = [
   // Eklandagatan 52 to 72.
   [1314, 1923, 'eklaSlab'], [1304, 1956, 'eklaSlabPale'], [1293, 1990, 'eklaSlab'], [1282, 2023, 'eklaSlabPale'], [1271, 2056, 'eklaSlab'], [1238, 2092, 'eklaSlabPale'], [1220, 2148, 'eklaSlab'], [1199, 2215, 'eklaSlabPale'],
   // Volrat Thamsgatan.
-  [1165, 1720, 'volratSlab'], [1172, 1739, 'volratSlab'], [1180, 1758, 'volratSlab'], [1191, 1807, 'volratSlab'], [1201, 1826, 'volratSlab'], [1203, 1849, 'volratSlabGrey'], [1209, 1870, 'volratSlab'], [1206, 1892, 'volratSlab'], [1233.4, 1972, 'volratTower'], [1241.2, 1938.4, 'volratRock'], [1242.6, 1972.7, 'volratLow'],
+  [1165, 1720, 'volratSlab'], [1172, 1739, 'volratSlab'], [1180, 1758, 'volratSlab'], [1191, 1807, 'volratSlab'], [1201, 1826, 'volratSlab'], [1203, 1849, 'volratSlabGrey'], [1209, 1870, 'volratSlab'], [1206, 1892, 'volratSlab'], [1233.4, 1969, 'volratTower'], [1228.5, 1995.7, 'volratAnnex'], [1241.2, 1938.4, 'volratRock'], [1242.6, 1972.7, 'volratLow'],
   // Olof Rudbecksgatan.
   [1086, 1685, 'rudbeck', 0, 0, '#b48f7a'], [1106, 1720, 'rudbeck', 0, 0, '#b8957f'], [1122, 1747, 'rudbeck', 0, 0, '#b48f7a'], [1145, 1820, 'rudbeck'],
   // Brodhéns minne, the pump station, the school, the student house round the water tower.
