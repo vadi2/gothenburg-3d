@@ -2,10 +2,13 @@ import { trailer } from '../trailers.js';
 
 export const BUILT = [[1262, -4440, 2000, -3530]], HEDGED = BUILT;
 
-/** Bare ground: the slab of a works that has been pulled down, of pale concrete, and the rubble beside it. */
+/** Bare ground: the slab of a works that has been pulled down, with the floors of its halls in their own colours, and the rubble beside it. */
 export const COURTS = [
-  ['#b3aa9a', [[1374, -4080], [1408, -4078], [1396, -4040], [1386, -3990], [1366, -3985]]],
-  ['#7d7972', [[1408, -4078], [1424, -4076], [1407, -4000], [1428, -3990], [1427, -3972], [1366, -3985], [1386, -3990], [1396, -4040]]],
+  ['#b3aa9a', [[1369, -4024], [1392, -4024], [1386, -3990], [1366, -3985]]],
+  ['#a59c8a', [[1373, -4070], [1398, -4070], [1398, -4059], [1392, -4024], [1369, -4024]]],
+  ['#a59c8a', [[1390, -4079], [1416, -4078], [1414, -4059], [1398, -4059], [1398, -4070], [1390, -4070]]],
+  ['#8f877a', [[1374, -4080], [1390, -4079], [1390, -4070], [1373, -4070]]],
+  ['#7d7972', [[1416, -4078], [1425, -4077], [1407, -4000], [1428, -3990], [1427, -3972], [1366, -3985], [1386, -3990], [1392, -4024], [1398, -4059], [1414, -4059]]],
 ];
 
 /** As ROWS in backa-works.js: middle of the first and of the last bay, how many, which way the cars stand, how many of a hundred bays are taken. */

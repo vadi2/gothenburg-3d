@@ -1,6 +1,7 @@
 // Asphalt, car parks and what lies on the ground among the shops, works and wharves behind Brunnsbo and in Marieholm, beyond the northern edge of the map: z -3200 to -2538, x 1100 to 2000.
 // Traced on the city's aerial photo of 2025 (CC0); format as far-yards-plan.js. features/far-yards.js draws them, outskirts.js puts no boxes there (T57). docs/reference/backa-works.md.
 
+import { between } from '../full-yards.js';
 import { container, stack } from '../stacks.js';
 
 export const BUILT = [[1000, -3130, 2000, -2712], [1700, -2712, 2000, -2480]];
@@ -21,19 +22,23 @@ export const YARDS = [
     [1862, -3000], [1873, -3040], [1882, -3076], [1888, -3105]]],
 ];
 
-/** Loose ground: the building site on the old quay, where piles were being driven in 2025, and the builders' yard between the brick works and the timber halls. */
+/** Loose ground: the building site on the old quay, where piles were being driven in 2025. */
 export const GRAVEL = [
   [[[1462, -2938], [1520, -2924], [1540, -2911], [1600, -2892], [1649, -2877], [1640, -2840], [1625, -2800], [1612, -2768], [1590, -2765], [1500, -2790], [1460, -2803], [1427, -2806], [1433, -2830], [1441, -2862], [1440, -2890], [1448, -2915]]],
-  [[[1822, -2808], [1843, -2833], [1905, -2854], [1945, -2876], [1953, -2872], [1944, -2850], [1905, -2824], [1862, -2803], [1842, -2791], [1826, -2796]]],
 ];
+
+/** The builders' yard between the brick works and the timber halls: grey gravel, as worn as asphalt. */
+export const COURTS = [['#808384', [[1822, -2808], [1843, -2833], [1905, -2854], [1945, -2876], [1953, -2872], [1944, -2850], [1905, -2824], [1862, -2803], [1842, -2791], [1826, -2796]]]];
 
 /** On the quay's loose ground: sand that the lorries drive on, in the east and along a way through the middle, and the ground dug up between them (T72). The machines: features/backa-sites.js. */
 export const LINES = [
   ['#a89d8a', [[1612, -2857], [1628, -2855], [1636, -2830], [1624, -2799], [1611.5, -2769], [1598, -2768], [1597, -2790], [1600, -2818]]],
   ['#a89d8a', [[1557, -2791], [1562, -2790.5], [1566.5, -2811], [1571, -2830], [1577, -2849.5], [1585, -2855.6], [1597, -2857], [1611, -2850.5], [1613, -2856], [1597, -2862], [1584, -2860.4], [1574.5, -2853.5], [1567.5, -2834], [1562, -2813]]],
   ['#6b6154', [[1568.5, -2811], [1573, -2830], [1579, -2848], [1586, -2853.4], [1596, -2854.6], [1600.6, -2850], [1605, -2838], [1599.4, -2818], [1596.4, -2792], [1597, -2778], [1590, -2776], [1577, -2788], [1564.4, -2791]]],
+  ['#a08c84', [[1823, -2808], [1827, -2796.6], [1842, -2792], [1850, -2797], [1845, -2809], [1834, -2816], [1828, -2814]]], // the builders' yard: red gravel in its corner
 ];
 export const HEAPS = [
+  [1921, -2849, 4, 3, 1.5, 20, '#8d8172'],
   [1584.5, -2811, 6, 4, 1.8, 30, '#6f6456'], [1583, -2799.5, 4.5, 3, 1.3, -20, '#665b4e'], [1588, -2791, 6, 3.4, 1.5, 70, '#6f6456'], [1599, -2805.5, 3.4, 2.4, 1.1, 10, '#77695a'], [1590, -2840.5, 3, 2.2, 1, 0, '#8d8172'], [1571.5, -2803, 3.4, 2, 0.9, 60, '#665b4e'],
 ];
 
@@ -70,8 +75,11 @@ export const BLOCKS = [
     [1547, -2851, 15, 3, 1, -4, WOOD], [1544, -2845.5, 16, 3, 1, -10, WOOD], [1458, -2839, 15, 7, 1.1, 55, WOOD], [1495, -2811, 14, 7, 1.2, -8, WOOD], [1493, -2801, 16, 6, 1.2, -4, WOOD],
     [1511, -2848, 12, 5, 0.9, 80, CONCRETE], [1448, -2839, 11, 3, 0.9, 75, CONCRETE], [1468, -2833, 12, 5, 0.9, 50, CONCRETE], [1527, -2820, 12, 5, 0.9, -58, CONCRETE], [1521, -2788, 12, 5, 0.9, -18, CONCRETE], [1550, -2863, 11, 1.6, 0.8, -8, CONCRETE],
   ].flatMap((piles) => stack(...piles)),
-  // Containers of the builders in Marieholm: two rows, mostly dark ones, and seven on the quay
-  ...Array.from({ length: 13 }, (_, k) => container(1870 + k * 5.6, -2804 - k * 3.1, 119, [BOX, BOX, BOX, GREEN, BLUE][k % 5])),
-  ...Array.from({ length: 10 }, (_, k) => container(1851 + k * 3, -2816 - k * 1.7, 119, BOX)),
+  // Containers of the builders in Marieholm: two full rows of long ones, mostly dark, white ones in the corner, and seven on the quay
+  ...between(1848, -2814.6, 1880, -2832.4, 13).map(([x, z], k) => [x, z, 12.2, 2.5, 2.6, 119, k === 4 ? GREEN : BOX]),
+  ...between(1868, -2804.8, 1900, -2822.6, 13).map(([x, z], k) => [x, z, 12.2, 2.5, 2.6, 119, k === 9 ? RUST : BOX]),
+  ...[[1905, -2825.6, GREEN], [1908.4, -2827.6, BLUE], [1911.4, -2829.2, BLUE], [1917, -2832, BOX], [1920, -2833.6, BOX]].map(([x, z, colour]) => container(x, z, 119, colour)),
+  ...[[1829.6, -2798.4, -17], [1836.4, -2796.4, -17], [1850.6, -2799, 31], [1857, -2802.8, 31]].map(([x, z, turn]) => container(x, z, turn, WHITE)),
+  ...[[1884, -2839], [1890, -2842], [1896, -2845]].flatMap(([x, z]) => stack(x, z, 6, 4, 1.2, 119, WOOD)), [1943, -2849.6, 7, 5, 3, 119, WHITE],
   ...[[1795, -2799, RUST], [1799, -2804, WHITE], [1792.5, -2793.5, BOX], [1799.2, -2791.7, BLUE], [1806, -2789.9, BLUE], [1805, -2806, WHITE], [1813, -2803, WHITE]].map(([x, z, colour]) => container(x, z, -15, colour)),
 ];
