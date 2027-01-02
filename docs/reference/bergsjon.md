@@ -7,7 +7,7 @@ Houses: `pipeline/far/bergsjon-east.json`, made as the top of `pipeline/western_
 - **Outlines, eaves, stairwells and garages**: the city's base map (Baskarta). **Roofs, balconies, car parks, cars, playgrounds**: the aerial photo of 2025.
 - **Rymdtorget's towers**, Sven Brolid, 1965 to 1967: ten storeys, a wide edge of sheet, a low house for the lift on the roof, white balconies.
 - **Tellusgatan**: three floors of brick in long steps, one row of seven pieces in a curve and two straight ones of three, all under low red sheet. Doors on one side, balconies on the other.
-- **The slabs** stand beside garages with grass and asphalt on top; the stairwells stand out in red or grey towards the west. South of Tellusgatan's rows a parking house, 135 m long, with cars on its roof (3.8 m high in the game instead of the 2.8 m of the survey, for the game's coarser ground would come through).
+- **The slabs** stand beside garages with grass and asphalt on top; the stairwells stand out in red or grey towards the west. South of Tellusgatan's rows a parking house, 135 m long, with cars on its roof (its roof is at 88.9 m in the game, by the survey 89.0 m: 3.8 m above the lowest corner of the game's ground. The 2.8 m measured first would put it 1.1 m too low and let the ground through, which reaches 88.7 m under it here).
 - **Stjärnbildsgatan**: slabs of four floors, cut down in the 1980s to rows of two floors with tiled roofs.
 - **The rows in the south**: homes of 6.25 m, a store along the lane and a small roof on posts over most terraces.
 - Two sheds near Komettorget that the older map had, (6282,-5047) and (6288,-5022), are gone: reeds in the photo.
