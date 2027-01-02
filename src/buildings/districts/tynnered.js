@@ -110,8 +110,8 @@ const { LOOKS, named } = nameLooks('tynnered', [
   ...all(garage('#8d8f8a', '#66716f', [-0.87, -0.5]), [[-4228.9, 6370.6], [-4256.3, 6386.1], [-4283.8, 6402.0]]),
   ...all({ style: PLAIN, walls: ['#e3dfd4'], roof: 'gabled', tiles: 1, pitch: 0.3, shut: 1 }, [[-4381.9, 6613.4], [-4345.8, 6709.8]]), // the stores between the cars at Grevegårdsvägen
   ...all(garage('#d9c3b8', '#c7a49c'), [[-4362.6, 6619.9], [-4331.0, 6705.3]]), // bins
-  // The two parking decks. The city's survey has their roofs at 28.6 and 22.3 m, level with the street at the higher end
-  [-4059.7, 6388.5, deck, 44, 1], [-4228.5, 6482.1, deck, 53, 1],
+  // The two parking decks, 0.45 and 0.95 m higher than the city's survey has them: the game's ground at their higher end would come through otherwise (docs/reference/tynnered.md)
+  [-4059.7, 6388.5, deck, 35, 1], [-4228.5, 6482.1, deck, 50, 1],
   [-4107.4, 6280.8, low('#e4e0d6', '#b05a4c')], // the kiosk
   ...[[-4396.6, 6256.6], [-4394.1, 6234.9], [-4403.1, 6253.9]].map(([x, z]) => [x, z, garage('#8a7763', '#66704e'), 28, 1]), // Smyckegården's bicycles, under roofs of sedum: boards are a guess
   [-4468.5, 6620.2, low('#d9d9d4', '#69757b', { shop: { to: [[-0.86, 0.51]], h: 2.8, canopy: '#dfe1dd', portal: null, min: 12 } })], // the shop of the petrol station

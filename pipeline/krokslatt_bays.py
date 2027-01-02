@@ -1,4 +1,4 @@
-"""Rows of parking bays in the car park between the offices and the railway at Gamla Almedalsvägen in northern Krokslätt, which no map has, and how full they are: into bays.json and car-park-fill.json (T65).
+"""Rows of parking bays in two car parks, between the offices and the railway at Gamla Almedalsvägen in northern Krokslätt and by the slab on Meijerbergsgatan, which no map has, and how full they are: into bays.json and car-park-fill.json (T65).
 
 Usage: python3 -I pipeline/krokslatt_bays.py [DATA_DIR]    (default: public/data; after bays.py and car_park_fill.py; it only adds what is missing: after a change in ROWS take the old lines out first)
 Source: the city's aerial photo of 2025 (Ortofoto, CC0), read by eye to about half a metre. The asphalt is in asphalt_yards.py.
@@ -17,6 +17,7 @@ ROWS = [
     (2002, 2274.2, 2033.4, 2300.3, 16, 9, 60), (1998, 2281.4, 2024.5, 2303.5, 13, 7, 58),  # either side of the hedge along the street
     (2028.3, 2244.7, 2042.5, 2275.5, 14, 9, 20),  # along the railway
     (2020.6, 2230.6, 1989.5, 2268.8, 19, 4, 165),  # behind the office
+    (1142.4, 1957.4, 1150.2, 1970, 5, 4, 30),  # Meijerbergsgatan, between the slab and the aisle of its car park; off the photo of 2025
 ]
 
 if __name__ == "__main__":
