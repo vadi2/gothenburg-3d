@@ -1,4 +1,4 @@
-// The shore of the river north of Marieholm (T74): the basin with floating houses and ships by the long hall, (1550, -2940), the wooden quay before the open containers, (1930, -3240), and the reeds by the hire yard, (1995, -4030).
+// The shore of the river north of Marieholm (T74): the basin with floating houses and ships by the long hall, (1550, -2940), the wooden quay before the open containers, (1930, -3240), and the field of dry grass by the hire yard, (1995, -4030).
 // Places, sizes and colours off the city's aerial photo of 2025 (CC0), m, x east and z south; the floating things lie up to 6 m further out than there, as the game's quay does; heights, and what walls and decks look like from the side, are a guess. src/yards/far.js says what is read here. docs/reference/marieholm.md.
 import { way } from '../far-yards-plan.js';
 import { beam, between, heading, wall } from '../full-yards.js';
@@ -32,8 +32,8 @@ const SHIP = [1629.7, -2917.9, 1595.7, -2927.7], BARGE = [1550.1, -2940.1, 1525.
 /** The wooden quay: its edge by the river, from the north, and the one by the yard. */
 const EDGE = [[1944.8, -3283], [1935.6, -3256], [1918.3, -3204], [1911.8, -3184.4]], INNER = [[1945.8, -3283], [1953.6, -3282.6], [1943.9, -3253.4], [1926.8, -3202], [1919.6, -3182]];
 const QUAY = [...EDGE, ...[...INNER].reverse()];
-/** Water between the reeds, as the ditch runs: from the west. */
-const DITCH = [[1982, -4019], [1984.6, -4026], [1992, -4029.6], [2002, -4033], [2012, -4038.6], [2021, -4044.6], [2032, -4047.4], [2044, -4045.4], [2054, -4043]];
+/** The wet hollow in the field, with coarse, darker tufts: from the west. */
+const HOLLOW = [[1982, -4019], [1984.6, -4026], [1992, -4029.6], [2002, -4033], [2012, -4038.6], [2021, -4044.6], [2032, -4047.4], [2044, -4045.4], [2054, -4043]];
 
 export const BLOCKS = [
   // Floating houses from the west: a grey one, one with a pale roof over its middle, one with a raft for a terrace; then the long grey roof on a ship, the barge, the white house; two more round the corner of the quay
@@ -57,7 +57,7 @@ export const BLOCKS = [
 
 export const COURTS = [
   [DECK, QUAY],
-  ['#454a40', way(6.5, DITCH)], ['#454a40', way(4, [[1979, -4013], [1981, -4002], [1986, -3993], [1981, -3979]])],
+  ['#6d6a4c', way(6.5, HOLLOW)], ['#6d6a4c', way(4, [[1979, -4013], [1981, -4002], [1986, -3993], [1981, -3979]])],
 ];
 /** The joints between the planks' bays. */
 export const LINES = between(0, 0, 1, 0, 24).slice(1, -1).map(([t]) => {
@@ -68,9 +68,9 @@ export const LINES = between(0, 0, 1, 0, 24).slice(1, -1).map(([t]) => {
 /** Part of the quay lies over the water of the map. */
 export const QUAYS = [QUAY];
 
-/** Reeds and dry grass from the yards to the river. */
-export const MEADOWS = [[[1866, -4046], [1886, -4102], [1940, -4111], [2062, -4088], [2092, -4084], [2110, -4082], [2078, -4054], [2045, -3964], [2030, -3940], [2008, -3932], [1914, -3947], [1924, -4039], [1900, -4044]]];
-/** Willows among them. */
+/** Dry grass, greener than the straw of the photo, for the game has summer, from the yards to the river. */
+export const BALLAST = [['#8b8058', [[1866, -4046], [1886, -4102], [1940, -4111], [2062, -4088], [2092, -4084], [2110, -4082], [2078, -4054], [2045, -3964], [2030, -3940], [2008, -3932], [1914, -3947], [1924, -4039], [1900, -4044]]]];
+/** Willows in it. */
 export const BUSHES = [
   [1896, -4062, 5], [1900, -4070, 4.5], [1910, -4076, 5], [1920, -4072, 4.5], [1914, -4054, 5.5], [1921, -4050, 5], [1906, -4050, 4], [1941, -4046, 5], [1946, -4044, 5], [1938, -4050, 4], [1984, -4070, 5.5], [1988, -4062, 6], [1984, -4056, 5.5], [1991, -4054, 5],
   [1964, -4076, 3], [1958, -4068, 3], [2032, -4060, 3], [2026, -4088, 4], [1984, -4098, 4], [2058, -4054, 4], [2060, -4066, 4.5], [2066, -4062, 4], [2052, -4026, 3.5], [2050, -4012, 3], [2034, -3980, 5], [2038, -3970, 4.5], [2026, -3966, 5], [2022, -3958, 4], [1990, -3986, 3.5], [1968, -4008, 2.5],

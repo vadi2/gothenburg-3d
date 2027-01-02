@@ -30,8 +30,8 @@ The houses are in `public/data/far-houses.json` (`pipeline/far_houses.py`, area 
 - In the yards further south: what lies on a pallet, how high anything is, how the masts look below their beam and how high they are (off their shadow, about 19 m), how the diggers look (`src/features/marieholm-diggers.js`). The wires are drawn level; real ones hang through.
 
 ## The shore in the west, January 2027
-Off the photo of 2025 (`src/yards/far/river-shore.js`): floating houses, a barge and a ship of 35 m in the basin by the long hall (1480 to 1645, -2960 to -2920), the wooden quay, 8 m wide, before the open containers (1930, -3240), the reeds, their ditch and the willows by the hire yard (1995, -4030).
-Guesses: everything seen from the side, such as walls, windows, hulls and how high decks and roofs are. The ditch is mud here, without water.
+Off the photo of 2025 (`src/yards/far/river-shore.js`): floating houses, a barge and a ship of 35 m in the basin by the long hall (1480 to 1645, -2960 to -2920), the wooden quay, 8 m wide, before the open containers (1930, -3240), the field of dead, straw-coloured grass by the hire yard with its willows and a wet hollow of darker, coarse tufts (1995, -4030).
+Guesses: everything seen from the side, such as walls, windows, hulls and how high decks and roofs are. The trees are bare in the photo; the game has summer, so the field is a greener dry grass here.
 
 
 ## Left
