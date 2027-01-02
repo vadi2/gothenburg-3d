@@ -8,7 +8,7 @@ import { BASIN, at, U } from '../yards/doktor-fries-torg.js';
 
 const SLAB = 0.7107, EDGE = 0.3; // m, a slab with its joint; the dark stones round the basin
 const LENGTH = [0.59, 64.55], CHEQUERED = [5.07, 19.28], WALLS = [0.1, 25.2]; // m along the rows, and across the square: the chequered slabs, and the walls on both sides
-const NEAR = 350, STEP = 1.5, LIFT = 0.045, TILE = 6; // slabs along the side of the picture, an even number
+const NEAR = 900, STEP = 1.5, LIFT = 0.045, TILE = 6; // slabs along the side of the picture, an even number
 const DEEP = 0.35; // m, the water
 const PALE = [152, 149, 141], DARK = [97, 97, 94], PLAIN = [138, 135, 129];
 
@@ -31,8 +31,9 @@ export default {
 };
 
 function build({ THREE, heightAt }, wet) {
-  const group = new THREE.Group(), [u0, v0, u1, v1] = BASIN, [west, east] = LENGTH, [north, south] = CHEQUERED;
-  group.name = 'doktor-fries-torg';
+  const group = new THREE.Group(), slabbed = new THREE.Group(), [u0, v0, u1, v1] = BASIN, [west, east] = LENGTH, [north, south] = CHEQUERED;
+  group.name = 'doktor-fries-torg'; slabbed.name = 'doktor-fries-slabs'; // wet in the rain: sky-wet.js
+  group.add(slabbed);
   /** Slabs on the ground. `strips`: [u0, u1, v0, v1] in m. */
   const pave = (strips, map, color = '#ffffff') => {
     const position = [], uv = [], index = [];
@@ -49,7 +50,7 @@ function build({ THREE, heightAt }, wet) {
     g.computeVertexNormals();
     const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map, color, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     mesh.receiveShadow = true;
-    group.add(mesh);
+    slabbed.add(mesh);
   };
   const picture = (tone) => {
     const map = onCardOnly(new THREE.CanvasTexture(slabs(tone)));
