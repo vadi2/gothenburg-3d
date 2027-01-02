@@ -47,5 +47,4 @@ There the ground of the game ends (`outskirts.bin`), and houses would hang in th
 southern edge of `AREAS["frolunda"]` to -6990 and run it again: outlines and heights were looked at against the photo already. Then take away `turkosgatan-end-houses.json`, whose houses come with the area, and the two lines of the block in `GONE` of `pipeline/far_houses.py`.
 
 Two groups cross the edge, with their northern ends on the ground: the slabs of Topasgatan, up to 28 m beyond it, and the white block at the southern end of Turkosgatan with its nursery, up to 60 m
-(`turkosgatan-end-houses.json`, `src/buildings/districts/turkosgatan-end.js`). Since 2 January `pipeline/far_layers.py` ends such a house at the edge, or leaves it out if little of it would stand. A list of looks
-then needs the middle of the box around what is left. The block's yard ends at z = 6751.
+(`turkosgatan-end-houses.json`, `src/buildings/districts/turkosgatan-end.js`). Since 2 January `pipeline/far_layers.py` ends such a house at the edge. The block's yard ends at z = 6751.

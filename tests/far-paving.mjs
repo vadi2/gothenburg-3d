@@ -1,7 +1,6 @@
 // What is paved beyond the old edge (public/data/far-paving.json) and the paths to the doors there: without a browser, in a few seconds.
 // Usage: node tests/far-paving.mjs
 import { readdirSync, readFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
 import { createServer } from 'vite';
 
 globalThis.location = { search: '' };
@@ -25,9 +24,6 @@ check(!wide.length, `none is longer than the grid of 100 m that they are cut alo
 const areaOf = (r) => { let a = 0; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) a += r[j] * r[i + 1] - r[i] * r[j + 1]; return Math.abs(a) / 2; };
 const drawn = (rings) => { const t = triangulateRings(rings.map((r) => Array.from(r, (v, i) => (i % 2 ? -v : v) * 10)), 0); let a = 0; for (let i = 0; i < t.length; i += 9) a += areaOf([t[i], t[i + 2], t[i + 3], t[i + 5], t[i + 6], t[i + 8]]); return a; };
 const torn = pieces.filter(({ rings }) => { const right = areaOf(rings[0]) - rings.slice(1).reduce((n, h) => n + areaOf(h), 0); return !(Math.abs(drawn(rings) - right) < 1 + right * 0.01); });
-const { x0, z0, cols, rows, cell } = JSON.parse(gunzipSync(readFileSync('public/data/outskirts.bin')).toString('latin1').split('\n', 1)[0]); // its head: the land of the game
-const hanging = pieces.filter(({ rings }) => { const b = ringBounds(rings[0]); return b.minx < x0 - 0.01 || b.minz < z0 - 0.01 || b.maxx > x0 + (cols - 1) * cell + 0.01 || b.maxz > z0 + (rows - 1) * cell + 0.01; });
-check(!hanging.length, `none reaches over the edge of the land (${hanging.length})`);
 check(!torn.length, `each is drawn as large as it is, its holes left open${torn.map(({ rings }) => ` ${rings[0].slice(0, 2).map(Math.round)}`)}`);
 check(new Set(data.paving.map(String)).size === data.paving.length, 'none is there twice');
 

@@ -48,8 +48,8 @@ const halved = (x, north, [from, to], south) => ({ ...DECK, felt: '#7b7b7a', wor
 
 const { LOOKS, named } = nameLooks('topas', [
   ...floors(3, [[-3609.8, 6625.4, topas()]]), // 9.5 m high, the others 10.7 or more
-  ...floors(4, all(topas(), [[-3598.05, 6369.05], [-3610.65, 6557], [-3381.55, 6502.35], [-3527.05, 6545.3], [-3304, 6603.15], [-3302.7, 6702], [-3608.9, 6718.65]])),
-  ...floors(4, [[-3525.1, 6694.6, topas({ cells: cells(-3524.5, 6690, [0.02, 1], 42) })]]), ...floors(5, all(topas(), [[-3665.9, 6393.6], [-3528.95, 6391.75], [-3617.35, 6517.75], [-3305.5, 6511.1]])),
+  ...floors(4, all(topas(), [[-3598.05, 6369.05], [-3610.65, 6557], [-3381.55, 6502.35], [-3527.05, 6545.3], [-3304, 6603.15], [-3302.7, 6702], [-3608.1, 6733.5]])),
+  ...floors(4, [[-3524.9, 6709.15, topas({ cells: cells(-3524.5, 6690, [0.02, 1], 42) })]]), ...floors(5, all(topas(), [[-3665.9, 6393.6], [-3528.95, 6391.75], [-3617.35, 6517.75], [-3305.5, 6511.1]])),
   // The tower: dark towards the tram, pale towards its own street, three deep stacks of balconies in the south
   ...floors(10, [[-3693.35, 6556.5, flat('#8d979b', '#5f6c76', { fresh: 1, cap: '#aab3b5', solar: { at: [[-3709.5, 6556.5, -3700, 6556.5, 11], [-3687, 6556.5, -3677, 6556.5, 11]] }, balcony: { cols: ['#6b757b'], from: 99, to: [0, -1] },
     dress: { stacks: [{ to: [0, -1], at: [[-3707, -6564], [-3692.5, -6564], [-3678, -6564]], w: 6.5, deep: 1.6, rail: '#59646b', field: '#7b858a', screen: '#4f585e', top: '#7b858a' }, { to: [0, 1], at: [[-3703, -6549], [-3683, -6549]], w: 5, deep: 1.6, rail: '#59646b', field: '#7b858a', screen: '#4f585e', top: '#7b858a' }] },
@@ -58,7 +58,7 @@ const { LOOKS, named } = nameLooks('topas', [
   ...floors(4, [[-3855.1, 6337.95, white(SOUTH, GREEN, { tower: [lift(-3848, 6341, ACROSS)], cells: cells(-3860, 6337, ACROSS, 30, [3.2]) })], [-3845.8, 6383.4, white(SOUTH, GREEN, { tower: [lift(-3839, 6382.5, ACROSS)], cells: cells(-3858, 6381, ACROSS, 9) })],
     [-3853.6, 6425.45, white(SOUTH, GREEN, { tower: [lift(-3858, 6421, ACROSS)] })], [-3852.9, 6469.15, white(SOUTH, GREEN)], [-3858.7, 6525.15, white(SOUTH, RUST, { tower: [lift(-3860, 6547, ACROSS), lift(-3873, 6514, ALONG)] })],
     [-3866.4, 6590.3, white(SOUTH, RUST, { tower: [lift(-3862, 6587, ACROSS)], cells: cells(-3879, 6588, ACROSS, 11) })], [-3874.3, 6632.45, white(SOUTH, RUST, { tower: [lift(-3877, 6628.5, ACROSS)] })], [-3882.1, 6674.65, white(SOUTH, RUST, { tower: [lift(-3879, 6671, ACROSS)] })],
-    [-3963.4, 6668.75, white([0.52, -0.85], RUST, { tower: [lift(-3963.4, 6668, [0.856, -0.517])] })], [-3938.6, 6715.9, white([0.52, -0.85], RUST, { tower: [lift(-3932, 6700.5, [0.856, -0.517])] })], [-3992.45, 6731.6, white([-0.86, -0.51], RUST, { cells: cells(-3992, 6735.8, [0.514, 0.857], 13) })]]),
+    [-3963.4, 6668.75, white([0.52, -0.85], RUST, { tower: [lift(-3963.4, 6668, [0.856, -0.517])] })], [-3938.6, 6715.9, white([0.52, -0.85], RUST, { tower: [lift(-3932, 6700.5, [0.856, -0.517])] })], [-3989.3, 6740.3, white([-0.86, -0.51], RUST, { cells: cells(-3993.4, 6733.4, [0.514, 0.857], 13) })]]),
   ...floors(3, [[-3912, 6416.55, white(EAST, GREEN, { tower: [lift(-3913.5, 6388.5, ALONG, 12.2), lift(-3921.5, 6433, ALONG, 12.2)], cells: [...cells(-3917.5, 6410, ALONG, 12), ...cells(-3911.4, 6377, ALONG, 6)] })],
     [-3925.65, 6559, white(EAST, RUST, { tower: [lift(-3921, 6520, ALONG, 12), lift(-3936, 6602, ALONG, 12)], cells: [...cells(-3928, 6558, ALONG, 24), ...cells(-3915, 6503, ALONG, 9)] })]]),
   // Yellow brick under tiles, and the northernmost slab on Turkosgatan
@@ -77,7 +77,7 @@ const { LOOKS, named } = nameLooks('topas', [
   [-3976.75, 6361.05, flat(CHURCH, '#6b7a80', { style: PLAIN, brick: 1, blind: 1, shut: 1, cap: '#3b302d', art: [{ kind: 'belfry', brick: CHURCH, min: 3, max: 4.1 }, { kind: 'beams', brick: CHURCH, min: 4.2 }] })],
   ...floors(1, [[-3964.15, 6344.15, low(CHURCH, '#909898', { brick: 1, cap: '#3b302d', board: 0.6, art: PARISH })]]),
   // Schools, the church by Näsetvägen, the food hall, the inn, the works by the tram
-  ...floors(1, [[-3965.45, 6387.25, low('#b58a5c', '#909898', { brick: 1 })], [-3150.9, 6732, low('#a87a55', '#6f7b84', { brick: 1 })], [-3735.55, 6311.15, low('#8a5f45', '#8d6a56', { brick: 1, cap: '#6d5547' })], [-3735.3, 6325.4, low('#8a5f45', '#b08878', { brick: 1 })],
+  ...floors(1, [[-3965.45, 6387.25, low('#b58a5c', '#909898', { brick: 1 })], [-3150.85, 6734.5, low('#a87a55', '#6f7b84', { brick: 1 })], [-3735.55, 6311.15, low('#8a5f45', '#8d6a56', { brick: 1, cap: '#6d5547' })], [-3735.3, 6325.4, low('#8a5f45', '#b08878', { brick: 1 })],
     [-3064.35, 6730.6, low('#e4e2da', undefined, { roof: 'hipped', sheet: '#a9bcba', pitch: 0.45, cap: undefined })]]),
   ...floors(1, [[-3158.05, 6614.65, low('#a9aba6', '#66747e', { blind: 1, gable: '#a9aba6', shop: { to: [[1, 0]], h: 3.4, canopy: '#7d8a94', portal: null, min: 20 }, solar: { at: [[-3184, 6602, -3151, 6602, 14]] },
     tower: [{ ring: [-3193.5, -6536.5, -3179, -6536.3, -3153.4, -6554.5, -3153, -6590.6, -3186, -6590.6, -3193, -6589], h: 7.4, wall: '#8a6a55', gable: '#8a6a55', blind: 1, noPlant: 1, deck: SEDUM, cap: '#b9b5aa' }] })], [-3120.8, 6622.9, flat('#7d8a94', '#687880')]]),

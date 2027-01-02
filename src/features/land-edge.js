@@ -3,6 +3,7 @@
 import { landBeyond } from '../core/land-beyond.js';
 
 const STEP = 4;      // m between two points: the ground is drawn in squares of 48 m, in places with more in them
+const OUT = 0.15;    // m it stands outside the edge: the walls of houses cut off there stand on the edge itself
 const DEEP = 7;      // m: no wall goes further down below the ground beside it
 const LAYERS = [[0, '#4c4a30'], [0.35, '#5a4d3b'], [DEEP, '#6f6558']]; // m below the edge, and the colour there
 
@@ -41,10 +42,10 @@ export function geometry(THREE, edge, heightAt, wet) {
   const tops = edge.map(([x, z]) => (wet(x, z) ? null : heightAt(x, z)));
   for (let i = 1; i < edge.length; i++) {
     if (tops[i - 1] === null || tops[i] === null) continue;
-    const [[ax, az], [bx, bz]] = [edge[i - 1], edge[i]], l = Math.hypot(bx - ax, bz - az), at = pos.length / 3;
+    const [[ax, az], [bx, bz]] = [edge[i - 1], edge[i]], l = Math.hypot(bx - ax, bz - az), nx = (bz - az) / l, nz = (ax - bx) / l, at = pos.length / 3; // nx, nz: away from the land
     for (const [x, z, top] of [[ax, az, tops[i - 1]], [bx, bz, tops[i]]]) LAYERS.forEach(([down], k) => {
-      pos.push(x, top - down, z);
-      nor.push((bz - az) / l, 0, (ax - bx) / l); // away from the land
+      pos.push(x + nx * OUT, top - down, z + nz * OUT);
+      nor.push(nx, 0, nz);
       col.push(...colours[k]);
     });
     for (let k = 0; k < many - 1; k++) idx.push(at + k, at + many + k, at + k + 1, at + many + k, at + many + k + 1, at + k + 1);

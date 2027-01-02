@@ -36,7 +36,7 @@ const SHOPS = [
 ];
 
 export const { LOOKS, named: HOUSES } = nameLooks('backaTop', [
-  high(718.05, -5125.6), high(592.7, -5126.5), high(656.2, -5098.9), high(722.4, -5058.7),
+  high(708, -5144.45), high(590.4, -5139.25), high(656.2, -5098.9), high(722.4, -5058.7),
   long(929, -5061.6, WEST), long(927.5, -4986, WEST), long(926.3, -4910.8, WEST), long(960.8, -5033.75, EAST), long(959.5, -4944.9, EAST), long(986.5, -4874.35, SOUTH),
   slab(598.2, -4575, '#cdc9bd', SOUTH), slab(632.2, -4529.9, '#cdc9bd', SOUTH), slab(879.1, -4565, '#c9c0ae', SOUTH), slab(837, -4531.9, '#c9c0ae', EAST),
   // the school and the nursery schools
