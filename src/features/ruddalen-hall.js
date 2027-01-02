@@ -3,7 +3,7 @@
 // Guesses: all heights, where one goes in, how large the rink with the boards is, and the benches.
 import * as THREE from 'three';
 import { crownFaces, crownOf } from '../buildings/crowned-roof.js';
-import { flatToXZArray, pointInRing, rng } from '../core/geo.js';
+import { flatToXZArray, pointInRing, ringBounds, rng } from '../core/geo.js';
 import { createSites, paint } from '../core/landmark-kit.js';
 import { at, edges, facade, inset } from './landmarks/facade.js';
 import { slim } from '../yards/slim.js';
@@ -82,7 +82,7 @@ function barriers({ walls, oval, axis, doors, halves }) {
   const cushions = fine.map((p, i) => [p, fine[(i + 1) % fine.length]]).filter(([p, q]) => !open(p) && !open(q));
   const { from, to, half, round, gate } = RINK, corner = (s, d, t0) => Array.from({ length: 7 }, (_, i) => { const t = t0 + (Math.PI / 2) * (i / 6); return axis(s + Math.cos(t) * round, d + Math.sin(t) * round); });
   const boards = [axis(to, gate), ...corner(to - round, half - round, 0), ...corner(from + round, half - round, Math.PI / 2), ...corner(from + round, round - half, Math.PI), ...corner(to - round, round - half, Math.PI * 1.5), axis(to, -gate)];
-  return { pieces, cushions, boards: boards.slice(1).map((q, i) => [boards[i], q]), posts: halves.map(({ post }) => post) };
+  return { pieces, cushions, open, boards: boards.slice(1).map((q, i) => [boards[i], q]), posts: halves.map(({ post }) => post) };
 }
 
 /** How high a ramp ends: in the ground, also at its lower corner. Lawns are drawn about 0.2 m below `ground`. */
@@ -104,7 +104,7 @@ function drawShell(f, sky, { walls, doors }, blocks, crown, outline, floor, grou
   // The walls: a plinth down to the ground, slats, and the posts that carry the edge of the roof
   const foot = (w, t) => Math.min(floor, ground(at(w, t, 0.3))) - 0.6;
   for (const { w, parts } of blocks.pieces) {
-    for (let t = 0; t < w.len; t += 6) { const u = Math.min(w.len, t + 6), low = Math.min(foot(w, t), foot(w, u)); f.quad(FLOOR, P(at(w, t, 0.12), low), P(at(w, u, 0.12), low), P(at(w, u, 0.12), floor + 0.25), P(at(w, t, 0.12), floor + 0.25), [w.n[0], 0, w.n[1]]); }
+    for (let t = 0; t < w.len; t += 6) { const u = Math.min(w.len, t + 6), low = Math.min(foot(w, t), foot(w, u)); f.quad(FLOOR, P(at(w, t, 0.12), low), P(at(w, u, 0.12), low), P(at(w, u, 0.12), floor), P(at(w, t, 0.12), floor), [w.n[0], 0, w.n[1]]); }
     for (const [a, b] of parts) {
       const wide = b - a, line = (d) => [at(w, a, d), at(w, b, d)];
       bar(f, ...line(0.06), floor - 0.05, floor + 0.25, 0.12, FLOOR);
@@ -146,8 +146,9 @@ function drawInside(p, f, ice, sky, { walls, ring, oval, axis, halves }, blocks,
     const [c, d, e, g] = [P(a, floor + 1.15), P(b, floor + 1.15), P(b, floor + 2.6), P(a, floor + 2.6)];
     glass.push(...c, ...d, ...e, ...c, ...e, ...g);
   }
-  for (let s = 8; s < 115; s += 13) { // benches behind the cushions on the wide side
+  for (let s = 8; s < 115; s += 13) { // benches behind the cushions on the wide side, but none in the way in
     const line = (d, half) => [axis(s - half, TRACK + 3.2 + d), axis(s + half, TRACK + 3.2 + d)];
+    if (line(0, 1.2).some(blocks.open)) continue;
     bar(f, ...line(0, 1.2), floor + 0.4, floor + 0.46, 0.36, TIMBER, true);
     for (const q of line(0, 0.95)) upright(f, q, walls[0], floor, floor + 0.4, 0.09, FRAME);
   }
@@ -207,12 +208,10 @@ export default {
     const { kit, mat } = await createSites(ctx, 'ruddalen-hall');
     ctx.later('ruddalen-hall', async ({ add, until }) => {
       await until(() => !ctx.outskirtsBuilding);
-      const under = ctx.terrain?.beyond;
-      if (!under) throw new Error('no ground beyond the map');
+      if (!ctx.terrain?.beyond) throw new Error('no ground beyond the map');
       const ground = ([x, z]) => ctx.terrain.drawnAt(x + O[0], z + O[1]), inside = world(hall.walls.map(({ a }) => a));
+      const box = ringBounds(outline);
       let floor = -Infinity;
-      const box = { minx: Infinity, maxx: -Infinity, minz: Infinity, maxz: -Infinity };
-      for (let i = 0; i < outline.length; i += 2) { box.minx = Math.min(box.minx, outline[i]); box.maxx = Math.max(box.maxx, outline[i]); box.minz = Math.min(box.minz, outline[i + 1]); box.maxz = Math.max(box.maxz, outline[i + 1]); }
       for (let x = box.minx; x < box.maxx; x += 3) for (let z = box.minz; z < box.maxz; z += 3) if (pointInRing(x, z, inside)) floor = Math.max(floor, ctx.terrain.drawnAt(x, z) + OVER);
 
       const panes = { band: [], light: [] }, [shell, room, ceiling, ice] = [1, 2, 3, 4].map(() => kit.parts()), pens = [shell, room, ceiling, ice].map((parts, i) => facade(parts, 60 + i));
@@ -245,13 +244,11 @@ export default {
 
       // One rides on the ice, and up to it where the yard is lower.
       const ramps = hall.doors.filter(({ ramp }) => ramp).map(({ w, t, wide, ramp }) => ({ x: at(w, t)[0] + O[0], z: at(w, t)[1] + O[1], n: w.n, half: wide / 2, ramp, low: rampFoot(w, t, wide, ramp, ground) }));
-      ctx.terrain.beyond = (x, z, y) => {
-        const h = under(x, z, y);
-        if (x < box.minx - 12 || x > box.maxx + 12 || z < box.minz - 12 || z > box.maxz + 12) return h;
+      ctx.raiseGround((x, z, h) => {
         if (pointInRing(x, z, inside)) return Math.max(h, floor);
         for (const r of ramps) { const dx = x - r.x, dz = z - r.z, d = dx * r.n[0] + dz * r.n[1]; if (d > -0.5 && d < r.ramp && Math.abs(dx * r.n[1] - dz * r.n[0]) < r.half) return Math.max(h, floor + (r.low - floor) * Math.max(0, d) / r.ramp); }
         return h;
-      };
+      }, { minx: box.minx - 12, maxx: box.maxx + 12, minz: box.minz - 12, maxz: box.maxz + 12 });
       const screen = (ring) => ctx.addCollider(world(ring), 'screen');
       for (const { w, parts } of blocks.pieces) for (const [a, b] of parts) screen(strip(at(w, a), at(w, b), 0.15));
       for (const [a, b] of [...blocks.cushions, ...blocks.boards]) screen(strip(a, b, 0.16));
