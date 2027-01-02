@@ -147,13 +147,14 @@ jobs:
     name: Build the site
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 55 # usually 10 to 16. More than the limits of its steps together, or nothing goes out
+    timeout-minutes: 60 # usually 10 to 16. More than the limits of its steps together, or nothing goes out
     outputs:
       standard: ${{ steps.standard.outputs.houses || steps.standard.outcome }} # `houses` is there if they could not be had, also when the step itself passes
       cinematic: ${{ steps.cinematic.outcome }}
     permissions:
       contents: read
       actions: read
+      pages: read
       pull-requests: read
     steps:
       - uses: actions/checkout@v6
@@ -225,6 +226,13 @@ jobs:
           node scripts/add-baked.mjs baked "$RUNNER_TEMP/cinematic"
           rm -r site
           mv baked site
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # Ground and streets come back from files as one rides: those of the site that is live now, for whoever has it open.
+      - name: Keep the files that open games still ask for
+        continue-on-error: true
+        timeout-minutes: 5
+        run: node scripts/keep-old-stock.mjs site "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)"
         env:
           GH_TOKEN: ${{ github.token }}
       # Uploaded here rather than in the deploy job: deploying right after the upload often fails with

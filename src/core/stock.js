@@ -1,7 +1,7 @@
 // Shapes of any feature that are in memory only while the rider is near: ground, streets, kerbs, rails, works. Nobody has to do anything for it. When the site is published, scripts/bake.mjs has every shape that
 // perf.js watches written down by the square, each under its mark, a number for its content. The browser builds the city as ever, and what has the same mark it need not keep: it lets go of that, in the tab and on the
 // graphics card, and fetches it back when the rider comes near (near-pieces.js). What has no file, or another mark because this browser calculates differently, stays as it is.
-// Places come back bit for bit as they were written down; that may be folded.js's, which are off by less than 0.1 mm.
+// Places come back to half a millimetre, everything else bit for bit.
 import * as THREE from 'three';
 import { createPiece, piecesOf, stub } from './near-pieces.js';
 import { fromAttribute } from './pack-geometry.js';
@@ -10,6 +10,7 @@ import { zipped } from './pieces.js';
 const GROUP = 'stock';
 const SQUARE = 400;      // m
 const WIDE = 600;        // m: a shape of this radius is always near
+const STEPS = 1024;      // in a metre, to which places are rounded: as fine as the numbers themselves are 8 km from the middle of the city
 const LITTLE = 32768;    // bytes: a shape with less stays
 const CLOSE = 800;       // m: what is not seen from further away has files of its own, or the ground round it would bring it along
 export const GAP = 500;         // m: a landing waits for what is missing nearer than this
@@ -63,7 +64,7 @@ export async function keepStock(scene, culled, sign) {
   }
   for (const [key, list] of squares) {
     const plain = list.map(({ entry: { object: { geometry: { attributes, index } } } }) => ({
-      attributes: Object.fromEntries(Object.entries(attributes).map(([name, a]) => [name, { ...fromAttribute(a), steps: 0 }])), index: index?.array ?? null, // steps: 0, or pieces.js rounds the places of corners
+      attributes: Object.fromEntries(Object.entries(attributes).map(([name, a]) => [name, { ...fromAttribute(a), steps: STEPS }])), index: index?.array ?? null,
     }));
     globalThis.__keepHouse({ group: GROUP, file: await zipped(plain), about: await zipped({ i: key, shapes: plain.map((shape, k) => ({ mark: list[k].mark, one: stub(shape) })) }) });
   }

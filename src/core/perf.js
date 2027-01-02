@@ -296,7 +296,7 @@ export function optimiseScene(ctx, warm) {
     return !ctx.loading.active || !someArrived(); // one a frame, as the graphics card gets all of it in the next picture; behind the loading screen as many as there is time for
   }
   /** Is anything of stock.js missing close to the rider? */
-  ctx.gaps = () => pieces.some(({ here, sphere, entries: [c] }) => !here && awayFrom(c, sphere) < Math.min(GAP, c.maxDist));
+  ctx.gaps = () => pieces.some(({ here, sphere, entries: [c] }) => !here && c && awayFrom(c, sphere) < Math.min(GAP, c.maxDist));
   const cull = () => {
     const fog = fogLimit(scene.fog), way = camera.position.distanceTo(last), moved = way >= 5;
     if (fog === lastFog && !moved) return;
@@ -321,7 +321,13 @@ export function optimiseScene(ctx, warm) {
     const e = tiled[i], own = new Set(e.tiles.map((t) => t.object));
     e.mesh.remove(...own);
     e.mesh.layers.mask = e.mask;
-    for (let k = culled.length - 1; k >= 0; k--) if (own.has(culled[k].object)) culled.splice(k, 1);
+    for (let k = culled.length - 1; k >= 0; k--) {
+      if (!own.has(culled[k].object)) continue;
+      const [gone] = culled.splice(k, 1), { piece } = gone;
+      if (!piece?.stock) continue;
+      piece.entries = piece.entries.filter((c) => c !== gone);
+      if (gone.leads && piece.entries.length) Object.assign(piece.entries[0], { leads: true, until: 0 }); // or nobody would have the rest fetched any more
+    }
     tiled.splice(i, 1);
     stats.untiled++;
     hidden.refresh(); // its group may have left it out, with all of its tiles hidden
