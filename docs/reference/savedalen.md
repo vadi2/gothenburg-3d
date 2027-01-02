@@ -46,7 +46,7 @@ Outside the city: no survey of houses or ground, and the aerial photo of 2025 st
 - Sports hall (6039, -2361), nursery (6055, -2327), two houses of flats with balconies to the north (6122, -2497 and 6141, -2520): roofs off the photo, walls guessed.
 - Five houses of two homes at (5965, -2200), each home with its ridge across and a shed before it, round a car park.
 - Small streets: `outskirts.bin` ends with them at x 5830 and z -2150 (`LIVED` in `build_outskirts.py`), so the asphalt comes from the files `savedalen-*.js` of places in `src/yards/far/`.
-- The ground of the game ends at x 6368: no house, street or hedge from here on reaches farther than 6366 (`END` in `pipeline/unsurveyed.py`).
+- The ground of the game ends at x 6368: no street or hedge from here on reaches farther than 6366 (`END` in `pipeline/unsurveyed.py`). Houses are listed whole, also beyond it: `far_layers.py` cuts them at the edge or leaves them out.
 
 ## West of x 5800, from the motorway to Vallhamra (T56)
 558 houses in `pipeline/far/savedalen-west.json`. No survey here either, and the photo of 2025 stops at the border: all by the city's photo of 2021.
@@ -66,7 +66,9 @@ Outside the city: no survey of houses or ground, and the aerial photo of 2025 st
 
 ## The eastern edge, and what the map lacks west of it
 Read off the photos of 2025 (up to x 6000) and 2021, about half a metre exact.
-- **Seven houses no map has**: slabs of flats at (6348, -1752) and (6352, -1717), a house in two steps from (6311, -1625) to (6365, -1649), villas at (6361, -2040) and (6363, -2019), and Oxledsskolan. Those that go on beyond the ground end at x 6366. As high as their neighbours: a guess. Doors: guesses.
+- **Seven houses no map has**: slabs of flats at (6348, -1752) and (6352, -1717), a house in two steps from (6311, -1625) to (6365, -1649), villas at (6361, -2040) and (6366, -2020), and Oxledsskolan. The second villa is not in the game: too little of it stands on the ground. As high as their neighbours: a guess. Doors: guesses.
+- **Eight houses the map has, but the game lacked until January 2027**, because their outlines reach the edge: villas at (6364, -2509), (6365, -2406), (6362, -2199) and (6365, -1969), slabs at (6371, -1825), (6368, -1356) and (6364, -1263), and Vallhamra's school at (6395, -1500), without its courtyards, which lie beyond the edge. Roofs off the photo of 2021; heights as their neighbours, walls and doors: guesses.
+- **The yard of Oxledsskolan**: asphalt along the wall, trodden gravel round the shed and in the wood's edge, seen in the photo of 2021. That the thing on the gravel, of which a shadow is seen, is a swing: a guess.
 - **The new houses by Vallhamra torg**: brown and green stonecrop on the roof, grey sheet along the side of the balconies.
 - **The court at (6311, -881)**: glass between white bars, 2.7 m apart across the slope and about 1.5 m along it. That its ridge is 1.6 m high is a guess.
 - **The sports hall at (6039, -2361)**: a grey vault over the hall, flat roofs in the east. Its rise, 2.6 m, is a guess.
