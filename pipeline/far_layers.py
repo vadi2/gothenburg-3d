@@ -2,6 +2,7 @@
 
 Usage: python3 -I pipeline/far_layers.py [DATA_DIR]   (default: public/data; the standard library is enough. `npm run build` and `npm run dev` do it as well, through pack.py)
 
+No house reaches over the rim of the map, whatever the lists say: main() cuts it off there, or leaves it out. Paving is cut off as it is drawn, cutInto() in src/features/far-yards.js.
 Houses: pipeline/far-houses-areas.json, what far_houses.py reads in its AREAS; then the files of LISTS; then pipeline/far/<place>-houses.json, of western_villas.py.
 Hedges: pipeline/far-hedges/<place>.json, of far_hedges.py; west.json has those from Hagen to Önnered.
 Paving: pipeline/far-paving/<place>.json, of far_drives.py.
@@ -36,6 +37,8 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
 ]
 AREAS, HEDGES, PAVING, TREES = HERE / "far-houses-areas.json", HERE / "far-hedges", HERE / "far-paving", "far-trees.txt"
 PAVING_UNIT = 0.2  # m, UNIT of far_drives.py
+RIM = (-65920, -67520, 63680, 51520)  # dm east and north, in the order west, south, east, north. The ground of outskirts.bin ends there, and the map grows no further
+BLOCK, MOST = 30000, 0.75  # dm2: a house larger than that ends at the rim, and so does a smaller one of which that share stands on the ground. The others are left out
 
 
 def lists():
@@ -46,6 +49,71 @@ def lists():
 def listed():
     """The houses of all lists, their courtyards among the rings as in far-houses.json."""
     return [{**{k: v for k, v in b.items() if k not in ("holes", "guess")}, "r": b["r"] if isinstance(b["r"][0], list) else [b["r"], *b.get("holes", [])]} for path in lists() for b in json.loads(path.read_text(encoding="utf-8"))]
+
+
+def area(ring):
+    return abs(sum(ring[i - 2] * ring[i + 1] - ring[i] * ring[i - 1] for i in range(0, len(ring), 2))) / 2
+
+
+def beyond(ring, rim):
+    west, south, east, north = rim
+    return min(ring[::2]) < west or max(ring[::2]) > east or min(ring[1::2]) < south or max(ring[1::2]) > north
+
+
+def half(ring, axis, rim, side):
+    """What lies of a ring on one side of a line across the map, in pieces. side 1: east or north of it."""
+    points, chains = list(zip(ring[::2], ring[1::2])), []
+    within = [side * (p[axis] - rim) >= 0 for p in points]
+    if all(within):
+        return [ring]
+    start = within.index(False)
+    for i in range(start - len(points), start):  # from a point beyond the line, once round: a chain of points for each time that the ring comes in
+        p, q = points[i], points[i + 1]
+        if within[i] != within[i + 1]:
+            at = [round(a + (b - a) * (rim - p[axis]) / (q[axis] - p[axis])) for a, b in zip(p, q)]
+            at[axis] = rim
+            if within[i + 1]:
+                chains.append([])
+            chains[-1].append(tuple(at))
+        if within[i + 1]:
+            chains[-1].append(q)
+    # Along the line the piece lies between the first and the second of the places where the ring crosses it, the third and the fourth ...
+    ends = sorted((chain[k][1 - axis], n, k) for n, chain in enumerate(chains) for k in (0, -1))
+    beside = {(n, k): ends[i ^ 1][1] for i, (_, n, k) in enumerate(ends)}
+    pieces, left = [], set(range(len(chains)))
+    while left:
+        n, piece = min(left), []
+        while n in left:
+            left.remove(n)
+            piece += chains[n]
+            n = beside[n, -1]
+        piece = list(dict.fromkeys(piece))
+        if len(piece) > 2:
+            pieces.append([v for p in piece for v in p])
+    return pieces
+
+
+def cut(ring, rim):
+    """What lies of a ring within the rim, in pieces."""
+    west, south, east, north = rim
+    pieces = [ring]
+    for line in ((0, west, 1), (1, south, 1), (0, east, -1), (1, north, -1)):
+        pieces = [part for piece in pieces for part in half(piece, *line)]
+    return pieces
+
+
+def on_the_ground(house):
+    """The house as far as the ground goes, or None: none reaches over the rim of the map. A door beyond it goes as well."""
+    ring, *courts = house["r"]
+    if not beyond(ring, RIM):
+        return house
+    left, whole = max(cut(ring, RIM), key=area, default=[]), area(ring)
+    if area(left) < (BLOCK / 2 if whole >= BLOCK else MOST * whole):
+        return None
+    if any(beyond(court, RIM) for court in courts):
+        raise SystemExit(f"The courtyard of the house at {ring[0] / 10}, {-ring[1] / 10} reaches over the rim of the map: on_the_ground() in far_layers.py cannot cut that yet")
+    doors = [v for x, z in zip(house.get("doors", [])[::2], house.get("doors", [])[1::2]) if not beyond([x * 10, -z * 10], RIM) for v in (x, z)]
+    return {**house, "r": [left, *courts], **({"doors": doors} if doors else {})}
 
 
 def rows(items, indent=""):
@@ -101,6 +169,7 @@ def main(data="public/data", trees=True):
     """trees=False: for far_trees.py, which is about to write them again."""
     data = pathlib.Path(data)
     houses = json.loads(AREAS.read_text(encoding="utf-8"))["buildings"] + listed()
+    houses = [b for b in map(on_the_ground, houses) if b]
     put(data / "far-houses.json", f'{{"buildings":[\n{rows(houses)}\n]}}\n')
     parts = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(HEDGES.glob("*.json"))]
     units = {p["unit"] for p in parts}

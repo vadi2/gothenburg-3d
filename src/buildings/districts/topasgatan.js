@@ -48,8 +48,8 @@ const halved = (x, north, [from, to], south) => ({ ...DECK, felt: '#7b7b7a', wor
 
 const { LOOKS, named } = nameLooks('topas', [
   ...floors(3, [[-3609.8, 6625.4, topas()]]), // 9.5 m high, the others 10.7 or more
-  ...floors(4, all(topas(), [[-3598.05, 6369.05], [-3610.65, 6557], [-3381.55, 6502.35], [-3527.05, 6545.3], [-3304, 6603.15], [-3302.7, 6702], [-3608.1, 6733.5]])),
-  ...floors(4, [[-3524.9, 6709.15, topas({ cells: cells(-3524.5, 6690, [0.02, 1], 42) })]]), ...floors(5, all(topas(), [[-3665.9, 6393.6], [-3528.95, 6391.75], [-3617.35, 6517.75], [-3305.5, 6511.1]])),
+  ...floors(4, all(topas(), [[-3598.05, 6369.05], [-3610.65, 6557], [-3381.55, 6502.35], [-3527.05, 6545.3], [-3304, 6603.15], [-3302.7, 6702], [-3608.85, 6719.4]])),
+  ...floors(4, [[-3525.1, 6695.35, topas({ cells: cells(-3524.5, 6690, [0.02, 1], 42) })]]), ...floors(5, all(topas(), [[-3665.9, 6393.6], [-3528.95, 6391.75], [-3617.35, 6517.75], [-3305.5, 6511.1]])),
   // The tower: dark towards the tram, pale towards its own street, three deep stacks of balconies in the south
   ...floors(10, [[-3693.35, 6556.5, flat('#8d979b', '#5f6c76', { fresh: 1, cap: '#aab3b5', solar: { at: [[-3709.5, 6556.5, -3700, 6556.5, 11], [-3687, 6556.5, -3677, 6556.5, 11]] }, balcony: { cols: ['#6b757b'], from: 99, to: [0, -1] },
     dress: { stacks: [{ to: [0, -1], at: [[-3707, -6564], [-3692.5, -6564], [-3678, -6564]], w: 6.5, deep: 1.6, rail: '#59646b', field: '#7b858a', screen: '#4f585e', top: '#7b858a' }, { to: [0, 1], at: [[-3703, -6549], [-3683, -6549]], w: 5, deep: 1.6, rail: '#59646b', field: '#7b858a', screen: '#4f585e', top: '#7b858a' }] },
@@ -58,7 +58,7 @@ const { LOOKS, named } = nameLooks('topas', [
   ...floors(4, [[-3855.1, 6337.95, white(SOUTH, GREEN, { tower: [lift(-3848, 6341, ACROSS)], cells: cells(-3860, 6337, ACROSS, 30, [3.2]) })], [-3845.8, 6383.4, white(SOUTH, GREEN, { tower: [lift(-3839, 6382.5, ACROSS)], cells: cells(-3858, 6381, ACROSS, 9) })],
     [-3853.6, 6425.45, white(SOUTH, GREEN, { tower: [lift(-3858, 6421, ACROSS)] })], [-3852.9, 6469.15, white(SOUTH, GREEN)], [-3858.7, 6525.15, white(SOUTH, RUST, { tower: [lift(-3860, 6547, ACROSS), lift(-3873, 6514, ALONG)] })],
     [-3866.4, 6590.3, white(SOUTH, RUST, { tower: [lift(-3862, 6587, ACROSS)], cells: cells(-3879, 6588, ACROSS, 11) })], [-3874.3, 6632.45, white(SOUTH, RUST, { tower: [lift(-3877, 6628.5, ACROSS)] })], [-3882.1, 6674.65, white(SOUTH, RUST, { tower: [lift(-3879, 6671, ACROSS)] })],
-    [-3963.4, 6668.75, white([0.52, -0.85], RUST, { tower: [lift(-3963.4, 6668, [0.856, -0.517])] })], [-3938.6, 6715.9, white([0.52, -0.85], RUST, { tower: [lift(-3932, 6700.5, [0.856, -0.517])] })], [-3989.3, 6740.3, white([-0.86, -0.51], RUST, { cells: cells(-3989.3, 6740.3, [0.514, 0.857], 19) })]]),
+    [-3963.4, 6668.75, white([0.52, -0.85], RUST, { tower: [lift(-3963.4, 6668, [0.856, -0.517])] })], [-3938.6, 6715.9, white([0.52, -0.85], RUST, { tower: [lift(-3932, 6700.5, [0.856, -0.517])] })], [-3992, 6732.35, white([-0.86, -0.51], RUST, { cells: cells(-3993.4, 6733.4, [0.514, 0.857], 13) })]]),
   ...floors(3, [[-3912, 6416.55, white(EAST, GREEN, { tower: [lift(-3913.5, 6388.5, ALONG, 12.2), lift(-3921.5, 6433, ALONG, 12.2)], cells: [...cells(-3917.5, 6410, ALONG, 12), ...cells(-3911.4, 6377, ALONG, 6)] })],
     [-3925.65, 6559, white(EAST, RUST, { tower: [lift(-3921, 6520, ALONG, 12), lift(-3936, 6602, ALONG, 12)], cells: [...cells(-3928, 6558, ALONG, 24), ...cells(-3915, 6503, ALONG, 9)] })]]),
   // Yellow brick under tiles, and the northernmost slab on Turkosgatan
@@ -84,7 +84,7 @@ const { LOOKS, named } = nameLooks('topas', [
   ...floors(1, all(flat('#a39c8f', '#7d868d', { shut: 1, cap: '#8b9296' }), [[-3722.15, 6258.85], [-3699.4, 6280.8], [-3697.7, 6284.95]])), ...floors(2, [[-3707.45, 6275.35, flat('#a39c8f', '#727a80', { cap: '#8b9296' })]]),
   // Laundries under tiles, houses for the waste, sheds
   ...floors(1, all(hipped(WHITE, undefined, { felt: '#c4764c', tiles: 1, pitch: 0.34 }), [[-3882.6, 6398.3], [-3900.9, 6605.65]])),
-  ...all(store('#4a4b4a', '#6c7880'), [[-3579.35, 6468.55], [-3359.5, 6589.05], [-3553.15, 6671.75], [-3516.05, 6749.3]]), ...all(store('#4a4b4a', SEDUM), [[-3363.6, 6517.55], [-3324.75, 6556.1]]), [-3255.5, 6536.2, store('#985a45', '#5f6469')],
+  ...all(store('#4a4b4a', '#6c7880'), [[-3579.35, 6468.55], [-3359.5, 6589.05], [-3553.15, 6671.75]]), ...all(store('#4a4b4a', SEDUM), [[-3363.6, 6517.55], [-3324.75, 6556.1]]), [-3255.5, 6536.2, store('#985a45', '#5f6469')],
   ...all(store('#985a45', '#5f6469'), [[-3245, 6540.65], [-3681.35, 6591.1], [-3680.45, 6657.7]]), ...all(store('#8a7a68', '#5d6870'), [[-3944.5, 5803.75], [-3995.15, 5938.95], [-3930.05, 5999.45], [-3971.05, 6189.15], [-3926.1, 6168.9], [-3948.5, 6341.75], [-3946.45, 6395.6], [-3975.2, 6421.6], [-3756.3, 6337.15], [-3514.95, 6331.8], [-3775, 6522.75], [-3174.8, 6735.15], [-3025.05, 6666.55], [-3010.75, 6657.6]]),
   // The car wash by the petrol station, under a round roof of sheet. That it washes cars, its walls and the gate towards the pumps are a guess
   [-3777.05, 6208.15, { style: INDUSTRY, plain: 1, walls: ['#cfd3d3'], roof: 'round', pitch: 0.3, sheet: '#aebcc0', noPlant: 1, shut: [0.6, -0.8] }],

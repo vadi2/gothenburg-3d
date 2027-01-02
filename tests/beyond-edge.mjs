@@ -52,6 +52,21 @@ const endX = ring.x0 + (ring.cols - 1) * ring.cell, endZ = ring.z0 + (ring.rows 
   check(flat.length > 30 && !under.length, `the hill does not come through the roof of any of the ${flat.length} parking decks out there${under.map(({ at, over }) => ` ${at}: ${over.toFixed(2)} m`)}`);
 }
 
+// The map grows no further: what does not fit on the ground ends with it or is left out (far_layers.py). Flats and halls hung up to 100 m over its edge.
+{
+  const over = (x, z) => x < ring.x0 || z < ring.z0 || x > endX || z > endZ;
+  const houses = json('far-houses.json').buildings.map((b) => flatToXZArray(b.r[0])).filter((r) => r.some((v, i) => i % 2 === 1 && over(r[i - 1], v)));
+  check(!houses.length, `no house reaches over the edge of the ground${houses.map(([x, z]) => ` ${x},${z}`)}`);
+  const { cutInto } = await vite.ssrLoadModule('/src/features/far-yards.js'), squares = [[ring.x0, ring.z0], [endX, ring.z0], [endX, endZ], [ring.x0, endZ]].map(([x, z]) => {
+    const index = [], at = [], side = 30;
+    cutInto(index, [[-1, -1, 1, -1, 1, 1, -1, 1].map((v, i) => (i % 2 ? -(z + v * side) : x + v * side) * 10)], (...p) => at.push(p) - 1);
+    let area = 0;
+    for (let i = 0; i < index.length; i += 3) { const [a, b, c] = [0, 1, 2].map((k) => at[index[i + k]]); area += ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2; }
+    return { stays: !at.some((p) => over(...p)), area: Math.abs(area) / side ** 2 };
+  });
+  check(squares.every(({ stays, area }) => stays && Math.abs(area - 1) < 1e-6), `and paving is cut off there: of a square round each corner of the ground a quarter is left (${squares.map(({ area }) => area.toFixed(3))})`);
+}
+
 // The land around meets the ground of the city along the whole edge of its height grid, and does not lie over the river.
 {
   const x1 = inner.x0 + (inner.cols - 1) * inner.cell, z1 = inner.z0 + (inner.rows - 1) * inner.cell, step = 1e-6;

@@ -910,10 +910,12 @@ export function streetMaterial(THREE) {
 }
 
 /** Sorts the houses into cells. Returns the outlines of those that one can ride to. */
-export async function placeHouses(ctx, { houses, unit, x0, z0, x, z, w, d, angle, tall, kind }, cellAt, out, pause) {
-  const solid = [];
+export async function placeHouses(ctx, { houses, unit, x0, z0, cell, cols, rows, x, z, w, d, angle, tall, kind }, cellAt, out, pause) {
+  const solid = [], x1 = x0 + (cols - 1) * cell, z1 = z0 + (rows - 1) * cell;
   for (let i = 0; i < houses; i++) {
     const px = x0 + x[i] * unit, pz = z0 + z[i] * unit, turn = angle[i] / 256 * Math.PI, long = w[i] * unit, short = d[i] * unit, high = tall[i] / 4;
+    const c = Math.cos(turn), s = -Math.sin(turn), ex = (Math.abs(c) * long + Math.abs(s) * short) / 2, ez = (Math.abs(s) * long + Math.abs(c) * short) / 2;
+    if (px - ex < x0 || px + ex > x1 || pz - ez < z0 || pz + ez > z1) continue; // part of it would hang over the edge of the ground
     // The city itself has some houses beyond its edge, see pipeline/beyond_edge.py. A house that is cut off at the edge keeps its box, which is the rest of it. An open parking deck has no collider: ask for its floor.
     const taken = ([along, across]) => {
       const u = long * along, v = short * across, x = px + Math.cos(turn) * u + Math.sin(turn) * v, z = pz - Math.sin(turn) * u + Math.cos(turn) * v, c = ctx.blockedAt(x, z);
@@ -926,7 +928,7 @@ export async function placeHouses(ctx, { houses, unit, x0, z0, x, z, w, d, angle
     const pitched = kind[i] !== 2 && short < 15 && high < 16, eaves = pitched ? Math.max(2.3, high - short * 0.2) : high;
     cellAt(px, pz)[kind[i] === TANK ? 'tanks' : pitched ? 'pitched' : 'flat'].push([px, pz, long, eaves, kind[i], (i * 0.61803) % 1, kind[i] === TANK ? i * 2.4 : turn, short]);
     if (out(px, pz) < SOLID) {
-      const c = Math.cos(turn), s = -Math.sin(turn), ring = new Float64Array(8);
+      const ring = new Float64Array(8);
       [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([a, b], k) => { ring[k * 2] = px + (a * long * c - b * short * s) / 2; ring[k * 2 + 1] = pz + (a * long * s + b * short * c) / 2; });
       solid.push(ring);
     }
