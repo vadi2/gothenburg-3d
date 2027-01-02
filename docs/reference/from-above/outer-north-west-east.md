@@ -275,10 +275,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (5495, -3480) 14 x 180 m: in the game the street down to the roundabout at (5506, -3410) is a narrow strip between two strips of lawn with thin separate paths; in the photo one wide asphalt street from hedge to hedge. New.
 - (-5245, 1800) 90 x 50 m: in the game pale sand-coloured strips with hard edges lie over the quay, one of them under the long white shed; in the photo one grey concrete quay with a road. New.
 
-## T65: its houses and yards, more than fit in docs/found (2)
-- (-1960, -5010) 120 x 25 m: in the game flat lawn; in the photo a ditch with steep brown banks and dry grass runs east-west behind the row houses, with a path round its west end.
-- (258, -4055) 17 x 65 m: in the game the eight-storey block is 16 to 17 m wide and so about half as wide again as it is; in the photo its roof is about 11 m wide.
-
 ## T69: its houses and yards, more than fit in docs/found (3 of 20 left)
 - (-5900, 3135) 120 x 50 m: in the game an even yellow lawn down to the water; in the photo a wide belt of brown reeds. For Team A: the ground.
 - (-5195, 3955) 60 x 80 m: in the game jagged slivers of grass and gravel round the shop and in the middle of the asphalt; in the photo straight kerbs and a hedge.

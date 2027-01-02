@@ -13,7 +13,7 @@ The hospital of 1872 stood here, by Victor von Gegerfelt; it got new wards in th
 - **A school** in three wards of the 1960s with a glass passage before them (-826 to -772,-4706). Between the wards and round them lie builders' goods on sand and earth, and a yard for waste with red and blue open containers (-742,-4682), before the workshop: `src/yards/far/hokalla-hall-yards.js`.
 - **A ward that stands alone** (-794,-4610), of the early 1960s: smooth white plaster on a light grey storey, three floors that fall to two up the slope.
 - **The boiler house** of 1956 (-641,-4674): two halves of red brick, whose roofs fall away from each other.
-- **The staff house** (-781,-4881), yellow plaster, a steep dark roof; its low wing in the south-west is taken to be the same.
+- **The staff house** (-781,-4881), yellow plaster, a steep dark roof; a cross gable in the middle of the north and of the south side (base map: the northern one 1.5 m above the eaves); its low wing in the south-west is taken to be the same.
 
 ## Outside it
 - **The house round two courts** (-230,-4627), one storey high or two, under a dark roof that falls to all sides, its courts paved but for a strip of lawn, inside a fence on a hill in the wood.
