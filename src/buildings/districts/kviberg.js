@@ -2,6 +2,7 @@
 // The houses are in public/data/far-houses.json, built by src/features/eastern-estates.js. Chimney, conveyors and pipes of the plant: src/features/savenas-heat.js.
 // Roofs, their colours and what stands on them are read off the city's aerial photo of 2025 (CC0), heights are surveyed; what is known of the walls and what is a guess: docs/reference/kviberg.md.
 import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
+import { ARENA_ROOF } from './arena-roof.js';
 import { all, houseAt, nameLooks, settleHouses } from './settle.js';
 import { ROW_HOUSES, ROW_TOPS } from './kviberg-rows.js';
 
@@ -96,11 +97,9 @@ export const { LOOKS, named: HOUSES } = nameLooks('kviberg', [
   // For sport: a hall, the arena with its stepped front, the long hall behind it whose roof carries solar cells, and three naves with lights to the north
   [3840, -3457.2, ridged('#8f9a9c', '#74808a', { pitch: 0.08 }), 50, 1],
   [3966.3, -3480.9, plant('#5d6163', '#7f7e7d', { style: MODERN, blind: undefined, cap: '#6a6d6e', works: [
-    { at: [3975, -3527.2, 3996.5, -3525.4, 3988.6, -3436, 3967.5, -3437.8], skin: 'steel', walls: 1.6 }, { at: [3942.8, -3529, 3974.6, -3526.3, 3972.4, -3499.6, 3941.2, -3502.2], skin: 'steel', walls: 0.9 },
+    { at: [3975, -3527.2, 3996.5, -3525.4, 3988.6, -3436, 3967.5, -3437.8], skin: 'arenaGrey', walls: 1.6 }, { at: [3942.8, -3529, 3974.6, -3526.3, 3972.4, -3499.6, 3941.2, -3502.2], skin: 'steel', walls: 0.9 },
     { at: [3950, -3519.6, 3977, -3517.4, 3976.2, -3508.8, 3949.2, -3511], skin: 'pale', walls: 1.3, rows: 2, fill: 0.4 }] }), 125, 1],
-  [4049, -3475.7, plant('#5d6163', '#7f7e7d', { style: MODERN, blind: undefined, cap: '#6a6d6e', works: [
-    { at: [3996.4, -3525, 4108.8, -3515.4, 4105.4, -3470, 3993, -3479.6], skin: 'brown', rise: 2.2, ridge: 1 }, { at: [3993, -3479.6, 4105.4, -3470, 4101.8, -3426.6, 3989.6, -3436], skin: 'brown', rise: 2.2, ridge: 0 },
-    { at: [3995, -3471.5, 4100.9, -3462.2, 4099.7, -3447.6, 3993.6, -3456.8], skin: 'panel', walls: 1.25, rise: 0.75, ridge: 0 }] })],
+  [4049, -3475.7, plant('#5d6163', '#7f7e7d', { style: MODERN, blind: undefined, cap: '#6a6d6e', works: ARENA_ROOF })],
   [4141.9, -3470.7, plant('#a9b6b8', '#aebabb', { style: MODERN, blind: undefined, works: [
     { at: [4109.8, -3498.4, 4180, -3492.4, 4175.9, -3445, 4105.8, -3448.6], skin: ['slate', 'sheet'], walls: 0.3, rise: 1.9, ridge: 0.14, rows: 2 },
     { at: [4105.8, -3448, 4151.6, -3444.2, 4149.8, -3423, 4104, -3426.8], skin: ['slate', 'sheet'], walls: 0.3, rise: 1.9, ridge: 0.14 }, { at: [4158.2, -3518.4, 4181.6, -3516.4, 4179.9, -3494, 4156.4, -3496], skin: ['slate', 'sheet'], walls: 0.3, rise: 1.9, ridge: 0.14 }] })],

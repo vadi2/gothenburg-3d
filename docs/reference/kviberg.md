@@ -22,7 +22,8 @@ The pale yellow of the main house at Kvibergsnäs and its wings, and the walls o
 
 ## North of the plant and along the railway (T54, 28 December)
 Off the aerial photo of 2025 (CC0). `src/yards/far/savenas-offices.js`: the car parks, drives and mown lawns round the offices and the long workshop (4310,-2670). `src/yards/far/savenas-rails.js`: the railway's store with its stacks
-of rails and sleepers on dark ballast (4740,-2575), and the pale gravel yard east of it with lorries and stored goods (4900,-2660). The workshop (4320,-2616) has a glass lantern of 25 x 12 m in its roof.
+of rails and sleepers on dark ballast (4740,-2575), and the pale gravel yard east of it with lorries and stored goods (4900,-2660). West of it, as far as (4400,-2520), a yard of grey gravel behind a wall, with
+a floor of concrete (4530,-2605), a heap, steel and beams; the pale road runs along that wall and turns grey near x 4300. Guesses: the wall's height (its shadow is long) and colour, what the heap is and how high. The workshop (4320,-2616) has a glass lantern of 25 x 12 m in its roof.
 Guesses: how high the stacks and the lantern are, what lies under covers, which bays are taken.
 
 ## Left
@@ -31,7 +32,7 @@ Guesses: how high the stacks and the lantern are, what lies under covers, which 
 - **The works' yards round (4420,-2700)** (photo of 2025): asphalt round the halls, cars in rows, containers, some of them on the unpaved strip between the two yards, blocks and slabs of concrete west of the blue hall; `WORKS_ROWS` and `WORKS_THINGS` in `src/yards/kviberg-yards.js`. Three houses there are on no map and were drawn off the photo: (4420,-2727), (4452,-2729) with solar cells, (4451,-2707). **Guesses**: their heights and walls, the heights of all that stands about, which cars they are.
 
 ## Between the barracks, the wood and Utby (T54, 28 December)
-`src/yards/far/kviberg-odds.js`, off the aerial photo of 2025 (CC0), like the roofs of the arena (solar cells over the whole nave at (4001,-3289)), of the hall (4049,-3476) and of the sheet houses north of them.
+`src/yards/far/kviberg-odds.js`, off the aerial photo of 2025 (CC0), like the roofs of the arena (solar cells over the whole nave at (4001,-3289)), of the hall (4049,-3476; `src/buildings/districts/arena-roof.js`: dark grey sheet, one ridge, three long seams north of it, fourteen lights and two fields of solar cells south of it) and of the sheet houses north of them.
 - **The bell tower** of the cemetery (3047,-3167): 1935, architect R O Svensson, of bare concrete, with bell openings under the top, a cross in copper and steps of stone: the city museum's report on the cemetery, pages 22 and 47,
   https://samlingar.goteborgsstadsmuseum.se/carlotta/web/image/blob/1154524/Kyrkog%C3%A5rdsrapport+16.pdf . 22 m high by its shadow: 37 m long, on ground that falls 9 m, with the sun at about 40 degrees. A guess: how wide its openings are.
 - **Yards**: before the chapel (3101,-3680), by the last stop of the trams (3711,-3926), at the hall in the wood (4005,-3765), east of the barracks (3785,-3550), round the big sports hall with the lane behind it (3920,-3540), at the house
