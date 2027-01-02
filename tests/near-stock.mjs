@@ -90,6 +90,7 @@ const [first] = places, second = places.toSorted((a, b) => Math.hypot(b[0] - fir
 const jump = (to) => page.evaluate((at) => { window.__game.player.autopilot = null; window.__game.ctx.land(...at, true); }, to);
 const there = ([x, z]) => { const { ctx } = window.__game; return Math.hypot(ctx.camera.position.x - x, ctx.camera.position.z - z) < 300 && !ctx.loading.active; };
 let give;
+const laid = await page.evaluate(() => window.__game.ctx.groundLaid ?? 0);
 held = new Promise((r) => { give = r; });
 await jump(first);
 await until(([x, z]) => { const { ctx } = window.__game; return Math.hypot(ctx.camera.position.x - x, ctx.camera.position.z - z) < 300 && ctx.gaps(); }, first);
@@ -99,6 +100,7 @@ give();
 await until(there, first);
 await until(() => !window.__game.ctx.gaps());
 await compare('where one lands they are as they were built');
+check('the grass is told of ground that comes', await page.evaluate((n) => window.__game.ctx.groundLaid > n, laid));
 
 // ---------- Up from the bike and all the way out.
 held = new Promise((r) => { give = r; });

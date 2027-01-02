@@ -44,6 +44,7 @@ const MIN_SPREAD = 400;      // m; smaller meshes are culled well enough as a wh
 const ROUNDS = 8;            // looks after which every tile was looked at, also those that the distance cannot have changed: some move, some are taken out
 const LOOSE = new Set(['roads', 'pitches', 'cemetery-wall', 'cemetery-gate']); // meshes with every corner once per triangle, if they have no index
 const MANY = 16;             // children that make a group worth watching, also if none of them is ever culled here
+const FLYING = 4;            // shapes that come back in one frame seen from the air: after a ride hundreds are missing, and one rises only as they come
 const IDLE = 5;              // frames in which nothing was left to fold: what stands round the player can be unfolded
 const SHADOW_ONLY = [1 << SHADOW_LAYER, 1 << MOVING_LAYER];
 const MIN_PIXELS = { standard: 3, cinematic: 1 };        // skip instances smaller than this (measured at 720 px height, 60° fov)
@@ -293,13 +294,15 @@ export function optimiseScene(ctx, warm) {
     if (object?.layers.mask) once.unfold(object.geometry);
     return !near.size;
   }
+  let room = 1; // how many more may come in this frame, as the graphics card gets all of them in the next picture; behind the loading screen as many as there is time for
   /** Puts one fine shape that has come into its house. */
   function arrive() {
     const piece = nextArrived();
     piece.arrive();
     for (const g of piece.geometries) once.keep(g, true, true);
+    if (piece.stock && piece.entries.length && awayFrom(piece.entries[0], piece.sphere) < GAP) ctx.groundLaid = (ctx.groundLaid ?? 0) + 1; // terrain-grass.js looks again, or its grass is black where nothing lay yet
     for (const c of piece.entries) place(c, reach); // only this one: looking through the whole city for every house that comes made the first seconds after a landing stutter
-    return !ctx.loading.active || !someArrived(); // one a frame, as the graphics card gets all of it in the next picture; behind the loading screen as many as there is time for
+    return !someArrived() || !ctx.loading.active && --room < 1;
   }
   /** Is anything of stock.js missing close to the rider, and worth waiting for? */
   ctx.gaps = () => unanswered() < 10_000 && pieces.some(({ here, sphere, entries: [c] }) => !here && c && awayFrom(c, sphere) < Math.min(GAP, c.maxDist));
@@ -381,6 +384,7 @@ export function optimiseScene(ctx, warm) {
       idle = more ? 0 : idle + 1;
       return !more;
     });
+    room = ctx.mode === 'fly' ? FLYING : 1;
     if (someArrived()) ctx.spare(arrive);
     nearPlane(ctx);
     cull();
