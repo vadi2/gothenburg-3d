@@ -33,6 +33,7 @@ const endX = ring.x0 + (ring.cols - 1) * ring.cell, endZ = ring.z0 + (ring.rows 
 // Houses whose floor was set by hand (`exact`) do not follow the ground: when pipeline/far_heights.py changed it, a school stood 7 m over its yard and a parking deck lay in the hill.
 {
   const { buildings } = json('far-houses.json'), { settleHeights } = await import('../src/buildings/classify.js');
+  const given = buildings.filter((b) => b.floor !== undefined && !b.exact); // before settleHeights, which gives others one on the ground of today
   settleHeights({ stats: {} }, buildings);
   const stands = (b) => {
     const r = b.r[0], top = Math.max(...r.flatMap((v, i) => (i % 2 ? [] : [ground(v / 10, -r[i + 1] / 10)])));
@@ -40,10 +41,16 @@ const endX = ring.x0 + (ring.cols - 1) * ring.cell, endZ = ring.z0 + (ring.rows 
   };
   const set = buildings.filter((b) => b.exact), off = set.map(stands).filter(({ above, covered }) => above > 2.5 || covered > 0);
   check(set.length > 80 && !off.length, `none of the ${set.length} houses beyond the city whose floor is set by hand stands more than 2.5 m over its ground, or in it up to the roof${off.map(({ at, above }) => ` ${at}: ${above.toFixed(1)}`)}`);
-  const given = buildings.filter((b) => b.floor !== undefined && !b.exact), tower = given.map(stands).filter(({ above }) => above > 2.5);
-  check(given.length > 20 && !tower.length, `nor does any of the ${given.length} whose floor pipeline/mapped_places.py put at the street (did the ground change? run it again)${tower.map(({ at, above }) => ` ${at}: ${above.toFixed(1)}`)}`);
+  const tower = given.map(stands).filter(({ above }) => above > 2.5);
+  check(given.length > 12 && !tower.length, `nor does any of the ${given.length} whose floor a script of the pipeline put at the street (did the ground change? run mapped_places.py again)${tower.map(({ at, above }) => ` ${at}: ${above.toFixed(1)}`)}`);
   // The parking decks as they are built: in the middle of one, between corners that were free, the hill came up through the roof with the cars on it.
   const { extruder } = await vite.ssrLoadModule('/src/buildings/extrude.js'), decks = buildings.filter((b) => b.c === 'parking' && !inGrid(b.r[0][0] / 10, -b.r[0][1] / 10));
+  // That floor is there for the door on the street: where too little wall is left above the ground, the builder leaves the door out.
+  const shut = given.filter((b) => b.doors).filter((b) => {
+    const { entrances: e } = extruder.build({ THREE, heightAt: ground, footAt: ground }, [b], new Map()), [x, z] = b.doors;
+    return !e.some((v, i) => i % 2 === 0 && Math.hypot(v - x, e[i + 1] - z) < 3);
+  }).map((b) => b.doors.slice(0, 2));
+  check(!shut.length, `and each of them has its door on the street${shut.map((at) => ` ${at}`)}`);
   for (const b of decks) b.rc = b.k;
   extruder.build({ THREE, heightAt: ground, footAt: ground }, decks, new Map());
   const flat = decks.filter((b) => b.top !== undefined), under = flat.map((b) => {

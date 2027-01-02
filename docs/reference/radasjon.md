@@ -16,8 +16,8 @@ Houses: `pipeline/mapped/homes/radasjon-south.json`, 132 houses and 63 garages a
 ## Streets and gardens (26 December)
 `src/yards/far/radasjon-villas.js`, for both shores: small streets, car parks and walks from OpenStreetMap; which house has a drive, where its door and its path are, and the hedges are guesses, made by that script from the place of each house. No way fits to the gates of 11 of the 76 garages.
 Where the street is on the upper side of a slope, the ground floor lies at the street and the cellar shows towards the lake (18 houses): before, their doors lay up to 2 m deep in the lawn. Walls that the slope buried are higher.
-These floors are heights above the sea. When the lakes were made level on 29 December (#2092) the ground beside them sank by up to 11 m and two villas stood like towers: if the ground changes here, run `pipeline/mapped_places.py` again (`tests/beyond-edge.mjs` looks).
-The slope under (5254, 4821) and (5227, 4820) now falls 7 to 9 m along the house, more than the real one: they have a lower storey with a door towards the lake (`under`).
+These floors are heights above the sea. When the lakes were made level on 29 December (#2092) the ground beside them sank by several metres and two villas stood like towers: if the ground changes here, run `pipeline/mapped_places.py` again (`tests/beyond-edge.mjs` looks), and take only `h` and `floor` from it.
+The slope under (5254, 4821) and (5227, 4820) now falls 7 to 9 m along the house, more than the real one: the top of their high foot is a storey of its own (`under`).
 
 ## On the water (28 December)
 What stands where: `src/yards/radasjon-jetties.js` (jetties, rafts, 61 boats, the boardwalk, the bridge) and `src/yards/far/radasjon-shore.js` (sand, the paths to the bridge); drawn by `src/features/radasjon-shore.js`. One can ride on all of it but the rafts.

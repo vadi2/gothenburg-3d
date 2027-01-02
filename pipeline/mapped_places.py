@@ -520,7 +520,7 @@ def lay_out(place):
                 before = place.ground(*front[1])
                 if "known" in row and before > low + heights.lift(low, high, b["h"] / 10, area) + SILL:  # the street is on the upper side: one goes in from there, and the cellar shows on the lower side
                     b["floor"] = said.get("floor", round(float(before) - 0.2, 1))
-                    b["h"] = max(said["h"], math.ceil((high + 2.5 - b["floor"]) * 10))
+                    b["h"] = max(said["h"], math.ceil((high + 3.2 - b["floor"]) * 10))  # extrude.js takes up to 0.9 m off for the roof, and a door needs 2.6 m of wall
                 back = min(sides, key=lambda w: float(np.dot(w[1], front[0][1])) - min(w[2], 6) * 0.02 + (0 if open_to(w[0], w[1], DOOR) else 0.6))
                 spot = back[3] + (back[4] - back[3]) * lot.uniform(0.35, 0.65)
                 if float(np.dot(back[1], front[0][1])) < -0.7 and open_to(spot, back[1], DOOR):
