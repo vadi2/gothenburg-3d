@@ -10,13 +10,15 @@ const SLAB = 0.7107, EDGE = 0.3; // m, a slab with its joint; the dark stones ro
 const LENGTH = [0.59, 64.55], CHEQUERED = [5.07, 19.28], WALLS = [0.1, 25.2]; // m along the rows, and across the square: the chequered slabs, and the walls on both sides
 const NEAR = 350, STEP = 1.5, LIFT = 0.045, TILE = 6; // slabs along the side of the picture, an even number
 const DEEP = 0.35; // m, the water
-const PALE = [172, 169, 161], DARK = [96, 96, 93], PLAIN = [148, 145, 139];
+const PALE = [152, 149, 141], DARK = [97, 97, 94], PLAIN = [138, 135, 129];
 
 export default {
   name: 'doktor-fries-torg',
   order: 52, // after street-stone-map.js: streets and squares lie by then
   init(ctx) {
     const time = { value: 0 }, wet = poolWaterMaterial(ctx.THREE, time, true);
+    wet.envMapIntensity = 0.5; // between the houses it mirrors half of the sky
+    ctx.sky?.reflect(wet);
     ctx.prepare(likeMesh(wet));
     let group = null;
     ctx.onUpdate((dt) => {

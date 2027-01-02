@@ -7,3 +7,9 @@ export const at = (u, v) => [CORNER[0] + U[0] * u + V[0] * v, CORNER[1] + U[1] *
 
 /** The basin in water.json. It is drawn with the square, not by water.js and pond-shores.js. */
 export const isFriesBasin = (w) => w.n === 'Doktor Fries torg';
+
+/** Whether a path [x, z, x, z, ...] leads over the slabs: roads.js draws none there, it would lie on top of them. */
+export const onFriesSlabs = (xz) => {
+  for (let i = 0; i < xz.length; i += 2) if (Math.hypot(xz[i] - 307, xz[i + 1] - 2586) < 38) return true;
+  return false;
+};

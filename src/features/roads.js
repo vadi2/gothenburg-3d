@@ -22,6 +22,7 @@ import { laidAt, offFloors } from '../yards/laid-ground.js';
 import { waterPlayFloor } from './landmarks-city/water-play.js';
 import { slipwayFloor } from '../bridges/slipway.js';
 import { shoreFloor } from '../bridges/frihamnen-shore.js';
+import { onFriesSlabs } from '../yards/doktor-fries-torg.js';
 
 // Height above the ground. Cycleways lie lower than streets: many are mapped inside one, where two
 // surfaces at the same height would flicker through each other.
@@ -99,7 +100,7 @@ export default {
             if (runs.some(inYard)) line.pieces = runs.filter((run) => !inYard(run)).map((run) => run.xz); // there one stands on the gravel itself
             for (const run of runs) {
               if (s.s === 8) continue; // over a yard of the same asphalt: BLACK in pipeline/seen_streets.py
-              if (run.on?.r === STONE_RED.pier || inYard(run)) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
+              if (run.on?.r === STONE_RED.pier || inYard(run) || (run.on && onFriesSlabs(run.xz))) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
               else for (const { xz } of splitRuns(cutAtEdges(run.xz, onWalk, 1), onWalk).filter((r) => !r.on)) // a street for walking is of one stone from wall to wall
                 for (const { xz: part, on: under } of climbs ? [{ xz }] : acrossBikes(xz)) later.push(() => {

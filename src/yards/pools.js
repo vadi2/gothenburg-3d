@@ -232,7 +232,7 @@ export function poolWaterMaterial(T, time, paved = false) {
         else { vec2 t = (sign(d.xz) * vBasin.xy - vIn.xz) / (abs(d.xz) + 1e-4) * sign(d.xz); wall = max(min(t.x, t.y), 0.0); }
         float far = min(down, wall), onWall = step(wall, down);
         vec3 hit = vIn + d * far;
-        vec3 liner = ${paved ? 'vec3(0.72, 0.7, 0.54)' : 'mix(vec3(0.2, 0.54, 0.68), vec3(0.32, 0.6, 0.63), step(0.6, fract(vBasin.w * 5.0)))'};
+        vec3 liner = ${paved ? 'vec3(0.44, 0.375, 0.26)' : 'mix(vec3(0.2, 0.54, 0.68), vec3(0.32, 0.6, 0.63), step(0.6, fract(vBasin.w * 5.0)))'};
         liner *= mix(0.92 + 0.3 * poolLight(hit.xz * 1.7), 0.72, onWall);
         // Under the rim a band of small tiles.
         vec2 tile = vec2(hit.x + hit.z, hit.y) / 0.075, line = abs(fract(tile) - 0.5);
