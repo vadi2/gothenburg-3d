@@ -9,7 +9,7 @@ const EMPTY = -(2 ** 31), NONE = 255;
 /** Reads `key` of a Row with get, from the shared column. What is written to a row is its own. */
 const share = (Row, key, get) => Object.defineProperty(Row.prototype, key, { get, set(value) { Object.defineProperty(this, key, { value, writable: true, enumerable: true, configurable: true }); } });
 
-/** Generator, pauses often. columns: { key, parts?, has(i), next(i) }: next is called once, in order, for each row that has(i). With `parts` the numbers are whole ones, and the row's is a `parts`th of it. many: how many rows have it. */
+/** Generator, pauses often. columns: { key, parts?, has(i), next(i) }: next is called once, in order, for each row that has(i). With `parts` the numbers are whole ones, and the row's is a `parts`th of it; with `List` they are kept in an array of that type: Uint8Array (0 to 254), Float32Array or Float64Array. many: how many rows have it. */
 export function* lightRows(n, columns) {
   const rows = new Array(n), keys = columns.map((c) => c.key);
   class Row {
@@ -18,16 +18,16 @@ export function* lightRows(n, columns) {
     toJSON() { const o = { ...this }; delete o._row; for (const k of keys) if (this[k] !== undefined) o[k] = this[k]; return o; }
   }
   for (let i = 0; i < n; i++) { rows[i] = new Row(i); if (i % SOME === SOME - 1) yield; }
-  for (const { key, parts, number, small, single, many, has, next } of columns) {
+  for (const { key, parts, List, many, has, next } of columns) {
     if (many * SELDOM < n) {
       for (let i = 0; i < n; i++) { if (has(i)) rows[i][key] = parts ? next(i) / parts : next(i); if (i % SOME === SOME - 1) yield; }
       continue;
     }
-    const all = parts ? new Int32Array(n).fill(EMPTY) : small ? new Uint8Array(n).fill(NONE) : number ? new (single ? Float32Array : Float64Array)(n).fill(NaN) : new Array(n).fill(undefined);
+    const all = parts ? new Int32Array(n).fill(EMPTY) : List ? new List(n).fill(List === Uint8Array ? NONE : NaN) : new Array(n).fill(undefined);
     for (let i = 0; i < n; i++) { if (has(i)) all[i] = next(i); if (i % SOME === SOME - 1) yield; }
     if (parts) share(Row, key, function () { const v = all[this._row]; return v === EMPTY ? undefined : v / parts; });
-    else if (small) share(Row, key, function () { const v = all[this._row]; return v === NONE ? undefined : v; });
-    else if (number) share(Row, key, function () { const v = all[this._row]; return v === v ? v : undefined; }); // NaN: it has none
+    else if (List === Uint8Array) share(Row, key, function () { const v = all[this._row]; return v === NONE ? undefined : v; });
+    else if (List) share(Row, key, function () { const v = all[this._row]; return v === v ? v : undefined; }); // NaN: it has none
     else share(Row, key, function () { return all[this._row]; });
   }
   return rows;
@@ -50,7 +50,7 @@ export function lightClass(...keys) {
   return Row;
 }
 
-/** Generator: the same list as light rows. without: names of properties nobody needs any more. */
+/** Generator: the same list as light rows. without: names of properties nobody needs any more. The list must not change meanwhile. */
 export function* lighten(list, without = []) {
   const columns = new Map();
   for (let i = 0; i < list.length; i++) {
@@ -63,5 +63,6 @@ export function* lighten(list, without = []) {
     }
     if (i % SOME === SOME - 1) yield;
   }
+  for (const c of columns.values()) if (c.number) c.List = c.small ? Uint8Array : c.single ? Float32Array : Float64Array;
   return yield* lightRows(list.length, [...columns.values()]);
 }
